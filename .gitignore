@@ -1,0 +1,8 @@
+# a montagem da esteira (o núcleo do Cardline com os pets daqui), .github/actions/montar
+_montagem/
+# o que o Cardline nunca põe no git
+data/
+runs/
+videos/
+__pycache__/
+.venv/

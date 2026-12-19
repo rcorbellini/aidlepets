@@ -1,0 +1,14 @@
+# Quem aprova o quê (o GitHub pede a aprovação do dono do caminho quando a proteção da main exige "code owner review").
+# As mesmas regras do Cardline: o código fica livre; quem pede a aprovação do dono são os testes do balanceamento e da
+# economia e a própria esteira. Mudou um número ou uma fórmula do bichinho? O teste da fotografia quebra, o PR grava a
+# fotografia nova (`scripts/ci/numeros.py --gravar`), e o arquivo novo pede a aprovação aqui.
+
+# --- Testes do balanceamento e da economia -----------------------------------------------------------------------------------
+/tests/numeros/                              @rcorbellini
+/scripts/bichinho_chefoes_alvos.py           @rcorbellini
+/scripts/bichinho_checklist.py               @rcorbellini
+
+# --- A própria esteira e a sincronia com o Cardline -------------------------------------------------------------------------
+/.github/                                    @rcorbellini
+/scripts/ci/                                 @rcorbellini
+/tests/baterias.py                           @rcorbellini

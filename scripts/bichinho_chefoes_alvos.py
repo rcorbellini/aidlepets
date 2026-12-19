@@ -1,0 +1,290 @@
+"""O alvo de cada chefão (08/12/2026, o pedido do dono): o que a régua (`scripts/bichinho_chefoes_habilidades.py`) tem de
+medir para dizer que ele é quem a ficha diz (`docs/bichinho-chefoes-identidade.md`, "O alvo de cada um").
+
+Cada alvo é (o que diz, o contexto, a medida, a operação, o limite). O contexto é `evento`, `reuniao` ou `furia`; a medida é
+uma das chaves da régua (o docstring dela as lista); o limite é um número ou outra medida, (contexto, medida[, quanto a mais]):
+`("reuniao", "ga:lore", 5)` quer dizer "a da Reunião mais 5".
+Quem define e muda os alvos é o agente `bichinho-chefoes`; o dono decide o jeito.
+
+Como os alvos foram escritos (o jeito aprovado pelo dono em 08/12/2026, a tabela "O jeito de cada um" da ficha):
+
+- o "contra quem" sai do poder (o golpe da lore, o momento, o ajuste), e não do número: `ga:<peça>` é o quanto o golpe perde a
+  mais que o arcano com a peça ligada (positivo, contra o golpe); `perde:<peça>:<build>`, `quedas:<peça>` e
+  `sem_tanque:<peça>` dizem contra quem mais;
+- o número (a defesa e a guarda) acompanha o poder: nos anti-alguma-coisa, o poder discrimina pelo menos tanto quanto a guarda
+  (`ga:lore >= ga:defesa`); nos de casca, a defesa é o jeito dele (a carapaça do Escorpião, a casca do Golem);
+- o jeito vale na Reunião (desde 09/12/2026, com o momento de cada irmão: o dono quer o mesmo chefão em todo contexto) e fica
+  mais forte na fúria (o limite é a medida da Reunião mais alguma coisa);
+- a dificuldade: o dano do trio no evento fica entre 0,85 e 1,15 vez o de hoje; desde a garra no ritmo do centro (11/12/2026),
+  o de hoje é o de 08/12 vezes o que a garra muda em cada um (`GARRA_K`). E o "como tava" da vida: a vida de cada chefão de
+  evento (`petdefense.EVENT_HP_K`) devolve o tempo de queda das salas de verdade de antes da garra, com 5% de folga (`semana`);
+- o ruído da régua com 8 sementes é de uns ±5 pontos no `ga`, ±5% no dano e ±0,05 na razão (na fúria, mais). Os limites
+  têm essa folga; um alvo na beira se confere com `--sementes 16`. Na sala de seis (a Reunião e a fúria), as quedas fazem
+  o ruído ser o dobro: a diferença fúria − Reunião do `ga` variava ±10 pontos com 8 sementes (10/12/2026). Por isso a
+  conferência mede a sala com `ROOM_SEEDS` (16) vezes as sementes: ±3. Um alvo de fúria se escreve contra a medida da sala
+  com essas sementes, nunca contra a de 8.
+
+A medida de hoje de cada alvo, e o que se viu num protótipo de cada mudança, está na ficha.
+"""
+
+from __future__ import annotations
+
+from cardline import pet  # noqa: F401  (o pet primeiro: a ordem dos imports do jogo)
+from cardline import petpower
+
+# o dano do trio numa rodada no evento, hoje (08/12/2026, a régua com 8 sementes, antes de qualquer mudança da unicidade): a
+# régua da dificuldade de cada um
+DANO_HOJE = {
+    "reigosma": 6426, "dragao": 51795, "kraken": 4708, "ent": 9851, "avetrovao": 41773, "sombra": 7342,
+    "saporei": 12247, "mamute": 8635, "escorpiao": 8553, "grifo": 45732, "devoradorrei": 32184, "golem": 6143,
+}
+# a garra no ritmo do centro (11/12/2026, a escolha do dono; docs/bichinho-garra-relogio.md): o poder sai no ritmo do centro, e
+# na luta dos chefões ele soma ao golpe. É uma regra dos bichinhos, de propósito e igual para os doze, e não de um chefão: o trio
+# tira de 2% a 11% a mais no evento (a mediana, 5,5%). A régua da dificuldade passa a ser a de 08/12 com a garra: o `DANO_HOJE`
+# vezes o quanto a garra muda o trio em cada chefão (com e sem ela, as mesmas 256 sementes; o ruído, ±1%). A faixa segue pegando
+# a mudança no chefão, e não a dos bichinhos. O Sapo-rei saía dela (1,105 vez o de 08/12 antes, 1,166 com a garra) com o fator
+# da mediana: a garra não mexe no jeito dele, só o achou perto do teto. O trio quase não sente a garra (o arcano dele já solta
+# um poder por golpe, e o golpe e o tanque treinam a velocidade perto da média): na conta côncava, de 1% a 2% de pontos. As salas
+# de verdade sentem de 6% a 13%, e a vida de cada chefão de evento as compensa (`petdefense.EVENT_HP_K`, 11/12/2026). A faixa
+# segue no trio e na vida de antes: ela pega a mudança no jeito do chefão, e o "como tava" da vida é a `semana`
+GARRA_K = {
+    "reigosma": 1.107, "dragao": 1.024, "kraken": 1.066, "ent": 1.056, "avetrovao": 1.028, "sombra": 1.055,
+    "saporei": 1.055, "mamute": 1.058, "escorpiao": 1.055, "grifo": 1.023, "devoradorrei": 1.026, "golem": 1.091,
+}
+
+
+# o pacote 1 do motor único (15/12/2026, o dono: "Ok", 14/12/2026): o bichinho contra o chefão segue a regra da arena (o
+# crítico pelas faixas, a guarda sem teto, o segundo elemento na roda, o acerto, a sorte no dano e o poder no lugar do golpe). É
+# uma regra dos bichinhos, igual para os doze, como a garra: o trio do evento muda de 0,88 a 1,08 vez (a mediana, 0,97; o poder
+# no lugar do golpe tira mais do golpe, e os glass cannons, que se vencem pelo golpe, são os que mais sentem). O trio depois ÷
+# antes, as mesmas 256 sementes, com o corpo de antes de cada chefão (o ajuste da carapaça do Escorpião fica fora do fator). A
+# faixa segue pegando a mudança no chefão; a vida de cada contexto devolve o tempo de queda
+MOTOR_K = {
+    "reigosma": 1.076, "saporei": .966, "mamute": .973, "escorpiao": .942, "grifo": .891, "devoradorrei": .880,
+    "dragao": .902, "kraken": 1.005, "ent": .967, "avetrovao": .905, "sombra": .984, "golem": .973,
+}
+
+
+def _faixa(key: str) -> list[tuple]:
+    """A dificuldade de hoje, com 15% para cada lado: o dano do trio é o tempo da queda dele. Com a garra no ritmo do centro, a
+    de 08/12 vezes o que ela muda (`GARRA_K`). E a vida do chefão de evento (`petdefense.EVENT_HP_K`): as salas de verdade dos
+    eventos de 07 a 11/12/2026, com os bichinhos de hoje, caem no tempo de antes da garra, com 5% de folga (`semana`, 11/12/2026:
+    o dono, "ok na subida da vida se for pra compensar a dificuldade e manter como tava")."""
+    hoje = DANO_HOJE[key] * (GARRA_K[key] if petpower.GARRA_CENTRO else 1.0) * MOTOR_K[key]
+    return [("a dificuldade: o trio não tira muito menos que hoje", "evento", "dano", ">=", round(hoje * .85)),
+            ("a dificuldade: o trio não tira muito mais que hoje", "evento", "dano", "<=", round(hoje * 1.15)),
+            ("como tava: a vida devolve o tempo de queda das salas de verdade de antes da garra e do pacote 1", "semana", "desvio", "<=", 5)]
+
+
+# a noite de 08/12 inteira refeita (`noite`, em % das 176 rodadas de verdade): no motor de antes dos ajustes da Reunião (09/12/2026),
+# 174 rodadas (98,9%). A trava do dono ("a tensão de não passar foi real, e deve se manter"), com 5% para cada lado. Vale para os
+# três irmãos daquela noite: mudar qualquer um deles refaz a noite
+NOITE_HOJE = 98.9
+
+
+def _noite() -> list[tuple]:
+    return [("a terça de 08/12 refeita não fica mais curta (a tensão do dono)", "terca", "noite", ">=", round(NOITE_HOJE * .95, 1)),
+            ("a terça de 08/12 refeita não fica mais longa", "terca", "noite", "<=", round(NOITE_HOJE * 1.05, 1))]
+
+
+# a cabeça nova da Rainha (12/12/2026, a etapa 2 aprovada pelo dono em 11/12): ela só cansa com a resposta do momento do filho
+# dela. Com a resposta na sala da régua, abre em meio minuto (a medida de 12/12: de 0,2 s no Sapo-rei, que engole quem provoca
+# no primeiro ataque, a 18 s); sem ela, fica presa a rodada inteira em todas as sementes (o dono: "bater muito não abre a cabeça")
+def _rainha() -> list[tuple]:
+    return [("a cabeça nova da Rainha abre com a resposta do momento", "rainha", "abre", "<=", 30),
+            ("sem a resposta, a cabeça fica presa a rodada inteira", "rainha", "presa_sem", ">=", 100)]
+
+
+ALVOS: dict[str, list[tuple]] = {
+    # Curandeiro. Contra o golpe, a favor do poder: a tinta (o golpe erra, o poder não) e os braços que prendem dentro dela.
+    # A guarda vale na janela da tinta, e a dureza volta pelo polvo que se refaz
+    "kraken": [
+        ("o arcano vale mais que o golpe (o anti-golpe)", "evento", "razao", "<=", .80),
+        ("a tinta tira do golpe 20 pontos a mais que do arcano", "evento", "ga:lore", ">=", 20),
+        ("a tinta, e não a guarda fixa, faz dele anti-golpe", "evento", "ga:lore", ">=", ("evento", "ga:defesa")),
+        ("a tinta grossa e os braços também pegam o golpe (o empurrão pegava todos)", "evento", "ga:ajuste", ">=", 10),
+        ("a tinta vai à Reunião: lá também é contra o golpe", "reuniao", "ga:lore", ">=", 10),
+        ("na Reunião, o arcano segue à frente", "reuniao", "razao", "<=", .90),
+        ("furioso, a tinta pega o golpe ainda mais", "furia", "ga:lore", ">=", ("reuniao", "ga:lore", 10)),
+        *_faixa("kraken"),
+        *_rainha(),
+    ],
+    # Curandeiro. Contra o alvo único, a favor da área: a ninhada (o golpe num só fica nas crias, o poder em área as limpa).
+    # A guarda vale enquanto há cria
+    "reigosma": [
+        ("o poder em área vale mais que o golpe num só", "evento", "razao", "<=", .80),
+        ("a ninhada tira do golpe 15 pontos a mais que do arcano", "evento", "ga:lore", ">=", 15),
+        ("a ninhada, e não a guarda fixa, a protege", "evento", "ga:lore", ">=", ("evento", "ga:defesa")),
+        ("o tanque, que bate num só, perde para a ninhada 10 pontos a mais que a área", "evento", "perde:lore:tanque", ">=",
+         ("evento", "perde:lore:arcano", 10)),
+        ("na Reunião, a área segue à frente", "reuniao", "razao", "<=", .95),
+        # (10/12/2026, o dono escolheu medir o mecanismo, sem o ruído das quedas) a parte do golpe que a cria segura: furiosa, a
+        # ninhada vem mais vezes e segura mais. Era a razão da fúria contra a da Reunião menos 0,08 (−0,100 de verdade com o ritmo dos
+        # golpes na Reunião, na beira). Com o ritmo, as crias já seguram 71% do golpe na Reunião (eram 62%), e a fúria soma uns 3
+        # pontos perto do teto: a conferência dá +3,3 (71,0% → 74,4%; com 512 sementes, +3,2, o ruído de ±1,4)
+        ("furiosa, as crias seguram mais o golpe", "furia", "crias", ">=", ("reuniao", "crias")),
+        *_faixa("reigosma"),
+        *_rainha(),
+        *_noite(),
+    ],
+    # Golpe. Contra o golpe, a favor do poder e do combo: o escuro (some, e só o poder e o combo a acham) e come quem cai. A
+    # guarda não pode pesar mais que o escuro
+    "sombra": [
+        ("o arcano vale mais que o golpe", "evento", "razao", "<=", .80),
+        ("o escuro tira do golpe 20 pontos a mais que do arcano", "evento", "ga:lore", ">=", 20),
+        ("o escuro, e não a guarda fixa, faz dela anti-golpe", "evento", "ga:lore", ">=", ("evento", "ga:defesa")),
+        ("no escuro o poder a acha: o arcano quase não perde", "evento", "perde:lore:arcano", "<=", 10),
+        ("o escuro vai à Reunião", "reuniao", "ga:lore", ">=", 10),
+        ("na Reunião, o arcano segue à frente", "reuniao", "razao", "<=", .80),
+        # (10/12/2026, o dono escolheu medir o mecanismo, sem o ruído das quedas) o tempo no escuro: na fúria, a fúria de dois
+        # irmãos a deixa no escuro o tempo todo em que não come. Era `ga:lore` da fúria contra o da Reunião mais 5, que as quedas e a
+        # comida embaralhavam (uns +7 de verdade; com o ritmo dos golpes na Reunião, +3,8). A conferência dá +19,6 (45,6% → 65,3%)
+        ("furiosa, some mais: fica no escuro pelo menos 15 pontos da luta a mais", "furia", "escuro", ">=", ("reuniao", "escuro", 15)),
+        # comer a tira do escuro (09/12/2026, o dono: diferente do Devorador): a refeição é à vista e o poder a espanta. Medida na
+        # fase 3 da manhã de 09/12 refeita (`manha`), onde a comida e o Curandeiro da semana a faziam não cair. O dono: a soma com
+        # o afixo da semana não é problema (a roleta da semana); a comida segue segurando, e quem responde com o poder a corta
+        ("come quem cai: na fase 3, a comida segue segurando", "manha", "comida", ">=", 40),
+        ("o poder a espanta: pelo menos um quarto da refeição se perde no susto", "manha", "susto", ">=", 25),
+        ("a fase 3 da manhã de 09/12 segue dura: fica no máximo 5% do dano nela", "manha", "sobra", "<=", 5),
+        *_faixa("sombra"),
+        *_rainha(),
+    ],
+    # Golpe, o glass cannon (09/12/2026, o dono: continua o atacante, não vira Escudo). Contra quem se sustenta (a vida grande e
+    # a cura), a favor de quem derruba depressa (o golpe): a boca morde o que mais ameaça, arranca um pedaço da vida de quem pega
+    # (não da vida do meio da sala: a conta forte sente) e deixa a fome (quem foi mordido não se cura: a regeneração, o roubo de
+    # vida e a cura do poder; ninguém mais tem). No evento, a boca aberta (A fome) come o poder e o combo. O número: nenhum.
+    # O jeito de verdade só aparece na terça (`terca`): as builds da régua quase não se curam e têm a vida parecida. `fome` é
+    # chave nova: a cura que a fome segurou, em % da cura que a sala faria (como medir: a ficha, "O alvo de cada um")
+    "devoradorrei": [
+        ("o glass cannon: o golpe vale bem mais que o arcano", "evento", "razao", ">=", 1.80),
+        ("a boca aberta (A fome) come o poder e o combo: tira do arcano 10 pontos a mais que do golpe", "evento", "ga:momento",
+         "<=", -10),
+        ("relevante: derruba pelo menos o que a Gosmatriz derrubou na mesma terça (por hora)", "terca", "quedas", ">=", 30),
+        ("a conta forte sente: cada golpe dele tira pelo menos 2% da vida do bichinho mais forte", "terca", "forte", ">=", 2),
+        ("a fome corta a cura: segura pelo menos 40% da cura que a sala faria", "terca", "fome", ">=", 40),
+        ("furioso, a boca derruba mais", "furia", "quedas:lore", ">=", ("reuniao", "quedas:lore", 30)),
+        *_faixa("devoradorrei"),
+        *_rainha(),
+        # (09/12/2026, o dono: "a forma do Devorador segurar mais não é defendendo, é derrubando") a noite que ele alonga vem da
+        # mordida (quem cai não bate), e não do sumir: sem a mordida, a noite encurta; o escuro inteiro segura pouco mais que ela.
+        # Trocou "a sala não tira dele muito menos que hoje" (o dano nele cai também quando ele derruba)
+        ("segura derrubando: a mordida alonga a noite", "terca", "noite:mordida", ">=", 3),
+        # (09/12/2026, o dono: "pode segurar aguentando um pouco na cura do roubo de vida [...] isso ajuda ele a ser um atacante
+        # único"): o roubo de vida da mordida segura um pouco, e derrubar segura mais que curar
+        ("aguenta um pouco: o roubo de vida da mordida alonga a noite", "terca", "noite:roubo", ">=", 1),
+        ("derrubar segura mais que curar", "terca", "noite:derruba", ">=", ("terca", "noite:roubo")),
+        ("e não sumindo: o escuro inteiro segura pouco mais que a mordida", "terca", "noite:lore", "<=", ("terca", "noite:mordida", 2)),
+        ("a sala não tira dele muito mais que hoje", "terca", "dano", "<=", 95504),
+        *_noite(),
+    ],
+    # Golpe. Contra o arcano, a favor do golpe: o Escudo de vento (desvia o poder e o combo) e a arrancada, mais vezes
+    "grifo": [
+        ("o golpe vale bem mais que o arcano", "evento", "razao", ">=", 1.80),
+        ("o vento tira do arcano 8 pontos a mais que do golpe", "evento", "ga:momento", "<=", -8),
+        ("a arrancada, no que mais ameaça, pega mais o arcano", "evento", "ga:lore", "<=", -10),
+        ("na Reunião, o golpe segue à frente", "reuniao", "razao", ">=", 1.30),
+        ("as arrancadas mais vezes também derrubam na Reunião", "reuniao", "quedas:ajuste", ">=", 10),
+        ("furioso, arranca mais", "furia", "quedas:lore", ">=", ("reuniao", "quedas:lore", 100)),
+        *_faixa("grifo"),
+        *_rainha(),
+    ],
+    # Golpe. Contra quem não é tanque (o frágil), a favor da vida: o raio em todos como golpe da lore (no lugar da arrancada
+    # do Grifo) e a Tempestade
+    "avetrovao": [
+        ("o golpe vale bem mais que o arcano", "evento", "razao", ">=", 1.80),
+        ("o raio poupa quem tem vida: o tanque perde 10 pontos menos que o arcano", "evento", "perde:lore:tanque", "<=",
+         ("evento", "perde:lore:arcano", -10)),
+        ("o raio derruba os frágeis", "evento", "quedas:lore", ">=", 30),
+        ("o tanque não puxa o raio (é em todos): sem ele, cai quase o mesmo", "evento", "sem_tanque:lore", "<=",
+         ("evento", "quedas:lore", 40)),
+        ("na Reunião, o raio também derruba", "reuniao", "quedas:lore", ">=", 20),
+        ("na Reunião, o tanque perde menos que o arcano para o raio", "reuniao", "perde:lore:tanque", "<=",
+         ("reuniao", "perde:lore:arcano", -5)),
+        ("furiosa, o raio derruba mais", "furia", "quedas:lore", ">=", ("reuniao", "quedas:lore", 30)),
+        *_faixa("avetrovao"),
+        *_rainha(),
+    ],
+    # Golpe. Contra quem luta sem tanque, com dano; a favor do tanque: o fogo no que mais bate, triplo em quem não provoca
+    "dragao": [
+        ("o golpe vale bem mais que o arcano", "evento", "razao", ">=", 1.80),
+        ("o fogo triplo em quem não provoca: sem o tanque, cai bem mais", "evento", "sem_tanque:ajuste", ">=",
+         ("evento", "quedas:ajuste", 40)),
+        ("o sopro pede o tanque", "evento", "sem_tanque:lore", ">=", ("evento", "quedas:lore", 30)),
+        ("quem provoca segura o fogo sem cair", "evento", "quedas_tanque", "<=", 10),
+        ("na Reunião, o sopro também pede o tanque", "reuniao", "sem_tanque:lore", ">=", ("reuniao", "quedas:lore", 20)),
+        ("furioso, o fogo derruba mais", "furia", "quedas:lore", ">=", ("reuniao", "quedas:lore", 20)),
+        *_faixa("dragao"),
+        *_rainha(),
+    ],
+    # Curandeiro. Contra quem luta sem tanque, a favor do tanque: a língua como golpe da lore (engole o que mais bate; quem
+    # provoca se oferece), no lugar da tinta do Kraken. O Dragão castiga com dano; ele, com tempo
+    "saporei": [
+        ("o equilibrado: o arcano não dispara na frente", "evento", "razao", ">=", .70),
+        ("o equilibrado: o golpe não dispara na frente", "evento", "razao", "<=", 1.30),
+        ("com o tanque, a língua quase não tira do trio; sozinho, o golpe perde muito", "evento", "dano:lore", "<=",
+         ("evento", "perde:lore:golpe", -25)),
+        ("a língua não é a tinta do Kraken: não escolhe o golpe", "evento", "ga:lore", "<=", 10),
+        ("na Reunião, quem provoca se oferece: o tanque perde, o golpe não", "reuniao", "perde:lore:tanque", ">=",
+         ("reuniao", "perde:lore:golpe", 10)),
+        ("furioso, engole mais", "furia", "perde:lore:tanque", ">=", ("reuniao", "perde:lore:tanque", 8)),
+        *_faixa("saporei"),
+        *_rainha(),
+    ],
+    # Curandeiro. Contra o dano lento, a favor da Brasa (queimando não se cura) e da explosão: a cura, as raízes, a Raiz funda
+    "ent": [
+        ("o equilibrado: o arcano não dispara na frente", "evento", "razao", ">=", .70),
+        ("o equilibrado: o golpe não dispara na frente", "evento", "razao", "<=", 1.30),
+        ("só quem vence a Folha corta a raiz", "evento", "elemento", ">=", 30),
+        ("a Raiz funda é a resposta do elemento", "evento", "elemento:momento", ">=", 25),
+        ("a seiva não fecha a queimadura: a cura tira menos de quem vence a Folha", "evento", "elemento:papel", ">=", 10),
+        ("a seiva também se refaz na Reunião", "reuniao", "perde:papel:golpe", ">=", 8),
+        ("furioso, cura mais", "furia", "perde:papel:golpe", ">=", ("reuniao", "perde:papel:golpe", 8)),
+        *_faixa("ent"),
+        *_rainha(),
+    ],
+    # Escudo. Contra o ritmo de todos, a favor do elemento que vence a Maré: a Nevasca (lenta em todos, menos em quem vence) e
+    # as pontas de gelo (o da frente atordoado, o pé de todos em volta no gelo; separadas do pisão do Golem em 11/12/2026). A casca
+    # de gelo no corpo
+    "mamute": [
+        ("só quem vence a Maré bate no ritmo", "evento", "elemento", ">=", 30),
+        ("a Nevasca é a resposta do elemento", "evento", "elemento:momento", ">=", 25),
+        ("a Nevasca pega o ritmo de todos: não vira anti-golpe", "evento", "ga:momento", "<=", 8),
+        ("a Nevasca pega o ritmo de todos: não vira anti-arcano", "evento", "ga:momento", ">=", -8),
+        ("a Nevasca tira o ritmo de verdade", "evento", "perde:momento:golpe", ">=", 15),
+        ("na Reunião, as pontas de gelo tiram o ritmo de todos", "reuniao", "dano:lore", ">=", 8),
+        ("furioso, o gelo pesa mais", "furia", "dano:lore", ">=", ("reuniao", "dano:lore", 8)),
+        *_faixa("mamute"),
+        *_rainha(),
+        *_noite(),
+    ],
+    # Escudo. Contra o golpe miúdo e quem cola, a favor do golpe forte: a carapaça (segura o golpe pequeno, o grande racha) e o
+    # ferrão no que cola
+    "escorpiao": [
+        ("o tanque: golpe e arcano perto", "evento", "razao", ">=", .80),
+        ("a carapaça segura o golpe miúdo do tanque mais que o forte do golpe", "evento", "perde:defesa:tanque", ">=",
+         ("evento", "perde:defesa:golpe", 4)),
+        ("a carapaça não é anti-golpe", "evento", "ga:defesa", "<=", 18),
+        ("o ferrão no que cola: o golpe, que bate de perto, perde mais", "evento", "ga:lore", ">=", 5),
+        ("o ferrão não pede o tanque (não é o fogo do Dragão)", "evento", "sem_tanque:lore", "<=",
+         ("evento", "quedas:lore", 10)),
+        ("na Reunião, a carapaça segue segurando o miúdo", "reuniao", "perde:defesa:tanque", ">=",
+         ("reuniao", "perde:defesa:golpe", 4)),
+        ("furioso, a carapaça fecha mais para o miúdo", "furia", "perde:defesa:tanque", ">=",
+         ("furia", "perde:defesa:golpe", 6)),
+        *_faixa("escorpiao"),
+        *_rainha(),
+    ],
+    # Escudo. Contra quem bate sozinho, a favor do grupo: a casca (o golpe e o poder não passam, o combo atravessa) e a Casca
+    # de pedra (dois combos a quebram)
+    "golem": [
+        ("o combo faz boa parte do dano", "evento", "combo", ">=", 15),
+        ("a casca segura o golpe e o poder, e o combo atravessa", "evento", "combo:defesa", ">=", 8),
+        ("a Casca de pedra só cede ao combo", "evento", "combo:momento", ">=", 4),
+        ("o tanque: o golpe não some", "evento", "razao", ">=", .50),
+        ("na Reunião, o combo atravessa a casca", "reuniao", "combo:defesa", ">=", 8),
+        ("na Reunião, o grupo pesa", "reuniao", "combo", ">=", 12),
+        ("furioso, só o grupo passa", "furia", "combo", ">=", ("reuniao", "combo", 3)),
+        *_faixa("golem"),
+        *_rainha(),
+    ],
+}
