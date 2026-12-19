@@ -1,0 +1,21 @@
+# O preparo de cada check da esteira: o uv, o Python 3.12 e as dependências com os extras do CLAUDE.md do Cardline (sem eles a
+# narração, a foil e o OCR do rodapé ficam sem teste). O cache do uv faz a instalação levar segundos depois da primeira.
+# É o mesmo do Cardline, com a pasta onde instalar: aqui é a montagem (`_montagem`, da action `montar`).
+name: Preparar o Python e as dependências
+description: Instala o uv, o Python 3.12 e as dependências do cardline com a narração, a foil e o OCR
+inputs:
+  pasta:
+    description: A pasta do pyproject e do uv.lock (a montagem)
+    default: _montagem
+runs:
+  using: composite
+  steps:
+    - name: Instalar o uv
+      uses: astral-sh/setup-uv@v6
+      with:
+        enable-cache: true
+        cache-dependency-glob: ${{ inputs.pasta }}/uv.lock
+    - name: Instalar o Python 3.12 e as dependências (com a narração, a foil e o OCR)
+      shell: bash
+      working-directory: ${{ inputs.pasta }}
+      run: uv sync --locked --extra narracao --extra foil --extra ocr

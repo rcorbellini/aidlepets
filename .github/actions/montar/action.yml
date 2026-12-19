@@ -1,0 +1,22 @@
+# O código que a esteira roda: o núcleo do Cardline (o servidor, o banco, as contas, a página, o pyproject e o uv.lock), no
+# commit do `.github/sincronia/cardline.ref`, com o módulo de pets deste repositório por cima (`.github/sincronia/montar.py`).
+# Fica em `_montagem/`, um git com dois commits: a main de antes (HEAD^1 daqui, com o núcleo do cardline.ref dela) e o PR
+# (HEAD). Assim os scripts da esteira do Cardline (`scripts/ci/`), que comparam HEAD^1 com HEAD, rodam lá sem mudança.
+name: Montar o núcleo do Cardline com os pets
+description: Monta em _montagem o Cardline do cardline.ref com os pets deste repositório (a main de antes e o PR)
+inputs:
+  antes:
+    description: "Monta também a main de antes (HEAD^1), para as réguas e as áreas; a bateria só precisa do PR"
+    default: "true"
+  token:
+    description: "Token de leitura do Cardline, só se ele deixar de ser público (o secret CARDLINE_LEITURA_TOKEN)"
+    default: ""
+runs:
+  using: composite
+  steps:
+    - name: Montar o núcleo do Cardline com os pets
+      shell: bash
+      env:
+        ANTES: ${{ inputs.antes }}
+        CARDLINE_TOKEN: ${{ inputs.token }}
+      run: bash "$GITHUB_ACTION_PATH/montar.sh"
