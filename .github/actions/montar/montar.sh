@@ -30,7 +30,7 @@ rm -rf "$TMP" "$OUT"
 mkdir -p "$TMP" "$OUT"
 git init -q "$TMP/nucleo"
 REFS=("$HEAD_REF")
-[ -n "$BASE_REF" ] && [ "$BASE_REF" != "$HEAD_REF" ] && REFS+=("$BASE_REF")
+if [ -n "$BASE_REF" ] && [ "$BASE_REF" != "$HEAD_REF" ]; then REFS+=("$BASE_REF"); fi
 echo "Baixando o núcleo do Cardline: ${REFS[*]}"
 git "${GIT_AUTH[@]}" -C "$TMP/nucleo" fetch -q --depth 1 "$URL" "${REFS[@]}"
 
@@ -52,5 +52,7 @@ git -C "$OUT" log --oneline
   echo "### A montagem"
   echo ""
   echo "O núcleo do Cardline em \`${HEAD_REF:0:7}\` com os pets de \`$(git -C "$WS" rev-parse --short HEAD)\`."
-  [ -n "$BASE_REF" ] && echo "A main de antes: o núcleo em \`${BASE_REF:0:7}\` com os pets de \`$(git -C "$WS" rev-parse --short 'HEAD^1')\`."
+  if [ -n "$BASE_REF" ]; then
+    echo "A main de antes: o núcleo em \`${BASE_REF:0:7}\` com os pets de \`$(git -C "$WS" rev-parse --short 'HEAD^1')\`."
+  fi
 } >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
