@@ -10,4 +10,6 @@ O aidlepets é o jogo do bichinho saindo do Cardline (rcorbellini/Cardline). Res
   rodar na máquina: `python3 .github/sincronia/montar.py --nucleo CLONE_DO_CARDLINE --pets . --saida /tmp/montagem`, e na
   montagem `uv sync` e `uv run python scripts/ci/bateria.py contrato`.
 - **Só daqui:** o README, a licença, este arquivo e o `.github/` (a esteira, as actions e a sincronia). A sincronia não toca neles.
+  Quando a esteira do Cardline muda, o PR da sincronia avisa: leve a mudança para os workflows daqui e o `esteira-cardline.tree`
+  sobe junto no PR.
 - Módulo novo do bichinho no Cardline que não casa com as regras? Acrescente a regra em `caminhos.txt`.

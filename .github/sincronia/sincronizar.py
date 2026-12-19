@@ -3,7 +3,7 @@
     python3 .github/sincronia/sincronizar.py --origem PASTA_DO_CARDLINE --destino . --resumo resumo.md
 
 O que casa com as regras fica igual ao do Cardline: o arquivo novo entra, o que mudou é trocado e o que sumiu de lá some
-daqui. O resto deste repositório (o README, a licença, a esteira em `.github/`) a sincronia não toca. Quando algum arquivo
+daqui. O `.github/` do Cardline não vem (a esteira daqui é a mesma, adaptada), mas quando ele muda o PR avisa. O resto deste repositório (o README, a licença, a esteira em `.github/`) a sincronia não toca. Quando algum arquivo
 do bichinho muda, o `cardline.ref` passa a apontar o commit do Cardline de onde ele veio: é o núcleo (o servidor, o banco,
 as contas, a página) que a esteira monta junto com os pets (`montar.py`). Com `--forcar`, o `cardline.ref` sobe mesmo sem
 mudança nos pets (para testar os pets contra o núcleo novo). Sai com 0 e escreve "mudou=sim" ou "mudou=nao" em
@@ -23,6 +23,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from caminhos import files, rules  # noqa: E402
 
 REF = Path(".github/sincronia/cardline.ref")
+# a árvore do `.github/` do Cardline na última sincronia: a esteira de lá é adaptada à mão aqui, então mudou, avisa no PR
+ESTEIRA = Path(".github/sincronia/esteira-cardline.tree")
 
 
 def main() -> int:
@@ -53,8 +55,14 @@ def main() -> int:
             parent.rmdir()
             parent = parent.parent
 
+    tree = subprocess.run(["git", "rev-parse", "HEAD:.github"], cwd=src, capture_output=True, text=True).stdout.strip()
+    old_tree = (dst / ESTEIRA).read_text().strip() if (dst / ESTEIRA).exists() else ""
+    esteira = bool(tree) and tree != old_tree
+    if esteira:
+        (dst / ESTEIRA).write_text(tree + "\n")
+
     old = (dst / REF).read_text().strip() if (dst / REF).exists() else ""
-    moved = bool(added or changed or removed)
+    moved = bool(added or changed or removed or esteira)
     if (moved or a.forcar) and old != sha:
         (dst / REF).write_text(sha + "\n")
     mudou = moved or (a.forcar and old != sha)
@@ -63,6 +71,10 @@ def main() -> int:
              f"- Entraram: {len(added)}", f"- Mudaram: {len(changed)}", f"- Saíram: {len(removed)}",
              f"- O núcleo que a esteira monta junto: `{old[:7] or 'nenhum'}` → `{sha[:7]}`" if mudou and old != sha else
              "- O núcleo que a esteira monta junto não mudou", ""]
+    if esteira:
+        lines += ["**A esteira do Cardline mudou** (o `.github/` de lá): a daqui é a mesma, adaptada à montagem, e não vem pela "
+                  "sincronia. Antes do merge, leve a mudança para o `.github/workflows/` daqui "
+                  "([o histórico de lá](https://github.com/rcorbellini/Cardline/commits/main/.github)).", ""]
     for name, group in (("Entraram", added), ("Mudaram", changed), ("Saíram", removed)):
         if group:
             shown = group[:300]
