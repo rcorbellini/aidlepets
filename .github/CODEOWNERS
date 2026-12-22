@@ -21,3 +21,12 @@
 # o script da publicação, a trava do runner e os serviços. O check "Aprovação do dono" lê este arquivo: PR que mexe aqui
 # fica vermelho até a etiqueta `dono-aprovou`
 /deploy/                                     @rcorbellini
+
+# --- As contas, as dependências e a licença (22/12/2026) ----------------------------------------------------------------------
+# quem entra e o que cada token alcança, a exclusão da conta e o que a política promete; e o que se instala no PC da produção
+/cardline/auth.py                            @rcorbellini
+/cardline/accounts.py                        @rcorbellini
+/cardline/web/privacidade.html               @rcorbellini
+/pyproject.toml                              @rcorbellini
+/uv.lock                                     @rcorbellini
+/LICENSE                                     @rcorbellini
