@@ -142,7 +142,8 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', renderBran
 
 // a lente que escorre: nos seletores, nas abas e no menu de baixo, a opção marcada fica numa lente só (.glider), que vai
 // de uma opção para a outra como líquido (a borda da frente sai na frente, o vidro estica e afina no caminho, passa um
-// pouco do ponto e assenta). Segue o aria-pressed/aria-current, mude o atributo ou redesenhe o grupo; só com o glass.css.
+// pouco do ponto e assenta). Segue o aria-pressed/aria-current, mude o atributo ou redesenhe o grupo; só com um estilo que
+// defina --lens (o caderno de campo, campo.css, não define: a opção marcada vira tinta, sem lente).
 // A posição fica guardada pelo nome do grupo (aria-label e o id mais perto), não pelo elemento: um grupo redesenhado
 // pelo patch() (o filtro das pipelines, as opções do vídeo) é um elemento novo e escorre do lugar do antigo
 (function glide() {

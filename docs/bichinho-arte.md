@@ -1094,8 +1094,13 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
 - **Garra na luta:** faixa lilás (`#bb9af0`) de 1 px, da largura da vida e um pixel abaixo dela. O fundo escuro fica
   visível quando está vazia. No quadro do poder, baixa para a garra que sobrou e o pedaço gasto deixa um rastro breve.
 
-- **A página segue o vidro líquido** (`docs/design.md` e a skill `layout`). Por cima da cena, as pílulas escuras com
-  texto branco (`.pethudchip`, `rgb(12 14 24 / .62)`), porque o token de texto some no chão claro.
+- **A página segue o caderno de campo** (22/12/2026, o dono escolheu o caminho A; `docs/design.md`, "O caderno de
+  campo", e a skill `layout`). Por cima da cena, as pílulas são etiquetas de papel claro (`#fffaf0`) com contorno
+  petróleo de 2 px e a sombra dura de 2 px, iguais nos dois temas (a cena é mídia): leem sobre qualquer chão sem o
+  desfoque de antes. O menu de cinco é de botões de papel quadrados (8 px de canto) com o rótulo em Jersey 10; por cima
+  da cena (a Praça em pé, no celular), o rótulo leva o contorno de 2 px em petróleo e o aberto vira petróleo com o ícone
+  âmbar. As barras das necessidades são quadradinhos com contorno (`--meter`, coral quando baixa). A cena em si não
+  mudou de tamanho nem de moldura.
 - **Os ícones são de pixel e de uma cor** (`PET_ICONS`, `PET_SKILL_ICONS`): viram SVG na cor do texto (`petIcon`). No
   medalhão do talento, o desenho em branco sobre a cor da raridade (`petSkillBadge`). Ícones de um mesmo conjunto têm
   silhuetas diferentes entre si (os iguais levam a toque errado).

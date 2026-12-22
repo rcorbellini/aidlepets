@@ -1,16 +1,17 @@
 ---
 name: layout
-description: Use ao mexer no visual da página do cardline (cardline/web: app.css, glass.css, index.html ou o HTML que o app.js monta), seja tela nova, botão, formulário, lista, detalhe, gráfico, tabela ou imagem. Traz as regras do estilo vidro líquido, as armadilhas que já quebraram o layout e a conferência no navegador.
+description: Use ao mexer no visual da página do aidlepets (cardline/web: app.css, campo.css, index.html ou o HTML que o app.js monta), seja tela nova, botão, formulário, lista, detalhe, gráfico, tabela ou imagem. Traz as regras do estilo caderno de campo, as armadilhas que já quebraram o layout e a conferência no navegador.
 ---
 
-# Mexer no layout do cardline sem quebrar o vidro líquido
+# Mexer no layout do aidlepets sem quebrar o caderno de campo
 
 1. **Leia `docs/design.md` antes de escrever CSS ou HTML:** os princípios e a seção do componente que vai mudar. Ele
    registra o que o dono já decidiu e o porquê, por exemplo:
    - a cor do destaque só na ação principal;
-   - opção marcada sem cor;
-   - campos sem lente;
-   - nada de vidro sobre vidro;
+   - opção marcada sem cor (vira tinta);
+   - o contorno grosso é sombra, nunca borda (a cena do bichinho mede o pai);
+   - a letra pixel só em título, nome e rótulo curto;
+   - nada de seletor solto (`h1`, `button`): a página de entrada não usa o caderno e não pode mudar;
    - legenda curta;
    - tabelas que viram lista no celular;
    - fotos sem moldura branca.
@@ -20,7 +21,7 @@ description: Use ao mexer no visual da página do cardline (cardline/web: app.cs
    - `timeChart()` e `areaUnder()` nos gráficos;
    - `class="stack"` nas tabelas largas;
    - `sealedImg()` nas fotos de selado;
-   - o `glide()` nos seletores (vem só com `aria-pressed` ou `aria-current`).
+   - os tokens do `campo.css` (`--ink`, `--sheet`, `--press`, `--fill`) em superfície e botão novos.
 
    As convenções do código estão em `cardline/web/CLAUDE.md`.
 3. **Confira no navegador** (o servidor de teste está em `docs/qa.md`):
@@ -30,7 +31,8 @@ description: Use ao mexer no visual da página do cardline (cardline/web: app.cs
    uv run -q --with playwright python scripts/qa_shots.py "$SCRATCH/qa" "#/inicio/bichinho" --nome bichinho
    ```
 
-   - O padrão são 390 e 320 px e 1200 px, nos temas escuro e claro. "ROLA DE LADO" na saída é defeito. Olhe as
+   - O padrão são 390 e 320 px e 1200 px, nos temas escuro e claro; a aba do bichinho também em 1600 ou 1920 px (as
+     três colunas). "ROLA DE LADO" na saída é defeito. Olhe as
      capturas com a ferramenta de leitura.
    - Listas, Estatísticas, redes e negociações precisam de volume real. Use a cópia local (`scripts/qa_copia.py`),
      só para olhar, e apague a pasta no fim.

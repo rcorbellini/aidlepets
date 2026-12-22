@@ -1,9 +1,11 @@
-# O visual da página (vidro líquido)
+# O visual da página (caderno de campo)
 
-A página segue o **Liquid Glass** da Apple (iOS 26): painéis e controles de vidro translúcido sobre um fundo vivo,
-com as cores de sempre (as do Lorcana). Este guia junta o que as pesquisas e os ajustes com o dono já decidiram, para uma mudança nova
-não desfazer uma antiga. O código está em `cardline/web/glass.css` (carregado depois do `app.css`) e as convenções do
-código em `cardline/web/CLAUDE.md`.
+A página segue o **caderno de campo** (22/12/2026, o dono escolheu entre três caminhos: "vamos de A"): a interface é o
+caderno de quem cuida de bichos, com papel creme, contorno petróleo grosso, sombra dura e botões gordinhos que afundam ao
+toque. Ela saiu do vidro líquido da Apple, que era a cara do cardline (o dono: "esse estilo de glass é muito cara do
+CardLine, vamos fazer uma proposta nova com cara do aidlepets"). O código está em `cardline/web/campo.css` (carregado
+depois do `app.css`) e as convenções do código em `cardline/web/CLAUDE.md`. As seções de baixo ainda falam em "lente" e
+"vidro" onde contam a história de uma decisão; o padrão de hoje está em "O caderno de campo".
 
 Antes de mexer no layout: leia os princípios e a seção do componente. Depois: siga o checklist do fim.
 
@@ -50,15 +52,15 @@ noite, a chamada de um lado e o placar ao vivo do outro. Dela saiu só a composi
 
 1. **A cor do destaque é da ação principal.** Uma por tela, no máximo duas: Nova pipeline, Salvar, Enviar,
    Adicionar compra. Quando tudo tem cor, nada se destaca.
-2. **Estado não é ação.** A opção marcada (Grade/Lista, Cartas/Selados, moeda, o filtro aberto, um chip) fica numa
-   lente mais cheia e **sem cor**. A exceção é a navegação: a aba atual do menu de baixo tem o ícone na cor do
+2. **Estado não é ação.** A opção marcada (Grade/Lista, Cartas/Selados, moeda, o filtro aberto, um chip) vira tinta
+   (fundo `--ink` no claro, `--text` no escuro) e fica **sem cor**. A exceção é a navegação: a aba atual do menu de baixo tem o ícone na cor do
    destaque, como a barra de abas do iOS.
 3. **Três níveis de botão, pelo estilo e não pelo tamanho:**
 
    | Nível | Classe | Aparência | Quando |
    |---|---|---|---|
-   | Principal | `.btn` | lente com véu e texto na cor do destaque | a ação mais provável da tela |
-   | Secundário | `.btn.ghost` | lente clara, texto na cor do texto | as outras ações; **todo botão que se repete por linha ou cartão** |
+   | Principal | `.btn` | âmbar cheio (`--fill`), texto petróleo, a faixa de baixo mais escura | a ação mais provável da tela |
+   | Secundário | `.btn.ghost` | papel, contorno e texto na cor do texto | as outras ações; **todo botão que se repete por linha ou cartão** |
    | Terciário | `.linkbtn` | texto sublinhado leve, na cor do texto | Limpar filtros, Editar, links de grupo (TCGplayer ↗) |
    | Destrutivo | `.btn.danger`, `.linkbtn.danger` | vermelho | Remover, Excluir (nunca como principal) |
 
@@ -118,18 +120,49 @@ noite, a chamada de um lado e o placar ao vivo do outro. Dela saiu só a composi
 
 ## Tokens
 
-Use sempre os tokens, nunca cor solta (`cardline/web/CLAUDE.md`). Os do vidro ficam no `glass.css`, redefinidos no
+Use sempre os tokens, nunca cor solta (`cardline/web/CLAUDE.md`). Os do caderno ficam no `campo.css`, redefinidos no
 tema escuro em dois lugares: `@media (prefers-color-scheme: dark)` e `:root[data-theme="dark"]`.
 
 | Token | Para |
 |---|---|
-| `--glass`, `--glass-rim`, `--glass-drop`, `--edge` | painéis, diálogos, menus |
-| `--lens`, `--lens-rim`, `--lens-glow`, `--spec` | botões e a lente da opção marcada |
-| `--tint` | o véu da cor do destaque (só na ação principal e em avisos não lidos) |
-| `--bar` | as barras que ficam por cima da página (filtros grudados no topo, menu de baixo) |
+| `--ink` | o contorno de tudo e a opção marcada (petróleo no claro, quase preto no escuro) |
+| `--panel`, `--panel-2`, `--bg`, `--lo` | o papel, o papel de dentro (campo, aba de trás), o fundo da página e a faixa de baixo que dá o volume |
+| `--sheet`, `--press`, `--press-down` | a sombra das superfícies, a dos botões e a do botão apertado |
+| `--fill`, `--fill-lo`, `--fill-ink` | o âmbar da ação principal (só nela) |
+| `--meter`, `--meter-low` | os quadradinhos cheios das barras e o de quando está baixo |
+| `--pixel`, `--body` | a letra pixel (Jersey 10) e a do texto (Rubik) |
 | `--s-now`, `--s-spent`, `--s-open`, `--s-sealed`, `--net-*` | as séries dos gráficos e as redes (veja "Cores dos gráficos") |
 | `--dot-ring` | o anel dos pontos dos gráficos |
 | `--on` | a chave ligada (`.switch`): o verde da chave do iPhone, nunca a cor do destaque |
+
+## O caderno de campo (22/12/2026, pedido do dono)
+
+O vidro saiu porque era do cardline e porque o desfoque e a sombra macia brigavam com a cena em pixel. Antes de
+escolher, o dono viu três caminhos aplicados à mesma tela: **A, o caderno de campo** (o escolhido), **B, o terminal da
+madrugada** (petróleo, linhas finas e letra pixel em tudo; mais original, mas frio e cansativo no texto longo) e **C, as
+placas da clareira** (madeira, pergaminho e corações; o mais batido, pesado no celular). A página de entrada fica como
+está (o dono: "a landing page tá boa, não mexe nela").
+
+- **A construção:** contorno de 2 px na cor `--ink`, a faixa `--lo` de 3 a 5 px embaixo de cada superfície e a sombra
+  dura de 3 a 7 px para baixo, sem desfoque. Os cantos têm 6 a 10 px. Botão apertado desce 2 px e a sombra encolhe.
+- **A cor:** o âmbar só na ação principal. A opção marcada vira tinta. A cor do assunto (a raridade, o elemento) fica
+  dentro dos itens, como era.
+- **A letra:** Rubik no texto e Jersey 10 nos títulos, nos nomes, no menu de cinco e nos rótulos curtos (a pixel pede
+  uns 40% a mais de tamanho). A Jersey tem todos os acentos.
+- **A cena não muda:** nem o tamanho, nem a moldura (no computador, 540 × 862; no celular, a largura do cartão). O
+  conteúdo dela é mídia e fica igual nos dois temas, inclusive as pílulas por cima (papel claro com contorno) e o menu de
+  cinco quando fica por cima da cena.
+- **O computador largo (1600 px ou mais), nos lugares em pé:** três colunas, a ficha e o menu à esquerda (300 a 360 px),
+  a cena no meio e o conteúdo à direita com o resto da largura, até 1720 px. A ficha e a cena ficam presas no alto: o
+  menu não some quando a lista é longa (a reclamação de antes: em 1920, a página ocupava 1220 px, a cena deixava um vão
+  embaixo e o menu ficava no meio da coluna da direita; a sugestão #27 pedia "a interface maior"). Entre 960 e 1599 px
+  continua em duas colunas: em 1440, a terceira coluna deixava o mapa com 436 px, menor que os 630 de antes. Os lugares
+  baixos e a Ficha de talentos seguem como eram (largura de 1220 px), para a cena não mudar de escala.
+- **As fontes:** [Papaya Plaza Game UI, de Anni Runge](https://dribbble.com/shots/27831571-Papaya-Plaza-Game-UI) (a
+  referência do dono: a moldura em duas camadas, a sombra dura, o botão com a faixa de baixo, as abas de fichário e o
+  item com ícone num quadrado; não veio a caixa alta pixel em todo o texto, que não aguenta o português longo do jogo),
+  [Pixel Art 9-Slicer para CSS](https://alanrobinsondev.itch.io/9slice-pixel-art-4css) e os pacotes de interface
+  aconchegante em 9-slice (a borda nítida que estica com o texto).
 
 ## Componentes
 
@@ -354,9 +387,13 @@ mesmo em todos os gráficos:
   uma frase longa (o ofício dos moradores) estendia a linha para fora do cartão e o "Tirar" caía em cima do texto.
   Além do `flex: 1; min-width: 0` no `.runrow`, a lista precisa de `white-space: normal` nesses spans. No celular, o
   botão desce para baixo do nome (como no `.petranch`).
-- **O `app.css` ganha do `glass.css`.** Uma regra mais específica do `app.css` passa por cima da do vidro. Já
-  aconteceu com o fundo vermelho do deslizar (`.swipe-act.right button`) e com a borda dourada do funil aberto
-  (`.filtertoggle[aria-expanded]`). No vidro, use a mesma especificidade ou maior e zere `border-color`.
+- **O `app.css` ganha do `campo.css`.** Uma regra mais específica do `app.css` passa por cima da do caderno (no vidro,
+  aconteceu com o fundo vermelho do deslizar e com a borda dourada do funil aberto; no caderno, com a borda âmbar da aba
+  atual, `nav.tabs a[aria-current]`). Use a mesma especificidade ou maior e acerte o `border-color`.
+- **Borda nova muda a cena.** A cena do bichinho no celular mede a largura do pai (376 px a 390, 306 a 320): uma borda
+  ou um recuo a mais no `.petcard` a encolhe. O contorno grosso do caderno é `box-shadow`, nunca `border`.
+- **Seletor genérico vaza para a entrada.** O `letter-spacing` de um `h1` solto quebrou o título da entrada em quatro
+  linhas. As regras do caderno ficam presas em `#app`, e a entrada se compara pixel a pixel (com o movimento parado).
 - **`patch()` compara o HTML.** Um id que muda a cada chamada (contador, `Date.now()`) faz o polling redesenhar
   tudo: o tooltip some e o formulário aberto perde o que foi digitado. Use ids fixos e, num diálogo com formulário
   aberto, não redesenhe (`openSealed(key, keep)`).

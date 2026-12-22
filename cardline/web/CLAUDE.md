@@ -60,21 +60,15 @@ Os testes não rodam o JavaScript da página.
 As regras do visual (hierarquia dos botões, campos, listas, detalhes, gráficos, tabelas, imagens) e as armadilhas que
 já quebraram o layout estão em `docs/design.md`. Leia antes de mexer, e atualize quando criar um padrão novo.
 
-- **Estilo vidro (teste):** `glass.css`, carregado depois do `app.css`, refaz os tokens e as superfícies em vidro
-  translúcido sobre um fundo vivo nas cores da marca: o `#bgfx` do `index.html` tem oito
-  vaga-lumes em pixel que sobem e descem devagar (CSS puro, parado com o "reduzir movimento"; a paralaxe
-  com a rolagem e o mouse saiu porque falhava). Os botões são lentes de vidro claro (`--lens`, `--lens-rim`,
-  `--lens-glow` e o reflexo no `::before`); o de destaque ganha só um véu e o texto na cor do destaque (`--tint`).
-  Nada colorido fica atrás de uma superfície de vidro, porque o desfoque espalha a cor: ao deslizar a carta, os botões
-  Editar e Remover são lentes que surgem com o arraste (`--swl`/`--swr`, postos pelo `setSwipe`).
-  Nos seletores (`.seg`), nas abas e no menu de baixo, a opção marcada fica numa lente só (`.glider`, do `glide()`), que
-  escorre de uma opção para a outra seguindo o `aria-pressed`/`aria-current`: grupo novo com esses atributos já ganha o
-  efeito, sem código.
-  **Hierarquia (como o Liquid Glass da Apple):** a cor do destaque vai só na ação principal da tela (`.btn`; uma, no
-  máximo duas por tela). A secundária é `.btn.ghost` (lente clara) e a terciária é `.linkbtn` (texto). Botão que se
-  repete em cada linha ou cartão é sempre `ghost`. Opção marcada (seletor, chip, filtro aberto) é uma lente mais cheia,
-  sem cor. Os campos (`input`, `select`) não são lentes: são um poço raso no vidro, sem desfoque próprio.
-  Para voltar ao estilo de antes, tire o `<link>` do `index.html`. Superfície nova usa os tokens e já entra no vidro.
+- **Estilo caderno de campo:** `campo.css`, carregado depois do `app.css` (no lugar do vidro de antes, 22/12/2026),
+  refaz os tokens e as superfícies: papel creme (petróleo no escuro), contorno de 2 px na cor `--ink` e sombra dura, sem
+  desfoque. O contorno é `box-shadow` em cima da borda de 1 px do `app.css`, para nenhuma caixa mudar de tamanho (a cena
+  do bichinho mede o pai). Os botões são gordinhos (`--press`, a faixa `--lo` embaixo) e afundam 2 px ao toque; o
+  principal é o único em âmbar (`--fill`). A opção marcada (seletor, chip, filtro, a aba de baixo) vira tinta: fundo
+  `--ink` no claro e `--text` no escuro, sem cor. A letra é Rubik no corpo e Jersey 10 (`--pixel`) nos títulos de
+  `#app`, nos nomes e nos rótulos curtos; nunca em parágrafo. O `#bgfx` (os vaga-lumes) só aparece no escuro. O `glide()`
+  do `app.js` não roda sem `--lens`, então não há `.glider`. A página de entrada (`landing.css`) não usa nada daqui:
+  regra nova com seletor genérico (`h1`, `button`) vaza para ela; prenda em `#app` e compare a entrada pixel a pixel.
 
 - As cores são tokens em `:root` (`--bg`, `--panel`, `--text`, `--muted`, `--accent`, `--up`, `--down`...),
   redefinidos para o tema escuro em dois lugares: `@media (prefers-color-scheme: dark)` e
