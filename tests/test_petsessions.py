@@ -25,9 +25,6 @@ def quiet_time() -> float:
 
 @pytest.fixture
 def settings(tmp_path, monkeypatch):
-    monkeypatch.setattr("cardline.money.usd_brl", lambda s: (5.0, "2026-10-12"))
-    monkeypatch.setattr("cardline.server.usd_brl", lambda s: (5.0, "2026-10-12"))
-    monkeypatch.setattr("cardline.server.Runner.start", lambda self: None)
     monkeypatch.setattr(petlive, "_VER", {})
     monkeypatch.setattr(petlive, "_REPLAYS", type(petlive._REPLAYS)())
     return Settings(root=tmp_path, admin_email="dono@teste.dev")

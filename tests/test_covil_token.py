@@ -15,8 +15,6 @@ pytestmark = pytest.mark.contas  # aqui o login é o de verdade
 
 @pytest.fixture
 def world(tmp_path, monkeypatch):
-    monkeypatch.setattr("cardline.money.usd_brl", lambda s: (5.0, "2026-12-04"))
-    monkeypatch.setattr("cardline.server.usd_brl", lambda s: (5.0, "2026-12-04"))
     settings = Settings(root=tmp_path, admin_email="dono@teste.dev")
     con = db.connect(settings.db_path)
     user = auth.upsert_user(con, "amiga@teste.dev", "Amiga Souza")

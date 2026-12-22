@@ -24,9 +24,6 @@ def quiet_time() -> float:
 
 @pytest.fixture
 def world(tmp_path, monkeypatch):
-    monkeypatch.setattr("cardline.money.usd_brl", lambda s: (5.0, "2026-12-10"))
-    monkeypatch.setattr("cardline.server.usd_brl", lambda s: (5.0, "2026-12-10"))
-    monkeypatch.setattr("cardline.server.Runner.start", lambda self: None)
     settings = Settings(root=tmp_path, admin_email="dono@teste.dev")
     con = db.connect(settings.db_path)
     petsessions.clear()

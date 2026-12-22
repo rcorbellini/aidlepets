@@ -1185,11 +1185,8 @@ def _pulls(con: sqlite3.Connection) -> None:
 
 
 def _social(con: sqlite3.Connection) -> None:
-    """Seguir, o feed e os rankings: a chave de aparecer nos rankings e os cards do que já aconteceu."""
-    from . import feed
-
+    """Seguir, o feed e os rankings: a chave de aparecer nos rankings (os cards do feed ficaram no cardline)."""
     _add_column(con, "users", "ranked", "INTEGER NOT NULL DEFAULT 0")
-    feed.backfill(con)
 
 
 def _list_modes(con: sqlite3.Connection) -> None:
@@ -1203,16 +1200,8 @@ def _list_modes(con: sqlite3.Connection) -> None:
 
 
 def _close_live_lists(con: sqlite3.Connection) -> None:
-    """A lista viva sai, por enquanto, e a lista passa a ter a visibilidade da conta. A viva vira fechada com as
-    cartas de agora (as que o filtro pegava ficam, à mão), e a privada passa a aparecer para quem vê a coleção."""
-    from . import lists  # lists usa o db: aqui dentro, sem import circular
-    for lst in con.execute("SELECT * FROM lists WHERE rule IS NOT NULL").fetchall():
-        now = lists.members(con, lst)
-        con.execute("DELETE FROM list_cards WHERE list_id = ?", (lst["id"],))
-        con.executemany("INSERT INTO list_cards(list_id, card_id, qty) VALUES (?, ?, ?)",
-                        [(lst["id"], cid, qty) for cid, qty in now.items()])
+    """A lista viva saiu (o cardline guarda as listas; um banco do aidlepets já nasce depois desta migração)."""
     con.execute("UPDATE lists SET rule = NULL, live = 0, public = 1")
-
 
 def _collection_edits(con: sqlite3.Connection) -> None:
     """A coleção editável: a cópia de uma pipeline guarda a carta do scan e se foi corrigida na coleção (a tabela
@@ -1447,32 +1436,6 @@ def price_usd(row: sqlite3.Row | dict, foil: bool) -> float | None:
     if foil:
         return row["usd_foil"] if row["usd_foil"] is not None else row["usd"]
     return row["usd"] if row["usd"] is not None else row["usd_foil"]
-
-
-def record_value(con: sqlite3.Connection, user_id: int | None = None) -> None:
-    """Grava o valor da coleção de hoje pelos preços atuais, por jogo (um ponto por dia: a última gravação do dia vale).
-
-    Chamado quando os preços mudam (atualizar preços, sincronizar: aí sem `user_id`, para todos) e quando a coleção
-    de alguém muda (pipeline registrada ou excluída, carta avulsa, selado), para o último ponto do gráfico ser o
-    valor que as Estatísticas mostram. Um jogo que a pessoa nunca usou não ganha pontos zerados."""
-    from . import feed
-    from .games import GAMES
-
-    users = [user_id] if user_id is not None else [r[0] for r in con.execute("SELECT id FROM users")]
-    for uid in users:
-        for game in GAMES:
-            cards_usd, sealed, n = collection_value(con, uid, game)
-            if not n and sealed is None and con.execute("SELECT 1 FROM user_values WHERE user_id = ? AND game = ?",
-                                                        (uid, game)).fetchone() is None:
-                continue
-            with con:
-                con.execute("INSERT INTO user_values(user_id, game, day, cards_usd, sealed_usd, cards, recorded_at)"
-                            " VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(user_id, game, day) DO UPDATE SET"
-                            " cards_usd = excluded.cards_usd, sealed_usd = excluded.sealed_usd, cards = excluded.cards,"
-                            " recorded_at = excluded.recorded_at", (uid, game, now()[:10], cards_usd, sealed, n, now()))
-            feed.value_milestones(con, uid, game)  # passou de um número redondo: um card no feed
-    if user_id is not None:  # a coleção mudou (não só os preços): as listas podem ter avançado
-        feed.check_lists(con, user_id)
 
 
 def _sealed_origin(con: sqlite3.Connection) -> None:

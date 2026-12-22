@@ -75,9 +75,6 @@ def test_the_biography_tells_the_life_in_order():
 
 
 def test_the_pet_page_carries_the_signature(tmp_path, monkeypatch):
-    monkeypatch.setattr("cardline.money.usd_brl", lambda s: (5.0, "2026-12-19"))
-    monkeypatch.setattr("cardline.server.usd_brl", lambda s: (5.0, "2026-12-19"))
-    monkeypatch.setattr("cardline.server.Runner.start", lambda self: None)
     settings = Settings(root=tmp_path, admin_email="dono@teste.dev")
     con = db.connect(settings.db_path)
     boss = auth.upsert_user(con, "dono@teste.dev", "Dono Silva")

@@ -18,7 +18,6 @@ class FakeResponse:
 
 @pytest.fixture
 def settings(tmp_path, monkeypatch):
-    monkeypatch.setattr("cardline.server.Runner.start", lambda self: None)
     return Settings(root=tmp_path, admin_email="dono@teste.dev")
 
 
