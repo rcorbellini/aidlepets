@@ -95,3 +95,47 @@ def test_the_page_no_longer_carries_the_cardline_brand(site):
     for path in ("/brand/simbolo.svg", "/brand/nome-escuro.svg", "/brand/nome-claro.svg", "/landing/bosque-noite.webp",
                  "/fontes/jersey-10.woff2", "/icon-512.png"):
         assert client.get(path).status_code == 200, path
+
+
+def test_the_arena_top_is_the_last_arena_night_with_who_fought_it(tmp_path):
+    """O placar da última Noite da agenda (22/12/2026, o dono), com o bichinho que lutou, mesmo que seja um morador do rancho."""
+    from cardline import petnoite
+    con = db.connect(tmp_path / "noite.db")
+    now = time.time()
+    assert petshowcase.build(con, now)["tops"]["arena"] == []
+    start = petnoite._scheduled(now) - petnoite.WEEK
+    ids, pids = {}, {}
+    for name in ("Ana", "Bia", "Caio"):
+        ids[name] = auth.upsert_user(con, f"{name.lower()}@teste.dev", name).id
+        pet.hatch(con, ids[name], None, f"Bicho{name}")
+        pids[name] = con.execute("SELECT id FROM pets WHERE user_id = ?", (ids[name],)).fetchone()[0]
+    with con:  # o da Bia foi para o rancho depois da Noite, e outro virou o ativo
+        con.execute("UPDATE pets SET stash = ? WHERE id = ?", (pet._iso(now), pids["Bia"]))
+        con.execute("UPDATE users SET ranked = 0 WHERE id = ?", (ids["Caio"],))
+    pet.derive(con, ids["Bia"], None, None, "Outro", wild=7)
+    with con:
+        con.execute("UPDATE pets SET stash = NULL WHERE name = 'Outro'")
+
+    def cycle(at, points):
+        log = {"cycle": 1, "scores": {str(ids[n]): {"pontos": p} for n, p in points.items()},
+               "who": {str(ids[n]): f"Bicho{n}" for n in points}, "pets": {str(ids[n]): pids[n] for n in points}}
+        cols = {r["name"]: r for r in con.execute("PRAGMA table_info(pet_battles)")}
+        row = {"at": pet._iso(at), "log": json.dumps(log)}
+        for c, r in cols.items():
+            if c not in row and r["notnull"] and r["dflt_value"] is None and not r["pk"]:
+                row[c] = pids["Ana"] if "INT" in r["type"] else ""
+        with con:
+            con.execute(f"INSERT INTO pet_battles ({', '.join(row)}) VALUES ({', '.join('?' * len(row))})", list(row.values()))
+    cycle(start + 60, {"Ana": 5, "Bia": 9, "Caio": 50})
+    cycle(start + 300, {"Ana": 2, "Bia": 1})
+    cycle(start - 3600, {"Ana": 99})  # fora da Noite não conta
+    d = petshowcase.build(con, max(now, start + petnoite.STAY + petnoite.SETTLE + 1))
+    assert d["tops"]["arena"] == [{"id": pids["Bia"], "value": 10}, {"id": pids["Ana"], "value": 7}]
+    assert d["pets"][pids["Bia"]]["name"] == "BichoBia" and d["night"]
+
+
+def test_the_tab_icon_carries_its_version(site):
+    import re
+    client, *_ = site
+    icons = re.findall(r'href="(/(?:favicon|icon)[^"]+)"', client.get("/").text)
+    assert len(icons) == 3 and all("?v=" in i for i in icons) and all(client.get(i).status_code == 200 for i in icons)

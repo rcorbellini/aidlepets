@@ -1,7 +1,7 @@
 // A página de entrada: os primeiros do servidor (GET /api/pet/vitrine, aberto) no palco e na lista, a semana e o recado
 // para o agente. O palco é o do jogo: os mesmos desenhos (petPortraitHtml, petImg, do app.js), só ampliados.
 const landing = (() => {
-  const UNITS = { nivel: ['', n => nint(n)], arena: ['Troféus de 1º do dia na Arena', n => nint(n)], defesa: ['Recorde na defesa dos lugares', n => nint(n)] };
+  const UNITS = { nivel: ['', n => nint(n)], arena: ['Pontos na última Noite da Arena', n => nint(n)], defesa: ['Recorde na defesa dos lugares', n => nint(n)] };
   const TURN = 9000;  // de quanto em quanto tempo o palco troca sozinho, até a pessoa escolher alguém
   let data = null, by = 'nivel', on = null, timer = null, started = false;
 
@@ -16,12 +16,12 @@ const landing = (() => {
   }
   function rows() {
     const [unit, fmt] = UNITS[by];
-    $('#ld-unit').textContent = unit;
+    $('#ld-unit').textContent = by === 'arena' && data.night ? `Pontos na Noite da Arena de ${data.night.slice(8)}/${data.night.slice(5, 7)}` : unit;
     $('#ld-rows').innerHTML = data.tops[by].map((r, i) => {
       const p = data.pets[r.id];
       return `<li><button type="button" data-pet="${r.id}" aria-pressed="${r.id === on}"><span class="ld-n">${i + 1}</span>${petImg(p.sprite, 'ld-mini', true)}
         <span class="ld-who"><b>${esc(p.name)}</b><small>${esc(p.element_label)} · ${esc(p.stage_label)}</small></span><span class="ld-v">${fmt(r.value)}</span></button></li>`;
-    }).join('') || '<li class="ld-none">Ninguém pontuou ainda. O primeiro lugar está livre.</li>';
+    }).join('') || `<li class="ld-none">${by === 'arena' ? 'A próxima Noite da Arena é no sábado, às 20h. O primeiro lugar está livre.' : 'Ninguém pontuou ainda. O primeiro lugar está livre.'}</li>`;
     document.querySelectorAll('#ld-top5 [data-top]').forEach(b => b.setAttribute('aria-pressed', b.dataset.top === by));
   }
   function mark() { document.querySelectorAll('#ld-rows [data-pet]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.pet === on)); }
