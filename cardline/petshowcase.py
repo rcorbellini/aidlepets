@@ -39,6 +39,16 @@ def week() -> list[dict]:
             item("hora", "Hora dos Chefes", "Todos os chefões ao mesmo tempo, um em cada lugar do mapa.", pethora)]
 
 
+def last_night(con: sqlite3.Connection, now: float) -> tuple[dict | None, dict[int, tuple[str, int]]]:
+    """A última Noite da Arena da agenda que já fechou, e, de cada conta do placar, o bichinho que mais pontuou por ela (o nome) e
+    os pontos da conta. As Noites chamadas no painel não contam: um teste de quinze minutos apagaria o placar do sábado."""
+    done = [n for n in petnoite.nights(now - petnoite.BACK, now) if n["session"] is None and n["end"] + petnoite.SETTLE <= now]
+    if not done:
+        return None, {}
+    tally = pet.arena_tally(con, done[-1]["start"], done[-1]["end"])
+    return done[-1], {uid: (t["pets"][0]["name"], t["pontos"]) for uid, t in tally.items() if t["pets"]}
+
+
 def build(con: sqlite3.Connection, now: float) -> dict:
     rows = con.execute(f"SELECT * FROM pets WHERE {pet.LIVE} AND user_id IN ({SHOWN})").fetchall()
     best = {r[0]: r[1] for r in con.execute("SELECT user_id, MAX(best) FROM pet_defense GROUP BY user_id")}
@@ -46,11 +56,29 @@ def build(con: sqlite3.Connection, now: float) -> dict:
     for row in rows:
         state = pet._open(row, now)  # só em memória: ler a vitrine não grava nada
         if not state["dead"]:
-            alive.append((row, state, {"nivel": pet.level_of(state["xp"]), "arena": pet.arena_trophies(con, row["user_id"]),
-                                       "defesa": best.get(row["user_id"]) or 0}))
+            alive.append((row, state, {"nivel": pet.level_of(state["xp"]), "defesa": best.get(row["user_id"]) or 0}))
+    night, scores = last_night(con, now)
+    fought = []  # quem lutou a Noite: o ativo ou um morador do rancho, o que mais pontuou pela conta
+    mine = {}
+    for a in alive:
+        mine.setdefault(a[0]["user_id"], a)
+    shown = {r[0] for r in con.execute(SHOWN)}
+    for uid, (name, points) in scores.items():
+        if uid not in shown:
+            continue
+        a = mine.get(uid)
+        if a is None or a[0]["name"] != name:
+            row = con.execute("SELECT * FROM pets WHERE user_id = ? AND name = ? AND retired_at IS NULL ORDER BY id DESC LIMIT 1",
+                              (uid, name)).fetchone()
+            state = pet._open(row, now) if row else None
+            if state is None or state["dead"]:
+                continue
+            a = (row, state, {"nivel": pet.level_of(state["xp"])})
+        a[2]["arena"] = points
+        fought.append(a)
     tops, chosen = {}, {}
-    for key in ("nivel", "arena", "defesa"):
-        first = sorted((a for a in alive if a[2][key] > 0), key=lambda a: (-a[2][key], -a[1]["xp"], a[0]["id"]))[:TOP]
+    for key, pool in (("nivel", alive), ("arena", fought), ("defesa", alive)):
+        first = sorted((a for a in pool if a[2][key] > 0), key=lambda a: (-a[2][key], -a[1]["xp"], a[0]["id"]))[:TOP]
         tops[key] = [{"id": a[0]["id"], "value": a[2][key]} for a in first]
         chosen.update({a[0]["id"]: a for a in first})
     pets = {}
@@ -60,7 +88,7 @@ def build(con: sqlite3.Connection, now: float) -> dict:
                                           "place_label", "asleep", "sprite")} | {"level": nums["nivel"]}
     day = pet._iso(now - 86400)
     since = (datetime.fromtimestamp(now).astimezone() - timedelta(days=AGENT_DAYS)).isoformat(timespec="seconds")
-    return {"tops": tops, "pets": pets, "week": week(), "totals": {
+    return {"tops": tops, "pets": pets, "week": week(), "night": night and pet._iso(night["start"])[:10], "totals": {
         "pets": len(alive),
         "fights": con.execute("SELECT COUNT(*) FROM pet_battles WHERE at >= ?", (day,)).fetchone()[0],
         "agents": con.execute(f"SELECT COUNT(DISTINCT user_id) FROM api_tokens WHERE last_used >= ? AND user_id IN ({SHOWN})",

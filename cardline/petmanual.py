@@ -19,7 +19,7 @@ import re
 from . import pet, petarena, petcall, pethora, petlive, petnoite, petreunion, petsessions, petchest, petdefense, petdex, petgear, petgoals, petlair, petlegacy, petleague, petpower
 from . import petbehavior, petbond, petidentity, petlean, petmind, petmoments, petranch, petreunion, petshop, petskills, pettalents
 
-VERSION = "2026.12.22.4"  # suba a cada revisão do texto (os programas usam para saber que precisam reler)
+VERSION = "2026.12.22.5"  # suba a cada revisão do texto (os programas usam para saber que precisam reler)
 PATH = "/api/pet/manual"
 
 
@@ -73,7 +73,7 @@ embora, deixando uma herança para o próximo. Quase tudo anda sozinho enquanto 
 escolher e deixar ele no lugar certo.
 
 ### O primeiro dia
-- **Choque o ovo.** Sem nenhum monstrinho, o ovo do rancho é de graça: só dar um nome. Cada pipeline de abertura ou de
+- **Choque o ovo.** Sem nenhum monstrinho, o ovo do rancho já está à espera: é só dar um nome. Cada pipeline de abertura ou de
   cadastro também vira um monstrinho (veja *Ovos, reserva e despedida*).
 - **Escolha o elemento antes que ele escolha.** Ele nasce sem elemento. A primeira afinidade que chegar a
   {_n(pet.AFF_MIN)} vira a **natureza** dele, para sempre. A comida de elemento dá {_n(pet.ITEM_AFF)} de afinidade, e a

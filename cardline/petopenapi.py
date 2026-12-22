@@ -17,7 +17,7 @@ from fastapi.openapi.utils import get_openapi
 
 from . import auth
 
-VERSION = "2026.12.22.4"  # suba quando o contrato mudar (rota, corpo, ação, campo da resposta ou o texto do guia)
+VERSION = "2026.12.22.5"  # suba quando o contrato mudar (rota, corpo, ação, campo da resposta ou o texto do guia)
 CHARGE_REPLAY = (" Nas reprises novas, `replay.charge` tem uma lista por lutador, na ordem do time. Cada mudança traz "
                  "[segundo, fração de garra de 0 a 1] e, quando há gasto, um terceiro valor com a fração antes do poder.")
 SCOPE = "bichinho"
@@ -177,8 +177,8 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
                                  "que um programa precisa saber em `api`. Releia quando `version` mudar."),
     ("GET", "/api/pet/vitrine"): ("Ler", "Os primeiros do servidor",
                                   "O que a página de entrada mostra, aberto também a quem não tem token: em `tops`, os cinco primeiros "
-                                  "por nível (`nivel`), por troféus da Arena (`arena`) e por recorde da defesa (`defesa`), cada um com o "
-                                  "`id` e o `value`; em `pets`, os dados de cada um; em `totals`, os bichinhos vivos, as lutas das "
+                                  "por nível (`nivel`), por pontos da conta na última Noite da Arena (`arena`; o dia em `night`) e por recorde "
+                                  "da defesa (`defesa`), cada um com o `id` e o `value`; em `pets`, os dados de cada um; em `totals`, os bichinhos vivos, as lutas das "
                                   "últimas 24 horas e as contas com agente nos últimos 7 dias; em `week`, os encontros fixos da semana. "
                                   "Muda no máximo uma vez por minuto."),
     ("GET", "/api/pet/changelog"): ("Ler", "O histórico de publicações",

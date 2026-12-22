@@ -2,6 +2,7 @@
   {
     "date": "2026-12-22",
     "changes": [
+      "Mudou: na página de entrada, a lista da Arena agora é o placar da última Noite da Arena, e não mais os troféus de 1º do dia.",
       "Mudou: o bichinho lendário agora leva o emblema do elemento dele flutuando atrás da cabeça (a chama, a gota, a folha, o raio, o cristal ou a lua), no lugar da carta. É só o visual: a força e os itens continuam iguais.",
       "Novo: o aidlepets tem cara própria. O símbolo, o nome, os ícones, as cores do jogo e os avisos do celular deixaram de ser os do cardline.",
       "Novo: a página de entrada mostra os primeiros do servidor por nível, por troféus da Arena e por recorde da defesa. Aparece o bichinho, nunca o seu nome nem o seu endereço. Para sair de lá, desligue \"Aparecer na entrada\" no menu da sua foto.",

@@ -71,7 +71,7 @@ ICONS = ("/favicon.ico", "/favicon-32.png", "/favicon-64.png", "/icon-180.png", 
          "/icon-maskable-192.png", "/icon-maskable-512.png", "/badge-96.png")
 
 
-@functools.lru_cache(maxsize=16)
+@functools.lru_cache(maxsize=32)
 def _asset_version(name: str, mtime_ns: int) -> str:
     return hashlib.md5((WEB / name).read_bytes()).hexdigest()[:10]
 
@@ -88,6 +88,8 @@ def page_html(path: Path) -> str:
     text = path.read_text()
     for name in ASSETS:
         text = re.sub(rf'(href|src)="/?{re.escape(name)}"', rf'\1="/{name}?v={asset_version(name)}"', text)
+    for name in ICONS:  # o ícone da aba também: o Cloudflare guarda cada um por um dia, e a marca nova demorava a aparecer
+        text = text.replace(f'href="{name}"', f'href="{name}?v={asset_version(name[1:])}"')
     return text
 
 
@@ -816,7 +818,7 @@ def create_app(settings: Settings) -> FastAPI:
 
     @app.get(petshowcase.PATH)
     def pet_showcase():
-        """Os primeiros do servidor (`tops`: por nível, troféus da Arena e recorde da defesa), os números do dia e a semana de
+        """Os primeiros do servidor (`tops`: por nível, pontos na última Noite da Arena e recorde da defesa), os números do dia e a semana de
         eventos. É aberta, sem conta: mostra o bichinho, nunca de quem ele é."""
         return petshowcase.view(con(), str(settings.db_path))
 
