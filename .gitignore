@@ -1,8 +1,28 @@
-# a montagem da esteira (o núcleo do Cardline com os pets daqui), .github/actions/montar
-_montagem/
-# o que o Cardline nunca põe no git
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# cardline: dados locais (coleção, preços, cache), saídas das pipelines e vídeos
 data/
 runs/
 videos/
-__pycache__/
-.venv/
+
+# instruções do Claude só desta instalação (servidor de produção, contas)
+CLAUDE.local.md
+prod-runs
+
+# rascunhos e anexos das sessões (imagens do dono, provas de arte): ficam só neste PC
+work/
+.codex-attachments/
+# as cópias para o Codex (AGENTS.md, .codex/agents, .agents/skills) saem das do Claude, que são as que valem e entram no
+# git: CLAUDE.md, .claude/agents/ e .claude/skills/. Agente ou skill novo entra lá
+AGENTS.md
+.codex/
+.agents/

@@ -68,3 +68,22 @@ def test_cardline_without_the_pet_points_the_page_to_aidlepets(tmp_path, no_netw
     # sem a chave, nada muda: o bichinho continua no cardline
     with TestClient(create_app(Settings(root=tmp_path / "b", aidlepets_url="https://aidlepets.com"))) as client:
         assert client.get("/api/meta").json()["pets_url"] == ""
+
+
+def test_the_rehearsal_runs_without_the_agenda_and_without_phone_notices(tmp_path, monkeypatch, no_network):
+    import time
+    from cardline import push, server
+
+    def no_real_push(*a, **k):
+        raise AssertionError("o ensaio não monta o envio dos avisos")
+
+    monkeypatch.setattr(push, "PushJob", no_real_push)
+    ticks = []
+    monkeypatch.setattr(server.petrupture, "reserve", lambda c, when: ticks.append(when))
+    settings = for_site(Settings(root=tmp_path), "aidlepets")
+    settings.rehearsal = True
+    with TestClient(create_app(settings)) as client:
+        time.sleep(0.3)
+        # a cópia leva as inscrições dos celulares de verdade: o ensaio não manda nada
+        assert client.post("/api/push/test").status_code == 409
+    assert ticks == []  # e a agenda do bichinho não roda na cópia
