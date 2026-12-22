@@ -96,8 +96,8 @@ etiqueta `publicar`). Depois ela comenta o resultado na issue e a fecha. O corpo
   milestone, que ele abre, e fecha a atual (`scripts/ci/versao.py`). "Nada a publicar" e publicação que falhou não fecham
   a versão. Se o job falhar, a publicação vale do mesmo jeito, a issue avisa e a milestone segue aberta; dá para rodar na
   mão com `scripts/ci/versao.py <commit>` (`--ensaio` mostra antes o que faria).
-- **As dependências:** a cópia usa o `.venv` de `~/cardline`. Se o `uv.lock` mudou, rode `uv sync` (com os extras do
-  CLAUDE.md) na pasta de trabalho antes de pedir a publicação. A suíte da cópia acusa um pacote faltando.
+- **As dependências:** a cópia usa o `.venv` de `~/aidlepets`. Se o `uv.lock` mudou, rode `git pull --ff-only` e `uv sync`
+  em `~/aidlepets` antes de pedir a publicação. A suíte da cópia acusa um pacote faltando.
 
 ## O aidlepets na produção
 
@@ -162,7 +162,6 @@ A ordem importa: nenhuma ação no bichinho pode chegar ao banco do Cardline dep
    ```
    cd ~/aidlepets && uv run python -c "import sqlite3,sys; sqlite3.connect(sys.argv[1]).backup(sqlite3.connect(sys.argv[2]))" \
      ~/cardline/data/cardline.db ~/aidlepets/data/cardline.db   # o backup do sqlite, sem o comando sqlite3 (não está no PC)
-   [ -f ~/cardline/data/segredo.key ] && cp ~/cardline/data/segredo.key ~/aidlepets/data/   # só se existir
    cp -r ~/cardline/data/google ~/cardline/data/push ~/aidlepets/data/   # o login do Google e a chave dos avisos (se existirem)
    mkdir -p ~/aidlepets/data/cache && cp -al ~/cardline/data/cache/images ~/aidlepets/data/cache/   # as imagens das cartas (a cor dos bichinhos), por hardlink
    cp -r ~/cardline/data/fotos ~/aidlepets/data/                 # as fotos de perfil enviadas (se existir)

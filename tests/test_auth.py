@@ -4,7 +4,7 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
-from cardline import auth, db, youtube
+from cardline import auth, db, google
 from cardline.config import Settings
 from cardline.server import create_app
 
@@ -22,10 +22,10 @@ class FakeGoogle:
     def __init__(self, monkeypatch):
         self.email = None
         self.polls = 0
-        monkeypatch.setattr(youtube, "_request", self.request)
+        monkeypatch.setattr(google, "_request", self.request)
 
     def request(self, method, url, **kwargs):
-        if url == youtube.DEVICE_URL:
+        if url == google.DEVICE_URL:
             assert kwargs["form"]["scope"] == auth.SCOPE
             return 200, {}, {"device_code": "dc", "user_code": "ABCD-EFGH", "verification_url": "https://www.google.com/device",
                              "expires_in": 1800, "interval": 0}
@@ -38,7 +38,7 @@ class FakeGoogle:
 @pytest.fixture
 def settings(tmp_path, monkeypatch):
     s = Settings(root=tmp_path, admin_email="dono@teste.dev")
-    youtube.save_client(s, "123-abc.apps.googleusercontent.com", "segredo")
+    google.save_client(s, "123-abc.apps.googleusercontent.com", "segredo")
     return s
 
 
@@ -86,13 +86,13 @@ def test_only_the_admin_invited_and_allowed_emails_get_in(settings, monkeypatch)
 
 
 def test_without_an_id_token_the_account_comes_from_userinfo(settings, monkeypatch):
-    def google(method, url, **kwargs):
-        if url == youtube.TOKEN_URL:
+    def fake(method, url, **kwargs):
+        if url == google.TOKEN_URL:
             return 200, {}, {"access_token": "tok"}
         assert url == auth.USERINFO_URL and kwargs["headers"]["Authorization"] == "Bearer tok"
         return 200, {}, {"email": "Alguem@Gmail.com", "email_verified": True, "name": "Alguém"}
 
-    monkeypatch.setattr(youtube, "_request", google)
+    monkeypatch.setattr(google, "_request", fake)
     assert auth.poll_login(settings, "dc") == {"email": "alguem@gmail.com", "name": "Alguém", "picture": None}
 
 
@@ -118,13 +118,13 @@ def test_on_the_public_address_the_google_button_signs_in(settings, monkeypatch)
     auth.save_web_client(settings, "web-123.apps.googleusercontent.com", "segredo-web")
     exchanged = {}
 
-    def google(method, url, **kwargs):
-        assert url == youtube.TOKEN_URL
+    def fake(method, url, **kwargs):
+        assert url == google.TOKEN_URL
         exchanged.update(kwargs["form"])
         return 200, {}, {"id_token": jwt({"iss": "https://accounts.google.com", "aud": "web-123.apps.googleusercontent.com",
                                           "email": "Dono@Teste.dev", "email_verified": True, "name": "Dono"})}
 
-    monkeypatch.setattr(youtube, "_request", google)
+    monkeypatch.setattr(google, "_request", fake)
     with TestClient(create_app(settings), base_url="https://cardiline.com.br") as client:
         lan = "http://192.168.31.51:8000"  # pela rede de casa (http): entra pelo código
         assert client.get(f"{lan}/api/auth/me").json()["web"] is False
@@ -135,7 +135,7 @@ def test_on_the_public_address_the_google_button_signs_in(settings, monkeypatch)
         q = {k: v[0] for k, v in parse_qs(to.query).items()}
         assert go.status_code == 303 and to.netloc == "accounts.google.com"
         assert q["redirect_uri"] == "https://cardiline.com.br/api/auth/google/callback" and q["code_challenge_method"] == "S256"
-        assert client.get(f"/api/auth/google/callback?state=forjado&code=x", follow_redirects=False).headers["location"].startswith("/?login_erro=")
+        assert client.get("/api/auth/google/callback?state=forjado&code=x", follow_redirects=False).headers["location"].startswith("/?login_erro=")
         back = client.get(f"/api/auth/google/callback?state={q['state']}&code=abc", follow_redirects=False)
         assert back.status_code == 303 and back.headers["location"] == "/" and auth.COOKIE in back.cookies
         assert exchanged["code"] == "abc" and exchanged["redirect_uri"] == q["redirect_uri"] and exchanged["code_verifier"]

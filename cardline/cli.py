@@ -22,23 +22,23 @@ def cmd_serve(s: Settings, a: argparse.Namespace) -> None:
 
 
 def cmd_google(s: Settings, a: argparse.Namespace) -> None:
-    """Salva um cliente OAuth do Google: o de TV (entrar pelo código e conectar o YouTube) ou, com --web, o de
+    """Salva um cliente OAuth do Google: o de TV (entrar pelo código) ou, com --web, o de
     Aplicativo da Web (o botão "Fazer login com o Google" no endereço público, com https)."""
     from getpass import getpass
 
-    from . import auth, youtube
+    from . import auth, google
 
     client_id = a.client_id or input("ID do cliente (…apps.googleusercontent.com): ")
     secret = getpass("Chave secreta do cliente (não aparece ao digitar): ")
     try:
-        (auth.save_web_client if a.web else youtube.save_client)(s, client_id, secret)
+        (auth.save_web_client if a.web else google.save_client)(s, client_id, secret)
     except ValueError as e:
         raise SystemExit(str(e)) from e
     if a.web:
         uri = auth.redirect_uri(s) if s.public_url else "<public_url>/api/auth/google/callback"
         print(f"Cliente web salvo (fora do git). No Google Cloud, o URI de redirecionamento autorizado é {uri}")
     else:
-        print(f"Cliente salvo em {youtube.folder(s) / 'client.json'} (fora do git). Já dá para entrar na página.")
+        print(f"Cliente salvo em {google.folder(s) / 'client.json'} (fora do git). Já dá para entrar na página.")
 
 
 def main(argv: list[str] | None = None) -> None:

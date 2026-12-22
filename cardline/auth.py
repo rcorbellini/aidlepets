@@ -2,8 +2,8 @@
 
 No endereço público (https, `public_url`) a entrada é a de sempre: o botão leva à escolha da conta no Google, que
 volta para /api/auth/google/callback (cliente OAuth do tipo "Aplicativo da Web", em data/google/web.json). Pelo IP
-da rede de casa (http), o Google não aceita esse retorno, então a entrada é pelo fluxo de dispositivo, o mesmo da
-conexão do YouTube e com o mesmo cliente: a página mostra um código para digitar em google.com/device. O Google
+da rede de casa (http), o Google não aceita esse retorno, então a entrada é pelo fluxo de dispositivo, com o
+cliente de data/google/client.json: a página mostra um código para digitar em google.com/device. O Google
 devolve o e-mail da conta; a sessão é um cookie.
 
 Cada pipeline, carta, selado, atualização e histórico de valor tem dono. O que existia antes das contas (ou foi
@@ -15,7 +15,6 @@ from __future__ import annotations
 
 import base64
 import hashlib
-import hmac
 import io
 import json
 import re
@@ -29,7 +28,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from . import db, youtube
+from . import db, google
 from .config import Settings
 
 SCOPE = "openid email profile"
@@ -167,14 +166,6 @@ def prefs(con, user_id: int) -> dict:
     return json.loads(row["prefs"]) if row and row["prefs"] else {}
 
 
-def save_prefs(con, user_id: int, values: dict) -> dict:
-    """Guarda as opções usadas agora (as que não vieram ficam como estavam) e devolve todas."""
-    merged = {**prefs(con, user_id), **values}
-    with con:
-        con.execute("UPDATE users SET prefs = ? WHERE id = ?", (json.dumps(merged), user_id))
-    return merged
-
-
 def by_handle(con, handle: str) -> User | None:
     row = con.execute("SELECT * FROM users WHERE handle = ? COLLATE NOCASE", (handle.strip().lstrip("@"),)).fetchone()
     return _user(row) if row else None
@@ -241,8 +232,7 @@ def is_admin(con, settings: Settings, user: User) -> bool:
 
 
 def adopt(con, settings: Settings) -> None:
-    """O que não tem dono (de antes das contas, ou criado pela linha de comando) fica com o administrador,
-    inclusive as credenciais do YouTube e do Instagram e os logos."""
+    """O que não tem dono (de antes das contas, ou criado pela linha de comando) fica com o administrador."""
     boss = admin(con, settings)
     if boss is None:
         return
@@ -254,23 +244,10 @@ def adopt(con, settings: Settings) -> None:
         con.execute("UPDATE jobs SET user_id = ? WHERE user_id IS NULL", (boss.id,))
         con.execute("UPDATE OR IGNORE user_values SET user_id = ? WHERE user_id = 0", (boss.id,))
         con.execute("DELETE FROM user_values WHERE user_id = 0")  # o mesmo dia já gravado na conta dele
-    for service in ("youtube", "instagram"):
-        old = settings.data_dir / service / "token.json"
-        new = account_dir(settings, service, boss.id) / "token.json"
-        if old.exists() and not new.exists():
-            new.parent.mkdir(parents=True, exist_ok=True)
-            old.replace(new)
-    logos = settings.data_dir / "logos"
-    if logos.is_dir():
-        mine = account_dir(settings, "logos", boss.id)
-        for f in logos.glob("*.png"):  # os logos de antes das contas
-            mine.mkdir(parents=True, exist_ok=True)
-            if not (mine / f.name).exists():
-                shutil.move(str(f), mine / f.name)
 
 
 def account_dir(settings: Settings, service: str, user_id: int | None) -> Path:
-    """Pasta de um usuário dentro de data/<serviço> (tokens do YouTube e do Instagram, logos, a foto do perfil)."""
+    """Pasta de um usuário dentro de data/<serviço> (a foto do perfil)."""
     base = settings.data_dir / service
     return base / f"u{user_id}" if user_id is not None else base
 
@@ -341,25 +318,25 @@ def allowed(con, settings: Settings, email: str) -> bool:
 
 def start_login(settings: Settings) -> dict:
     """Pede um código ao Google; o usuário abre `verification_url` e digita `user_code`."""
-    cfg = youtube.client(settings)
+    cfg = google.client(settings)
     if cfg is None:
         raise LookupError("O cliente OAuth do Google ainda não foi configurado (veja o README).")
-    code, _, payload = youtube._request("POST", youtube.DEVICE_URL, form={"client_id": cfg["client_id"], "scope": SCOPE})
+    code, _, payload = google._request("POST", google.DEVICE_URL, form={"client_id": cfg["client_id"], "scope": SCOPE})
     if code != 200:
-        raise RuntimeError(f"O Google recusou o pedido de código: {youtube._message(payload)}")
+        raise RuntimeError(f"O Google recusou o pedido de código: {google._message(payload)}")
     return payload  # device_code, user_code, verification_url, expires_in, interval
 
 
 def poll_login(settings: Settings, device_code: str) -> dict | None:
     """Uma consulta ao Google: None enquanto espera; a conta (e-mail, nome, foto) quando autorizou."""
-    cfg = youtube.client(settings)
-    code, _, payload = youtube._request("POST", youtube.TOKEN_URL, form={
+    cfg = google.client(settings)
+    code, _, payload = google._request("POST", google.TOKEN_URL, form={
         "client_id": cfg["client_id"], "client_secret": cfg["client_secret"], "device_code": device_code,
         "grant_type": "urn:ietf:params:oauth:grant-type:device_code"})
     if code == 200:
         claims = id_claims(payload.get("id_token", ""))
         if not claims.get("email") and payload.get("access_token"):  # sem ID token: pergunta ao Google de quem é a conta
-            status, _, info = youtube._request("GET", USERINFO_URL, headers={"Authorization": f"Bearer {payload['access_token']}"})
+            status, _, info = google._request("GET", USERINFO_URL, headers={"Authorization": f"Bearer {payload['access_token']}"})
             claims = info if status == 200 else {}
         return _account(claims)
     error = payload.get("error")
@@ -370,7 +347,7 @@ def poll_login(settings: Settings, device_code: str) -> dict | None:
                               "precisa estar na lista de usuários de teste.")
     if error == "expired_token":
         raise TimeoutError("O código expirou. Peça outro.")
-    raise RuntimeError(f"O Google recusou a entrada: {youtube._message(payload)}")
+    raise RuntimeError(f"O Google recusou a entrada: {google._message(payload)}")
 
 
 def _account(claims: dict) -> dict:
@@ -383,8 +360,8 @@ def _account(claims: dict) -> dict:
 
 
 def web_client(settings: Settings) -> dict | None:
-    """O cliente OAuth do tipo "Aplicativo da Web" (o do YouTube é de TV e não aceita o retorno para a página)."""
-    return youtube._read(settings.data_dir / "google" / "web.json")
+    """O cliente OAuth do tipo "Aplicativo da Web" (o da entrada por código é de TV e não aceita o retorno para a página)."""
+    return google._read(settings.data_dir / "google" / "web.json")
 
 
 def save_web_client(settings: Settings, client_id: str, client_secret: str) -> None:
@@ -392,7 +369,7 @@ def save_web_client(settings: Settings, client_id: str, client_secret: str) -> N
     if not client_id.endswith(".apps.googleusercontent.com") or not client_secret:
         raise ValueError("Use o ID e a chave secreta de um cliente OAuth do Google (o ID termina em "
                          ".apps.googleusercontent.com).")
-    youtube._write(settings.data_dir / "google" / "web.json", {"client_id": client_id, "client_secret": client_secret})
+    google._write(settings.data_dir / "google" / "web.json", {"client_id": client_id, "client_secret": client_secret})
 
 
 def redirect_uri(settings: Settings) -> str:
@@ -412,11 +389,11 @@ def web_login_url(settings: Settings, state: str, verifier: str) -> str:
 def finish_web_login(settings: Settings, code: str, verifier: str) -> dict:
     """Troca o código pela conta (e-mail, nome, foto)."""
     cfg = web_client(settings)
-    status, _, payload = youtube._request("POST", youtube.TOKEN_URL, form={
+    status, _, payload = google._request("POST", google.TOKEN_URL, form={
         "client_id": cfg["client_id"], "client_secret": cfg["client_secret"], "code": code, "code_verifier": verifier,
         "grant_type": "authorization_code", "redirect_uri": redirect_uri(settings)})
     if status != 200:
-        raise RuntimeError(f"O Google recusou a entrada: {youtube._message(payload)}")
+        raise RuntimeError(f"O Google recusou a entrada: {google._message(payload)}")
     claims = id_claims(payload.get("id_token", ""))
     if claims.get("aud") != cfg["client_id"] or claims.get("iss") not in ("https://accounts.google.com", "accounts.google.com"):
         raise RuntimeError("A resposta do Google não é para este aidlepets.")
@@ -569,23 +546,6 @@ def share(con, owner_id: int, email: str) -> None:
                     (owner_id, email.strip().lower(), db.now()))
 
 
-def unshare(con, owner_id: int, email: str) -> None:
-    with con:
-        con.execute("DELETE FROM shares WHERE owner_id = ? AND email = ?", (owner_id, email.strip().lower()))
-
-
-def share_user(con, owner_id: int, user: User) -> None:
-    """Compartilha com uma conta, ao abrir uma negociação com ela. Sem transação própria: roda dentro da de quem chama.
-    Um compartilhamento que já existia pelo e-mail fica como está."""
-    con.execute("INSERT OR IGNORE INTO shares(owner_id, email, created_at, user_id) VALUES (?, ?, ?, ?)",
-                (owner_id, user.email, db.now(), user.id))
-
-
-def unshare_user(con, owner_id: int, user_id: int) -> None:
-    with con:
-        con.execute("DELETE FROM shares WHERE owner_id = ? AND user_id = ?", (owner_id, user_id))
-
-
 def shares(con, owner_id: int) -> list[dict]:
     """Com quem a conta compartilha: o e-mail que o dono digitou ou, se veio de uma negociação, a conta (aí o e-mail
     dela nunca aparece)."""
@@ -607,46 +567,7 @@ def can_view(con, user: User, owner_id: int) -> bool:
         "SELECT 1 FROM follows WHERE follower_id = ? AND followee_id = ? AND status = 'ok'", (user.id, owner_id)).fetchone() is not None
 
 
-def search_people(con, user: User, q: str, limit: int = 6) -> list[dict]:
-    """A busca de @ da nova negociação: quem tem o endereço começando por `q` e que você pode ver (perfil público ou
-    compartilhado com você), sem você. Mínimo de duas letras e só o começo do endereço, para a busca não listar as
-    contas abertas uma a uma. Devolve o endereço, o nome, a foto e quanto a pessoa tem; nunca o e-mail."""
-    q = q.strip().lstrip("@").lower()
-    if len(q) < 2:
-        return []
-    like = q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
-    rows = con.execute(
-        "SELECT * FROM users WHERE id != ? AND handle IS NOT NULL AND handle LIKE ? ESCAPE '\\'"
-        " AND (public = 1 OR EXISTS (SELECT 1 FROM shares s WHERE s.owner_id = users.id AND s.email = ?)"
-        " OR EXISTS (SELECT 1 FROM follows f WHERE f.followee_id = users.id AND f.follower_id = ? AND f.status = 'ok'))"
-        " ORDER BY handle LIMIT ?", (user.id, like, user.email, user.id, limit)).fetchall()
-    return [{"id": r["id"], "handle": r["handle"], "name": r["name"], "picture": picture_of(r),
-             "cards": con.execute("SELECT COUNT(*) FROM collection WHERE user_id = ?", (r["id"],)).fetchone()[0],
-             "sealed": con.execute("SELECT COALESCE(SUM(qty - opened), 0) FROM sealed WHERE user_id = ?",
-                                   (r["id"],)).fetchone()[0]} for r in rows]
-
-
 def can_see(con, settings: Settings, user: User, owner_id: int) -> bool:
     """O `can_view` da página e dos arquivos: o administrador também vê qualquer conta (só ver), para cuidar do
     serviço. A negociação continua no `can_view`, porque lá ver a coleção pede o consentimento do dono."""
     return can_view(con, user, owner_id) or is_admin(con, settings, user)
-
-
-# --- arquivos com link assinado (o Instagram baixa o vídeo sem sessão) ------------------------
-
-
-def _secret(settings: Settings) -> bytes:
-    path = settings.data_dir / "segredo.key"
-    if not path.exists():
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(secrets.token_bytes(32))
-        path.chmod(0o600)
-    return path.read_bytes()
-
-
-def sign(settings: Settings, path: str) -> str:
-    return hmac.new(_secret(settings), path.encode(), hashlib.sha256).hexdigest()[:32]
-
-
-def signed(settings: Settings, path: str, signature: str | None) -> bool:
-    return bool(signature) and hmac.compare_digest(sign(settings, path), signature)

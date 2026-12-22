@@ -2,7 +2,6 @@
 from dataclasses import dataclass
 import math
 
-import cv2
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw
 
@@ -67,6 +66,8 @@ def clean_edges(image, minimum):
     """Limpa filetes de recorte. Algumas espécies têm apêndices naturalmente separados."""
     pixels = np.array(image)
     visible = (pixels[:,:,3] != 0).astype("uint8")
+    import cv2  # do extra `arte` (uv sync --extra arte): só este corte precisa dele
+
     _, labels, stats, _ = cv2.connectedComponentsWithStats(visible, connectivity=8)
     if minimum is None:
         main = int(np.argmax(stats[1:, cv2.CC_STAT_AREA])) + 1
