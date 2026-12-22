@@ -146,7 +146,13 @@ está (o dono: "a landing page tá boa, não mexe nela").
 - **A construção:** contorno de 2 px na cor `--ink`, a faixa `--lo` de 3 a 5 px embaixo de cada superfície e a sombra
   dura de 3 a 7 px para baixo, sem desfoque. Os cantos têm 6 a 10 px. Botão apertado desce 2 px e a sombra encolhe.
 - **A cor:** o âmbar só na ação principal. A opção marcada vira tinta. A cor do assunto (a raridade, o elemento) fica
-  dentro dos itens, como era.
+  dentro dos itens.
+- **A raridade no caderno** (22/12/2026, o dono, sobre a grade de comida: "só uma bordinha do lado e uma borda não
+  sólida no restante não tá combinando em nada com estilo atual"): o item raro é o mesmo cartão de papel, com o contorno
+  de tinta inteiro. O papel puxa a cor da raridade, sólido e sem degradê, e a beirada de baixo vira uma faixa grossa na
+  cor dela. Não há brilho borrado em volta nem anel no ícone. O épico e o lendário mantêm o reflexo que passa, e o
+  lendário mantém as faíscas. O nome fica na cor escura da raridade, porque o degradê dourado some no papel claro. As
+  regras estão no fim do `campo.css` e passam por cima do `.prar` do `app.css`.
 - **A letra:** Rubik no texto e Jersey 10 nos títulos, nos nomes, no menu de cinco e nos rótulos curtos (a pixel pede
   uns 40% a mais de tamanho). A Jersey tem todos os acentos.
 - **A cena não muda:** nem o tamanho, nem a moldura (no computador, 540 × 862; no celular, a largura do cartão). O
@@ -1192,7 +1198,7 @@ aqui fica a história de cada tela.
   de sempre dos jogos desde o Diablo (verde, azul, roxo, dourado), que as pessoas já sabem ler, e as cores são tokens
   (`--rar-incomum` … `--rar-lendario`, mais escuras no claro). A linha de uma lista ganha `.prar .prar-<raridade>` (o
   `.rar` já era a raridade das cartas: não reaproveitar): o comum fica como era; do incomum em diante, o fundo em degradê
-  e a barra na cor à esquerda; o **épico** ganha a borda acesa, o brilho em volta e um reflexo que passa de tempos em
+  e a barra na cor à esquerda (no caderno, desde 22/12/2026, o papel sólido com a faixa embaixo: veja "A raridade no caderno"); o **épico** ganha a borda acesa, o brilho em volta e um reflexo que passa de tempos em
   tempos; o **lendário**, o dourado que pulsa, o reflexo mais rápido e as faíscas piscando. O nome vai na cor (o
   lendário, em degradê dourado), a palavra da raridade vira uma pílula na cor dela (`.rarchip`, `petRarChip`) e o ícone
   (o item, a comida, o item do rancho, a miniatura do bichinho) ganha a moldura. Vale no menu de comer, no baú, na ficha,

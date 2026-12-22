@@ -244,3 +244,27 @@ details.petmore summary { color: var(--text); }
   .pettallwide #pet-side .petsidechips { justify-content: flex-start; }
   .pettallwide #pet-side .pethead { flex-wrap: wrap; }
 }
+
+/* ---- a raridade no caderno (pedido do dono, 22/12/2026: "uma bordinha do lado e uma borda não sólida não combina") ----
+   O item raro é o mesmo cartão de papel, com o contorno de tinta inteiro: o papel puxa a cor da raridade (sólido, sem
+   degradê transparente) e a beirada de baixo, onde o comum tem a sombra do papel, vira uma faixa grossa na cor dela.
+   Nada de brilho borrado em volta: o épico e o lendário se distinguem pelo reflexo que passa e, o lendário, pelas
+   faíscas. O ícone não ganha anel: o cartão já diz a raridade. */
+.prar:not(.prar-comum), .prar.prar-epico, .prar.prar-lendario {
+  background: color-mix(in srgb, var(--rar) 18%, var(--panel)) !important;
+  box-shadow: inset 0 0 0 2px var(--ink), inset 0 -6px 0 var(--rar) !important; border-radius: 6px; }
+.prar.prar-epico { background: color-mix(in srgb, var(--rar) 22%, var(--panel)) !important; }
+.prar.prar-lendario { background: color-mix(in srgb, var(--rar) 30%, var(--panel)) !important; animation: none; }
+.petfoodtile.prar:not(.prar-comum), .petfoodtile.prar.prar-epico, .petfoodtile.prar.prar-lendario {
+  box-shadow: 0 0 0 2px var(--ink), inset 0 -5px 0 var(--rar), 0 3px 0 var(--ink) !important; }
+.petfoodtile.prar:active:not(:disabled) { box-shadow: 0 0 0 2px var(--ink), inset 0 -3px 0 var(--rar), 0 1px 0 var(--ink) !important; }
+.prar .petgearimg, .prar .petdecorimg, .prar .petmini, .prar-epico .petgearimg, .prar-lendario .petgearimg, .prar-epico .petdecorimg,
+.prar-lendario .petdecorimg, .prar-epico .petmini, .prar-lendario .petmini { box-shadow: 0 0 0 2px var(--rar); border-radius: 6px; }
+.prar .petfood { box-shadow: none; }
+/* o nome do lendário em degradê some no papel claro: fica a cor escura da raridade, legível */
+.prar-epico .petoptname > b, .prar-epico .rtitle > b, .prar-epico.petslot > small,
+.prar-lendario .petoptname > b, .prar-lendario .rtitle > b, .prar-lendario.petslot > small {
+  background: none; color: color-mix(in srgb, var(--rar) 55%, var(--text)); }
+.rarchip { border-radius: 4px; color: var(--text); background: color-mix(in srgb, var(--rar) 22%, var(--panel-2)); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.rarchip.prar-comum { background: var(--panel-2); }
+.petshoplist li.prar, .petmenu .petopt.prar, .slist.listrows > li.prar { border-radius: 6px; }
