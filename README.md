@@ -11,6 +11,7 @@ Cardline.
 - **Rodar:** `uv sync` e `uv run cardline serve --site aidlepets` (a página só com o bichinho).
 - **Testes:** `uv run -q pytest -q`; a esteira (`.github/workflows/testes.yml`) roda uma bateria por check, mais as réguas
   do jogo.
+- **Contribuir:** por fork e PR, como diz o [CONTRIBUTING.md](CONTRIBUTING.md).
 - **Publicar:** a issue `[publicar]` (só o rcorbellini), pela esteira Publicar no runner da produção.
 - **A produção, a virada e o ensaio:** `docs/operacao.md`, seção "O aidlepets na produção".
 - **Os bots:** jogam pelo token do escopo `bichinho`, no aidlepets.com ou no endereço de antes do Cardline (o túnel traz as
