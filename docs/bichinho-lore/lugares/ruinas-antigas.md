@@ -14,7 +14,7 @@ A lore e a identidade delas, para quem for mexer no desenho, no texto ou na regr
 | No mapa | um platô verde-oliva no alto à esquerda, acima da trilha, com quatro colunas brancas, duas delas quebradas |
 | A regra | a do meio: 4 horas (8 salas); traz amora, castanha e mel, a comida rara mais vezes, às vezes a cápsula da máquina do rancho e o visual que não se vende |
 | O que se sabia delas | nada além do nome: quem as fez não estava escrito em lugar nenhum |
-| A decisão do dono (20/11/2026) | as ruínas são as tábuas de pedra em forma de carta, entalhadas, ligadas à carta do lendário (a sugestão da arte, aceita) |
+| A decisão do dono (20/11/2026) | as ruínas são as tábuas de pedra em forma de carta, entalhadas, ligadas ao lendário (a sugestão da arte, aceita). Desde 22/12/2026 ele leva o emblema do elemento, e não mais a carta |
 
 ## A identidade (o que se sente lá)
 
@@ -33,8 +33,8 @@ grande entalhada na verga, a cripta onde guardavam as cartas mais antigas e o gu
 carta como escudo na porta. A figueira cresceu por cima do muro do pátio e engoliu as pedras com as raízes, e a ponte de
 corda sobre a fenda é a única coisa que alguém conserta de vez em quando.
 
-A carta que flutua atrás da cabeça do lendário é a lembrança desse tempo: ele é o bicho que ainda se lembra de ter
-nascido de uma carta. Por isso os lendários, quando passam pelo portal, fazem a carta da verga brilhar um instante.
+O povo dizia que cada tábua guardava uma força do vale: a brasa, a maré, a folha, o raio, a rocha ou a sombra. No lendário
+essa força ficou acesa do lado de fora, no emblema que flutua atrás da cabeça dele. Por isso os lendários, quando passam pelo portal, fazem a carta da verga brilhar um instante.
 
 Quem viaja para lá volta com a amora que dá no muro do pátio, o mel das abelhas que moram nas colunas e, às vezes, com
 o que outros viajantes perderam no caminho: uma cápsula da máquina do rancho, um chapéu de explorador.

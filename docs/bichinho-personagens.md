@@ -1,6 +1,6 @@
 # Personagens modulares
 
-A Bolota de Raio usa três corpos RGBA de 384 × 384. O filhote nasce no nível 1, o jovem no 25 e o adulto no 100. No nível 200 o veterano ganha mechas sobre o corpo adulto. Uma camada separada mostra a carta do lendário. A natureza de nascimento escolhe o modelo. A afinidade em `element2` escolhe a anatomia secundária, inclusive quando o jogador usa o Elixir do Avesso.
+A Bolota de Raio usa três corpos RGBA de 384 × 384. O filhote nasce no nível 1, o jovem no 25 e o adulto no 100. No nível 200 o veterano ganha mechas sobre o corpo adulto. Uma camada separada mostra o emblema do lendário (o elemento dele). A natureza de nascimento escolhe o modelo. A afinidade em `element2` escolhe a anatomia secundária, inclusive quando o jogador usa o Elixir do Avesso.
 
 ## Espécies em 384 px
 
@@ -38,17 +38,17 @@ O Silvão usa contornos largos e olhos separados para a leitura nas 24 unidades 
 
 Em `animations`, cada ação define `frames`, `loop` e o intervalo em milissegundos. O intervalo padrão fica em `frameDurationMs`. `frameData` substitui os encaixes da ação. `overrides` troca a textura ou a máscara de uma peça por seu identificador. `indices` escolhe o quadro das peças que reaproveitam a anatomia de outra ação. As peças rígidas acompanham o encaixe a cada quadro.
 
-As posições em `frames[].anchors` cobrem cabeça, crista, olhos, pescoço, tronco, costas, ombros, punhos, pés, carta e projétil. Uma posição pode ser um par de inteiros ou um objeto com `x`, `y`, `rotation` em graus e `visible`. Para uma mutação que desloca uma peça, registre o novo encaixe em `frameData[i].anchorOverrides[elemento]`. Preserve a linha de chão quando o corpo apenas respira. Espelhe a composição inteira ao virar.
+As posições em `frames[].anchors` cobrem cabeça, crista, olhos, pescoço, tronco, costas, ombros, punhos, pés, emblema (`card`) e projétil. Uma posição pode ser um par de inteiros ou um objeto com `x`, `y`, `rotation` em graus e `visible`. Para uma mutação que desloca uma peça, registre o novo encaixe em `frameData[i].anchorOverrides[elemento]`. Preserve a linha de chão quando o corpo apenas respira. Espelhe a composição inteira ao virar.
 
 Na defesa e na arena, o cliente consulta os tiros da reprise pelo lutador e pela hora. O quadro de saída da mão é `releaseFrame` na sequência, com o quadro central como padrão. O projétil parte do encaixe correspondente. A esquiva, o dano e o tempo dos tiros continuam vindo da simulação. A cena do rancho e da defesa desenha oito vezes por segundo. A arena usa o relógio da reprise.
 
 ## Camadas e materiais
 
-O campo `z` ordena as partes do fundo à frente. Uma camada pode depender de afinidade, slot, grau visual do item, idade veterana, carta lendária, ação ou efeitos ligados. O corpo e o equipamento usam o mesmo índice de tempo.
+O campo `z` ordena as partes do fundo à frente. Uma camada pode depender de afinidade, slot, grau visual do item, idade veterana, emblema do lendário (`card`), ação ou efeitos ligados. O corpo e o equipamento usam o mesmo índice de tempo.
 
 | Operação | Aplicação |
 | --- | --- |
-| ADD | Desenha a peça no encaixe e soma o deslocamento local inteiro. O galho, a manopla e a carta têm texturas independentes. |
+| ADD | Desenha a peça no encaixe e soma o deslocamento local inteiro. O galho, a manopla e o emblema têm texturas independentes. |
 | REPLACE | Retira os pixels indicados pela máscara alfa e desenha a peça nova na mesma posição. A crista de Sombra do adulto usa essa operação. |
 | RECOLOR | Substitui as cores declaradas da região. A pele usa cinco grupos em `skinColors` e pode delimitar a região com `skinMask`. As peças usam `rarityPalettes` para os cinco materiais. |
 

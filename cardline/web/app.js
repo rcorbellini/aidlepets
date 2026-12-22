@@ -4569,13 +4569,14 @@ function petPracaWallRow(c, W, y0, h, gate, banners, t) {  // o muro de pedra: o
     petPx(c, '#24232e', lx - 2, ly - 1, 5, 1); petPx(c, '#24232e', lx - 2, ly, 1, 4); petPx(c, '#24232e', lx + 2, ly, 1, 4); petPx(c, '#24232e', lx - 2, ly + 4, 5, 1);
     petPx(c, '#ffd86a', lx - 1, ly, 3, 4); petPx(c, f === 1 ? '#fff4c0' : '#ffe9a0', lx, ly + 1, 1, 2); petPx(c, '#e0901c', lx - 1, ly + 3, 3, 1); petPx(c, '#3a3a4a', lx - 1, ly - 2, 3, 1); petPx(c, '#585a6c', lx, ly - 3, 1, 1);
   }
-  for (const bx of banners) {  // o estandarte: o pano roxo com a barra de ouro e a carta do cardline, a ponta em V balançando
+  for (const bx of banners) {  // o estandarte: o pano roxo com a barra de ouro e o símbolo do aidlepets, a ponta em V balançando
     const by = y0 - 1, B = PET_PRACA_BANNER, sw = t == null || calmMotion() ? 0 : Math.round(Math.sin(t / 7 + bx) * .8);
     petPx(c, PET_RC.gold[2], bx - 1, by - 1, 9, 1); petPx(c, PET_RC.gold[4], bx, by - 1, 7, 1);
     for (let j = 0; j < 12; j++) { const d = j > 6 ? sw : 0;
       for (let i = 0; i < 7; i++) { if (j >= 10 && (i === 3 || (j === 11 && (i === 2 || i === 4)))) continue; if (j === 11 && (i === 0 || i === 6)) continue;
         petPx(c, i === 0 ? B[4] : i === 6 ? B[1] : i === 5 ? B[2] : j < 2 ? B[4] : B[3], bx + i + d, by + j); } }
-    petPx(c, PET_RC.gold[1], bx + 2, by + 3, 3, 5); petPx(c, PET_RC.gold[4], bx + 2, by + 3, 2, 4); petPx(c, PET_RC.gold[5], bx + 2, by + 3); petPx(c, B[2], bx + 3, by + 5);
+    petPx(c, PET_RC.gold[4], bx + 1, by + 3, 1, 1); petPx(c, PET_RC.gold[4], bx + 5, by + 3, 1, 1); petPx(c, PET_RC.gold[4], bx + 1, by + 4, 5, 4); petPx(c, PET_RC.gold[2], bx + 2, by + 8, 3, 1);
+    petPx(c, B[0], bx + 2, by + 5, 1, 2); petPx(c, B[0], bx + 4, by + 6, 2, 1);  // um olho aberto e o outro fechado
   }
 }
 const PET_PRACA_SIL = new Map();  // a silhueta de cada figura, numa cor só, para a sombra
@@ -21408,7 +21409,7 @@ function petTripTube(c, pts, ramp, lit = true) {  // um volume comprido (o tronc
     petPx(c, ramp[1 + Math.max(0, Math.min(n, Math.floor((v + .55) / 1.5 * (n + 1))))], x, y);
   }
 }
-function petTripCard(c, x, y, w, h, R = PET_TRIP_STONE, glow = null) {  // a carta entalhada na pedra (a marca das Ruínas antigas, e a da carta do lendário): os cantos redondos, a moldura, a janela da arte e a caixa do texto, em relevo
+function petTripCard(c, x, y, w, h, R = PET_TRIP_STONE, glow = null) {  // a carta entalhada na pedra (a marca das Ruínas antigas): os cantos redondos, a moldura, a janela da arte e a caixa do texto, em relevo
   petPx(c, R[0], x + 1, y, w - 2, h); petPx(c, R[0], x, y + 1, w, h - 2);
   petPx(c, R[3], x + 1, y + 1, w - 2, h - 2);
   petPx(c, R[4], x + 1, y + 1, w - 3, 1); petPx(c, R[4], x + 1, y + 2, 1, h - 4);  // a borda acesa, em cima e à esquerda
@@ -22298,7 +22299,7 @@ const PET_TRIP_ROOMS = {
         for (let k = 0; k < 6; k++) petPx(c, st[1], cx - 18 + (k % 2), y - 26 + k * 3, 1, 2);  // a rachadura no pilar da esquerda
       });
     },
-    over(c, R, t, mod) {  // o lendário faz a carta da verga brilhar quando passa por ela (a carta que ele leva é a lembrança desse tempo)
+    over(c, R, t, mod) {  // o lendário faz a carta da verga brilhar quando passa por ela (a força que ele leva no emblema é a mesma que o povo entalhava)
       const ex = petTripOn();
       if (ex?.pet?.sprite?.rarity !== 'lendario' || mod?.x == null || Math.abs(mod.x + 12 - R.cx) > 18) return;
       petTripCard(c, R.cx - 6, 62 - 54, 12, 15, PET_TRIP_STONE, t % 8 < 4 ? '#ffe08a' : '#f6c64a');

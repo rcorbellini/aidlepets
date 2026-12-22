@@ -50,12 +50,18 @@ Desenhe o terreno completo sob cada objeto. Separe base, volumes de folhagem e c
     `sprite` e `frame` mandam o lendário para lá sozinhos. A página põe o quadro maior em pé no mesmo chão e no mesmo
     meio (`petBlit`, `petTopRow`, `petShadowR`, o retrato e a miniatura recortada): quem chama continua passando o alto
     do quadro de 24.
-  - **A carta é a marca do cardline** (`_card`, `_legend_card`): a borda de ouro claro com os cantos redondos, a janela
-    da arte na cor da joia (com o brilho no canto) e a caixa do texto em ouro, em pé e inteira, flutuando atrás da cabeça
-    (nunca na frente do rosto), com um pixel de vão entre o contorno dela e o do corpo, e subindo e descendo um pixel com
-    o quadro. O tamanho vai com a fase (8×5, 7×5, 6×4). Testado e descartado: o leque de cartas inclinadas (vira crista,
-    pena ou moeda), a mão de três cartas atrás da cabeça (parece uma luva), a carta de baralho com o naipe branco (parece
-    uma bateria) e qualquer carta deitada, girada ou cortada (vira escudo).
+  - **O emblema do elemento é a marca do lendário** (22/12/2026, decisão do dono: no aidlepets a carta do cardline perdeu o
+    sentido, e ele pediu algo do elemento, no traço da Bibi, do Dante e do Jougofix). Ele flutua atrás da cabeça, nunca na
+    frente do rosto: a chama, a gota com a onda, a folha com a nervura, o raio, o cristal com os dois menores e a lua com a
+    estrela. É só desenho: não tem efeito no jogo.
+    - **Nos personagens de 384 px** (`web/pets/emblemas/`, gerado por `scripts/bichinho_emblemas.py`): planos chapados de
+      cinco tons na rampa do elemento, com a luz de cima e da esquerda, dentro de um contorno escuro do mesmo tom. A grade é
+      de 26, 22 e 18 pontos (o adulto, o jovem e o filhote), a 3 px cada. O script também o prende na camada `card` do
+      `manifest.json` de cada modelo, na posição de `MODELS`: rode-o de novo depois de gerar um manifesto.
+    - **No quadro de 32×32** (`LEGEND_EMBLEMS`, `_legend_emblem`): 7×8 do jovem em diante e 5×5 no filhote, nas cores do corpo
+      (a tinta comprada muda as duas), com um pixel de vão até o corpo, subindo e descendo um pixel com o quadro.
+    - Testado e descartado: o emblema na cor da joia sorteada (a chama azul parecia água), o símbolo do aidlepets em ouro
+      (lia como outra coroa) e o vaga-lume (pequeno, igual em todos).
   - **Cada corpo tem a forma dele** (`_legend_form`), a peça grande que muda o contorno, no corpo dele:
     | Corpo | A forma do lendário |
     |---|---|
@@ -64,17 +70,17 @@ Desenhe o terreno completo sob cada objeto. Separe base, volumes de folhagem e c
     | quadrúpede | a crina, da nuca ao meio das costas, alta perto da cabeça |
     | ave | as asas abertas para cima e para trás, pena a pena (sobem quando ela bate) |
     | serpente | o leque do pescoço atrás da cabeça, com as varetas em ouro |
-    | fantasma | o espírito do baralho: mais duas cartas pequenas girando embaixo, na frente e atrás |
-    | inseto | as asas são duas cartas em pé nas costas (a de lá mais escura); ele não leva a carta solta |
+    | fantasma | mais dois emblemas pequenos girando embaixo, na frente e atrás |
+    | inseto | as asas de luz em pé nas costas, com a borda de ouro (a de lá mais escura) |
     | golem | as torres de cristal nos ombros |
     | anfíbio | a crista ondulada das costas, da nuca à cauda |
     A coroa (5 tipos) e a cauda (3) continuam sorteadas pela semente (`legend`), com a joia (7 pedras) e o elemento:
     dois lendários quase nunca saem iguais. Saíram as costas sorteadas (a forma ficou no lugar delas), as marcas na
-    pele (viravam confete perto do resto), a auréola da página (a carta já é o que flutua) e o topázio (no ouro da
-    raridade, a carta e as peças viravam uma mancha dourada; no lugar dele, o peridoto).
+    pele (viravam confete perto do resto), a auréola da página (o emblema já é o que flutua) e o topázio (no ouro da
+    raridade, as peças viravam uma mancha dourada; no lugar dele, o peridoto).
   - **A régua do lendário** (`bichinho_folha.py --modo regua`, `folha.lendarios`): a forma própria de cada corpo se lê
-    entre os lendários (a massa sem a carta solta, contra os moldes dos lendários) em 94% a 97% por fase; ele tem de 1,5
-    a 1,6 vezes a massa do épico da mesma fase; todos trazem a carta, e nenhum quadro encosta na beira. Contra os moldes
+    entre os lendários (a massa sem o emblema solto, contra os moldes dos lendários) em 94% a 97% por fase; ele tem de 1,5
+    a 1,6 vezes a massa do épico da mesma fase; todos trazem o emblema, e nenhum quadro encosta na beira. Contra os moldes
     do comum ele cai menos (a forma muda o contorno de propósito), então a conferência de que cada um ainda é do tipo
     dele (o quadrúpede de quatro, a ave de bico e asa) é de olho, na folha das fases.
 - **A luz:** vem de cima e da esquerda, sempre (`petart.LIGHT_DIR`, `petVol`, `petRockCv`). A sombra fica embaixo e à
@@ -131,8 +137,8 @@ na altura em que começam os penachos. A lore e as fases estão em `bichinhos/ta
 
 O Golem de Brasa tem quadros nativos de 48×48 em `cardline/petleiteiro_art/`. O desenho parte do Leiteiro.
 O filhote é um seixo com uma fenda em brasa. Os cristais crescem nos ombros, em duas alturas, e se separam do
-rosto à medida que o golem cresce. As faixas laterais mostram o segundo elemento. A carta do veterano lendário
-ocupa o vão entre as torres. A lore está em `bichinhos/leiteiro.md`.
+rosto à medida que o golem cresce. As faixas laterais mostram o segundo elemento. O emblema do lendário é a
+chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
 
 ### As medidas
 
@@ -228,7 +234,7 @@ ocupa o vão entre as torres. A lore está em `bichinhos/leiteiro.md`.
   | incomum | as marcas na pele (listras, manchas ou divisas, sorteadas) e as pontas das orelhas e da cauda |
   | raro | as marcas e a peça do corpo (`_raro`), na cor do corpo com a ponta na da raridade: a crista da bolota, o rabo de leão do bípede, a crina do quadrúpede, o penacho longo da ave, a barbatana da cabeça da serpente, as fitas do fantasma, as antenas de pena do inseto, os cristais do golem, as guelras do anfíbio |
   | épico | a peça do corpo, a coroa do elemento na cabeça (`_epico`: as três chamas, o leque de barbatanas, a galhada de folhas, os chifres de raio, os chifres de lua, a coroa de cristais), o enfeite do elemento no tamanho cheio, os olhos acesos e a borda roxa (o contorno do lado da luz na cor da raridade) |
-  | lendário | o quadro de 32×32 com o corpo maior, a forma própria de cada corpo, a coroa e a cauda sorteadas (`legend`), a carta que flutua, a borda de ouro, a joia (o enfeite, a barriga e a carta numa pedra sorteada: o rubi, a safira, a esmeralda...) e os olhos de ouro (seção 1, "O lendário é maior") |
+  | lendário | o quadro de 32×32 com o corpo maior, a forma própria de cada corpo, a coroa e a cauda sorteadas (`legend`), o emblema do elemento que flutua, a borda de ouro, a joia (o enfeite e a barriga numa pedra sorteada: o rubi, a safira, a esmeralda...) e os olhos de ouro (seção 1, "O lendário é maior") |
 - **A peça da raridade não enche os vãos nem engorda os lados** (19/11/2026): ela sobe do alto (a crista, a coroa, as
   asas recolhidas atrás dos ombros) ou segue um contorno que já existe (o rabo, as antenas). Os tufos dos lados faziam a
   bolota virar sapo, a gola fechava o vão dos braços do bípede, e as asas abertas faziam de todo lendário uma ave. Traço
@@ -2129,7 +2135,7 @@ item 8 é o que mais muda a cara do jogo. O que entra na cena com os itens 8 e 9
    - ~~A Ficha não tem o retrato dele~~ (resolvido em 18/11/2026, o dono: "na parte da ficha ter uma imagem maior dele
      pra poder ver os detalhes, hoje mal dá pra entender"): o retrato (`petPortraitHtml`, `.petportrait`) abre a Ficha.
      É o idle com o que a cena põe em volta (a sombra, o rastro comprado, as faíscas do brilhante, os pontinhos do item
-     épico ou lendário e a faísca do raro; a carta do lendário já vem no desenho), recortado no que foi pintado (o filhote baixinho
+     épico ou lendário e a faísca do raro; o emblema do lendário já vem no desenho), recortado no que foi pintado (o filhote baixinho
      também enche o retrato) e aumentado um número inteiro de vezes, até 204 px no celular, 170 px no estreito e 240 px
      no computador, ao lado do hexágono. Os dois quadros do idle trocam no ritmo de respirar dele; com "reduzir
      movimento", fica parado no primeiro.
