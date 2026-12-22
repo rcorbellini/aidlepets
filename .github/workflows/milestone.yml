@@ -1,0 +1,47 @@
+# A versão aberta (pedido do dono, 22/12/2026): todo PR para a main e toda issue entram na milestone aberta, a próxima
+# versão que vai para o ar. Quando a esteira Publicar põe um commit no ar, ela fecha essa milestone, monta a release com o
+# que foi junto e abre a próxima (`scripts/ci/versao.py`).
+#
+# Não baixa código nenhum e não roda nada do PR: só lê o número da milestone aberta e marca o PR ou a issue pela API. Quem já
+# tem milestone fica onde está (dá para mudar à mão). As issues de publicação não entram.
+name: Versão aberta
+
+on:
+  issues:
+    types: [opened, reopened]
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, ready_for_review]
+
+permissions: {}
+
+jobs:
+  marcar:
+    name: Pôr na versão aberta
+    if: >-
+      (github.event_name == 'issues' &&
+       github.event.issue.milestone == null &&
+       !startsWith(github.event.issue.title, '[publicar]') &&
+       !contains(github.event.issue.labels.*.name, 'publicar')) ||
+      (github.event_name == 'pull_request' &&
+       github.event.pull_request.milestone == null &&
+       github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      issues: write
+      pull-requests: write
+    steps:
+      - name: Marcar com a milestone aberta
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMERO: ${{ github.event.issue.number || github.event.pull_request.number }}
+        run: |
+          # a versão aberta de menor número (v1, v2…): a mesma que a esteira Publicar fecha
+          aberta=$(gh api "repos/$GITHUB_REPOSITORY/milestones?state=open&per_page=100" \
+            --jq '[.[] | select(.title | test("^v[0-9]+$"))] | sort_by(.title | ltrimstr("v") | tonumber) | .[0].number // empty')
+          if [ -z "$aberta" ]; then
+            echo "Nenhuma versão aberta: a próxima publicação abre uma."
+            exit 0
+          fi
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/$NUMERO" -F milestone="$aberta" --jq '"#\(.number) na \(.milestone.title)"'
