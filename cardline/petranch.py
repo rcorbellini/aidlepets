@@ -380,14 +380,14 @@ def residents(con: sqlite3.Connection, user_id: int) -> list[sqlite3.Row]:
                        " AND json_extract(state, '$.job') IS NOT NULL ORDER BY id", (user_id,)).fetchall()
 
 
-def job_rate(element: str, rarity: str, fx: dict | None) -> float:
-    """O que o ofício rende por dia: a base, as estrelas do morador e os itens postos no rancho (`effects(...)["res"]`),
-    a mesma conta de `work`."""
-    from . import pet
+def job_rate(element: str, rarity: str, fx: dict | None, state: dict | None = None) -> float:
+    """O que o ofício rende por dia: a base, as estrelas do morador, os itens postos no rancho (`effects(...)["res"]`) e
+    o jeito dele (`petlean.ranch`: o Caseiro rende mais), a mesma conta de `work`."""
+    from . import pet, petlean
     el = element if element in JOBS else "neutro"
     stars = pet.MON_RARITIES.get(rarity, pet.MON_RARITIES["comum"])["stars"]
     fx = fx or {"work": 1.0, "el": {}}
-    return JOBS[el][1][1] * (1 + .25 * (stars - 1)) * fx["work"] * fx["el"].get(el, 1.0)
+    return JOBS[el][1][1] * (1 + .25 * (stars - 1)) * fx["work"] * fx["el"].get(el, 1.0) * petlean.ranch(state or {})
 
 
 def rest_hours(rest: float) -> float:
@@ -409,7 +409,7 @@ def job_text(element: str, per_day: float | None = None) -> str:
     one = abs(v - 1) < .05
     what = {"po": f"{_num(v)} de pó de forja", "alga": f"{_num(v)} algas", "fruta": f"{_num(v)} frutas", "moedas": f"{_num(v)} moedas",
             "frag": f"{_num(v)} fragmento{'' if one else 's'} de relíquia", "biscoito": f"{_num(v)} biscoitos"}[key]
-    base = f" ({_num(n)} na base; o resto vem da raridade e dos itens do rancho)" if per_day is not None and abs(per_day - n) >= .05 else ""
+    base = f" ({_num(n)} na base; o resto vem da raridade, dos itens do rancho e do jeito dele)" if per_day is not None and abs(per_day - n) >= .05 else ""
     extra = {"pedra": ", às vezes uma pedra de proteção", "rara": ", às vezes a comida rara"}.get(rare[0], "") if rare else ""
     return f"{label}: {what} por dia{extra}{base}"
 
@@ -419,7 +419,7 @@ def resident_job(con: sqlite3.Connection, user_id: int, row: sqlite3.Row, state:
     st = state if state is not None else json.loads(row["state"])
     if fx is None:
         fx = ranch_fx(con, user_id)
-    return job_text(row["element"], job_rate(row["element"], st.get("rarity", "comum"), fx))
+    return job_text(row["element"], job_rate(row["element"], st.get("rarity", "comum"), fx, st))
 
 
 def ranch_fx(con: sqlite3.Connection, user_id: int) -> dict:
@@ -451,9 +451,12 @@ def place(con: sqlite3.Connection, user_id: int, pet_id: int, on: bool, now: flo
         if petnoite.holding(state, now):
             raise ValueError(petnoite.held_text(row["name"], state))
         state.pop("job", None)
-        if state.pop("arena_post", None):
+        was_arena = bool(state.pop("arena_post", None))
+        state.pop("arena_intended", None)
+        if was_arena:
             pet.arena_leave(con, row, now)  # sai do ciclo ao vivo na hora (a sugestão #44: antes ele seguia lutando até a areia fechar)
-        text = f"{row['name']} voltou a só esperar na reserva."
+        text = f"{row['name']} voltou a só esperar na reserva." + (
+            " Ele era o lutador da Arena: os ciclos da conta param até outro morador ser escalado." if was_arena else "")
     con.execute("UPDATE pets SET state = ? WHERE id = ?", (json.dumps(state), row["id"]))
     pet._event(con, row, "stash", text, now)
     return text
@@ -462,7 +465,7 @@ def place(con: sqlite3.Connection, user_id: int, pet_id: int, on: bool, now: flo
 def work(con: sqlite3.Connection, row: sqlite3.Row, state: dict, now: float) -> bool:
     """O trabalho dos moradores desde a última conta: cada um come da sacola do ativo, rende pelo ofício e ganha
     experiência. O que rende vai para a sacola, para as moedas do ativo e para a conta. Devolve se algo mudou."""
-    from . import pet, petcall, petgear
+    from . import pet, petcall, petgear, petlean
     found = residents(con, row["user_id"])
     if not found:
         return False
@@ -498,7 +501,7 @@ def work(con: sqlite3.Connection, row: sqlite3.Row, state: dict, now: float) -> 
         el = r["element"] if r["element"] in JOBS else "neutro"
         _, (key, n), rare = JOBS[el]
         stars = pet.MON_RARITIES[st.get("rarity", "comum")]["stars"]
-        job["acc"] += fed * n * (1 + .25 * (stars - 1)) * fx["work"] * fx["el"].get(el, 1.0)
+        job["acc"] += fed * n * (1 + .25 * (stars - 1)) * fx["work"] * fx["el"].get(el, 1.0) * petlean.ranch(st)
         whole = int(job["acc"])
         if whole:
             job["acc"] -= whole
@@ -555,7 +558,9 @@ def residents_view(con: sqlite3.Connection, user_id: int, state: dict) -> dict:
                      "energy": round(st.get("energy", 100)),
                      "sprite": pet._card(con, r, st, 0, people)["sprite"],
                      "trip": {"to": trip["to"], "label": pet.TRIPS[trip["to"]]["label"], "end": pet._iso(trip["end"])} if trip else None,
-                     "arena": bool(st.get("arena_post")), "boss": _boss_call(st)} | pet.swap_info(json.loads(r["state"]), time.time()))
+                     "arena": bool(st.get("arena_post")),
+                     "arena_since": pet._iso(st["arena_post"]["since"]) if st.get("arena_post") else None,
+                     "arena_intended": bool(st.get("arena_intended")), "boss": _boss_call(st)} | pet.swap_info(json.loads(r["state"]), time.time()))
     free = [{"id": r["id"], "name": r["name"], "job": resident_job(con, user_id, r, None, fx)} for r in con.execute(
         "SELECT * FROM pets WHERE user_id = ? AND retired_at IS NULL AND stash IS NOT NULL AND json_extract(state, '$.job') IS NULL ORDER BY id DESC",
         (user_id,))]
