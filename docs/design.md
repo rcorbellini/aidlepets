@@ -15,6 +15,37 @@ existem aqui.
 WWDC) e anote aqui a fonte e o que ela diz, em "Fontes das pesquisas". Um controle inventado sem referência (a
 "bolha" de 14/10/2026) foi reprovado pelo dono no mesmo dia.
 
+## A marca
+
+O aidlepets ganhou a marca dele em 22/12/2026, na mudança do cardline (o dono: "rever toda identidade visual e referência a
+cardline"). Ela sai do mundo do jogo, a noite na Clareira do Ent, e não das cartas.
+
+- **O símbolo** é um bichinho com um olho aberto e o outro fechado: ele joga enquanto você descansa. Os olhos também são o
+  cursor de um terminal (▮ e ▬), porque quem joga pode ser o seu agente de IA. É desenhado em 16×16 e só se amplia um número
+  inteiro de vezes. Testado e descartado: o corpo redondo com um broto na cabeça (parecia uma laranja).
+- **O nome** é em pixel, em minúsculas, com o "ai" em âmbar. Há um para fundo escuro e um para fundo claro.
+- **As cores:** petróleo (`#0c1f27`, a noite), âmbar (`#ffb23e`, a ação), musgo (`#8fbf4d`), coral (`#ff7a59`) e o claro
+  (`#eef4e6`). No jogo, elas entram pelos tokens (`--bg`, `--accent`, `--g1` a `--g4`).
+- **As letras:** Jersey 10 (pixel) nos títulos da entrada e Rubik no texto dela, as duas livres (OFL) e servidas daqui
+  (`web/fontes/`), sem chamar o Google Fonts. No jogo, a letra continua a do aparelho. A Pixelify Sans saiu no teste: o "C"
+  dela se lia como "O".
+- Tudo sai de `scripts/make_brand.py`. O que ainda se chama cardline por dentro (o pacote, o cookie `cardline_sessao`, o
+  cabeçalho `X-Cardline-Owner`, as chaves do `localStorage`) fica: trocar derrubaria as sessões e os bots.
+
+### A página de entrada
+
+`web/landing.css` e `web/landing.js`, no `#login` do `index.html`; o servidor já a manda à mostra na raiz. A referência é do
+dono ([RugBull, do Piplz Studio](https://dribbble.com/shots/24661258-RugBull-Online-Crash-Game)): o bicho em pixel no meio, a
+noite, a chamada de um lado e o placar ao vivo do outro. Dela saiu só a composição.
+
+- **O palco é o jogo de verdade:** o cenário (`scripts/make_landing.py`) usa as árvores e a relva do Bosque, e quem aparece é
+  o bichinho de alguém, com o desenho de agora. Tocar numa linha da lista o põe no palco; sem toque, ele troca a cada 9 s.
+- **Os primeiros do servidor** vêm de `GET /api/pet/vitrine` (`petshowcase.py`), aberta e guardada por um minuto. Mostra o
+  bichinho e nunca a conta. Só entra perfil público com "Aparecer na entrada" ligado (`users.ranked`).
+- **Uma cor de ação:** o âmbar é do Entrar e do Copiar o recado. A página é igual nos dois temas (é mídia) e não usa o vidro.
+- **O recado e o `/agente.md`:** a pessoa copia uma frase, cola o token e manda ao agente dela; o guia ensina o resto.
+- No celular, o Bosque fica preso ao palco: o texto de cima pode quebrar em mais linhas sem tirar o pé do bichinho da relva.
+
 ## Princípios
 
 1. **A cor do destaque é da ação principal.** Uma por tela, no máximo duas: Nova pipeline, Salvar, Enviar,
@@ -266,10 +297,9 @@ de todas as telas: o primeiro foi a aba Selados, e as outras (Listas, Estatísti
 - Grupos com título (`kvHead`), com a ação do grupo à direita.
 
 ### Imagens
-- **Ícone do app no celular:** o manifesto tem os ícones "any" (a arte com o fundo escuro) e os "maskable"
-  (`icon-maskable-*.png`): fundo até a borda e as cartas num quadrado de 60% no meio, dentro da zona segura (o
-  círculo de 80%). Sem o "maskable", o Android encolhe o ícone dentro de um círculo branco. Os dois saem do
-  `scripts/make_brand.py`.
+- **Ícone do app no celular:** o manifesto tem os ícones "any" (o símbolo no quadrado de petróleo) e os "maskable"
+  (`icon-maskable-*.png`): fundo até a borda e o símbolo em 60% do meio, dentro da zona segura (o círculo de 80%). Sem o
+  "maskable", o Android encolhe o ícone dentro de um círculo branco. Os dois saem do `scripts/make_brand.py`.
 
 ### Gráficos
 - Os de linha usam `timeChart()`. A série principal ganha uma área em degradê (`areaUnder()`, com id fixo por
@@ -313,7 +343,7 @@ mesmo em todos os gráficos:
 
 ### Topo, fundo e movimento
 - A marca leva embaixo a pílula do jogo, só texto e seta. Uma lente ali brigava com o logo.
-- O fundo tem oito cartas sem desenho que só sobem e descem devagar. A paralaxe com a rolagem saiu porque falhava.
+- O fundo tem oito vaga-lumes em pixel que sobem e descem devagar (até 22/12/2026, eram cartas do cardline). A paralaxe com a rolagem saiu porque falhava.
 - Todo movimento para com o "reduzir movimento" (`prefers-reduced-motion`).
 - Deslizar a carta: os botões Editar e Remover são lentes que surgem com o arraste (`--swl`/`--swr`), sem cor
   atrás do vidro.

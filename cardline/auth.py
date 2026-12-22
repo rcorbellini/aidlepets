@@ -46,9 +46,9 @@ class User:
     email: str
     name: str | None = None
     picture: str | None = None
-    handle: str | None = None  # cardline.com.br/@handle
+    handle: str | None = None  # aidlepets.com/@handle
     public: bool = True  # perfil público (o padrão): qualquer um com o link vê (só ver)
-    photo: bool = False  # a foto (picture) foi enviada no cardline, e não é a do Google
+    photo: bool = False  # a foto (picture) foi enviada no aidlepets, e não é a do Google
 
 
 ANONYMOUS = User(0, "")  # quem abriu um perfil público sem entrar
@@ -99,11 +99,11 @@ def _user(row) -> User:
 
 
 def picture_of(row) -> str | None:
-    """A foto de uma linha de `users`: a enviada no cardline vale mais que a do Google."""
+    """A foto de uma linha de `users`: a enviada no aidlepets vale mais que a do Google."""
     return _user(row).picture
 
 
-RESERVED = {"admin", "api", "app", "cardline", "suporte", "ajuda", "contato", "login", "entrar", "sair", "perfil",
+RESERVED = {"admin", "api", "app", "aidlepets", "cardline", "suporte", "ajuda", "contato", "login", "entrar", "sair", "perfil",
             "colecao", "pipelines", "sets", "resumo", "nova", "www", "root", "sistema"}
 HANDLE = re.compile(r"[a-z0-9][a-z0-9_-]{2,29}")
 
@@ -178,6 +178,12 @@ def save_prefs(con, user_id: int, values: dict) -> dict:
 def by_handle(con, handle: str) -> User | None:
     row = con.execute("SELECT * FROM users WHERE handle = ? COLLATE NOCASE", (handle.strip().lstrip("@"),)).fetchone()
     return _user(row) if row else None
+
+
+def is_ranked(con, user_id: int) -> bool:
+    """Se o bichinho da conta pode aparecer entre os primeiros na página de entrada (`petshowcase`)."""
+    row = con.execute("SELECT ranked FROM users WHERE id = ?", (user_id,)).fetchone()
+    return bool(row and row["ranked"])
 
 
 def is_public(con, user_id: int) -> bool:
@@ -274,7 +280,7 @@ PHOTO_NAME = re.compile(r"[0-9a-f]{16}\.webp")
 
 
 def set_photo(con, settings: Settings, user_id: int, data: bytes) -> str:
-    """Guarda a foto do perfil enviada no cardline e devolve o endereço dela. Fica quadrada (a página já manda
+    """Guarda a foto do perfil enviada no aidlepets e devolve o endereço dela. Fica quadrada (a página já manda
     recortada; o que vier diferente perde as sobras do centro), com PHOTO_SIDE de lado, em WebP, em data/fotos/u<id>.
     O nome vem do conteúdo: cada foto nova tem outro endereço, e o navegador pode guardá-la para sempre."""
     from PIL import Image, ImageOps
@@ -303,7 +309,7 @@ def set_photo(con, settings: Settings, user_id: int, data: bytes) -> str:
 
 
 def clear_photo(con, settings: Settings, user_id: int) -> None:
-    """Apaga a foto enviada no cardline: volta a valer a do Google (ou a inicial do nome)."""
+    """Apaga a foto enviada no aidlepets: volta a valer a do Google (ou a inicial do nome)."""
     shutil.rmtree(account_dir(settings, "fotos", user_id), ignore_errors=True)
     with con:
         con.execute("UPDATE users SET photo = NULL WHERE id = ?", (user_id,))
@@ -413,7 +419,7 @@ def finish_web_login(settings: Settings, code: str, verifier: str) -> dict:
         raise RuntimeError(f"O Google recusou a entrada: {youtube._message(payload)}")
     claims = id_claims(payload.get("id_token", ""))
     if claims.get("aud") != cfg["client_id"] or claims.get("iss") not in ("https://accounts.google.com", "accounts.google.com"):
-        raise RuntimeError("A resposta do Google não é para este cardline.")
+        raise RuntimeError("A resposta do Google não é para este aidlepets.")
     return _account(claims)
 
 

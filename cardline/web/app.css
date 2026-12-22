@@ -3,8 +3,8 @@
   --story-bg: #15111f; --story-ink: #ffffff; --story-dim: rgb(255 255 255 / .74); --card-edge: #cdc5b4;
   --story-up: #7ee2a8; --story-down: #ff9a8f;  /* o verde e o vermelho legíveis no escuro do story */
   --lcd-bg: #cdd6b4; --lcd-ink: #2b3424;  /* a tela do bichinho: o verde claro de um visor, nos dois temas (um pouco mais baixo no escuro) */
-  --bg: #f4f1e8; --panel: #ffffff; --panel-2: #efeadd; --text: #1c1a15; --muted: #6d6758; --line: #e0d9c8;
-  --accent: #9a6d0b; --accent-soft: #f6e7bf; --accent-ink: #ffffff; --up: #17864c; --down: #c0392b; --info: #2364c4; --uniq: #a8551b;
+  --bg: #e4ece2; --panel: #ffffff; --panel-2: #dbe6da; --text: #14272c; --muted: #4e6466; --line: #c6d4c8;
+  --accent: #8f5600; --accent-soft: #f6e7bf; --accent-ink: #ffffff; --up: #17864c; --down: #c0392b; --info: #2364c4; --uniq: #a8551b;
   --shadow: 0 1px 2px rgb(40 30 0 / .06), 0 6px 20px rgb(40 30 0 / .07);
   --radius: 14px;
   /* as cores dos gráficos (docs/design.md, "Cores dos gráficos"): as do sistema da Apple, uma cor para cada sentido.
@@ -22,8 +22,8 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0b1020; --panel: #121a33; --panel-2: #19233f; --text: #eef1fa; --muted: #9ba5c6; --line: #26304f;
-    --accent: #f2c14e; --accent-soft: #3a3216; --accent-ink: #1a1405; --up: #5be49b; --down: #ff7a7a; --info: #7fb2ff; --uniq: #e8a25c;
+    --bg: #0a191f; --panel: #11292f; --panel-2: #18373f; --text: #eef4e6; --muted: #9db8b6; --line: #26505a;
+    --accent: #ffb23e; --accent-soft: #3a3216; --accent-ink: #1a1405; --up: #5be49b; --down: #ff7a7a; --info: #7fb2ff; --uniq: #e8a25c;
     --shadow: 0 1px 2px rgb(0 0 0 / .3), 0 8px 24px rgb(0 0 0 / .25);
     --busy: rgb(255 159 10);
     --on: rgb(48 209 88); --on-excl: rgb(191 90 242); --on-excl: rgb(191 90 242); --s-now: rgb(0 145 255); --s-spent: rgb(255 146 48); --s-open: rgb(0 218 195); --s-sealed: rgb(109 124 255);
@@ -38,8 +38,8 @@
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0b1020; --panel: #121a33; --panel-2: #19233f; --text: #eef1fa; --muted: #9ba5c6; --line: #26304f;
-  --accent: #f2c14e; --accent-soft: #3a3216; --accent-ink: #1a1405; --up: #5be49b; --down: #ff7a7a; --info: #7fb2ff; --uniq: #e8a25c;
+  --bg: #0a191f; --panel: #11292f; --panel-2: #18373f; --text: #eef4e6; --muted: #9db8b6; --line: #26505a;
+  --accent: #ffb23e; --accent-soft: #3a3216; --accent-ink: #1a1405; --up: #5be49b; --down: #ff7a7a; --info: #7fb2ff; --uniq: #e8a25c;
   --shadow: 0 1px 2px rgb(0 0 0 / .3), 0 8px 24px rgb(0 0 0 / .25);
   --busy: rgb(255 159 10);
   --on: rgb(48 209 88); --s-now: rgb(0 145 255); --s-spent: rgb(255 146 48); --s-open: rgb(0 218 195); --s-sealed: rgb(109 124 255);
@@ -64,11 +64,11 @@ a { color: var(--accent); }
 header.top { padding: 24px 0 0; }
 .brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .brand h1 { margin: 0; font-size: 22px; letter-spacing: -.01em; }
-/* a marca do topo: o ícone e o nome do jogo e do tema que estão na tela (brand/<jogo>-<tema>-icon.png e -word.png) */
+/* a marca do topo: o símbolo e o nome em pixel (web/brand/, scripts/make_brand.py) */
 .brandicon { display: block; flex: none; line-height: 0; }
-.brandicon img { height: 46px; width: auto; display: block; }
+.brandicon img { height: 40px; width: auto; display: block; }
 .brand h1.brandword { line-height: 0; }
-.brandword img { height: 25px; width: auto; max-width: 100%; object-fit: contain; object-position: left; display: block; margin-bottom: 3px; }
+.brandword img { height: 30px; width: auto; max-width: 100%; object-fit: contain; object-position: left; display: block; margin-bottom: 3px; }
 .brand p { margin: 0; color: var(--muted); font-size: 13px; }
 .brand .spacer { flex: 1; }
 .brandtext { position: relative; display: grid; justify-items: start; gap: 2px; }
@@ -594,12 +594,11 @@ svg .tick.down { fill: var(--down); }
 .logincard { width: min(420px, 100%); display: grid; gap: 12px; justify-items: center; text-align: center; padding: 32px 24px; }
 .logincard h1 { margin: 4px 0 0; font-size: 26px; letter-spacing: -.01em; }
 .logincard > p { margin: 0; }
-.loginabout { max-width: 34ch; line-height: 1.5; }
 .sitelinks { color: var(--muted); font-size: 13px; }
 .sitelinks a { color: inherit; }
 .sitefoot { text-align: center; margin: 40px 0 24px; overflow-wrap: anywhere; }
-#login-body { display: grid; gap: 14px; justify-items: center; width: 100%; margin-top: 10px; }
-#login-body p { margin: 0; }
+#login-body, #notice-body { display: grid; gap: 14px; justify-items: center; width: 100%; margin-top: 10px; }
+#login-body p, #notice-body p { margin: 0; }
 #login-body code { background: var(--panel-2); padding: 1px 6px; border-radius: 6px; }
 .googlebtn { height: 44px; padding: 0 20px; gap: 10px; font-size: 15px; background: #fff; color: #1f1f1f; border: 1px solid #747775; }
 .googlebtn:disabled { opacity: .6; cursor: default; }
@@ -746,7 +745,7 @@ nav.tabs a { white-space: nowrap; flex: none; }
 .fields > * { min-width: 0; }
 .fields select, .fields .menusel { max-width: 100%; }
 
-/* perfil: o endereço público (cardline.com.br/@handle) e o aviso de perfil privado */
+/* perfil: o endereço público (aidlepets.com/@handle) e o aviso de perfil privado */
 .handleat { align-self: center; font-weight: 700; color: var(--muted); }
 .noticetitle { margin: 0; font-size: 20px; }
 #login-body p { line-height: 1.5; }
@@ -918,22 +917,14 @@ p.center { text-align: center; margin: -32px 0 40px; }  /* "Excluir a lista", em
 /* a mídia do exemplar: o clipe no leque (toca só na frente, com o botão de parar), a grade de fotos e clipes, o player */
 .art video { width: 100%; height: 100%; object-fit: cover; display: block; background: #000; }
 
-/* a página do endereço que não existe (naoencontrada.html): o cartão no meio, sobre o fundo do vidro, com uma carta
-   virada de cabeça para baixo e o "?" */
+/* a página do endereço que não existe (naoencontrada.html): o cartão no meio, sobre o fundo do vidro, com o símbolo */
 .lostpage { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px; }
 .lostcard { width: min(440px, 100%); padding: 28px 24px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .lostcard h1 { margin: 0; font-size: 22px; line-height: 1.25; }
 .lostcard p { margin: 0; }
 .lostcard .btn { margin-top: 8px; min-width: 200px; }
-.lostcode { font-size: 13px; font-weight: 800; letter-spacing: .3em; color: var(--muted); }
 .lostlinks { margin-top: 10px !important; overflow-wrap: anywhere; }
-.lostart { position: relative; width: 92px; height: 128px; margin-bottom: 6px; }
-.lostart span { position: absolute; inset: 0; border-radius: 10px; }
-.lostback { transform: rotate(-12deg) translate(-14px, 4px); background: color-mix(in srgb, var(--text) 12%, transparent);
-  border: 1.5px dashed color-mix(in srgb, var(--text) 30%, transparent); }
-.lostfront { transform: rotate(6deg); display: grid; place-items: center; font: 800 46px/1 system-ui, sans-serif; color: var(--text);
-  background: color-mix(in srgb, var(--text) 8%, var(--bg)); border: 1.5px solid color-mix(in srgb, var(--text) 26%, transparent);
-  box-shadow: 0 10px 24px rgb(0 0 0 / .25); }
+.lostart { image-rendering: pixelated; margin-bottom: 6px; }
 .spark { flex: none; overflow: visible; }
 .champs { display: flex; flex-wrap: wrap; gap: 6px; }
 .feedbar { padding: 4px 0 10px; }
@@ -2789,4 +2780,3 @@ dialog.dlg.petcalldlg { width: min(540px, calc(100vw - 24px)); }
 .pethoranum { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; border-radius: 50%;
   display: grid; place-items: center; background: var(--accent); color: var(--accent-ink, #fff); font-size: 12px; }
 
-.sitename { display: block; line-height: 1.2; font-size: 22px; font-weight: 700; letter-spacing: -.01em; }

@@ -2533,12 +2533,12 @@ def locked(con: sqlite3.Connection, user_id: int) -> set[str]:
 
 
 def _picks(total: int) -> int:
-    """Quantas cartas o cardline escolhe: uma nas pipelines pequenas, duas num booster, três num cadastro grande."""
+    """Quantas cartas o aidlepets escolhe: uma nas pipelines pequenas, duas num booster, três num cadastro grande."""
     return 1 if total <= 5 else 2 if total < 30 else 3
 
 
 def choose(con: sqlite3.Connection, user_id: int, run_id: int) -> tuple[list[str], int]:
-    """As cartas que o cardline escolhe para o monstrinho (a pessoa não escolhe): as mais marcantes da pipeline que ainda
+    """As cartas que o aidlepets escolhe para o monstrinho (a pessoa não escolhe): as mais marcantes da pipeline que ainda
     não viraram monstrinho nesta conta. Primeiro a mais rara (no empate, a mais valiosa); as seguintes, de preferência de
     outra cor, para o monstrinho juntar elementos. Devolve as cartas e quantas ficaram de fora (a sorte da raridade)."""
     rows = con.execute("SELECT c.card_id, k.ink, k.rarity, k.game, COALESCE(c.price_usd, k.usd) AS usd FROM collection c"
@@ -2568,7 +2568,7 @@ def choose(con: sqlite3.Connection, user_id: int, run_id: int) -> tuple[list[str
 
 def pull_runs(con: sqlite3.Connection, user_id: int, limit: int = 30) -> list[dict]:
     """As pipelines que ainda podem virar monstrinho (prontas, com cartas livres e sem ter virado nenhum), cada uma com
-    quantas cartas o cardline vai escolher, quantas ficam de fora e a chance de cada raridade."""
+    quantas cartas o aidlepets vai escolher, quantas ficam de fora e a chance de cada raridade."""
     out = []
     for run in con.execute(f"SELECT id, game, kind, COALESCE(finished_at, created_at) AS at FROM runs WHERE user_id = ? AND status = 'done'"
                            f" AND kind IN ({','.join('?' * len(DISC_KINDS))}) AND id NOT IN (SELECT run_id FROM pet_pulls)"
@@ -2603,7 +2603,7 @@ def _roll(pool: int, rare_card: bool) -> tuple[str, bool]:
 
 def hatch(con: sqlite3.Connection, user_id: int, run_id: int | None, name: str, now: float | None = None,
           cards: list[str] | None = None) -> int:
-    """Deriva um monstrinho (devolve o id dele): o gacha de uma pipeline (`derive`, com as cartas que o cardline escolhe)
+    """Deriva um monstrinho (devolve o id dele): o gacha de uma pipeline (`derive`, com as cartas que o aidlepets escolhe)
     ou, sem pipeline e sem nenhum bichinho, o ovo do rancho."""
     return derive(con, user_id, run_id, cards, name, now)["pet"]
 
@@ -2678,7 +2678,7 @@ def open_egg(con: sqlite3.Connection, user_id: int, egg_id: int, name: str | Non
 def derive(con: sqlite3.Connection, user_id: int, run_id: int | None, cards: list[str] | None, name: str, now: float | None = None,
            wild: int | None = None, tx: bool = True, rarity: str | None = None, origin_label: str | None = None,
            element: str | None = None) -> dict:
-    """O gacha: o cardline escolhe as cartas da pipeline (`choose`; `cards` à mão é só para os testes), elas decidem o
+    """O gacha: o aidlepets escolhe as cartas da pipeline (`choose`; `cards` à mão é só para os testes), elas decidem o
     monstrinho, e as que ficam de fora puxam a sorte da raridade e do brilho. A pipeline vira um monstrinho uma vez só, e
     as cartas escolhidas ficam travadas na conta. Se já existe um bichinho ativo, o novo vai para a reserva (onde o tempo
     não passa).

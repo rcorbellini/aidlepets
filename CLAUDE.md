@@ -162,6 +162,8 @@ Cardline. O resto deste arquivo é o roteiro de sempre, que veio de lá: onde el
 - Dados: `db.py` (esquema e migrações), `games.py`, `config.py` (`for_site` acerta a porta e o endereço do aidlepets) e
   `botsflag.py` (a pausa dos bots de teste).
 - `youtube.py`: só os ajudantes do login do Google que o `auth.py` usa.
+- A entrada: `petshowcase.py` (a vitrine aberta, `GET /api/pet/vitrine`, e o guia do agente, `/agente.md`), `web/landing.css` e
+  `landing.js`. A marca sai de `scripts/make_brand.py` e o cenário, de `scripts/make_landing.py` (`docs/design.md`, "A marca").
 - A página: `cardline/web/index.html`, `app.js` e `app.css`, sem build e sem framework (veja
   `cardline/web/CLAUDE.md`). `privacidade.html` é a página pública da política.
 

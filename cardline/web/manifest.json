@@ -1,13 +1,13 @@
 {
   "name": "aidlepets",
   "short_name": "aidlepets",
-  "description": "Um bichinho que vive, luta e aprende com você.",
+  "description": "O bichinho que o seu agente de IA cria, e você joga junto.",
   "lang": "pt-BR",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#02010a",
-  "theme_color": "#0b1020",
+  "background_color": "#0c1f27",
+  "theme_color": "#0c1f27",
   "icons": [
     {
       "src": "/icon-192.png",

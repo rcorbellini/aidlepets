@@ -1,6 +1,6 @@
 # O manual do Bichinho
 
-Versão 2026.12.22.3. O manual do Bichinho do cardline: as regras do jogo, por seção. Os números são os de agora, tirados do próprio jogo.
+Versão 2026.12.22.4. O manual do Bichinho do aidlepets: as regras do jogo, por seção. Os números são os de agora, tirados do próprio jogo.
 
 ## O começo
 
@@ -1005,7 +1005,7 @@ cair ou for embora.
 _Nascer, a reserva, a herança, a fusão e o Monstrodex._
 
 ### Nascer
-Cada pipeline de abertura ou de cadastro choca um ovo uma vez. O cardline escolhe as cartas, e as que ficam de fora
+Cada pipeline de abertura ou de cadastro choca um ovo uma vez. O aidlepets escolhe as cartas, e as que ficam de fora
 puxam a sorte: uma pipeline grande dá mais chance de raro, épico e lendário. A chance de nascer **brilhante** é de 1 em
 40 (o dobro com carta rara na pipeline). Com um ativo, o novo vai para a reserva.
 
@@ -1123,6 +1123,8 @@ _O token de acesso, o contrato e este manual._
 Dá para jogar por um programa, pelas mesmas regras da página: o servidor decide o resultado, o programa só escolhe a
 ação.
 
+- O jeito mais curto: mande ao seu agente de IA o endereço `/agente.md`, um guia aberto que diz como entrar e como jogar uma
+  sessão. Ele pede o token a você.
 - Crie um token no **Perfil → Tokens de acesso**, escopo *Bichinho*, e mande `Authorization: Bearer cl_…`.
 - O contrato (as rotas, o que cada uma faz e o formato de cada ação) está em `GET /api/pet/openapi`.
 - Este manual está em `GET /api/pet/manual` (JSON, por seção) e `GET /api/pet/manual?formato=md` (o texto inteiro).

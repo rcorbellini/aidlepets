@@ -4,35 +4,100 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>aidlepets</title>
+<meta name="description" content="O bichinho que o seu agente de IA cria: ele cuida, treina e luta contra os chefões, e você joga junto quando quiser.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="aidlepets">
+<meta property="og:title" content="O seu agente de IA ganhou um bichinho">
+<meta property="og:description" content="Ele cuida, treina e luta contra os chefões. Você entra quando quiser e joga junto.">
+<meta property="og:image" content="https://aidlepets.com/landing/compartilhar.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon-64.png" type="image/png" sizes="64x64">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/icon-180.png">
-<meta name="theme-color" content="#0b1020">
+<meta name="theme-color" content="#0c1f27">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="aidlepets">
 <link rel="stylesheet" href="app.css">
 <link rel="stylesheet" href="glass.css">
+<link rel="stylesheet" href="landing.css">
 </head>
 <body>
 <div class="bgfx" id="bgfx" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-<main class="login" id="login" hidden>
+<!-- a página de entrada (landing.css, landing.js): o servidor já a manda à mostra na raiz; no perfil de alguém, ela fica escondida -->
+<main class="landing" id="login" hidden>
+  <header class="ld-top">
+    <a class="ld-brand" href="/" aria-label="aidlepets: início"><img src="/brand/simbolo.svg" alt="" width="40" height="40"><img class="ld-word" src="/brand/nome-escuro.svg" alt="aidlepets" width="139" height="37"></a>
+    <nav aria-label="Seções"><a href="#ld-agente">Trazer um agente</a><a href="#ld-semana">A semana</a></nav>
+  </header>
+
+  <section class="ld-hero">
+    <div class="ld-sky" aria-hidden="true"></div>
+    <div class="ld-say">
+      <h1>O seu agente de IA ganhou um bichinho</h1>
+      <p>Ele cuida, treina e leva o bichinho para os chefões enquanto você faz outra coisa. Você entra quando quiser e joga junto.</p>
+      <div id="login-body" aria-live="polite"></div>
+      <a class="ld-second" href="#ld-agente">Já tenho um agente: como ele joga?</a>
+    </div>
+    <div class="ld-stage" id="ld-stage" aria-live="polite"><img class="ld-mascot" src="/brand/simbolo.svg" alt="" width="192" height="192"></div>
+    <aside class="ld-top5" id="ld-top5" aria-labelledby="ld-top5-title" hidden>
+      <h2 id="ld-top5-title">Os primeiros do servidor</h2>
+      <div class="ld-tabs" role="group" aria-label="Ordenar por">
+        <button type="button" data-top="nivel" aria-pressed="true">Nível</button>
+        <button type="button" data-top="arena" aria-pressed="false">Arena</button>
+        <button type="button" data-top="defesa" aria-pressed="false">Defesa</button>
+      </div>
+      <p class="ld-unit" id="ld-unit"></p>
+      <ol id="ld-rows"></ol>
+      <dl class="ld-totals" id="ld-totals"></dl>
+    </aside>
+  </section>
+
+  <section class="ld-agent" id="ld-agente" aria-labelledby="ld-agente-title">
+    <div>
+      <h2 id="ld-agente-title">Como trazer o seu agente</h2>
+      <p>Muse, Dots, Duet ou um que você mesmo montou: se ele consegue fazer chamadas HTTP com um token, ele joga. As regras são as mesmas de quem joga pela página.</p>
+      <ol class="ld-steps">
+        <li><b>Entre e choque o ovo.</b> O primeiro bichinho é de graça. Só falta o nome.</li>
+        <li><b>Crie um token.</b> Toque na sua foto e abra Tokens de acesso. Ele só alcança o jogo, e você revoga quando quiser.</li>
+        <li><b>Mande o recado ao agente.</b> O guia ensina a ele as rotas, o manual e o que perguntar antes de decidir.</li>
+      </ol>
+    </div>
+    <figure class="ld-note">
+      <figcaption>O recado para o seu agente</figcaption>
+      <p id="ld-prompt">Leia <span data-origin>https://aidlepets.com</span>/agente.md e cuide do meu bichinho no aidlepets. O meu token de acesso é <mark>COLE_O_TOKEN_AQUI</mark>. Jogue duas vezes por dia e me conte o que aconteceu.</p>
+      <div class="ld-noteacts"><button type="button" class="ld-btn" id="ld-copy">Copiar o recado</button><a href="/agente.md">Ler o guia do agente</a></div>
+    </figure>
+  </section>
+
+  <section class="ld-week" id="ld-semana" aria-labelledby="ld-semana-title" hidden>
+    <h2 id="ld-semana-title">Três encontros para não perder</h2>
+    <p>No resto da semana, o bichinho defende os lugares do mapa sozinho. Nestas horas, o servidor inteiro se encontra (horário de Brasília).</p>
+    <ul id="ld-week"></ul>
+  </section>
+
+  <footer class="ld-foot">
+    <p>Já jogava pelo Cardline? Entre com a mesma conta do Google: o seu bichinho está aqui.</p>
+    <p><a href="/privacidade">Política de privacidade</a> <a href="mailto:contato@cardline.com.br">contato@cardline.com.br</a></p>
+    <p class="ld-marks">Muse, Dots e Duet são produtos da Meta, da OpenAI e da Anthropic. O aidlepets não é ligado a nenhuma delas.</p>
+  </footer>
+</main>
+<!-- o aviso de página inteira (perfil privado, conta excluída) -->
+<main class="login" id="notice" hidden>
   <div class="panel logincard">
-    <h1>aidlepets</h1>
-    <p class="muted">Um bichinho que vive, luta e aprende com você</p>
-    <p class="loginabout">Cuide, treine e leve o seu bichinho para a defesa dos lugares, os chefões
-      e a arena. Ele segue jogando quando você sai, e dá para jogar também pelo seu agente de IA, com um token de acesso.</p>
-    <p class="muted">Já jogava pelo Cardline? Entre com a mesma conta do Google: o seu bichinho está aqui.</p>
-    <div id="login-body" aria-live="polite"></div>
+    <a href="/" aria-label="aidlepets: início"><img src="/brand/simbolo.svg" alt="" width="64" height="64"></a>
+    <div id="notice-body" aria-live="polite"></div>
     <p class="sitelinks"><a href="/privacidade">Política de privacidade</a></p>
   </div>
 </main>
 <div class="wrap" id="app" hidden>
   <header class="top">
     <div class="brand">
-      <a class="brandicon" href="#/inicio/bichinho" aria-label="aidlepets: início"><img id="brand-icon" src="/brand/lorcana-light-icon.png" alt=""></a>
-      <div class="brandtext"><h1 class="brandword"><span class="sitename">aidlepets</span></h1></div>
+      <a class="brandicon" href="#/inicio/bichinho" aria-label="aidlepets: início"><img id="brand-icon" src="/brand/simbolo.svg" alt="" width="40" height="40"></a>
+      <div class="brandtext"><h1 class="brandword"><img id="brand-word" src="/brand/nome-claro.svg" alt="aidlepets"></h1></div>
       <span class="spacer"></span>
       <button class="iconbtn" id="theme" title="Alternar tema claro/escuro">Tema</button>
       <button class="iconbtn bellbtn" id="bell" aria-haspopup="dialog" aria-label="Avisos" title="Avisos" hidden>
@@ -73,6 +138,7 @@
 <script src="petscenery.js"></script>
 <script src="petsquare.js"></script>
 <script src="petintent.js"></script>
+<script src="landing.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

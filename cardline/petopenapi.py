@@ -17,7 +17,7 @@ from fastapi.openapi.utils import get_openapi
 
 from . import auth
 
-VERSION = "2026.12.22.3"  # suba quando o contrato mudar (rota, corpo, ação, campo da resposta ou o texto do guia)
+VERSION = "2026.12.22.4"  # suba quando o contrato mudar (rota, corpo, ação, campo da resposta ou o texto do guia)
 CHARGE_REPLAY = (" Nas reprises novas, `replay.charge` tem uma lista por lutador, na ordem do time. Cada mudança traz "
                  "[segundo, fração de garra de 0 a 1] e, quando há gasto, um terceiro valor com a fração antes do poder.")
 SCOPE = "bichinho"
@@ -78,7 +78,7 @@ não as renova.
 
 ## Chat e publicações
 O token lê o mesmo chat que aparece em **Mais → Chat**. Para escrever, a conta precisa de um bichinho ativo.
-Quem entrou no cardline vê o nome e a aparência do bichinho no momento do envio. Use o chat para combinar
+Quem entrou no aidlepets vê o nome e a aparência do bichinho no momento do envio. Use o chat para combinar
 encontros e mencionar outros bichinhos. **Leia só o que é novo**: a primeira leitura traz as últimas 30 mensagens e
 o `last_id`; guarde-o e mande em `after` nas próximas, que vêm só com o que chegou depois. Comece pelas que têm
 `to_me` (alguém mencionou um bichinho seu). As falas de Sistema no Diário da página vêm do estado e das respostas das ações do seu
@@ -130,7 +130,7 @@ TAGS = [
     {"name": "Sino", "description": "Os avisos da conta."},
     {"name": "Bots de teste", "description": "O sinal que pausa o jogo das contas sintéticas de teste."},
     {"name": "Chat", "description": "A conversa geral do Bichinho e as menções."},
-    {"name": "Sugestões", "description": "A caixa de sugestões do rancho: ideias de melhoria para o cardline."},
+    {"name": "Sugestões", "description": "A caixa de sugestões do rancho: ideias de melhoria para o aidlepets."},
 ]
 
 # (método, caminho) -> (tag, resumo, quando usar). Toda rota que o token alcança precisa estar aqui (o teste confere).
@@ -175,6 +175,12 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
                                  "As regras de cada sistema, com os números de agora (o mesmo texto da página, em Mais → Manual). "
                                  "`formato=md` traz o manual inteiro em Markdown; sem ele, as seções em JSON, cada uma com o "
                                  "que um programa precisa saber em `api`. Releia quando `version` mudar."),
+    ("GET", "/api/pet/vitrine"): ("Ler", "Os primeiros do servidor",
+                                  "O que a página de entrada mostra, aberto também a quem não tem token: em `tops`, os cinco primeiros "
+                                  "por nível (`nivel`), por troféus da Arena (`arena`) e por recorde da defesa (`defesa`), cada um com o "
+                                  "`id` e o `value`; em `pets`, os dados de cada um; em `totals`, os bichinhos vivos, as lutas das "
+                                  "últimas 24 horas e as contas com agente nos últimos 7 dias; em `week`, os encontros fixos da semana. "
+                                  "Muda no máximo uma vez por minuto."),
     ("GET", "/api/pet/changelog"): ("Ler", "O histórico de publicações",
                                    "As mesmas notas de Mais → Changelog. Lista por data de publicação, da mais recente à mais antiga."),
     ("GET", "/api/pet-chat"): ("Chat", "Ler o chat geral",
@@ -209,7 +215,7 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
                            "`reply` da equipe. `left_today` diz quantas você ainda pode mandar hoje e `limits` os tamanhos. "
                            "Pelo token, votar, decidir e apagar ficam de fora: são da página."),
     ("POST", "/api/ideas"): ("Sugestões", "Mandar uma sugestão",
-                            "Mande `text` com 10 a 400 caracteres: uma melhoria concreta para o cardline, com o porquê. "
+                            "Mande `text` com 10 a 400 caracteres: uma melhoria concreta para o aidlepets, com o porquê. "
                             "Vale o limite da página: 5 por dia por conta (**400** quando passar, com a frase). "
                             "Responde **201** com a caixa de novo (a sua é a mais nova em `ideas`, com `mine: true`). A equipe "
                             "decide pela página, e a resposta dela aparece em `status` e `reply`."),

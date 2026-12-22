@@ -6,7 +6,7 @@ const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem('cardline:' + k)) ?? d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem('cardline:' + k, JSON.stringify(v)); } catch {} },
 };
-// o alerta do cardline, no lugar do confirm() e do alert() do navegador (Apple, HIG Alerts): o título curto diz a
+// o alerta do aidlepets, no lugar do confirm() e do alert() do navegador (Apple, HIG Alerts): o título curto diz a
 // situação, o texto vem só quando ajuda, e o botão diz o verbo da ação (nunca "OK" para confirmar). O Cancelar fica à
 // esquerda, sem ser o padrão; Esc e o toque fora também cancelam. Abre por cima de outro diálogo (é outro <dialog>).
 // `danger` só quando a ação apaga algo. Resolve true quando a pessoa escolhe a ação.
@@ -118,10 +118,8 @@ const applyTheme = t => {
   renderBrand();
 };
 const shownTheme = () => document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-// a marca do topo segue o tema que está na tela; o fundo do estilo vidro usa as cores do Lorcana, as de sempre do bichinho
-function renderBrand() {
-  document.documentElement.dataset.game = 'lorcana';
-  const el = $('#brand-icon'), src = `/brand/lorcana-${shownTheme()}-icon.png`;
+function renderBrand() {  // o nome no topo segue o tema que está na tela (o símbolo é o mesmo nos dois)
+  const el = $('#brand-word'), src = `/brand/nome-${shownTheme() === 'dark' ? 'escuro' : 'claro'}.svg`;
   if (el && el.getAttribute('src') !== src) el.src = src;
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', renderBrand);  // o tema automático mudou no aparelho
@@ -15857,7 +15855,7 @@ const PET_CHAT_PANEL = `<section class="panel tradegroup petpane petchatpanel" a
   <p id="pet-chat-state" class="kvnote" role="status" hidden></p>
   <p id="pet-chat-no-pet" class="kvnote" hidden>Choque um ovo ou escolha um bichinho ativo para conversar.</p>
   <form id="pet-chat-form">
-    <p class="kvnote">Quem entrou no cardline pode ler a conversa e ver o nome e o retrato do bichinho que falou.</p>
+    <p class="kvnote">Quem entrou no aidlepets pode ler a conversa e ver o nome e o retrato do bichinho que falou.</p>
     <div class="petchatcompose"><input id="pet-chat-text" aria-label="Mensagem" required maxlength="280" autocomplete="off" placeholder="Mensagem" aria-describedby="pet-chat-hint">
       <button class="btn" type="submit">Enviar</button></div>
     <p id="pet-chat-hint" class="kvnote">@ bichinho · # lugar · ! chefão · <button type="button" class="linkbtn" data-chat-item-picker>Mencionar item</button></p>
@@ -19209,9 +19207,9 @@ function ideasHtml() {
       </div>${decide}</li>`;
   }).join('');
   return `<section class="panel tradegroup petpane ideas" id="ideas">${head}
-    <p class="kvnote">Mande uma ideia para o cardline. A equipe lê as sugestões: as que viram decisão ficam aqui, com a resposta.</p>
+    <p class="kvnote">Mande uma ideia para o aidlepets. A equipe lê as sugestões: as que viram decisão ficam aqui, com a resposta.</p>
     <form class="ideaform" id="idea-form"><label for="idea-text">Sua sugestão</label>
-      <textarea id="idea-text" rows="3" maxlength="${L.max}" placeholder="O que deixaria o cardline melhor?">${esc(IDEA.draft)}</textarea>
+      <textarea id="idea-text" rows="3" maxlength="${L.max}" placeholder="O que deixaria o aidlepets melhor?">${esc(IDEA.draft)}</textarea>
       <div class="actions"><small class="ideacount" id="idea-count">${nint(IDEA.draft.length)} de ${nint(L.max)} · ${nint(left)} de ${nint(L.day)} hoje</small>
         <button type="submit" class="btn ghost"${left ? '' : ' disabled'}>Enviar sugestão</button></div></form>
     ${show}${order}
@@ -20035,16 +20033,16 @@ const petRarChip = (r, label) => label ? `<span class="rarchip prar-${petRarKey(
 const PET_RARITY_GLOW = { comum: '#f4f4f4', incomum: '#7cd67c', raro: '#6aaaf0', epico: '#c07af0', lendario: '#f6c64a' };
 const petPct = v => v >= .1 ? `${Math.round(v * 100)}%` : v >= .001 ? `${(v * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%` : v > 0 ? 'menos de 0,1%' : '0%';
 const petEmptyHtml = (title, text) => `<section class="panel tradegroup petpane"><div class="blockhead"><h3>${esc(title)}</h3></div><p class="kvnote">${esc(text)}</p></section>`;
-async function petDerive() {  // o diálogo do gacha: a pipeline (o cardline escolhe as cartas dela), o nome e a revelação
+async function petDerive() {  // o diálogo do gacha: a pipeline (o aidlepets escolhe as cartas dela), o nome e a revelação
   const d = S.pet, G = { run: null, error: '', busy: false, name: '' };
   const chances = r => `${r.odds.filter(o => o.chance > 0).map(o => `${o.label} ${petPct(o.chance)}`).join(' · ')} · Brilhante ${petPct(r.shiny)}`;
   const draw = () => {
     const r = d.pulls.find(x => x.run_id === G.run);
-    const body = !r ? `<p class="kvnote">De que pipeline? O cardline escolhe as cartas mais marcantes dela (as que ainda não viraram monstrinho), e as que ficam de fora puxam a raridade.</p>
+    const body = !r ? `<p class="kvnote">De que pipeline? O aidlepets escolhe as cartas mais marcantes dela (as que ainda não viraram monstrinho), e as que ficam de fora puxam a raridade.</p>
         <ul class="slist listrows petpulls">${d.pulls.map(x => `<li><button type="button" class="runrow petrow" data-pull="${x.run_id}"><span class="petpullico" aria-hidden="true">#</span>
           <span class="rinfo"><span class="rtitle"><b>Pipeline #${x.run_id}</b></span><small>${petSpans([x.game, x.kind === 'cadastro' ? 'cadastro' : 'abertura', plural(x.cards, 'carta', 'cartas')])}</small>
-          <small>${petSpans([`o cardline escolhe ${x.chosen}`, plural(x.pool, 'de fora', 'de fora')])}</small></span></button></li>`).join('')}</ul>`
-      : `<p class="kvnote">Pipeline #${r.run_id}: o cardline escolhe ${plural(r.chosen, 'carta', 'cartas')} e ${plural(r.pool, 'fica de fora', 'ficam de fora')}.</p>
+          <small>${petSpans([`o aidlepets escolhe ${x.chosen}`, plural(x.pool, 'de fora', 'de fora')])}</small></span></button></li>`).join('')}</ul>`
+      : `<p class="kvnote">Pipeline #${r.run_id}: o aidlepets escolhe ${plural(r.chosen, 'carta', 'cartas')} e ${plural(r.pool, 'fica de fora', 'ficam de fora')}.</p>
         <p class="petodds" role="status">${chances(r)}</p>
         <div class="pethatchrow"><input id="pet-dname" maxlength="${d.name_max}" required autocomplete="off" aria-label="Nome" placeholder="Nome" value="${esc(G.name)}">
           <button type="button" class="btn" data-go${G.busy ? ' disabled' : ''}>Derivar</button></div>
@@ -24380,13 +24378,13 @@ function showLogin(who) {  // sem sessão: a página vira a tela de entrada
   $('#app').hidden = true;
   $('#login').hidden = false;
   renderLogin();
+  landing.start();
 }
 function renderLogin() {
   const box = $('#login-body'), l = login.info;
   if (login.web) {  // no endereço público (https): a entrada de sempre, escolhendo a conta no Google
-    patch(box, `<p>Entre com a sua conta do Google para cuidar do seu bichinho.</p>
-      ${login.error ? `<p class="error">${esc(login.error)}</p>` : ''}
-      <a class="btn googlebtn" href="/api/auth/google">${GOOGLE_G}Fazer login com o Google</a>`);
+    patch(box, `${login.error ? `<p class="error">${esc(login.error)}</p>` : ''}
+      <a class="btn googlebtn" href="/api/auth/google">${GOOGLE_G}Entrar com o Google</a>`);
     return;
   }
   if (!login.google) {
@@ -24406,8 +24404,7 @@ function renderLogin() {
       <button class="linkbtn" data-login="cancel">Cancelar</button>`);
     return;
   }
-  patch(box, `<p>Entre com a sua conta do Google para cuidar do seu bichinho.</p>
-    ${login.error ? `<p class="error">${esc(login.error)}</p>` : ''}
+  patch(box, `${login.error ? `<p class="error">${esc(login.error)}</p>` : ''}
     <button class="btn googlebtn" data-login="start">${GOOGLE_G}Entrar com o Google</button>
     <p class="muted small">Por este endereço, sem https, o Google só aceita a entrada por código: ele mostra um código
       para digitar em google.com/device.${login.public ? ` Para entrar pelo botão do Google, abra
@@ -24462,11 +24459,11 @@ function applyAccount() {
   $('#viewbanner').hidden = !v;
   $('#viewbanner').innerHTML = v ? `${avatar(v, 'small')}<span class="vbtext">Perfil de <b>${esc(v.name || '@' + v.handle)}</b>
       <span class="muted">@${esc(v.handle)}</span>: só visualização${S.me?.admin ? ' (nas pipelines, como administrador, você edita e reprocessa)' : ''}.</span><span class="vbtrade"></span>
-    <a class="btn small" href="${u ? `/@${esc(u.handle)}` : '/'}">${u ? 'Voltar para a minha coleção' : 'Criar a minha coleção'}</a>` : '';
+    <a class="btn small" href="${u ? `/@${esc(u.handle)}` : '/'}">${u ? 'Voltar para o meu bichinho' : 'Criar o meu bichinho'}</a>` : '';
 }
 // ---- avisos: a pipeline que terminou e o que a outra pessoa fez numa negociação ----
 // O sino do topo mostra os não lidos. Com a aba em segundo plano, o aviso novo também sai como notificação do
-// navegador (se a pessoa deixou): enquanto o cardline estiver aberto, ele chega mesmo sem olhar a página.
+// navegador (se a pessoa deixou): enquanto o aidlepets estiver aberto, ele chega mesmo sem olhar a página.
 S.notes = null;
 let notesSeen = null;  // o aviso mais novo já mostrado: os de antes de abrir a página não viram notificação
 const canNotify = () => 'Notification' in window && window.isSecureContext;
@@ -24477,7 +24474,7 @@ async function loadNotes() {
   if (notesSeen !== null && !pushSub && canNotify() && Notification.permission === 'granted' && document.hidden) {
     for (const n of d.items.filter(x => x.id > notesSeen && !x.read_at).reverse()) {
       try {
-        const note = new Notification('Cardline', { body: n.text, tag: `cardline-${n.id}` });
+        const note = new Notification('aidlepets', { body: n.text, tag: `aidlepets-${n.id}` });
         note.onclick = () => { window.focus(); goNote(n); note.close(); };
       } catch {}  // o celular só notifica por service worker: lá fica o sino
     }
@@ -24492,7 +24489,7 @@ function renderBell() {
   $('#bell-badge').hidden = !n;
   $('#bell-badge').textContent = n > 9 ? '9+' : n;
   $('#bell').setAttribute('aria-label', n ? `Avisos: ${n} não ${n === 1 ? 'lido' : 'lidos'}` : 'Avisos');
-  document.title = n ? `(${n}) Cardline` : 'Cardline';
+  document.title = n ? `(${n}) aidlepets` : 'aidlepets';
 }
 function goNote(n) {  // o aviso abre a tela dele, no seu endereço (no perfil de outra pessoa, volta para o seu)
   if (!n.link) return;
@@ -24500,7 +24497,7 @@ function goNote(n) {  // o aviso abre a tela dele, no seu endereço (no perfil d
   else if (RO()) location.href = `/@${S.me.user.handle}${n.link}`;
   else location.hash = n.link;
 }
-// ---- os avisos no celular, com o cardline fechado (Web Push): o service worker (sw.js) mostra e abre a tela ----
+// ---- os avisos no celular, com o aidlepets fechado (Web Push): o service worker (sw.js) mostra e abre a tela ----
 const pushSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && window.isSecureContext;
 const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const installed = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -24519,7 +24516,7 @@ async function pushInit() {  // ao abrir: o service worker, e se este aparelho j
 }
 async function pushOn() {
   if (await Notification.requestPermission() !== 'granted') {
-    throw new Error('As notificações ficaram bloqueadas para o cardline neste navegador: libere nas configurações do site e tente de novo.');
+    throw new Error('As notificações ficaram bloqueadas para o aidlepets neste navegador: libere nas configurações do site e tente de novo.');
   }
   pushReg ||= await navigator.serviceWorker.register('/sw.js');
   await navigator.serviceWorker.ready;
@@ -24554,18 +24551,18 @@ function pushBox() {  // o pedido para receber os avisos no aparelho, ou o estad
   const box = (text, acts = '', cls = '') => `<div class="notesask${cls}"><span class="askicon">${BELL}</span>
     <span class="asktext">${text}</span>${acts ? `<span class="pushacts">${acts}</span>` : ''}</div>`;
   if (!pushSupported()) {
-    if (isIOS() && !installed()) return box(`No iPhone, os avisos chegam com o cardline instalado: toque em
-      <b>Compartilhar</b> → <b>Adicionar à Tela de Início</b>, abra o cardline pelo ícone e ative aqui.`);
+    if (isIOS() && !installed()) return box(`No iPhone, os avisos chegam com o aidlepets instalado: toque em
+      <b>Compartilhar</b> → <b>Adicionar à Tela de Início</b>, abra o aidlepets pelo ícone e ative aqui.`);
     return canNotify() && Notification.permission === 'default' ? box(`Avisar também pelo navegador quando o
-      cardline estiver aberto em outra aba?`, '<button class="btn small" id="notes-allow">Ativar</button>') : '';
+      aidlepets estiver aberto em outra aba?`, '<button class="btn small" id="notes-allow">Ativar</button>') : '';
   }
-  if (Notification.permission === 'denied') return box(`As notificações estão bloqueadas para o cardline neste
+  if (Notification.permission === 'denied') return box(`As notificações estão bloqueadas para o aidlepets neste
     navegador. Libere nas configurações do site para receber os avisos no celular.`, '', ' off');
-  if (pushSub) return box('<b>Avisos ativos neste aparelho</b>, mesmo com o cardline fechado.',
+  if (pushSub) return box('<b>Avisos ativos neste aparelho</b>, mesmo com o aidlepets fechado.',
     '<button class="btn ghost small" id="push-test">Testar</button><button class="btn ghost small" id="push-off">Desativar</button>', ' on');
-  return box('Receber os avisos neste aparelho, mesmo com o cardline fechado?', '<button class="btn small" id="push-on">Ativar</button>');
+  return box('Receber os avisos neste aparelho, mesmo com o aidlepets fechado?', '<button class="btn small" id="push-on">Ativar</button>');
 }
-navigator.serviceWorker?.addEventListener('message', ev => {  // tocou no aviso com o cardline aberto: vai para a tela dele
+navigator.serviceWorker?.addEventListener('message', ev => {  // tocou no aviso com o aidlepets aberto: vai para a tela dele
   if (ev.data?.open) location.href = ev.data.open;
 });
 function openNotes() {
@@ -24614,8 +24611,9 @@ $('#signin').onclick = () => { if (PROFILE) store.set('return', `/@${PROFILE}${l
 function showNotice(html) {  // perfil privado ou inexistente: a página vira um aviso, no lugar da entrada
   S.loggedOut = true;
   $('#app').hidden = true;
-  $('#login').hidden = false;
-  patch($('#login-body'), html);
+  $('#login').hidden = true;
+  $('#notice').hidden = false;
+  patch($('#notice-body'), html);
 }
 function showPrivate(prof, who) {
   showNotice(`<h2 class="noticetitle">Perfil privado</h2>
@@ -24624,7 +24622,7 @@ function showPrivate(prof, who) {
     ${who?.user ? `<div class="actions"><a class="btn ghost" href="/@${esc(who.user.handle)}">Ir para o meu bichinho</a></div>`
       : `<p class="muted small">Se o perfil já está aberto para você, entre com a sua conta do Google.</p>
          <a class="btn googlebtn" href="/" data-return="/@${esc(prof.handle)}${esc(location.hash)}">${GOOGLE_G}Entrar</a>`}`);
-  $('#login-body [data-return]')?.addEventListener('click', ev => store.set('return', ev.currentTarget.dataset.return));
+  $('#notice-body [data-return]')?.addEventListener('click', ev => store.set('return', ev.currentTarget.dataset.return));
 }
 // ---- os tokens de acesso, no menu da foto: um programa (um agente, um script) joga o bichinho por você, só pelas rotas
 // do jogo. O valor aparece uma vez, na criação; depois, só o nome, a validade e o último uso ----
@@ -24696,6 +24694,7 @@ function openAccount() {
       <form class="kvform" id="handle-form" hidden><span class="handleat">@</span><input id="handle-input" value="${esc(u.handle)}"
           autocomplete="off" spellcheck="false" aria-label="Endereço do perfil"><button class="btn ghost small">Salvar</button></form>
       ${setRow(`<label for="profile-public">Perfil público</label>${infoBtn('', 'O que o perfil público mostra')}`, `<input type="checkbox" role="switch" class="switch" id="profile-public" ${u.public ? 'checked' : ''}>`)}
+      ${setRow(`<label for="profile-ranked">Aparecer na entrada</label>${infoBtn('Com o perfil público, o seu bichinho pode aparecer entre os primeiros do servidor para quem ainda não entrou: o nome dele, o desenho, o nível, os troféus, o recorde da defesa e o lugar onde ele está. O seu nome e o seu endereço nunca aparecem lá.', 'O que aparece na página de entrada')}`, `<input type="checkbox" role="switch" class="switch" id="profile-ranked" ${u.ranked ? 'checked' : ''}>`)}
     </div><p class="error" id="profile-error" hidden></p></section>
     ${others.length ? `<section>${kvHead('Compartilhados com você')}<div class="kv">
       ${others.map(o => `<div><a class="viewitem" href="/@${esc(o.handle)}">${avatar(o, 'small')}
@@ -24733,6 +24732,10 @@ function openAccount() {
     try { S.me.user.public = (await api('/api/profile', json({ public: ev.target.checked }, 'PATCH'))).public; perr(''); }
     catch (e) { ev.target.checked = !ev.target.checked; perr(e.message); }
     publicLabel();
+  };
+  $('#profile-ranked').onchange = async ev => {
+    try { S.me.user.ranked = (await api('/api/profile', json({ ranked: ev.target.checked }, 'PATCH'))).ranked; perr(''); }
+    catch (e) { ev.target.checked = !ev.target.checked; perr(e.message); }
   };
   $('#profile-copy').onclick = async ev => { if (await copyText(`https://${profileUrl(S.me.user.handle)}`)) ev.target.textContent = 'Copiado'; };
   $('#profile-edit').onclick = () => { $('#handle-form').hidden = false; $('#handle-input').focus(); };
@@ -24850,10 +24853,8 @@ function confirmDeleteAccount() {
   $('#dlgbody').innerHTML = `<form class="editcard account" id="delete-form">
     <button class="iconbtn close" type="button" data-close aria-label="Fechar">✕</button>
     <h2>Excluir a conta</h2>
-    <p>Isso não tem volta. Saem do cardline a sua conta, as pipelines com todos os vídeos, a coleção, os selados, o
-      histórico de valor, os logos, os compartilhamentos que você fez e o acesso ao YouTube e ao Instagram.</p>
-    <p class="muted">O que você publicou nas suas redes continua lá: apague direto na rede. Os vídeos de abertura já
-      liberados para os perfis parceiros seguem o <a href="/termos" target="_blank" rel="noopener">termo de uso</a>.</p>
+    <p>Isso não tem volta. Saem do aidlepets a sua conta, os bichinhos, o baú, o diário, as sugestões, a foto do perfil e os
+      tokens de acesso.</p>
     <label class="confirmfield">Para confirmar, digite o endereço do seu perfil: <b>@${esc(u.handle)}</b>
       <input id="delete-confirm" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="@${esc(u.handle)}"></label>
     <p class="error" id="delete-error" hidden></p>
