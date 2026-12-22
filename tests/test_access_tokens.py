@@ -53,7 +53,8 @@ def test_the_token_plays_the_pet_as_its_owner_and_nothing_else(world):
 
     # o valor atravessa o fio: o token é a amiga (o sino dela, não o do dono) e age por ela
     bell = client.get("/api/notifications", headers=bearer(made["token"]))
-    assert bell.status_code == 200 and [n["text"] for n in bell.json()["items"]] == ["O Musgo sentiu fome."]
+    texts = [n["text"] for n in bell.json()["items"]]  # a agenda pode pôr o aviso de um evento de verdade (a hora antes da Reunião)
+    assert bell.status_code == 200 and "O Musgo sentiu fome." in texts and "Do dono, não da amiga." not in texts
     assert client.post("/api/notifications/read", headers=bearer(made["token"])).json() == {"unread": 0}
     assert notify.unread(con, friend.id) == 0 and notify.unread(con, boss.id) == 1
     pet = client.get("/api/pet", headers=bearer(made["token"]))
