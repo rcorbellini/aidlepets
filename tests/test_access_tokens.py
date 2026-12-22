@@ -16,8 +16,6 @@ pytestmark = pytest.mark.contas  # aqui o login é o de verdade
 
 @pytest.fixture
 def settings(tmp_path, monkeypatch):
-    monkeypatch.setattr("cardline.money.usd_brl", lambda s: (5.0, "2026-12-04"))
-    monkeypatch.setattr("cardline.server.usd_brl", lambda s: (5.0, "2026-12-04"))
     return Settings(root=tmp_path, admin_email="dono@teste.dev")
 
 
@@ -78,7 +76,7 @@ def test_the_token_plays_the_pet_as_its_owner_and_nothing_else(world):
     assert other.status_code == 403
     # e o cookie continua valendo como sempre, sem token
     client.cookies.set(auth.COOKIE, auth.new_session(con, friend.id))
-    assert client.get("/api/collection").status_code == 200
+    assert client.get("/api/auth/me").json()["user"]["id"] == friend.id
 
 
 def test_a_wrong_expired_or_revoked_token_stops_at_once(world):

@@ -1,14 +1,6 @@
 import pytest
 
 from cardline import db
-from cardline.money import Money
-
-
-def test_money_formats_in_pt_br():
-    assert Money("USD").fmt(1234.5) == "US$ 1.234,50"
-    assert Money("USD").fmt(0.07, sign=True) == "+US$ 0,07"
-    assert Money("BRL", rate=5.0).fmt(2.32) == "R$ 11,60"
-    assert Money("USD").fmt(None) == "—"
 
 
 def lorcast_card(cid: str, number: str, name: str, version: str | None, usd=0.1, usd_foil=0.5) -> dict:

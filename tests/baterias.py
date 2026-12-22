@@ -6,7 +6,7 @@ quantos testes caem em cada.
 
 A ordem importa: o teste do chefão no covil é do covil, e o do baú do chefão é do evento. Teste novo entra sozinho na
 bateria certa quando o nome diz do que ele trata (`test_the_lair_...`, `test_..._arena_...`). Fora dos arquivos do bichinho
-(`PET_FILES`), tudo é "cartas" (o núcleo do cardline); dentro, o que não casa com nada fica em "bichinho".
+(`PET_FILES`), tudo é "cartas" (o site e as contas; o nome ficou do cardline); dentro, o que não casa com nada fica em "bichinho".
 """
 
 from __future__ import annotations
@@ -68,12 +68,13 @@ BATTERIES: list[tuple[str, str, str, tuple[str, ...]]] = [
     ("bichinho", "Bichinho: o resto",
      "o que não cai em nenhuma das baterias do bichinho acima",
      ()),
-    ("cartas", "Cartas e site",
-     "o núcleo do cardline: o reconhecimento, as pipelines, o overlay, a narração, a coleção, as contas e a página",
+    ("cartas", "Site e contas",
+     "o que não é do jogo: as contas, a entrada, os perfis, os avisos, a página e as ferramentas da esteira (a chave "
+     "\"cartas\" ficou do cardline, porque a esteira chama a bateria por ela)",
      ()),
 ]
 KEYS = [key for key, *_ in BATTERIES]
-# os arquivos do bichinho: só eles vão para as baterias do jogo (o "refine" do reconhecimento e o "album" das cartas não)
+# os arquivos do bichinho: só eles vão para as baterias do jogo
 PET_FILES = ("pet", "bichinho", "praca", "suporte", "chefoes", "covil", "defesa", "gear", "numeros")
 
 

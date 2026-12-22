@@ -18,8 +18,6 @@ ROOT = Path(__file__).resolve().parent.parent
 
 @pytest.fixture
 def settings(tmp_path, monkeypatch):
-    monkeypatch.setattr("cardline.money.usd_brl", lambda s: (5.0, "2026-12-04"))
-    monkeypatch.setattr("cardline.server.usd_brl", lambda s: (5.0, "2026-12-04"))
     return Settings(root=tmp_path, admin_email="dono@teste.dev")
 
 

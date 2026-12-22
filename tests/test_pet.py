@@ -12,10 +12,10 @@ import sqlite3
 import pytest
 from fastapi.testclient import TestClient
 
-from cardline import accounts, auth, db, follows, pet, petarena, petchest, petart, petbrain, petdefense, petfighter, petgear, petgoals, petlair, petlean, petlegacy, petpower, petreunion, petshop, petskills, pettalents, petunique, pipeline
-from cardline.collection import register, save_scan
+from cardline import accounts, auth, db, follows, pet, petarena, petchest, petart, petbrain, petdefense, petfighter, petgear, petgoals, petlair, petlean, petlegacy, petpower, petreunion, petshop, petskills, pettalents, petunique
 from cardline.config import Settings
 from cardline.server import create_app
+from tests.runs import add_cards, add_run
 
 pytestmark = pytest.mark.contas  # cada conta entra com a própria sessão
 REAL_PICKS = petgoals.picks  # o sorteio de verdade dos objetivos (o fixture `_no_daily_goals` troca ele nos outros testes)
@@ -26,9 +26,6 @@ HOUR, DAY = 3600.0, 86400.0
 
 @pytest.fixture
 def settings(tmp_path, monkeypatch):
-    monkeypatch.setattr("cardline.money.usd_brl", lambda s: (5.0, "2026-10-12"))
-    monkeypatch.setattr("cardline.server.usd_brl", lambda s: (5.0, "2026-10-12"))
-    monkeypatch.setattr("cardline.server.Runner.start", lambda self: None)
     return Settings(root=tmp_path, admin_email="dono@teste.dev")
 
 
@@ -49,18 +46,12 @@ def people(settings):
 
 
 def done_run(settings, con, user_id, cards, name="abertura.mp4", status="done") -> int:
-    """Uma pipeline já pronta, com as cartas registradas na coleção."""
-    video = settings.root / name
-    video.write_bytes(name.encode())
-    run_id = pipeline.create_run(settings, video, user_id=user_id)
-    scan = {"duration": 10.0, "sets": ["1"], "scanned_at": db.now(), "cards": [
-        {"uid": f"{n:02d}", "card_id": cid, "foil": False, "t": float(n), "pack": 1, "slot": n, "price_usd": price,
-         "crop": f"crops/{n:02d}.jpg"} for n, (cid, price) in enumerate(cards, 1)]}
-    save_scan(pipeline.run_folder(settings, run_id), scan)
+    """Uma pipeline já pronta, com as cartas registradas na coleção (como a cópia do banco do cardline as traz)."""
+    run_id = add_run(con, user_id, name, status)
     if status == "done":
-        register(con, run_id, scan)
+        add_cards(con, run_id, user_id, cards)
     with con:
-        con.execute("UPDATE runs SET status = ?, finished_at = ? WHERE id = ?", (status, db.now(), run_id))
+        con.execute("UPDATE runs SET finished_at = ? WHERE id = ?", (db.now(), run_id))
     return run_id
 
 
@@ -650,11 +641,7 @@ def test_the_cards_of_a_pipeline_pull_the_element_and_come_as_food_and_coins(set
     assert view["pet"]["mood"]["express"] == "emburra" and f"#{failed}" in view["diary"][0]["text"]
     # enquanto uma roda, ele fica olhando
     patch_state(con, pet_id, stim={}, food=90.0, joy=90.0, energy=90.0)
-    video = settings.root / "e.mp4"
-    video.write_bytes(b"e")
-    running = pipeline.create_run(settings, video, user_id=boss.id)
-    with con:
-        con.execute("UPDATE runs SET status = 'running' WHERE id = ?", (running,))
+    running = add_run(con, boss.id, "e.mp4", "running")
     mood = pet.view(con, boss.id, boss)["pet"]["mood"]
     assert (mood["express"], mood["watching"]) == ("observa", running) and f"#{running}" in mood["text"]
     # muitas pipelines de aço: a afinidade com a Rocha passa a da Brasa, mas a natureza fica; a Rocha vira o segundo

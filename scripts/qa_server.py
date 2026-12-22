@@ -1,9 +1,8 @@
-"""Servidor de teste para conferir a página no navegador, sem tocar no cardline de verdade.
+"""Servidor de teste para conferir a página no navegador, sem tocar no aidlepets de verdade.
 
-Cria (ou reaproveita) um cardline numa pasta à parte, com duas contas: o administrador (dono@teste.dev, @dono) e
-uma conta grátis (amiga@teste.dev, @amiga, com uma abertura liberada para os parceiros). Os sets e, se pedido, as
-cartas de alguns sets vêm do banco de verdade, aberto só para leitura. As pipelines ficam na fila (nada roda) e a
-cotação do dólar é fixa (R$ 5,00), então nada sai para a rede além do que a página pedir (ex.: preço de um booster).
+Cria (ou reaproveita) um aidlepets numa pasta à parte, com duas contas: o administrador (dono@teste.dev, @dono) e
+uma conta comum (amiga@teste.dev, @amiga, com uma abertura pronta, de onde um bichinho pode nascer). Os sets e, se
+pedido, as cartas de alguns sets vêm do banco de verdade, aberto só para leitura.
 
     uv run python scripts/qa_server.py /tmp/qa --cartas 5,10,pkm-sv03.5
 
@@ -16,14 +15,12 @@ from __future__ import annotations
 
 import argparse
 import json
-import subprocess
 from pathlib import Path
 
 import uvicorn
 
-from cardline import auth, db, money, pipeline, server
+from cardline import auth, db, server
 from cardline.config import Settings
-from cardline.video import ffmpeg_exe
 
 REAL_DB = Path(__file__).resolve().parent.parent / "data" / "cardline.db"
 
@@ -57,16 +54,14 @@ def main() -> None:
         copy_catalog(con, [c.strip() for c in a.cartas.split(",") if c.strip()])
     boss = auth.upsert_user(con, "dono@teste.dev", "Dono Teste")
     friend = auth.upsert_user(con, "amiga@teste.dev", "Amiga Teste")
-    if not con.execute("SELECT 1 FROM runs").fetchone():  # uma abertura da amiga, liberada para os parceiros
-        video = root / "abertura-da-amiga.mp4"
-        subprocess.run([ffmpeg_exe(), "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc=size=64x64:rate=10:duration=1",
-                        "-pix_fmt", "yuv420p", str(video)], check=True)
-        pipeline.create_run(settings, video, move=True, user_id=friend.id, partners=True)
+    if not con.execute("SELECT 1 FROM runs").fetchone():  # uma abertura pronta da amiga (como as que a cópia trouxe)
+        with con:
+            con.execute("INSERT INTO runs(kind, video, video_name, video_sha1, dir, status, created_at, finished_at, user_id)"
+                        " VALUES ('abertura', '', 'abertura-da-amiga.mp4', 'qa', '', 'done', ?, ?, ?)",
+                        (db.now(), db.now(), friend.id))
     tokens = {"boss": auth.new_session(con, boss.id), "friend": auth.new_session(con, friend.id)}
     (root / "tokens.json").write_text(json.dumps(tokens))
-    server.usd_brl = money.usd_brl = lambda s: (5.0, "2026-01-01")  # sem buscar a cotação
-    server.Runner.start = lambda self: None  # as pipelines ficam na fila
-    print(f"cardline de teste em http://127.0.0.1:{a.port} (sessões em {root / 'tokens.json'})", flush=True)
+    print(f"aidlepets de teste em http://127.0.0.1:{a.port} (sessões em {root / 'tokens.json'})", flush=True)
     uvicorn.run(server.create_app(settings), host="127.0.0.1", port=a.port, log_level="warning")
 
 

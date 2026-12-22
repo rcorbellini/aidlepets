@@ -23,9 +23,6 @@ def _patch(con, pet_id, **changes):
 
 
 def test_the_arena_resident_displaced_by_the_active_pet_warns_in_the_diary_and_the_panel(tmp_path, monkeypatch):
-    monkeypatch.setattr("cardline.money.usd_brl", lambda s: (5.0, "2026-10-12"))
-    monkeypatch.setattr("cardline.server.usd_brl", lambda s: (5.0, "2026-10-12"))
-    monkeypatch.setattr("cardline.server.Runner.start", lambda self: None)
     settings = Settings(root=tmp_path, admin_email="dono@teste.dev")
     con = db.connect(settings.db_path)
     boss = auth.upsert_user(con, "dono@teste.dev", "Dono Silva")
