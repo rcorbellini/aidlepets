@@ -27,7 +27,7 @@ description: Use ao mexer no visual da página do cardline (cardline/web: app.cs
 
    ```bash
    uv run python scripts/qa_server.py "$SCRATCH/qa" --cartas 10,pkm-sv03.5 > "$SCRATCH/qa.log" 2>&1 &
-   uv run -q --with playwright python scripts/qa_shots.py "$SCRATCH/qa" "#/colecao?jogo=lorcana" --nome colecao
+   uv run -q --with playwright python scripts/qa_shots.py "$SCRATCH/qa" "#/inicio/bichinho" --nome bichinho
    ```
 
    - O padrão são 390 e 320 px e 1200 px, nos temas escuro e claro. "ROLA DE LADO" na saída é defeito. Olhe as

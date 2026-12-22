@@ -4,10 +4,10 @@ Fala com o servidor de teste (qa_server.py, porta 8765) ou com a cópia local (q
 captura sai em <saída>/<nome>-<largura>-<tema>.png. Os erros de JavaScript da página aparecem na saída, e "ROLA DE
 LADO" marca a largura que alarga a página.
 
-    uv run -q --with playwright python scripts/qa_shots.py "$SCRATCH/qa" "#/colecao?jogo=lorcana" --nome colecao
-    uv run -q --with playwright python scripts/qa_shots.py "$SCRATCH/copia" "#/estatisticas" --tabelas --inteira
-    uv run -q --with playwright python scripts/qa_shots.py "$SCRATCH/qa" "#/colecao/lacrados" \\
-        --clicar "[data-sealed-open]" --rolar-ate "#sealed-chart" --nome selado
+    uv run -q --with playwright python scripts/qa_shots.py "$SCRATCH/qa" "#/inicio/bichinho" --nome bichinho
+    uv run -q --with playwright python scripts/qa_shots.py "$SCRATCH/copia" "#/admin/chefoes" --inteira
+    uv run -q --with playwright python scripts/qa_shots.py "$SCRATCH/qa" "#/inicio/bichinho" \\
+        --clicar ".infobtn" --nome info   # depois de um clique (o primeiro "i" da tela)
 
 A pasta diz de onde vem a sessão: tokens.json (servidor de teste; `--conta friend` para a conta grátis) ou token
 (cópia). As capturas se olham com a ferramenta de leitura de arquivos, que mostra PNG.
@@ -71,7 +71,7 @@ async def shoot(a) -> None:
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("root", type=Path, help="pasta do servidor de teste ou da cópia")
-    p.add_argument("rota", help='o endereço depois do servidor, ex.: "#/colecao?jogo=lorcana" ou "/@dono#/colecao"')
+    p.add_argument("rota", help='o endereço depois do servidor, ex.: "#/inicio/bichinho" ou "/@dono#/inicio/bichinho"')
     p.add_argument("--nome", default="tela", help="começo do nome dos arquivos")
     p.add_argument("--saida", type=Path, help="pasta das capturas (padrão: <pasta>/shots)")
     p.add_argument("--larguras", type=lambda s: [int(x) for x in s.split(",")], default=[390, 320, 1200])
