@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import sqlite3
 
-from . import db, games
+from . import db
 
 KEEP = 100  # avisos guardados por conta: os mais velhos saem
 
@@ -52,39 +52,6 @@ def unread(con: sqlite3.Connection, user_id: int) -> int:
 def mark_read(con: sqlite3.Connection, user_id: int) -> None:
     with con:
         con.execute("UPDATE notifications SET read_at = ? WHERE user_id = ? AND read_at IS NULL", (db.now(), user_id))
-
-
-def run_finished(con: sqlite3.Connection, run_id: int, unsure: int = 0, boss_id: int | None = None,
-                 dev_note: str | None = None) -> None:
-    """O aviso do fim de uma pipeline para o dono dela: terminou (com quantas cartas ou selados, e quantos itens o
-    reconhecimento deixou para conferir) ou falhou. `dev_note` é o que só o administrador precisa saber (a falta de
-    memória, por exemplo): vai no aviso dele, nunca no de quem usa."""
-    run = con.execute("SELECT * FROM runs WHERE id = ?", (run_id,)).fetchone()
-    if run is None or run["user_id"] is None or run["status"] not in ("done", "failed"):
-        return
-    what = {"abertura": "A abertura", "cadastro": "O cadastro", "lacrados": "O registro de selados"}.get(run["kind"], "A pipeline")
-    name = f"{what} #{run_id} de {games.get(run['game'] or 'lorcana').short}"
-    if run["status"] == "failed":
-        error = (run["error"] or "erro desconhecido").strip().splitlines()[0][:160]
-        text = f"{name} falhou: {error}"
-    elif run["kind"] == "lacrados":
-        n, others = con.execute("SELECT COALESCE(SUM(qty), 0), COUNT(*) FILTER (WHERE name != 'Booster Pack') FROM sealed"
-                                " WHERE run_id = ?", (run_id,)).fetchone()
-        what = ("item", "itens") if others else ("booster", "boosters")  # com caixas e kits escolhidos na foto
-        text = f"{name} terminou: {n} {what[0] if n == 1 else what[1]} nos selados."
-    else:
-        n = con.execute("SELECT COUNT(*) FROM collection WHERE run_id = ?", (run_id,)).fetchone()[0]
-        text = f"{name} terminou: {n} {'carta' if n == 1 else 'cartas'} na coleção."
-    if run["status"] == "done" and unsure:
-        text += f" {unsure} para conferir."
-    dev = f" {dev_note}" if dev_note and run["status"] == "failed" else ""
-    add(con, run["user_id"], "pipeline", text + (dev if run["user_id"] == boss_id else ""), f"#/pipelines/{run_id}",
-        run_id=run_id)
-    if run["status"] == "failed" and boss_id is not None and run["user_id"] != boss_id:  # o administrador também fica sabendo
-        who = con.execute("SELECT handle FROM users WHERE id = ?", (run["user_id"],)).fetchone()
-        handle = who["handle"] if who else None
-        add(con, boss_id, "admin", f"{name} de @{handle or run['user_id']} falhou: {error}{dev}",
-            f"/@{handle}#/pipelines/{run_id}" if handle else None, run_id=run_id)
 
 
 def new_account(con: sqlite3.Connection, boss_id: int, user_id: int) -> None:

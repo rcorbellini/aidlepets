@@ -188,7 +188,7 @@ Os detalhes e o fluxo completo estão em `docs/arquitetura.md`.
 - **Nunca commite** `data/` (está no `.gitignore`). Ficam lá:
   - o banco e os backups `cardline-antes-v*.db`;
   - as credenciais do login (`data/google/web.json`);
-  - `data/segredo.key`, `data/push/vapid.pem` (a chave do Web Push) e `data/config.toml`;
+  - `data/push/vapid.pem` (a chave do Web Push) e `data/config.toml`;
   - as fotos de perfil (`data/fotos/`), as sessões dos bots (`data/bots/`) e o log.
 - **O PC da produção roda só a esteira Publicar** (pedido do dono, 21/12/2026). A trava `deploy/runner-guard.sh` barra
   no runner qualquer outro job. Sessão neste PC: se ela falta ou a issue de publicação avisa que está desatualizada,

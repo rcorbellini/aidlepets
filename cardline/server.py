@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
-import dataclasses
 import functools
 import hashlib
 import html
@@ -18,10 +17,8 @@ import re
 import sys
 import threading
 import secrets
-import signal
 import time
 import urllib.parse
-import urllib.request
 import uuid
 from contextlib import asynccontextmanager
 from datetime import date, datetime, timedelta, timezone
@@ -38,7 +35,7 @@ from fastapi.exception_handlers import http_exception_handler
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from pydantic import BaseModel, Field
 
-from . import accounts, auth, db, follows, games, notify, push, youtube
+from . import accounts, auth, db, follows, games, google, notify, push
 from . import ideas as ideas_mod
 from . import botsflag, petchat, petmetrics
 from . import pet as pet_mod
@@ -61,8 +58,6 @@ from .config import Settings
 
 
 WEB = Path(__file__).parent / "web"
-# cada parte do envio de um vídeo: o Cloudflare (plano grátis) recusa requisições com mais de 100 MB
-UPLOAD_CHUNK = 32 * 1024 * 1024
 # a luta ao vivo por SSE (`/api/pet/ao-vivo`): quanto uma conexão dura (o navegador volta sozinho), o comentário que a
 # mantém viva no Cloudflare (que corta em 100 s parada), de quanto em quanto tempo ela olha a versão e o lugar
 LIVE_STREAM, LIVE_BEAT, LIVE_TICK, LIVE_PLACE = 600.0, 25.0, .5, 15.0
@@ -91,26 +86,6 @@ def page_html(path: Path) -> str:
     for name in ICONS:  # o ícone da aba também: o Cloudflare guarda cada um por um dia, e a marca nova demorava a aparecer
         text = text.replace(f'href="{name}"', f'href="{name}?v={asset_version(name[1:])}"')
     return text
-
-
-def exit_note(code: int, peak_kb: int, total_kb: int) -> str | None:
-    """O aviso de dev para o administrador quando o processo da pipeline morre à força (SIGKILL): quase sempre foi o
-    OOM killer do kernel."""
-    if code != -signal.SIGKILL:
-        return None
-    gb = lambda kb: f"{kb / 2**20:.1f} GB".replace(".", ",")  # noqa: E731
-    return (f"O processo foi morto à força, provavelmente por falta de memória: chegou a {gb(peak_kb)} de RAM"
-            + (f" (o PC tem {gb(total_kb)})." if total_kb else "."))
-
-
-def _ram_total_kb() -> int:
-    try:
-        for line in Path("/proc/meminfo").read_text().splitlines():
-            if line.startswith("MemTotal:"):
-                return int(line.split()[1])
-    except OSError:
-        pass
-    return 0
 
 
 class IdeaBody(BaseModel):
@@ -364,10 +339,6 @@ class PushBody(BaseModel):  # a inscrição do navegador (PushSubscription.toJSO
     keys: dict[str, str] = {}
 
 
-class RerunBody(BaseModel):
-    from_step: str | None = None
-
-
 def session_cookie(header: str | None) -> str | None:
     if not header:
         return None
@@ -381,8 +352,6 @@ def session_cookie(header: str | None) -> str | None:
 
 # o que um perfil público mostra para quem não entrou: a página, a coleção, os selados, as estatísticas e as pipelines
 PUBLIC_READ = re.compile(r"/api/(meta|collection|runs|runs/\d+|sealed|history|activity|pet|sets|lists|lists/\d+/browse|cards/[\w.-]+/prices)")
-# os arquivos de uma pipeline que quem não é o dono pode abrir (o resto, como o log e o vídeo enviado, é só do dono)
-SHOWN_FILES = re.compile(r"(overlay\.mp4|narrado\.mp4|overlay\.jpg|deck\.jpg|crops/[\w-]+\.jpg|carrossel/\d{2}\.png|carrossel\.zip)")
 
 
 class AuthGate:
@@ -535,15 +504,6 @@ class _NoPush:
         return None
 
 
-# endereços que só valem em casa: o próprio PC, IPs da rede local e nomes sem domínio (o Instagram não chega neles)
-LOCAL_HOST = re.compile(r"^(localhost|127\.|0\.0\.0\.0|\[|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.|[^.:]+(:\d+)?$)")
-
-
-def edited(options: dict) -> bool:
-    """A pipeline tem o vídeo editado (narrado.mp4): o roteiro ou a música de fundo."""
-    return bool(options.get("narration") or options.get("music"))
-
-
 def create_app(settings: Settings) -> FastAPI:
     pet_mod.ART_DIR = settings.images_dir  # a cor da arte das cartas de origem dos bichinhos
     # o ensaio da virada (`cardline serve --ensaio`, numa cópia do banco): sem a agenda e sem mandar avisos para os celulares,
@@ -584,26 +544,9 @@ def create_app(settings: Settings) -> FastAPI:
         """De quem são os dados mostrados: os dele, ou os de quem compartilhou (só leitura)."""
         return viewer().owner
 
-    def acct(user_id: int | None = None) -> Settings:
-        """As configurações com as credenciais (YouTube, Instagram, logos) de um usuário (por padrão, de quem usa)."""
-        return dataclasses.replace(settings, account=me() if user_id is None else user_id)
-
-    def run_row(run_id: int, write: bool = False, admin: bool = True):
-        """A pipeline, se ela é do usuário (ou, só para ver, de quem compartilhou com ele). Para mudar (`write`), o administrador
-        também alcança a de qualquer conta, com todas as funções (corrigir, reprocessar, mudar as opções, excluir); só ficam de
-        fora (`admin=False`) as rotas que usam as redes sociais da pessoa (postar, vincular, atualizar os números)."""
-        run = con().execute("SELECT * FROM runs WHERE id = ?", (run_id,)).fetchone()
-        if run is None:
-            raise HTTPException(404, "Pipeline não encontrada.")
-        if run["user_id"] != (me() if write else owner()):
-            if not (admin and write and auth.is_admin(con(), settings, viewer().user)):
-                raise HTTPException(404, "Pipeline não encontrada.")
-        return run
-
     def require_admin(what: str = "mexe no catálogo de sets") -> None:
         if not auth.is_admin(con(), settings, viewer().user):
             raise HTTPException(403, f"Só o administrador {what}.")
-
 
     # --- API -----------------------------------------------------------------------------------
 
@@ -615,10 +558,6 @@ def create_app(settings: Settings) -> FastAPI:
             "games": [{"key": g.key, "name": g.name, "short": g.short} for g in games.GAMES.values()],
         }
 
-
-    # --- negociação de cartas entre duas contas (trades.py); sempre em nome de quem entrou ---
-
-
     def person(c, user_id: int) -> dict:
         u = auth.get_user(c, user_id)  # o nome e o endereço, nunca o e-mail
         return {"id": user_id, "handle": u.handle, "name": u.name, "picture": u.picture} if u else {"id": user_id}
@@ -626,7 +565,6 @@ def create_app(settings: Settings) -> FastAPI:
     def share_list(c, owner_id: int) -> list[dict]:
         """Com quem você compartilha: o e-mail digitado, ou a conta da negociação (o nome e o endereço)."""
         return [{"user": person(c, x["user"])} if "user" in x else x for x in auth.shares(c, owner_id)]
-
 
     @app.get("/api/push")
     def push_info():
@@ -671,9 +609,7 @@ def create_app(settings: Settings) -> FastAPI:
         notify.mark_read(con(), me())
         return {"unread": 0}
 
-
     # --- o Início: seguir, o feed e os rankings ---
-
 
     # --- o bichinho (pet.py) ---
 
@@ -1223,13 +1159,6 @@ def create_app(settings: Settings) -> FastAPI:
         """O bichinho de outra conta, tocado na cena: o que dá para ver dele e o que o seu pode fazer com ele."""
         return pet_call(pet_mod.glance, con(), viewer().user, pet_id)
 
-
-    # --- listas de cartas: coleções a completar e decks (lists.py) ---
-
-
-    # --- onde as cartas ficam guardadas (o terceiro tipo da aba Listas, storages.py) ----------------------------------
-
-
     @app.get("/api/bots/estado")
     def bots_state():
         """O sinal das contas de teste: o script delas lê aqui se deve jogar. Qualquer conta logada ou token do escopo
@@ -1241,7 +1170,6 @@ def create_app(settings: Settings) -> FastAPI:
         """O administrador pausa (`true`) ou retoma (`false`) as contas de teste."""
         require_admin("pausa os bots de teste")
         return {"pausado": botsflag.set_paused(settings.data_dir, body.pausado)}
-
 
     # as sessões manuais de chefão (petsessions): o chefão de evento, a Reunião dos Filhos e a Rainha das Doze, na hora ou
     # numa hora marcada, com a potência só daquela sessão. Para os testes e a calibragem; não entram no contrato do bichinho
@@ -1287,7 +1215,6 @@ def create_app(settings: Settings) -> FastAPI:
     # os modelos do vídeo em chroma key (as mãos de um vídeo feito com IA, com as cartas verdes num fundo liso): os do
     # realista e os de desenho (o estilo desenho); o administrador envia, dá nome, deixa só para ele e apaga
 
-
     @app.put("/api/profile/photo")
     async def photo_upload(request: Request):
         """A foto do perfil, enviada no cardline (a página manda já recortada); vale mais que a do Google."""
@@ -1305,14 +1232,6 @@ def create_app(settings: Settings) -> FastAPI:
         """Tira a foto enviada: volta a da conta do Google (ou a inicial do nome)."""
         auth.clear_photo(con(), settings, me())
         return {"picture": auth.get_user(con(), me()).picture, "photo": False}
-
-
-    def set_name(code: str) -> str:
-        row = con().execute("SELECT name FROM sets WHERE code = ?", (code,)).fetchone()
-        if row is None:
-            raise HTTPException(400, "Set desconhecido.")
-        return row["name"]
-
 
     def agenda(stop: threading.Event) -> None:
         """A cada 10 min, passa pelos bichinhos: enterra quem morreu e avisa o dono da fome, da doença e da velhice. A
@@ -1337,14 +1256,6 @@ def create_app(settings: Settings) -> FastAPI:
             turn += 1
             if stop.wait(30):
                 return
-
-
-    def everything(c, uid: int) -> tuple[float, float | None]:
-        """Cartas e selados da coleção somando os jogos (o antes e o depois de atualizar os preços)."""
-        values = [db.collection_value(c, uid, g) for g in games.GAMES]
-        sealed_values = [v[1] for v in values if v[1] is not None]
-        return sum(v[0] for v in values), sum(sealed_values) if sealed_values else None
-
 
     # --- contas: entrar com o Google, sair, compartilhar -----------------------------------------
 
@@ -1395,7 +1306,7 @@ def create_app(settings: Settings) -> FastAPI:
         user = auth.request_user(c, settings, session_cookie(request.headers.get("cookie")))
         if user is None:
             public = settings.public_url if settings.public_url and auth.web_client(settings) else None
-            return {"user": None, "google": youtube.client(settings) is not None, "web": web_ready(request),
+            return {"user": None, "google": google.client(settings) is not None, "web": web_ready(request),
                     **({"public": public} if public and not web_ready(request) else {})}
         return {"user": {**user_json(user), "public": user.public, "ranked": auth.is_ranked(c, user.id), **follows.counts(c, user.id)},
                 "admin": auth.is_admin(c, settings, user),
@@ -1581,13 +1492,11 @@ def create_app(settings: Settings) -> FastAPI:
             raise HTTPException(404, "Token não encontrado.")
         return {"tokens": auth.tokens(con(), viewer().user.id)}
 
-
     # --- arquivos ------------------------------------------------------------------------------
 
     def file_user(request: Request) -> auth.User | None:
         """Arquivos (vídeos, recortes, logos) ficam fora da API: a sessão é conferida aqui."""
         return auth.request_user(con(), settings, session_cookie(request.headers.get("cookie")))
-
 
     @app.get("/fotos/{user_id}/{name}")
     def photo_file(user_id: int, name: str):
@@ -1598,7 +1507,6 @@ def create_app(settings: Settings) -> FastAPI:
             raise HTTPException(404, "Foto não encontrada.")
         return FileResponse(path, media_type="image/webp", headers={"Cache-Control": "public, max-age=31536000, immutable"})
 
-
     @app.api_route("/", methods=["GET", "HEAD"])
     def home(request: Request):
         """A página de quem entrou é o endereço dele (aidlepets.com/@nome): a raiz leva para lá, e o navegador leva
@@ -1608,7 +1516,6 @@ def create_app(settings: Settings) -> FastAPI:
             query = request.url.query
             return RedirectResponse(f"/@{user.handle}" + (f"?{query}" if query else ""), 302)
         return HTMLResponse(index_html(), headers={"Cache-Control": "private, no-cache"})
-
 
     @app.exception_handler(StarletteHTTPException)
     async def not_found(request: Request, exc: StarletteHTTPException):

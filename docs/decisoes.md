@@ -13,6 +13,9 @@ dele. Antes de mudar alguma destas regras, confirme com o dono.
   leem delas (as cores das cartas dão a natureza do bichinho), e nada aqui as escreve. Um bichinho novo nasce de uma
   abertura que já está no banco; o bônus das pipelines do Cardline está desligado (decisão do dono, 22/12/2026: "não tem
   problema nesse momento o cardline não interagir mais com o aidlepets e perdermos os bônus que vem de lá").
+- **As últimas sobras** (22/12/2026, o dono: "pode tirar as sobras do cardline"): saíram a pasta `bench/`, as dependências e os
+  extras de vídeo, narração, foil e OCR, as preferências de cartas do `cardline.toml` e as regras de deck e de narração do
+  `games.py`; o `youtube.py` virou `google.py`, só com o login.
 - **O pacote ainda se chama `cardline`**, e o cookie da sessão `cardline_sessao`: trocar o nome mexe em todo import e
   derruba as sessões abertas, então fica para um corte próprio.
 
@@ -1088,13 +1091,7 @@ O dono: "e o álbum dos monstrinhos, como funciona? Poderíamos ter algo como um
 ## Em aberto (do dono)
 
 
-- As regras do plano premium.
-- Se o registro de selados também pede a liberação para os parceiros.
-- Se a chave dos parceiros deve ficar lembrada como as outras (hoje não fica, de propósito).
-- Vídeos reais de Magic e Pokémon, para calibrar o reconhecimento e a foil.
-- Uma voz com licença comercial para os vídeos monetizados.
 - A revisão do termo e da política por um advogado.
-- Os formatos de deck (a proposta adiada, acima): a regra da franquia no Lorcana e se a lista de formatos de Magic serve.
 - **Os monstrinhos de cada lugar do vale** (16/11/2026, o dono: "tornar únicos os monstros e as levas, cada um diferente
   por região e fisicamente diferente"): o jeito de agir continua o do tipo (`MONSTERS`, para não mexer no equilíbrio), e
   cada lugar do vale tem a sua espécie de cada tipo (`SPECIES`), com nome e corpo de lá: no Vulcão o Magmazinho, o

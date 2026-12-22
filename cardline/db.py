@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import re
 import sqlite3
 from datetime import datetime
 from pathlib import Path
@@ -176,7 +175,7 @@ CREATE TABLE IF NOT EXISTS lists (  -- as listas de cartas que a conta quer ter:
     tradable   INTEGER NOT NULL DEFAULT 0,       -- as cartas da lista ficam livres para troca (não reservadas)
     exclusive  INTEGER NOT NULL DEFAULT 0,       -- exclusiva: a cópia que a completa não conta em outra lista
     position   INTEGER,                          -- a ordem das listas: a de cima pega as cópias primeiro
-    format     TEXT,                             -- deck: o formato de jogo (NULL é o normal; games.Game.deck_formats, ex.: coconut)
+    format     TEXT,                             -- deck: o formato de jogo (NULL é o normal; ex.: coconut)
     featured   TEXT,                             -- deck: a carta especial do formato (a do Coconut), que as regras e o carrossel usam
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
@@ -961,7 +960,6 @@ def _pet_talent_tree(con: sqlite3.Connection) -> None:
         con.execute("UPDATE pets SET state = ? WHERE id = ?", (json.dumps(state), row["id"]))
 
 
-
 def _respec_potions(con: sqlite3.Connection) -> None:
     """O refazer da árvore virou o Elixir do esquecimento (14/12/2026, o dono: "mantém 1x pra quem ainda tem eles
     disponível"). A conta com algum bichinho fora do salão que ainda guardava um refazer grátis (o simples de cada um ou o
@@ -996,6 +994,7 @@ def _equal_gear(con: sqlite3.Connection) -> None:
     now = time.time()
     petgear.equalize(con, now)
     petlair.open_to_wall(con, now, petlair.BASE_STEP)  # nos graus de então: a conversão de 08/12 (o esquema 89) vem depois
+
 
 def _lair_step(con: sqlite3.Connection) -> None:
     """O degrau do covil de 50 para 10 níveis (08/12/2026, `petlair.STEP`): o melhor grau de cada conta, os vencidos na semana
@@ -1203,6 +1202,7 @@ def _close_live_lists(con: sqlite3.Connection) -> None:
     """A lista viva saiu (o cardline guarda as listas; um banco do aidlepets já nasce depois desta migração)."""
     con.execute("UPDATE lists SET rule = NULL, live = 0, public = 1")
 
+
 def _collection_edits(con: sqlite3.Connection) -> None:
     """A coleção editável: a cópia de uma pipeline guarda a carta do scan e se foi corrigida na coleção (a tabela
     `collection_out` nasce pelo SCHEMA)."""
@@ -1214,74 +1214,12 @@ def now() -> str:
     return datetime.now().astimezone().isoformat(timespec="seconds")
 
 
-def upsert_set(con: sqlite3.Connection, s: dict) -> None:
-    """Um set de qualquer jogo; o que a fonte não informa desta vez (sigla, nome em português...) fica como estava."""
-    con.execute(
-        "INSERT INTO sets(code, id, name, released_at, game, booster, name_pt, abbr, symbol, card_count, printed_size)"
-        " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(code) DO UPDATE SET id=excluded.id, name=excluded.name,"
-        " released_at=COALESCE(excluded.released_at, released_at), game=excluded.game,"
-        " booster=COALESCE(excluded.booster, booster), name_pt=COALESCE(excluded.name_pt, name_pt),"
-        " abbr=COALESCE(excluded.abbr, abbr), symbol=COALESCE(excluded.symbol, symbol),"
-        " card_count=COALESCE(excluded.card_count, card_count), printed_size=COALESCE(excluded.printed_size, printed_size)",
-        (s["code"], s["id"], s["name"], s.get("released_at"), s.get("game", "lorcana"),
-         None if s.get("booster") is None else int(s["booster"]), s.get("name_pt"), s.get("abbr"), s.get("symbol"),
-         s.get("card_count"), s.get("printed_size")),
-    )
-
-
-CARD_COLUMNS = ("id", "game", "set_code", "number", "sort_number", "name", "name_pt", "version", "rarity", "ink", "type",
-                "cost", "image_small", "image_normal", "image_large", "image_pt", "tcgplayer_url", "usd", "usd_foil", "raw", "finish")
-KEEP_IF_MISSING = ("name_pt", "image_pt", "finish")  # uma atualização só de preços não traz a impressão em português
-
-
-def upsert_card_rows(con: sqlite3.Connection, rows: list[dict], fetched_at: str) -> None:
-    """Cartas já no formato da tabela (as fontes de Magic e Pokémon montam assim), com o preço do dia no histórico."""
-    day = fetched_at[:10]
-    names = ", ".join(CARD_COLUMNS)
-    updates = ", ".join(f"{c}=COALESCE(excluded.{c}, {c})" if c in KEEP_IF_MISSING else f"{c}=excluded.{c}"
-                        for c in CARD_COLUMNS[1:])
-    sql = (f"INSERT INTO cards({names}, prices_updated_at) VALUES ({', '.join('?' * (len(CARD_COLUMNS) + 1))})"
-           f" ON CONFLICT(id) DO UPDATE SET {updates}, prices_updated_at=excluded.prices_updated_at")
-    for r in rows:
-        r = {**r, "finish": finish_of(r)}
-        con.execute(sql, [r.get(c) for c in CARD_COLUMNS] + [fetched_at])
-        con.execute("INSERT OR REPLACE INTO price_history(card_id, day, usd, usd_foil) VALUES (?, ?, ?, ?)",
-                    (r["id"], day, r.get("usd"), r.get("usd_foil")))
-
-
-def lorcast_row(c: dict) -> dict:
-    """Uma carta do Lorcast no formato da tabela."""
-    prices = c.get("prices") or {}
-    images = (c.get("image_uris") or {}).get("digital") or {}
-    number = str(c["collector_number"])
-    m = re.match(r"\d+", number)
-    return {
-        "id": c["id"], "game": "lorcana", "set_code": c["set"]["code"], "number": number,
-        "sort_number": int(m.group()) if m else None, "name": c["name"], "version": c.get("version"),
-        "rarity": c.get("rarity"), "ink": c.get("ink") or "/".join(c.get("inks") or []) or None,
-        "type": " · ".join(c.get("type") or []), "cost": c.get("cost"), "image_small": images.get("small"),
-        "image_normal": images.get("normal"), "image_large": images.get("large"),
-        "tcgplayer_url": (c.get("purchase_uris") or {}).get("tcgplayer"),
-        "usd": prices.get("usd"), "usd_foil": prices.get("usd_foil"), "raw": json.dumps(c),
-    }
-
-
-def upsert_cards(con: sqlite3.Connection, cards: list[dict], fetched_at: str) -> None:
-    """Cartas do Lorcast (Lorcana)."""
-    upsert_card_rows(con, [lorcast_row(c) for c in cards], fetched_at)
-
-
-FINISHES = ("both", "foil", "normal", "holo")
-
-
 def finish_of(card) -> str | None:
     """Os acabamentos que a impressão tem, pelo que a fonte do catálogo informa: "foil" (só sai foil; no Pokémon, só reverse
     holo), "normal" (nunca sai foil), "holo" (Pokémon que só sai holo: o brilho é da carta, e ela não tem reverse) ou "both".
-    O Lorcana não informa: só a raridade que sai apenas foil (`Game.foil_only`); o resto tem as duas. Sem informação, None."""
-    from .games import get as game_of
-
+    O Lorcana não informa: só a raridade que sai apenas foil; o resto tem as duas. Sem informação, None."""
     keys = card.keys()
-    if "rarity" in keys and card["rarity"] in game_of(card["game"]).foil_only:
+    if "rarity" in keys and card["rarity"] in ("Enchanted", "Epic", "Iconic"):  # as do Lorcana
         return "foil"
     raw = json.loads(card["raw"]) if "raw" in keys and card["raw"] else {}
     if card["game"] == "magic":  # o Scryfall: nonfoil, foil e etched (o etched é foil)
@@ -1307,100 +1245,8 @@ def finish(card) -> str | None:
     return finish_of(card) if {"game", "rarity"} <= set(keys) else None
 
 
-def always_foil(card) -> bool:
-    return finish(card) == "foil"
-
-
-def never_foil(card) -> bool:
-    return finish(card) in ("normal", "holo")
-
-
-def valid_foil(card, foil: bool) -> bool:
-    """O acabamento que a impressão pode ter: a que só existe foil é foil, a que nunca é foil não é, e as outras ficam."""
-    return True if always_foil(card) else False if never_foil(card) else bool(foil)
-
-
-def foil_reason(card) -> str:
-    """Por que a carta que só sai foil entrou foil: a raridade (Lorcana) ou o catálogo (a impressão só existe assim)."""
-    from .games import get as game_of
-
-    return "raridade" if card["rarity"] in game_of(card["game"]).foil_only else "catálogo"
-
-
 def card(con: sqlite3.Connection, card_id: str) -> sqlite3.Row | None:
     return con.execute("SELECT * FROM cards WHERE id = ?", (card_id,)).fetchone()
-
-
-def cards_in_set(con: sqlite3.Connection, set_code: str) -> list[sqlite3.Row]:
-    return con.execute(
-        "SELECT * FROM cards WHERE set_code = ? ORDER BY sort_number, number", (set_code,)
-    ).fetchall()
-
-
-def resolve_card(con: sqlite3.Connection, ref: str) -> sqlite3.Row:
-    """Acha uma carta por `SET/NUM` (ex.: `1/169`), id do Lorcast ou nome (`Scar - Fiery Usurper`)."""
-    ref = ref.strip()
-    if ref.startswith("crd_"):
-        row = card(con, ref)
-        if row:
-            return row
-    m = re.fullmatch(r"([A-Za-z0-9.-]+?)\s*/\s*(\w+)", ref) or re.fullmatch(r"([A-Za-z0-9]+)\s*-\s*(\w+)", ref)
-    if m:
-        code, number = m.groups()
-        for candidate in (code, f"mtg-{code.lower()}", f"pkm-{code}"):  # o código como o jogo escreve (FRA, sv01)
-            row = con.execute("SELECT * FROM cards WHERE set_code = ? COLLATE NOCASE AND (number = ? OR"
-                              " ltrim(number, '0') = ltrim(?, '0'))", (candidate, number, number)).fetchone()
-            if row:
-                return row
-    name, _, version = (p.strip() for p in ref.partition(" - "))
-    rows = con.execute(
-        "SELECT * FROM cards WHERE name LIKE ? AND (? = '' OR version LIKE ?) ORDER BY set_code, sort_number",
-        (f"%{name}%", version, f"%{version}%"),
-    ).fetchall()
-    if len(rows) == 1:
-        return rows[0]
-    if not rows:
-        raise SystemExit(f"Nenhuma carta encontrada para {ref!r}.")
-    options = "\n".join(f"  {r['set_code']}/{r['number']}  {display_name(r)}" for r in rows[:15])
-    raise SystemExit(f"{ref!r} é ambíguo; use SET/NÚMERO. Candidatas:\n{options}")
-
-
-def search_cards(con: sqlite3.Connection, query: str, game: str, limit: int = 40) -> list[sqlite3.Row]:
-    """Cartas do catálogo de um jogo por nome (em inglês ou português), subtítulo ou `SET/NÚMERO`."""
-    query = query.strip()
-    m = re.fullmatch(r"([A-Za-z0-9.-]+?)\s*[/-]\s*(\w+)", query)
-    if m:
-        code, number = m.groups()
-        rows = con.execute(
-            "SELECT * FROM cards WHERE game = ? AND set_code COLLATE NOCASE IN (?, ?, ?)"
-            " AND (number = ? OR ltrim(number, '0') = ltrim(?, '0')) ORDER BY set_code LIMIT ?",
-            (game, code, f"mtg-{code.lower()}", f"pkm-{code}", number, number, limit)).fetchall()
-        if rows:
-            return rows
-    words = query.split()
-    if not words:
-        return []
-    where = " AND ".join("(name LIKE ? OR name_pt LIKE ? OR version LIKE ?)" for _ in words)
-    return con.execute(
-        f"SELECT * FROM cards WHERE game = ? AND {where} ORDER BY name, version, set_code, sort_number LIMIT ?",
-        (game, *[f"%{w}%" for w in words for _ in range(3)], limit)).fetchall()
-
-
-def display_name(row: sqlite3.Row | dict) -> str:
-    return f"{row['name']} - {row['version']}" if row["version"] else row["name"]
-
-
-def price_series(con: sqlite3.Connection, card_id: str, foil: bool) -> list[dict]:
-    """O preço de mercado da carta em cada dia em que os preços foram coletados, com o de agora no fim (o dia de hoje
-    fica com o atual). Sem o preço do acabamento, vale o do outro, como em `price_on`."""
-    cols = ("usd_foil", "usd") if foil else ("usd", "usd_foil")
-    out = {r["day"]: r[cols[0]] if r[cols[0]] is not None else r[cols[1]] for r in con.execute(
-        "SELECT day, usd, usd_foil FROM price_history WHERE card_id = ? AND COALESCE(usd, usd_foil) IS NOT NULL"
-        " ORDER BY day", (card_id,))}
-    current = card(con, card_id)
-    if current is not None and price_usd(current, foil) is not None:
-        out[now()[:10]] = price_usd(current, foil)
-    return [{"day": d, "usd": v} for d, v in sorted(out.items())]
 
 
 def price_on(con: sqlite3.Connection, card_id: str, foil: bool, day: str) -> float | None:
@@ -1420,17 +1266,6 @@ def price_on(con: sqlite3.Connection, card_id: str, foil: bool, day: str) -> flo
     return price_usd(current, foil) if current else None
 
 
-# O estado de conservação, na escala do TCGplayer (de onde vem o preço de mercado, que é o da carta quase nova), e quanto
-# do mercado o exemplar vale nele. Os fatores são uma estimativa: o exemplar sem estado vale como NM, então nenhum valor
-# muda até a pessoa dizer o estado.
-CONDITIONS = {"NM": 1.0, "LP": 0.85, "MP": 0.70, "HP": 0.50, "DMG": 0.35}
-CONDITION_LABELS = {"NM": "Quase nova", "LP": "Pouco usada", "MP": "Usada", "HP": "Muito usada", "DMG": "Danificada"}
-
-
-def condition_factor(condition: str | None) -> float:
-    return CONDITIONS.get(condition or "NM", 1.0)
-
-
 def price_usd(row: sqlite3.Row | dict, foil: bool) -> float | None:
     """Preço de mercado; foil sem cotação própria cai no preço normal (e vice-versa)."""
     if foil:
@@ -1443,17 +1278,6 @@ def _sealed_origin(con: sqlite3.Connection) -> None:
     _add_column(con, "sealed", "registered_usd", "REAL")
     _add_column(con, "sealed", "run_id", "INTEGER REFERENCES runs(id) ON DELETE CASCADE")
     con.execute("UPDATE sealed SET registered_usd = usd WHERE registered_usd IS NULL")
-
-
-def collection_value(con: sqlite3.Connection, user_id: int, game: str = "lorcana") -> tuple[float, float | None, int]:
-    """(cartas pelo preço de mercado atual, no estado de cada exemplar; selados ou None; quantas cartas) da coleção do
-    usuário num jogo."""
-    rows = con.execute("SELECT c.foil, c.condition, k.usd, k.usd_foil FROM collection c JOIN cards k ON k.id = c.card_id"
-                       " WHERE c.user_id = ? AND k.game = ?", (user_id, game)).fetchall()
-    sealed = con.execute("SELECT SUM((x.qty - x.opened) * x.usd) FROM sealed x JOIN sets s ON s.code = x.set_code"
-                         " WHERE x.usd IS NOT NULL AND x.qty > x.opened AND x.user_id = ? AND s.game = ?",
-                         (user_id, game)).fetchone()[0]
-    return sum((price_usd(r, bool(r["foil"])) or 0) * condition_factor(r["condition"]) for r in rows), sealed, len(rows)
 
 
 def _card_finishes(con: sqlite3.Connection) -> None:
