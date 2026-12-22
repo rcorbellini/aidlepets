@@ -67,7 +67,9 @@ já quebraram o layout estão em `docs/design.md`. Leia antes de mexer, e atuali
   principal é o único em âmbar (`--fill`). A opção marcada (seletor, chip, filtro, a aba de baixo) vira tinta: fundo
   `--ink` no claro e `--text` no escuro, sem cor. A letra é Rubik no corpo e Jersey 10 (`--pixel`) nos títulos de
   `#app`, nos nomes e nos rótulos curtos; nunca em parágrafo. O `#bgfx` (os vaga-lumes) só aparece no escuro. O `glide()`
-  do `app.js` não roda sem `--lens`, então não há `.glider`. A página de entrada (`landing.css`) não usa nada daqui:
+  do `app.js` não roda sem `--lens`, então não há `.glider`. A raridade (`.prar`) é refeita no fim do `campo.css`: o
+  papel sólido na cor dela, o contorno de tinta inteiro e a faixa embaixo, sem a barrinha do lado nem o brilho borrado
+  (as regras do `app.css` têm `!important`, por isso as daqui também têm). A página de entrada (`landing.css`) não usa nada daqui:
   regra nova com seletor genérico (`h1`, `button`) vaza para ela; prenda em `#app` e compare a entrada pixel a pixel.
 
 - As cores são tokens em `:root` (`--bg`, `--panel`, `--text`, `--muted`, `--accent`, `--up`, `--down`...),
