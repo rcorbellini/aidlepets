@@ -30,7 +30,7 @@ As migrações ficam em `db.MIGRATIONS` e rodam em `db.connect`. Os backups ante
   - `CacheRules`: define o `Cache-Control` de cada resposta.
     - API: `no-store`.
     - Arquivos com dono, e a raiz (que redireciona por usuário): `private`.
-    - Página: `no-cache`. O `app.js`, o `app.css` e o `glass.css` pedidos com a versão atual no endereço (`?v=`, o
+    - Página: `no-cache`. O `app.js`, o `app.css` e o `campo.css` pedidos com a versão atual no endereço (`?v=`, o
       começo do md5, que o `page_html` põe no HTML) ficam um ano (`immutable`): no plano grátis o Cloudflare às vezes
       atende o Brasil pelos EUA ou pela Europa, e revalidar cada arquivo era uma ida e volta até o PC de casa.
     - Logos (`/brand/`) e ícones: um dia.
