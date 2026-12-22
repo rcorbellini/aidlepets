@@ -1,14 +1,10 @@
-# A esteira da main, a mesma do Cardline: todo PR para a main roda a suíte do bichinho, uma bateria por check, e só entra com
-# tudo verde (a proteção da main pede o check "Testes", que só fica verde com todas as baterias verdes). Cada check escreve o
-# resultado dele no resumo da execução. As réguas do jogo (o triângulo, a defesa, o covil, os chefões, o jeito de cada chefão,
-# a Grande Ruptura e a economia) são checks, com a main de antes contra o PR; elas só informam. As baterias são as de
-# `tests/baterias.py`. Num PR que mexe no bichinho, cada régua (e a fotografia dos números) comenta no PR, conforme termina,
-# só as linhas em que algum número mudou (`scripts/ci/comentar.py`): o PR de um fork comenta pela `comentarios.yml`.
-#
-# A diferença para o Cardline: aqui só mora o módulo de pets. Cada check monta antes o código que roda (`_montagem/`, pela
-# action `montar`): o núcleo do Cardline no commit do `.github/sincronia/cardline.ref` com os pets deste repositório por
-# cima, com a main de antes e o PR em dois commits. Os scripts da esteira (`scripts/ci/`) rodam lá como no Cardline. A bateria
-# "cartas" (o núcleo do Cardline: o reconhecimento, as pipelines, o overlay) fica só no Cardline.
+# A esteira da main: todo PR para a main roda a suíte inteira, uma bateria por check, e só entra com tudo verde (a proteção
+# da main pede o check "Testes", que só fica verde com todas as baterias verdes). Cada check escreve o resultado dele no
+# resumo da execução. As réguas do jogo (o triângulo, a defesa, o covil, os chefões, o jeito de cada chefão, a Grande Ruptura e a
+# economia) são checks, com a main de antes contra o PR; elas só informam. As baterias são as de `tests/baterias.py`; na máquina,
+# `uv run -q pytest -q --bateria arena` roda uma só. Num PR que mexe no bichinho, cada régua (e a fotografia dos números)
+# comenta no PR, conforme termina, só as linhas em que algum número mudou (`scripts/ci/comentar.py`): o PR de um fork comenta
+# pela `comentarios.yml`.
 name: Testes
 
 on:
@@ -16,7 +12,7 @@ on:
     branches: [main]
   push:
     branches: [main]
-  workflow_dispatch:  # a sincronia com o Cardline dispara por aqui no PR dela (o PR aberto pela própria esteira não dispara)
+  workflow_dispatch:
 
 concurrency:  # um PR que recebe outro push cancela a rodada velha
   group: testes-${{ github.event.pull_request.number || github.ref }}
@@ -32,23 +28,17 @@ jobs:
   areas:
     name: "Áreas do dono: o que o PR toca nos testes do balanceamento e da economia e na esteira"
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     permissions:
       contents: read
       pull-requests: write  # o comentário da fotografia no PR
     env:
       GITHUB_TOKEN: ${{ github.token }}
-    defaults:
-      run:
-        working-directory: _montagem
     steps:
       # no PR, o GitHub entrega o merge do PR com a main: o primeiro pai (HEAD^1) é a main de antes
       - uses: actions/checkout@v4
         with:
           fetch-depth: 2
-      - uses: ./.github/actions/montar
-        with:
-          token: ${{ secrets.CARDLINE_LEITURA_TOKEN }}
       - uses: ./.github/actions/preparar
       - name: O que o PR toca e o que muda na fotografia dos números
         id: medir
@@ -72,9 +62,6 @@ jobs:
     name: "Bateria · ${{ matrix.titulo }}"
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    defaults:
-      run:
-        working-directory: _montagem
     strategy:
       fail-fast: false  # cada bateria vai até o fim: o PR mostra todas as que falharam, não só a primeira
       matrix:
@@ -91,12 +78,9 @@ jobs:
           - { chave: forca,    titulo: "Bichinho, força: o treino, os talentos, os itens e a ficha do lutador" }
           - { chave: lugares,  titulo: "Bichinho, lugares e rotina: a praça, o rancho, as expedições, a reserva e as metas" }
           - { chave: bichinho, titulo: "Bichinho, o resto: o que não coube nas baterias acima" }
+          - { chave: cartas,   titulo: "Cartas e site: o reconhecimento, as pipelines, o overlay, a coleção e as contas" }
     steps:
       - uses: actions/checkout@v4
-      - uses: ./.github/actions/montar
-        with:
-          antes: "false"
-          token: ${{ secrets.CARDLINE_LEITURA_TOKEN }}
       - uses: ./.github/actions/preparar
       - name: "Rodar a bateria: ${{ matrix.titulo }}"
         run: uv run python scripts/ci/bateria.py ${{ matrix.chave }}
@@ -108,9 +92,6 @@ jobs:
     permissions:
       contents: read
       pull-requests: write  # o comentário da régua no PR
-    defaults:
-      run:
-        working-directory: _montagem
     env:
       TZ: America/Sao_Paulo  # o fuso do servidor do jogo: o dia, a semana e a hora dos eventos são os de lá
       GITHUB_TOKEN: ${{ github.token }}
@@ -131,9 +112,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 2
-      - uses: ./.github/actions/montar
-        with:
-          token: ${{ secrets.CARDLINE_LEITURA_TOKEN }}
       - uses: ./.github/actions/preparar
       - name: "Medir a main de antes e o PR: ${{ matrix.titulo }}"
         id: medir
