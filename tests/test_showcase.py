@@ -139,3 +139,12 @@ def test_the_tab_icon_carries_its_version(site):
     client, *_ = site
     icons = re.findall(r'href="(/(?:favicon|icon)[^"]+)"', client.get("/").text)
     assert len(icons) == 3 and all("?v=" in i for i in icons) and all(client.get(i).status_code == 200 for i in icons)
+
+
+def test_the_installed_app_gets_the_icons_with_their_version(site):
+    """O instalador do celular lê os ícones do manifesto: cada um com a versão, para o cache não devolver o antigo."""
+    client, *_ = site
+    r = client.get("/manifest.json")
+    assert r.status_code == 200 and r.json()["name"] == "aidlepets" and len(r.json()["icons"]) == 4
+    for icon in r.json()["icons"]:
+        assert "?v=" in icon["src"] and client.get(icon["src"]).status_code == 200

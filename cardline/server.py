@@ -1645,6 +1645,15 @@ def create_app(settings: Settings) -> FastAPI:
         attrs += ' data-site="aidlepets"'
         return page.replace("<body>", f"<body{attrs}>", 1)
 
+    @app.api_route("/manifest.json", methods=["GET", "HEAD"], include_in_schema=False)
+    def web_manifest():
+        """O que o celular lê para instalar o app, com a versão no endereço de cada ícone: sem ela, o Cloudflare entregava por
+        um dia o ícone antigo, e o app novo era instalado com a marca velha."""
+        d = json.loads((WEB / "manifest.json").read_text())
+        for icon in d["icons"]:
+            icon["src"] += f"?v={asset_version(icon['src'].lstrip('/'))}"
+        return JSONResponse(d, media_type="application/manifest+json", headers={"Cache-Control": "no-cache"})
+
     app.mount("/", StaticFiles(directory=WEB, html=True), name="web")
     return app
 
