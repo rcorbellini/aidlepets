@@ -1101,6 +1101,14 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
   da cena (a Praça em pé, no celular), o rótulo leva o contorno de 2 px em petróleo e o aberto vira petróleo com o ícone
   âmbar. As barras das necessidades são quadradinhos com contorno (`--meter`, coral quando baixa). A cena em si não
   mudou de tamanho nem de moldura.
+- **A raridade nas listas é um cartão sólido** (22/12/2026, o dono, sobre a grade de comida: "só uma bordinha do lado e
+  uma borda não sólida no restante não tá combinando em nada com estilo atual"). O item raro (`.prar`: a comida, a
+  feira, o baú, a ficha, o rancho) é o mesmo cartão de papel do comum, com o contorno de tinta inteiro. O papel puxa a
+  cor da raridade, sólido (`color-mix` com `--panel`, de 18% no incomum e no raro a 30% no lendário), e a beirada de
+  baixo vira uma faixa de 5 a 6 px na cor dela. Fica de fora: a barrinha do lado, o degradê transparente, o brilho
+  borrado em volta, o pulso do lendário e o anel no ícone. O épico e o lendário mantêm o reflexo, e o lendário mantém
+  as faíscas. O nome fica na cor escura da raridade, porque o degradê dourado some no papel claro. A pílula
+  (`.rarchip`) é uma etiqueta de canto de 4 px, com contorno de tinta. As regras ficam no fim do `campo.css`.
 - **Os ícones são de pixel e de uma cor** (`PET_ICONS`, `PET_SKILL_ICONS`): viram SVG na cor do texto (`petIcon`). No
   medalhão do talento, o desenho em branco sobre a cor da raridade (`petSkillBadge`). Ícones de um mesmo conjunto têm
   silhuetas diferentes entre si (os iguais levam a toque errado).
@@ -1365,8 +1373,8 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
 - **O Elixir do avesso é lendário** (o dono, 25/11/2026: "Esse elixir do avesso precisa ficar com aspecto de lendário").
   Nenhum brilho novo: ele usa o tratamento de raridade que já existe, como o néctar dourado. No desenho, a rolha e o anel
   do gargalo em ouro (a rampa do lendário, `#fff2b0`, `#f6c64a`, `#c0801a`) e as três faíscas brancas da comida rara
-  (`rare: 3`); o redemoinho fica igual. Na linha do boticário e na ficha, a linha `prar prar-lendario` (o fundo dourado
-  que pulsa, o reflexo, as faíscas, o nome em degradê e a moldura acesa no ícone) e a pílula "Lendário" (`petRarChip`).
+  (`rare: 3`); o redemoinho fica igual. Na linha do boticário e na ficha, a linha `prar prar-lendario` (desde 22/12/2026,
+  o cartão dourado sólido com a faixa embaixo, o reflexo e as faíscas: veja "A raridade nas listas é um cartão sólido") e a pílula "Lendário" (`petRarChip`).
   Na ficha, o título da linha passou a ser o nome do item, e o par ("Raio lidera, Sombra em segundo") foi para a frase de
   cima: com o degradê dourado no par, o lendário parecia ser o elemento. No gole, as dez faíscas da comida lendária,
   pelo `tier: 'lendaria'` do desenho (`PET_FX.comer` usa `fx.rare || spec.tier`), sem mexer no servidor. A raridade aqui
