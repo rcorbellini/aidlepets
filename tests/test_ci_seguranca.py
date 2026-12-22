@@ -16,7 +16,7 @@ spec.loader.exec_module(dono)
 
 
 def test_only_the_publish_pipeline_asks_for_the_production_runner():
-    users = [w.name for w in WORKFLOWS if re.search(r"self-hosted|cardline-deploy", w.read_text(encoding="utf-8"))]
+    users = [w.name for w in WORKFLOWS if re.search(r"self-hosted|aidlepets-deploy", w.read_text(encoding="utf-8"))]
     assert users == ["publicar.yml"], f"Só a esteira Publicar roda no PC da produção; pedem o runner: {users}"
 
 
@@ -34,19 +34,19 @@ def test_the_runner_guard_lets_only_the_publish_pipeline_of_main_run():
                "GITHUB_WORKFLOW_REF": workflow, "GITHUB_REF": ref}
         return subprocess.run(["bash", str(GUARD)], env=env, capture_output=True, text=True, check=False).returncode
 
-    ok = "rcorbellini/Cardline/.github/workflows/publicar.yml@refs/heads/main"
-    assert run("rcorbellini/Cardline", "issues", ok, "refs/heads/main") == 0
-    assert run("rcorbellini/Cardline", "pull_request", ok, "refs/heads/main") == 1
-    assert run("rcorbellini/Cardline", "issues", ok.replace("publicar.yml", "outra.yml"), "refs/heads/main") == 1
-    assert run("rcorbellini/Cardline", "issues", ok.replace("refs/heads/main", "refs/heads/x"), "refs/heads/main") == 1
+    ok = "rcorbellini/aidlepets/.github/workflows/publicar.yml@refs/heads/main"
+    assert run("rcorbellini/aidlepets", "issues", ok, "refs/heads/main") == 0
+    assert run("rcorbellini/aidlepets", "pull_request", ok, "refs/heads/main") == 1
+    assert run("rcorbellini/aidlepets", "issues", ok.replace("publicar.yml", "outra.yml"), "refs/heads/main") == 1
+    assert run("rcorbellini/aidlepets", "issues", ok.replace("refs/heads/main", "refs/heads/x"), "refs/heads/main") == 1
     assert run("outra/Cardline", "issues", ok, "refs/heads/main") == 1
     assert run("", "", "", "") == 1
 
 
 def test_the_runner_service_points_the_hook_where_the_guard_is_installed():
     service = (ROOT / "deploy" / "github-runner.service").read_text(encoding="utf-8")
-    assert "Environment=ACTIONS_RUNNER_HOOK_JOB_STARTED=%h/.config/cardline/runner-guard.sh" in service
-    assert "~/.config/cardline/runner-guard.sh" in GUARD.read_text(encoding="utf-8")
+    assert "Environment=ACTIONS_RUNNER_HOOK_JOB_STARTED=%h/.config/aidlepets/runner-guard.sh" in service
+    assert "~/.config/aidlepets/runner-guard.sh" in GUARD.read_text(encoding="utf-8")
 
 
 def test_the_pipelines_that_run_with_main_code_never_check_out_the_pr():
