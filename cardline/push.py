@@ -24,7 +24,7 @@ from pywebpush import WebPushException, webpush
 from . import db
 from .config import Settings
 
-CONTACT = "mailto:contato@cardline.com.br"  # quem os serviços de push procuram se algo der errado
+CONTACT = "mailto:contato@aidlepets.com"  # quem os serviços de push procuram se algo der errado
 FRESH = timedelta(minutes=15)  # aviso mais velho que isso (o servidor estava parado) não vira notificação atrasada
 TTL = 24 * 3600  # quanto o serviço de push guarda o aviso com o celular desligado
 

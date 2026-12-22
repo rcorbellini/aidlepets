@@ -199,7 +199,7 @@ Os detalhes e o fluxo completo estão em `docs/arquitetura.md`.
   conteúdo de tokens, chaves ou do `data/config.toml`.
 - **E-mail:** nenhuma página, perfil público, commit ou documento mostra o e-mail de alguém.
   - O endereço do perfil sai do primeiro nome.
-  - O contato público é contato@cardline.com.br.
+  - O contato público é contato@aidlepets.com.
   - O responsável que aparece na política é "Rafael Corbellini".
 - Documento, endereço ou telefone que o dono colar na conversa não vai para arquivo nenhum.
 - **Política:** mudou o que o aidlepets guarda ou faz com dados? Atualize `web/privacidade.html` na mesma entrega.

@@ -19,7 +19,7 @@ dele. Antes de mudar alguma destas regras, confirme com o dono.
 ## Privacidade e contas
 
 - **A política de privacidade fica em `/privacidade`.** O Google (tela de consentimento) pede o endereço dela.
-  - O responsável é Rafael Corbellini, e o contato público é contato@cardline.com.br.
+  - O responsável é Rafael Corbellini, e o contato público é contato@aidlepets.com.
   - O aidlepets não mostra anúncios, não usa cookies de rastreamento e não guarda IP no log do servidor.
 - **Nenhum e-mail aparece em página, perfil ou commit.** O endereço do perfil sai do primeiro nome.
 - **Perfil:** `aidlepets.com/@nome`, público ou privado (a chave fica no menu da foto). Sem o conceito de seguir no
