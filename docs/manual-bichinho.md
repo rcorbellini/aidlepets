@@ -1,6 +1,6 @@
 # O manual do Bichinho
 
-Versão 2026.12.22.4. O manual do Bichinho do aidlepets: as regras do jogo, por seção. Os números são os de agora, tirados do próprio jogo.
+Versão 2026.12.22.5. O manual do Bichinho do aidlepets: as regras do jogo, por seção. Os números são os de agora, tirados do próprio jogo.
 
 ## O começo
 
@@ -11,7 +11,7 @@ embora, deixando uma herança para o próximo. Quase tudo anda sozinho enquanto 
 escolher e deixar ele no lugar certo.
 
 ### O primeiro dia
-- **Choque o ovo.** Sem nenhum monstrinho, o ovo do rancho é de graça: só dar um nome. Cada pipeline de abertura ou de
+- **Choque o ovo.** Sem nenhum monstrinho, o ovo do rancho já está à espera: é só dar um nome. Cada pipeline de abertura ou de
   cadastro também vira um monstrinho (veja *Ovos, reserva e despedida*).
 - **Escolha o elemento antes que ele escolha.** Ele nasce sem elemento. A primeira afinidade que chegar a
   6 vira a **natureza** dele, para sempre. A comida de elemento dá 2 de afinidade, e a
