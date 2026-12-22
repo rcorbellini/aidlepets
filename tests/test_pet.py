@@ -7284,7 +7284,7 @@ def test_fire_golem_affinities_and_the_legendary_emblem_are_independent():
     gear = {"kinds": [("elmo", 2, "epico"), ("oculos", 1, "epico"), ("luvas", 0, "epico"), ("botas", 0, "lendario")],
             "rarity": "lendario", "colors": ["#22336a", "#6a8ae8", "#c6d6ff", "#5adc5a"]}
     dressed = draw(rarity="lendario", gear=gear, talents=["monoculo", "riscos"])
-    assert "#d5a256" in dressed and "#71834b" in dressed
+    assert "#ffc24f" in dressed and "#71834b" in dressed
     assert dressed == draw(rarity="lendario", talents=["monoculo", "riscos"])
 
 
