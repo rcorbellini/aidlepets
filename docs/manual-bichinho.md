@@ -1,6 +1,6 @@
 # O manual do Bichinho
 
-Versão 2026.12.17.4. O manual do Bichinho do cardline: as regras do jogo, por seção. Os números são os de agora, tirados do próprio jogo.
+Versão 2026.12.22.1. O manual do Bichinho do cardline: as regras do jogo, por seção. Os números são os de agora, tirados do próprio jogo.
 
 ## O começo
 
@@ -56,7 +56,8 @@ cuidado mexe nelas.
 
 ### Os cuidados
 - **Comer:** enche a comida. Ração nunca acaba; as outras vêm das pipelines, dos lugares e da feira. A comida
-  de elemento puxa a afinidade.
+  de elemento puxa a afinidade e também molda o jeito dele (veja **A comida molda**, em Quem ele é). O que ele adora
+  mima mais (3 de mimo; o que ele só gosta, 2).
 - **Carinho:** alegria e vínculo. *Cafuné:* acalma. *Elogio:* o que mais ensina depois de um treino. *Cócegas:* agita: alegra muito e cansa um pouco. *Abraço:* aproxima e faz bem à saúde.
 - **Brincar:** alegria e prática na força da brincadeira (o mini jogo dela fica mais fácil): Bola (velocidade), Cabo de guerra (força), Esconde-esconde (destreza), Enigma (inteligência), Dança (vida) e Guerra de almofadas (defesa). Gasta energia.
 - **Bronca:** respeito. A força certa depende de quão sensível ele é; forte demais machuca. *Olhar sério:* leve: só os sensíveis entendem. *Voz firme:* na medida para a maioria. *Castigo:* forte: ensina os cabeças-duras e machuca os sensíveis.
@@ -89,7 +90,164 @@ Quem decide o que ele faz é uma rede de neurônios que aprende com cada cuidado
 adulto: ele passa a agir sozinho (comer, cochilar, passear, fazer carinho num amigo) e pode **teimar** no treino. O
 humor do momento (a mente) muda o ritmo na luta: com a energia baixa, ele fica cansado e rende menos.
 
-**Pelo token:** `/api/pet/act`: `comer` (a chave da comida), `carinho` (`cafune`, `elogio`, `cocegas`, `abraco`), `bronca` (`olhar`, `voz`, `castigo`), `brincar` (a chave da brincadeira), `descansar`, `acordar`. As barras em `pet.needs`, a faixa da saúde em `pet.health_band`.
+**Quem ele é** (Ficha → Quem ele é): seis eixos, cada um com dois lados, que nascem com ele. A **Coragem** (cauteloso ou
+ousado), o **Laço** (independente ou protetor), a **Curiosidade** (apegado ao que conhece ou experimentador) e a
+**Emoção** (estável ou intenso) são o valente, o carinhoso, o curioso e o sensível de antes, e pesam no que ele faz. A
+**Disciplina** (impulsivo ou metódico) pesa em onde ele rende (a defesa); o **Orgulho** (humilde ou competitivo), no quanto
+o resultado da luta ensina, em onde ele rende (a arena e a companhia) e, de dia, no quanto ele larga o posto. A criação
+puxa a Disciplina (o disciplinado fica mais metódico, o selvagem mais impulsivo). O **Apetite** e o **Sono** são do corpo
+(o guloso e o dorminhoco). Cada eixo tem o quanto ainda pode mudar, menos a cada fase.
+
+**A comida molda:** a comida de cada elemento puxa um eixo. A pimenta (Brasa) puxa a Coragem, a fruta (Folha) o Laço, a
+castanha (Rocha) a Disciplina, o mel (Raio) a Curiosidade, a alga (Maré) a Emoção e a amora (Sombra) o Orgulho; a rara do
+elemento conta como duas. O que ele gosta puxa para o lado de cima (a pimenta que ele adora o deixa mais ousado); o que
+ele detesta, comido assim mesmo, puxa para o de baixo (a pimenta que ele odeia o deixa escaldado, mais cauteloso). As
+refeições do dia firmam quando ele dorme, e o diário conta ("Dormiu e acordou diferente..."). Uma noite move um eixo no
+máximo 3 centésimos (três refeições do mesmo eixo enchem a noite), na medida do quanto ele
+ainda muda, e a comida nunca move um eixo mais de 30 centésimos na vida: muda a dieta, o
+eixo volta. Atenção antes de despertar: a comida que escolhe o elemento também molda o jeito.
+
+**O nascimento** (no mesmo painel): o que vem travado no ovo. Cada ovo traz de dois a quatro **traços**, jeitos de ser
+(o Teimoso, o Impulsivo, o Desconfiado, o Grudento...), e o raro traz mais traços, não mais força. Um traço nunca é bônus:
+ele muda o que ele faz, e o mesmo traço ajuda num lugar e atrapalha noutro (o Teimoso segura o posto na defesa e não troca
+de alvo na arena). O primeiro traço vem à vista; os outros aparecem quando ele vive um lugar em que pesam. As estrelas de
+cada contexto (a arena, a defesa, os chefões, a expedição, a companhia e a coleção) são a leitura de onde o jeito dele
+tende a render hoje: o talento de nascença, os eixos de agora, os traços, as Marcas que não sararam e o Juramento (cada
+Marca e cada Juramento soma num lugar e tira de outro). Elas mudam com a vida dele; o "i" de cada lugar diz o porquê e
+quantas estrelas ele tinha no ovo. A raridade só pesa na coleção. Ele também tem a **terra natal** e o tempo que adora e o que
+detesta, e o tempo que ele adora dá o nome do jeito (o Calorento adora calor, o Friorento a neve, o Chuvoso a chuva, e
+assim por diante): no tempo que ele adora, a alegria cai menos, ele descansa melhor e não sai à toa do lugar; no que ele detesta, é o
+contrário, e ele pode voltar sozinho para o rancho (somado ao que o elemento já sente, nunca passa de um lado). Na arena e
+no desafio, os traços já pesam nas decisões, nunca no dano (veja o jeito na luta, abaixo).
+
+**Os Momentos** (no mesmo painel): de vez em quando, a vida dele abre um momento que pede a sua resposta: as **derrotas
+seguidas** (3 desafios perdidos em seguida para quem tem a força dele), a **primeira grande vitória**
+(vencer alguém muito mais forte, uma vez na vida), **por um fio** (vencer com quase nada de vida), **vencer fácil demais**
+(5 vitórias seguidas contra quem é bem mais fraco), **o rival** (perder 3 vezes a
+mais do que venceu para o mesmo), o **aliado salvo** e **caiu protegendo** (o socorro dele na Arena), **o chefão maior** (o primeiro grau
+novo vencido de cada chefão do covil que ele chamou), **passou de quem veio antes** (o nível do último que foi para o
+salão) e **o fim chegando** (aos 85% da vida). A resposta vale uma
+vez e não tem volta (mesmo com duas respostas ao mesmo tempo, só a primeira conta): ela move os eixos de Quem ele é, na medida do quanto ele ainda muda nesta fase (o intenso sente
+mais), e deixa uma **Marca**, que tem um lado bom e um custo, nunca um bônus. Se você não responder em
+3 dias, ele decide sozinho, pelo jeito dele, e o diário diz que foi ele. Há no mínimo
+2 dias entre um momento e outro. Se ele for para o salão com um momento aberto, ninguém escolhe por
+ele: fica na história que passou sem resposta.
+
+**O que passa ao próximo:** nunca a personalidade inteira. O bichinho que nasce depois de outro traz a **Saudade** dele
+(uma Paixão) e vai querer passar do nível a que ele chegou. Nada do jeito nem do que ele aprendeu na luta passa: cada
+um tem o seu.
+
+Algumas Marcas vêm de um padrão, sem pergunta: o **Calejado** (10 desafios contra quem é mais
+forte: cansa o mais forte de longe em vez de fugir), o **Traumatizado** (5 derrotas seguidas: recua
+cedo; sara com a Confiança alta) e o **Explorador** (8 expedições longas). As feridas se curam e param
+de pesar: o Desacreditado com uma vitória difícil, o Arrogante perdendo para alguém mais fraco. A Marca mais nova com
+nome vira o **epíteto** dele ("o que não desiste", "o vingador").
+
+**As Paixões:** o que ele sente por quem conhece, de 0 a 20: os laços dos combos, os rivais e os Momentos. A partir de
+16, a Paixão fica famosa. Elas mudam com a vida: a amizade esfria quando eles passam mais de
+7 dias sem lutar juntos (até 30% do que era) e esquenta quando voltam; a
+rivalidade esfria sem se enfrentarem e, vencida 3 vezes a mais do que perdeu, vira **respeito**; o
+amigo que o derruba muitas vezes vira rival (vale o saldo dos dois); a saudade e as Paixões dos Momentos diminuem devagar,
+sem sumir. Na arena, ele corre para cobrir o amigo que está apanhando.
+
+**As Paixões agem sozinhas:** do jovem em diante, quando ele encontra no mesmo lugar o amigo de Paixão forte (a partir de
+6), dá a ele, por conta própria, uma comida comum da sacola, a que o amigo mais gosta (a rara, a que dá
+dia de vida e o remédio ficam para você decidir). Quando encontra o rival (a partir de 8), chama para o
+1x1. São as mesmas ações que você faz, com as mesmas regras: o presente dele é o presente do dia da sua conta para aquele
+bichinho, e o desafio dele conta nos desafios do dia. Cada uma, no máximo uma vez por dia. Quem decide é o jeito: o Laço
+alto presenteia mais vezes, o Orgulho e a Coragem altos chamam mais vezes, e o cauteloso não chama o rival bem mais forte que
+ele. O respeito (o rival que ele já venceu) não vira desafio.
+
+**O Juramento:** uma vez na vida, do adulto em diante, e sem volta: Guardião, Duelista, Caçador, Andarilho, Companheiro
+ou Livre. Não dá força: muda o que ele valoriza e, com isso, o jeito dele (o Guardião fica no posto e cobre o parceiro, o
+Duelista encara o rival e aprende mais com cada luta, o Andarilho fica mais tempo fora e acha mais, o Livre decide
+sozinho e obedece um pouco menos).
+
+**A Assinatura** (no alto do painel): a ficha dele num desenho, a **Constelação**. O hexágono apagado é como ele
+nasceu e o colorido é quem ele é agora; cada estrela é uma Marca, cada linha é uma Paixão (a amizade sai do Laço, a
+rivalidade do Orgulho) e a cor vem do Juramento. Dois bichinhos nunca têm a mesma. Embaixo vêm o **Lema**, uma frase na
+voz dele tirada do que manda nele agora (o Juramento, a Marca mais nova ou o eixo mais forte), e a **vida dele**, na
+ordem em que aconteceu. Nada disso muda o que ele faz.
+
+**O Vínculo** (no mesmo painel): como você cria ele, nos últimos 14 dias, em quatro barras. A **Confiança**
+sobe com cada dia de cuidado (4 por dia, e mais 1 por cuidado na hora certa:
+comer com fome, remédio doente, dormir cansado) e cai 6 por dia sem ninguém e 4
+por dia doente. O **Afeto** é o mimo (o carinho, o petisco, a brincadeira) e o **Respeito**, o treino e a bronca justa.
+A **Autonomia** é o que ele faz sozinho entre tudo o que acontece com ele: é a barra de quem joga pouco. A **Lealdade** é a
+leitura das quatro. A Confiança alta deixa ele mais obediente e a baixa, mais teimoso; a Autonomia alta põe um pouco de
+teimosia (ele está acostumado a decidir). Os **Costumes** são o padrão que se repete, com nome: o Enjoado (quase sempre
+a mesma comida) e o Paladar aberto, o carinho que ele ama, o Madrugador e o Notívago (a hora em que é cuidado), o
+Esforçado (o mini jogo) e o Autodidata (o treino sozinho), e o Sente sua falta. Por enquanto, os Costumes só aparecem.
+
+**O jeito na luta** (na arena e no desafio): a rede escolhe a jogada, e o jeito dele (os traços e as Marcas) muda o que
+ela sente, em quem ele vai, a chance de ele seguir a escolha dela numa situação certa e as regras que ele dobra. O
+Impulsivo larga a guarda na abertura, o Paciente espera a garra cheia para cercar, o Cauteloso recua ferido, o
+Casca-grossa avança ferido, o Teimoso não troca de alvo, o Oportunista vai no mais ferido, o Grudento e o Protetor cobrem o
+parceiro, o Esquentado corre atrás de quem o acertou e revida por mais tempo, o Sangue-frio não revida, o Leal sozinho
+hesita, o Solitário não sente o parceiro e o Exibido cresce com plateia. Nenhum muda o dano: cada um rende num tipo de luta
+e custa em outro. O Resiliente desaprende menos depois de perder, e o Aprendeu a mudar, mais.
+
+**Como a luta ensina:** cada jogada que a rede escolheu vale pelo que ela causou até a próxima: o dano que ele deu, o que
+levou, se ficou de pé (mais ainda quando já estava ferido) e se o parceiro estava junto. O que conta como bom depende dele
+(os Instintos): o ousado liga mais para o dano que dá, o cauteloso para o que leva, o protetor para o parceiro junto, o
+competitivo para o resultado, e o intenso sente tudo mais. O recuo que salvou fica mesmo numa luta perdida, e o avanço que
+custou caro enfraquece mesmo numa vitória. A jogada ensina pelo quanto rendeu acima do que ele espera daquela situação
+(os **Hábitos**: sozinho na briga, com o parceiro perto, muito ferido): cair estando ferido acontece com qualquer escolha
+e não culpa o recuo. O resultado da luta inteira pesa pouco, pelo quanto surpreendeu (quem já esperava perder aprende
+pouco com mais uma derrota), e o que ele aprende na luta volta devagar para o jeito de nascença.
+
+**O dia e o sono:** as lições de luta do dia ficam num rascunho, e ele aprende quando dorme: acorda diferente, e o diário
+conta em quê. Sem sono por 36 horas, o rascunho firma assim mesmo. A fase pesa: cada lição do
+filhote vale 1,5 vez a do adulto, e ele esquece mais depressa; a do veterano vale
+0,6, e ele guarda quase tudo.
+
+**O ensino pela reprise:** na Cabeça, as jogadas das últimas lutas (das últimas 48 horas)
+podem ser elogiadas ou corrigidas: a proteção que salvou, o avanço que custou caro. Até 3 por dia, uma
+vez por jogada, e o mesmo ensino vale cada vez menos. Ensina, não programa: entra no rascunho e firma quando ele dorme.
+
+**O jeito nos outros lugares:** onde a rede não escolhe jogadas, o jeito entra pela regra do lugar, também sem mexer no
+dano. Na **defesa**, ele muda quantas vezes ele insiste no alvo antes de trocar (o Teimoso insiste, o Inquieto e o
+Desconfiado trocam cedo) e o quanto ele larga o lugar à toa (o Leal e o Protetor ficam, o Inquieto e o Impulsivo saem).
+Nos **chefões**, ele muda a distância de base que ele guarda do chefão (o Impulsivo, o Esquentado e o Casca-grossa colam e
+apanham mais; o Cauteloso e o Desconfiado ficam longe e apanham menos) e a chance de sair do combo avisado, e a rede escolhe
+por cima (abaixo); no Automático, o Oportunista larga o papel e vai no irmão mais ferido. Na **expedição**, ele muda o tempo fora (o Xereta e o Casca-grossa
+demoram, o Grudento, o Leal e o Caseiro voltam cedo), o quanto ele acha (o Xereta e o Inquieto acham mais) e se ele encara o
+guardião (o Desconfiado e o Cauteloso dão a volta e voltam sem as coisas do fim). No **rancho**, o Caseiro rende
+50% a mais no ofício e o Inquieto, 15% a menos;
+em troca, o Caseiro larga mais o posto da defesa. No **mapa**, com o Xereta no time, a cena da Praça (beber no chafariz,
+examinar a laranja) sai mais vezes: até metade das rodadas, em vez de uma em três. O **Catador**, raro, é o achador:
+traz 40% mais da expedição e, na defesa, a comida e o guaraná de cada nível novo caem
+50% mais vezes. Em troca, luta muito pior: em mais da metade das jogadas ele larga a briga
+para catar o que caiu, não revida e sente mais a pancada; na defesa, sai do posto atrás do que brilha, e nos chefões
+quase não sai do combo avisado.
+
+**O dia e a noite:** a noite da cena (das 19h às 6h, no horário do jogo) muda o peso dos eixos. À
+noite pesam a Coragem (o ousado avança mais, o cauteloso hesita e volta para casa), a Curiosidade (o experimentador
+passeia e acha mais na expedição que sai à noite, o apegado fica no lugar), o Laço (o protetor gruda no parceiro, o
+independente sai sozinho) e a Emoção (o intenso fica triste mais depressa, sente mais a pancada e aprende mais com a
+derrota; o estável, o contrário). De dia pesam a Disciplina (o metódico treina melhor, o impulsivo pior) e o Orgulho (o
+competitivo chama o rival mais vezes e sai mais do lugar, o humilde fica com o time). Cada eixo tem dois lados: todo
+bichinho ganha numa hora e perde noutra, e nada muda o dano.
+
+Onde a rede decide (o mapa completo em Treino → Cabeça → Na luta):
+- **Na arena e no desafio**, ela escolhe o jeito a cada 1,6 s: avançar, guardar, cercar ou recuar. O
+  temperamento muda o que ela sente, e o que ela aprendeu muda a escolha. O alvo é regra, e a regra troca a escolha em
+  quatro casos: a rede quieta, o revide depois de apanhar, cercar sem garra e a guarda cansada.
+- **Na defesa**, ela não escolhe jogadas: só o humor da hora mexe nas forças do posto.
+- **Nos chefões**, ela escolhe o jeito com o chefão a cada 8 s: colar, guardar distância, guardar o
+  poder ou sair do combo, com a dor, a vantagem e o parceiro perto. Ele lembra o que cada jeito rendeu na rodada inteira
+  contra cada chefão e leva o melhor como plano (contra o Dragão, por exemplo, aprende a guardar distância); às vezes
+  tenta outro (o experimentador mais, o apegado menos). Cada rodada também ensina a mesma rede da arena.
+  No Automático, o traço mais forte escolhe o papel.
+- **O elogio e a bronca** ensinam só o obedecer e o teimar do último treino (por 10 minutos). Na luta,
+  ela aprende pelo resultado: quem vence o desafio reforça tudo o que fez e quem perde enfraquece; na arena, só o campeão
+  da rodada reforça, e os outros enfraquecem.
+
+Em **Na luta**, a página mostra a rede dele nas mesmas situações de luta, ao lado de um gêmeo neutro (a mesma rede, sem
+temperamento nem elemento): o que é de nascença e o que ele aprendeu. Mostra também as decisões das lutas dos últimos
+14 dias e o que ensinou a rede.
+
+**Pelo token:** `/api/pet/act`: `comer` (a chave da comida), `carinho` (`cafune`, `elogio`, `cocegas`, `abraco`), `bronca` (`olhar`, `voz`, `castigo`), `brincar` (a chave da brincadeira), `descansar`, `acordar`. As barras em `pet.needs`, a faixa da saúde em `pet.health_band`. O comportamento (o mapa, a sonda e as decisões de luta) em `GET /api/pet/comportamento`.
 
 ## O elemento
 
@@ -173,7 +331,9 @@ a conta.
 _As fases, a árvore, os nós de atributo e as escolhas únicas._
 
 A experiência vem do treino, das brincadeiras, das pipelines, das lutas e da defesa. Cada nível dá um pouco em todas
-as forças, e a raridade do monstrinho multiplica isso e dá mais vida: comum 1★; incomum 2★, +3 dias de vida; raro 3★, +7 dias de vida; épico 4★, +12 dias de vida; lendário 5★, +20 dias de vida.
+as forças, e a raridade do monstrinho multiplica isso e dá mais vida: comum 1★; incomum 2★, +3 dias de vida; raro 3★, +7 dias de vida; épico 4★, +12 dias de vida; lendário 5★, +20 dias de vida. O ganho por nível cai com o nível: do nível 1 ao 199, 100%, do nível 200 ao 399, 50% e do 400 em diante, 10%
+do ganho cheio. Quem passou do nível 200 antes dessa regra foi convertido uma vez: as forças ficaram como se ela valesse
+desde sempre, iguais às de quem chega depois no mesmo nível (o treino, os itens e a árvore não mudaram).
 
 ### As fases
 Filhote no nível 1, Jovem no nível 25, Adulto no nível 100 e Veterano no nível 200. Cada fase muda o
@@ -207,6 +367,21 @@ somam no atributo do ramo: o 1º (+3) abre o grau III, o 2º (+5) abre os graus 
 - **As escolhas únicas:** cada talento completo (os quatro nós) libera a próxima escolha única, na ordem: **O jeito de lutar** (Fúria, Guarda, Arcano e Dupla de Confiança); **O despertar do poder** (Estouro, Eco do elemento, Cadência e Cúpula de Emergência); **O instinto** (Caçador, Vidente, Colosso e Tomar a Frente); **A lenda** (Fênix, Ampulheta e Titã); **A ascensão** (Sol, Lua, Estrela-guia e Maré de Socorro); **O mito** (Dragão, Oráculo, Montanha, Último de Pé e Chamado de Volta).
 - **Refazer:** ele bebe o Elixir do esquecimento: os pontos da árvore voltam para gastar e as escolhas únicas abrem de
   novo. O boticário vende um por semana por conta (400.000 moedas).
+- **A árvore nova:** alguns talentos se juntaram (Ritmo de Caça → Golpe duplo, Talho Rápido → Sangria, Brilho → Canalizar, Pele de pedra → Pele gelada, Retomada → Vigor); o Aparo e o Alento Arcano saíram, e os pontos deles
+  voltaram. Na troca, cada bichinho que tinha pontos ganhou **um refazer grátis**, uma vez na vida, que não gasta o elixir.
+- **A faixa pessoal:** quem investe no crítico (o Certeiro) ou no alcance (o Olho de águia) alarga a própria faixa, então o
+  talento rende mais para quem é daquele galho.
+- **A trava de outro galho:** o grau III de um talento de outro galho pede 20 pontos no galho dele.
+- **As pedras-chave:** um grau só, que custa 4 pontos e pede pontos no galho (golpe: Atirador (20) e Execução (40); arcano: Lançador (20) e Sobrecarga (40); tanque: Bastião (20) e Muralha (40)).
+- **A habilidade da build:** com 10 pontos no galho de luta dele, o bichinho leva uma habilidade (golpe: Fúria, Tiro certeiro, Cambalhota; arcano: Leque, Meteoro, Avatar do elemento; tanque: Investida de pedra, Brado, Carapaça).
+  Ela gasta a garra e tem recarga; a rede decide a hora certa (a ocasião). Trocar é livre, na aba de talentos. Os talentos
+  do galho viram o grau dela (o Letal deixa a Fúria mais forte, a Vastidão alarga o Meteoro). A garra guarda até
+  2 poderes; o que passa disso só o Meteoro aproveita, num meteoro maior.
+- **A sequência da Fúria:** 5 acertos seguidos no mesmo alvo. Qualquer erro zera a conta, de
+  onde vier: a esquiva, a mira de longe, a tinta do Kraken e o golpe que passa pela Sombra sumida no escuro. A fúria já
+  aberta segue: só trocar de alvo ou acabar a garra a encerram.
+- **O protegido:** a habilidade segue a regra dele: o que é golpe não o fere, o que é estouro pega os vizinhos dele. O
+  bestiário da defesa diz, na leva protegida, o que a habilidade do seu bichinho faz nele.
 - **Suporte:** Golpe de Socorro cura o aliado com a menor porcentagem de vida. Bolha de Guarda divide a proteção
   entre os aliados ao alcance. Ombro Amigo assume parte da pancada e Partilha de Fôlego entrega garra. Limpar a Ferida
   remove veneno, queimadura ou sangramento. Abrir a Guarda prepara o golpe do companheiro. Passo de Resgate aproxima o suporte
@@ -223,7 +398,7 @@ somam no atributo do ramo: o 1º (+3) abre o grau III, o 2º (+5) abre os graus 
 - **A lembrança:** o bichinho novo pode nascer sabendo um talento do último que se foi (uma de
   3 opções).
 
-**Pelo token:** `/api/pet/act`: `talento` com `chave:grau` (o grau que vai aprender; no V com duas versões, `chave:5:versao`), `atributo_talento` com `chave:etapa:atributo` (etapa 1 a 4; o atributo do ramo, ex.: `brilho:1:inteligencia`), `caminho` com a chave da escolha única, `refazer` (bebe o Elixir do esquecimento; o `arg` não conta), `lembranca`. A árvore em `pet.talents`; o valor de verdade de cada talento em `GET /api/pet/talentos/valor`.
+**Pelo token:** `/api/pet/act`: `talento` com `chave:grau` (o grau que vai aprender; no V com duas versões, `chave:5:versao`), `atributo_talento` com `chave:etapa:atributo` (etapa 1 a 4; o atributo do ramo, ex.: `brilho:1:inteligencia`), `caminho` com a chave da escolha única, `refazer` (bebe o Elixir do esquecimento; o `arg` não conta), `lembranca`, `habilidade` com a chave da habilidade (`pet.talents.ability.options`). A árvore em `pet.talents`; o valor de verdade de cada talento em `GET /api/pet/talentos/valor`.
 
 ## Os lugares e a defesa
 
@@ -292,8 +467,8 @@ guaraná. De 10 em 10 níveis vem o **chefão da defesa**, que dá item.
   quando: ele some depois de aberto.
 
 ### O conjunto de cada lugar
-O item que cai na defesa ou no covil de um lugar é do **conjunto** dele, e 2, 4 e 6 peças do mesmo conjunto vestidas dão
-bônus. O conjunto segue o estilo do lugar, não o elemento: Praça (golpe), Vulcão (golpe), Praia (tanque), Bosque (tanque), Pico (golpe), Gruta (arcano), Pedreira (tanque), Forte (tanque), Pântano (arcano), Geleira (tanque), Dunas (golpe), Cidadela do céu (arcano) e Abismo (arcano).
+O item que cai na defesa ou no covil de um lugar é do **conjunto** dele (o da Noite da Arena sai de um conjunto sorteado),
+e 2, 4 e 6 peças do mesmo conjunto vestidas dão bônus. O conjunto segue o estilo do lugar, não o elemento: Praça (golpe), Vulcão (golpe), Praia (tanque), Bosque (tanque), Pico (golpe), Gruta (arcano), Pedreira (tanque), Forte (tanque), Pântano (arcano), Geleira (tanque), Dunas (golpe), Cidadela do céu (arcano) e Abismo (arcano).
 
 ### O boletim
 O diário traz, a cada hora, o **boletim**: na defesa, as rodadas passadas, as que pararam no seu muro (com o porquê das
@@ -327,9 +502,9 @@ item nasce no máximo em 12 vezes o nível do bichinho. A cada 40 itens de chef�
 - **Forjar (refinar):** do +1 ao +50. Cada + soma 5% no bônus das forças do item
   (o poder do item vem só do nível). Até o +5 nunca falha; depois, a chance é
   +6 90%, +7 80%, +8 70%, +9 60%, +10 50%, +11 40%, +12 30%, +13 20%, +14 15% e do +15 ao +50 10%. Do +6 ao +9 a falha volta um; do +10 em diante, a falha pode **partir o item**
-  (50% das vezes), a não ser com a **pedra de proteção**. Cada + pede pó. Depois do +15,
+  (50% das vezes), a não ser com a **pedra de proteção**. Cada + pede pó. Do +10 em diante,
   dá para marcar **"Não voltar"**: se falhar, tantas pedras de
-  proteção quanto o + que se tenta (o +16, 16; o +50, 50) seguram o + de agora (só se gastam na falha).
+  proteção quanto o + que se tenta (o +10, 10; o +50, 50) seguram o + de agora (só se gastam na falha).
 - **Elevar:** o item sobe para o nível de um comum, incomum ou raro mais alto do baú, que some. O refino, o efeito e o
   conjunto ficam. Pede pó e moedas.
 - **Cubo:** três do mesmo tipo e raridade viram a raridade seguinte. Cristais: comum 1, incomum 2, raro 6 e épico 12.
@@ -359,7 +534,7 @@ item seu que saiu para o novo entrar. Refine o que quer guardar: o item refinado
 Até 3 conjuntos salvos, para trocar tudo de uma vez (um para a defesa, outro para a Arena). Os moradores do
 rancho também vestem itens; cada item fica num bichinho só.
 
-**Pelo token:** `GET /api/pet/gear`. `/api/pet/act`: `vestir`/`tirar` (o id; `ID@MORADOR` no morador), `forjar` (`ID`, `ID:pedra`, `ID:volta` do +16 em diante, ou `ID:pedra:volta`), `elevar`, `cubo`, `assimilar` (`RECEPTOR:DOADOR:ATRIBUTO`), `efeito`, `trocar_pedra` (`ID` ou `ID:proteger`), `estrela`, `desmontar` (`ID` ou `ID,ID,ID`), `salvar_equipamento`, `usar_equipamento`, `apagar_equipamento`.
+**Pelo token:** `GET /api/pet/gear`. `/api/pet/act`: `vestir`/`tirar` (o id; `ID@MORADOR` no morador), `forjar` (`ID`, `ID:pedra`, `ID:volta` do +10 em diante, ou `ID:pedra:volta`), `elevar`, `cubo`, `assimilar` (`RECEPTOR:DOADOR:ATRIBUTO`), `efeito`, `trocar_pedra` (`ID` ou `ID:proteger`), `estrela`, `desmontar` (`ID` ou `ID,ID,ID`), `salvar_equipamento`, `usar_equipamento`, `apagar_equipamento`.
 
 ## A feira
 
@@ -399,14 +574,22 @@ confira no treinador: o item sem efeito costuma valer menos que o épico que voc
 _O de evento, o Berrante, o covil e a Rainha das Doze._
 
 Há quatro jeitos de enfrentar os chefões: o de **evento** (vem sozinho), o do **covil** (você chama), a **Rainha das
-Doze** (só na Reunião, pela oferenda) e a **Reunião dos Filhos** (seção própria). Em todos, quem está no lugar bate junto, e o prêmio vem pela parte do
-dano, logo depois da queda (no sino e no baú do lugar): a luta ao vivo já conta o dano de todos quando ele cai. No mesmo
+Doze** (só na Reunião, pela oferenda) e a **Reunião dos Filhos** (seção própria). Em todos, quem está no lugar bate junto, e o prêmio vem pela
+**participação**, logo depois da queda (no sino e no baú do lugar): a luta ao vivo já conta a de todos quando ele cai. No mesmo
 segundo ele sai do mapa e o lugar fica livre: dá para chamar o covil ou tocar a trombeta logo em seguida, mesmo
 que a hora dele ainda não tenha acabado.
 
 **O relato:** junto com o prêmio, o diário de cada um que lutou conta a luta inteira: quando começou (e quem chamou, no
 covil), a hora da queda e o tempo de luta (ou com quanta vida o chefão foi embora), quantos bichinhos lutaram, quem mais
-bateu, quem mais caiu, quem mais fez combos e a sua parte.
+participou, quem mais caiu, quem mais fez combos e a sua parte.
+
+**A participação:** o prêmio de cada chefão se divide em três fatias. 50% pelo
+**dano**, 30% pelo que cada um **segurou** (o golpe do chefão que veio no bichinho enquanto ele era o
+alvo do chefão, do tamanho que veio, até a vida inteira dele: o que ele levou no lugar de um amigo; a Provocação puxa o
+chefão) e 20% pelo que cada um **ajudou** (a cura, a bolha, o ombro e a abertura do suporte), cada fatia
+dividida pela parte de cada um nela. A fatia em que ninguém entrou volta para o dano. O que segurou e ajudou vale, junto, no
+máximo a parte média da sala (um prêmio dividido pelo número de contas): quem só aguenta, sem bater, não leva mais que quem
+bate. O total pago é o mesmo; só a divisão muda.
 
 **A luta é ao vivo e a mesma para todos:** cada rodada (100 segundos) é uma só para quem está no lugar, e
 todo mundo vê a mesma cena. Quem chega no meio da rodada entra no segundo seguinte, quem vai embora sai, e o que já
@@ -426,12 +609,13 @@ e o poder, quando sai, toma o lugar do golpe. O que muda é o chefão: o jeito, 
 - **Mamute de gelo** (Geleira, Maré): A casca de gelo segura quase metade do golpe, e o pisão atordoa os bichinhos perto. Gigante, as pontas de gelo atordoam o da frente e prendem o pé de todos em volta: o golpe sai mais devagar. Defesa na luta solta: tanque. Momento, Nevasca: passa o elemento que vence o dele e acaba antes com três acertos de quem vence o elemento dele. Relíquia: Presa do Mamute (tanque).
 - **Escorpião-rei** (Dunas, Brasa): O ferrão deixa o bichinho mais perto dois segundos sem bater. O fogo não o queima. Gigante, a carapaça segura o golpe miúdo (o golpe forte a racha) e o ferrão envenena quem cola nele. Defesa na luta solta: tanque. Momento, Enterrado: passa o elemento que vence o dele e acaba antes com três acertos de quem vence o elemento dele. Relíquia: Ferrão do Escorpião-rei (golpe).
 - **Grifo da tempestade** (Cidadela do céu, Raio): Voa (a lentidão e o cipó não pegam) e dá arrancadas para a frente, mais vezes. Gigante, mergulha no bichinho que mais ameaça, e o vento das asas desvia o poder. Defesa na luta solta: frágil. Momento, Escudo de vento: passa o golpe (a build de golpe) e acaba antes com três golpes firmes de perto. Relíquia: Pluma do Grifo (arcano).
-- **Devorador do abismo** (Abismo, Sombra): Some no escuro (só o poder e o combo acertam), fecha as feridas e come quem cai perto dele. Gigante, no escuro, morde quem mais ameaça: arranca um pedaço da vida (a casca não segura), que vira vida dele, e deixa a fome, e quem foi mordido não se cura. Defesa na luta solta: frágil. Momento, A fome: passa o golpe (a build de golpe) e acaba antes com três golpes firmes de perto. Relíquia: Boca do Devorador (arcano).
+- **Devorador do abismo** (Abismo, Sombra): Some no escuro (só o poder e o combo acertam), fecha as feridas e come quem cai perto dele. Gigante, o escuro o tira de cena (ninguém o acha, nem o poder) e, de lá, morde quem mais ameaça: arranca um pedaço da vida (a casca não segura), que vira vida dele, e deixa a fome, e quem foi mordido não se cura. Defesa na luta solta: frágil. Momento, A fome: passa o golpe (a build de golpe) e acaba antes com três golpes firmes de perto. Relíquia: Boca do Devorador (arcano).
 - **Golem Colossal** (Pedreira, Rocha): A casca segura mais da metade do golpe (a rachadura abre) e o pisão atordoa os bichinhos perto. Gigante, a casca segura o golpe e o poder de quem bate sozinho, e o combo a racha e passa inteiro. Defesa na luta solta: tanque. Momento, Casca de pedra: passa o grupo (o combo) e acaba antes com dois combos. Relíquia: Núcleo do Golem (tanque).
 
 ### O chefão de evento
 A cada 6 horas um chefão aparece num lugar do mapa e fica até 3 horas ou até cair.
-**Lugares → Eventos** mostra onde ele está agora e onde vem nos próximos sete dias, com a Trombeta, a Reunião, a Noite da Arena e os
+Todo domingo à noite, na Hora dos Chefes, vêm todos de uma vez, cada um no lugar dele (a seção dela conta como funciona).
+**Lugares → Eventos** mostra onde ele está agora e onde vem nos próximos sete dias, com a Trombeta, a Reunião, a Noite da Arena, a Hora dos Chefes e os
 chefões chamados no covil que estão no campo. O que tem o selo **Experimental** é uma sessão da equipe para validar o jogo: a
 potência dela pode deixar o chefão mais forte ou mais fraco, e o prêmio sai igual.
 Quando ele visita a fronteira, ela abre para quem ainda não tem o nível. Basta ir ao lugar e ficar: todo bichinho
@@ -439,10 +623,25 @@ acordado lá entra na luta. Ela é a **luta solta**, a mesma da Reunião: cada u
 personalidade dele escolhe, e o chefão anda pelo papel dele (o Escudo segura e chama todos para perto, o Curandeiro se cura
 à vista, o Golpe caça quem mais bate). Aos 12 segundos e depois de
 30 em 30 ele faz o **momento** dele, e a resposta certa passa e o
-encerra antes do tempo (a lista acima diz como). As respostas: o tanque (quem provoca), o elemento que vence o dele, o grupo (o combo), o golpe (a build de golpe) e o poder (a build de arcano). Na Gosmatriz, na Sombra e no Sapo-rei, o momento
+encerra antes do tempo (a lista acima diz como). As respostas: o tanque (quem provoca), o elemento que vence o dele, o grupo (o combo), o golpe (a build de golpe) e o poder (a build de arcano). Quando ele sai de cena de verdade (a
+Ave-trovão no alto, o Escorpião-rei enterrado para quem não vence a Brasa, o Devorador no escuro), ninguém bate nele e a garra
+não enche nele: o bichinho bate em outro alvo, se houver (a cria, o outro irmão), ou espera pronto até ele voltar. Quem só se
+protege (a casca, a tinta, a raiz, a ninhada, o escuro da Sombra) está ali: o golpe sai, a garra enche e o bloqueio segura. Na Gosmatriz, na Sombra e no Sapo-rei, o momento
 da luta solta é o golpe da lore deles (a ninhada, o escuro, a língua). Cada terço da vida que ele perde o deixa mais bravo (bate mais forte e mais depressa). Cada um tem a
 defesa dele, a mesma conta da arena (a lista acima diz qual): o **tanque** segura o golpe pequeno (o golpe grande e o poder passam mais), o **anti-golpe** quase não sente o golpe (o poder e o combo passam), o **equilibrado** segura bastante do golpe e um pouco do poder e o **frágil** sente tudo (o golpe é a resposta). Ele também bate: quem cai fica
 10 segundos fora e volta. Os primeiros minutos contam: com o time forte no lugar, ele cai depressa.
+
+**O prêmio**, para quem bateu, sai na queda. Enquanto o chefão está no lugar, as levas param, e as moedas pagam essa
+defesa parada: as do seu recorde no lugar do evento (o maior nível que você venceu lá, mais o começo da fronteira; do nível
+300 em diante, 1.116 moedas por hora) pelo tempo em que
+ele ficou no lugar, da chegada à queda. Você leva 50% delas garantidas e o resto pela sua parte
+justa do dano (a sua parte vezes quantas contas bateram): quem fez a parte dele leva a defesa inteira que ficou parada.
+Com quatro contas, 12% do dano e o chefão de pé por 40 minutos no recorde 300,
+551 moedas. A experiência vai de
+60 a 120, pela mesma parte. As moedas nunca
+ficam abaixo de 60 + 240 × a sua parte. Vêm também um bolo de
+festa, uma cápsula da máquina do rancho, uma pedra de proteção, os fragmentos da relíquia dele (3 + 12 × a sua parte) e,
+na primeira vez, o visual do chefão.
 
 **O Berrante de laço** chama os bichinhos dos amigos de laço (Parceiros ou mais) para o chefão de evento. A prévia mostra quem
 viria e se o time derruba; é tudo ou nada, e eles voltam sozinhos no fim.
@@ -469,6 +668,12 @@ de 20 ao lugar ligado, se ainda estiver em pé. As próximas levas das frentes a
 purificada, até 30%. A última tem 50% mais inimigos, recebe-os mais juntos e ativa a reação local. Ela também multiplica
 por 2,4 a vida que os inimigos teriam com a corrupção corrente. O mapa mostra os vínculos e os limiares. Com pelo menos
 13 vitórias, a maioria dos defensores pode votar para adiar a última leva em ciclos de 100 segundos, até três vezes.
+
+Desde a prévia, a agenda em **Eventos** aceita a **escalação**: a ordem das frentes para o seu bichinho ativo. Quando a
+Ruptura começa, ele vai sozinho para a primeira frente da ordem que ainda não foi purificada, acordando se estiver
+dormindo. Você pode mudá-lo de lugar quando quiser. Quando a frente onde ele está é purificada, ele volta a seguir a ordem
+e vai para a primeira que ainda está aberta. Se todas as frentes da ordem já tiverem sido purificadas, ele fica onde está.
+Mudar a ordem durante a Ruptura não tira o bichinho de uma frente ainda aberta: a ordem nova vale a partir da próxima purificação.
 
 Abra o relatório em **Eventos** para ver o pódio, tocar nos participantes e consultar destaques, ordem, pulsos e o seu
 baú. Para se classificar, contribua em pelo
@@ -500,16 +705,22 @@ carapaça dele.
   cair na hora, a comida de todos os graus foi gasta.
 
 - **O prêmio grande** (item do grau, pó, pedra, relíquia, a chance de um ovo do elemento dele, fragmentos) vem na
-  primeira vitória da semana em cada grau perto do seu melhor. A repetida dá item, pó e moedas.
+  primeira vitória da semana em cada grau perto do seu melhor. A repetida do seu melhor grau dá item, pó e moedas.
   O equipamento sai com 90% do nível de defesa do grau, até o teto do seu bichinho, em qualquer lugar.
 - **A experiência** sai só na primeira vez que você vence cada grau, cresce com ele e para de crescer no
-  46: no máximo 40 por grau. Repetir
+  46: no máximo 50 por grau. Repetir
   um grau já vencido não dá experiência.
-- **O grau novo** (ainda não vencido) custa e paga 20%: a comida do chamado, e o pó, os fragmentos,
-  as moedas, a experiência e a chance do item, da pedra, da relíquia e do ovo do prêmio grande. Nas semanas seguintes, ele
-  custa e paga inteiro. Do grau 11 em diante, o número vem em algarismos.
+- **Subir paga mais que repetir.** O grau novo (ainda não vencido) paga 25% do prêmio grande
+  inteiro: o pó, os fragmentos, as moedas, a experiência e a chance do item. O grau já vencido (repetir o seu melhor, ou a
+  primeira vitória da semana nos graus da beira) paga a metade disso, 12,5%, e os fragmentos de
+  sempre. A pedra, a relíquia e o ovo (o bônus da semana) saem com 20% da chance cheia no grau já
+  vencido e 25% no grau novo, então abrir um grau novo nunca vale menos que repetir. A comida do grau novo é 20% da de um chamado;
+  depois de vencido, ele come a comida inteira. Do grau 11 em diante, o número vem em algarismos.
 - **Os fragmentos** do grau já vencido só vêm nos 3 primeiros chamados do dia de cada chefão.
-- Quem ajudou leva fragmentos pela parte do dano e pó: o de um chamado do grau vezes 0,1 (estar lá) mais
+- **Pela sua participação:** quem chama leva 50% do prêmio garantido e o resto pela
+  participação do bichinho na luta: o pó, os fragmentos, as moedas, a experiência e a chance do item, da pedra, da relíquia e do
+  ovo. Com 0% da participação, metade; com toda ela, o prêmio inteiro. No salto, a parte vale para cada grau do caminho.
+- Quem ajudou leva fragmentos pela participação e pó: o de um chamado do grau vezes 0,1 (estar lá) mais
   0,4 × a sua parte, nos mesmos chamados que dão os fragmentos. A vida dele cai a soma do que cada
   bichinho tirou, uma vez só.
 - Chame com o time forte no lugar: sozinho, o chefão pode ficar de pé a hora inteira.
@@ -570,6 +781,13 @@ Cada bichinho luta como na Arena: as forças e os itens de verdade, com o Poder 
 pela conta côncava do chefão de evento: quem bate mais tira mais, sem decidir sozinho, e a Reunião não depende de uma conta só.
 O poder estoura ao redor do irmão mirado e também causa dano aos irmãos e às crias dentro da área.
 
+### A escalação
+Do selo no mapa até o fim, o cartão da Reunião (no lugar dela, em **Lugares**) tem o botão **Escalar**, ao lado da oferenda e
+do foco. Escalado, o seu bichinho ativo vai sozinho para o lugar da Reunião quando ela começa, de onde estiver: dormindo, ele
+acorda; numa expedição, vai quando voltar; escalado com a Reunião em andamento, vai na hora. O lugar da fronteira que ainda
+não abriu para ele abre como na ida à mão, e ele volta para onde estava quando a Reunião acabar. O jogo o leva uma vez só: se
+você o mudar de lugar depois, vale a sua escolha. A escalação vale para uma Reunião; na seguinte, escale de novo.
+
 ### O foco
 Cada conta escolhe em quem os seus batem: **Escudo**, **Curandeiro**, **Golpe** ou **Automático** (a personalidade
 decide). Derrubar o Escudo e o Curandeiro primeiro tira a proteção dos outros. Quem cai volta em
@@ -595,15 +813,16 @@ depois do fim). Nada sai antes, nem na queda de cada um. Por irmão que caiu: o 
   peso das quedas que viu (quem viu as três tem o triplo da chance de quem viu uma). O sorteio é na hora do baú, e o
   lendário vem dentro dele, junto com o resto, mesmo com o baú cheio. Quem ganha recebe um aviso.
 - **O relato:** quando o baú sai, o diário de cada um que lutou conta a Reunião inteira: a hora de cada queda, quem mais
-  bateu, quem mais caiu, quem mais fez combos e quem levou o lendário. No baú e no Diário, abra **Contribuição do grupo**
-  para ver a parte do dano, a vida perdida após a defesa, a vida recuperada pelo próprio bichinho, os combos e as quedas
-  de cada participante. Os prêmios seguem a parte do dano por irmão e a presença nas quedas.
+  participou, quem mais caiu, quem mais fez combos e quem levou o lendário. No baú e no Diário, abra **Contribuição do grupo**
+  para ver a parte de cada participante no prêmio e o porquê dela (quanto veio do dano, do que segurou e do que ajudou, na
+  barra de três cores), a vida perdida após a defesa, a vida recuperada pelo próprio bichinho, os combos e as quedas. Os
+  prêmios seguem a participação em cada irmão (veja **A participação**, na seção dos chefões) e a presença nas quedas.
 - Se nenhum irmão cair, não há prêmio, ovo nem lendário.
 
 ### O prêmio da Rainha (a fase 2)
 O baú da Reunião não muda: quem derrubou os três e perdeu a Rainha leva tudo o que está acima. A Rainha só paga se cair, numa
 arca dela, no lugar:
-- **Pelo dano:** o pó e as moedas de um irmão (as mesmas contas de cima, pela sua parte nela) e
+- **Pela participação:** o pó e as moedas de um irmão (as mesmas contas de cima, pela sua parte nela) e
   150 × a sua parte em fragmentos dela.
 - **Pela presença na queda:** ela choca o ovo da noite. O seu ovo da Reunião, se ainda não foi aberto, passa a sair só do
   épico para cima (o lendário vai de 3,36% para
@@ -615,6 +834,34 @@ arca dela, no lugar:
 - Se ela for embora de pé, o ovo sai da chocadeira como veio, sem prêmio da Rainha.
 
 **Pelo token:** `POST /api/pet/reuniao/foco` escolhe o alvo da conta. `POST /api/pet/reuniao/comando` escolhe o alvo de todos. Ambos recebem `focus` com `auto`, `escudo`, `cura` ou `golpe`. `POST /api/pet/reuniao/oferenda` (sem corpo) oferece as doze relíquias; `reunion.offering` diz quem ofereceu e `reunion.offer` se a sua conta pode.
+
+## A Hora dos Chefes
+
+_Todo domingo à noite: todos os chefões de evento ao mesmo tempo, a rota e o baú._
+
+Todo domingo, das 21h à meia-noite (horário de Brasília), é a **Hora dos Chefes**: os 12 chefões de evento
+chegam juntos, cada um no lugar dele (a fronteira também, e ela abre para quem ainda não tem o nível), e ficam as
+3 horas da Hora ou até cair. Cada um é o chefão de evento de sempre, nivelado, com os golpes e o momento dele, e
+paga a quem bateu o prêmio de sempre do chefão de evento. O chefão de evento comum que cairia nessa janela não vem.
+
+**A preparação:** dois dias antes, a Hora aparece em **Lugares → Eventos**, com os 12 chefões e os lugares, e a rota abre.
+Monte a rota do ativo: a ordem dos lugares em que você quer que ele bata. Na hora, ele acorda, sai sozinho de onde estiver e vai ao
+primeiro chefão de pé da rota; quando ele cai, vai ao próximo; quando a rota acaba (ou a Hora), volta para onde estava (ou
+para o rancho, se o lugar não abre mais para ele). Mandar o ativo para outro lugar com a mão durante a Hora tira a rota: ele
+fica onde você deixar. Uma hora antes, o aviso chega no sino.
+
+**Dividir a sala é o jogo:** a regra da multidão vale em cada lugar, então o time espalhado derruba mais chefões nas três
+horas do que todo mundo junto num só.
+
+**A recompensa:** quando a Hora acaba (ou quando o último cai), quem bateu em algum chefão que caiu leva o **baú da Hora**,
+na Praça: 1000 moedas mais até 2000 pela participação da conta na Hora inteira, o pó de
+meio chamado do covil no grau do seu recorde mais o da parte, e uma pedra de proteção (as moedas nunca ficam abaixo de
+1,25 vez o que a defesa da conta daria nas três horas). Cada chefão que caiu com a sua conta batendo vale
+16,67% de chance de um ovo do raro para cima, com um cristal de memória: 6 quedas, o ovo é certo. Um item
+é sorteado entre quem bateu, com o peso das quedas; se todos os 12 chefões caírem (a **Hora cheia**, a meta de todos
+juntos), ele sai lendário.
+
+**Pelo token:** A Hora em `GET /api/pet/eventos` (`hora`: quando, os chefões e os lugares, a vida de cada um na de agora, `mine` com as quedas e a parte da conta, e a rota do ativo em `route`). `/api/pet/act`: `rota_hora` com os lugares na ordem, separados por vírgula (`vulcao,pico,praca`), e `sem_rota_hora` tira a rota.
 
 ## A Arena e a liga
 
@@ -657,7 +904,8 @@ Arena contínua, fora da hora do chefão de evento, com um prêmio no fim. Quem 
 recorde mais o da parte, e uma pedra de proteção. As moedas nunca ficam abaixo de 1,25 vez o que a defesa
 da conta daria nas duas horas (a média dos 7 dias antes): mesmo o último do placar sai ganhando de quem
 ficou defendendo. Um item é sorteado entre quem levou o baú, com o peso dos ciclos lutados: ficar a Noite inteira dá mais
-chance, seja qual for a força. Ele é lendário quando a Noite soma pelo menos 5.000 pontos (todas as contas
+chance, seja qual for a força. Ele não é de lugar nenhum, então sai de um conjunto sorteado entre os
+13 que existem. Ele é lendário quando a Noite soma pelo menos 5.000 pontos (todas as contas
 juntas: uma Noite cheia passa, duas ou três contas sozinhas não); abaixo disso, sai com as chances de sempre. Dois dias
 antes, o ponto da Arena no mapa ganha o selo da Noite com quanto falta, e o bloco da Noite, na Arena, diz quando começa; uma
 hora antes, o aviso chega no sino.
@@ -675,7 +923,9 @@ com a saúde cheia: entra nos ciclos mesmo doente, e a doença não tira força 
 A saúde dele não muda por isso: ele volta com a que tinha, com o tempo que passou.
 
 **O campeão da Noite** é o 1º do placar entre quem levou o baú, e a conta guarda quantas vezes venceu. Ele leva a
-**Trombeta do Desafiante**, que só sai daqui: tocada num lugar de defesa, chama na hora um chefão de evento para todos,
+**Trombeta do Desafiante**, que só sai daqui: tocada num lugar de defesa (toque no lugar no mapa: com o bichinho lá, o
+cartão mostra **Tocar a trombeta**; longe, leve ele antes; quando ela não pode tocar, o botão fica desativado e o
+cartão diz o motivo e, se for o chefão de evento, a hora em que dá), chama na hora um chefão de evento para todos,
 por 60 minutos, fora das horas do chefão da agenda (ou depois que ele caiu). Quem bate nele leva o prêmio de sempre do
 chefão de evento; quem tocou leva também um item épico ou melhor, se ele cair com a conta batendo.
 
@@ -787,12 +1037,18 @@ Cada espécie criada e cada forma despertada entra no Monstrodex (Mais → Álbu
 _Os objetivos do dia, da semana e da vida, e o ritmo do jogo._
 
 ### Os objetivos
-- **Do dia** (3 sorteados entre: Treinar 3 vezes, Cuidar dele 4 vezes, Lutar 2 vezes na arena, Vencer 1 luta na arena, Terminar 1 pipeline, Mandar 1 expedição e Girar a máquina no rancho 1 vez): 250 moedas e 10 de experiência cada,
+- **Do dia** (3 sorteados entre: Treinar 3 vezes, Cuidar dele 4 vezes, Lutar 2 vezes na arena, Vencer 1 luta na arena, Mandar 1 expedição, Girar a máquina no rancho 1 vez, Elevar o nível de 1 item, Tentar a forja 2 vezes, Lutar contra 1 chefão, Fazer 1 compra na quitanda, Fazer 1 compra no boticário e Fazer 1 compra no ferreiro): 250 moedas e 10 de experiência cada,
   e 1.000 a mais pelos três.
-- **Da semana** (3 sorteados entre: Treinar 20 vezes, Vencer 8 lutas na arena, Vencer 2 graus do covil (a primeira vez na semana de cada), Terminar 3 pipelines, Cuidar dele 25 vezes e Girar a máquina no rancho 5 vezes): 30 de pó cada, e uma pedra pelos três.
+- **Da semana** (3 sorteados entre: Treinar 20 vezes, Vencer 8 lutas na arena, Vencer 2 graus do covil (a primeira vez na semana de cada), Cuidar dele 25 vezes, Girar a máquina no rancho 5 vezes, Elevar o nível de 5 itens, Lutar contra 5 chefões e Lutar na Reunião dos Filhos): 30 de pó cada, e uma pedra pelos três.
 - **Da vida:** Chegar a adulto, Chegar ao nível 50, Chegar ao nível 100, Descobrir o Abismo, Vencer 50 lutas na arena, Treinar 100 vezes, Girar a máquina no rancho 250 vezes, Despertar uma forma rara, Vencer o grau 46 de um covil (o nível 1.050) e Viver 30 dias. Cada um vale 2 cristais na despedida.
 - **A vitória na arena** do dia e da semana conta o desafio vencido e o ciclo da Arena em que ele foi o último em pé (o
   morador do rancho conta para a conta).
+- **Os chefões** contam quando o prêmio sai, caindo ou não: o de evento, o chamado do covil (quem chamou e quem ajudou), a
+  Rainha e a Reunião dos Filhos (que conta como um chefão e também no objetivo da Reunião).
+- **A forja** conta cada tentativa do refino, dando certo ou não. **As compras** contam na barraca que vende: a quitanda
+  (as comidas, as raras e o bolo), o boticário (os remédios, os energéticos e os elixires) e o ferreiro (o estoque do dia,
+  a encomenda, a aposta, a pedra e os berrantes). O ateliê não tem objetivo.
+- **A pipeline** não conta mais nos objetivos desde 28/12: ela segue dando comida, moedas e itens ao bichinho.
 
 ### O relógio do jogo
 - A defesa: uma rodada a cada 100 segundos, até 12 horas sem ninguém olhar.

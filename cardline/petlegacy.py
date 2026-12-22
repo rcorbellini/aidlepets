@@ -37,6 +37,10 @@ HEIR, HEIR_K, HEIR_MAX = .10, .01, .25  # a herança das forças do último: 10%
 LINEAGE_LEVELS = (15, 35, 100)
 CATCHUP = .7  # o dobro de experiência até 70% do nível do último que se foi
 CATCHUP_FULL = .85  # e até 85%, se ele cumpriu todos os marcos da vida (19/11/2026, a despedida como estratégia)
+# o que passa ao sucessor da ficha v2 (a proposta, seção 7.5: nunca a personalidade inteira): a Saudade de quem veio antes
+# (uma Paixão, `petmoments`) e o nível que ele vai querer passar (o momento Passou de quem veio antes). Nada do jeito nem do
+# aprendido de luta passa (20/12/2026, o dono: "cada um tem o seu próprio comportamento, sem herança de personalidade")
+SAUDADE = 8  # a Paixão de saudade do antecessor, de 0 a 20
 MEMORY = 3  # quantos talentos do último que se foi o próximo pode escolher para nascer sabendo (a lembrança)
 PLUS_K = .03  # cada "+" da fusão: 3% nas forças
 FUSE_K = 7  # fragmentos de chefões por estrela dos dois
@@ -82,6 +86,8 @@ def farewell(con: sqlite3.Connection, row: sqlite3.Row, state: dict, released: b
     Uma vez só. Devolve a frase para o diário ("" se não deixou nada)."""
     if state.get("legacy"):
         return ""
+    from . import petmoments
+    petmoments.lapse(state, pet._ts(None) if state.get("dead") is None else state["dead"]["at"], "salão")  # ninguém escolhe por ele
     # os marcos da vida que saíram até o último dia contam, também para quem sai da reserva (o dono, 23/11/2026)
     petgoals.check(con, row, state, pet._ts(None) if state.get("dead") is None else state["dead"]["at"])
     left = leaves(state, released)
@@ -135,7 +141,8 @@ def memory_of(con: sqlite3.Connection, user_id: int) -> dict | None:
         return None
     seen: list[str] = []
     for k in reversed(gone[1].get("talents") or gone[1].get("talents_before_tree") or []):  # os mais recentes primeiro
-        if k in petpower.TALENTS and k not in seen:
+        k = pettalents.remembered(k)  # na árvore v2, o talento que saiu vira o que o absorveu (o que só saiu, e a pedra, não)
+        if k and k not in seen:
             seen.append(k)
     return {"from": gone[0]["name"], "options": seen[:MEMORY]} if seen else None
 
@@ -154,6 +161,13 @@ def birth(con: sqlite3.Connection, user_id: int, state: dict) -> None:
     state["lineage"] = lineage(con, user_id)
     state["catchup"] = catchup_of(con, user_id)
     state["memory"] = memory_of(con, user_id)
+    gone = last_gone(con, user_id)
+    if gone:  # a ficha v2: o que fica de quem veio antes (nunca a personalidade inteira)
+        row, st = gone
+        state["heir_of"] = {"id": row["id"], "name": row["name"], "level": pet.level_of(st.get("xp", 0))}
+        from . import petmoments
+        m = petmoments.book(state)
+        m["passions"][row["name"]] = {"kind": "saudade", "v": SAUDADE, "since": round(state.get("born", 0.0))}
 
 
 # --- a fusão --------------------------------------------------------------------------------------
@@ -184,7 +198,7 @@ def fuse_back(plus: int) -> float:
 
 
 def _top_talent(state: dict) -> tuple[str, int] | None:
-    talents = [t for t in (state.get("talents") or state.get("talents_before_tree") or []) if t in petpower.TALENTS]
+    talents = [t for t in map(pettalents.remembered, state.get("talents") or state.get("talents_before_tree") or []) if t]
     if not talents:
         return None
     key = max(dict.fromkeys(talents), key=lambda k: (talents.count(k), -talents.index(k)))

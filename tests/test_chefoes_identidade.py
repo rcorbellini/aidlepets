@@ -261,14 +261,75 @@ def test_the_mammoth_ice_stuns_the_front_one_and_freezes_the_feet_around_and_the
     assert not [f for f in golem["replay"]["fx"] if f[2] == "frost"]
 
 
+def test_who_leaves_the_scene_takes_no_hit_and_fills_no_claw_and_who_only_shields_himself_still_does(monkeypatch):
+    """Quem sai de cena de verdade (21/12/2026, o dono: "o bichinho não bate nele e a garra não sobe"): a Ave lá no alto e o
+    Escorpião enterrado (`gone` no momento) e o Devorador no escuro (`gone` no golpe da lore). Ninguém bate nele, nem o poder,
+    e o bichinho fica pronto sem bater ou bate em outro alvo (o irmão à vista na Reunião). Quem acha (`pass`: quem vence o
+    elemento do Escorpião) segue batendo. Quem só se protege (a raiz funda do Ent, a mesma trava do Escorpião) está ali: o
+    golpe sai e a garra sobe, e o bloqueio segura o dano."""
+    monkeypatch.setattr(petdefense, "MOMENT_FIRST", 0.0)
+    monkeypatch.setattr(R, "MOMENT_LAG", 0.0)
+    for key in ("avetrovao", "escorpiao", "ent"):  # o momento a luta inteira, sem resposta nem ataque
+        monkeypatch.setitem(petdefense.MOMENTS, key, dict(petdefense.MOMENTS[key], len=1e4, end={}, strike=None, sting=None))
+    monkeypatch.setitem(R.SKILLS, "raio", dict(R.SKILLS["raio"], every=1e4))  # sem o raio que atordoa (o teste é de quem bate)
+
+    def landed(res: dict, k: int) -> list:
+        return [s for s in res["replay"]["shots"] if s[2] == k and s[0] > R.DT * 2]
+
+    def claw(res: dict) -> float:  # o máximo que a garra do primeiro bichinho chegou (a reprise da garra)
+        return max(c[1] for c in res["replay"]["charge"][0])
+
+    golpe, arcano = H.pets_for("pico")[1:3]
+    for pet_ in (golpe, arcano):
+        high = boss_fight("pico", "evento", [dict(pet_)], "ave:alto")
+        assert not landed(high, 0) and sum(high["pets"][0]["dealt"]) == 0 and claw(high) == 0  # nem o golpe nem o poder
+    room = boss_fight("pico", "reuniao", [dict(golpe)], "ave:reuniao")
+    assert not landed(room, room["me"]) and any(s[4] > 0 for s in room["replay"]["shots"])  # bate no irmão à vista
+    scorpion = H.pets_for("dunas")
+    buried = boss_fight("dunas", "evento", [dict(scorpion[1])], "escorpiao")
+    assert not landed(buried, 0) and claw(buried) == 0
+    finder = boss_fight("dunas", "evento", [dict(scorpion[3])], "escorpiao")  # vence a Brasa: acha na areia
+    assert any(s[4] > 0 for s in landed(finder, 0))
+    ent = boss_fight("bosque", "evento", [dict(H.pets_for("bosque")[1])], "ent")
+    shots = landed(ent, 0)
+    released = [c for c in ent["replay"]["charge"][0] if len(c) == 3]
+    assert len(shots) > 10 and released  # bate, e a garra solta o poder (o bloqueio segura o dano)
+    monkeypatch.setitem(R.SKILLS, "escuro", dict(R.SKILLS["escuro"], every=.1, secs=1e4, bite=0.0))  # o escuro a luta inteira
+    dark = boss_fight("abismo", "evento", [dict(H.pets_for("abismo")[2])], "escuro")
+    start = dark["replay"]["hides"][0][0]
+    assert not [s for s in landed(dark, 0) if s[0] > start + R.DT]
+
+
 def test_each_boss_meets_the_target_the_agent_set_for_him():
-    """O alvo de cada chefão (o agente `bichinho-chefoes`): a régua confere, nos três contextos, que ele é quem a ficha diz.
-    Entra aqui cada chefão já trabalhado; os outros têm o alvo escrito e ainda não passam. Os alvos da terça (a Reunião de
-    verdade, no banco de produção) se conferem pela régua, fora dos testes."""
-    for place in ("praia", "pantano", "praca", "abismo", "gruta", "dunas", "pedreira", "pico", "bosque", "vulcao", "geleira", "cidadela"):
-        # a terça, a manhã de 09/12 e as salas da semana leem o banco de produção: ficam de fora
-        failed = [r for r in H.check(place, 8, skip=("terca", "manha", "semana")) if not r[-1]]
-        assert not failed, (place, failed)
+    """O alvo de cada chefão (o agente `bichinho-chefoes`): a régua confere, nos três contextos, que ele é quem a ficha diz,
+    com o bichinho da árvore de verdade nos níveis 60, 120 e 400 (21/12/2026, o dono: "refazer a régua, mas precisa cobrir o
+    nível 400 também"). A exceção de um nível (a Fúria do golpe, que o dono aceitou, ou um ponto aberto da ficha) passa, desde
+    que não piore além da folga. Os alvos da terça (a Reunião de verdade, no banco de produção) se conferem pela régua, fora dos
+    testes. Os doze nos três níveis rodam em paralelo (um processo por núcleo)."""
+    places = ("praia", "pantano", "praca", "abismo", "gruta", "dunas", "pedreira", "pico", "bosque", "vulcao", "geleira", "cidadela")
+    assert set(places) == set(petdefense.event_places()) and H.LEVELS == (60, 120, 400)
+    # a terça, a manhã de 09/12 e as salas da semana leem o banco de produção: ficam de fora
+    res = H.conferir(list(places), 8, H.LEVELS, skip=("terca", "manha", "semana"))
+    failed = {k: [r for r in rows if not r[6]] for k, rows in res.items()}
+    assert not any(failed.values()), {k: v for k, v in failed.items() if v}
+
+
+def test_the_targets_run_on_the_real_tree_and_the_old_kit_stays_for_the_mechanisms():
+    """A régua dos alvos mede o bichinho da árvore de verdade de cada nível (`petskills.tree_kit`), com os itens da faixa da
+    arena, e o tanque dela provoca desde o 60 (o jeito de vários chefões é "a favor de quem provoca"). Sem nível, o kit de antes
+    (`BUILD_KITS`), que os testes de cada mecanismo usam. Cada exceção diz o tipo e o porquê."""
+    from scripts import bichinho_chefoes_alvos as A
+    old = H.pets_for("vulcao")
+    for level in H.LEVELS:
+        tank, golpe, arcano = H.pets_for("vulcao", level)[:3]
+        assert tank["taunt"] > 0 and golpe["dmg"] > arcano["dmg"] and arcano["splash"] > golpe["splash"]
+    assert H.pets_for("vulcao", 400)[1]["dmg"] > H.pets_for("vulcao", 60)[1]["dmg"] and old[0]["taunt"] > 0
+    for key in A.ALVOS:
+        for level in H.LEVELS:
+            rows = A.alvos(key, level)
+            assert all(exc is None or exc.tipo in ("furia", "aceito", "aberto") and exc.porque for *_, exc in rows)
+            assert any(r[2] == "dano" for r in rows) or not A.petskills.ON  # a faixa da dificuldade em cada nível
+        assert all(r[5] is None for r in A.alvos(key, None))  # a régua de antes não tem exceção de nível
 
 
 def test_the_boss_life_makes_up_for_the_claw_in_every_context_and_only_goes_up(tmp_path):
@@ -414,3 +475,34 @@ def test_the_hit_against_the_boss_has_the_arena_luck(monkeypatch):
     hits = [s[4] for s in res["replay"]["shots"] if s[1] == 0 and s[3] == 0 and s[4] > 0]
     assert len(hits) > 20 and min(hits) >= golpe["dmg"] * .85 - 1 and max(hits) <= golpe["dmg"] * 1.15 + 1
     assert max(hits) - min(hits) > golpe["dmg"] * .15
+
+
+def test_turning_the_v2_on_keeps_the_same_pet_in_the_ruler(sem_v2):
+    """Ligar a v2 não troca o bichinho da régua (21/12/2026): a ocasião entra na rede, e as ligações dela sorteiam à parte; antes,
+    a mesma sorte das ligações sorteava as sementes dos itens, e o antes e depois media outro bichinho (o arcano +24% na régua dos
+    chefões só disso). E o talento que saiu vira o que o absorveu, como na conversão de cada árvore viva."""
+    from scripts.arena_balance import BUILD_KITS, make
+    _, before, items_before = make(13, element="fogo", level=60, build="sabio", gear=(30, "epico"), **BUILD_KITS["arcano"])
+    sem_v2.enable()
+    _, after, items_after = make(13, element="fogo", level=60, build="sabio", gear=(30, "epico"), **BUILD_KITS["arcano"])
+    assert [i["seed"] for i in items_after] == [i["seed"] for i in items_before]
+    old = {k: v for k, v in after["learned"].items() if not k.startswith("ocasiao>")}
+    assert old == before["learned"]
+    assert "brilho" in before["talents"] and "brilho" not in after["talents"]
+    assert after["talents"].count("canalizar") == before["talents"].count("canalizar") + before["talents"].count("brilho")
+
+
+def test_the_reunion_life_grows_only_with_the_v2_claw(sem_v2):
+    """A garra da v2 (o poder sai pela garra) encurtava a terça de 08/12 refeita de 92% para 85% da noite; a vida dos irmãos sobe
+    com ela (`HP_GARRA_V2`, a tensão do dono), e com a chave desligada a Reunião é a de antes."""
+    pets = [dict(p) for p in H.pets_for("praca")[:3]]
+    bros, me = H.brothers("praca", "reuniao")
+
+    def pts() -> list[float]:
+        res = R.fight(pets, [me] * 3, [False] * 3, [dict(b) for b in bros], "vida-v2", 1.0, length=1.0)
+        return [b["pts"] for b in res["bros"]]
+
+    before = pts()
+    sem_v2.enable()
+    assert R.HP_GARRA_V2 > 1.0
+    assert pts() == pytest.approx([p / R.HP_GARRA_V2 for p in before])
