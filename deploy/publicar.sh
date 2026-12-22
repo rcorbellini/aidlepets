@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Publica um commit do aidlepets na produção (aidlepets.com, porta 8001), pela rotina da versão isolada (`docs/operacao.md`):
-#   1. extrai o commit em ~/aidlepets-releases/<commit> (`git archive`, da pasta onde o script roda);
+#   1. extrai o commit em ~/aidlepets-releases/<commit> (`git archive`, da pasta onde o script roda) e
+#      confere se ele abre com a configuração da casa (o cardline.toml e o data/config.toml): se não abre, para aqui;
 #   2. roda a suíte DENTRO da cópia e confere o contrato das automações (`scripts/openapi_bichinho.py --conferir`);
 #   3. espera a fila (`runs` e `jobs`) esvaziar: reiniciar no meio de uma pipeline a deixa interrompida;
 #   4. se o SCHEMA_VERSION subiu, faz o backup do banco pela API do SQLite em data/cardline-antes-v<N>.db;
@@ -84,6 +85,17 @@ git archive "$SHA" | tar -x -C "$TMP"
 rm -rf "$DEST"
 mv "$TMP" "$DEST"
 echo "Cópia em $DEST"
+
+# o servidor lê a configuração da casa, e não a da cópia. Uma chave que o commit não conhece impede a subida, e isso só
+# aparecia depois da troca, com a volta para a versão anterior (22/12/2026). Confira antes da suíte, que leva minutos
+if ! PYTHONPATH="$DEST" PYTHONSAFEPATH=1 "$PY" -c \
+    'import sys; from pathlib import Path; from cardline.config import load_settings; load_settings(Path(sys.argv[1]))' "$CASA"; then
+  echo "O commit não abre com a configuração da produção ($CASA). Nada foi trocado." >&2
+  echo "Atualize a casa com 'git -C $CASA pull --ff-only', tire do data/config.toml as chaves que saíram e publique de novo." >&2
+  saida resultado configuracao
+  exit 1
+fi
+echo "A configuração da casa abre com este commit."
 
 # ---------- 2. a suíte e o contrato, dentro da cópia ----------
 passo "2. Testes e contrato das automações na cópia"
