@@ -9,7 +9,7 @@ Está na Pedreira. O desenho de hoje tem corpo largo em tons de terracota, braç
 desiguais no alto. Um é comprido e o outro é mais baixo e largo. O brilho da raridade aparece junto da joia.
 
 O desenho vale para os Golems de Brasa que já existem e para os que saírem de novos ovos. Quando o golem
-é lendário, a carta flutua acima dele.
+é lendário, a chama da Brasa flutua acima dele.
 
 ## A identidade
 
@@ -33,7 +33,7 @@ e a afinidade de Folha aparece como faixas de musgo e brotos que acompanham as r
 | Filhote | Seixo baixo sobre dois pés curtos, com uma brasa numa fenda e um veio claro atravessando a pedra. |
 | Jovem | O seixo se abre em placas. Os braços se soltam do tronco e o veio forma dois brotos de cristal de alturas diferentes. |
 | Adulto | Peito largo, quatro apoios visíveis e torres de quartzo nos ombros, separadas por um vão acima da cabeça. |
-| Veterano | Ombros e punhos pesados, uma quina lascada e veios claros nas placas. A carta lendária flutua atrás, separada do corpo. |
+| Veterano | Ombros e punhos pesados, uma quina lascada e veios claros nas placas. O emblema do lendário, a chama, flutua atrás, separada do corpo. |
 
 ## As âncoras do redesenho
 
@@ -42,9 +42,9 @@ e a afinidade de Folha aparece como faixas de musgo e brotos que acompanham as r
 - O quartzo leitoso conta o nome. O brilho turquesa nas faces dos cristais e as fendas laranja ligam o novo
   desenho aos cristais e à Brasa do Leiteiro atual.
 - A afinidade de Folha aparece em faixas verdes nas placas laterais e num broto rente à base de um cristal.
-  O peito conserva as brasas. A carta continua sendo a marca do lendário.
+  O peito conserva as brasas. A chama que flutua é a marca do lendário.
 - Os quadros nativos têm 48×48. A cena usa a mesma escala da Bolota de Raio e do Rabo-de-Cuia.
 
-Os três corpos de 384×384 conservam os veios de quartzo como anatomia de Brasa. As afinidades nascem nos ombros e nos punhos. A carta e os efeitos de combate têm camadas próprias.
+Os três corpos de 384×384 conservam os veios de quartzo como anatomia de Brasa. As afinidades nascem nos ombros e nos punhos. O emblema e os efeitos de combate têm camadas próprias.
 
 O Leiteiro firma os pés antes de estender o punho. Ombros, cotovelos, joelhos e tornozelos giram nos seus encaixes. O quartzo acompanha o tronco quando o braço se afasta.

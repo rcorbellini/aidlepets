@@ -54,7 +54,7 @@ SIZE = globals().get("_SIZE", 24)  # o quadro: 24×24; o do lendário, 32×32, �
 CX = SIZE // 2  # o eixo do espelho: entre as colunas 11 e 12 (no quadro de 24)
 FLOOR = SIZE - 2  # a última linha do corpo (os pés); a de baixo fica para o contorno
 GRAND = SIZE > 24  # o quadro do lendário (19/11/2026: "faz o lendário"), com o pixel nativo, nunca ampliado
-ZOOM = 1.2 if GRAND else 1.0  # o corpo do lendário é maior que o dos outros na mesma fase, e sobra quadro para as cartas
+ZOOM = 1.2 if GRAND else 1.0  # o corpo do lendário é maior que o dos outros na mesma fase, e sobra quadro para o emblema
 GRAND_SIZE = 32
 EMPTY = "."
 # a paleta: um caractere por cor, em base 36
@@ -75,7 +75,7 @@ RARITY_TIER = {"comum": 0, "incomum": 1, "raro": 2, "epico": 3, "lendario": 4}
 GLOWS = {"incomum": ("#3fb24a", "#b8f0b0"), "raro": ("#3a8ee6", "#c4e0ff"), "epico": ("#a855e8", "#ead2ff"),
          "lendario": ("#f2b632", "#fff4c4")}
 JEWELS = (350, 205, 145, 280, 95, 175, 320)  # o rubi, a safira, a esmeralda, a ametista, o peridoto, a água-marinha, o rosa (o topázio
-# saiu em 19/11/2026: no ouro do lendário, a carta e as peças dele viravam uma mancha dourada)
+# saiu em 19/11/2026: no ouro do lendário, as peças dele viravam uma mancha dourada)
 GLOW_DARK = {"incomum": "#1f6e2c", "raro": "#1d4f9c", "epico": "#5e2296", "lendario": "#9a6410"}  # o escuro de cada uma
 ODD_EYES = ("#e8a020", "#3a8ee6", "#3cb86a", "#d84a4a")  # a cor do olho diferente
 MEDALS = {"bronze": ("#6e3a14", "#c27a3a", "#f2b47c"), "prata": ("#4a5260", "#a8b4c2", "#f2f7fc"),
@@ -1979,49 +1979,71 @@ def _box(sh: _Sheet) -> tuple[int, int, int, int]:
     return min(rows), max(rows), min(cols), max(cols)
 
 
-def _card(sh: _Sheet, top: int, left: int, h: int, w: int, far: bool = False) -> None:
-    """A carta (19/11/2026), a marca do lendário: a borda de ouro claro com os cantos redondos, a janela da arte na cor
-    da joia (com o brilho no canto) e a caixa do texto em ouro. Em pé e inteira: deitada ou cortada, ela vira escudo.
-    `far` é a de trás, um tom mais escura (as asas do inseto)."""
+# O emblema do elemento no grão de 32×32: a luz em cima e à esquerda, a sombra embaixo e à direita (`S`, `B`, `L` e `H` são a
+# sombra, o tom, a luz e o brilho). O grande é do jovem em diante; o pequeno, do filhote e dos que giram no fantasma.
+LEGEND_EMBLEMS = {
+    "brasa": ("...L...|..LL...|..LBL.B|L.LBBBB|LBBHBBS|LBHHHBS|.BHHBS.|..BBS..", "..L..|L.LB.|LBHBS|LHHBS|.BBS."),
+    "mare": ("...L...|..LLB..|..HLB..|.HLLBB.|.LLBBS.|LLHHBHS|LHBBHBS|.SBBSS.", "..L..|.HLB.|.LLB.|LHHBS|.BSS."),
+    "folha": ("....LLH|..LLLHB|.LLLHBB|.LLHBBS|.LHBBS.|.HBSS..|H......", "..LLH|.LLHB|.LHBS|.HBS.|H...."),
+    "raio": ("...HLLB|..HLLB.|.HLLB..|HLLLLBB|...LLB.|..LLB..|.LBS...|.S.....", "..HLB|.HLB.|HLLBS|..LS.|.LS.."),
+    "rocha": ("...HL..|..HLLB.|..HLLB.|H.HLLB.|HLHLLBL|HLHLLBB|HBHLLSB|.BSBSS.", "..HL.|..HLB|H.HLB|HLHLS|.BSS."),
+    "sombra": ("..LLB..|.LLB...|HLB..H.|HLB.HHH|HLB..H.|LLBB..B|.LBBBS.|..SSS..", ".LLB.|HLB..|HLB.H|LLBBS|.SSS."),
+}
+LEGEND_INK = {"S": SHADE, "B": BASE, "L": LIGHT, "H": SHINE}
+
+
+def _emblem_rows(element: str, small: bool) -> list[str]:
+    return LEGEND_EMBLEMS.get(element, LEGEND_EMBLEMS["brasa"])[small].split("|")
+
+
+def _legend_mark(sh: _Sheet, top: int, left: int, rows: list[str]) -> None:
+    """O emblema (22/12/2026), a marca do lendário: o elemento dele, na cor do corpo. Os personagens de 384 px têm o deles em
+    `web/pets/emblemas/` (`scripts/bichinho_emblemas.py`)."""
+    for i, row in enumerate(rows):
+        for j, ch in enumerate(row):
+            if ch != "." and _inner(top + i, left + j):
+                sh.mark(top + i, left + j, LEGEND_INK[ch], over=True)
+
+
+def _light_wing(sh: _Sheet, top: int, left: int, h: int, w: int, far: bool = False) -> None:
+    """A asa de luz do inseto: a borda de ouro, o miolo na cor da joia, mais larga em cima e fina na base. `far` é a de trás."""
     for i in range(h):
-        for j in range(w):
+        thin = 1 if i == 0 or i >= h * .6 else 0
+        cols = range(thin, w - thin - (i == h - 1))
+        for j in cols:
             r, c = top + i, left + j
-            if (i in (0, h - 1) and j in (0, w - 1)) or not _inner(r, c):
+            if not _inner(r, c):
                 continue
-            edge = i in (0, h - 1) or j in (0, w - 1)
+            edge = i in (0, h - 1) or j in (cols[0], cols[-1])
             if far:
-                sh.mark(r, c, GLOW if edge else ACC_D if i <= h * .58 else GLOW_D, over=True)
+                sh.mark(r, c, GLOW if edge else ACC_D, over=True)
             else:
-                sh.mark(r, c, GLOW_L if edge else ACC_L if (i, j) == (1, 1) else ACC if i <= h * .58 else GLOW, over=True)
+                sh.mark(r, c, GLOW_L if edge else ACC_L if i < h * .4 else ACC, over=True)
 
 
-def _card_size(k: float) -> tuple[int, int]:
-    """A altura e a largura da carta pela fase (k: 0,62 o filhote, 1 o veterano)."""
-    return (8, 5) if k >= .85 else (7, 5) if k >= .7 else (6, 4)
-
-
-def _legend_card(sh: _Sheet, at: dict, frame: int, k: float) -> None:
-    """A carta que flutua atrás da cabeça, no vão mais perto dela (nunca na frente do rosto), subindo e descendo."""
-    h, w = _card_size(k)
+def _legend_emblem(sh: _Sheet, element: str, at: dict, frame: int, k: float) -> None:
+    """O emblema que flutua atrás da cabeça, no vão mais perto dela (nunca na frente do rosto), subindo e descendo."""
+    rows = _emblem_rows(element, k < .7)
+    h, w = len(rows), len(rows[0])
     top, half, hx = at["head"]
     tr, tc = top + 1, round(hx) - half - w - 3
 
-    def free(r: int, c: int, pad: int) -> bool:  # a carta dentro do quadro, e ela e a folga em volta, no vazio
+    def free(r: int, c: int, pad: int) -> bool:  # o emblema dentro do quadro, e ele e a folga em volta, no vazio
         for rr in range(r - pad, r + h + pad):
             for cc in range(c - pad, c + w + pad):
                 if (r <= rr < r + h and c <= cc < c + w and not _inner(rr, cc)) or sh.filled(rr, cc):
                     return False
         return True
-    for pad in (3, 2, 1):  # solta: com o vão de um pixel entre o contorno dela e o do corpo, quando cabe
+    for pad in (3, 2, 1):  # solto: com o vão de um pixel entre o contorno dele e o do corpo, quando cabe
         spots = [(abs(r - tr) + abs(c - tc) * 1.3, r, c) for r in range(3, FLOOR - h) for c in range(3, round(hx) - w)
                  if free(r, c, pad)]
         if spots:
             break
     _, r, c = min(spots) if spots else (0, max(3, tr - h // 2), max(3, tc))
-    _card(sh, r - frame % 2, c, h, w)
+    _legend_mark(sh, r - frame % 2, c, rows)
 
 
-def _legend_form(sh: _Sheet, body: str, at: dict, s: float, frame: int) -> None:
+def _legend_form(sh: _Sheet, element: str, body: str, at: dict, s: float, frame: int) -> None:
     """A forma própria de cada corpo no lendário (19/11/2026): a peça grande que muda o contorno dele, no corpo dele."""
     top, half, hx = at["head"]
     k = s / ZOOM  # a fase: de 0,62 (o filhote) a 1 (o veterano)
@@ -2077,17 +2099,16 @@ def _legend_form(sh: _Sheet, body: str, at: dict, s: float, frame: int) -> None:
                 if d <= rad and c + .5 <= cx:
                     ang = math.degrees(math.atan2(r + .5 - cy, cx - c - .5))
                     _back(sh, r, c, "R" if abs((ang + 90) % 30 - 15) < 4 or d > rad - 1 else "A")
-    elif body == "fantasma":  # o espírito do baralho: mais duas cartas, que giram em volta dele, embaixo (a da frente e
-        # a de trás trocam de altura a cada quadro); a carta grande, em cima, já tem o lugar dela
+    elif body == "fantasma":  # dois emblemas pequenos giram em volta dele, embaixo (o da frente e o de trás
+        # trocam de altura a cada quadro); o grande, em cima, já tem o lugar dele
         mid = round(t + (b - t) * .62)
         for n, (c, dr) in enumerate(((rgt + 2, 0), (l - 5, -2))):
-            _card(sh, mid + dr + (up if n == 0 else -up), c, 6, 4)
-    elif body == "inseto":  # as asas são duas cartas, em pé nas costas: a de lá mais escura, a de cá na frente (batendo,
-        # sobem um pixel). O inseto lendário não precisa da carta solta: ele voa com elas
-        h, w = _card_size(k)
+            _legend_mark(sh, mid + dr + (up if n == 0 else -up), c, _emblem_rows(element, True))
+    elif body == "inseto":  # as asas de luz, em pé nas costas: a de lá mais escura, a de cá na frente (batendo, sobem um pixel)
+        h, w = (8, 5) if k >= .85 else (7, 5) if k >= .7 else (6, 4)
         c0 = round(l + (rgt - l) * .3)
-        _card(sh, t - h + 2 - up, c0 - 2, h, w, far=True)
-        _card(sh, t - h + 3 - up, c0 + 1, h, w)
+        _light_wing(sh, t - h + 2 - up, c0 - 2, h, w, far=True)
+        _light_wing(sh, t - h + 3 - up, c0 + 1, h, w)
     elif body == "golem":  # as torres de cristal nos ombros, pontudas
         for c0, hts in ((l + 1, (4, 6)), (rgt - 2, (5, 3))):
             for j, hgt in enumerate(hts):
@@ -2108,10 +2129,10 @@ def _legend_form(sh: _Sheet, body: str, at: dict, s: float, frame: int) -> None:
                 _back(sh, top_c - i, c, "R" if i == hgt else "A")
 
 
-def _lendario(sh: _Sheet, seed: int, body: str, at: dict, s: float, rare: str, forms: tuple, frame: int) -> None:
+def _lendario(sh: _Sheet, seed: int, element: str, body: str, at: dict, s: float, rare: str, forms: tuple, frame: int) -> None:
     """O lendário (19/11/2026: "faz o lendário"), no quadro de 32×32 e com o corpo maior: a forma própria de cada corpo
-    (`_legend_form`), a coroa e a cauda sorteadas pela semente (`legend`), as asas em ouro e a carta que flutua atrás da
-    cabeça, a marca do cardline. Sem as marcas na pele: perto do resto, elas viravam confete."""
+    (`_legend_form`), a coroa e a cauda sorteadas pela semente (`legend`), as asas em ouro e o emblema do elemento, que
+    flutua atrás da cabeça. Sem as marcas na pele: perto do resto, elas viravam confete."""
     pick = legend(seed)
     top, half, hx = at["head"]
     big = s / ZOOM >= .85
@@ -2146,9 +2167,9 @@ def _lendario(sh: _Sheet, seed: int, body: str, at: dict, s: float, rare: str, f
             for c in range(SIZE):
                 if sh.ramp[rr][c] == "W":
                     sh.ramp[rr][c] = "R"
-    if body == "fantasma":  # a carta grande acha o lugar dela antes das que giram: assim ela não pula de um quadro ao outro
-        _legend_card(sh, at, frame, s / ZOOM)
-    _legend_form(sh, body, at, s, frame)
+    if body == "fantasma":  # o emblema grande acha o lugar dele antes dos que giram: assim ele não pula de um quadro ao outro
+        _legend_emblem(sh, element, at, frame, s / ZOOM)
+    _legend_form(sh, element, body, at, s, frame)
     if at.get("tail") and rare != "cauda_peixe":
         tr, tc = at["tail"]
         tail = pick["tail"]
@@ -2164,8 +2185,8 @@ def _lendario(sh: _Sheet, seed: int, body: str, at: dict, s: float, rare: str, f
         else:  # o leque de penas
             for dr in (-2, -1, 0, 1):
                 _trace(sh, tr, tc + d, fl(((dr // 2, 1), (dr, 1)) if dr else ((0, 1), (0, 1))))
-    if body not in ("fantasma", "inseto"):
-        _legend_card(sh, at, frame, s / ZOOM)
+    if body != "fantasma":
+        _legend_emblem(sh, element, at, frame, s / ZOOM)
 
 
 def _rarity(sh: _Sheet, tier: int, at: dict, body: str = "bolota", element: str = "brasa", seed: int = 0,
@@ -2192,7 +2213,7 @@ def _rarity(sh: _Sheet, tier: int, at: dict, body: str = "bolota", element: str 
         _epico(sh, element, at, s, seed)
         sh.rim = GLOW_D  # a borda roxa do épico (o lendário tem a de ouro)
     if tier >= 4:
-        _lendario(sh, seed, body, at, s, rare, forms, frame)
+        _lendario(sh, seed, element, body, at, s, rare, forms, frame)
         sh.rim = GLOW_D  # a borda de ouro: o contorno do lado da luz fica dourado (o lendário se lê de longe)
 
 

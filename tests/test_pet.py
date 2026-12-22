@@ -7269,22 +7269,22 @@ def test_the_fire_golem_native_art_applies_to_old_pets_and_eggs(settings, people
     assert len(petart.sprite(5, "folha", "adulto", body="golem", poses=("idle",))["frames"]["idle"][0]) == 24
 
 
-def test_fire_golem_affinities_and_the_legendary_card_are_independent():
+def test_fire_golem_affinities_and_the_legendary_emblem_are_independent():
     def draw(stage="veterano", second="folha", **kwargs):
         sprite = petart.sprite(4, "brasa", stage, body="golem", element2=second, poses=("idle",), **kwargs)
         return tuple(None if c == "." else sprite["palette"][petart.petcuia.INDEX.index(c)]
                      for row in sprite["frames"]["idle"][0] for c in row)
 
     common = draw()
-    assert "#d5a256" not in common
-    assert "#d5a256" in draw(rarity="lendario")
+    assert "#ffc24f" not in common
+    assert "#ffc24f" in draw(rarity="lendario")
     assert "#71834b" in common
     assert len({draw(second=el) for el in ("folha", "mare", "raio", "sombra", "rocha")}) == 5
     assert len({draw(stage) for stage in ("filhote", "jovem", "adulto", "veterano")}) == 4
     gear = {"kinds": [("elmo", 2, "epico"), ("oculos", 1, "epico"), ("luvas", 0, "epico"), ("botas", 0, "lendario")],
             "rarity": "lendario", "colors": ["#22336a", "#6a8ae8", "#c6d6ff", "#5adc5a"]}
     dressed = draw(rarity="lendario", gear=gear, talents=["monoculo", "riscos"])
-    assert "#d5a256" in dressed and "#71834b" in dressed
+    assert "#ffc24f" in dressed and "#71834b" in dressed
     assert dressed == draw(rarity="lendario", talents=["monoculo", "riscos"])
 
 

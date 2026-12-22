@@ -151,20 +151,27 @@ def _main(m: np.ndarray) -> np.ndarray:
 
 def lendarios(stage: str = "adulto", seeds: int = 16) -> dict:
     """A régua do lendário (19/11/2026): a forma própria de cada corpo (a parte dos lendários de cada corpo que cai no
-    molde dos lendários do mesmo corpo, pela massa e sem a carta solta), quanto ele é maior que o épico da mesma fase,
-    e se todos trazem a carta (o canto dela: o brilho da joia com a borda de ouro em cima e do lado)."""
+    molde dos lendários do mesmo corpo, pela massa e sem o emblema solto), quanto ele é maior que o épico da mesma fase,
+    e se todos trazem o emblema do elemento, inteiro."""
     def frame(n: int, body: str, rar: str) -> list[str]:
         return _stand(petart.frame(n * 7 + 3, ELEMENTS[n % 6], stage, None, "idle", 0, body=body, rarity=rar))
     mask = lambda rows: np.array([[ch != "." for ch in r] for r in rows])  # noqa: E731
-    card = lambda f: any(f[r][c] == petart.ACC_L and f[r - 1][c] == f[r][c - 1] == petart.GLOW_L and f[r + 1][c] == petart.ACC  # noqa: E731
-                         for r in range(1, len(f) - 1) for c in range(1, len(f) - 1))
+    def emblem(rows: list[str], element: str) -> bool:
+        ink = petart.LEGEND_INK
+        for small in (False, True):
+            want = petart._emblem_rows(element, small)
+            for r in range(len(rows) - len(want) + 1):
+                for c in range(len(rows[0]) - len(want[0]) + 1):
+                    if all(ch == "." or rows[r + i][c + k] == ink[ch] for i, row in enumerate(want) for k, ch in enumerate(row)):
+                        return True
+        return False
     names = list(petart.BODIES)
     legs = {b: [frame(n, b, "lendario") for n in range(seeds)] for b in names}
     shapes = {b: [_shape8(_core(_main(mask(f)))) for f in v] for b, v in legs.items()}
     molds = {b: np.mean(v, 0) for b, v in shapes.items()}
     own = {b: float(np.mean([min(names, key=lambda o: ((s - molds[o]) ** 2).sum()) == b for s in v])) for b, v in shapes.items()}
     size = np.mean([mask(f).sum() / max(1, mask(frame(n, b, "epico")).sum()) for b in names for n, f in enumerate(legs[b][:6])])
-    return {"forma": own, "maior": float(size), "carta": float(np.mean([card(f) for v in legs.values() for f in v]))}
+    return {"forma": own, "maior": float(size), "emblema": float(np.mean([emblem(f, ELEMENTS[n % 6]) for v in legs.values() for n, f in enumerate(v)]))}
 
 
 def raridade(seeds: int = 24, stage: str = "adulto") -> dict:
@@ -342,7 +349,7 @@ def main() -> None:
             lg = lendarios(st)
             print(f"o lendário, {st}: a forma própria se lê em {np.mean(list(lg['forma'].values())):.0%} ("
                   + " ".join(f"{b} {v:.0%}" for b, v in lg["forma"].items()) + f"); {lg['maior']:.2f} vezes o épico; "
-                  f"a carta em {lg['carta']:.0%}")
+                  f"o emblema em {lg['emblema']:.0%}")
         print(f"dois do mesmo corpo e elemento: comuns diferem em {rr['entre dois comuns']:.0%}, lendários em {rr['entre dois lendarios']:.0%}")
         for rar in ("raro", "epico", "lendario"):
             eq = equipamento(rarity=rar)

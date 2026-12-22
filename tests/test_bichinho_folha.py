@@ -81,11 +81,11 @@ def test_the_full_gear_does_not_swallow_the_body(folha):
     assert max(plain["metal"].values()) == 0  # o comum e o incomum não aparecem no corpo
 
 
-def test_the_legend_has_its_own_form_is_bigger_and_carries_the_card(folha):
+def test_the_legend_has_its_own_form_is_bigger_and_carries_the_emblem(folha):
     """O lendário (19/11/2026, o dono: "faz o lendário"): no quadro de 32×32, em pé no mesmo chão que os outros, com o
     corpo maior que o do épico da mesma fase, a forma própria de cada corpo (o anel da bolota, o manto do bípede, a
-    crina, as asas abertas, o leque da serpente, as cartas do fantasma, as asas de carta do inseto, as torres do golem, a
-    crista do anfíbio) e a carta que flutua, a marca do cardline."""
+    crina, as asas abertas, o leque da serpente, os emblemas do fantasma, as asas de luz do inseto, as torres do golem, a
+    crista do anfíbio) e o emblema do elemento, que flutua."""
     from cardline import petart
     for body in petart.BODIES:
         for stage in petart.STAGE_SCALE:
@@ -97,4 +97,4 @@ def test_the_legend_has_its_own_form_is_bigger_and_carries_the_card(folha):
     for stage in ("filhote", "adulto"):
         r = folha.lendarios(stage, seeds=10)
         assert min(r["forma"].values()) >= .6 and sum(r["forma"].values()) / 9 >= .85, (stage, r)
-        assert r["maior"] >= 1.35 and r["carta"] == 1.0, (stage, r)
+        assert r["maior"] >= 1.35 and r["emblema"] == 1.0, (stage, r)
