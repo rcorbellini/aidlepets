@@ -17,15 +17,20 @@ from fastapi.openapi.utils import get_openapi
 
 from . import auth
 
-VERSION = "2026.12.22.2"  # suba quando o contrato mudar (rota, corpo, ação, campo da resposta ou o texto do guia)
+VERSION = "2026.12.22.3"  # suba quando o contrato mudar (rota, corpo, ação, campo da resposta ou o texto do guia)
 CHARGE_REPLAY = (" Nas reprises novas, `replay.charge` tem uma lista por lutador, na ordem do time. Cada mudança traz "
                  "[segundo, fração de garra de 0 a 1] e, quando há gasto, um terceiro valor com a fração antes do poder.")
 SCOPE = "bichinho"
 PATH = "/api/pet/openapi"
 
 INTRO = """\
-O contrato de quem joga o **Bichinho do cardline** por um programa. Tudo aqui é o que uma pessoa faz na página, pelas
+O contrato de quem joga o **Bichinho do aidlepets** por um programa. Tudo aqui é o que uma pessoa faz na página, pelas
 mesmas regras: o servidor decide o resultado, o programa só escolhe a ação.
+
+## O endereço
+Chame **https://aidlepets.com**. Desde 22/12/2026 o bichinho mora lá, com o banco e as contas dele. O endereço antigo
+(cardline.com.br) ainda leva as rotas `/api/pet…` para cá, mas o sino (`/api/notifications`) de lá é o do cardline, sem os
+avisos do bichinho, e o token do bichinho só vale aqui.
 
 ## Entrar
 Crie um token no **Perfil → Tokens de acesso**, escopo *Bichinho*. Mande `Authorization: Bearer cl_…` em toda
@@ -606,9 +611,9 @@ def routes(app) -> list[tuple[str, str]]:
 def spec(app) -> dict:
     """O contrato: o OpenAPI do FastAPI, recortado para o escopo e com o texto de cada rota e de cada ação."""
     keep = [r for r in app.routes if getattr(r, "path", "").startswith("/api/") and _reachable(r.path)]
-    doc = copy.deepcopy(get_openapi(title="Bichinho do cardline: a API das automações", version=VERSION, routes=keep,
+    doc = copy.deepcopy(get_openapi(title="Bichinho do aidlepets: a API das automações", version=VERSION, routes=keep,
                                     description=INTRO, tags=TAGS))
-    doc["servers"] = [{"url": "https://cardline.com.br"}]
+    doc["servers"] = [{"url": "https://aidlepets.com"}]
     doc.setdefault("components", {})["securitySchemes"] = {"token": {
         "type": "http", "scheme": "bearer", "description": "O token de acesso do escopo bichinho (Perfil → Tokens de acesso)."}}
     doc["security"] = [{"token": []}]

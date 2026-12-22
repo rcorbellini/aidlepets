@@ -32422,7 +32422,7 @@ function showLogin(who) {  // sem sessão: a página vira a tela de entrada
 function renderLogin() {
   const box = $('#login-body'), l = login.info;
   if (login.web) {  // no endereço público (https): a entrada de sempre, escolhendo a conta no Google
-    patch(box, `<p>Entre com a sua conta do Google para ver e cuidar da sua coleção.</p>
+    patch(box, `<p>Entre com a sua conta do Google para ${PETS_ONLY ? 'cuidar do seu bichinho' : 'ver e cuidar da sua coleção'}.</p>
       ${login.error ? `<p class="error">${esc(login.error)}</p>` : ''}
       <a class="btn googlebtn" href="/api/auth/google">${GOOGLE_G}Fazer login com o Google</a>`);
     return;
@@ -32444,7 +32444,7 @@ function renderLogin() {
       <button class="linkbtn" data-login="cancel">Cancelar</button>`);
     return;
   }
-  patch(box, `<p>Entre com a sua conta do Google para ver e cuidar da sua coleção.</p>
+  patch(box, `<p>Entre com a sua conta do Google para ${PETS_ONLY ? 'cuidar do seu bichinho' : 'ver e cuidar da sua coleção'}.</p>
     ${login.error ? `<p class="error">${esc(login.error)}</p>` : ''}
     <button class="btn googlebtn" data-login="start">${GOOGLE_G}Entrar com o Google</button>
     <p class="muted small">Por este endereço, sem https, o Google só aceita a entrada por código: ele mostra um código

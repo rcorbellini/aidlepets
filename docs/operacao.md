@@ -142,8 +142,9 @@ os celulares, porque a cópia leva as inscrições de verdade. Numa pasta de ens
 
 ```
 mkdir -p /tmp/ensaio-aidlepets/data
-sqlite3 ~/cardline/data/cardline.db ".backup '/tmp/ensaio-aidlepets/data/cardline.db'"
-cp ~/cardline/data/segredo.key /tmp/ensaio-aidlepets/data/
+cd ~/aidlepets && uv run python -c "import sqlite3,sys; sqlite3.connect(sys.argv[1]).backup(sqlite3.connect(sys.argv[2]))" \
+  ~/cardline/data/cardline.db /tmp/ensaio-aidlepets/data/cardline.db
+mkdir -p /tmp/ensaio-aidlepets/data/cache && cp -al ~/cardline/data/cache/images /tmp/ensaio-aidlepets/data/cache/
 cd ~/aidlepets && CARDLINE_HOME=/tmp/ensaio-aidlepets uv run cardline serve --site aidlepets --ensaio --port 8011
 ```
 
@@ -152,23 +153,38 @@ http://127.0.0.1:8011/api/pet`) e o esquema do banco subindo uma vez. Apague a p
 
 ### A virada (uma vez, com a fila do Cardline vazia)
 
-1. **Parar o bichinho no Cardline:** no `~/cardline/data/config.toml`, `pets_on_aidlepets = true` e
-   `systemctl --user restart cardline`. A agenda do bichinho para lá, e a aba some da página.
-2. **A cópia definitiva do banco**, logo depois (o Cardline não grava mais no bichinho):
-   `sqlite3 ~/cardline/data/cardline.db ".backup '$HOME/aidlepets/data/cardline.db'"`, e
-   `cp ~/cardline/data/segredo.key ~/aidlepets/data/` (as sessões e os tokens dos bots continuam valendo), e, se existirem,
-   `cp -r ~/cardline/data/google ~/cardline/data/push ~/aidlepets/data/` (o login do Google e a chave dos avisos no celular).
-3. **Subir o aidlepets:** `systemctl --user daemon-reload && systemctl --user enable --now aidlepets`. Confira
-   `curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8001/` (200) e o esquema.
-4. **O túnel** (se ainda não estiver): no `~/.cloudflared/config.yml`, as regras do modelo `deploy/cloudflared.yml` do
-   Cardline, e `systemctl --user restart cloudflared`. Confira um bot pelo `https://cardline.com.br/api/pet` e o
-   `https://aidlepets.com/`.
-5. **Publicar daqui:** abra a issue `[publicar]` neste repositório; ela troca o drop-in para `~/aidlepets-releases/<commit>`.
+A ordem importa: nenhuma ação no bichinho pode chegar ao banco do Cardline depois da cópia, senão ela se perde.
+
+1. **Pausar os bots** do PC (as contas tanque, arcano e golpe), que chamam `http://127.0.0.1:8000` direto, sem passar pelo
+   túnel: pause o agendamento deles até o passo 7.
+2. **Parar o bichinho no Cardline:** no `~/cardline/data/config.toml`, `pets_on_aidlepets = true` e
+   `systemctl --user restart cardline`. A agenda do bichinho para lá, e a aba some da página. As rotas `/api/pet…` do
+   Cardline ainda aceitam ações (até o PR que tira o bichinho de lá), então o passo seguinte vem antes da cópia.
+3. **O túnel:** no `~/.cloudflared/config.yml`, as regras do modelo `deploy/cloudflared.yml` do Cardline (o aidlepets.com
+   e as rotas do bichinho no endereço do Cardline vão para a 8001), e `systemctl --user restart cloudflared`. Até o passo 5,
+   essas rotas respondem erro: é a janela da virada.
+4. **A cópia definitiva**, com nada mais gravando no bichinho do Cardline:
+   ```
+   cd ~/aidlepets && uv run python -c "import sqlite3,sys; sqlite3.connect(sys.argv[1]).backup(sqlite3.connect(sys.argv[2]))" \
+     ~/cardline/data/cardline.db ~/aidlepets/data/cardline.db   # o backup do sqlite, sem o comando sqlite3 (não está no PC)
+   [ -f ~/cardline/data/segredo.key ] && cp ~/cardline/data/segredo.key ~/aidlepets/data/   # só se existir
+   cp -r ~/cardline/data/google ~/cardline/data/push ~/aidlepets/data/   # o login do Google e a chave dos avisos (se existirem)
+   mkdir -p ~/aidlepets/data/cache && cp -al ~/cardline/data/cache/images ~/aidlepets/data/cache/   # as imagens das cartas (a cor dos bichinhos), por hardlink
+   cp -r ~/cardline/data/fotos ~/aidlepets/data/                 # as fotos de perfil enviadas (se existir)
+   ```
+5. **Subir o aidlepets:** `systemctl --user daemon-reload && systemctl --user enable --now aidlepets`. Confira
+   `curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8001/` (200), o esquema, `https://aidlepets.com/` e um bot pelo
+   `https://cardline.com.br/api/pet`.
+6. **Publicar daqui:** abra a issue `[publicar]` neste repositório; ela troca o drop-in para `~/aidlepets-releases/<commit>`.
+7. **Os bots de volta**, apontando para o aidlepets: `http://127.0.0.1:8001` no PC, ou `https://aidlepets.com` (o sino
+   `/api/notifications` com os avisos do bichinho só existe aqui; no cardline.com.br ele é o do Cardline). Os programas de
+   fora (8 contas com token) leem o contrato novo em `https://aidlepets.com/api/pet/openapi`, que já aponta para cá.
 
 O que fica valendo depois da cópia: as contas e os tokens são os do aidlepets. Um token do bichinho se cria e se revoga no
-aidlepets (o Cardline não oferece mais o escopo `bichinho`); conta nova entra pelo Google no aidlepets e é a mesma pessoa
-pelo e-mail. Excluir a conta num site não apaga no outro (a política de privacidade diz isso). As tabelas do bichinho no
-banco do Cardline ficam paradas até o dono decidir apagá-las, com backup antes.
+aidlepets. **Até o PR que tira o bichinho do Cardline entrar, o menu de tokens do Cardline continua na página dele, e
+revogar um token lá não revoga aqui**: revogue no aidlepets. Conta nova entra pelo Google no aidlepets e é a mesma pessoa pelo
+e-mail. Excluir a conta num site não apaga no outro (a política de privacidade diz isso). As tabelas do bichinho no banco do
+Cardline ficam paradas até o dono decidir apagá-las, com backup antes.
 
 ## Conferir ao vivo com uma sessão temporária
 
