@@ -112,6 +112,11 @@ function watchWidth(el, render) {  // redesenha quando a largura real do painel 
 }
 
 
+// o ✕, o Fechar e o toque fora fecham a janela (#dlg), seja qual for a tela que a abriu
+$('#dlg').addEventListener('click', ev => {
+  if (ev.target.id === 'dlg' || ev.target.closest('[data-close]')) $('#dlg').close();
+});
+
 // ---- o tema: quem entrou escolhe no menu da foto (Preferências); quem visita sem conta, no topo ----
 const applyTheme = t => {
   if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
@@ -19769,7 +19774,7 @@ function petRanchHtml(p) {  // os bichinhos das contas que você pode ver, em qu
   const head = `<div class="blockhead"><h3>Outros bichinhos</h3><span class="kindchip">${left === 1 ? 'resta 1 desafio hoje' : `restam ${left} desafios hoje`}</span></div>`;
   if (!r || r.error) return `<section class="panel tradegroup petpane">${head}<p class="kvnote">${r?.error ? esc(r.error) : 'Carregando…'}</p></section>`;
   if (!r.pets.length) return `${petLeagueHtml(r.league)}<section class="panel tradegroup petpane">${head}<p class="kvnote">Ninguém por aqui ainda. Aparecem os bichinhos de quem você
-    segue e dos perfis abertos. <button type="button" class="linkbtn" data-people-find>Encontrar pessoas</button></p></section>`;
+    segue e dos perfis abertos.</p></section>`;
   const common = r.pets.every(x => x.fight_block && x.fight_block === r.pets[0].fight_block) ? r.pets[0].fight_block : null;  // o motivo é seu (sem energia, o limite do dia): diz uma vez
   const rows = r.pets.map(x => `<li class="${petRar(x.rarity)}"><a class="runrow petrow" href="${esc(userHref(x.owner, '#/inicio/bichinho'))}">${petImg(x.sprite)}<span class="rinfo">
       <span class="rtitle"><b>${esc(x.name)}</b><span class="kindchip">${esc(x.place_label)}</span></span>
