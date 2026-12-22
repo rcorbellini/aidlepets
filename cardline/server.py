@@ -55,6 +55,7 @@ from . import petchest as pet_chest_mod
 from . import petleague as pet_league_mod
 from . import petopenapi
 from . import petmanual
+from . import petshowcase
 from . import petlegacy
 from .config import Settings
 
@@ -65,7 +66,7 @@ UPLOAD_CHUNK = 32 * 1024 * 1024
 # a luta ao vivo por SSE (`/api/pet/ao-vivo`): quanto uma conexão dura (o navegador volta sozinho), o comentário que a
 # mantém viva no Cloudflare (que corta em 100 s parada), de quanto em quanto tempo ela olha a versão e o lugar
 LIVE_STREAM, LIVE_BEAT, LIVE_TICK, LIVE_PLACE = 600.0, 25.0, .5, 15.0
-ASSETS = ("app.css", "glass.css", "app.js", "petlayers.js", "petbundles.js", "petscenery.js", "petsquare.js", "petintent.js")  # os arquivos da página, que ganham a versão no endereço
+ASSETS = ("app.css", "glass.css", "landing.css", "landing.js", "app.js", "petlayers.js", "petbundles.js", "petscenery.js", "petsquare.js", "petintent.js")  # os arquivos da página, que ganham a versão no endereço
 ICONS = ("/favicon.ico", "/favicon-32.png", "/favicon-64.png", "/icon-180.png", "/icon-192.png", "/icon-512.png",
          "/icon-maskable-192.png", "/icon-maskable-512.png", "/badge-96.png")
 
@@ -128,10 +129,10 @@ class LoginBody(BaseModel):
 
 
 class ProfileBody(BaseModel):
-    handle: str | None = None  # o endereço: cardline.com.br/@handle
+    handle: str | None = None  # o endereço: aidlepets.com/@handle
     name: str | None = None  # o nome que aparece no perfil
     public: bool | None = None
-    ranked: bool | None = None  # aparecer nos rankings do Início
+    ranked: bool | None = None  # aparecer entre os primeiros na página de entrada
 
 
 class PetChatBody(BaseModel):
@@ -399,7 +400,7 @@ class AuthGate:
         headers = {k.decode("latin-1").lower(): v.decode("latin-1") for k, v in scope["headers"]}
         if headers.get("authorization", "")[:7].lower() == "bearer ":  # um token de acesso: antes de tudo, até do /api/auth
             return await self.with_token(scope, receive, send, path, headers)
-        if path.startswith(("/api/auth/", "/api/profiles/")):
+        if path.startswith(("/api/auth/", "/api/profiles/")) or path == petshowcase.PATH:  # a vitrine da página de entrada
             return await self.app(scope, receive, send)
         con = db.connect(self.settings.db_path)
         user = auth.request_user(con, self.settings, session_cookie(headers.get("cookie")))
@@ -462,8 +463,8 @@ class CacheRules:
         name = path.lstrip("/")
         if name in ASSETS and urllib.parse.parse_qs(query).get("v") == [asset_version(name)]:
             return "public, max-age=31536000, immutable"  # uma versão velha ou inventada não fica guardada
-        if path.startswith("/brand/") or path in ICONS:
-            return "public, max-age=86400"  # os logos e ícones mudam muito raramente: um dia de atraso serve
+        if path.startswith(("/brand/", "/landing/", "/fontes/")) or path in ICONS:
+            return "public, max-age=86400"  # a marca, os ícones, as fontes e o cenário da entrada mudam muito raramente: um dia de atraso serve
         if path.startswith("/api/"):
             return "no-store"
         if path == "/":
@@ -557,7 +558,7 @@ def create_app(settings: Settings) -> FastAPI:
 
     # sem o /openapi.json e o /docs automáticos: eles mostravam a todos as rotas do administrador; o contrato das
     # automações é o recortado, em /api/pet/openapi (petopenapi)
-    app = FastAPI(title="cardline", lifespan=lifespan, openapi_url=None, docs_url=None, redoc_url=None)
+    app = FastAPI(title="aidlepets", lifespan=lifespan, openapi_url=None, docs_url=None, redoc_url=None)
     app.add_middleware(AuthGate, settings=settings)
     app.add_middleware(CacheRules)  # por fora: vale também para as recusas do porteiro
     app.add_middleware(CanonicalHost, settings=settings)
@@ -722,7 +723,7 @@ def create_app(settings: Settings) -> FastAPI:
 
     @app.post("/api/pet", status_code=201)
     def pet_hatch(body: PetBody):
-        """O gacha: o cardline escolhe as cartas da pipeline e elas viram um monstrinho (com um ativo, ele vai para a
+        """O gacha: o aidlepets escolhe as cartas da pipeline e elas viram um monstrinho (com um ativo, ele vai para a
         reserva). Devolve a tela e, em `result`, o que saiu (as cartas, a raridade, as estrelas, o brilho e o desenho da
         revelação)."""
         c = con()
@@ -812,6 +813,12 @@ def create_app(settings: Settings) -> FastAPI:
         c = con()
         pet_call(pet_mod.retire, c, me())
         return pet_mod.view(c, me(), viewer().user)
+
+    @app.get(petshowcase.PATH)
+    def pet_showcase():
+        """Os primeiros do servidor (`tops`: por nível, troféus da Arena e recorde da defesa), os números do dia e a semana de
+        eventos. É aberta, sem conta: mostra o bichinho, nunca de quem ele é."""
+        return petshowcase.view(con(), str(settings.db_path))
 
     @app.get("/api/pet/defense")
     def pet_defense(reprise: str | None = Query(None, max_length=40, pattern=r"^chefao:-?\d+$")):
@@ -1360,7 +1367,7 @@ def create_app(settings: Settings) -> FastAPI:
         """Confere se a conta pode entrar e abre a sessão: o usuário e o token do cookie."""
         c = con()
         if not auth.allowed(c, settings, info["email"]):
-            raise PermissionError(f"A conta {info['email']} não tem acesso a este cardline. Peça para quem cuida dele "
+            raise PermissionError(f"A conta {info['email']} não tem acesso a este aidlepets. Peça para quem cuida dele "
                                   "compartilhar a coleção com você.")
         is_new = auth.by_email(c, info["email"]) is None
         user = auth.upsert_user(c, info["email"], info["name"], info["picture"])
@@ -1388,7 +1395,7 @@ def create_app(settings: Settings) -> FastAPI:
             public = settings.public_url if settings.public_url and auth.web_client(settings) else None
             return {"user": None, "google": youtube.client(settings) is not None, "web": web_ready(request),
                     **({"public": public} if public and not web_ready(request) else {})}
-        return {"user": {**user_json(user), "public": user.public, **follows.counts(c, user.id)},
+        return {"user": {**user_json(user), "public": user.public, "ranked": auth.is_ranked(c, user.id), **follows.counts(c, user.id)},
                 "admin": auth.is_admin(c, settings, user),
                 "prefs": auth.prefs(c, user.id),
                 "my_shares": share_list(c, user.id),
@@ -1499,7 +1506,7 @@ def create_app(settings: Settings) -> FastAPI:
 
     @app.get("/api/profiles/{handle}")
     def profile(handle: str, request: Request):
-        """O perfil de um endereço (cardline.com.br/@handle): se quem abriu pode ver (é o dono, o perfil é público ou foi
+        """O perfil de um endereço (aidlepets.com/@handle): se quem abriu pode ver (é o dono, o perfil é público ou foi
         compartilhado com ele). O e-mail nunca aparece; de perfil privado, nem o nome."""
         c = con()
         owner = auth.by_handle(c, handle)
@@ -1523,8 +1530,9 @@ def create_app(settings: Settings) -> FastAPI:
             auth.set_profile(con(), me(), body.handle, body.public, body.name, body.ranked)
         except ValueError as e:
             raise HTTPException(400, str(e)) from e
+        petshowcase.forget(str(settings.db_path))  # quem saiu da página de entrada sai na hora
         u = auth.get_user(con(), me())
-        return {"handle": u.handle, "public": u.public, "name": u.name}
+        return {"handle": u.handle, "public": u.public, "name": u.name, "ranked": auth.is_ranked(con(), u.id)}
 
     @app.delete("/api/account")
     def account_delete(body: AccountDeleteBody):
@@ -1538,6 +1546,7 @@ def create_app(settings: Settings) -> FastAPI:
             raise HTTPException(403, str(e)) from e
         except RuntimeError as e:
             raise HTTPException(409, str(e)) from e
+        petshowcase.forget(str(settings.db_path))
         resp = JSONResponse({"ok": True})
         resp.delete_cookie(auth.COOKIE, path="/")
         return resp
@@ -1590,7 +1599,7 @@ def create_app(settings: Settings) -> FastAPI:
 
     @app.api_route("/", methods=["GET", "HEAD"])
     def home(request: Request):
-        """A página de quem entrou é o endereço dele (cardline.com.br/@nome): a raiz leva para lá, e o navegador leva
+        """A página de quem entrou é o endereço dele (aidlepets.com/@nome): a raiz leva para lá, e o navegador leva
         junto o resto do endereço (#/pipelines). Sem entrar, a raiz é a página de entrada."""
         user = file_user(request)
         if user is not None and user.handle:
@@ -1608,6 +1617,11 @@ def create_app(settings: Settings) -> FastAPI:
             return HTMLResponse(page_html(WEB / "naoencontrada.html"), status_code=404, headers={"Cache-Control": "no-cache"})
         return await http_exception_handler(request, exc)
 
+    @app.get(petshowcase.GUIDE_PATH)
+    def agent_guide():
+        """O guia que a pessoa manda para o agente de IA dela, aberto a todos (o contrato e o manual pedem o token)."""
+        return Response(petshowcase.guide(settings.public_url or "https://aidlepets.com"), media_type="text/markdown; charset=utf-8")
+
     @app.get("/privacidade")
     def privacy_page():
         """A política de privacidade, aberta a todos (o Google e a Meta pedem o endereço dela)."""
@@ -1620,13 +1634,13 @@ def create_app(settings: Settings) -> FastAPI:
         return HTMLResponse(index_html(handle.strip().lstrip("@")), headers={"Cache-Control": "no-cache"})
 
     def index_html(profile: str = "") -> str:
-        """A página, com o perfil do endereço (`data-profile`) e, no aidlepets, o site (`data-site`): a mesma página abre
-        só o bichinho, com a entrada e o título dele."""
+        """A página, com o perfil do endereço (`data-profile`) e o site (`data-site`)."""
         page, attrs = page_html(WEB / "index.html"), ""
         if profile:
             attrs += f' data-profile="{html.escape(profile, quote=True)}"'
+        else:  # a raiz é só de quem não entrou: a entrada já vem à mostra, sem esperar o app.js
+            page = page.replace('id="login" hidden', 'id="login"', 1)
         attrs += ' data-site="aidlepets"'
-        page = page.replace("<title>Cardline</title>", "<title>aidlepets</title>", 1)
         return page.replace("<body>", f"<body{attrs}>", 1)
 
     app.mount("/", StaticFiles(directory=WEB, html=True), name="web")
@@ -1636,5 +1650,5 @@ def create_app(settings: Settings) -> FastAPI:
 def serve(settings: Settings, host: str, port: int) -> None:
     import uvicorn
 
-    print(f"cardline em http://{'localhost' if host in ('127.0.0.1', '0.0.0.0') else host}:{port}")
+    print(f"aidlepets em http://{'localhost' if host in ('127.0.0.1', '0.0.0.0') else host}:{port}")
     uvicorn.run(create_app(settings), host=host, port=port, log_level="warning")

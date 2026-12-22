@@ -1,11 +1,11 @@
-"""Os avisos no celular, com o cardline fechado (Web Push).
+"""Os avisos no celular, com o aidlepets fechado (Web Push).
 
 Cada aparelho que ativa as notificações fica em `push_subscriptions`. Cada aviso novo (`notify.add`) vai cifrado
 para os aparelhos da conta, pelo serviço de push do navegador (Google, Apple ou Mozilla, que não leem o conteúdo).
 O envio roda numa thread curta, depois que a mudança foi gravada (`PushJob.wake`). O service worker da página
 (`web/sw.js`) mostra a notificação e abre a tela do aviso ao tocar.
 
-As chaves VAPID, que identificam o cardline para os serviços de push, ficam em `data/push/vapid.pem`, fora do git.
+As chaves VAPID, que identificam o aidlepets para os serviços de push, ficam em `data/push/vapid.pem`, fora do git.
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ from pywebpush import WebPushException, webpush
 from . import db
 from .config import Settings
 
-CONTACT = "mailto:contato@cardline.com.br"  # quem os serviços de push procuram se algo der errado
+CONTACT = "mailto:contato@aidlepets.com"  # quem os serviços de push procuram se algo der errado
 FRESH = timedelta(minutes=15)  # aviso mais velho que isso (o servidor estava parado) não vira notificação atrasada
 TTL = 24 * 3600  # quanto o serviço de push guarda o aviso com o celular desligado
 
@@ -34,7 +34,7 @@ def _key_path(settings: Settings):
 
 
 def vapid(settings: Settings) -> Vapid:
-    """As chaves do cardline; criadas na primeira vez."""
+    """As chaves do aidlepets; criadas na primeira vez."""
     path = _key_path(settings)
     if not path.exists():
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -97,7 +97,7 @@ def payload(con: sqlite3.Connection, note: sqlite3.Row) -> dict:
     novo da mesma negociação ou pipeline substitui o anterior no celular)."""
     handle = con.execute("SELECT handle FROM users WHERE id = ?", (note["user_id"],)).fetchone()
     tag = f"trade-{note['trade_id']}" if note["trade_id"] else f"run-{note['run_id']}" if note["run_id"] else f"note-{note['id']}"
-    return {"title": "Cardline", "body": note["text"], "tag": tag,
+    return {"title": "aidlepets", "body": note["text"], "tag": tag,
             "url": (note["link"] if (note["link"] or "").startswith("/")  # o aviso do administrador já vem com o endereço
                     else f"/@{handle['handle']}{note['link'] or ''}") if handle and handle["handle"] else "/"}
 
@@ -121,7 +121,7 @@ def send_pending(settings: Settings, con: sqlite3.Connection) -> int:
 def send_test(settings: Settings, con: sqlite3.Connection, user_id: int, handle: str) -> int:
     """O aviso de teste, para a pessoa conferir no celular logo depois de ativar."""
     subs = con.execute("SELECT * FROM push_subscriptions WHERE user_id = ?", (user_id,)).fetchall()
-    note = {"title": "Cardline", "body": "As notificações estão ativas: os avisos do cardline chegam neste aparelho.",
+    note = {"title": "aidlepets", "body": "As notificações estão ativas: os avisos do aidlepets chegam neste aparelho.",
             "tag": "test", "url": f"/@{handle}#/colecao"}
     return sum(_send(settings, con, s, note) for s in subs)
 

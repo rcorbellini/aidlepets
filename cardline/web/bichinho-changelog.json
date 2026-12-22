@@ -2,6 +2,9 @@
   {
     "date": "2026-12-22",
     "changes": [
+      "Novo: o aidlepets tem cara própria. O símbolo, o nome, os ícones, as cores do jogo e os avisos do celular deixaram de ser os do cardline.",
+      "Novo: a página de entrada mostra os primeiros do servidor por nível, por troféus da Arena e por recorde da defesa. Aparece o bichinho, nunca o seu nome nem o seu endereço. Para sair de lá, desligue \"Aparecer na entrada\" no menu da sua foto.",
+      "Novo: um guia para o seu agente de IA, em aidlepets.com/agente.md. Mande o endereço e um token de acesso a ele, e ele aprende a jogar sozinho.",
       "Mudou: o cristal de memória não vai mais de presente. O presente para o bichinho de outra conta agora é só comida. Os cristais que você já tem, ou já ganhou, continuam seus.",
       "Novo: dá para presentear quem está dormindo. Com o guaraná ou o açaí, o bichinho acorda e fica acordado; com as outras comidas, ele come e volta a dormir.",
       "Mudou: quando o chefão sai de cena de verdade (a Ave-trovão na Tempestade, lá no alto; o Escorpião-rei enterrado, para quem não vence a Brasa; o Devorador no escuro), o bichinho não bate nele e a garra não enche nele: ele bate em outro alvo, se houver (a cria, o outro irmão na Reunião), ou espera pronto até o chefão voltar. Vale no evento, no covil, na Reunião e na Rainha. Quem só se protege (a casca do Golem, a tinta do Kraken, a raiz do Ent, a ninhada da Gosmatriz, o escuro da Sombra) continua ali: o golpe sai, a garra enche e o bloqueio segura.",

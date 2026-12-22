@@ -88,7 +88,7 @@ def run_finished(con: sqlite3.Connection, run_id: int, unsure: int = 0, boss_id:
 
 
 def new_account(con: sqlite3.Connection, boss_id: int, user_id: int) -> None:
-    """O aviso para o administrador: uma conta nova entrou no cardline (o nome e o endereço, nunca o e-mail)."""
+    """O aviso para o administrador: uma conta nova entrou no aidlepets (o nome e o endereço, nunca o e-mail)."""
     who = con.execute("SELECT name, handle FROM users WHERE id = ?", (user_id,)).fetchone()
     if who is None or user_id == boss_id:
         return

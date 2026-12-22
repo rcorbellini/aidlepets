@@ -16,7 +16,9 @@ Os testes não rodam o JavaScript da página.
   caminho.
 - **O endereço:** quem entrou vive no próprio endereço, `/@nome#/rota`. A raiz redireciona para ele, no servidor e
   na página. O próprio perfil é a página completa; o de outra pessoa é só leitura.
-- **A marca do topo** é o ícone do tema (`renderBrand()`: `brand/lorcana-<tema>-icon.png`) e o nome aidlepets.
+- **A marca do topo** é o símbolo (`brand/simbolo.svg`) e o nome do tema que está na tela (`renderBrand()`).
+- **A entrada** (`#login`) é a landing: `landing.css` e `landing.js` (`docs/design.md`, "A página de entrada"). O aviso de
+  página inteira (perfil privado, conta excluída) é o `#notice`.
 - **As rotas ficam no hash**, e `currentView()` decide a tela. Só há duas, e qualquer outra rota volta para a primeira:
   - `#/inicio/bichinho` (a view `resumo`): o bichinho (`loadPet` e `renderPet`; a cena é um canvas, `petDraw`, com o
     cenário de cada lugar em `PET_SCENES`, a animação de cada cuidado em `PET_FX`, o desenho de cada comida em
@@ -59,8 +61,8 @@ As regras do visual (hierarquia dos botões, campos, listas, detalhes, gráficos
 já quebraram o layout estão em `docs/design.md`. Leia antes de mexer, e atualize quando criar um padrão novo.
 
 - **Estilo vidro (teste):** `glass.css`, carregado depois do `app.css`, refaz os tokens e as superfícies em vidro
-  translúcido sobre um fundo vivo (`html[data-game]`, sempre `lorcana`): o `#bgfx` do `index.html` tem oito
-  cartas sem desenho, em 3D, que só sobem e descem devagar (CSS puro, parado com o "reduzir movimento"; a paralaxe
+  translúcido sobre um fundo vivo nas cores da marca: o `#bgfx` do `index.html` tem oito
+  vaga-lumes em pixel que sobem e descem devagar (CSS puro, parado com o "reduzir movimento"; a paralaxe
   com a rolagem e o mouse saiu porque falhava). Os botões são lentes de vidro claro (`--lens`, `--lens-rim`,
   `--lens-glow` e o reflexo no `::before`); o de destaque ganha só um véu e o texto na cor do destaque (`--tint`).
   Nada colorido fica atrás de uma superfície de vidro, porque o desfoque espalha a cor: ao deslizar a carta, os botões

@@ -1,0 +1,157 @@
+/* A página de entrada do aidlepets. É uma superfície de mídia: a Clareira do Ent de noite, igual nos dois temas (docs/design.md,
+   "A marca" e "A página de entrada"). Não usa o vidro: as cores são as da marca, só daqui. */
+@font-face { font-family: "Jersey 10"; src: url("/fontes/jersey-10.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Rubik"; src: url("/fontes/rubik.woff2") format("woff2"); font-weight: 300 900; font-display: swap; }
+
+.landing {
+  --night: #0c1f27; --deep: #081519; --pine: #14343c; --edge-n: #26505a; --cream: #eef4e6; --mist: #a3bfbd; --amber: #ffb23e; --moss: #8fbf4d;
+  --pad: clamp(16px, 4vw, 56px);
+  background: var(--night); color: var(--cream); color-scheme: dark; min-height: 100vh; overflow-x: clip;
+  font: 400 17px/1.55 Rubik, system-ui, sans-serif;
+}
+.landing h1, .landing h2, .landing h3 { font-family: "Jersey 10", Rubik, system-ui, sans-serif; font-weight: 400; margin: 0; text-wrap: balance; }
+.landing p { margin: 0; }
+.landing a { color: var(--cream); text-underline-offset: 3px; }
+.landing :is(a, button):focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
+.landing section { scroll-margin-top: 16px; }
+
+.ld-top { position: absolute; z-index: 2; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px var(--pad); }
+.ld-brand { display: flex; align-items: center; gap: 10px; }
+.ld-brand img { display: block; }
+.ld-word { width: 139px; height: auto; margin-top: 5px; }
+.ld-top nav { display: flex; gap: 24px; font-size: 15px; }
+.ld-top nav a { text-decoration: none; padding: 10px 0; }
+.ld-top nav a:hover { text-decoration: underline; }
+
+/* o palco: o céu, o Bosque (2 pixels de tela por pixel do desenho; a relva começa em 176 de 300) e o bichinho com o pé nela */
+.ld-hero {
+  --k: 2; position: relative; isolation: isolate; min-height: max(660px, min(100svh, 900px)); padding: 104px var(--pad) 40px;
+  display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(280px, 1fr) minmax(300px, 340px); gap: 32px; align-items: center;
+  background: linear-gradient(#081519, #0c1f27 45%, #14343c 78%);
+}
+.ld-hero::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; image-rendering: pixelated;
+  background: url("/landing/bosque-noite.webp") calc(50% + 40px) bottom / calc(1280px * var(--k)) calc(300px * var(--k)) repeat-x;
+}
+.ld-hero::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(8 21 25 / .82), rgb(8 21 25 / .5) 34%, transparent 52%); }
+.ld-sky { position: absolute; inset: 0; z-index: -2; }
+.ld-sky::before, .ld-sky::after {  /* estrelas e vaga-lumes, em pixels de 2 e de 4 */
+  content: ""; position: absolute; left: 0; top: 0; width: 2px; height: 2px; background: #a9c4c0;
+  box-shadow: 6vw 90px #5f8790, 13vw 210px #a9c4c0, 21vw 60px #5f8790, 29vw 160px #ffd98a, 36vw 84px #a9c4c0, 43vw 230px #5f8790, 49vw 50px #a9c4c0,
+    55vw 150px #5f8790, 61vw 96px #ffd98a, 67vw 200px #a9c4c0, 73vw 66px #5f8790, 80vw 170px #a9c4c0, 88vw 80px #5f8790, 95vw 190px #a9c4c0;
+}
+.ld-sky::after { width: 4px; height: 4px; background: none; animation: ld-glow 5s steps(4, end) infinite alternate;
+  box-shadow: 34vw 62vh var(--amber), 47vw 56vh #ffd98a, 58vw 66vh var(--amber), 65vw 52vh #ffd98a, 72vw 70vh var(--amber); }
+@keyframes ld-glow { from { opacity: .15; } to { opacity: .9; } }
+
+.ld-say { display: grid; gap: 20px; justify-items: start; max-width: 34rem; }
+.ld-say h1 { font-size: clamp(56px, 6.4vw, 96px); line-height: .88; }
+.ld-say > p { font-size: 18px; max-width: 32em; }
+.landing #login-body { justify-items: start; margin: 4px 0 0; }
+.landing #login-body .googlebtn, .ld-btn {
+  height: 52px; padding: 0 22px; border: 0; border-radius: 10px; background: var(--amber); color: #1d1503; font: 600 17px/1 Rubik, system-ui, sans-serif;
+  display: inline-flex; align-items: center; gap: 12px; text-decoration: none; cursor: pointer; backdrop-filter: none;
+  box-shadow: inset 0 -4px 0 #d9772b; transition: translate .08s;
+}
+.landing #login-body .googlebtn::before { content: none; }
+.landing #login-body .googlebtn svg { box-sizing: content-box; padding: 5px; border-radius: 6px; background: #fff; }
+.landing #login-body .googlebtn:hover, .ld-btn:hover { background: #ffc15f; }
+.landing #login-body .googlebtn:active, .ld-btn:active { translate: 0 2px; box-shadow: inset 0 -2px 0 #d9772b; }
+.landing #login-body .error { color: #ffb4a3; }
+.landing #login-body .muted { color: var(--mist); max-width: 34em; }
+.landing #login-body code { background: rgb(255 255 255 / .1); }
+.ld-second { font-size: 16px; }
+
+.ld-stage { position: relative; align-self: end; display: grid; justify-items: center; align-content: end; gap: 14px; min-height: 420px; padding-bottom: 28px; }
+.ld-mascot { image-rendering: pixelated; }
+.ld-star { position: relative; z-index: 1; display: grid; justify-items: center; }
+.ld-star::after { content: ""; position: absolute; z-index: -1; bottom: -4px; width: 64%; height: 20px; border-radius: 50%; background: rgb(4 14 16 / .5); }
+.ld-star .petportrait { margin: 0; --z: var(--z3); }
+.ld-star .petportrait figcaption { display: none; }
+.ld-star .petportraitcv { padding: 0; border-radius: 0; background: none; }
+.ld-star .petportraitcv pet-portrait { width: 288px; margin-bottom: -20px; }
+.ld-plate { z-index: 1; display: grid; justify-items: center; text-align: center; padding: 10px 18px; background: rgb(8 21 25 / .86); border-radius: 10px; }
+.ld-plate b { font: 400 30px/1.15 "Jersey 10", Rubik, sans-serif; color: var(--amber); }
+.ld-plate span { font-size: 15px; }
+.ld-plate small { font-size: 14px; color: var(--mist); }
+.ld-mini { display: block; width: 48px; height: 48px; image-rendering: pixelated; }
+.ld-other { position: absolute; bottom: 150px; animation: ld-hop 2.4s steps(2, end) infinite; }
+.ld-other .ld-mini { width: 72px; height: 72px; }
+.ld-other.o0 { left: -2%; bottom: 128px; } .ld-other.o1 { right: -2%; bottom: 140px; animation-delay: -.7s; }
+.ld-other.o2 { left: 4%; bottom: 26px; animation-delay: -1.3s; } .ld-other.o3 { right: 4%; bottom: 34px; animation-delay: -1.9s; }
+@keyframes ld-hop { 50% { translate: 0 -4px; } }
+
+.ld-top5 { background: rgb(8 21 25 / .88); border: 2px solid var(--edge-n); border-radius: 14px; padding: 18px 14px 14px; display: grid; gap: 10px; min-width: 0; }
+.ld-top5 h2 { font-size: 32px; line-height: 1.1; padding: 0 6px; }
+.ld-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; background: var(--pine); border-radius: 10px; }
+.ld-tabs button { height: 40px; border: 0; border-radius: 7px; background: none; color: var(--cream); font: 500 15px/1 Rubik, sans-serif; cursor: pointer; }
+.ld-tabs button:hover { background: rgb(255 255 255 / .07); }
+.ld-tabs button[aria-pressed="true"] { background: var(--cream); color: var(--night); }
+.ld-unit:empty { display: none; }
+.landing .ld-unit { color: var(--mist); font-size: 14px; padding: 0 6px; }
+#ld-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+#ld-rows button {
+  width: 100%; min-height: 56px; display: grid; grid-template-columns: 18px 48px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 4px 10px 4px 8px;
+  border: 0; border-radius: 9px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+#ld-rows button:hover { background: rgb(255 255 255 / .06); }
+#ld-rows button[aria-pressed="true"] { background: var(--pine); box-shadow: inset 0 0 0 2px var(--amber); }
+.ld-n { color: var(--mist); font-variant-numeric: tabular-nums; text-align: right; }
+.ld-who { display: grid; line-height: 1.25; min-width: 0; }
+.ld-who b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ld-who small { color: var(--mist); font-size: 13px; }
+.ld-v { font-weight: 600; font-variant-numeric: tabular-nums; }
+.ld-none { color: var(--mist); padding: 16px 6px; }
+.ld-totals { margin: 4px 6px 0; padding-top: 12px; border-top: 2px solid var(--pine); display: grid; gap: 4px; font-size: 14px; }
+.ld-totals div { display: flex; justify-content: space-between; gap: 12px; }
+.ld-totals dt { color: var(--mist); } .ld-totals dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.ld-agent { background: var(--cream); color: #14272c; padding: clamp(56px, 8vw, 104px) var(--pad); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); align-items: center; }
+.ld-agent h2, .ld-week h2 { font-size: clamp(46px, 5.4vw, 72px); line-height: .92; margin-bottom: 16px; }
+.ld-agent > div { max-width: 36rem; }
+.ld-steps { margin: 28px 0 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 20px; }
+.ld-steps li { counter-increment: s; position: relative; padding-left: 52px; }
+.ld-steps li::before { content: counter(s); position: absolute; left: 0; top: 2px; width: 36px; height: 36px; display: grid; place-items: center; background: #14272c; color: var(--amber); border-radius: 8px; font: 400 28px/1 "Jersey 10", sans-serif; }
+.ld-steps b { display: block; font-weight: 600; }
+.ld-note { margin: 0; max-width: 36rem; background: var(--night); color: var(--cream); border-radius: 14px; padding: clamp(22px, 3vw, 34px); display: grid; gap: 18px; }
+.ld-note figcaption { font: 400 28px/1.2 "Jersey 10", sans-serif; color: var(--amber); }
+#ld-prompt { font-size: 18px; line-height: 1.6; overflow-wrap: anywhere; }
+#ld-prompt mark { background: var(--pine); color: #ffd98a; padding: 2px 6px; border-radius: 5px; font-size: .9em; }
+.ld-noteacts { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; font-size: 16px; }
+
+.ld-week { padding: clamp(56px, 8vw, 104px) var(--pad); }
+.ld-week > p { max-width: 40em; color: #cfdedb; }
+#ld-week { list-style: none; margin: 40px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+#ld-week li { border-top: 4px solid var(--amber); padding-top: 16px; display: grid; gap: 6px; align-content: start; }
+#ld-week li:nth-child(2) { border-color: var(--moss); } #ld-week li:nth-child(3) { border-color: #ff7a59; }
+#ld-week h3 { font-size: 34px; line-height: 1; }
+.ld-when b { text-transform: capitalize; font-weight: 600; }
+
+.ld-foot { padding: 28px var(--pad) 40px; background: var(--deep); display: grid; gap: 10px; font-size: 15px; color: #cfdedb; }
+.ld-foot a { margin-right: 20px; }
+.landing .ld-marks { font-size: 13px; color: var(--mist); }
+
+@media (max-width: 1099px) {
+  .ld-hero { grid-template-columns: minmax(0, 1fr) minmax(280px, 1fr); }
+  .ld-top5 { grid-column: 1 / -1; width: 100%; max-width: 560px; justify-self: center; }
+}
+@media (max-width: 759px) {
+  .landing { font-size: 16px; }
+  .ld-top nav { display: none; }
+  .ld-hero { grid-template-columns: minmax(0, 1fr); padding: 92px 16px 28px; gap: 12px; min-height: 0; }
+  /* o Bosque fica preso ao palco, e não à página: o texto de cima pode quebrar em mais linhas sem tirar o pé dele da relva */
+  .ld-hero::before { content: none; }
+  .ld-stage::before { content: ""; position: absolute; z-index: -1; left: -16px; right: -16px; bottom: -90px; height: 600px; image-rendering: pixelated; pointer-events: none;
+    background: url("/landing/bosque-noite.webp") 62% bottom / 2560px 600px repeat-x; mask-image: linear-gradient(#000 82%, transparent); }
+  .ld-other .ld-mini { width: 48px; height: 48px; }
+  .ld-other.o0 { left: 0; bottom: 132px; } .ld-other.o1 { right: 0; bottom: 124px; } .ld-other.o2, .ld-other.o3 { display: none; }
+  .ld-hero::after { content: none; }
+  .ld-say h1 { font-size: clamp(48px, 15vw, 62px); }
+  .ld-say > p { font-size: 17px; }
+  .ld-stage { min-height: 350px; padding-bottom: 16px; }
+  .ld-agent { grid-template-columns: minmax(0, 1fr); }
+  .ld-agent > div { justify-self: start; }
+  #ld-week { grid-template-columns: minmax(0, 1fr); gap: 28px; margin-top: 28px; }
+}
+@media (prefers-reduced-motion: reduce) { .ld-sky::after, .ld-other { animation: none; opacity: .7; } }
+@media (prefers-reduced-motion: no-preference) { html:has(.landing:not([hidden])) { scroll-behavior: smooth; } }
