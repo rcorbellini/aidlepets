@@ -89,6 +89,13 @@ etiqueta `publicar`). Depois ela comenta o resultado na issue e a fecha. O corpo
 - **Na mão:** `deploy/publicar.sh <commit> --ensaio` faz a cópia, os testes, a fila e o esquema numa pasta temporária,
   sem trocar nada. Sem `--ensaio`, publica.
 - **Se falhar depois da troca,** o script volta para a cópia anterior e a issue diz em que versão a produção ficou.
+- **A versão** (pedido do dono, 22/12/2026): todo PR para a main e toda issue entram na milestone aberta (`v1`, `v2`…,
+  pela esteira "Versão aberta", `.github/workflows/milestone.yml`). Quando a publicação troca o que está no ar, o job
+  "Fechar a versão" monta a release com o nome da milestone, apontada para o commit publicado, com os PRs juntados que
+  estão nele e as issues feitas; passa o que ficou aberto (e o PR juntado depois do commit publicado) para a próxima
+  milestone, que ele abre, e fecha a atual (`scripts/ci/versao.py`). "Nada a publicar" e publicação que falhou não fecham
+  a versão. Se o job falhar, a publicação vale do mesmo jeito, a issue avisa e a milestone segue aberta; dá para rodar na
+  mão com `scripts/ci/versao.py <commit>` (`--ensaio` mostra antes o que faria).
 - **As dependências:** a cópia usa o `.venv` de `~/cardline`. Se o `uv.lock` mudou, rode `uv sync` (com os extras do
   CLAUDE.md) na pasta de trabalho antes de pedir a publicação. A suíte da cópia acusa um pacote faltando.
 
