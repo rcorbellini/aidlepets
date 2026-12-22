@@ -47,6 +47,9 @@ tests/test_*covil*
 tests/test_*defesa*
 tests/test_*gear*
 tests/test_ideas.py
+# os testes do bichinho com nome próprio (a luta que não acaba, o aviso do morador da Arena)
+tests/test_dano_infinito.py
+tests/test_morador_arena_aviso.py
 tests/test_scene_bundle.py
 
 # --- A documentação do bichinho -------------------------------------------------------------------------------------------
