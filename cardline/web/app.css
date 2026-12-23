@@ -1539,7 +1539,7 @@ a.petround { text-decoration: none; }
 @media (max-width: 400px) { .petpin > b { padding: 1px 5px; font-size: 10px; } .petpin small, .petpintier { display: none; } }  /* no celular estreito, as horas e o grau do chefão ficam no cartão (o contorno dourado já diz que foi chamado) */
 /* a feira: cada barraca é um botão do tamanho do desenho dela (`--petz` é a ampliação da cena), com o nome numa pílula no balcão */
 .petstalls { position: absolute; top: 0; bottom: 0; left: 50%; width: var(--petw, 100%); transform: translateX(-50%); pointer-events: none; line-height: 1; }
-.petstall { position: absolute; width: calc(var(--petz, 2) * 32px); height: calc(var(--petz, 2) * 46px); transform: translateX(-50%); padding: 0;
+.petstall { position: absolute; width: calc(var(--petz, 2) * 54px); height: calc(var(--petz, 2) * 58px); transform: translateX(-50%); padding: 0;
   border: 0; background: none; color: #fff; cursor: pointer; pointer-events: auto; display: flex; align-items: flex-end; justify-content: center;
   padding-bottom: calc(var(--petz, 2) * 2px); -webkit-tap-highlight-color: transparent; }
 .petstall > b { padding: 3px 8px; border-radius: 999px; background: rgb(12 14 24 / .72); font: 650 11px/1.1 system-ui, sans-serif; white-space: nowrap;

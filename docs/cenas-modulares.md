@@ -12,11 +12,11 @@ node --check cardline/web/petscenery.js
 node --check cardline/web/app.js
 ```
 
-O exportador vive no outro projeto. A receita, o recorte das partes e os parâmetros para regenerar uma única peça estão no guia docs/cenas.md de lá. A entrada para o CardLine é um pacote local de produção, com bundle.json no formato 1 e as imagens PNG que ele lista. O importador valida nomes, limites, hashes e pivôs antes de atualizar cardline/web/petbundles.js e cardline/web/scenes/LUGAR. Revise e versione esses arquivos juntos. O nome de cada atlas WebP sem perdas e do respectivo manifesto inclui um hash do conteúdo. A troca de lote remove apenas a versão anteriormente registrada para o lugar. O servidor não precisa de pesos, ComfyUI, Python da fábrica ou pastas compartilhadas.
+O exportador vive no outro projeto. A receita, o recorte das partes e os parâmetros para regenerar uma única peça estão no guia docs/cenas.md de lá. A entrada para o CardLine é um pacote local de produção, com bundle.json no formato 1 e as imagens PNG que ele lista. O importador valida nomes, limites, hashes e pivôs antes de atualizar cardline/web/petbundles.js e cardline/web/scenes/LUGAR. Revise e versione esses arquivos juntos. O nome de cada atlas WebP e do respectivo manifesto inclui um hash do conteúdo. A troca de lote remove apenas a versão anteriormente registrada para o lugar. O servidor não precisa de pesos, ComfyUI, Python da fábrica ou pastas compartilhadas.
 
 ## Desenhar
 
-O formato atual serve aos campos em pé de 188 × 300 unidades. Cada unidade corresponde a dois pixels da pintura. Use apenas chaves de lugares existentes em PET_TALL. A Praça tem um desenhista próprio com pontos de intenção e continua reservada. Para outro bioma, reveja o papel dos pontos de interesse e os efeitos específicos antes de cadastrá-lo. O cadastro no registro é automático ao importar.
+O formato atual serve aos campos em pé de 188 × 300 unidades. No Bosque e na Praia, cada unidade corresponde a dois pixels da pintura. Nos outros pacotes, a tela inteira de 1024 × 1536 ocupa a mesma grade lógica. A Praça tem um desenhista próprio com pontos de intenção e continua reservada. Para outro bioma, reveja o papel dos pontos de interesse e os efeitos específicos antes de cadastrá-lo. O cadastro no registro é automático ao importar.
 
 petscenery.js carrega por demanda. Até o atlas decodificar, ou se faltar um arquivo, o lugar usa o desenho anterior. A conclusão solicita um quadro inclusive com movimento reduzido. O terreno e as sombras ficam em memória. Os quadros de água, os grupos de flores e os gomos se movem pelo relógio de oito quadros por segundo. O pivô prende a base de cada parte. A posição da instância menos a âncora define a origem da peça. A profundidade é o y dos pés. Os recortes da máscara usam a grade lógica.
 
@@ -37,3 +37,30 @@ uv run --with playwright python scripts/qa_scene.py PASTA_DO_QA --place praia
 ```
 
 O cenário vem de scenes/praia.yaml com seed 813. O barco, a concha e a estrela servem à exploração, a palmeira ao cochilo e a pedra à escalada. Os dois contatos pond indicam a chegada no raso. O bichinho atravessa a última faixa de espuma só no banho. O desenho de reserva conserva a espuma antiga. Não aplique essa segunda faixa sobre a maré do pacote.
+
+## Pinturas do vale e da fronteira
+
+Os 17 lugares usam a tela em pé. A Praça continua em `petSquare`. Bosque e Praia mantêm as peças
+de 376 × 600, as copas, as frutas e a água. Os outros 14 lugares têm pinturas próprias de 1024 × 1536,
+com o mesmo enquadramento em pé no celular e no computador. O ciclo da Arena, a espera e a reprise
+do ciclo usam a pintura da Arena. Os minijogos, o desafio e a expedição têm telas independentes.
+
+Para montar os pacotes de novo, coloque em GUIAS uma pintura PNG por chave de lugar e a folha
+transparente `bancas.png` de 1254 × 1254. Na primeira linha ficam quitanda e boticário, na segunda,
+ferreiro e ateliê. As guias são locais. Com o Asset Factory ao lado do projeto (revisão de referência
+`5b141b2`), rode na raiz do aidlepets
+
+```bash
+../asset-factory/.venv/bin/python scripts/mapas_fabrica.py ../asset-factory GUIAS /tmp/mapas
+```
+
+A receita define cada polígono de passeio, os pontos de luz e os contatos em 188 × 300. O exportador
+`bundle.export` da fábrica recebe as coordenadas na escala da pintura. O formato continua sendo o 1.
+Os novos atlas usam WebP com qualidade 91. A máscara em preto e branco usa o limiar de 128. O importador
+mantém a compressão sem perdas para os pacotes de 376 × 600.
+
+As construções e a vegetação distantes estão na pintura. As luzes pulsam separadamente. Os contatos
+indicam aonde ir, sem redesenhar por cima da guia. As quatro bancas da Feira e os objetos do Rancho
+ficam na ordem de profundidade dos atores. A defesa segue a trajetória do servidor mesmo fora do
+polígono de passeio. A página conserva até quatro pacotes em memória e usa o desenho anterior durante
+a carga ou em caso de falha. Confira também uma troca de lugar antes de a imagem chegar.

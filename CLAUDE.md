@@ -84,7 +84,7 @@ Cardline. O resto deste arquivo é o roteiro de sempre, que veio de lá: onde el
 | Cópia com dados reais, para olhar (porta 8766) | `uv run python scripts/qa_copia.py PASTA` (apague a pasta no fim) |
 | Jogo do bichinho: o que já existe, o muro, a arena, a economia | `uv run python scripts/bichinho_alavancas.py --busca TERMO`, `scripts/bichinho_muro.py`, `scripts/arena_balance.py`, `scripts/economia_bichinho.py` (o muro e a economia leem o banco só para ler) |
 | O equilíbrio medido no jogo de verdade (a curva da defesa, as builds, quem é carregado, as torneiras e os ralos, o estoque, o uso) | `uv run python scripts/bichinho_painel.py --dias 7` (`--parte defesa`, `--versao` para comparar o antes e o depois) |
-| As contas sintéticas do bichinho (tanque, arcano, golpe) | `uv run python scripts/bichinho_contas.py` (cria; as sessões ficam em `data/bots/`) e `uv run python scripts/bichinho_jogar.py painel tanque` (o painel e as ações, só pelas rotas do jogo); quem joga é o agente `bichinho-jogador` |
+| As contas sintéticas do bichinho (tanque, arcano, golpe, suporte) | `uv run python scripts/bichinho_contas.py` (cria; as sessões ficam em `data/bots/`) e `uv run python scripts/bichinho_jogar.py painel tanque` (o painel e as ações, só pelas rotas do jogo); quem joga é o agente `bichinho-jogador` |
 | Arte do bichinho em PNG | `uv run python scripts/bichinho_folha.py PASTA --modo corpos` (os sprites) e `uv run -q --with playwright python scripts/bichinho_vitrine.py PASTA_DO_QA --parte todas` (os desenhos da página, com o servidor de teste no ar) |
 
 - O `python3` do sistema não abre as imagens AVIF das cartas de Lorcana (a cor da arte de onde o bichinho nasce): rode

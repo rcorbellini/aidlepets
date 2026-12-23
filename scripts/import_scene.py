@@ -1,4 +1,4 @@
-"""Confere o pacote local e reúne as peças em um atlas WebP sem perdas."""
+"""Confere o pacote local e reúne as peças em um atlas WebP."""
 
 import argparse
 import hashlib
@@ -27,10 +27,10 @@ def pair(values, limit=4096):
 
 def validate(doc, images):
     check(
-        doc["format"] == 1 and doc["size"] == [376, 600],
-        "Use o formato 1 na grade 376 × 600.",
+        doc["format"] == 1 and doc["size"] in ([376, 600], [1024, 1536]),
+        "Use o formato 1 na grade 376 × 600 ou 1024 × 1536.",
     )
-    check(images[doc["collision"]].size == (376, 600), "Confira o piso.")
+    check(images[doc["collision"]].size == tuple(doc["size"]), "Confira o piso.")
     check(doc["layers"] and doc["assets"], "Faltam camadas ou objetos.")
     for name, obj in doc["assets"].items():
         check(
@@ -43,12 +43,17 @@ def validate(doc, images):
         )
     for name, x, y in doc["instances"]:
         check(
-            name in doc["assets"] and pair([x, y]) and x < 376 and y < 600,
+            name in doc["assets"]
+            and pair([x, y])
+            and x < doc["size"][0]
+            and y < doc["size"][1],
             "Confira a posição das peças.",
         )
     for contact in doc["contacts"]:
         check(
-            KEY.fullmatch(contact["role"]) and pair(contact["point"]),
+            KEY.fullmatch(contact["role"])
+            and pair(contact["point"])
+            and all(n < limit for n, limit in zip(contact["point"], doc["size"])),
             "Confira o ponto de contato.",
         )
     for p in doc["layers"] + [p for o in doc["assets"].values() for p in o["parts"]]:
@@ -116,7 +121,8 @@ def compile_scene(source, place, web=WEB):
     import io
 
     buf = io.BytesIO()
-    atlas.save(buf, "WEBP", lossless=True, method=4)
+    # A pintura grande usa a qualidade da paisagem. A máscara é lida pelo limiar de 128.
+    atlas.save(buf, "WEBP", lossless=doc["size"] == [376, 600], quality=91, method=4)
     raw = buf.getvalue()
     image = "atlas-" + hashlib.sha256(raw).hexdigest()[:16] + ".webp"
     doc.update(rects=rects, atlas=image)
