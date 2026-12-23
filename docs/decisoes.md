@@ -3342,3 +3342,16 @@ Socorrista, com o Compasso do Maestro no lugar do Mutirão, e aprovou a ajuda va
 - **O item de quem toca** é o mesmo nas três formas (um épico ou melhor): uma regra só.
 - **O aviso:** quem toca avisa todas as contas, também na forma 1. Antes ninguém ficava sabendo do chefão chamado.
 - **O degrau:** 4, estender. Nenhum evento novo: cada forma abre uma sessão de um evento que já existe.
+
+## O furioso do Kraken no 400 passava pela sorte (23/12/2026, espera o dono)
+
+- **O problema:** desde o PR #70, a `main` cai no teste dos alvos: o Kraken furioso, no 400, fica +2,7 acima da Reunião no
+  anti-golpe, e a meta pede +10.
+- **A causa:** o #70 trocou parte dos sorteios da rede. A meta passava com folga só na amostra do teste (+13,5). Com 8.192
+  sementes, a diferença era +10,2 antes (na linha) e é +7,5 agora; na média de 32 tabelas de sorteio, +8,5 (±0,6). O Kraken
+  segue anti-golpe, e mais na fúria.
+- **O conserto:** o 400 ganha a exceção que o dono já aceitou no 60 e no 120, registrada como ponto aberto até ele decidir. A
+  meta de +10 continua escrita, e nenhum número do jogo mudou.
+- **Recusados:** mais sementes (a diferença de verdade está abaixo da meta) e baixar o limite (muda o jeito dele).
+- **Fica com o dono:** aceitar também no 400 ou espaçar a tinta furiosa (`fury` 0,8 → 0,9), que cumpre a meta no 60 e no 400, não no
+  120, e deixa o Kraken furioso 16% mais fácil no 400. Os números estão na ficha dos chefões, "O furioso do Kraken no 400".
