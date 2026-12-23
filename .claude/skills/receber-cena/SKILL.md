@@ -12,3 +12,5 @@ description: Use ao importar, atualizar, animar ou validar cenários e peças vi
 5. Valide o fluxo de publicação do repositório. Uma animação segue o resultado já calculado pelo jogo. Antes de alterar recompensas, probabilidades, regras de combate ou interações com efeito no banco, consulte bichinho-design. A arte passa por bichinho-arte.
 
 Na Praia, preserve o centro da sobrevivência. Confira a transparência da palmeira, a aproximação e o banho nos dois pontos de espuma. A maré do pacote já inclui a arrebentação.
+
+Nas pinturas de 1024 × 1536, use scripts/mapas_fabrica.py com as guias locais. Confira os contatos e a máscara de passeio na grade de 188 × 300. Teste os quatro balcões da Feira, o baú e a chocadeira do Rancho e os seis aparelhos do Campo. A espera, o ciclo e a reprise da Arena devem mostrar a mesma pintura.

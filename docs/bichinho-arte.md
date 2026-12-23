@@ -2801,3 +2801,12 @@ A cabeça recuada, os dois chifres de ametista e os punhos baixos recortam a sil
 ### Brotinho, Bolota adulta de Folha
 
 A [muda da Asset Factory](https://github.com/rcorbellini/asset-factory-aidlepets/tree/main/art/brotinho) tem folhas com orvalho num talo flexível, uma flor branca e a barriga creme. As folhas acompanham o passo com um quadro de atraso. A semente parte do broto no quadro 6. A folha direita colhe o fruto e a boca encontra a água no quadro 4. Ao renovar a pasta `brotinho`, preserve o emblema lendário de Folha. Outras fases e combinações com segunda afinidade conservam a arte anterior.
+
+## Pinturas do vale e da fronteira, 23/12/2026
+
+A Praça orienta a escala, o detalhe das peças e o acabamento de luz e sombra. Cada um dos 14 lugares
+que ainda usavam o desenho antigo tem sua própria pintura em pé de 1024 × 1536. A leitura do combate
+vem da área tranquila no centro. O Forte guarda os quatro acessos ao Primeiro Ovo e a Arena mantém
+os lutadores dentro da corda. O arco de costelas distingue o Abismo da Gruta de cristais. A cabana,
+o boneco e a ponte distinguem o Pico da Geleira. A Feira tem uma folha separada para os quatro balcões.
+As receitas e o roteiro ficam em [Cenários modulares](cenas-modulares.md).

@@ -18,6 +18,19 @@ A lore se escreve quando a coisa for trabalhada, não toda de uma vez: um arquiv
 
 ## O que já tem
 
+- [Forte](lugares/forte.md) — Quatro caminhos levam ao Primeiro Ovo. Quem chega sozinho fica perto dele.
+- [Gruta](lugares/gruta.md) — A Sombra Faminta mora onde as amoras crescem no escuro.
+- [Pico](lugares/pico.md) — Na encosta da Ave-trovão, os raios cortam a neve.
+- [Pedreira](lugares/pedreira.md) — O Golem Colossal divide a encosta com quem corta a pedra.
+- [Vulcão](lugares/vulcao.md) — O Dragão de Brasa vive entre as pimentas e a rocha quente.
+- [Campo de treino](lugares/campo.md) — O bichinho volta sozinho ao último aparelho que usou.
+- [Feira](lugares/feira.md) — A quitanda, o boticário, o ferreiro e o ateliê dividem o mesmo largo.
+- [Pântano](lugares/pantano.md) — O brejo dos sapos-saltadores começa depois da mata.
+- [Geleira](lugares/geleira.md) — Atrás do Pico, os pinguins deslizam pelo gelo que nunca derrete.
+- [Dunas](lugares/dunas.md) — Longe do mar, as pimentas crescem na areia quente dos escaravelhos.
+- [Cidadela do céu](lugares/cidadela.md) — As harpias atravessam as ruínas que flutuam entre as nuvens.
+- [Abismo](lugares/abismo.md) — O Devorador espreita o fundo onde o sol nunca chega.
+
 - `bichinhos/leiteiro.md`: Leiteiro e o redesenho dos Golems de Brasa.
 
 - `bichinhos/taku.md`: Taku e o redesenho das Bolotas de Raio.

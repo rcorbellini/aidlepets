@@ -1167,8 +1167,8 @@ const PET_STALLS = {  // a lona (as duas cores e as duas na sombra), a rampa da 
   ferreiro: { cloth: ['#4a4f5a', '#c0453d'], dim: ['#363a44', '#8e2e28'], ramp: ['#14161c', '#2e323b', '#4a4f5a', '#6c7380', '#9aa2b0'],
               skin: '#b87a50', hair: null, top: '#6b4a2c', apron: '#3a2414' },
 };
-const PET_STALL_AT = { quitanda: [.14, 66], boticario: [.38, 58], ferreiro: [.58, 66], atelie: [.86, 58] };  // onde fica cada barraca (x em fração da cena, y o pé):
-// o ferreiro, que mais cresce para os lados (a fornalha), fica no meio, na fileira da frente; o ateliê, na beira (o desenho dele não passa de x + 21, por causa do mato)
+const PET_STALL_AT = { quitanda: [.25, 112], boticario: [.75, 112], ferreiro: [.25, 200], atelie: [.75, 200] };  // onde fica cada barraca (x em fração da cena, y o pé):
+// A passagem do meio fica aberta mesmo com a fornalha do ferreiro no nível máximo.
 const PET_STALL_INK = '#1d1f27', PET_WOOD = ['#2a1a10', '#5c3a1f', '#6b4a2c', '#8a5f3a', '#a97c50', '#c89a64'];  // o contorno e a madeira, do escuro ao claro
 const PET_GOLD = ['#4a2e0c', '#9a6a1a', '#d8a030', '#ffe08a'];
 const PET_ELEM_DOTS = ['#e0563a', '#4a8ee0', '#4ab05a', '#f0c820', '#8a50c0', '#8a98a4'];  // os seis elementos (a cor de `PET_EL`), na vitrine e na bandeja
@@ -1183,7 +1183,10 @@ function petStall(c, x, y, key, t, lv = petStallLv(key)) {  // a barraca a parti
 function petStallScene(c, x, y, key, t) {  // a barraca na cena: no nível dela, ou a obra, quando acabou de subir (com o diálogo aberto, ela espera no nível de antes)
   const b = petStallBuildAt(key);
   if (b) petStallBuild(c, x, y, key, t, b);
-  else petStall(c, x, y, key, t, PET.build?.key === key && PET.build.t0 == null ? PET.build.from : petStallLv(key));
+  else {
+    const level = PET.build?.key === key && PET.build.t0 == null ? PET.build.from : petStallLv(key);
+    if (!PET.layout?.scene?.stall(c, key, x, y, level, k => petStallVendor(k, 0, 0, key, t))) petStall(c, x, y, key, t, level);
+  }
 }
 const petStallCvs = new Map();
 function petStallLayer(key, lv, part) {  // a parte parada, pintada uma vez por barraca e nível (64×60, o pé em 32, 56): o fundo, a frente e a placa
@@ -2034,8 +2037,8 @@ function petFront(key, W) {  // a moldura da frente: as beiradas mais escuras, o
 }
 function petGlow(c, W, t, key, boost) {  // a luz das coisas que brilham: o halo em volta, que tremula (mais forte à noite e nos lugares escuros)
   const props = PET.layout?.props || [], P = petPlatformAt(key, W), s = PET_SCENES[key] || {};
-  const lights = props.filter(o => !o.square && PET_LIGHTS[o.kind]).map(o => [o.x, o.y - (o.kind === 'torch' ? 14 : o.kind === 'brasero' ? 17 : o.kind === 'lamp' ? 16 : 3), ...PET_LIGHTS[o.kind], o.r]);
-  if (P && (s.platform === 'runa' || s.platform === 'cristal')) lights.push([P.x, P.y, s.platform === 'runa' ? '#ff7a2a' : '#8be8e0', P.rx + 4, .3]);
+  const lights = props.filter(o => !o.square && !o.contact && PET_LIGHTS[o.kind]).map(o => [o.x, o.y - (o.kind === 'torch' ? 14 : o.kind === 'brasero' ? 17 : o.kind === 'lamp' ? 16 : 3), ...PET_LIGHTS[o.kind], o.r]);
+  if (!PET.layout?.scene?.painted && P && (s.platform === 'runa' || s.platform === 'cristal')) lights.push([P.x, P.y, s.platform === 'runa' ? '#ff7a2a' : '#8be8e0', P.rx + 4, .3]);
   if (key === 'praca' && PET.layout?.square) lights.push(...petSquare.lights(W));
   else if (key === 'praca' && PET_TALL[key]) {  // a Praça em pé: os lampiões, os dos pilares dos dois portões e o brilho da fonte (por cima do escuro, como o resto)
     for (const o of props) if (o.kind === 'p5lampiao') lights.push([o.x - 1, o.y - 29, '#ffe9a0', 13, o.x * .01]); else if (o.kind === 'p5lampband') lights.push([o.x - 4, o.y - 32, '#ffe9a0', 13, o.x * .01]); else if (o.kind === 'p5fonte') lights.push([o.x, o.y - 14, '#bfe8ff', 9, .2]);
@@ -2043,7 +2046,7 @@ function petGlow(c, W, t, key, boost) {  // a luz das coisas que brilham: o halo
       const gx = Math.round(fx * W) - 7; for (const px of [gx - 7, gx + 14]) lights.push([px + 3, wy - 13, '#ffe9a0', 10, px * .01]);
     }
   }
-  if (key === 'feira') for (const o of props) {  // as barracas: o fogo do ferreiro e as lanternas (do nível 6 em diante)
+  if (key === 'feira' && !PET.layout?.scene?.painted) for (const o of props) {  // as barracas: o fogo do ferreiro e as lanternas (do nível 6 em diante)
     const sk = o.kind.startsWith('banca_') ? o.kind.slice(6) : null, lv = sk ? petStallLv(sk) : 0;
     if (sk === 'ferreiro') lights.push([o.x + 18, o.y - 12, '#ff8a2a', lv >= 3 ? 11 : 8, .4]);
     if (lv >= 6) for (const lx of [o.x - petStallGeo(lv).hw1, o.x + petStallGeo(lv).hw1]) lights.push([lx, o.y - 25, lv >= 10 ? '#ffe08a' : '#ffb24a', 6, lx * .01]);
@@ -4017,7 +4020,7 @@ const PET_DECOR_ART = {
     if (t != null && (t + 7) % 14 < 4) petPx(c, '#fff6c0', ox + 28, oy + 10, 1, 1);
   },
 };
-const PET_DECOR_SLOTS = [[.1, 86], [.35, 72], [.57, 64], [.78, 86], [.47, 96], [.92, 100]];  // os lugares do rancho na cena (x em fração da largura, y do pé)
+const PET_DECOR_SLOTS = [[.22, 131], [.46, 120], [.74, 132], [.24, 181], [.49, 201], [.74, 180]];  // os lugares do rancho na cena (x em fração da largura, y do pé)
 const petDecorUrls = new Map();
 function petDecorImg(key, cls = 'petdecorimg') {  // o item parado, para o painel do rancho e a cápsula (32 de lado, o pé em (16, 31), em 2 vezes)
   if (!petDecorUrls.has(key)) {
@@ -4040,7 +4043,7 @@ function petPropCanvas(kind, key, s, r) {  // a coisa parada, pintada uma vez (6
   }
   return petPropUrls.get(id);
 }
-function petLayout(key, W, grave = false, decor = []) {  // as coisas do lugar, do fundo para a frente (no rancho, os itens postos nos lugares deles)
+function petLayout(key, W, grave = false, decor = [], painted = false) {  // as coisas do lugar, do fundo para a frente (no rancho, os itens postos nos lugares deles)
   if (key === 'praca' && PET_TALL[key]) PET_PRACA_ALL.forEach(petPracaArt);  // as figuras do zip começam a chegar
   if (key === 'praca' && PET_TALL[key]) return PET_PRACA_SPOTS.map(([kind, fx, y, v], i) => ({ kind, x: Math.round(fx * W), y, r: v / 3 + .05, spot: i }));  // a Praça em pé: cada peça no lugar dela
   const s = PET_SCENES[key] || PET_SCENES.rancho, rnd = petRng(petHash(key) + W), props = [], P = petPlatformAt(key, W), ring = PET_H > 108 && s.ring ? petArenaRingAt(W) : null;
@@ -4057,14 +4060,19 @@ function petLayout(key, W, grave = false, decor = []) {  // as coisas do lugar, 
     if (!kind.startsWith('banca_') && stalls.some(([sx, sy]) => Math.abs(sx - x) < 24 && y > sy - 40 && y < sy + 14)) return;
     props.push({ kind, x: Math.round(x), y: Math.round(y), r });
   };
-  const backY = s.backY || 30;
-  if (s.back.length) for (let x = 6 + rnd() * 8; x < W + 6; x += 18 + rnd() * 10) add(pick(s.back), x, backY + rnd() * 7);  // a fileira do fundo
-  const sides = (PET_H > 108 && s.tallSide) || s.side;  // em pé, a fila dos lados é longa: o lugar pode trocar o que repete demais (o boneco de neve do Pico)
-  if (sides.length) for (const side of [0, 1]) for (let y = backY + 26 + rnd() * 10; y < PET_H - 4; y += 22 + rnd() * 14) add(pick(sides), side ? W - 5 - rnd() * 5 : 5 + rnd() * 5, y);
-  const loose = (PET_H > 108 && s.tallDecor) || s.decor;  // em pé, o lugar pode trocar o enfeite que repete demais (a picareta da Pedreira)
-  for (let i = 0; i < W / 10 * PET_H / 108; i++) add(pick(loose), 12 + rnd() * (W - 24), backY + 16 + rnd() * (PET_H - backY - 18));  // na cena em pé, a mesma densidade
-  for (const [kind, fx, y] of (PET_H > 108 && s.tall) || s.features || []) add(kind, fx * W, y, true);  // a cena em pé tem as peças dela (o chão é quase o triplo)
-  if (s.fence) for (let x = W * .5; x < W - 14; x += 12) add('fence', x, 44);
+  if (!painted) {
+    const backY = s.backY || 30;
+    if (s.back.length) for (let x = 6 + rnd() * 8; x < W + 6; x += 18 + rnd() * 10) add(pick(s.back), x, backY + rnd() * 7);  // a fileira do fundo
+    const sides = (PET_H > 108 && s.tallSide) || s.side;  // em pé, a fila dos lados é longa: o lugar pode trocar o que repete demais (o boneco de neve do Pico)
+    if (sides.length) for (const side of [0, 1]) for (let y = backY + 26 + rnd() * 10; y < PET_H - 4; y += 22 + rnd() * 14) add(pick(sides), side ? W - 5 - rnd() * 5 : 5 + rnd() * 5, y);
+    const loose = (PET_H > 108 && s.tallDecor) || s.decor;  // em pé, o lugar pode trocar o enfeite que repete demais (a picareta da Pedreira)
+    for (let i = 0; i < W / 10 * PET_H / 108; i++) add(pick(loose), 12 + rnd() * (W - 24), backY + 16 + rnd() * (PET_H - backY - 18));  // na cena em pé, a mesma densidade
+    for (const [kind, fx, y] of (PET_H > 108 && s.tall) || s.features || []) add(kind, fx * W, y, true);  // a cena em pé tem as peças dela (o chão é quase o triplo)
+    if (s.fence) for (let x = W * .5; x < W - 14; x += 12) add('fence', x, 44);
+  } else if (key === 'feira') {
+    // As quatro bancas mantêm o nível, a obra e quem atende em cada balcão.
+    for (const [kind, fx, y] of s.features) props.push({kind, x: Math.round(fx * W), y, r: 0});
+  }
   if (grave) add('grave', W * .5 - 22, 70);
   if (key === 'rancho' && !grave) props.push({ kind: 'bau', x: Math.round(W * PET_CHEST_AT[0]), y: PET_CHEST_AT[1], r: 0, decor: true });  // o baú, no canto
   if (key === 'rancho' && !grave) props.push({ kind: 'chocadeira', x: Math.round(W * PET_HATCH_AT[0]), y: PET_HATCH_AT[1], r: 0, decor: true });  // a chocadeira, entre o feno e o poço
@@ -4444,7 +4452,8 @@ function petRcFront(c, W, H, rnd) {  // a moldura do rancho (v3): moitas grandes
 //    esses elementos, então eles precisam de fato ser algo separado do fundo". A cena é em pé (PET_TALL: 300 de altura,
 //    a largura da tela), o caminho da defesa desce do portão de cima ao de baixo, e cada coisa da praça é uma peça
 //    separada (`petPracaSpots`), pintada pelo pé, com nome: o bichinho passa atrás do que está mais embaixo.
-const PET_TALL = { praca: 300, bosque: 300, forte: 300, gruta: 300, arena: 300, pico: 300, praia: 300, pedreira: 300, vulcao: 300 };  // os lugares em pé e a altura da cena deles (os outros seguem com PET_H de 108). A Praça é pintada (petSquare); os outros usam o desenho de sempre esticado (`petTallSpread`)
+// A grade da luta é a mesma em todo o vale e na fronteira. A viagem tem tela própria.
+const PET_TALL = Object.fromEntries(['praca', ...Object.keys(PET_BUNDLES)].map(key => [key, 300]));
 const PET_PRACA_ROAD = [  // coordenadas da pintura: do portão alto, pela direita da fonte e pelo eixo do largo
   [550, 145], [549, 197], [512, 235], [464, 275], [451, 316], [470, 350], [527, 386],
   [589, 422], [605, 458], [587, 493], [548, 528], [517, 565], [508, 613], [508, 790],
@@ -6948,7 +6957,7 @@ const PET_ROAD = [[-.05, .66], [.22, .66], [.22, .48], [.52, .48], [.52, .8], [.
 const PET_ROADS = { praca: ['#b8aa88', '#dccfae', '#eadfc4'], vulcao: ['#241818', '#3a2a2a', '#4e3a38'], praia: ['#b49a62', '#d2b97e', '#e6d29c'],
   bosque: ['#5a4228', '#7e6040', '#9a7a52'], pico: ['#9aa6b2', '#dfe6ec', '#f6f9fb'], gruta: ['#1c1830', '#2e2848', '#40385e'],
   pedreira: ['#7e6a48', '#a08a64', '#bcaa84'], forte: ['#3a3640', '#5e5a66', '#7a7684'] };
-const PET_CHEST_AT = [.33, 47];  // o baú do rancho, ao lado da casa (x em fração da largura, y do pé)
+const PET_CHEST_AT = [.31, 94];  // o baú do rancho, ao lado da casa (x em fração da largura, y do pé)
 // o Forte: quatro caminhos, das beiradas até o cristal no meio (o servidor anda de 0 a 100 do lado de fora até o meio)
 const PET_FORTS = new Set(['forte']);
 const PET_SURVIVAL = new Set(['praca', 'vulcao', 'praia', 'bosque', 'pico', 'gruta', 'pedreira', 'pantano', 'geleira', 'dunas', 'cidadela', 'abismo']);  // a sobrevivência (petdefense.SURVIVAL, todo lugar menos o Forte desde 09/12/2026): as levas vêm de todos os lados e mordem o time, no meio
@@ -12916,7 +12925,8 @@ function petMaskCovers(cv, ox, oy, hero) {  // a parte do seu que a tela `cv`, p
 function petCovers(o, key, s, hero) {  // a parte do seu que esta coisa do cenário cobre (de 0 a 1)
   let cv = !o.decor && !PET_LIVE.has(o.kind) ? petPropCanvas(o.kind, key, s, o.r) : null;
   if (!cv) {  // a que mexe (ou o item do rancho) é pintada parada uma vez, só para a máscara
-    const id = `${o.decor ? 'd' : 'p'}:${key}:${o.kind}:${o.r}`;
+    const level = o.kind.startsWith('banca_') && PET.layout?.scene?.painted ? petStallLv(o.kind.slice(6)) : 0;
+    const id = `${o.decor ? 'd' : 'p'}:${key}:${o.kind}:${o.r}:${level}`;
     cv = PET_ALPHAS.get(id);
     if (!cv) {
       cv = document.createElement('canvas'); cv.width = cv.height = 64;
@@ -12945,7 +12955,9 @@ function petDraw() {  // um quadro da cena: o chão, as coisas e os bichinhos, d
   const scene = tallH && !square ? petScenery.get(key) : null;
   if (!square) petIntent.cancel();
   if (PET.layout?.key !== key || PET.layout.W !== W || PET.layout.grave !== grave || PET.layout.decor !== decorKey || PET.layout.square !== square || PET.layout.scene !== scene) {
-    PET.layout = { key, W, grave, decor: decorKey, square, scene, props: scene ? scene.props : square ? petSquare.layout(W) : petLayout(key, W, grave, decor) };
+    PET.layout = { key, W, grave, decor: decorKey, square, scene, props: scene?.painted
+      ? [...scene.props, ...petLayout(key, W, grave, decor, true)]
+      : scene ? scene.props : square ? petSquare.layout(W) : petLayout(key, W, grave, decor) };
   }
   const moving = !calmMotion();
   if (scene) scene.ground(c, t, moving);
@@ -12963,11 +12975,11 @@ function petDraw() {  // um quadro da cena: o chão, as coisas e os bichinhos, d
   petRuptureClocks();
   if (p?.reunion && !p.reunion.now && p.reunion.place === key) petReunionOmen(c, W, t, p.reunion);  // o presságio da Reunião dos Filhos, no céu do lugar
   // as coisas do lugar pintam na tela que receberem (`k`): a que passa na frente do seu é pintada à parte, translúcida
-  const things = scene ? scene.props.filter(o => o.obj).map(o => ({
+  const things = scene && !scene.painted ? scene.props.filter(o => o.obj).map(o => ({
     y: o.y, prop: o, draw: k => scene.draw(k, o, t, moving),
   })) : square ? PET.layout.props.map(o => ({
     y: o.square.foot ? o.y : 0, prop: o, draw: k => petSquare.draw(k, o, W, t, moving),
-  })) : PET.layout.props.map(o => ({ y: o.y, prop: o, draw: o.decor ? k => PET_DECOR_ART[o.kind](k, o.x, o.y, calmMotion() ? null : t)
+  })) : PET.layout.props.filter(o => !o.contact).map(o => ({ y: o.y, prop: o, draw: o.decor ? k => PET_DECOR_ART[o.kind](k, o.x, o.y, calmMotion() ? null : t)
     : PET_LIVE.has(o.kind) ? k => PET_PROPS[o.kind](k, o.x, o.y, s, o.r, t) : k => k.drawImage(petPropCanvas(o.kind, key, s, o.r), o.x - 32, o.y - 60) }));
   const wk = p?.scene?.weather?.key, wdark = PET_WEATHER_DARK[wk] || 0;
   const dark = (petNight() ? .34 : 0) + (s.dark || 0) + wdark, lamps = [];  // o escuro da cena (a noite, o lugar e o tempo) e a luz de cada bichinho
@@ -13179,8 +13191,8 @@ function petDraw() {  // um quadro da cena: o chão, as coisas e os bichinhos, d
     }
   }
   for (const o of things) if (o.prop && visibleActors.some(a => o.y > a.foot &&
-    (scene ? petMaskCovers(o.prop.mask, o.prop.left, o.prop.top, a) : o.prop.square ? petSquare.covers(o.prop, W, a) : petCovers(o.prop, key, s, a)) > PET_SEE_THROUGH)) o.fade = true;
-  if (scene) for (const item of things) {
+    (o.prop.obj ? petMaskCovers(o.prop.mask, o.prop.left, o.prop.top, a) : o.prop.square ? petSquare.covers(o.prop, W, a) : petCovers(o.prop, key, s, a)) > PET_SEE_THROUGH)) o.fade = true;
+  if (scene && !scene.painted) for (const item of things) {
     const prop = item.prop;
     if (!prop) continue;
     if (PET.walkNext.some(([x, y]) => y < prop.y && y > prop.top && x >= prop.left && x < prop.left + prop.mask.width &&
@@ -13191,7 +13203,7 @@ function petDraw() {  // um quadro da cena: o chão, as coisas e os bichinhos, d
   }
   things.sort((a, b) => a.y - b.y).forEach(o => {
     if (!o.fade) { o.draw(c); return; }
-    if (scene || o.prop.square) {
+    if (o.prop.obj || o.prop.square) {
       c.save(); c.globalAlpha = PET_SEE_ALPHA; o.draw(c); c.restore(); return;
     }
     const k = petScratch(W);  // a coisa na frente do bichinho fica translúcida para ele continuar à vista
@@ -18408,7 +18420,7 @@ function petArenaHeadHtml(p) {  // o alto do card com a Arena à vista
   return `<div class="pethead"><div class="petname"><b>A Arena</b><small>${petSpans(['o ciclo contínuo', `um a cada ${nint(B.rules.every / 60)} min`])}</small></div><span class="kindchip">${live ? 'Ao vivo' : 'Sem ciclo agora'}</span></div>`;
 }
 const petArenaViewHtml = p => petArenaLiveId(p) ? `<div class="petarenalive" id="pet-arenalive" data-battle="${p.arena_round.battle}"></div>` : '<div class="petarenalive" id="pet-arenastill"></div>';
-function petArenaStill() {  // sem ciclo para ver: a areia vazia, com a frase do porquê (desenhada uma vez)
+function petArenaStill(force = false) {  // sem ciclo para ver: a areia vazia, com a frase do porquê (desenhada uma vez)
   const host = $('#pet-arenastill'), p = S.pet?.pet;
   if (!host || !p) return;
   const me = p.arena_board.fighter;
@@ -18417,9 +18429,12 @@ function petArenaStill() {  // sem ciclo para ver: a areia vazia, com a frase do
       : 'Ninguém da sua conta está na Arena. Escolha quem luta no cartão da Arena, embaixo do mapa.')}</p></div>`);
   const cv = host.querySelector('canvas'), previous = cv.width;
   const { W } = petFit(cv, PET_TALL.arena || 108);  // em pé, como o lugar
-  if (!changed && previous === W * petSceneDensity(cv)) return;
+  if (!force && !changed && previous === W * petSceneDensity(cv)) return;
+  if (!force) petScenery.whenReady('arena', () => petArenaStill(true));
   const c = cv.getContext('2d'), s = PET_SCENES.arena;
   c.fillStyle = s.ground[0]; c.fillRect(0, 0, W, PET_H);
+  const field = petScenery.get('arena');
+  if (field) { field.ground(c, 0, false); return; }
   c.drawImage(petGround('arena', W), 0, 0);
   for (const o of [...petLayout('arena', W)].sort((a, b) => a.y - b.y)) {
     if (PET_LIVE.has(o.kind)) PET_PROPS[o.kind](c, o.x, o.y, s, o.r, 0);
@@ -19533,7 +19548,7 @@ function petCapsule(res) {  // a cápsula: a manivela gira, ela cai, quica, abre
 //    esquenta (a janelinha acesa quando tem ovo) e a manivela de latão, que lá sorteava, aqui vira os ovos. Os ovos guardados
 //    (`eggs`, do servidor) aparecem dentro, até três, e um deles mexe de vez em quando. A abertura (`petHatchShow`) é a mesma
 //    para todo nascimento: o ovo da chocadeira, a pipeline e a fusão.
-const PET_HATCH_AT = [.745, 52];  // a chocadeira do rancho, entre o feno e o poço (x em fração da largura, y do pé)
+const PET_HATCH_AT = [.64, 88];  // a chocadeira do rancho, entre o feno e o poço (x em fração da largura, y do pé)
 const petLum = hex => { const n = parseInt(hex.slice(1), 16); return (n >> 16) * .3 + (n >> 8 & 255) * .59 + (n & 255) * .11; };
 const petSat = hex => { const n = parseInt(hex.slice(1), 16), r = n >> 16, g = n >> 8 & 255, b = n & 255; return Math.max(r, g, b) - Math.min(r, g, b); };
 const petEggToneMemo = new WeakMap(), PET_EGG_PLAIN = { out: '#3a3220', dark: '#d2c49a', mid: '#efe6c8', light: '#ffffff', spot: '#7a6a38' };
@@ -20884,7 +20899,7 @@ function petStallsHtml(d) {  // na feira, cada barraca é um botão por cima do 
   const p = d.pet;
   if (!p || !d.mine || p.scene.place !== 'feira' || !p.market) return '';
   return p.market.stalls.map(st => { const [fx, y] = PET_STALL_AT[st.key] || [.5, 60];
-    return `<button type="button" class="petstall" data-pet-stall="${st.key}" style="left:${(fx * 100).toFixed(2)}%;top:${((y - 44) / PET_H * 100).toFixed(2)}%"
+    return `<button type="button" class="petstall" data-pet-stall="${st.key}" style="left:${(fx * 100).toFixed(2)}%;top:${((y - 52) / PET_TALL.feira * 100).toFixed(2)}%"
       aria-label="${esc(`${st.label}${p.scene.stalls?.[st.key] ? `, nível ${p.scene.stalls[st.key]}` : ''}: ver o que vende`)}"><b>${esc(st.label)}</b></button>`; }).join('');
 }
 function petShop(stall) {  // a feira: as barracas num seletor, quem atende e o que cada uma vende. Longe da feira, dá para ver, mas comprar pede ir até lá
@@ -23581,8 +23596,10 @@ function openArena(f, opt = {}) {  // a luta da arena: a reprise em tempo real (
     c.fillStyle = s.ground[0]; c.fillRect(0, 0, W, H);
     c.save();
     if (shake) c.translate(Math.round((Math.random() * 2 - 1) * shake), Math.round((Math.random() * 2 - 1) * shake));
-    c.drawImage(ground, 0, 0);
-    const things = props.map(o => ({ y: o.y, draw: PET_LIVE.has(o.kind) ? () => PET_PROPS[o.kind](c, o.x, o.y, s, o.r, calmMotion() ? 0 : tick) : () => c.drawImage(petPropCanvas(o.kind, place, s, o.r), o.x - 32, o.y - 60) }));
+    const field = tallH && place === 'arena' && petScenery.get(place);
+    if (field) field.ground(c, tick, !calmMotion());
+    else c.drawImage(ground, 0, 0);
+    const things = field ? [] : props.map(o => ({ y: o.y, draw: PET_LIVE.has(o.kind) ? () => PET_PROPS[o.kind](c, o.x, o.y, s, o.r, calmMotion() ? 0 : tick) : () => c.drawImage(petPropCanvas(o.kind, place, s, o.r), o.x - 32, o.y - 60) }));
     const spot = F.map((_, i) => R.tracks[i].length ? at(i, time) : [-99, -99]);
     if (!over) petSupportFx(c, R, time, things, i => spot[i], i => F[i]?.element);
     F.forEach((x, i) => {  // cada um: o anel do lado, a sombra, a pose, a vida em cima e o que o efeito deixou nele
@@ -23702,7 +23719,7 @@ function openArena(f, opt = {}) {  // a luta da arena: a reprise em tempo real (
       } });
     }
     things.sort((a, b) => a.y - b.y).forEach(o => o.draw());
-    c.drawImage(front, 0, 0);
+    if (!field) c.drawImage(front, 0, 0);
     c.restore();
     const fl = A.flash, left = fl ? fl.until - now : 0;
     if (left > 0 && !calmMotion()) { c.globalAlpha = fl.alpha * left / fl.ms; petPx(c, fl.color, 0, 0, W, H); c.globalAlpha = 1; }
@@ -23736,6 +23753,7 @@ function openArena(f, opt = {}) {  // a luta da arena: a reprise em tempo real (
     else if (opt.onEnd && !A.ended) { A.ended = true; opt.onEnd(); }  // o ciclo acabou: o lugar busca o próximo
   };
   const play = from => { cancelAnimationFrame(A.raf); A.base = performance.now() - from * 1000 / A.speed; A.seen.clear(); loop(); };
+  if (tallH && place === 'arena') petScenery.whenReady(place, () => { if (cv.isConnected && (opt.host || $('#dlg').open)) draw(); });
   if (opt.host) {  // a luta continua no mesmo instante quando o palco muda de largura
     const observer = new ResizeObserver(() => {
       if (!cv.isConnected) observer.disconnect();

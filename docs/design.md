@@ -1546,3 +1546,11 @@ quem? Quem mais contribuiu? O que eu ganhei? O que cada um levou?
   número e palavra curta. O toque abre a ficha de luta embaixo.
 - **Abre sozinho uma vez** para quem lutou, 15 s depois da queda e com o prêmio já pago (`petQueenAuto`), nunca por cima de outro
   diálogo. Depois fica uma semana em Eventos, no aviso do sino e na arca dela.
+
+### Todos os lugares em pé, 23/12/2026
+
+Os 17 lugares usam a grade da Praça de 188 × 300. No celular o painel fica embaixo e no computador
+fica ao lado. As quatro bancas da Feira ocupam duas fileiras com corredor central. O toque cobre
+54 × 58 unidades por banca e acompanha a ampliação da cena. O baú, a chocadeira e os seis itens
+do Rancho têm posições próprias no gramado. As telas de viagem e dos minijogos mantêm suas proporções.
+Veja [Cenários modulares](cenas-modulares.md) para reproduzir os pacotes.
