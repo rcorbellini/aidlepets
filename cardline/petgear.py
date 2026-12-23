@@ -1049,30 +1049,25 @@ def gone(con: sqlite3.Connection, user_id: int, source: str | None, why: str) ->
     flow(con, user_id, "itens", -1, f"{why}:{origin(source)}")
 
 
-def spare_for(con: sqlite3.Connection, user_id: int, rarity: str, level: int | None = None) -> sqlite3.Row | None:
-    """O item que sai do baú cheio para um novo de `rarity` entrar: o pior guardado de raridade menor, fora de uso, sem
-    refino e que não é relíquia. O refino é o cuidado de quem joga, e a relíquia não cai de novo. Até 08/12/2026 (a
-    sugestão #49 da caixa) só saíam o comum e o incomum: com o baú cheio de raros, o épico e o lendário novos viravam pó
-    (22 numa semana, só na defesa).
+def spare_for(con: sqlite3.Connection, user_id: int, rarity: str, level: int) -> sqlite3.Row | None:
+    """O item que sai do baú cheio para um novo de `rarity` e `level` entrar: o pior guardado de raridade menor, ou, até o
+    raro (`FUEL`), da mesma raridade e de nível menor. Sai o de raridade mais baixa, depois o de nível mais baixo; no mesmo
+    nível, o sem elemento, depois o mais antigo. Só o que está fora de uso, sem refino e não é relíquia: o refino é o cuidado
+    de quem joga, e a relíquia não cai de novo.
 
-    Quem tem elemento ou efeito sai por último dentro da raridade (a sugestão #81 da caixa, 22/12/2026): é base e
-    combustível de elevar, e quem desmonta na mão escolhe primeiro o item sem nada. E, sabendo o `level` do item que
-    entra, um guardado da mesma raridade, sem elemento nem efeito e de nível menor, também pode sair: com o baú só de
-    raro para cima, o raro novo virava pó mesmo tendo raro pior guardado."""
+    O nível manda porque é ele que o elevar usa, e o elemento no bichinho certo (`MATCH`) vale uns 2,4 níveis (a sugestão #81
+    da caixa, 23/12/2026: com o baú só de raro para cima, o raro novo virava pó mesmo sendo melhor que um guardado). O épico
+    e o lendário não tiram outro igual: o efeito deles pode ser o que a pessoa guarda."""
     order = list(RARITIES)
     if rarity not in order:
         return None
     lower = order[:order.index(rarity)]
+    same = rarity if rarity in FUEL else None
     rank = " ".join(f"WHEN '{r}' THEN {i}" for i, r in enumerate(order))
-    plain = "element IS NULL AND COALESCE(effect, '') = ''"
-    where = f"rarity IN ({','.join('?' * len(lower))})" if lower else "0"
-    params: list = [user_id, RELIC, *lower]
-    if level is not None:
-        where = f"({where} OR (rarity = ? AND {plain} AND level < ?))"
-        params += [rarity, level]
     return con.execute(f"SELECT * FROM pet_gear WHERE user_id = ? AND pet_id IS NULL AND kind != ? AND COALESCE(refine, 0) = 0"
-                       f" AND {where} ORDER BY CASE rarity {rank} END, (element IS NOT NULL),"
-                       f" (COALESCE(effect, '') != ''), level, id LIMIT 1", params).fetchone()
+                       f" AND (rarity IN ({','.join('?' * len(lower))}) OR (rarity = ? AND level < ?))"
+                       f" ORDER BY CASE rarity {rank} END, level, element IS NOT NULL, id LIMIT 1",
+                       (user_id, RELIC, *lower, same, level)).fetchone()
 
 
 def lost_entry(thing, new: bool) -> dict:
@@ -1099,8 +1094,8 @@ def lost_text(lost: list[dict], more: int = 0, top: int = 6) -> str:
 def add(con: sqlite3.Connection, user_id: int, item: dict, source: str, now: float, state: dict | None = None, force: bool = False,
         lost: list | None = None) -> int | None:
     """Põe um item no baú. Cheio, o desmanche é automático e paga o mesmo que o manual (as moedas e o pó; as moedas vão
-    para o `state` do bichinho, e sem ele só o pó): o item novo tira o lugar do pior item guardado de raridade menor que a
-    dele (`spare`). Sem nenhum assim, o item novo é desmontado. Devolve None quando o item novo não entrou. Com `force` (o
+    para o `state` do bichinho, e sem ele só o pó): o item novo tira o lugar do pior item guardado que vale menos que
+    ele (`spare_for`). Sem nenhum assim, o item novo é desmontado. Devolve None quando o item novo não entrou. Com `force` (o
     lendário garantido da Reunião e da Rainha), ele entra mesmo com o baú cheio e sem nada para desmontar: um prêmio
     garantido não vira pó. `lost` recebe o que virou pó (`lost_entry`), para o boletim, o baú do lugar e o diário dizerem
     qual item foi (a sugestão #49 da caixa)."""
