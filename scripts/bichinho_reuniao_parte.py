@@ -60,7 +60,7 @@ def old_rule(points: dict, aid: dict) -> dict:
 
 
 def kit(build: str, level: int, element: str, v2: bool) -> dict:
-    if v2 and build != "suporte":
+    if v2:
         from cardline import petskills
         return petskills.tree_kit(build, level, element)
     return AB.tree_kit(build, level, element=element)

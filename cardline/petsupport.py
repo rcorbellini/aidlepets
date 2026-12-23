@@ -28,7 +28,22 @@ PATHS = {
 
 MODS = tuple(v[0] for v in TALENTS.values()) + tuple(
     v[0] for options in PATHS.values() for v in options.values()
-) + ("aid_range", "aid_force", "aid_mantle", "aid_relay")
+) + ("aid_range", "aid_force", "aid_mantle", "aid_relay", "aid_triage", "aid_spill")
+
+# as pedras-chave (`petskills.STONES`) e as habilidades do galho (23/12/2026, o dono: "sem as habilidades de marco de 20 e 40 pontos e
+# sem os poderes que pode ficar alternando igual as outras builds"). A ajuda valia pelo golpe dele, que é fraco (no 400, a cura dava
+# menos de 1% da vida do amigo). Com a Triagem ela vale pela vida dele, o atributo que quem ajuda tem (o dono: "sim")
+TRIAGE_HIT, TRIAGE_POWER = .05, .08  # a fração da vida dele que faz de golpe na cura, e de poder na bolha
+TRIAGE_LOW = .5  # com um amigo abaixo disto da vida, todo golpe é cura
+SPILL_TOP = .15  # a Cura que Transborda: a bolha vai até esta fração da vida do amigo
+SKILLS = ("casca_emprestada", "abraco", "compasso")  # as habilidades do galho: o que elas fazem mora aqui, igual nos três campos
+SKILL_LOW = .7  # na defesa e nos chefões (o Automático), a Casca e o Abraço saem com um amigo abaixo disto da vida
+
+
+def protects(f):
+    """Ele segura dano de alguém: o campo só pergunta ao apoio quando há um assim na luta."""
+    return bool(f.get("aid_shield") or f.get("aid_cover") or f.get("aid_reserve") or f.get("aid_spill")
+                or (f.get("skill") or {}).get("key") in ("casca_emprestada", "abraco"))
 
 HEAL_EVERY = (0, 6, 5, 4, 4, 3)
 SHIELD_EVERY = (0, 3, 3, 3, 2, 2)
@@ -92,6 +107,11 @@ class Support:
         self.events = []
         self.time = 0.0
         self.openings = {}
+        self.life = [f.get("hp_max", 0) for f in fighters]  # a vida máxima de cada um (a Triagem mede a ajuda por ela)
+        self.shells = {}  # a Casca Emprestada: o amigo -> [até quando, o quanto ainda segura, quem emprestou, {quem bateu: quanto}, a volta, o evento, a linha da reprise]
+        self.broken = []  # as cascas que acabaram: o campo cobra a volta (`payback`)
+        self.hugs = {}  # o Abraço: o amigo -> (até quando, quem abraçou, a parte, o que segura dela)
+        self.tempo = {}  # o Compasso: quem marca -> (até quando, o ritmo)
 
     def event(self, t, i, j, kind, amount, duration=0):
         entry = [round(t, 2), i, j, kind, round(amount, 2), duration]
@@ -123,6 +143,7 @@ class Support:
         rank = self.f[i].get("aid_reserve", 0)
         pool = maxhp * (.05 + .03 * rank) if rank else 0
         self.state[i].reserve = pool
+        self.life[i] = maxhp - pool
         return maxhp - pool
 
     def reset_life(self, i):
@@ -130,6 +151,7 @@ class Support:
         s.called = False
         s.dome = None
         self.clear_protection(s)
+        self.drop_skills(i)
         for j in self.dome_users:
             ally = self.state[j]
             if ally.dome and i in ally.dome[1]:
@@ -138,9 +160,61 @@ class Support:
 
     def reset_alliances(self):
         self.openings.clear()
+        for i in range(len(self.state)):
+            self.drop_skills(i)
         for s in self.state:
             s.bonded = s.dome = None
             self.clear_protection(s)
+
+    def drop_skills(self, i):
+        """Quem caiu (ou trocou de time) perde o que tinha emprestado e o que recebia."""
+        self.tempo.pop(i, None)
+        for held, src in ((self.shells, 2), (self.hugs, 1)):
+            for j in [j for j, v in held.items() if j == i or v[src] == i]:
+                if held is self.shells:
+                    self.end_effect(held[j][5], self.time)
+                    held[j][6][5] = round(min(held[j][6][5], self.time), 1)
+                del held[j]
+
+    def ready(self, key, allies, hp, maxhp):
+        """A ocasião no Automático (a defesa e os chefões): a Casca e o Abraço esperam um amigo ferido; o Compasso, um amigo perto."""
+        if key == "compasso":
+            return bool(allies)
+        return any(0 < hp[j] < SKILL_LOW * maxhp[j] for j in allies)
+
+    def use(self, i, sk, t, allies, hp, maxhp):
+        """A habilidade sai. Devolve a linha da reprise, [hora, quem, a habilidade, 1, o amigo que a recebeu, até quando]; no Compasso,
+        que é um modo e não vai num amigo só, None."""
+        self.time = max(self.time, t)
+        if sk["key"] == "compasso":
+            self.tempo[i] = (t + sk["dur"], sk["rate"])
+            return None
+        j = min(allies, key=lambda j: hp[j] / maxhp[j])
+        row = [round(t, 1), i, sk["key"], 1, j, round(t + sk["dur"], 1)]
+        if sk["key"] == "casca_emprestada":
+            if j in self.shells:
+                self.broken.append((j, self.shells.pop(j)))
+            pool = sk["cap"] * self.life[i]
+            self.shells[j] = [t + sk["dur"], pool, i, {}, sk["back"], self.event(t, i, j, "shell", pool, sk["dur"]), row]
+        else:
+            self.hugs[j] = (t + sk["dur"], i, sk["k"], sk["guard"])
+            self.event(t, i, j, "hug", 0, sk["dur"])
+        return row
+
+    def haste(self, i, t, allies):
+        """O ritmo que o Compasso dá a `i`: o maior entre os amigos ao alcance."""
+        return max((rate for j, (until, rate) in self.tempo.items() if j != i and t < until and j in allies), default=1.0)
+
+    def payback(self, t):
+        """A volta das cascas que acabaram ou encheram: [quem emprestou, quem bateu, o quanto volta]."""
+        for j in [j for j, s in self.shells.items() if t >= s[0] or s[1] <= 0]:
+            self.broken.append((j, self.shells.pop(j)))
+        out = [(s[2], enemy, held * s[4]) for _, s in self.broken for enemy, held in s[3].items()]
+        for _, s in self.broken:
+            self.end_effect(s[5], t)
+            s[6][5] = round(min(s[6][5], t), 1)  # a casca que encheu antes: o desenho acaba com ela
+        self.broken.clear()
+        return out
 
     def step(self, i, t, allies, hp, maxhp):
         rank = self.f[i].get("aid_step")
@@ -158,8 +232,13 @@ class Support:
         s.basics += 1
         allies = [j for j in allies if j != i and hp[j] > 0]
         rank = int(f.get("aid_heal", 0))
-        if rank and s.basics % HEAL_EVERY[rank] == 0:
+        urgent = f.get("aid_triage") and any(hp[j] < TRIAGE_LOW * maxhp[j] for j in allies)
+        if rank and (urgent or s.basics % HEAL_EVERY[rank] == 0):
+            if f.get("aid_triage"):
+                damage = max(damage, TRIAGE_HIT * self.life[i])
             injured = sorted((j for j in allies if hp[j] < maxhp[j]), key=lambda j: hp[j] / maxhp[j])
+            if not injured and f.get("aid_spill"):  # ninguém ferido: a cura inteira transborda em quem tem a menor bolha
+                injured = sorted(allies, key=lambda j: self.bubble(j, t))[:1]
             splits = (.7, .3) if f.get("aid_tide") else (1,)
             for j, fraction in zip(injured, splits):
                 amount = damage * (.5 + .075 * (rank - 1)) * fraction * self.strength(i)
@@ -171,7 +250,10 @@ class Support:
                 hp[j] += restored
                 self.credit[i] += restored
                 self.healing[i] += restored
-                self.event(t, i, j, "heal", restored)
+                if restored or not f.get("aid_spill"):
+                    self.event(t, i, j, "heal", restored)
+                if f.get("aid_spill") and amount > restored:
+                    self.spill(i, j, t, amount - restored, maxhp[j])
             return True
         rank = f.get("aid_cleanse")
         if rank and allies and t >= s.next_cleanse:
@@ -184,6 +266,21 @@ class Support:
                 self.event(t, i, j, "cleanse", threat)
                 return True
         return False
+
+    def bubble(self, j, t):
+        shield = self.state[j].shield
+        return shield[2] if shield and t < shield[1] else 0.0
+
+    def spill(self, i, j, t, extra, maxhp):
+        """A Cura que Transborda: o que passou da vida cheia engrossa a bolha do amigo, até `SPILL_TOP` da vida dele."""
+        now = self.bubble(j, t)
+        pool = min(SPILL_TOP * maxhp, now + extra)
+        if pool <= now:
+            return
+        s = self.state[j]
+        if s.shield:
+            self.end_effect(s.shield[3], t)
+        s.shield = (i, t + 4, pool, self.event(t, i, j, "shield", pool, 4))
 
     def hit(self, i, enemy, t, damage, allies):
         payout = 0
@@ -252,6 +349,8 @@ class Support:
         f, s = self.f[i], self.state[i]
         due = self.aid_due(i)
         s.powers += 1
+        if f.get("aid_triage"):
+            power = max(power, TRIAGE_POWER * self.life[i])
         if f.get("aid_call"):
             for j in down:
                 if j != i and not self.state[j].called:
@@ -267,9 +366,31 @@ class Support:
                 self.protect(i, t, targets, power, element)
         return due
 
-    def incoming(self, j, t, damage, element, allies, hp, members=None):
+    def incoming(self, j, t, damage, element, allies, hp, members=None, attacker=None):
+        """`attacker`: quem bateu, na chave do campo (a volta da Casca Emprestada); None, ninguém leva de volta."""
         if damage <= 0:
             return damage
+        shell = self.shells.get(j)
+        if shell and t < shell[0] and shell[1] > 0:
+            held = min(damage, shell[1])
+            shell[1] -= held
+            damage -= held
+            self.credit[shell[2]] += held
+            self.protection[shell[2]] += held
+            if attacker is not None:
+                shell[3][attacker] = shell[3].get(attacker, 0.0) + held
+            if damage <= 0:
+                return 0.0
+        hug = self.hugs.get(j)
+        if hug and t < hug[0] and hp[hug[1]] > 0:
+            _, i, part, guard = hug
+            paid = min(hp[i], damage * part * (1 - guard))
+            taken = paid / (1 - guard)
+            hp[i] -= paid
+            damage -= taken
+            self.credit[i] += taken
+            self.protection[i] += taken
+            self.event(t, i, j, "cover", paid)
         friends = [i for i in allies if i != j and hp[i] > 0]
         members = friends if members is None else members
         for i in members:

@@ -112,7 +112,9 @@ ROUND_DAYS = 30  # quantos dias as rodadas da defesa ficam (uma por lugar a cada
 # 2026-12-23b: com o baú cheio, o comum, o incomum e o raro novos tiram um guardado da mesma raridade e de nível menor
 # (`petgear.spare_for`, a sugestão #81). Nenhum número muda
 # 2026-12-23c: no covil, um Bolo de festa cobre três raras que faltam (eram dois bolos por rara)
-BALANCE = "2026-12-23c"
+# 2026-12-23d: o suporte ganha as pedras-chave (a Triagem, aos 20 pontos: a cura e a bolha valem pela vida dele; a Cura que
+# Transborda, aos 40) e as habilidades (a Casca Emprestada, o Abraço e o Compasso), nos três campos (`petsupport`)
+BALANCE = "2026-12-23d"
 SKILL_POSTS = 4  # os postos da defesa (petdefense.SLOTS)
 
 _pending: dict[tuple[int, str, str], list[float]] = defaultdict(lambda: [0, 0.0])

@@ -299,6 +299,9 @@ os dois); com 5%, 58%; com 3%, de 63% a 66%. O reflexo é a pedra mais perigosa 
 
 Fica como está. A técnica dele é a ajuda que já gasta a garra (`petsupport`, `cast_aid`); nenhuma pedra nesta revisão.
 
+> **Mudou em 23/12/2026:** o suporte ganhou as duas pedras e as três habilidades (`docs/decisoes.md`, "O suporte com pedras-chave e
+> habilidades").
+
 ### 5.6 A resistência elemental na arena
 
 Hoje, na arena, o elemento só pesa ±8% (`EDGE`) e a Guarda arcana do tanque. O contra que o dono pede para o arcano não existe.

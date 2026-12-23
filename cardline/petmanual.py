@@ -17,9 +17,9 @@ import math
 import re
 
 from . import pet, petarena, petcall, pethora, petlive, petnoite, petreunion, petsessions, petchest, petdefense, petdex, petgear, petgoals, petlair, petlegacy, petleague, petpower
-from . import petbehavior, petbond, petidentity, petlean, petmind, petmoments, petranch, petreunion, petshop, petskills, pettalents
+from . import petbehavior, petbond, petidentity, petlean, petmind, petmoments, petranch, petreunion, petshop, petskills, petsupport, pettalents
 
-VERSION = "2026.12.23.7"  # suba a cada revisão do texto (os programas usam para saber que precisam reler)
+VERSION = "2026.12.23.8"  # suba a cada revisão do texto (os programas usam para saber que precisam reler)
 PATH = "/api/pet/manual"
 
 
@@ -437,6 +437,12 @@ somam no atributo do ramo: {gates}.
   entre os aliados ao alcance. Ombro Amigo assume parte da pancada e Partilha de Fôlego entrega garra. Limpar a Ferida
   remove veneno, queimadura ou sangramento. Abrir a Guarda prepara o golpe do companheiro. Passo de Resgate aproxima o suporte
   do ferido e Reserva de Vida separa parte da vida máxima do suporte para impedir uma queda.
+- **A ajuda e a vida dele:** a cura e a bolha valem pelo golpe e pelo poder do suporte. Com a pedra **Triagem**, valem pela
+  vida máxima dele, se for mais: no grau V, a cura vai até {_n(petsupport.TRIAGE_HIT * 80)}% dela, e a bolha, até {petsupport.TRIAGE_POWER * 90:.0f}% (divididos
+  entre os amigos); com um amigo abaixo de metade da vida, todo golpe vira cura. Com a **Cura que Transborda**, o que passa da
+  vida cheia vira bolha, até {_n(petsupport.SPILL_TOP * 100)}% da vida do amigo.
+- **As habilidades do suporte:** a Casca Emprestada vai no amigo mais ferido e devolve parte a quem bateu; o Abraço salta até ele
+  e leva parte do dano; o Compasso acelera os amigos perto. Sozinho, nenhuma sai e a garra não se gasta.
 - **Nós de suporte:** cada ponto de Alcance de ajuda aumenta o raio em 0,12 unidade. Cada ponto de Força da ajuda
   acrescenta 0,3% à cura, à bolha de absorção, à garra entregue e ao dano preparado para outro atacante.
 - **Versões do grau V:** Manto Elemental substitui a absorção por dois segundos de imunidade ao elemento primário
@@ -466,7 +472,7 @@ def _arvore_nova() -> str:
   talento rende mais para quem é daquele galho.
 - **A trava de outro galho:** o grau III de um talento de outro galho pede {petskills.LOCK_NEED} pontos no galho dele.
 - **As pedras-chave:** um grau só, que custa {petskills.STONE_COST} pontos e pede pontos no galho ({pedras}).
-- **A habilidade da build:** com {petskills.NEED} pontos no galho de luta dele, o bichinho leva uma habilidade ({menu}).
+- **A habilidade da build:** com {petskills.NEED} pontos no galho dele, o bichinho leva uma habilidade ({menu}).
   Ela gasta a garra e tem recarga; a rede decide a hora certa (a ocasião). Trocar é livre, na aba de talentos. Os talentos
   do galho viram o grau dela (o Letal deixa a Fúria mais forte, a Vastidão alarga o Meteoro). A garra guarda até
   {petskills.GARRA_TOP} poderes; o que passa disso só o Meteoro aproveita, num meteoro maior.
