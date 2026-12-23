@@ -1,4 +1,4 @@
-"""O Bosque e a Praia mantêm peças fixas e móveis depois de empacotados."""
+"""Os lugares mantêm peças fixas e móveis depois de empacotados."""
 
 import hashlib
 import importlib.util
@@ -8,11 +8,13 @@ from pathlib import Path
 import pytest
 from PIL import Image
 
+from cardline.pet import PLACES
+
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "cardline/web"
 
 
-@pytest.mark.parametrize("place", ["bosque", "praia"])
+@pytest.mark.parametrize("place", sorted(set(PLACES) - {"praca"}))
 def test_scene_bundle(place):
     folder = WEB / "scenes" / place
     registry = json.loads(
@@ -23,12 +25,40 @@ def test_scene_bundle(place):
     atlas = folder / plan["atlas"]
     for path in (atlas, manifest):
         assert hashlib.sha256(path.read_bytes()).hexdigest()[:16] in path.name
-    assert plan["size"] == [376, 600]
-    assert len(plan["stream"]["frames"]) == 16
+    assert "praca" not in registry
+    if place in {"praia", "bosque"}:
+        assert plan["size"] == [376, 600]
+        assert len(plan["stream"]["frames"]) == 16
+    else:
+        assert plan["instances"]
+        assert plan["size"] == [1024, 1536]
+        assert plan["rects"]["terrain"][2:] == plan["size"]
+        assert all(
+            plan["assets"][name]["role"] == "glow" for name, _, _ in plan["instances"]
+        )
+        roles = {c["role"] for c in plan["contacts"]}
+        assert roles
+        if place == "feira":
+            assert {"quitanda", "boticario", "atelie", "ferreiro"} <= set(
+                plan["assets"]
+            )
+            for key in ("quitanda", "boticario", "atelie", "ferreiro"):
+                assert plan["assets"][key]["parts"][0]["file"] in plan["rects"]
+        if place == "campo":
+            assert {
+                "smash",
+                "fruittree",
+                "tiles",
+                "shieldwall",
+                "hurdle",
+                "pond",
+            } <= roles
+        if place == "rancho":
+            assert {"hut", "well", "garden", "pond"} <= roles
     if place == "praia":
         assert set(plan["assets"]) == {"palm", "boat", "shell", "star", "rock"}
         assert len([p for p in plan["contacts"] if p["role"] == "pond"]) == 2
-    else:
+    elif place == "bosque":
         assert len(plan["assets"]) == 7
     with Image.open(atlas) as im:
         for x, y, w, h in plan["rects"].values():

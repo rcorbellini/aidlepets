@@ -21,6 +21,7 @@ CHECK = """() => {
   return {
     still: draw(3,false) === draw(9,false),
     live: draw(3,true) !== draw(9,true),
+    tall: PET_H === 300 && W === 188,
     fits: document.documentElement.scrollWidth <= innerWidth,
     canvas: PET_DRAW_ERR.size === 0,
     walk: scene.path({x:75,y:125},{x:15,y:105}).length > 0,
