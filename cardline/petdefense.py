@@ -2181,6 +2181,8 @@ def boss_at(ts: float) -> dict | None:
                 "session": s["id"], **BOSSES[s["place"]]}
     if (h := pethora.at(ts)) is not None:
         return pethora.bosses(h)[0]
+    if petsessions.horn_reunion(ts) is not None:  # a Trombeta dos Filhos só toca com o comum já caído: na hora dela, são só os três
+        return None
     slot = int(ts // BOSS_EVERY)
     start = slot * BOSS_EVERY + BOSS_DELAY
     if not start <= ts < start + BOSS_STAY or petreunion.replaces(slot):  # na janela da Reunião dos Filhos, o comum não vem
@@ -2475,6 +2477,22 @@ def event_prize(worth: int, share: float, held: float = BOSS_STAY, hitters: int 
             "xp": max(xp, round(EVENT_XP * k)), "cut": round(k, 3)}
 
 
+def horn_item(con: sqlite3.Connection, row: sqlite3.Row, state: dict, place: str, slot: int, now: float) -> tuple[list, list, list[str]]:
+    """O item de quem tocou a trombeta, em qualquer forma dela: um épico ou melhor, do conjunto do chefão de `place`. Devolve os
+    itens que entraram no baú, o que virou pó e o que dizer no diário."""
+    home = BOSSES[place].get("element")
+    best = con.execute("SELECT MAX(best) FROM pet_defense WHERE user_id = ?", (row["user_id"],)).fetchone()[0] or 1
+    rng = random.Random(zlib.crc32(f"trombeta:{row['user_id']}:{slot}".encode()))
+    item = petgear.make(rng, max(1, best), 1, home if rng.random() < .5 else None, petgear.cap(pet.level_of(state["xp"]), now), petgear.favored(home))
+    if item["rarity"] not in ("epico", "lendario"):
+        item["rarity"] = "epico"
+    dusted: list = []
+    item_id = petgear.add(con, row["user_id"], item, f"trombeta:{place}:{slot}", now, state, lost=dusted)
+    if not item_id:
+        return [], dusted, []
+    return [item_id], dusted, [f"{petgear.name(item)} ({petgear.RARITIES[item['rarity']]['label'].lower()}, da trombeta)"]
+
+
 def collect_boss(con: sqlite3.Connection, row: sqlite3.Row, state: dict, now: float) -> bool:
     """O prêmio dos chefões em que a conta bateu: pela parte do dano (moedas), mais a experiência, o bolo e o visual do
     chefão (o néctar saiu daqui em 17/11/2026: com tantos chefões, ele deixava de ser raro). O que foi embora sem cair
@@ -2564,15 +2582,8 @@ def collect_boss(con: sqlite3.Connection, row: sqlite3.Row, state: dict, now: fl
             gear, dusted = [], []
             from . import petsessions
             if petsessions.horn_host(hit["slot"]) == row["user_id"]:  # quem tocou a Trombeta do Desafiante: um épico ou melhor
-                home = BOSSES[hit["place"]].get("element")
-                best = con.execute("SELECT MAX(best) FROM pet_defense WHERE user_id = ?", (row["user_id"],)).fetchone()[0] or 1
-                rng = random.Random(zlib.crc32(f"trombeta:{row['user_id']}:{hit['slot']}".encode()))
-                item = petgear.make(rng, max(1, best), 1, home if rng.random() < .5 else None, petgear.cap(pet.level_of(state["xp"]), now), petgear.favored(home))
-                if item["rarity"] not in ("epico", "lendario"):
-                    item["rarity"] = "epico"
-                if (item_id := petgear.add(con, row["user_id"], item, f"trombeta:{hit['place']}:{hit['slot']}", now, state, lost=dusted)):
-                    gear.append(item_id)
-                    got.append(f"{petgear.name(item)} ({petgear.RARITIES[item['rarity']]['label'].lower()}, da trombeta)")
+                gear, dusted, said = horn_item(con, row, state, hit["place"], hit["slot"], now)
+                got += said
             pos, of = petchest.rank(con, hit["slot"], row["user_id"])
             petchest.boss(con, row["user_id"], hit["place"], "chefao", now, {
                 "boss": BOSSES[hit["place"]]["key"], "label": label, "share": round(share, 3), "place_rank": pos, "of": of, "combos": hit["combos"],

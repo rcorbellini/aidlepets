@@ -145,17 +145,20 @@ def auto_queen(start: float) -> bool:
     """Se a Reunião é uma sessão do painel com a Rainha marcada (ela desce sozinha, sem oferenda). Sem a marca, a sessão do
     painel é como a terça: a Rainha só vem pela oferenda das doze relíquias (15/12/2026, o dono)."""
     s = petsessions.reunion_from(start)
-    return s is not None and bool(s["queen"])
+    return s is not None and bool(s["queen"]) and not petsessions.is_horn(s)
 
 
 def tail(start: float) -> float:
     """O que a fase 2 pode somar depois do fim da janela: a preparação e as três horas da Rainha (zero antes de `SINCE`)."""
+    if petsessions.is_horn(petsessions.reunion_from(start)):  # a Reunião da Trombeta dos Filhos: só os três, sem oferenda
+        return 0.0
     return PREP + _queen_stay() if start >= _SINCE else 0.0  # a sessão do painel também: sem a marca, a Rainha vem só pela oferenda
 
 
-def next_start(ts: float, full: bool = False) -> float:
+def next_start(ts: float, full: bool = False, horn: bool = True) -> float:
     """O começo da primeira Reunião que ainda não acabou em `ts` (a de agora ou a próxima). Com `full`, a Reunião vai até o
-    fim mais tarde da Rainha (`tail`): a agenda é uma função do tempo, então a janela guarda a fase 2 mesmo quando ela não vem."""
+    fim mais tarde da Rainha (`tail`): a agenda é uma função do tempo, então a janela guarda a fase 2 mesmo quando ela não vem.
+    Sem `horn`, as da Trombeta dos Filhos ficam de fora."""
     def ends(start: float, end: float) -> float:
         return end + (tail(start) if full else 0.0)
     local = ts + TZ * 3600.0
@@ -166,15 +169,15 @@ def next_start(ts: float, full: bool = False) -> float:
         day += 7
         start = _weekly(day)
     extra = [t for t in (datetime.fromisoformat(x).timestamp() for x in EXTRA) if ends(t, t + STAY) > ts]  # as avulsas que ainda não acabaram
-    extra += [s["start"] for s in petsessions.reunions() if ends(s["start"], s["end"]) > ts]  # e as do painel do administrador
+    extra += [s["start"] for s in petsessions.reunions() if ends(s["start"], s["end"]) > ts and (horn or not petsessions.is_horn(s))]  # e as do painel do administrador
     return min([start, *extra])
 
 
 def replaces(slot: int) -> bool:
     """Se o evento comum do trecho `slot` cai na janela de uma Reunião, das 16h até o fim mais tarde da Rainha (e sai para
-    ela entrar)."""
+    ela entrar). A da trombeta só toca depois que ele caiu, e não apaga o que ele já lutou (`petdefense.boss_at`)."""
     w0 = slot * petdefense.BOSS_EVERY + petdefense.BOSS_DELAY
-    return next_start(w0, full=True) < w0 + petdefense.BOSS_STAY
+    return next_start(w0, full=True, horn=False) < w0 + petdefense.BOSS_STAY
 
 
 def host(start: float) -> str:
@@ -2414,6 +2417,13 @@ def settle(con: sqlite3.Connection, row: sqlite3.Row, state: dict, hit_: sqlite3
             con.execute("UPDATE pet_boss_hits SET paid = 1 WHERE slot = ? AND user_id = ?", (slot, row["user_id"]))
         chest["bros"].append(part)
     _crown(con, row, state, rv, there, chest, now)
+    s = petsessions.reunion_from(rv["start"])
+    hit_falls = [rv["trio"][k] for k, x in enumerate(chest["bros"]) if x["fell"] and x["share"] > 0]
+    if hit_falls and petsessions.is_horn(s) and s["by"] == row["user_id"]:  # quem tocou a Trombeta dos Filhos: um épico ou melhor
+        gear, dusted, said = petdefense.horn_item(con, row, state, hit_falls[0], rv["rslot"], now)
+        petchest._merge(chest, {"gear": gear, "dusted": dusted})
+        if said:
+            pet._event(con, row, "boss", f"{row['name']} tocou a trombeta da Reunião e ganhou {pet._names(said)}.", now)
     petchest.reunion(con, row["user_id"], rv["place"], now, chest)
     pet._event(con, row, "boss", chronicle(con, rv, row["user_id"]), now, ref=f"reuniao-relato:{rv['rslot']}")
     return True

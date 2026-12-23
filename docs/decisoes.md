@@ -3264,3 +3264,29 @@ acontecer), mas a regra não tinha limite para o azar. A sugestão #74 já pedia
 - **Recusadas:** poupar o elemento antes do nível, como veio no PR (o elevar usa o nível, e o elemento vale uns 2,4 níveis: saía a
   peça melhor); e o cadeado por item, que segue guardado desde a #49 (o refino já protege).
 - **O degrau:** 1, ajustar. A medida está em `docs/bichinho-sugestoes/81-bau-cheio-raro.md`.
+
+## As três formas da Trombeta do Desafiante (23/12/2026, pedido do dono)
+
+- **O pedido:** "fazer upgrade no trompete que ganha do evento da arena pra ele ter 3 formas", na "ordem das formas de acordo com a
+  que mais dá recompensa": o chefão, os três e a Hora dos Chefes. "Pra fazer o upgrade é necessário + trompete e recursos."
+- **A medida** (`scripts/bichinho_trombeta.py`, o banco de 23/12, a média por conta; os dois primeiros são baús de verdade, e a Hora
+  é simulada, porque a primeira é em 27/12):
+
+  | Forma | Moedas | Pó | Pedra | Bolo | Rara | Cápsula | Itens | Ovo | Pelo preço da feira |
+  |---|---|---|---|---|---|---|---|---|---|
+  | 1. O chefão | 255 | 0 | 1 | 1 | 0 | 1 | 0 | 0 | 28 mil |
+  | 2. Os três | 3.554 | 932 | 2,9 | 2,9 | 34 | 2,9 | 3 | 0,8 | 101 mil |
+  | 3. A Hora (de 4 a 11 quedas) | 5.000 a 8.400 | 325 a 351 | 2,9 a 5 | 1,9 a 4 | 0 | 1,9 a 4 | 0 | 0,3 a 0,7 | 82 a 143 mil |
+
+- **A ordem:** a do dono. A forma 1 é a menor com folga. Entre a 2 e a 3, a Hora ganha em moedas, pedras e experiência quando a
+  sala vai toda junta ou cada um cuida de um chefão, e fica no nível da Reunião ou abaixo dela no meio-termo. A Reunião
+  ganha sempre em pó, itens e comida rara, e termina em uma hora. Sem contar as pedras, a Reunião paga mais. Conferir com
+  a primeira Hora de verdade.
+- **O custo** (`petshop.HORN_UP`): a forma 2 são duas trombetas, 30 mil moedas e 500 de pó; a 3, a forma 2 mais uma trombeta, 60 mil
+  moedas e 1.000 de pó. A Noite dá uma trombeta por semana no jogo inteiro (o empate dá mais): o custo de verdade é o tempo, duas e três vitórias.
+- **As regras de hora:** as da forma 1. Ela nunca tira o evento de ninguém: só toca se as três horas couberem antes do próximo
+  chefão da agenda, com o de agora já caído. A Hora também espera os chamados do covil, que alguém pagou.
+- **Sem a Rainha:** a Reunião da trombeta não aceita a oferenda. A Rainha continua sendo da terça.
+- **O item de quem toca** é o mesmo nas três formas (um épico ou melhor): uma regra só.
+- **O aviso:** quem toca avisa todas as contas, também na forma 1. Antes ninguém ficava sabendo do chefão chamado.
+- **O degrau:** 4, estender. Nenhum evento novo: cada forma abre uma sessão de um evento que já existe.

@@ -111,8 +111,9 @@ ROUND_DAYS = 30  # quantos dias as rodadas da defesa ficam (uma por lugar a cada
 # relíquias dela), o lendário da Reunião, o da Hora e o da Ruptura, um sorteado pela semente. Vale para os que já caíram
 # 2026-12-23b: com o baú cheio, o comum, o incomum e o raro novos tiram um guardado da mesma raridade e de nível menor
 # (`petgear.spare_for`, a sugestão #81). Nenhum número muda
+# 2026-12-23d: as três formas da Trombeta (`petsessions.HORN_FORMS`, `petshop.HORN_UP`): a Reunião e a Hora chamadas por quem joga
 # 2026-12-23c: no covil, um Bolo de festa cobre três raras que faltam (eram dois bolos por rara)
-BALANCE = "2026-12-23c"
+BALANCE = "2026-12-23d"
 SKILL_POSTS = 4  # os postos da defesa (petdefense.SLOTS)
 
 _pending: dict[tuple[int, str, str], list[float]] = defaultdict(lambda: [0, 0.0])

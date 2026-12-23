@@ -89,6 +89,64 @@ RANCH_HORN_PRICE, RANCH_HORN_LEVEL = 300_000, 7
 HORNS = {"berrante_reforco": ("Berrante de reforço", 4_500), "berrante_comando": ("Berrante de comando", 4_500)}
 
 
+# as formas da Trombeta do Desafiante (23/12/2026, o pedido do dono: "pra fazer o upgrade é necessário + trompete e recursos"): o
+# ferreiro funde a forma de antes com mais uma Trombeta do Desafiante. A Noite dá uma por semana (só ao campeão), então ela é o custo
+# de verdade: duas trombetas até a Reunião, três até a Hora. As moedas e o pó ficam perto do que o evento devolve a quem toca
+HORN_UP = {"trombeta_filhos": {"base": "trombeta", "trombeta": 1, "moedas": 30_000, "po": 500},
+           "trombeta_chefes": {"base": "trombeta_filhos", "trombeta": 1, "moedas": 60_000, "po": 1_000}}
+
+
+def horn_up_cost(key: str) -> dict[str, int]:
+    """Quantas trombetas de cada forma a melhoria gasta (a de antes e a do Desafiante; na forma 2, as duas são a mesma)."""
+    up = HORN_UP[key]
+    need = {"trombeta": up["trombeta"]}
+    need[up["base"]] = need.get(up["base"], 0) + 1
+    return need
+
+
+def horn_ups(con: sqlite3.Connection, user_id: int, state: dict) -> list[dict]:
+    """As melhorias da trombeta para a página: o que cada forma chama, o que custa, quanto a conta tem e se dá para fazer. Vazio
+    para quem não guarda trombeta nenhuma."""
+    from . import petsessions
+    mats = petgear.mats(con, user_id)
+    if not any(mats.get(k, 0) for k in petsessions.HORN_FORMS):
+        return []
+    out = []
+    for key, up in HORN_UP.items():
+        form, need = petsessions.HORN_FORMS[key], horn_up_cost(key)
+        out.append({"key": key, "label": form["label"], "form": form["form"], "calls": form["calls"], "long": form["long"], "have": mats.get(key, 0),
+                    "horns": [{"key": k, "label": petsessions.horn_count(k, n), "need": n, "have": mats.get(k, 0)} for k, n in need.items()],
+                    "coins": up["moedas"], "po": up["po"], "po_have": mats.get("po", 0),
+                    "can": all(mats.get(k, 0) >= n for k, n in need.items()) and state["coins"] >= up["moedas"] and mats.get("po", 0) >= up["po"]})
+    return out
+
+
+def horn_up(con: sqlite3.Connection, row: sqlite3.Row, state: dict, key: str | None) -> dict:
+    """Sobe a trombeta para a forma `key`: gasta as trombetas, as moedas e o pó (tudo ou nada: quem chama abre a transação e grava
+    o estado) e devolve o custo."""
+    from . import petsessions
+    if key not in HORN_UP:
+        raise ValueError("Escolha a forma: trombeta_filhos (chama a Reunião dos Filhos) ou trombeta_chefes (chama a Hora dos Chefes).")
+    uid, up = row["user_id"], HORN_UP[key]
+    label = petsessions.HORN_FORMS[key]["label"]
+    mats = petgear.mats(con, uid)
+    for k, n in horn_up_cost(key).items():
+        if mats.get(k, 0) < n:
+            raise ValueError(f"A {label} pede {petsessions.horn_count(k, n)}, e você tem {mats.get(k, 0)}. "
+                             "A do Desafiante é o prêmio do campeão da Noite da Arena.")
+    if state["coins"] < up["moedas"]:
+        raise ValueError(f"Faltam moedas para a {label}: custa {up['moedas']}.")
+    if mats.get("po", 0) < up["po"]:
+        raise ValueError(f"Falta pó de forja para a {label}: pede {up['po']}, e você tem {mats.get('po', 0)}.")
+    for k, n in (*horn_up_cost(key).items(), ("po", up["po"])):
+        if not petgear.take(con, uid, k, n, "trombeta_forma"):  # duas abas ao mesmo tempo: a segunda desfaz tudo
+            raise pet.Limit("O que a melhoria pede mudou: veja de novo antes de melhorar.")
+    state["coins"] -= up["moedas"]
+    petgear.flow(con, uid, "moedas", -up["moedas"], "trombeta_forma")
+    petgear.give(con, uid, key, 1, "trombeta_forma")
+    return up
+
+
 def horn_stock(con: sqlite3.Connection, user_id: int, state: dict, now: float) -> dict:
     bought = daily(state, pet._day(now))["n"]
     mats = petgear.mats(con, user_id)

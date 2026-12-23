@@ -49,6 +49,7 @@ na diagonal de canto a canto (mais longa que o chifre curvo dos berrantes), com 
 de troféu de quem venceu, e a fita da areia amarrada no pescoço: o nó vermelho e as duas pontas soltas, a vermelha e a
 azul (o boné e o agasalho do Professor). As três faíscas do lendário, como os berrantes. Aparece na linha das trombetas
 guardadas e no botão "Tocar a trombeta" da Noite, e na linha do campeão no baú da Noite.
+As outras duas formas dela, que saem da forja de Mestre Bigorna, estão em `docs/bichinho-lore/itens/trombeta.md`.
 
 ## As âncoras
 

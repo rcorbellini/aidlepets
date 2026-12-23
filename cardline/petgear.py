@@ -300,7 +300,7 @@ REFINE_REFUND = .5
 PO_COST = {"comum": 1, "incomum": 2, "raro": 4, "epico": 8, "lendario": 15}  # o pó que cada + pede (vezes o + de destino)
 MATS = {"po": "pó de forja", "pedra": "pedra de proteção", "nectar": "néctar dourado", "cristal": "cristal de memória",
         "berrante": "Berrante de laço", "berrante_reforco": "Berrante de reforço", "berrante_comando": "Berrante de comando", "berrante_rancho": "Berrante do rancho", "elixir": "Elixir do avesso", "molde": "Elixir do molde", "esquecimento": "Elixir do esquecimento",
-        "trombeta": "Trombeta do Desafiante"}  # o que a conta guarda (o néctar e o cristal desde 17/11/2026)
+        "trombeta": "Trombeta do Desafiante", "trombeta_filhos": "Trombeta dos Filhos", "trombeta_chefes": "Trombeta dos Chefes"}  # o que a conta guarda (o néctar e o cristal desde 17/11/2026)
 MATCH = 1.15  # o item do mesmo elemento do bichinho
 CHEST = 60  # quantos itens cabem no baú (o ateliê vende o maior: `chest`, `petshop.CHESTS`)
 LEVEL_MAX = 9999
@@ -942,7 +942,8 @@ def mats(con: sqlite3.Connection, user_id: int) -> dict[str, int]:
 FLOW = {"moedas": "moedas", "po": "pó", "cristal": "cristal", "itens": "itens"}  # os itens: entram pela origem, saem no desmanche
 # os materiais guardados que também entram no fluxo (09/12/2026, o dono: "nem todos materiais de entrada e saída conseguimos
 # acompanhar"): os contadores (a semana, o aviso, a garantia, as lojas) ficam de fora, porque não são recurso
-FLOW_MATS = {"pedra", "nectar", "berrante", "berrante_comando", "berrante_reforco", "elixir", "molde", "esquecimento"}
+FLOW_MATS = {"pedra", "nectar", "berrante", "berrante_comando", "berrante_reforco", "elixir", "molde", "esquecimento",
+             "trombeta", "trombeta_filhos", "trombeta_chefes"}
 
 
 def origin(source: str | None) -> str:

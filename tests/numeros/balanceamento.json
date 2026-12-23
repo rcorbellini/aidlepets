@@ -6501,6 +6501,32 @@
  "petrupture_live.EPS": 1e-06,
  "petrupture_live.HOLD_LIMIT": 3,
  "petsessions.EVENT_BASE": 5000000,
+ "petsessions.HORN_FORMS": {
+  "trombeta": {
+   "calls": "um chefão de evento",
+   "form": 1,
+   "kind": "evento",
+   "label": "Trombeta do Desafiante",
+   "long": "por uma hora",
+   "stay": 3600.0
+  },
+  "trombeta_chefes": {
+   "calls": "a Hora dos Chefes",
+   "form": 3,
+   "kind": "hora",
+   "label": "Trombeta dos Chefes",
+   "long": "por três horas",
+   "stay": 10800.0
+  },
+  "trombeta_filhos": {
+   "calls": "a Reunião dos Filhos",
+   "form": 2,
+   "kind": "reuniao",
+   "label": "Trombeta dos Filhos",
+   "long": "por três horas",
+   "stay": 10800.0
+  }
+ },
  "petsessions.HORN_STAY": 3600.0,
  "petsessions.MAX_STAY": 43200.0,
  "petsessions.MIN_STAY": 600.0,
