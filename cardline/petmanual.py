@@ -19,7 +19,7 @@ import re
 from . import pet, petarena, petcall, pethora, petlive, petnoite, petreunion, petsessions, petchest, petdefense, petdex, petgear, petgoals, petlair, petlegacy, petleague, petpower
 from . import petbehavior, petbond, petidentity, petlean, petmind, petmoments, petranch, petreunion, petshop, petskills, pettalents
 
-VERSION = "2026.12.22.5"  # suba a cada revisão do texto (os programas usam para saber que precisam reler)
+VERSION = "2026.12.22.6"  # suba a cada revisão do texto (os programas usam para saber que precisam reler)
 PATH = "/api/pet/manual"
 
 
@@ -540,8 +540,11 @@ guaraná. De 10 em 10 níveis vem o **chefão da defesa**, que dá item.
   quando: ele some depois de aberto.
 
 ### O conjunto de cada lugar
-O item que cai na defesa ou no covil de um lugar é do **conjunto** dele (o da Noite da Arena sai de um conjunto sorteado),
-e 2, 4 e 6 peças do mesmo conjunto vestidas dão bônus. O conjunto segue o estilo do lugar, não o elemento: {sets}.
+Todo item é de um **conjunto**. O que cai na defesa, no covil ou de um chefão num lugar (o da Trombeta e os da Reunião
+também) é do conjunto de lá, e o da encomenda é do que você escolheu. O que não é de lugar nenhum sai de um conjunto sorteado:
+o lendário e as relíquias da Rainha das Doze, o lendário da Reunião, o da Hora dos Chefes, o da Grande Ruptura, o da Noite da
+Arena e as outras peças do ferreiro. A relíquia de um chefão conta no conjunto do lugar dele.
+Vestir 2, 4 e 6 peças do mesmo conjunto dá bônus. O conjunto segue o estilo do lugar, não o elemento: {sets}.
 
 ### O boletim
 O diário traz, a cada hora, o **boletim**: na defesa, as rodadas passadas, as que pararam no seu muro (com o porquê das

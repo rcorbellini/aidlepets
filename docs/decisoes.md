@@ -3224,3 +3224,18 @@ acontecer), mas a regra não tinha limite para o azar. A sugestão #74 já pedia
   dia em cada um), e o dono do bichinho já podia acordá-lo de graça e dar o mesmo item. O que muda é o energético chegar
   sem esperar ele acordar. Dos 172 presentes até 20/12, 32 foram guaraná ou açaí.
 - **A saúde:** o energético continua cobrando saúde, como no presente a quem está acordado.
+
+## Todo item tem conjunto (22/12/2026, pedido do dono)
+
+- **O pedido:** "todo item sempre precisa sair com set de algum lugar, no da rainha precisa sortear um, e precisa analisar se
+  tem mais alguém sem um sorteado e ajustar". Um lendário sem conjunto vira lixo: não acende bônus com nada.
+- **O que estava sem:** 41 dos 895 itens guardados, 8 deles lendários (o da Rainha e sete da Reunião). Só a defesa, o
+  covil, o ferreiro e a Noite davam conjunto; a Rainha, a Reunião, a Trombeta, a Hora, a Ruptura e o presente, não.
+- **A regra** (`petgear.set_of`), uma para todos: o conjunto do lugar de onde o item veio (os filhos da Reunião e a Trombeta
+  entram aqui); sem lugar, um sorteado pela semente da peça, como já era no ferreiro e na Noite. Origem nova já nasce com ele.
+- **As relíquias da Rainha** também sorteiam um conjunto e contam como peça dele. Ninguém tinha uma ainda. A repetida vira
+  fragmentos, então o conjunto que sair é o que fica.
+- **Vale para os que já caíram,** sem migração: o conjunto sai da origem e da semente, não é gravado. Nenhum item mudou de
+  conjunto, e nenhum bichinho ganhou nem perdeu bônus na hora (três vestem peças que passaram a contar, sem fechar par).
+- **A exceção:** o comum da troca dos pesos (`troca:pesos`, dois restantes), que por regra só segura o poder e não soma nada.
+- **O degrau:** 2, ligar o que existe (o sorteio do ferreiro). Nenhum número mudou.
