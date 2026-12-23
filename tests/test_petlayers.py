@@ -438,3 +438,25 @@ def test_breu_matches_the_adult_shadow_golem_with_fire():
     for seq in plan["animations"].values():
         for layer in seq["overrides"].values():
             assert (folder / layer["src"]).is_file()
+
+
+def test_brotinho_sends_seeds_from_the_sprout():
+    folder = ART.parent / "brotinho"
+    plan = json.loads((folder / "manifest.json").read_text())
+
+    def look(stage="adulto", body="bolota", element="folha", affinity=None):
+        return petart.sprite(32, element, stage, poses=("idle",), body=body, element2=affinity).get("modular")
+
+    assert look()["model"] == plan["species"] == "brotinho"
+    assert not any(look(age) for age in ("filhote", "jovem", "veterano"))
+    assert not look(affinity="brasa") and not look(body="golem")
+    assert look(element="mare")["model"] == "bibi"
+    assert [layer["id"] for layer in plan["layers"]] == ["base", "body", "leaves", "light", "card"]
+    assert (folder / plan["layers"][-1]["src"]).is_file()
+    assert set(petart.POSES) | {"drink", "pick"} <= plan["animations"].keys()
+    for name, seq in plan["animations"].items():
+        if name in ("attack", "power", "critical"):
+            points = seq["frameData"][seq["releaseFrame"]]["anchors"]
+            assert points["projectile"][1] < points["eyes"][1]
+        for layer in seq["overrides"].values():
+            assert (folder / layer["src"]).is_file()
