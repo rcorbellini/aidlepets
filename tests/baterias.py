@@ -24,7 +24,7 @@ BATTERIES: list[tuple[str, str, str, tuple[str, ...]]] = [
      ("lair", "covil")),
     ("evento", "Evento e chefões",
      "o chefão de evento, a Reunião dos Filhos, a Rainha, as relíquias, o berrante, as sessões do painel e a Grande Ruptura",
-     ("event", "boss", "reunion", "queen", "relic", "chefoes", "petsessions", "petcall", "horn", "rupture", "petrupture",
+     ("event", "boss", "reunion", "queen", "relic", "chefoes", "petsessions", "petcall", "horn", "trombeta", "rupture", "petrupture",
       "ruptura", "brother")),
     ("arena", "Arena",
      "a arena contínua e o desafio: o ritmo, o alcance, a garra, as alianças, o suporte, o troféu e a Noite da Arena",

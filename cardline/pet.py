@@ -4028,6 +4028,10 @@ def view(con: sqlite3.Connection, owner_id: int, viewer: auth.User, now: float |
         # e por que ela não toca agora onde ele está (o botão fica desativado, com o motivo); só para quem tem trombeta
         pet["horn_why"] = (petsessions.horn_why(con, place, now)
                            if place in horn_at and petgear.mats(con, owner_id).get(petnoite.HORN_KEY, 0) else None)
+        owned = petgear.mats(con, owner_id)  # as trombetas guardadas, uma linha por forma (`petsessions.HORN_FORMS`)
+        pet["horns"] = [{"key": k, "label": f["label"], "form": f["form"], "n": owned[k], "calls": f["calls"], "long": f["long"],
+                         "why": (pet["horn_why"] if k == petnoite.HORN_KEY else petsessions.horn_why(con, place, now, k)) if place in horn_at else None}
+                        for k, f in petsessions.HORN_FORMS.items() if owned.get(k, 0)]
         pet["places"] = [{"key": k, "label": p["label"], "short": p.get("short", p["label"]), "text": p["text"], "here": k == place,
                           "min": p.get("min"), "locked": locked_for(state, k) and not (visit := petdefense.event_open(con, k, now)),
                           "visit": locked_for(state, k) and visit, "region": bool(p.get("region")), "found": k in state.get("found", []),
@@ -4860,6 +4864,7 @@ def market(con: sqlite3.Connection, user_id: int, now: float | None = None) -> d
             "chests": petshop.chests(con, user_id),
             "shops": petshop.view(con, user_id, state), "mats": petgear.mats(con, user_id),
             "horns": petshop.horn_stock(con, user_id, state, now),
+            "horn_ups": petshop.horn_ups(con, user_id, state),
             "berrante": {"label": petshop.BERRANTE_LABEL, "price": petshop.berrante_price(con, user_id, now), "week": petshop.week_open(con, user_id, "berrante", now),
                          "have": petgear.mats(con, user_id).get("berrante", 0)},
             "berrante_rancho": {"label": petshop.RANCH_HORN_LABEL, "price": petshop.RANCH_HORN_PRICE, "level": petshop.RANCH_HORN_LEVEL,
@@ -5082,25 +5087,52 @@ def act(con: sqlite3.Connection, user_id: int, action: str, arg: str | None = No
         with con:
             _save(con, row, state, now)
         return out
-    if action == "trombeta":  # a Trombeta do Desafiante (o prêmio do campeão da Noite da Arena): o chefão de evento para todos, aqui
+    if action == "trombeta":  # a Trombeta do Desafiante (o prêmio do campeão da Noite da Arena), na forma `arg`: o evento para todos, daqui
         from . import petlive, petsessions
-        place = state["place"]
-        if petgear.mats(con, user_id).get(petnoite.HORN_KEY, 0) < 1:
-            raise Limit("Você não tem a Trombeta do Desafiante: ela é o prêmio do campeão da Noite da Arena.")
+        place, key = state["place"], arg or petnoite.HORN_KEY
+        if key not in petsessions.HORN_FORMS:
+            raise ValueError("Essa trombeta não existe: as formas são " + _names(list(petsessions.HORN_FORMS)) + ".")
+        form = petsessions.HORN_FORMS[key]
+        missing = (f"Você não tem a {form['label']}: " + ("ela é o prêmio do campeão da Noite da Arena." if key == petnoite.HORN_KEY
+                                                       else "o ferreiro a faz, na Feira, com as trombetas da Noite da Arena."))
+        if petgear.mats(con, user_id).get(key, 0) < 1:
+            raise Limit(missing)
         try:
-            s = petsessions.horn(con, user_id, place, now)
+            s = petsessions.horn(con, user_id, place, now, key)
         except petsessions.Invalid as e:
             raise Limit(str(e)) from e
+        boss = petdefense.boss_the(petdefense.BOSSES[place])
+        came, tale = {  # o que quem tocou lê, e o que vai ao diário e ao aviso de todos
+            "evento": (f"{boss} chegou para todos, por uma hora. Se ele cair com você batendo, o seu baú traz", f"{boss} veio para todos, por uma hora"),
+            "reuniao": ("os três filhos chegaram para todos, por três horas. Se um cair com você batendo, o seu baú traz também",
+                        "a Reunião dos Filhos começou para todos, por três horas"),
+            "hora": ("a Hora dos Chefes começou para todos, com um chefão em cada lugar, por três horas. Se um cair com você batendo, o baú da Hora traz também",
+                     "a Hora dos Chefes começou para todos, com um chefão em cada lugar, por três horas"),
+        }[form["kind"]]
         with con:
-            if not petgear.take(con, user_id, petnoite.HORN_KEY, 1, "trombeta"):  # duas abas ao mesmo tempo: a sessão sai, a trombeta fica
+            if not petgear.take(con, user_id, key, 1, "trombeta"):  # duas abas ao mesmo tempo: a sessão sai, a trombeta fica
                 con.execute("DELETE FROM pet_sessions WHERE id = ?", (s["id"],))
                 petsessions.refresh(con)
-                raise Limit("Você não tem a Trombeta do Desafiante: ela é o prêmio do campeão da Noite da Arena.")
-            boss = petdefense.BOSSES[place]
-            _event(con, row, "boss", f"{row['name']} tocou a Trombeta do Desafiante {petdefense.IN[place]}, e {petdefense.boss_the(boss)} veio para todos, por uma hora.", now)
-        petlive.bump(place)
+                raise Limit(missing)
+            text = f"{row['name']} tocou a {form['label']} {petdefense.IN[place]}, e {tale}."
+            _event(con, row, "boss", text, now)
+            for r in con.execute(f"SELECT DISTINCT user_id FROM pets WHERE {LIVE} AND user_id != ?", (user_id,)).fetchall():  # é para todos: todos ficam sabendo
+                notify.add(con, r["user_id"], "pet", text, link="#/inicio/bichinho?aba=eventos")
+        for p in petsessions.places(key) if form["kind"] == "hora" else [place]:
+            petlive.bump(p)
+        return {"pose": "happy", "fx": {"kind": "vestir"}, "text": f"A trombeta soou {petdefense.IN[place]}: {came} um item épico ou melhor."}
+    if action == "melhorar_trombeta":  # a forma seguinte da trombeta, no ferreiro (`petshop.HORN_UP`)
+        from . import petsessions
+        with con:
+            con.execute("UPDATE pets SET updated_at = updated_at WHERE id = ?", (row["id"],))
+            row, state = _mine(con, user_id, now)
+            _at_market(row, state, now)
+            up = petshop.horn_up(con, row, state, arg)
+            petmetrics.count(con, row["user_id"], "feira", action, 1, up["moedas"])
+            _save(con, row, state, now)
+        form = petsessions.HORN_FORMS[arg]
         return {"pose": "happy", "fx": {"kind": "vestir"},
-                "text": f"A trombeta soou {petdefense.IN[place]}: {petdefense.boss_the(boss)} chegou para todos, por uma hora. Se ele cair com você batendo, o seu baú traz um item épico ou melhor."}
+                "text": f"O ferreiro fez a {form['label']}: tocada num lugar de defesa, ela chama {form['calls']} para todos, {form['long']}."}
     if action == "berrante_rancho":  # o Berrante do rancho (`petshop.RANCH_HORN`: ferreiro 7, um por semana)
         _at_market(row, state, now)
         with con:

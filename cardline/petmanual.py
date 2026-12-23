@@ -19,7 +19,7 @@ import re
 from . import pet, petarena, petcall, pethora, petlive, petnoite, petreunion, petsessions, petchest, petdefense, petdex, petgear, petgoals, petlair, petlegacy, petleague, petpower
 from . import petbehavior, petbond, petidentity, petlean, petmind, petmoments, petranch, petreunion, petshop, petskills, petsupport, pettalents
 
-VERSION = "2026.12.23.8"  # suba a cada revisão do texto (os programas usam para saber que precisam reler)
+VERSION = "2026.12.23.9"  # suba a cada revisão do texto (os programas usam para saber que precisam reler)
 PATH = "/api/pet/manual"
 
 
@@ -960,6 +960,18 @@ arca dela, no lugar:
 - Se ela for embora de pé, o ovo sai da chocadeira como veio, sem prêmio da Rainha."""
 
 
+def _horn_rows() -> str:
+    """As linhas da tabela das formas da Trombeta (`petsessions.HORN_FORMS`, `petshop.HORN_UP`)."""
+    rows = []
+    for key, f in petsessions.HORN_FORMS.items():
+        up = petshop.HORN_UP.get(key)
+        price = "é o prêmio do campeão da Noite" if up is None else ", ".join(
+            [petsessions.horn_count(k, n) for k, n in petshop.horn_up_cost(key).items()]
+            + [f"{_n(up['moedas'])} moedas", f"{_n(up['po'])} de pó"])
+        rows.append(f"| {f['form']}. {f['label']} | {f['calls']} | {_h(f['stay'])} | {price} |")
+    return "\n".join(rows)
+
+
 def _arena() -> str:
     label = {"abate": "o abate", "ajuda": "a ajuda", "time": "o abate de um aliado", "ultimo": "o último em pé"}
     pts = _and([f"{label.get(k, k)} {v}" for k, v in petarena.POINTS.items()])
@@ -1025,6 +1037,18 @@ cartão mostra **Tocar a trombeta**; longe, leve ele antes; quando ela não pode
 cartão diz o motivo e, se for o chefão de evento, a hora em que dá), chama na hora um chefão de evento para todos,
 por {_n(petsessions.HORN_STAY / 60)} minutos, fora das horas do chefão da agenda (ou depois que ele caiu). Quem bate nele leva o prêmio de sempre do
 chefão de evento; quem tocou leva também um item épico ou melhor, se ele cair com a conta batendo.
+
+**As três formas da trombeta.** O ferreiro, na Feira, sobe a forma dela (a linha aparece para quem guarda alguma):
+
+| Forma | O que chama, para todos | Quanto fica | O que o ferreiro pede |
+|---|---|---|---|
+{_horn_rows()}
+
+Todas tocam num lugar de defesa e gastam uma a cada toque. As formas 2 e 3 pedem que a janela inteira caiba antes do próximo
+chefão da agenda, então o melhor momento é logo depois que o de agora cai. A Reunião da trombeta é só dos três filhos, no
+lugar onde você tocou: a oferenda e a Rainha das Doze ficam na terça. A Hora da trombeta cabe uma vez por dia, não passa da
+meia-noite e espera os chefões chamados no covil acabarem. O prêmio de cada evento é o de sempre, para todos que baterem, e
+quem tocou leva mais um item épico ou melhor. Quando alguém toca, todas as contas recebem um aviso.
 
 **O resultado da Noite:** depois que ela acaba, o cartão da Arena mostra a sua colocação e o botão **Ver o resultado** (na
 primeira visita com o baú esperando, ele abre sozinho): o pódio, o seu prêmio (o que o baú tem, com o botão de abrir), o item
@@ -1238,7 +1262,7 @@ SECTIONS: list[dict] = [
      "`salvar_equipamento`, `usar_equipamento`, `apagar_equipamento`.", "sources": ("petgear", "petunique", "petlegacy", "petshop")},
     {"key": "feira", "title": "A feira", "summary": "As quatro barracas, o que cada nível abre e o ferreiro.", "body": _feira,
      "api": "`GET /api/pet/feira`. Com ele na feira: `comprar`, `vender`, `ferreiro` (o id do estoque), `investir` (a barraca), "
-     "`encomenda` (`tipo:gema`), `aposta`, `pedra_ferreiro`, `bau` (o tamanho), `berrante`, `berrante_reforco`, `berrante_comando`, `elixir`, `estilo`.",
+     "`encomenda` (`tipo:gema`), `aposta`, `pedra_ferreiro`, `melhorar_trombeta` (`trombeta_filhos` ou `trombeta_chefes`), `bau` (o tamanho), `berrante`, `berrante_reforco`, `berrante_comando`, `elixir`, `estilo`.",
      "sources": ("petshop", "pet", "petlook")},
     {"key": "chefoes", "title": "Os chefões", "summary": "O de evento, o Berrante, o covil e a Rainha das Doze.", "body": _chefoes,
      "api": "O de agora em `pet.event`. O covil: `GET /api/pet/lair` e `POST /api/pet/lair` com `place` e `tier`. A Rainha vem só pela "

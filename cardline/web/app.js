@@ -761,6 +761,9 @@ const PET_ITEM_ART = {
   // as três faíscas do lendário), mas reta na diagonal de canto a canto, mais longa que o chifre curvo deles, de chifre cor de mel
   // com a boca larga de ouro (o brilho de troféu) e a fita da Arena: o nó vermelho e as duas pontas, a vermelha e a azul
   trombeta: { c: { o: '#2a1206', h: '#ffd8a0', k: '#d07a3a', K: '#8a3e1c', D: '#a8501e', E: '#5a1e0a', y: '#ffe066', Y: '#c88a18', g: '#ffd54f', r: '#ee4a3c', R: '#a82424', b: '#4a8ae8', B: '#24509e' }, sparks: [[1, 1], [11, 8], [11, 0]], rows: ['......oooo..', '.....oyyyyo.', '....ohyEEDyo', '...ohkyEDDYo', '...ohkKyDDYo', '..ohkkKKyyyo', '..ohkKKKooo.', '.ohkrRoo....', 'ohkKorbo....', 'ygKooRBo....', 'oYo.oRoBo...', '.o...o..o...'] },
+  // as formas 2 e 3 da trombeta (23/12/2026)
+  trombeta_filhos: { c: { o: '#141e28', h: '#e8f4ff', k: '#9ab4c8', K: '#5a7488', D: '#3e586c', E: '#22323e', y: '#ffe066', Y: '#c88a18', g: '#ffd54f', r: '#ee4a3c', R: '#a82424', b: '#4a8ae8', B: '#24509e' }, sparks: [[1, 1], [11, 8], [11, 0]], rows: ['......oooo..', '.....oyyyyo.', '....ohyEEDyo', '...ohkyEDDYo', '...ohkKyDDYo', '..ohkkKKyyyo', '..ohkKKKooo.', '.ohkrRoo....', 'ohkKorbo....', 'ygKooRBo....', 'oYo.oRoBo...', '.o...o..o...'] },
+  trombeta_chefes: { c: { o: '#180a28', h: '#f0b8ff', k: '#8a48c0', K: '#4c2478', D: '#5e2c90', E: '#26103e', y: '#ffe066', Y: '#c88a18', g: '#ffd54f', r: '#ee4a3c', R: '#a82424', b: '#4a8ae8', B: '#24509e' }, sparks: [[1, 1], [11, 8], [11, 0]], rows: ['......oooo..', '.....oyyyyo.', '....ohyEEDyo', '...ohkyEDDYo', '...ohkKyDDYo', '..ohkkKKyyyo', '..ohkKKKooo.', '.ohkrRoo....', 'ohkKorbo....', 'ygKooRBo....', 'oYo.oRoBo...', '.o...o..o...'] },
 };
 function petItemCanvas(key) {  // o item em 12×12, como a comida: na lista, no botão e na vitrine
   const f = PET_ITEM_ART[key] || PET_ITEM_ART.berrante, cv = document.createElement('canvas'), c = cv.getContext('2d'); cv.width = cv.height = 12;
@@ -18277,6 +18280,15 @@ function petPinsHtml(p) {  // os lugares por cima do mapa: o nome, quantos bichi
       aria-pressed="${q.key === pick}" aria-label="${esc(say)}">${q.boss || q.loot || reu ? '<span class="petpinfigs">' : ''}${q.here ? petImg(p.sprite, 'petpinme') : q.away ? petImg(q.away.sprite, 'petpinme') : q.ghost ? petImg(q.ghost.sprite, 'petpinme petpinghost') : ''}${q.boss ? petBossPinImg(q.boss, q.key) : ''}${reu ? petReunionPinFigs(q.reunion) : ''}${q.loot ? petLootPinImg(q.loot) : ''}${q.boss || q.loot || reu ? '</span>' : ''}<b>${q.locked ? petIcon('cadeado') : ''}${q.cup ? `<i class="petpincup">${petIcon('taca')}</i>` : ''}${esc(q.label)}${front ? `<i class="petrupturepinval${front.purified ? ' clear' : ''}">${petIcon(front.purified ? 'feito' : 'frag')}${announced || front.purified ? '' : nint(front.corruption || 0)}</i>` : ''}${q.locked ? `<small> · nível ${nint(q.min)}</small>` : ''}${q.fresh ? '<i class="petpinnew">!</i>' : ''}${q.hours ? `<small> · ${q.hours} h</small>` : ''}${q.n ? `<i class="petpinn">${nint(q.n)}</i>` : ''}${q.boss?.called && q.boss.tier ? `<i class="petpintier">${PET_ROMAN[q.boss.tier] || q.boss.tier}</i>` : ''}${reu ? `<i class="petpinreu${q.reunion.now ? ' now' : ''}${q.reunion.offering ? ' queen' : ''}">${petIcon('coroa')}${q.reunion.now ? 'agora' : esc(petReuIn(q.reunion.starts_at).replace('em ', '').replace(/ \d+(h|min)$/, ''))}</i>` : ''}${q.night ? `<i class="petpinnoite${q.night.now ? ' now' : ''}">${petIcon('taca')}${q.night.now ? 'agora' : esc(petReuIn(q.night.starts_at).replace('em ', '').replace(/ \d+(h|min)$/, ''))}</i>` : ''}</b></button>`;
   }).join('');
 }
+// uma forma da Trombeta guardada (petsessions.HORN_FORMS): o que ela chama e o botão, ou por que não toca agora
+const petHornCalls = h => `Chama aqui, na hora, ${h.calls} para todos, ${h.long}. Se ${h.form === 1 ? 'ele' : 'um chefão'} cair com você batendo, o seu baú traz um épico ou melhor.`;
+function petHornRow(p, h, here) {
+  const why = here ? h.why : null;
+  return `<div class="petlootrow pethorn">${petItemImg(h.key, 'pethornimg')}<span class="petoptname"><b>${esc(`${h.label}${h.n > 1 ? ` ×${nint(h.n)}` : ''}`)}</b>
+    <small>${esc(why || (here ? petHornCalls(h) : p.trip ? `${p.name} está na expedição: a trombeta toca onde ele estiver.`
+      : `A trombeta toca onde ${p.name} estiver: leve ele para cá para tocar aqui.`))}</small></span>
+    ${here ? `<button type="button" class="btn small pethornsend" data-pet-act="trombeta" data-arg="${esc(h.key)}" data-write${why ? ' disabled' : ''}>Tocar a trombeta</button>` : ''}</div>`;
+}
 function petMapCardHtml(p) {  // o lugar escolhido: o que tem lá, o tempo, a defesa, quem está e o botão de ir (ou de mandar, na expedição)
   const key = petMapPick(p), t = (p.trips || []).find(x => x.key === key), why = p.trip ? `${esc(p.name)} está na expedição.` : p.asleep ? `${esc(p.name)} está dormindo: acorde-o para ir.` : '';
   if (t) return petTripCardHtml(p, t);  // a expedição é dos moradores do rancho (20/11/2026): o que ela traz, quem vai e quem está lá
@@ -18322,11 +18334,7 @@ function petMapCardHtml(p) {  // o lugar escolhido: o que tem lá, o tempo, a de
   // ele no lugar; longe, a linha diz para levá-lo
   // quando ela não toca agora (o chefão de evento na próxima hora, a Reunião, a Ruptura), o botão fica desativado com o motivo
   // (20/12/2026, o dono: "quando não der para tocar, dizer o motivo ... e desativar o botão")
-  const horns = p.arena_board?.night?.horns || 0, hornHere = x.here && !p.trip, hornWhy = hornHere ? p.horn_why : null;
-  const horn = horns && x.horn && !x.locked ? `<div class="petlootrow pethorn">${petItemImg('trombeta', 'pethornimg')}<span class="petoptname"><b>${esc(plural(horns, 'Trombeta do Desafiante guardada', 'Trombetas do Desafiante guardadas'))}</b>
-      <small>${esc(hornWhy || (hornHere ? 'Chama aqui, na hora, um chefão de evento para todos, por uma hora. Se ele cair com você batendo, o seu baú traz um épico ou melhor.'
-        : p.trip ? `${p.name} está na expedição: a trombeta toca onde ele estiver.` : `A trombeta toca onde ${p.name} estiver: leve ele para cá para chamar o chefão aqui.`))}</small></span>
-      ${hornHere ? `<button type="button" class="btn small pethornsend" data-pet-act="trombeta" data-write${hornWhy ? ' disabled' : ''}>Tocar a trombeta</button>` : ''}</div>` : '';
+  const horn = x.horn && !x.locked ? (p.horns || []).map(h => petHornRow(p, h, x.here && !p.trip)).join('') : '';
   return `<div class="petmapcard"><div class="petmapcardhead">${petPlaceImg(key)}<span class="petoptname"><b>${esc(x.label)}</b><small>${esc(kind)}</small></span>${x.here && !p.trip ? '<span class="kindchip">ele está aqui</span>' : ''}</div>
     ${chipsHtml}
     ${petRuptureFrontHtml(p, key)}
@@ -18524,8 +18532,8 @@ function petArenaNightHtml(N, p) {  // a Noite da Arena (09/12/2026): a de agora
   const hm = t => dtShort(t).split(' ').pop();
   const champ = N.last ? `<p class="kvnote petcommon">${esc(`Campeã da Noite de ${N.last.day}: ${N.last.champions.map(c => `${petOwner(c.owner)} (${c.titles}× campeã)`).join(' e ')}.`)}</p>` : '';
   const where = (p?.places || []).find(x => x.key === p?.place)?.label || 'aqui';
-  const horn = N.horns ? `<p class="kvnote petcommon pethorn">${petItemImg('trombeta', 'pethornimg')}<span>${esc(`${plural(N.horns, 'Trombeta do Desafiante guardada', 'Trombetas do Desafiante guardadas')}: chama um chefão de evento para todos, por uma hora, onde o seu bichinho está. Se ele cair com você batendo, o seu baú traz um épico ou melhor.`)}</span></p>
-    <button type="button" class="btn ghost small pethornsend" data-pet-act="trombeta" data-write>${petItemImg('trombeta', 'pethornimg')}${esc(`Tocar a trombeta (${where})`)}</button>` : '';
+  const horn = (p.horns || []).map(h => `<p class="kvnote petcommon pethorn">${petItemImg(h.key, 'pethornimg')}<span>${esc(`${h.label}${h.n > 1 ? ` ×${nint(h.n)}` : ''}: chama ${h.calls} para todos, ${h.long}, a partir de onde o seu bichinho está. O seu baú traz também um épico ou melhor.`)}</span></p>
+    <button type="button" class="btn ghost small pethornsend" data-pet-act="trombeta" data-arg="${esc(h.key)}" data-write${h.why ? ' disabled' : ''}>${petItemImg(h.key, 'pethornimg')}${esc(`Tocar a trombeta (${where})`)}</button>`).join('');
   const mine = N.titles ? `<p class="kvnote petcommon">${esc(`Sua conta já foi campeã da Noite ${N.titles}×.`)}</p>` : '';
   const result = N.result ? `<button type="button" class="btn ghost small" data-pet-night>${petIcon('taca')} ${esc(`Resultado da Noite de ${N.result.day}`)}</button>` : '';
   if (!N.live) return `<div class="pettriphead"><b>${esc(N.label)} ${infoBtn(petNightRules(N), 'Como funciona a Noite')}</b><small>${esc(`${dtShort(N.starts_at)} até ${hm(N.ends_at)}`)}</small></div>
@@ -18785,7 +18793,7 @@ function petAgendaRow(x, live) {
     : x.kind === 'rainha' ? 'Rainha das Doze' : x.kind_label;
   // quem chamou (o covil, a Rainha das relíquias e a Trombeta): o bichinho, e o @ só quando a conta é visível para quem olha
   const by = x.by && !x.by.mine && (x.by.pet || x.by.handle) ? ` por ${[x.by.pet, x.by.handle && `(${x.by.handle})`].filter(Boolean).join(' ')}` : '';
-  const who = x.kind === 'reuniao' ? petAnd(bosses.map(b => b.label)) : x.kind === 'covil' ? `Chamado no covil${by}`
+  const who = ['reuniao', 'hora'].includes(x.kind) && x.by ? `Trombeta${by}` : x.kind === 'reuniao' ? petAnd(bosses.map(b => b.label)) : x.kind === 'covil' ? `Chamado no covil${by}`
     : x.kind === 'trombeta' ? `Trombeta${by}` : x.kind === 'rainha' && by ? `Chamada${by}` : x.kind === 'evento' && live ? 'Chefão de evento' : '';
   let state;
   if (live) {
@@ -21024,6 +21032,15 @@ function petShop(stall) {  // a feira: as barracas num seletor, quem atende e o 
         : '<small class="muted">amanhã tem</small>')).join('');
     return rows ? `<ul class="petshoplist">${rows}</ul>` : '';
   };
+  const hornUps = here => {  // as formas da Trombeta do Desafiante (petshop.HORN_UP): só para quem guarda alguma
+    const list = m?.horn_ups || [];
+    if (!list.length) return '';
+    const rows = list.map(u => petCardRow('lendaria', petItemImg(u.key, 'petmini petgearimg', 48), esc(u.label),
+      `${petRarChip('lendaria', 'Lendário')} ${petSpans([`forma ${u.form}`, `tem ${nint(u.have)}`])}`,
+      `<small>${esc(`Chama ${u.calls} para todos, ${u.long}.`)}</small><small>${esc(`Pede ${petAnd([...u.horns.map(h => `${h.label} (tem ${nint(h.have)})`), `${nint(u.po)} de pó (tem ${nint(u.po_have)})`])}.`)}</small>`,
+      here ? price(u.coins, `data-horn-up="${u.key}"${u.can ? '' : ' disabled'}`, u.label, 'Melhorar') : cost(u.coins))).join('');
+    return `${kvHead('Melhorar a trombeta')}<ul class="petshoplist">${rows}</ul>`;
+  };
   const smithMore = here => {  // o ferreiro de nível alto: a encomenda, a pedra e a aposta
     const lv = m?.shops?.ferreiro?.level || 1, x = m?.smith_more;
     if (!x || lv < 3) return '';
@@ -21078,7 +21095,7 @@ function petShop(stall) {  // a feira: as barracas num seletor, quem atende e o 
         `${g.bonus.length ? `<b>${petSpans(g.bonus.map(b => `+${nint(b.value)}% de ${b.label}`))}</b>` : ''}<small>${petSpans([g.set.label, ...(g.match ? ['a pedra combina com o elemento'] : [])])}</small>${petGearEffect(g)}`,
         g.sold ? '<small class="muted">vendido</small>' : here ? price(g.price, `data-smith="${i}"${m.coins < g.price ? ' disabled' : ''}`, g.name) : cost(g.price))).join('')}</ul>
       <p class="kvnote">O estoque muda todo dia e acompanha o nível dele. O que você compra vai para o baú (${nint(m.chest)} de ${nint(m.cap)}). O lendário não se vende: só se acha, ou sai da aposta.</p>
-      ${horn(here) + extraHorns(here)}${smithMore(here)}${level(st, here)}`;
+      ${horn(here) + extraHorns(here) + hornUps(here)}${smithMore(here)}${level(st, here)}`;
     if (!looks) return '<p class="kvnote">Carregando…</p>';
     const chests = `${kvHead('Baú maior')}<p class="kvnote">O baú guarda ${plural(m.cap, 'item', 'itens')} (${nint(m.chest)} ocupados). O maior é uma compra só, para a conta toda.</p>
       <ul class="petshoplist">${m.chests.map(c => `<li>${petChestImg(c.size)}<span class="petoptname"><b>Baú de ${nint(c.size)} lugares</b><small>${c.owned ? 'é seu' : c.open ? 'uma vez por conta' : `abre no nível ${nint(c.level)} do ateliê`}</small></span>
@@ -21127,8 +21144,8 @@ ${level(st, here)}`;
     if (ev.target.closest('[data-go]')) { $('#dlg').close(); petAct('ir', 'feira'); return; }
     const buy = ev.target.closest('[data-buy]'), look = ev.target.closest('[data-look]'), smith = ev.target.closest('[data-smith]');
     const invest = ev.target.closest('[data-invest]'), order = ev.target.closest('[data-order]'), stone = ev.target.closest('[data-stone]'), gamble = ev.target.closest('[data-gamble]'), horn = ev.target.closest('[data-horn]');
-    const sold = ev.target.closest('[data-sell]'), chest = ev.target.closest('[data-chest]'), elixir = ev.target.closest('[data-elixir]');
-    const btn = buy || look || smith || invest || order || stone || gamble || horn || sold || chest || elixir;
+    const sold = ev.target.closest('[data-sell]'), chest = ev.target.closest('[data-chest]'), elixir = ev.target.closest('[data-elixir]'), hornUp = ev.target.closest('[data-horn-up]');
+    const btn = buy || look || smith || invest || order || stone || gamble || horn || hornUp || sold || chest || elixir;
     if (!btn || btn.disabled || busy) return;
     let req = null;
     if (invest) {
@@ -21137,6 +21154,11 @@ ${level(st, here)}`;
       req = { action: 'investir', arg: invest.dataset.invest };
     } else if (order) req = { action: 'encomenda', arg: `${$('[data-order-kind]').value}:${$('[data-order-gem]')?.value || ''}:${$('[data-order-set]').value}` };
     else if (stone) req = { action: 'pedra_ferreiro', arg: null };
+    else if (hornUp) {
+      const u = m.horn_ups.find(k => k.key === hornUp.dataset.hornUp);
+      if (!await ask(`Fazer a ${u.label}?`, { text: `Gasta ${petAnd([...u.horns.map(h => h.label), plural(u.coins, 'moeda', 'moedas'), `${nint(u.po)} de pó`])}. As trombetas gastas não voltam.`, ok: 'Melhorar' })) return;
+      req = { action: 'melhorar_trombeta', arg: u.key };
+    }
     else if (horn) {
       if (horn.dataset.horn === 'berrante_rancho' && !await ask('Comprar o Berrante do rancho?', { text: `Custa ${plural(m.berrante_rancho.price, 'moeda', 'moedas')}, e o ferreiro vende um por semana.`, ok: 'Comprar' })) return;
       req = { action: horn.dataset.horn || 'berrante', arg: null };
