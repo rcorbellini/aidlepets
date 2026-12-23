@@ -70,7 +70,8 @@ PAINT = r"""
   if (part === 'habilidades') {  // as habilidades da build, pela camada da luta: quem soltou (o volume) à esquerda e o alvo à direita
     const logs = { furia: [[1, 0, 'furia', 0, 7]], tiro: [[1.8, 0, 'tiro', 1]], cambalhota: [[1, 0, 'cambalhota', 1]],
       leque: [[1, 0, 'leque', 0, 7]], meteoro: [[2, 0, 'meteoro', 2]], avatar: [[1, 0, 'avatar', 0, 7]],
-      investida: [[1, 0, 'investida', 2]], brado: [[1, 0, 'brado', 3]], carapaca: [[1, 0, 'carapaca', 0], [5, 0, 'carapaca', 2, 120]] };
+      investida: [[1, 0, 'investida', 2]], brado: [[1, 0, 'brado', 3]], carapaca: [[1, 0, 'carapaca', 0], [5, 0, 'carapaca', 2, 120]],
+      casca_emprestada: [[1, 0, 'casca_emprestada', 1, 1, 5]], abraco: [[1, 0, 'abraco', 1, 1, 4]], compasso: [[1, 0, 'compasso', 0, 7]] };
     const elOf = { leque: 'raio', meteoro: 'brasa', avatar: 'mare' };
     for (const [key, log] of Object.entries(logs)) {
       const span = petAbilitySpan(log, 0), a0 = span[0] - .15, a1 = span[1];
@@ -82,7 +83,7 @@ PAINT = r"""
         for (const [bx, by, col] of [[fx, fy, '#5a5068'], [tx, ty, '#7a3a3a']]) things.push({ y: by, draw: () => {
           x.globalAlpha = .25; petDisc(x, '#000', bx, by, 7, 1); x.globalAlpha = 1;
           petPx(x, '#2a2430', bx - 7, by - 21, 14, 21); petPx(x, col, bx - 6, by - 20, 12, 19); } });
-        petAbilityLayer(things, x, log, time, Math.floor(time * 8), { foot: () => [fx, fy], top: () => fy - 21, el: () => elOf[key] || 'brasa',
+        petAbilityLayer(things, x, log, time, Math.floor(time * 8), { foot: i => i ? [tx, ty] : [fx, fy], top: () => fy - 21, el: () => elOf[key] || 'brasa',
           foe: () => [tx, ty - 10], land: () => [tx, ty], dir: () => 1 });
         things.sort((p, q) => p.y - q.y).forEach(t => t.draw());
         return c;

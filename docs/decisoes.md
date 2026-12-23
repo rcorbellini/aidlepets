@@ -3287,3 +3287,29 @@ direita) e a B (as trilhas: um galho por vez, um talento por linha), e escolheu 
   sair diferente depois de o servidor reiniciar.
 - **O conserto:** cada número da situação tem uma grafia só (`_think`). A régua dá o mesmo resultado com 1, 3 e 8 processos, e
   a trombeta contra a main não muda nada nas três réguas. Nenhuma regra nem número de equilíbrio mudou.
+
+## O suporte com pedras-chave e habilidades (23/12/2026, pedido do dono)
+
+O dono: "Hoje o suporte tá sem as habilidade de marco de 20 e 40 pontos e sem os poderes que pode fica alternando igual as outras
+builds, faz 2 propostas aí". Entre o **Socorrista** (mantém o time de pé) e o **Maestro** (faz o time bater mais), escolheu o
+Socorrista, com o Compasso do Maestro no lugar do Mutirão, e aprovou a ajuda valer pela vida do suporte.
+
+- **O problema medido:** a cura e a bolha cresciam com o golpe e o poder dele, que são fracos. No 400, a cura valia menos de 1% da vida
+  do amigo, e pôr habilidades em cima disso quase não mudava nada (de 21% para 21 a 26% de vitórias em dupla no 120).
+- **O degrau:** 4, estender. A Triagem e o Transborda mudam a cura e a bolha que existem; a Casca é a Carapaça, o Abraço é o Ombro
+  Amigo, e o Compasso é o ritmo da Fúria. Nenhum recurso novo.
+
+| Medida | Antes | Só as pedras | Com habilidade |
+|---|---|---|---|
+| Arena em dupla, nível 120 (vitórias) | 21% | 34% | 32 a 39% |
+| Arena em dupla, nível 200 | 17% | 25% | 23 a 25% |
+| Arena em dupla, nível 400 | 12% | 16% | 16 a 17% |
+| Reunião, nível 400: o dano que um suporte a mais soma à sala | +7% | +24% | +18 a +29% |
+| Reunião, nível 400: as quedas da sala por rodada | 4,56 | 2,75 | 2,53 a 3,08 |
+| Chefão de evento, nível 400: o dano da sala | +4% | +7% | +5 a +17% |
+
+- **Como foi medido:** a arena com 540 lutas por número, contra duplas sem suporte (a margem é de uns 4 pontos); a Reunião e o evento com
+  36 lutas por número, numa sala de golpe, arcano e tanque. O muro da defesa em dupla quase não muda.
+- **O que fica em aberto:** na arena o suporte segue o mais fraco das duplas, e com um tanque não vence quase nunca. O um contra um dele
+  continua sem força, por decisão de 15/12.
+- **Recusados:** o Mutirão (parecido com as pedras) e o Maestro inteiro (na arena não mudava nada).

@@ -31,7 +31,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from cardline import pet, petarena, petbrain, petfighter, petgear, petpower, petsupport, pettalents, petunique  # noqa: E402
+from cardline import pet, petarena, petbrain, petfighter, petgear, petpower, petskills, petsupport, pettalents, petunique  # noqa: E402
 
 petfighter.SHADOW_SECS = float("inf")  # a bateria não confere o lutador ao lado: o paralelo é do jogo de verdade
 
@@ -245,7 +245,7 @@ def support_match(job):
     now = NOW + k * 3 * 3600
     for i, role in enumerate(roles):
         element = wheel[(k + i % half) % len(wheel)]
-        kit = tree_kit(role, level, element=element)
+        kit = petskills.tree_kit(role, level, element) if petskills.ON else tree_kit(role, level, element=element)  # a árvore do jogo
         trained = make(7 * k + i + 1, level=level, gear=gear, build=training[role], **kit)
         fighters.append(petarena.fighter(*trained, now))
     if k % 2:

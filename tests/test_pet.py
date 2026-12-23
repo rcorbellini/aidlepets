@@ -9039,7 +9039,7 @@ def _garra_seen(monkeypatch) -> list:
 
 @pytest.mark.parametrize("model", [1.0, 0.0])
 def test_the_garra_stays_between_zero_and_the_top_with_every_skill(skills_on, monkeypatch, model):
-    """Com cada uma das nove habilidades (a rede sempre no especial), a habilidade sai e a garra nunca fica negativa nem passa do
+    """Com cada uma das habilidades (a rede sempre no especial), a habilidade sai e a garra nunca fica negativa nem passa do
     máximo. No modelo da v2 (1, o dono, 16/12/2026) o máximo é de dois poderes para todos; no de antes (0), o preço do poder, ou
     dois poderes para o Meteoro. Antes do contrato, os seis segundos do Avatar guardavam a garra sem teto, e os poderes saíam um
     atrás do outro no fim do modo (G3)."""
@@ -9052,7 +9052,8 @@ def test_the_garra_stays_between_zero_and_the_top_with_every_skill(skills_on, mo
         assert me["skill"]["key"] == key
         foes = 1 if key == "furia" else 2  # a Fúria pede acertos seguidos no mesmo alvo
         others = [_sturdy(petarena.fighter(ROW | {"id": 2 + k, "seed": 8 + k}, _skilled("golpe", 0), [], T0)) for k in range(foes)]
-        _, rp = petarena.brawl([me] + others, [0] + [1] * foes, T0, 5)
+        mates = [_sturdy(petarena.fighter(ROW | {"id": 9, "seed": 19}, _skilled("golpe", 0), [], T0))] if spec["build"] == "suporte" else []  # a ajuda pede um amigo
+        _, rp = petarena.brawl([me] + others + mates, [0] + [1] * foes + [0] * len(mates), T0, 5)
         assert [s for s in rp.get("skills", []) if s[1] == 0], key
         top = skills_on.GARRA_TOP if model == 1 or key == "meteoro" else 1
         assert seen and all(-1e-9 <= charge <= top * cost + 1e-9 for charge, cost in seen), key
@@ -9349,7 +9350,7 @@ def test_the_skill_enters_the_defense_and_boss_sheets_only_with_the_key_on():
         petskills.disable()
 
 
-@pytest.mark.parametrize("key", ["furia", "tiro", "cambalhota", "leque", "meteoro", "avatar", "investida", "brado", "carapaca"])
+@pytest.mark.parametrize("key", ["furia", "tiro", "cambalhota", "leque", "meteoro", "avatar", "investida", "brado", "carapaca", "compasso"])
 def test_each_skill_fires_in_the_defense_and_against_the_bosses(skills_on, key):
     """O P1: cada uma das nove sai na defesa e nos chefões, no Automático (pronta e na ocasião dela, `petskills.FIELDS`). O Leque
     pede dois alvos: contra um chefão sozinho não sai, mas sai na Reunião; a Cambalhota, a Carapaça e o Brado pedem quem morda: no
@@ -9370,7 +9371,7 @@ def test_each_skill_fires_in_the_defense_and_against_the_bosses(skills_on, key):
     for place in ("praca", "forte"):
         f = petdefense.fighter(ROW, _skilled(build, 30, key) | {"place": place}, [], T0, True, place)
         mate = petdefense.fighter(ROW | {"id": 2, "seed": 9}, _skilled("golpe", 30) | {"place": place}, [], T0, True, place)
-        uses = petdefense.simulate(place, 60, [f, mate] if key == "brado" else [f], seed="t")["skill_uses"][0]  # o Brado pede um amigo
+        uses = petdefense.simulate(place, 60, [f, mate] if key in ("brado", "compasso") else [f], seed="t")["skill_uses"][0]  # o Brado pede um amigo
         assert (uses.get(key, 0) >= 1) == (place == "praca" or key not in ("cambalhota", "carapaca", "brado"))
     if key == "brado":  # sozinho na sobrevivência ele já leva todas as mordidas: o Brado não gasta a garra à toa
         f = petdefense.fighter(ROW, _skilled(build, 30, key) | {"place": "praca"}, [], T0, True, "praca")

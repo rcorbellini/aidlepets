@@ -4758,8 +4758,10 @@
   "aid_reserve": 0,
   "aid_share": 0,
   "aid_shield": 0,
+  "aid_spill": 0,
   "aid_step": 0,
   "aid_tide": 0,
+  "aid_triage": 0,
   "atirador": 0.0,
   "basic_chance": 0.0,
   "bleed": 0.0,
@@ -6050,6 +6052,21 @@
    "trait": "disciplinado",
    "tree_only": true
   },
+  "transborda": {
+   "build": "suporte",
+   "cost": 4,
+   "label": "Cura que Transborda",
+   "mark": "estrela",
+   "mod": {
+    "aid_spill": 1.42857,
+    "hp": 0.860265
+   },
+   "need": 40,
+   "text": "A cura que passa da vida cheia vira bolha, até 15% da vida do amigo. A vida dele fica 10% menor.",
+   "tier": "pedra",
+   "trait": "valente",
+   "tree_only": true
+  },
   "transbordo": {
    "build": "arcano",
    "label": "Transbordo",
@@ -6060,6 +6077,20 @@
    "text": "Quando o poder derruba o alvo principal, parte do dano que sobrou passa para outro inimigo atingido pelo mesmo estouro.",
    "tier": "raro",
    "trait": "curioso",
+   "tree_only": true
+  },
+  "triagem": {
+   "build": "suporte",
+   "cost": 4,
+   "label": "Triagem",
+   "mark": "estrela",
+   "mod": {
+    "aid_triage": 1.42857
+   },
+   "need": 20,
+   "text": "A cura e a bolha passam a valer pela vida dele, e não pelo golpe e o poder: a cura vale até 4% da vida dele, e a bolha, 7%. Com um amigo abaixo de metade da vida, todo golpe vira cura.",
+   "tier": "pedra",
+   "trait": "valente",
    "tree_only": true
   },
   "vastidao": {
@@ -6565,6 +6596,11 @@
   2,
   2
  ],
+ "petsupport.SKILL_LOW": 0.7,
+ "petsupport.SPILL_TOP": 0.15,
+ "petsupport.TRIAGE_HIT": 0.05,
+ "petsupport.TRIAGE_LOW": 0.5,
+ "petsupport.TRIAGE_POWER": 0.08,
  "pettalents.CAP": 80,
  "pettalents.GATES": {
   "1": [
