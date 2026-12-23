@@ -2699,7 +2699,11 @@ def uses_native_sprite(body: str, element: str) -> bool:
     return body == petcuia.BODY or (model is not None and element == model.ELEMENT)
 
 
+NURSERY = {("quadrupede", "folha"): "samambaia", ("fantasma", "sombra"): "luar"}
 MODULAR_SPECIES = {
+    ("bolota", "rocha"): "mino",
+    ("golem", "sombra"): "breu",
+    ("bolota", "folha"): "brotinho",
     ("bipede", "brasa"): "dante-veterano",
     ("bipede", "rocha"): "dragao-rocha",
     ("golem", "brasa"): "leiteiro",
@@ -2721,14 +2725,8 @@ def sprite(seed: int, element: str, stage: str, form: str | None = None, poses: 
     if body != petcuia.BODY:
         body = body if body in BODIES else body_of(seed, element)
     modular = MODULAR_SPECIES.get((body, element))
-    # O primeiro kit do Mino só cobre o veterano sem uma segunda afinidade.
-    if (body, element, stage) == ("bolota", "rocha", "veterano") and element2 in (None, "neutro", element):
-        modular = "mino"
-    # O veio de Brasa faz parte do corpo do Breu. As outras afinidades mantêm a própria arte.
-    if (body, element, element2, stage) == ("golem", "sombra", "brasa", "adulto"):
-        modular = "breu"
-    if (body, element, stage) == ("bolota", "folha", "adulto") and element2 in (None, "neutro", element):
-        modular = "brotinho"
+    if stage == "filhote" and (body, element) in NURSERY:
+        modular = NURSERY[body, element]
     # Os itens continuam no inventário e no combate. A ilustração da espécie conserva o corpo livre.
     if modular:
         gear = None

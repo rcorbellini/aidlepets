@@ -13,8 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / "cardline/web/pets/jougofix"
 ELEMENTS = ("folha", "brasa", "mare", "rocha", "raio", "sombra")
 STAGES = ("child", "young", "adult", "veteran")
-# A largura do casco vem do desenho da idade; o cristal e as folhas podem ultrapassá-la.
-SCALES = (1.40, 1.47, 1.42, 1.20)
+PIXEL = (4, 6, 8, 8)
 SKIN = ("#073f45", "#087575", "#119995", "#21c4ac", "#6de5c5")
 SIZE = 384
 GROUND = (192, 365)
@@ -47,6 +46,7 @@ STANCES = {
 LOOPS = {"idle", "walk", "run", "sleep", "watch", "eat", "blink", "happy", "angry"}
 DURATIONS = {
     "idle": 190,
+    "blink": 90,
     "walk": 140,
     "run": 85,
     "sleep": 260,
@@ -55,36 +55,99 @@ DURATIONS = {
 }
 
 
+# Os atlas repetidos compartilham a mesma imagem. A postura e o tempo vêm da ação.
+TRACK = {
+    "run": "walk",
+    "dodge": "walk",
+    "critical": "attack",
+    "drink": "eat",
+    "hurt": "blink",
+    "defeat": "sleep",
+    "happy": "cheer",
+    "victory": "cheer",
+    "watch": "idle",
+    "angry": "guard",
+    "sad": "sleep",
+}
+
+
+def articulation(track, i):
+    """O movimento interno na grade é o mesmo que guia os encaixes da cena."""
+    if track == "walk":
+        return dict(stride=(0, 2, 0, -2)[i], flare=(0, 1, 0, -1)[i], breath=i % 2)
+    if track == "attack":
+        return dict(
+            breath=(0, -2, 1, 0)[i],
+            charge=(0, 1, 2, 0)[i],
+            flare=(0, -2, 2, 1)[i],
+            reach=(0, -2, 2, 0)[i],
+            mood="fierce" if i in (1, 2) else "",
+        )
+    if track == "power":
+        return dict(
+            breath=(0, -1, 1, 0)[i],
+            charge=(0, 2, 3, 1)[i],
+            flare=(0, 1, 2, -1)[i],
+            closed=i == 1,
+        )
+    if track == "pick":
+        return dict(
+            reach=(0, 1, 3, 0)[i], flare=(0, -1, 1, 0)[i], breath=(0, 0, 1, 0)[i]
+        )
+    if track == "blink":
+        return dict(closed=i == 1, breath=(0, 0, 1, 0)[i])
+    if track == "eat":
+        return dict(
+            mood="bite" if i in (1, 2) else "", breath=(0, -1, -2, 0)[i], closed=i == 2
+        )
+    if track == "guard":
+        return dict(breath=(0, -1, -2, -2)[i], mood="fierce", flare=(0, 0, -1, -2)[i])
+    if track == "cheer":
+        return dict(
+            breath=(0, 1, 1, 0)[i],
+            flare=(0, 1, 2, 0)[i],
+            closed=i in (1, 2),
+            reach=(0, 1, 2, 0)[i],
+        )
+    if track == "sleep":
+        return dict(closed=True, breath=(-2, -2, -1, -1)[i], flare=(0, 1, 1, 0)[i])
+    return dict(breath=(0, 0, 1, 1)[i], flare=(0, 1, 0, -1)[i])
+
+
 def textures(row, folder, element):
     """Conserva o enquadramento da prancha e pinta a animação na grade dos contornos."""
     rest = body(row, element).getbbox()
     # A caixa em repouso permanece fixa; o passo pode passar da borda dela.
     # O pixel quadrado do mestre ocupa um bloco inteiro no atlas.
     # Adulto e veterano chegam a um pixel por célula no retrato de 48 px.
-    sx = sy = (4, 6, 8, 8)[row]
-    for track in ("idle", "walk", "sleep"):
+    sx = sy = PIXEL[row]
+    for track in sorted({TRACK.get(pose, pose) for pose in STANCES}):
         atlas = Image.new("RGBA", (SIZE * 4, SIZE))
         for i in range(4):
-            stride = (0, 2, 0, -2)[i] if track == "walk" else 0
-            breath = (0, 0, 1, 1)[i] if track != "walk" else 0
-            source = body(
-                row, element, closed=track == "sleep", stride=stride, breath=breath
-            )
+            source = body(row, element, **articulation(track, i))
             box = source.getbbox()
             left = round(GROUND[0] + (box[0] - (rest[0] + rest[2]) / 2) * sx)
             top = round(GROUND[1] + (box[1] - rest[3]) * sy)
             right = round(GROUND[0] + (box[2] - (rest[0] + rest[2]) / 2) * sx)
             bottom = round(GROUND[1] + (box[3] - rest[3]) * sy)
+            if not (0 < left < right < SIZE and 0 < top < bottom < SIZE):
+                raise ValueError(
+                    f"Reveja o recorte do Jougofix em {row}, {element}, {track}, quadro {i}."
+                )
             frame = source.crop(box).resize(
                 (right - left, bottom - top), Image.Resampling.NEAREST
             )
             atlas.alpha_composite(frame, (SIZE * i + left, top))
         atlas.save(folder / f"{track}-{element}.webp", lossless=True, method=4)
-    return (rest[2] - rest[0]) * sx, (rest[3] - rest[1]) * sy
+    return rest
 
 
-def frame(row, size, pose, stance):
-    w, h = size
+def frame(row, bounds, pose, stance, i):
+    x0, y0, x1, y1 = bounds
+    scale = PIXEL[row]
+    w, h = (x1 - x0) * scale, (y1 - y0) * scale
+    movement = articulation(TRACK.get(pose, pose), i)
+    breath, reach = movement.get("breath", 0), movement.get("reach", 0)
     dx, dy, degrees = stance
     angle = math.radians(degrees)
     cosine, sine = math.cos(angle), math.sin(angle)
@@ -95,10 +158,14 @@ def frame(row, size, pose, stance):
             round(365 + dy + x * sine + y * cosine),
         ]
 
-    eye = -(36, 49, 55, 94)[row] * SCALES[row]
-    face = at(w * 0.28, eye)
-    mouth = at(w * 0.42, eye + w * 0.064)
-    front = at(w * 0.43, -w * 0.06)
+    # O centro da textura muda com o leque. A boca e a luz nascem nas células
+    # desenhadas e passam pela mesma rotação do casco.
+    def pixel(x, y):
+        return at((x + 0.5 - (x0 + x1) / 2) * scale, (y + 0.5 - y1) * scale)
+
+    face = pixel(32, 30 - breath)
+    mouth = pixel(34, 34 - breath)
+    front = pixel(39 + reach, 40 - max(0, reach))
     anchors = {
         "root": {"x": 192 + dx, "y": 365 + dy, "rotation": degrees},
         "head": face,
@@ -107,7 +174,7 @@ def frame(row, size, pose, stance):
         "handLeft": at(w * 0.09, -w * 0.06),
         "handRight": front,
         "mouth": mouth,
-        "projectile": at(w * 0.07, -h * 0.91),
+        "projectile": pixel((21, 20, 19, 19)[row], (18, 14, 9, 9)[row] - breath),
         "card": at(-w * 0.31, -h * 0.95),
         "mantle": dict(zip(("x", "y"), at(-w * 0.22, -w * 0.44)), rotation=degrees),
         "contact": front if pose == "pick" else mouth,
@@ -210,24 +277,27 @@ def manifest(folder, stage, row, sizes):
         atlas=True,
         **source("idle"),
     )
+    # O emblema de Folha usa as mesmas medidas de scripts/bichinho_emblemas.py.
+    suffix = ("-child", "-young", "", "")[row]
     card = {
         "id": "card",
-        "src": ("../" if stage == "adult" else "../../") + "taku/card.png",
+        "src": ("../" if stage == "adult" else "../../")
+        + f"emblemas/folha{suffix}.png",
         "z": 60,
         "op": "ADD",
         "anchor": "card",
-        "x": -12,
-        "y": -15,
+        "x": (-65, -78, -89, -89)[row],
+        "y": (-55, -55, -47, -47)[row],
         "when": {"card": True},
     }
     animations = {}
     for pose, beats in STANCES.items():
         data = []
-        for beat in beats:
-            entry = frame(row, sizes["folha"], pose, beat)
+        for i, beat in enumerate(beats):
+            entry = frame(row, sizes["folha"], pose, beat, i)
             # As silhuetas têm larguras e alturas próprias, inclusive a nadadeira alta de Maré.
             entry["anchorOverrides"] = {
-                e: frame(row, sizes[e], pose, beat)["anchors"] for e in ELEMENTS[1:]
+                e: frame(row, sizes[e], pose, beat, i)["anchors"] for e in ELEMENTS[1:]
             }
             data.append(entry)
         seq = {
@@ -236,10 +306,9 @@ def manifest(folder, stage, row, sizes):
             "frameDurationMs": DURATIONS.get(pose, 125),
             "frameData": data,
         }
-        if pose in {"walk", "run", "attack", "critical", "dodge", "pick"}:
-            seq["overrides"] = {"base": source("walk")}
-        elif pose in {"sleep", "blink", "defeat"}:
-            seq["overrides"] = {"base": source("sleep")}
+        track = TRACK.get(pose, pose)
+        if track != "idle":
+            seq["overrides"] = {"base": source(track)}
         if pose in {"attack", "critical", "power"}:
             seq["releaseFrame"] = 2
         if pose in {"drink", "pick"}:
