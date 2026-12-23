@@ -1508,3 +1508,18 @@ a data em que as frentes aparecem no mapa. A partir da prévia, a linha leva aos
 
 O resultado abre em diálogo no padrão da Noite da Arena. Pódio, participantes e destaques selecionam a ficha de luta.
 O resultado coletivo e o baú ficam acima, e o percurso das frentes vem depois das contribuições.
+
+### O desfecho da Rainha das Doze (22/12/2026)
+
+O dono: "a parte do resultado da batalha da rainha tá ruim, não tem um ranking, não informa quem foi que mais contribuiu (...)
+Esse é o maior evento do jogo e não teve um desfecho final, foi muito anti climax". O diálogo (`openQueenReport`,
+`GET /api/pet/reuniao/rainha`) parte do resultado da Noite da Arena e responde, nesta ordem: ela caiu? A relíquia saiu, e para
+quem? Quem mais contribuiu? O que eu ganhei? O que cada um levou?
+
+- **A cena em cima** (`petQueenStage`) é o clímax: tocar nela pula para o fim, e com "reduzir movimento" ela abre no fim.
+- **A relíquia tem sempre um bloco**, mesmo quando não sai: o cartão do lendário quando sai; as três em silhueta, sem cor de
+  raridade, quando não sai. Só quem ofereceu as doze concorre, e o texto diz quem foi.
+- **O prêmio de cada um fica na linha dele**, sem precisar tocar. Só o lendário tem cor; moedas, pó e fragmentos são ícone,
+  número e palavra curta. O toque abre a ficha de luta embaixo.
+- **Abre sozinho uma vez** para quem lutou, 15 s depois da queda e com o prêmio já pago (`petQueenAuto`), nunca por cima de outro
+  diálogo. Depois fica uma semana em Eventos, no aviso do sino e na arca dela.

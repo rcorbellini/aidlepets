@@ -17,7 +17,7 @@ from fastapi.openapi.utils import get_openapi
 
 from . import auth
 
-VERSION = "2026.12.22.5"  # suba quando o contrato mudar (rota, corpo, ação, campo da resposta ou o texto do guia)
+VERSION = "2026.12.22.6"  # suba quando o contrato mudar (rota, corpo, ação, campo da resposta ou o texto do guia)
 CHARGE_REPLAY = (" Nas reprises novas, `replay.charge` tem uma lista por lutador, na ordem do time. Cada mudança traz "
                  "[segundo, fração de garra de 0 a 1] e, quando há gasto, um terceiro valor com a fração antes do poder.")
 SCOPE = "bichinho"
@@ -415,6 +415,16 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
                                       "em `points_rule`) e, em `premio`, o que o baú dele deu; `prize` é o seu prêmio (`state`: fechado, aberto, sem_bau, "
                                       "fora, a_caminho, ao_abrir; as moedas, o pó, a pedra e os itens) e `item` o item da Noite (`sure`, "
                                       "os pontos, o mínimo e para quem foi). 404 sem Noite acabada."),
+    ("GET", "/api/pet/reuniao/rainha"): ("Ler", "O desfecho da Rainha das Doze", "A última Rainha que caiu (`fell`) ou foi embora, por uma "
+                                        "semana. Em `players`, na ordem da participação (`share`): o que cada conta fez (`dealt`, `held` o que "
+                                        "segurou, `support`, `combos`, `falls`; nulos se as rodadas já saíram), se estava na queda (`present`), se "
+                                        "ofereceu as doze (`offering`) e o que ganhou (`prize`: `coins`, `po`, `crystals`, `stones`, `frags`, `gear`, "
+                                        "`relics`, `eggs`; nulo enquanto não saiu). `ranks` traz os destaques (o índice em `players` e o valor). `relic` "
+                                        "diz da relíquia lendária, que só sai para quem ofereceu: `state` `saiu` (com `key`, `label`, `repeat`), "
+                                        "`nao_saiu`, `a_caminho`, `faltou`, `sem_oferenda` ou `de_pe`, e `player`; `pity_left` só vem para quem "
+                                        "ofereceu. `egg` diz para quem foi o ovo lendário sorteado, e `chests` quantas arcas suas estão fechadas. "
+                                        "Quem a conta não vê vem sem `owner` nem `prize`. `pet.queen_result` avisa que há um desfecho (`slot`, `fell`, "
+                                        "`fought`, `settled` quando o seu prêmio já saiu). 404 sem Rainha acabada na semana."),
     ("GET", "/api/pet/battles/{battle_id}"): ("Ler", "Uma luta guardada", "A reprise e o placar de uma luta da Arena (o `link` da linha do diário). "
                                               "No ciclo de agora (`live`), o placar vem vazio até o ciclo acabar, e a reprise "
                                               "traz quem chegou e saiu no meio (`replay.joins`, `replay.leaves`)." + CHARGE_REPLAY),

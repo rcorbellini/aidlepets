@@ -369,3 +369,29 @@ header.top > nav.tabs { display: none !important; }
 .petpinn { border-radius: 2px; background: #fffaf0; color: #0c1f27; font: 12px/1 var(--pixel); padding: 1px 2px 0; }
 .petpin[aria-pressed="true"] .petpinn { background: #0c1f27; color: #fffaf0; }
 .petpinnew { border-radius: 2px; font: 12px/1 var(--pixel); padding: 1px 2px 0; }
+
+/* ---- o desfecho da Rainha das Doze (22/12/2026): a cena em cima, no quadro de tinta, e o que cada um levou na própria
+   linha. A relíquia que saiu é o cartão do lendário; a que não saiu, as três em silhueta, sem cor de raridade ---- */
+.petqueenend > .kvnote { margin: 0; }
+.petqueenstage { min-width: 0; overflow: hidden; border-radius: 6px; background: #26102a; box-shadow: 0 0 0 2px var(--ink), 0 4px 0 2px var(--ink); margin: 2px 2px 6px; }
+.petqueenstage canvas { display: block; margin: 0 auto; image-rendering: pixelated; }
+.petqueenrelic { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 10px 12px; border-radius: 6px; }
+.petqueenrelic .petoptname { min-width: 0; }
+.petqueenrelic.none { background: color-mix(in srgb, var(--text) 6%, transparent); }
+.petqueenrelic.prar .petoptname > b { font-family: var(--pixel); font-weight: 400; font-size: 24px; line-height: 1.05; }
+.petqueenrelics { display: flex; flex: none; }
+.petqueenrelics .petlootcrystalimg { width: 24px; height: 24px; filter: brightness(0); opacity: .35; }
+.petqueenrelics .petlootcrystalimg:nth-child(2) { margin: -6px 0 6px; }
+.petqueenend .petnightplace { font-family: var(--pixel); font-weight: 400; font-size: 22px; line-height: 1; }
+.petqueenend .petnightlist { gap: 6px; }
+.petqueenend .petnightlist .petnightrow { grid-template-areas: "pos face name pts" "pos face bar bar" "loot loot loot loot"; row-gap: 5px; padding-block: 8px; }
+.petqueenend .petnightrow > .petstatbar { grid-area: bar; min-width: 0; width: 100%; }
+.petqueenloot { grid-area: loot; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-width: 0; }
+.petqueenbit { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; }
+.petqueenbit .petico { width: 14px; }
+.petqueenbit b { font-weight: 600; }
+.petqueenbit small { color: var(--muted); font-size: 11px; }
+.petqueenend .petnightchips { gap: 6px 10px; align-items: center; }
+.petqueenend .petnightchip.gold { color: var(--text); background: color-mix(in srgb, var(--rar-lendario) 34%, var(--panel)); box-shadow: inset 0 0 0 1.5px var(--ink); border-radius: 4px; }
+.petqueenend .petnightprize { align-items: flex-start; }
+.petqueenend .petnighthis { grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr)); }

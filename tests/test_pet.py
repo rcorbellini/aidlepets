@@ -8674,6 +8674,38 @@ def test_the_queen_descends_after_the_three_in_the_order_they_fell_and_hatches_t
     [chest] = [c for c in petchest.open_place(con, full.id, rv["place"], done + 3) if c.get("reunion_queen")]
     assert chest["present"] and len(chest["heads"]) == 3
     assert [round(c["damage_share"], 2) for c in chest["contributions"]] == [.6, .4, 0.0]  # quem ofereceu entra na arca com a parte dele (zero)
+    # o desfecho (22/12/2026, o dono: "não informa quem foi que mais contribuiu... se alguém ganhou a relíquia da rainha")
+    from cardline import petqueen
+    with con:  # as rodadas ao vivo dela, de onde sai o que cada um fez
+        con.execute("INSERT INTO pet_live(fight, idx, place, t0, length, room, closed, result) VALUES (?, 0, ?, ?, 100, '{}', ?, ?)",
+                    (f"chefao:{q['slot']}", rv["place"], q["t0"], done, json.dumps({"pets": {
+                        str(fid): {"user": full.id, "dealt": [500.0], "combos": [["brasa+mare", pid_]], "falls": 0, "held": 30.0},
+                        str(pid_): {"user": part.id, "dealt": [90.0], "combos": [], "falls": 3}}})))
+        con.execute("UPDATE users SET public = 1 WHERE id IN (?, ?)", (full.id, late.id))
+        con.execute("UPDATE users SET public = 0 WHERE id = ?", (part.id,))
+    petqueen.keep(con, done + 4)
+    with con:
+        con.execute("DELETE FROM pet_live")  # as rodadas somem; a soma ficou
+    out = petqueen.report(con, full.id, done + 5)
+    first, second, third = out["players"]
+    assert out["fell"] and first["me"] and round(first["share"], 2) == .6 and first["present"] and not second["present"]
+    assert (first["dealt"], first["held"], first["combos"], second["falls"]) == (500, 30, 1, 3) and out["ranks"]["falls"]["player"] == 1
+    assert first["prize"]["egg_drawn"] and first["prize"]["egg_hatched"] and first["prize"]["crystals"] == R.CRYSTALS
+    assert out["egg"]["mine"] and "owner" not in second and "prize" not in second  # o perfil fechado: sem nome e sem prêmio
+    assert third["offering"] and not third["fought"] and third["prize"]["gear"][0]["rarity"] == "lendario" and third["prize"]["frags"] == petlair.QUEEN_FRAGS
+    won = json.loads(con.execute("SELECT data FROM pet_chests WHERE user_id = ? ORDER BY id LIMIT 1", (late.id,)).fetchone()[0])
+    assert out["relic"]["state"] == ("saiu" if won["relics"] else "nao_saiu") and out["relic"]["player"] == 2 and "pity_left" not in out["relic"]
+    with con:  # a relíquia que saiu aparece com o nome, e a repetida diz que virou fragmentos
+        won["relics"] = [f"a {petgear.RELICS['olho']['label']} de novo (virou 750 fragmentos)"]
+        con.execute("UPDATE pet_chests SET data = ? WHERE id = (SELECT MIN(id) FROM pet_chests WHERE user_id = ?)", (json.dumps(won), late.id))
+    relic = petqueen.report(con, late.id, done + 5)["relic"]
+    assert (relic["state"], relic["key"], relic["repeat"], relic["mine"]) == ("saiu", "olho", True, True)
+    assert petqueen.summary(con, full.id, done + 5) | {"place_label": "", "ended_at": ""} == {"slot": q["slot"], "fell": True, "place": rv["place"],
+                                                                                          "place_label": "", "ended_at": "", "fought": True, "settled": True}
+    assert any(t.startswith("A Rainha das Doze caiu") and "1º de" in t for t in notes(con, full.id))
+    assert petqueen.summary(con, full.id, done + petqueen.BACK + 5) is None
+    with pytest.raises(LookupError):
+        petqueen.report(con, full.id, done + petqueen.BACK + 5)
 
 
 def test_no_queen_while_a_brother_stands_and_the_egg_opens_right_away(settings, people):

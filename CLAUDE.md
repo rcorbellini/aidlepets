@@ -135,7 +135,7 @@ Cardline. O resto deste arquivo é o roteiro de sempre, que veio de lá: onde el
   encomenda, a pedra e a aposta do ferreiro) `petdex.py` (o Monstrodex: as 63 espécies, a pesquisa e os marcos), `petreunion.py` (a Reunião dos Filhos: três
   chefões juntos toda terça, os papéis, o foco e o prêmio) e `petlive.py` (a luta ao vivo da defesa, da Reunião e dos chefões: uma
   rodada só por lugar, a mesma para todos, em `pet_live`, com as ações no segundo exato e o aviso por SSE em
-  `GET /api/pet/ao-vivo`) e `petsessions.py` (as sessões de chefão do Admin → Chefões: o evento, a Reunião e a Rainha na hora
+  `GET /api/pet/ao-vivo`) e `petqueen.py` (o desfecho da Rainha das Doze: a colocação, o que cada conta fez e ganhou, a relíquia e o ovo) e `petsessions.py` (as sessões de chefão do Admin → Chefões: o evento, a Reunião e a Rainha na hora
   ou marcadas, com a potência só da sessão; a agenda as lê da memória do processo, `refresh` no começo, a cada mudança e na
   varredura) e `pethora.py` (a Hora dos Chefes: todo domingo das 21h à meia-noite, os chefões de evento todos ao mesmo tempo, um
   em cada lugar, com a rota do ativo e o baú da Hora; `petdefense.boss_here` dá o chefão de evento de um lugar e `event_bosses`

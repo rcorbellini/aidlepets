@@ -2280,6 +2280,8 @@ def record_combat(con: sqlite3.Connection, rslot: int, user_id: int, round_stats
         was, now_ = previous.get("parts") or {}, round_stats.get("parts") or {}
         stats["parts"] = {k: was.get(k, 0.0) + now_.get(k, 0.0) for k in ("dano", "segurou", "ajudou")}
     stats["pet"] = round_stats["pet"]
+    if previous.get("queen"):  # a soma da Rainha (`petqueen.book`) fica
+        stats["queen"] = previous["queen"]
     con.execute("UPDATE pet_reunion SET combat = ? WHERE rslot = ? AND user_id = ?", (json.dumps(stats), rslot, user_id))
 
 
@@ -2557,6 +2559,7 @@ def _crown(con: sqlite3.Connection, row: sqlite3.Row, state: dict, rv: dict, the
 
 WARM_TEXT = "Um ovo da Reunião, esquentando na chocadeira do rancho: abre quando a Rainha das Doze cair ou for embora"
 QUEEN_SRC = "reuniao:rainha"
+QUEEN_LINK = "#/inicio/bichinho?aba=eventos&desfecho=rainha"  # o aviso abre o desfecho (`petqueen.report`)
 
 
 def queen_slot(rslot: int) -> int:
@@ -2850,12 +2853,17 @@ def settle_queen(con: sqlite3.Connection, row: sqlite3.Row, state: dict, rv: dic
                    "place_rank": pos, "of": of, "combos": h["combos"]}
     con.execute("UPDATE pet_boss_hits SET paid = 1 WHERE slot = ? AND user_id = ?", (q["slot"], row["user_id"]))
     if not fell:
+        notify.add(con, row["user_id"], "pet", f"A Rainha das Doze foi embora {where} de pé. Veja quem mais contribuiu na batalha.", link=QUEEN_LINK)
         pet._event(con, row, "boss", f"A Rainha das Doze foi embora {where} com {int(q['hp'] / q['hp_max'] * 100 + .5)}% da vida: "
                    "o prêmio dela fica para a próxima, e o ovo da Reunião sai da chocadeira como veio.", now)
         return True
     if spend(con, rv) and offering(con, rv["rslot"])["user_id"] == row["user_id"]:  # quem ofereceu: o prêmio de quem chama, na arca dele
         from . import petlair
-        petlair.settle_queen(con, row, state, rv["place"], share, now, {"place_rank": pos, "of": of, "combos": h["combos"], "offering": True})
+        relic = petlair.settle_queen(con, row, state, rv["place"], share, now, {"place_rank": pos, "of": of, "combos": h["combos"], "offering": True})
+        if relic:  # a relíquia da Rainha é o prêmio mais raro do jogo: quem lutou fica sabendo
+            for u in con.execute("SELECT user_id FROM pet_boss_hits WHERE slot = ? AND user_id != ?", (q["slot"], row["user_id"])).fetchall():
+                notify.add(con, u["user_id"], "pet", f"A Rainha das Doze deixou a relíquia lendária {relic['label']} para {_who(con, row['user_id'])}. "
+                           "Veja o desfecho da batalha.", link=QUEEN_LINK)
     got: list[str] = []
     if h["dmg"] > 0:
         gain, got = _queen_pay(con, row, state, share)
@@ -2877,6 +2885,9 @@ def settle_queen(con: sqlite3.Connection, row: sqlite3.Row, state: dict, rv: dic
         notify.add(con, row["user_id"], "pet", "A Rainha das Doze escolheu você entre quem estava na queda dela: um ovo lendário, para abrir na chocadeira do rancho.",
                    link="#/inicio/bichinho?aba=lugares")
     petchest.boss(con, row["user_id"], rv["place"], "covil", now, chest)
+    notify.add(con, row["user_id"], "pet", f"A Rainha das Doze caiu {where}! "
+               + (f"Você ficou em {pos}º de {of}, com {petchronicle._pct(share, 1)} da participação. " if h["dmg"] > 0 else "")
+               + "Veja o desfecho: quem mais contribuiu e o que cada um ganhou.", link=QUEEN_LINK)
     pet._event(con, row, "boss", f"A Rainha das Doze caiu {where}, depois dos três filhos! {row['name']} "
                + (f"teve {round(share * 100)}% da participação e ganhou {pet._names(got)}." if got else "estava na Reunião, mas não na queda dela."), now)
     pet._event(con, row, "boss", petchronicle.boss_tale(con, q["slot"], row["user_id"]), now, ref=f"relato:{q['slot']}")
