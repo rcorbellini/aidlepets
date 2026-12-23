@@ -1,5 +1,11 @@
 [
   {
+    "date": "2026-12-23",
+    "changes": [
+      "Consertado: no celular, ao tocar no bichinho de outra pessoa, o menu flutuante agora mostra o que dá para fazer com ele: Carinho, Brincar, Presente, Desafiar e Perfil. Esses botões tinham sumido. O Voltar traz de volta o menu do seu."
+    ]
+  },
+  {
     "date": "2026-12-22",
     "changes": [
       "Consertado: o ✕, o botão Fechar e o toque fora voltaram a fechar as janelas, como a do baú.",

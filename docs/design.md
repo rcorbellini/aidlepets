@@ -1134,6 +1134,11 @@ aqui fica a história de cada tela.
   perfil de outra pessoa), a barra volta a ser a de sempre. O título "Bichinho" e a fileira de abas de cima saíram (o
   título só aparece no perfil de outra pessoa, como "Perfil"). O Admin é a última aba do Mais (`.petsubadmin`; no
   celular, só o escudo, para as seis caberem em 320 px) e continua no menu da conta, agora também no computador.
+  **Com o bichinho de outra pessoa tocado, a barra é a dele** (23/12/2026, o dono: "poderiam estar naquele menu flutuante,
+  ele ser de acordo com o contexto"): Voltar, Carinho, Brincar, Presente, Desafiar e Perfil (`petFocusDockHtml`, a mesma
+  função dos botões do card no computador). O toque vale no botão igual do card, e a sacola ou a resposta rola até ficar à
+  vista. A regra que esconde os `.petdock` de dentro da página escondia também os dele, e o presente sumiu do celular:
+  botão novo num `.petdock` precisa ter o par na barra.
   - **Cuidar** junta os cinco cuidados em pílulas logo abaixo do menu (`.petfilter.petcares`: Comer, Carinho, Brincar,
     Bronca e Dormir, ou Acordar), com a lista do escolhido (`.petmenu`; a comida, de começo): cada opção é uma linha com
     o nome, uma frase e, à direita, o que importa para escolher (quantos tem e se ele gosta; a força que a brincadeira

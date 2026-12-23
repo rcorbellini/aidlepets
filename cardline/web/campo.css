@@ -342,9 +342,12 @@ header.top > nav.tabs { display: none !important; }
   #dockpet .petdock { margin: 0; gap: 2px; }
   #dockpet .petroundico { width: 46px; height: 40px; }
   #dockpet .petround small { font-size: 17px; }
+  #dockpet .petdockfocus { grid-template-columns: repeat(6, minmax(0, 1fr)); }  /* o bichinho tocado: o Voltar e os cinco dele */
+  #dockpet .petdockfocus .petroundico { width: 42px; }
   #pet-bar .petmoresub a.petsubadmin { padding-inline: 6px; }
   #pet-bar .petmoresub a.petsubadmin span { display: none; }  /* no celular, só o escudo: as seis abas cabem na linha */
 }
+@media (max-width: 380px) { #dockpet .petdockfocus { gap: 1px; } #dockpet .petdockfocus .petroundico { width: 38px; } #dockpet .petdockfocus .petround small { font-size: 14px; } }
 @media (max-width: 380px) { #pet-bar .petmoresub button { padding-inline: 4px; font-size: 13px; } #pet-bar .petmoresub { gap: 1px; } }
 @media (max-width: 340px) { #pet-bar .petmoresub button { padding-inline: 2px; font-size: 12.5px; } #pet-bar .petmoresub a.petsubadmin { padding-inline: 3px; } }
 

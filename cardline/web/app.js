@@ -510,6 +510,7 @@ const PET_ICONS = {  // os botões redondos, em pixels
   cadeado: ['..###..', '.#...#.', '.#...#.', '#######', '###.###', '###.###', '#######'],
   presente: ['.##...##.', '..##.##..', '#########', '#########', '....#....', '.###.###.', '.###.###.', '.###.###.'],
   desafiar: ['#.......#', '.#.....#.', '..#...#..', '...#.#...', '....#....', '...#.#...', '.##...##.', '##.....##'],
+  voltar: ['...#.....', '..##.....', '.#######.', '#########', '.#######.', '..##...##', '...#...##', '....####.'],
   perfil: ['...###...', '..#####..', '..#####..', '...###...', '.........', '.#######.', '#########', '#########'],
   // o covil: a energia, o prêmio (o item, o pó, a pedra, a relíquia, o fragmento), o vencido, o melhor e as mecânicas da semana
   energia: ['....##', '...##.', '..##..', '.#####', '...##.', '..##..', '.##...', '##....'],
@@ -16199,20 +16200,26 @@ function petFocusHeadHtml(o, g) {  // a cabeça do card, com o bichinho de outra
     <small>${petSpans([x.kind || x.stage_label, petElement(x), ...(x.shiny ? ['Brilhante'] : []), `de ${petOwner(x.owner)}`])} ${petRarChip(x.rarity, `${x.rarity_label} ${PET_STARS(x.stars)}`)}</small></div>
     ${x.trophies ? `<span class="kindchip">${plural(x.trophies, 'troféu', 'troféus')}</span>` : ''}</div>`;
 }
+// os botões do bichinho tocado: o que o seu pode fazer com ele. Moram embaixo da experiência dele e, no celular, na barra
+// flutuante no lugar dos cinco do seu (`petDockSync`), com o Voltar na ponta. Sem a ficha (carregando), ficam apagados
+function petFocusDockHtml(p, x, back = false) {
+  const A = x.actions || {}, ready = !!x.actions;
+  const round = (attr, icon, label, off = false) => `<button type="button" class="petround" ${attr}${off ? ' disabled' : ''}>
+    <span class="petroundico">${petIcon(icon)}</span><small>${label}</small></button>`;
+  return `<div class="petdock${back ? ' petdockfocus' : ''}" role="group" aria-label="O que ${esc(p.name)} pode fazer com ${esc(x.name)}">
+    ${back ? round(`data-pet-unpick aria-label="Voltar para ${esc(p.name)}"`, 'voltar', 'Voltar') : ''}
+    ${round(`data-pet-cheer="${x.id}"`, 'carinho', !ready || A.cheer ? 'Carinho' : 'Feito', !A.cheer)}
+    ${round(`data-pet-play="${x.id}"`, 'brincar', 'Brincar', !A.play)}
+    ${round(`data-pet-gmenu aria-expanded="${!!PET.gmenu}"`, 'presente', 'Presente', !A.gift)}
+    ${round(`data-pet-fight="${x.id}"`, 'desafiar', A.revenge ? 'Revanche' : 'Desafiar', !A.fight)}
+    <a class="petround" href="${esc(userHref(x.owner, '#/inicio/bichinho'))}"><span class="petroundico">${petIcon('perfil')}</span><small>Perfil</small></a></div>`;
+}
 function petFocusHtml(d, o) {  // o painel de baixo do bichinho tocado: as barras, o nível, o que ele veste, as forças e o que o seu pode fazer com ele
   const p = d.pet, G = PET.glance?.id === o.id ? PET.glance : null, g = G?.data;
   const bar = `<div class="petfocusbar"><span>${petImg(o.sprite)}<span>Vendo <b>${esc(o.name)}</b>, de ${esc(petOwner(o.owner))}</span></span>
     <button type="button" class="btn ghost small" data-pet-unpick>Voltar para ${esc(p.name)}</button></div>`;
   if (!g) return `${bar}<p class="petsay" role="status">${esc(G?.error || 'Carregando…')}</p>`;
-  const A = g.actions, href = userHref(g.owner, '#/inicio/bichinho');
-  const round = (attr, icon, label, off = false) => `<button type="button" class="petround" ${attr}${off ? ' disabled' : ''}>
-    <span class="petroundico">${petIcon(icon)}</span><small>${label}</small></button>`;
-  const dock = `<div class="petdock" role="group" aria-label="O que ${esc(p.name)} pode fazer com ${esc(g.name)}">
-    ${round(`data-pet-cheer="${g.id}"`, 'carinho', A.cheer ? 'Carinho' : 'Feito', !A.cheer)}
-    ${round(`data-pet-play="${g.id}"`, 'brincar', 'Brincar', !A.play)}
-    ${round(`data-pet-gmenu aria-expanded="${!!PET.gmenu}"`, 'presente', 'Presente', !A.gift)}
-    ${round(`data-pet-fight="${g.id}"`, 'desafiar', A.revenge ? 'Revanche' : 'Desafiar', !A.fight)}
-    <a class="petround" href="${esc(href)}"><span class="petroundico">${petIcon('perfil')}</span><small>Perfil</small></a></div>`;
+  const A = g.actions, dock = petFocusDockHtml(p, g);
   const why = [...new Set([A.play ? '' : A.play_block, A.gift ? '' : A.gift_block, A.fight ? '' : A.fight_block].filter(Boolean))];
   const gifts = PET.gmenu && A.gift ? `<div class="petmenu" role="group" aria-label="O que dar de presente">${g.bag.map(x => `<button type="button" class="petopt${petRar(x.rarity)}" data-pet-gift="${x.key}">
       ${petFoodImg(x.key)}<span class="petoptname"><b>${esc(x.label)}</b><small>${!g.asleep ? `${esc(g.name)} come na hora, com todos os efeitos da comida.` : x.wakes ? `${esc(g.name)} acorda, toma e fica acordado.` : `${esc(g.name)} come e volta a dormir.`}</small></span>
@@ -20179,11 +20186,21 @@ function petDockSync() {
   const d = S.pet, on = !!(d?.mine && d.pet && !d.error && !RO());
   $('#app').classList.toggle('petdockon', on);
   if (!on) { patch($('#dockpet'), ''); return; }
-  patch($('#dockpet'), petDockHtml(d.pet));
+  const o = PET.pick && currentView() === 'resumo' && homeTab === 'bichinho' ? d.pet.scene.others.find(x => x.id === PET.pick) : null;
+  patch($('#dockpet'), o ? petFocusDockHtml(d.pet, (PET.glance?.id === o.id && PET.glance.data) || o, true) : petDockHtml(d.pet));
   if (currentView() !== 'resumo') $('#dockpet').querySelectorAll('[aria-pressed]').forEach(b => b.setAttribute('aria-pressed', 'false'));
 }
 $('#dockpet').addEventListener('click', ev => {
   const tab = ev.target.closest('[data-pettab]');
+  const friend = ev.target.closest('[data-pet-unpick], [data-pet-cheer], [data-pet-play], [data-pet-gmenu], [data-pet-fight]');
+  if (friend) {  // o bichinho tocado: o toque vale no botão igual do card, e a resposta (ou a sacola) fica à vista
+    const key = friend.getAttributeNames().find(n => n.startsWith('data-pet-'));
+    $(`#pet-under [${key}]`)?.click();
+    const back = key === 'data-pet-unpick', show = back ? $('#pet-top') : $('#pet-under .petmenu') || $('#pet-under .petsay');
+    const at = show?.getBoundingClientRect(), floor = $('#dock').getBoundingClientRect().top;
+    if (at && (at.top < 0 || (!back && at.bottom > floor))) show.scrollIntoView({ block: back ? 'start' : 'center', behavior: calmMotion() ? 'auto' : 'smooth' });
+    return;
+  }
   if (!tab) return;
   const mode = tab.dataset.pettab;
   const go = () => {
