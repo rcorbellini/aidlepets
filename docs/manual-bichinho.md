@@ -1,6 +1,6 @@
 # O manual do Bichinho
 
-Versão 2026.12.23.9. O manual do Bichinho do aidlepets: as regras do jogo, por seção. Os números são os de agora, tirados do próprio jogo.
+Versão 2026.12.23.10. O manual do Bichinho do aidlepets: as regras do jogo, por seção. Os números são os de agora, tirados do próprio jogo.
 
 ## O começo
 
@@ -991,7 +991,7 @@ A casa dele: lá ele descansa e sara mais depressa, sozinho.
 
 ### A máquina e os itens do rancho
 A máquina sorteia um item do rancho por 2.000 moedas (comum 50%, incomum 30%, raro 14%, épico 5% e lendário 1%). A **cápsula** (dos chefões e das expedições)
-é uma volta grátis. O item repetido sobe uma estrela. Os itens postos no rancho dão o efeito deles em casa: descanso,
+é uma volta grátis. Dá para abrir 1, 5 ou 10 de uma vez, com as mesmas chances de abrir uma a uma. O item repetido sobe uma estrela. Os itens postos no rancho dão o efeito deles em casa: descanso,
 comida, alegria, colheita, saúde.
 
 ### Os moradores
@@ -1029,7 +1029,7 @@ casca de ouro) e o selvagem, sempre comum; o da Reunião e o do covil são de so
 a chance de sair lendário. Esses só contam a raridade quando a casca racha. O ovo da Reunião com a Rainha a caminho fica esquentando: abre quando ela
 cair ou for embora.
 
-**Pelo token:** `/api/pet/act`: `rancho` (`capsula`, `girar` ou a arrumação de um item), `morador` (`por:ID`, `tirar:ID`), `expedicao` (`destino:ID`, ex.: `trilha:12`). Os ovos em `eggs` (a tela); abra com `POST /api/pet/eggs/open` (`egg_id`, `name`).
+**Pelo token:** `/api/pet/act`: `rancho` (`capsula`, `girar`, os dois com `:N` para até 10 de uma vez, ou a arrumação de um item), `morador` (`por:ID`, `tirar:ID`), `expedicao` (`destino:ID`, ex.: `trilha:12`). Os ovos em `eggs` (a tela); abra com `POST /api/pet/eggs/open` (`egg_id`, `name`).
 
 ## Ovos, reserva e despedida
 

@@ -32,6 +32,7 @@ from . import petbrain, petgear, petgoals
 RARITIES = {"comum": "Comum", "incomum": "Incomum", "raro": "Raro", "epico": "Épico", "lendario": "Lendário"}
 ODDS = {"comum": .5, "incomum": .3, "raro": .14, "epico": .05, "lendario": .01}  # a chance de cada raridade na cápsula
 PRICE = 2_000  # as moedas de uma cápsula (eram 80 até 19/11/2026: as contas compravam a coleção inteira com o que sobrava)
+SPIN_MAX = 10  # quantas cápsulas se abrem de uma vez (23/12/2026, o dono: abrir 1, 5 ou 10, como os saltos do covil)
 SLOTS, SLOTS_MORE = 4, (6, 12)  # os lugares do rancho, e com quantos itens diferentes abre cada um a mais
 LEVELS = (1, 2, 4)  # as cópias que levam a cada nível (★, ★★, ★★★)
 REFUND = {"comum": 250, "incomum": 500, "raro": 1_000, "epico": 2_000, "lendario": 4_000}  # o repetido depois do máximo vira moedas
@@ -262,6 +263,30 @@ def spin(con: sqlite3.Connection, user_id: int, state: dict, free: bool, now: fl
     state["coins"] += got["refund"]
     petgear.flow(con, user_id, "moedas", got["refund"], "maquina")
     return got | item(key, got["level"])
+
+
+def spins(arg: str) -> tuple[bool, int] | None:
+    """O pedido de giro: `girar` ou `capsula` (uma volta), ou com a quantidade (`girar:5`, `capsula:10`). Devolve se é a grátis
+    e quantas voltas; None quando o pedido é outro (a arrumação)."""
+    verb, sep, n = (arg or "").partition(":")
+    if verb not in ("girar", "capsula"):
+        return None
+    if not sep:
+        return verb == "capsula", 1
+    if not (n.isascii() and n.isdigit() and 1 <= int(n) <= SPIN_MAX):
+        raise ValueError(f"Escolha de 1 a {SPIN_MAX} cápsulas por vez.")
+    return verb == "capsula", int(n)
+
+
+def spin_many(con: sqlite3.Connection, user_id: int, state: dict, free: bool, n: int, now: float) -> list[dict]:
+    """Várias voltas de uma vez: cada uma é igual a uma volta só (a mesma chance, e o que saiu antes já conta para a seguinte).
+    Ou paga todas, ou não gira nenhuma."""
+    if n > 1 and free and state.get("capsules", 0) < n:
+        have = state.get("capsules", 0)
+        raise ValueError(f"Você tem {have} {'cápsula' if have == 1 else 'cápsulas'} grátis: não dá para abrir {n}.")
+    if n > 1 and not free and state["coins"] < PRICE * n:
+        raise ValueError(f"Faltam moedas: {n} cápsulas custam {PRICE * n}.")
+    return [spin(con, user_id, state, free, now) for _ in range(n)]
 
 
 def item(key: str, level: int, row: sqlite3.Row | None = None) -> dict:

@@ -1021,7 +1021,9 @@ aqui fica a história de cada tela.
   grátis** como ação principal quando há, senão **Girar: 80 moedas**) e os guardados com **Pôr** (ou **Pôr aqui**, com um
   lugar escolhido). **A cápsula** (`petCapsule`) segue a revelação do gacha: a manivela gira, a cápsula cai e quica, abre
   no clarão da cor da raridade (as mesmas de `PET_RARITY_GLOW`) e o item aparece em uma vez e meia, com o que ele faz;
-  com lugar livre, **Pôr no rancho**.
+  com lugar livre, **Pôr no rancho**. O seletor **×1 / ×5 / ×10** (`.petspins`, 23/12/2026) escolhe quantas abrir de uma vez:
+  o preço do **Girar** acompanha, e a **Grátis** abre até as que tem. Com várias, o clarão é o da melhor e depois vem a grade com tudo
+  o que saiu (`petCapsuleGrid`), cada uma com **Novo**, **Subiu**, **+1 cópia** ou as moedas de volta.
 - **O chefão de evento** (12/11/2026): ele fica grande no fundo do lugar (o monstrinho chefão em dobro, balançando),
   com a barra de vida em cima. Cada combo manda um raio grosso até ele, com o dano em letras de pixel. O Mapa mostra o
   terreno e uma chamada curta para o encontro. Selecionar o lugar do chefão abre o cartão (`petEventHtml`) com o retrato,

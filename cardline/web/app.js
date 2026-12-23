@@ -19478,12 +19478,15 @@ function petBichosHtml(d, { derive = true } = {}) {
       ${L ? `<p class="kvnote">Quem chega a adulto deixa 1 ponto de linhagem; veterano, 2; o nível 100, mais 1. Cada ponto dá 1% nas forças de quem nasce depois e mais 1% na herança das forças do último (de 10% até 25%). O bichinho novo ganha o dobro de experiência até 70% do nível do último que se foi, e até 85% se ele cumpriu todos os marcos da vida.</p>
       <p class="kvnote">A fusão junta dois do salão ou da reserva num ovo: o filho adianta um grau de talento de cada pai. Os graus herdados usam os primeiros pontos da árvore. Ele recebe o elemento do mais velho e o "+" (o maior dos dois, mais um; quanto maior o "+", mais chance de ele voltar um em vez de subir), e cada "+" dá 3% nas forças e um pouco mais de chance de a raridade subir. Subir fica mais difícil a cada raridade. Os dois viram ele, e o filho tem um piso maior no sorteio das forças iniciais. A fusão gasta ${nint(L.fuse_k)} fragmentos de chefões por estrela dos dois, usando primeiro os saldos maiores. Os cristais também trocam o efeito único de um item épico ou lendário e vão de presente para os amigos, um por dia.</p>` : ''}</details></section>`;
 }
+const PET_SPINS = [1, 5, 10];
 function petHomeHtml(p) {  // os itens do rancho: os lugares (o que está posto), o que tudo junto faz por ele, a máquina e os guardados
   const r = p.ranch;
   if (!r) return '';
   const pick = r.slots.some(x => x.n === PET.slotPick) ? PET.slotPick : null, sel = pick && r.slots.find(x => x.n === pick);
   const free = r.slots.find(x => !x.item)?.n, target = pick || free, home = p.scene.place === 'rancho' && !p.trip;
   const stars = n => '★'.repeat(n);
+  // quantas de uma vez (23/12/2026, o dono: 1, 5 ou 10, como os saltos do covil); a grátis abre até as que tem
+  const spins = PET_SPINS.includes(PET.spins) ? PET.spins : 1, cost = r.price * spins, gratis = Math.min(spins, r.capsules);
   const cells = r.slots.map(x => `<button type="button" class="petslot${x.item ? petRar(x.item.rarity) : ' empty'}" data-pet-slot="${x.n}" aria-pressed="${pick === x.n}"
       aria-label="${esc(x.item ? `Lugar ${x.n}: ${x.item.label}, ${x.item.level} de 3 estrelas` : `Lugar ${x.n}: vazio`)}">${x.item ? `${petDecorImg(x.item.key)}<small>${esc(x.item.label)}</small><i>${stars(x.item.level)}</i>` : '<small>Vazio</small>'}</button>`).join('')
     + (r.room < r.room_max ? `<span class="petslot locked"><small>Abre com ${nint(r.more_at)} itens diferentes</small></span>` : '');
@@ -19499,8 +19502,11 @@ function petHomeHtml(p) {  // os itens do rancho: os lugares (o que está posto)
     ${r.effects.length ? `${kvHead(home ? 'O que o rancho faz por ele agora' : 'O que o rancho faz por ele em casa')}<ul class="petmaplines">${r.effects.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}
     ${!home && r.effects.length ? `<p class="kvnote">Os itens só valem com ${esc(p.name)} em casa.</p>` : ''}
     ${kvHead('Máquina de cápsulas')}
-    <div class="petmachine">${petMachineImg()}<div class="petmachineacts">${r.capsules ? `<button type="button" class="btn small" data-pet-act="rancho" data-arg="capsula" aria-label="Abrir uma cápsula grátis, ${plural(r.capsules, 'disponível', 'disponíveis')}">Grátis${r.capsules > 1 ? ` (${nint(r.capsules)})` : ''}</button>` : ''}
-      <button type="button" class="btn small${r.capsules ? ' ghost' : ''}" data-pet-act="rancho" data-arg="girar"${p.coins < r.price ? ' disabled' : ''}>Girar ${petCoinAmount(r.price)}</button></div></div>
+    <div class="petmachine">${petMachineImg()}<div class="petmachineacts">
+      <div class="seg petspins" role="group" aria-label="Quantas cápsulas abrir de uma vez">${PET_SPINS.map(n => `<button type="button" class="num" data-pet-spins="${n}" aria-pressed="${n === spins}">×${n}</button>`).join('')}</div>
+      ${r.capsules ? `<button type="button" class="btn small" data-pet-act="rancho" data-arg="capsula:${gratis}" aria-label="Abrir ${plural(gratis, 'cápsula', 'cápsulas')} grátis, ${plural(r.capsules, 'disponível', 'disponíveis')}">Grátis${gratis > 1 ? ` ×${gratis}` : ''}${r.capsules > gratis ? ` (${nint(r.capsules)})` : ''}</button>` : ''}
+      <button type="button" class="btn small${r.capsules ? ' ghost' : ''}" data-pet-act="rancho" data-arg="girar:${spins}"${p.coins < cost ? ' disabled' : ''}>Girar${spins > 1 ? ` ×${spins}` : ''} ${petCoinAmount(cost)}</button></div></div>
+    ${p.coins >= r.price && p.coins < cost ? `<p class="kvnote">Faltam ${petCoinAmount(cost - p.coins)} para girar ${spins} de uma vez.</p>` : ''}
     ${p.coins < r.price && !r.capsules ? `<p class="kvnote">Faltam moedas. A cápsula grátis vem dos chefões e das expedições de longe.</p>` : ''}
     ${stored ? `${kvHead('Guardados')}<ul class="petshoplist petstored">${stored}</ul>` : ''}
     <details class="petmore pethow"><summary>Como funciona</summary><p class="kvnote">Só os itens postos no rancho fazem efeito. Eles ajudam no descanso, na fome e na alegria, rendem comida ou puxam um elemento.</p>
@@ -19523,7 +19529,10 @@ function petMachineImg() {
   return `<img class="petdecorimg" src="${petMachineUrl}" alt="" width="64" height="64">`;
 }
 const PET_CAPSULE_GLOW = { comum: '#f4f4f4', incomum: '#7cd67c', raro: '#6aaaf0', epico: '#c07af0', lendario: '#f6c64a' };
-function petCapsule(res) {  // a cápsula: a manivela gira, ela cai, quica, abre no clarão da cor da raridade, e o item aparece
+function petCapsule(all) {  // a cápsula: a manivela gira, ela cai, quica, abre no clarão da cor da raridade, e o item aparece
+  // com várias, a cor é a da melhor, e depois do clarão vem a grade com tudo o que saiu
+  const order = Object.keys(PET_CAPSULE_GLOW), many = all.length > 1;
+  const res = all.reduce((a, b) => order.indexOf(b.rarity) > order.indexOf(a.rarity) ? b : a);
   const glow = PET_CAPSULE_GLOW[res.rarity] || '#fff', stars = '★'.repeat(res.level);
   $('#dlgbody').innerHTML = `<div class="editcard petgacha petreveal"><button class="iconbtn close" type="button" data-close aria-label="Fechar">✕</button>
     <h2 id="pet-captitle">Girando…</h2>
@@ -19535,7 +19544,7 @@ function petCapsule(res) {  // a cápsula: a manivela gira, ela cai, quica, abre
   const cv = $('#pet-capsule'), c = cv.getContext('2d'), calm = calmMotion(), art = document.createElement('canvas');
   art.width = art.height = 32;
   let k = calm ? 60 : 0, timer = null;
-  const frame = () => {
+  const frame = advance => {
     c.clearRect(0, 0, 64, 48);
     if (k < 34) {
       petMachineCv(c, 20, 46, k < 12 ? k : 12, k >= 12 ? glow : null);
@@ -19553,6 +19562,11 @@ function petCapsule(res) {  // a cápsula: a manivela gira, ela cai, quica, abre
       c.imageSmoothingEnabled = false; c.drawImage(art, 8, 0, 48, 48);
       for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + k / 8; petPx(c, i % 2 ? '#ffffff' : glow, 32 + Math.cos(a) * 22, 28 + Math.sin(a) * 14); }
     }
+    if (many && k >= 40) {
+      clearInterval(timer);
+      petCapsuleGrid(all);
+      return;
+    }
     if (k === 40 || (calm && k === 60)) {
       $('#pet-captitle').textContent = `${res.label} ${stars}`;
       $('#pet-capline').textContent = `${res.rarity_label}. ${res.new ? res.text : res.max ? `Repetido e já no máximo: virou ${nint(res.refund)} moedas.` : res.up ? `Repetido: subiu para ${stars}. ${res.text}` : 'Repetido: mais uma cópia para o próximo nível.'}`;
@@ -19563,13 +19577,22 @@ function petCapsule(res) {  // a cápsula: a manivela gira, ela cai, quica, abre
     if (advance) k++;
   };
   frame(!calm);
-  if (!calm) timer = setInterval(() => { if (!cv.isConnected || !$('#dlg').open) { clearInterval(timer); return; } frame(); }, 125);
+  if (!calm) timer = setInterval(() => { if (!cv.isConnected || !$('#dlg').open) { clearInterval(timer); return; } frame(true); }, 125);
   $('#dlgbody').onclick = async ev => {
     const put = ev.target.closest('[data-pet-place]');
     if (!put) return;
     $('#dlg').close();
     petAct('rancho', `por:${put.dataset.petPlace}`);
   };
+}
+function petCapsuleGrid(all) {  // o que saiu de várias cápsulas, na ordem: o desenho, o nome, as estrelas e o que mudou
+  const fresh = all.filter(x => x.new).length, ups = all.filter(x => x.up).length, back = all.reduce((n, x) => n + x.refund, 0);
+  const sum = [fresh && plural(fresh, 'item novo', 'itens novos'), ups && plural(ups, 'subiu de estrela', 'subiram de estrela'), back && `${nint(back)} moedas de volta`].filter(Boolean);
+  $('#pet-captitle').textContent = plural(all.length, 'cápsula', 'cápsulas');
+  $('.petreveal .petlcd').outerHTML = `<ul class="petcapsgrid">${all.map(x => `<li class="petslot${petRar(x.rarity)}">${petDecorImg(x.key)}<small>${esc(x.label)}</small><i role="img" aria-label="${plural(x.level, 'estrela', 'estrelas')}">${'★'.repeat(x.level)}</i>
+    <small><b>${x.new ? 'Novo' : x.max ? `+${nint(x.refund)} moedas` : x.up ? 'Subiu' : '+1 cópia'}</b></small></li>`).join('')}</ul>`;
+  $('#pet-capline').textContent = sum.length ? `${sum.join(' · ')}.` : 'Só repetidos: mais cópias para o próximo nível.';
+  $('#pet-capacts').innerHTML = '<button type="button" class="btn" data-close>Fechar</button>';
 }
 // -- a chocadeira (03/12/2026; o dono: "O ovo de recompensa precisa ser um ovo, e ele precisa ser aberto, não pode vir o
 //    bichinho se não acaba a experiência de abrir e ver o que veio... ter uma chocadeira e usar ela pra abrir, algo parecido
@@ -20486,7 +20509,7 @@ async function petAct(action, arg, btn) {  // um cuidado: comer, carinho, bronca
     if (action === 'dispensar_reforcos') loadDefense(true);
     if (action === 'rota_hora' || action === 'sem_rota_hora') { PET.horaDraft = null; loadAgenda(true); }
     if (action === 'expedicao') { PET.tv = null; PET.tripWho = null; }  // mandou: a cena vira a primeira sala, com ele entrando
-    if (action === 'rancho') { PET.slotPick = null; if (d.result.capsule) petCapsule(d.result.capsule); }
+    if (action === 'rancho') { PET.slotPick = null; if (d.result.capsules) petCapsule(d.result.capsules); }
   } catch (e) {  // "está de barriga cheia": é ele respondendo
     Object.assign(PET, { say: e.message, sayAt: Date.now() });
     if (talentAction) {
@@ -24586,6 +24609,8 @@ $('#home-bichinho').addEventListener('click', ev => {
   if (affBtn) { const i = +affBtn.dataset.petAff; PET.lairAff = PET.lairAff === i ? null : i; renderPet(); return; }
   const cakeBox = hit('[data-pet-cake]');
   if (cakeBox) { PET.lairCake = cakeBox.checked; renderPet(); $('[data-pet-cake]')?.focus({ preventScroll: true }); return; }
+  const spinsBtn = hit('[data-pet-spins]');
+  if (spinsBtn) { PET.spins = +spinsBtn.dataset.petSpins; renderPet(); $(`[data-pet-spins="${PET.spins}"]`)?.focus({ preventScroll: true }); return; }
   const lairPick = hit('[data-pet-lairpick]');
   if (lairPick) {  // o salto escolhido (0: o grau aberto); o segundo toque abre a confirmação
     const tier = +lairPick.dataset.petLairpick, here = S.lair?.bosses?.find(b => b.here);

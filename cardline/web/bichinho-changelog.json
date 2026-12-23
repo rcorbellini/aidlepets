@@ -2,6 +2,8 @@
   {
     "date": "2026-12-23",
     "changes": [
+      "Novo: a máquina de cápsulas do rancho abre 1, 5 ou 10 de uma vez, com moedas ou com as grátis. As chances são as mesmas de abrir uma a uma.",
+      "Consertado: a janela da cápsula parava em \"Girando…\" sem mostrar o item que saiu.",
       "Novo: a Trombeta do Desafiante, prêmio do campeão da Noite da Arena, tem três formas. No ferreiro, com mais uma trombeta, moedas e pó, ela vira a Trombeta dos Filhos, que chama a Reunião dos Filhos, e depois a Trombeta dos Chefes, que chama a Hora dos Chefes. O evento é para todos, e quem tocou leva um épico ou melhor.",
       "Mudou: quando alguém toca uma trombeta, todas as contas recebem um aviso.",
       "Novo: o suporte ganhou as duas pedras-chave, a Triagem (20 pontos) e a Cura que Transborda (40), e três habilidades para alternar: Casca Emprestada, Abraço e Compasso. Com a Triagem, a cura e a bolha dele valem pela vida dele, e não pelo golpe.",

@@ -1702,7 +1702,9 @@ a.petround { text-decoration: none; }
 .petslotinfo { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; }
 .petslotinfo .petoptname { flex: 1; min-width: 0; }
 .petmachine { display: flex; align-items: center; gap: 10px; margin: 10px 0 6px; }
-.petmachineacts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.petmachineacts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.petspins { flex: none; margin-right: 4px; }
+.petcapsgrid { list-style: none; margin: 10px 0; padding: 2px; display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }  /* o que saiu de várias cápsulas */
 .petstored li { display: flex; align-items: center; gap: 10px; }
 .petstored .petoptname { flex: 1; min-width: 0; }
 

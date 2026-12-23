@@ -6452,6 +6452,34 @@ def test_the_capsule_machine_counts_for_the_goals_of_the_day_the_week_and_the_li
     assert state_of(con, mine)["goals"]["n_week"]["girar"] == 5
 
 
+def test_the_capsule_machine_opens_many_at_once_and_pays_all_or_none(settings, people, monkeypatch):
+    """Abrir 5 ou 10 de uma vez (23/12/2026) é igual a abrir uma a uma: o preço, os níveis, as moedas de volta e os objetivos.
+    Se não dá para pagar todas, nenhuma gira."""
+    from cardline import petranch
+    con, boss, *_ = people
+    monkeypatch.setattr(petranch, "roll", lambda rng, have: "cama" if "cama" not in have or "forno" in have else "forno")
+    monkeypatch.setattr(petgoals, "picks", lambda user_id, now, travel=True: ([], ["girar"]))
+    mine = pet.hatch(con, boss.id, None, "Lote", now=T0)
+    patch_state(con, mine, **WELL, capsules=4, coins=petranch.PRICE * 10)
+    for arg, error in (("capsula:5", "4 cápsulas grátis"), ("girar:0", "1 a 10"), ("girar:11", "1 a 10"), ("girar:x", "1 a 10"), ("girar:", "1 a 10")):
+        with pytest.raises(ValueError, match=error):
+            pet.act(con, boss.id, "rancho", arg, now=T0 + 5)
+    st = state_of(con, mine)
+    assert (st["capsules"], st["coins"]) == (4, petranch.PRICE * 10) and not petranch.owned(con, boss.id)
+    po = petgear.mats(con, boss.id).get("po", 0)
+    got = pet.act(con, boss.id, "rancho", "capsula:4", now=T0 + 10)
+    assert [(c["key"], c["new"], c["level"]) for c in got["capsules"]] == [("cama", True, 1), ("forno", True, 1), ("cama", False, 2), ("cama", False, 2)]
+    assert "capsule" not in got and state_of(con, mine)["capsules"] == 0
+    assert got["text"].startswith("Saíram 4 cápsulas. Novos: ") and "Cama de palha ★★" in got["text"] and "1 cópia" in got["text"]
+    assert len([x for x in diary(con, mine, "decor") if "Saíram 4" in x]) == 1
+    got = pet.act(con, boss.id, "rancho", "girar:10", now=T0 + 11)  # a primeira fecha o ★★★; as outras nove voltam em moedas
+    assert state_of(con, mine)["coins"] == 9 * petranch.REFUND["comum"] and sum(c["refund"] for c in got["capsules"]) == 9 * petranch.REFUND["comum"]
+    goals = state_of(con, mine)["goals"]
+    assert goals["n_week"]["girar"] == goals["n_life"]["girar"] == 14 and petgear.mats(con, boss.id).get("po", 0) == po + petgoals.WEEK_PO
+    with pytest.raises(ValueError, match=f"5 cápsulas custam {petranch.PRICE * 5}"):
+        pet.act(con, boss.id, "rancho", "girar:5", now=T0 + 12)
+
+
 def test_the_life_milestone_girar_replaces_the_seis_and_the_old_mark_no_longer_counts(settings, people, monkeypatch):
     """O marco "seis" saiu (ele lia a roupa, que é da conta, não do bichinho). Quem já tinha o "seis" marcado não o
     conta mais; o "girar" marca no giro LIFE_SPINS da vida e vale cristais como os outros."""
