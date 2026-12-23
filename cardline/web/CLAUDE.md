@@ -69,7 +69,9 @@ já quebraram o layout estão em `docs/design.md`. Leia antes de mexer, e atuali
   `#app`, nos nomes e nos rótulos curtos; nunca em parágrafo. O `#bgfx` (os vaga-lumes) só aparece no escuro. O `glide()`
   do `app.js` não roda sem `--lens`, então não há `.glider`. A raridade (`.prar`) é refeita no fim do `campo.css`: o
   papel sólido na cor dela, o contorno de tinta inteiro e a faixa embaixo, sem a barrinha do lado nem o brilho borrado
-  (as regras do `app.css` têm `!important`, por isso as daqui também têm). A página de entrada (`landing.css`) não usa nada daqui:
+  (as regras do `app.css` têm `!important`, por isso as daqui também têm). Chip é etiqueta de canto de 4 a 5 px, com
+  contorno de tinta; nunca pílula de 999 px. Cartão dentro de painel é folha colada (`.petmapcard`, `.petmoment`), e o
+  bloqueado é hachurado, nunca tracejado. A página de entrada (`landing.css`) não usa nada daqui:
   regra nova com seletor genérico (`h1`, `button`) vaza para ela; prenda em `#app` e compare a entrada pixel a pixel.
 
 - As cores são tokens em `:root` (`--bg`, `--panel`, `--text`, `--muted`, `--accent`, `--up`, `--down`...),

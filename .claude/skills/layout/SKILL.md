@@ -13,6 +13,8 @@ description: Use ao mexer no visual da página do aidlepets (cardline/web: app.c
    - a letra pixel só em título, nome e rótulo curto;
    - a raridade é o cartão sólido (`.prar`: papel na cor dela, contorno de tinta inteiro e a faixa embaixo), nunca a
      barrinha do lado, o degradê transparente ou o brilho borrado;
+   - chip é etiqueta (canto de 4 a 5 px, contorno de tinta), nunca pílula redonda; cartão dentro de painel é folha
+     colada (contorno inteiro, sombra dura); o bloqueado é hachurado, nunca tracejado;
    - nada de seletor solto (`h1`, `button`): a página de entrada não usa o caderno e não pode mudar;
    - legenda curta;
    - tabelas que viram lista no celular;

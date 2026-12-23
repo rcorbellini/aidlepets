@@ -1109,6 +1109,13 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
   borrado em volta, o pulso do lendário e o anel no ícone. O épico e o lendário mantêm o reflexo, e o lendário mantém
   as faíscas. O nome fica na cor escura da raridade, porque o degradê dourado some no papel claro. A pílula
   (`.rarchip`) é uma etiqueta de canto de 4 px, com contorno de tinta. As regras ficam no fim do `campo.css`.
+- **Chip é etiqueta, cartão de dentro é folha colada** (22/12/2026, o dono: "esses chips com esse tanto de corner não
+  tá combinando"). Pílula redonda (999 px) não entra mais: o chip tem canto de 4 a 5 px e contorno de tinta, e o que se
+  toca tem a sombra dura. Os cartões de dentro (o lugar, o Momento Formador, a frente da Ruptura) são papel com contorno
+  inteiro e sombra dura. A cor do assunto vai na faixa de baixo, como na raridade (o roxo da Ruptura). O que falta
+  conquistar é hachurado (as listras a 45°), nunca tracejado. O retrato da ficha é a foto colada com o nome numa
+  etiqueta, e os rótulos da ficha vão em Jersey, como os campos de uma ficha de campo. Os detalhes estão em
+  `docs/design.md`, "O chip é etiqueta".
 - **Os ícones são de pixel e de uma cor** (`PET_ICONS`, `PET_SKILL_ICONS`): viram SVG na cor do texto (`petIcon`). No
   medalhão do talento, o desenho em branco sobre a cor da raridade (`petSkillBadge`). Ícones de um mesmo conjunto têm
   silhuetas diferentes entre si (os iguais levam a toque errado).
