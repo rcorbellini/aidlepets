@@ -287,7 +287,7 @@ class PetFocus(BaseModel):
 class PetLair(BaseModel):
     place: str  # o lugar do chefão (o seu precisa estar lá)
     tier: int  # o grau, até o limite de salto acima do melhor
-    use_cake: bool = False  # permite usar um Bolo de festa para cobrir as raras que faltarem
+    use_cake: bool = False  # permite usar Bolos de festa para cobrir as raras que faltarem
 
 
 class PetCall(BaseModel):

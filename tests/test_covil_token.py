@@ -59,10 +59,10 @@ def test_the_token_can_complete_the_missing_rare_food_with_cake_on_a_jump(world,
     pid = pet.hatch(con, user.id, None, "Musgo")
     assert client.post("/api/pet/act", json={"action": "ir", "arg": "praca"}, headers=headers).status_code == 200
     c = petlair.path_cost("praca", 0, 5)
-    bag = {c["common"]: c["n"], pet.RARE_OF["mare"]: c["rare_n"] - 3, "bolo": 3 * petlair.CAKE_PER_RARE}
+    bag = {c["common"]: c["n"], pet.RARE_OF["mare"]: c["rare_n"] - 3, "bolo": 1}  # faltam 3 raras: um bolo cobre
     with con:
         con.execute("UPDATE pets SET state = json_set(state, '$.items', json(?)) WHERE id = ?", (json.dumps(bag), pid))
-    assert client.get("/api/pet/lair", headers=headers).json()["cake"]["per_rare"] == petlair.CAKE_PER_RARE
+    assert client.get("/api/pet/lair", headers=headers).json()["cake"] == {"rares": 3}
     body = {"place": "praca", "tier": 5}
     assert client.post("/api/pet/lair", json=body, headers=headers).status_code == 429
     r = client.post("/api/pet/lair", json=body | {"use_cake": True}, headers=headers)
@@ -75,10 +75,10 @@ def test_the_token_can_complete_the_missing_rare_food_with_cake_on_a_jump(world,
 
 @pytest.mark.parametrize(("common", "rares", "cakes", "use_cake", "paid"), [
     (1, 4, 3, True, {"biscoito": 1, "amora_noite": 4}),  # com as raras, o bolo fica guardado
-    (1, 3, 2, True, {"biscoito": 1, "amora_noite": 3, "bolo": 2}),  # falta 1 rara: 2 bolos
-    (1, 0, 9, True, {"biscoito": 1, "bolo": 8}),  # faltam as 4: 8 bolos, sem teto
-    (1, 0, 7, True, None),  # bolo a menos não completa: nada sai
-    (1, 3, 1, True, None),  # um bolo não vale uma rara
+    (1, 3, 2, True, {"biscoito": 1, "amora_noite": 3, "bolo": 1}),  # falta 1 rara: 1 bolo, e as raras entram primeiro
+    (1, 1, 2, True, {"biscoito": 1, "amora_noite": 1, "bolo": 1}),  # faltam 3: o mesmo bolo cobre as três
+    (1, 0, 9, True, {"biscoito": 1, "bolo": 2}),  # faltam as 4: 2 bolos, sem teto
+    (1, 0, 1, True, None),  # bolo a menos não completa: nada sai
     (0, 3, 2, True, None),  # o bolo não cobre a comum
     (1, 3, 2, False, None),  # sem marcar, o bolo não entra
 ])

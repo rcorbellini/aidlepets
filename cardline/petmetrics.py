@@ -109,7 +109,8 @@ ROUND_DAYS = 30  # quantos dias as rodadas da defesa ficam (uma por lugar a cada
 # 2026-12-22c: o presente é só comida e chega a quem está dormindo
 # 2026-12-22d: todo item tem conjunto (`petgear.set_of`): o da Reunião e o da Trombeta, o do lugar do chefão; o da Rainha (com as
 # relíquias dela), o lendário da Reunião, o da Hora e o da Ruptura, um sorteado pela semente. Vale para os que já caíram
-BALANCE = "2026-12-23a"
+# 2026-12-23b: no covil, um Bolo de festa cobre três raras que faltam (eram dois bolos por rara)
+BALANCE = "2026-12-23b"
 SKILL_POSTS = 4  # os postos da defesa (petdefense.SLOTS)
 
 _pending: dict[tuple[int, str, str], list[float]] = defaultdict(lambda: [0, 0.0])

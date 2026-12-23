@@ -24,3 +24,25 @@ A regra nova: a chave **Completar com bolo** fica ao lado do custo, e cada rara 
 inclusive no salto (`petlair.CAKE_PER_RARE`). Sem bolos para completar, nada sai. Com a chave ligada, os graus que o
 bolo completa ficam prontos para chamar na grade. O estoque de 787 bolos de 13/12 cobre até 393 raras (antes, 2.361).
 A medida de 20/12 continua a mesma; se o bolo virar a compra padrão na quitanda, subir para 3.
+
+## A correção de 23/12/2026
+
+O dono: "o custo dele tá invertido, tá precisando dois dele pra suprir uma comida rara, sendo que pedido era pra ele contar
+como se fosse duas comida, e até analisando aqui ele poderia contar como 3". A revisão de 14/12 leu ao contrário o "ele
+teria que ser mais": era o bolo que valia mais, não a rara.
+
+A regra nova: **cada bolo cobre 3 raras** que faltam, de qualquer elemento, sem teto e inclusive no salto
+(`petlair.RARES_PER_CAKE`). A conta arredonda para cima e a sobra do último bolo se perde. As raras da sacola continuam
+saindo primeiro, e a comida comum continua cobrada inteira.
+
+A medida, no banco de produção (só leitura):
+
+- **O uso com 2 por 1:** de 09/12 a 23/12, o covil gastou 5.898 raras e só 4 bolos, de uma conta só.
+- **O estoque:** na foto de 22/12, 10 bichinhos guardavam 764 bolos. Com 2 por 1, cobriam 382 raras. Com 3 por 1, cobrem até 2.292,
+  uns 39% do que o covil gastou de rara nesse período. É um estoque que se gasta uma vez.
+- **A torneira:** a defesa deu 762 bolos no mesmo período. Se todos fossem para o covil, seriam até 2.286 raras a mais.
+- **A quitanda:** um bolo por dia, a 3.000 moedas. Três raras do mesmo elemento custam 6.500 (500, 1.500 e 4.500), então
+  o bolo compensa quando faltam três do mesmo; quando falta uma ou duas, a rara (500 ou 2.000) sai mais barata.
+
+O risco é chamar mais e adiantar o prêmio de graus novos. Conferir em 30/12/2026 o bolo e a rara gastos no covil
+(`pet_flow`, `item:bolo` em `lair.summon`) e os chamados por conta. Se o bolo virar o pagamento padrão, descer para 2.

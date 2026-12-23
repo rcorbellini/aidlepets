@@ -19,7 +19,7 @@ import re
 from . import pet, petarena, petcall, pethora, petlive, petnoite, petreunion, petsessions, petchest, petdefense, petdex, petgear, petgoals, petlair, petlegacy, petleague, petpower
 from . import petbehavior, petbond, petidentity, petlean, petmind, petmoments, petranch, petreunion, petshop, petskills, pettalents
 
-VERSION = "2026.12.23.2"  # suba a cada revisão do texto (os programas usam para saber que precisam reler)
+VERSION = "2026.12.23.3"  # suba a cada revisão do texto (os programas usam para saber que precisam reler)
 PATH = "/api/pet/manual"
 
 
@@ -788,8 +788,9 @@ e a rara do elemento do chefão ({petlair.rare_food(1)} no grau I, {petlair.rare
 grau seguinte. Cada grau tem {petlair.STEP} níveis de defesa a mais que o anterior: uns duas vezes a vida, o golpe e a
 carapaça dele.
 
-- **Bolo de festa:** faltou rara? Ligue **Completar com bolo**, ao lado do custo. Cada rara que falta vale
-  {petlair.CAKE_PER_RARE} bolos, sem limite, inclusive no salto. O bolo só sai se faltar rara e não cobre a comida comum.
+- **Bolo de festa:** faltou rara? Ligue **Completar com bolo**, ao lado do custo. Cada bolo vale
+  {petlair.RARES_PER_CAKE} raras de qualquer elemento, sem limite, inclusive no salto. O bolo só sai se faltar rara, não cobre a
+  comida comum, e a sobra do último se perde.
 - **O salto:** chame até {petlair.JUMP} graus acima do seu melhor de uma vez. O chamado come a comida de cada grau do
   caminho e, se o chefão cair, paga o prêmio de cada um, como se você os tivesse vencido um a um, numa arca só. Se ele não
   cair na hora, a comida de todos os graus foi gasta.

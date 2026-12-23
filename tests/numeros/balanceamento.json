@@ -3505,7 +3505,6 @@
  "petidentity.VERSION": 1,
  "petlair.ANCESTRAL": 8,
  "petlair.BASE_STEP": 50,
- "petlair.CAKE_PER_RARE": 2,
  "petlair.COMMON_FOOD": 8,
  "petlair.FIRST": 600,
  "petlair.FRAG_CALLS": 3,
@@ -3550,6 +3549,7 @@
  "petlair.QUEEN_ROUNDS": 200,
  "petlair.QUEEN_STAY": 10800.0,
  "petlair.QUEEN_TARGET": 150.0,
+ "petlair.RARES_PER_CAKE": 3,
  "petlair.RELIC_CHANCE": [
   0,
   0.02,

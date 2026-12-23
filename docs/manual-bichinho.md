@@ -1,6 +1,6 @@
 # O manual do Bichinho
 
-Versão 2026.12.23.2. O manual do Bichinho do aidlepets: as regras do jogo, por seção. Os números são os de agora, tirados do próprio jogo.
+Versão 2026.12.23.3. O manual do Bichinho do aidlepets: as regras do jogo, por seção. Os números são os de agora, tirados do próprio jogo.
 
 ## O começo
 
@@ -714,8 +714,9 @@ e a rara do elemento do chefão (1 no grau I, 7 no
 grau seguinte. Cada grau tem 10 níveis de defesa a mais que o anterior: uns duas vezes a vida, o golpe e a
 carapaça dele.
 
-- **Bolo de festa:** faltou rara? Ligue **Completar com bolo**, ao lado do custo. Cada rara que falta vale
-  2 bolos, sem limite, inclusive no salto. O bolo só sai se faltar rara e não cobre a comida comum.
+- **Bolo de festa:** faltou rara? Ligue **Completar com bolo**, ao lado do custo. Cada bolo vale
+  3 raras de qualquer elemento, sem limite, inclusive no salto. O bolo só sai se faltar rara, não cobre a
+  comida comum, e a sobra do último se perde.
 - **O salto:** chame até 10 graus acima do seu melhor de uma vez. O chamado come a comida de cada grau do
   caminho e, se o chefão cair, paga o prêmio de cada um, como se você os tivesse vencido um a um, numa arca só. Se ele não
   cair na hora, a comida de todos os graus foi gasta.
