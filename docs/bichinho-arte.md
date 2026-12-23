@@ -2787,3 +2787,7 @@ A [Praia](bichinho-lore/lugares/praia.md) segue a pixel art naturalista da Clare
 Para trabalhar poses, use a skill receber-ator. O compositor de bichinhos lê peças com âncoras por quadro. A pinça ou a boca determina a saída de um projétil. Monstros e chefões têm relógios e planos próprios. Confira a antecipação, a saída, o contato e a recuperação contra os tempos da luta. A prova do caranguejo fica na fábrica, fora do catálogo de espécies.
 
 A tinta do Kraken usa o tempo relativo ao impacto de cada alvo. A primeira bola parte 300 ms antes do contato. As seguintes saem a intervalos de 70 ms. A mancha começa no instante zero. Em scripts/qa_scene.py, confira o meio do arco e a chegada ao alvo.
+
+### Mino, Bolota de Rocha veterana
+
+O [pedido 33 da Asset Factory](https://github.com/rcorbellini/asset-factory-aidlepets/issues/33) fornece os atlas de 20 animações em grade de 48 px. Importe a pasta `cardline/web/pets/mino` e conserve a camada local `card` com o emblema de Rocha. As orelhas, os punhos e o cristal se movem com a pose. Até haver desenhos próprios para as outras idades e afinidades secundárias, elas continuam com o desenho procedural. O nome da conta e o nome dado ao bichinho não participam da escolha.

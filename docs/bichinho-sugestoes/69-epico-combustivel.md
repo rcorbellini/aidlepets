@@ -1,6 +1,6 @@
 # #69: o épico como combustível do lendário
 
-**Em proposta (23/12/2026), à espera do dono.** Issue #13. O protótipo está neste mesmo PR.
+**Vamos fazer (23/12/2026): o dono escolheu a opção A.** Issue #13.
 
 ## 1. O resumo
 
@@ -84,9 +84,9 @@ que é um épico e se ele tem refino. Pelo token: `elevar` com `ID:COMBUSTIVEL`,
 - O PR #17 (o baú cheio) mexe em `spare_for`, e não nestas funções: os dois podem entrar em qualquer ordem.
 - Conferir uma semana depois: o pó que sai no elevar e o estoque de épico.
 
-## 10. O que o dono decide
+## 10. A decisão
 
-A, B ou C, ou nada. Rascunho da resposta para a caixa, se for a A:
+O dono escolheu a A em 23/12/2026. A resposta que foi para a caixa:
 
 > Vamos fazer: o lendário vai aceitar um épico como combustível, do mesmo tipo e de nível maior, e só o que você escolher. O
 > automático continua usando comum, incomum ou raro. O custo em pó e moedas é o mesmo de hoje.

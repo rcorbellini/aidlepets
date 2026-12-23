@@ -186,8 +186,8 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
     ("GET", "/api/pet-chat"): ("Chat", "Ler o chat geral",
                               "As mensagens mais novas, da mais antiga à mais recente: pelo token, 30 (`limit` vai de 1 a 200). "
                               "Com `after` = o `last_id` da leitura anterior, vêm só as que chegaram depois, e `removed` lista "
-                              "as já lidas que foram apagadas. `more` = true quer dizer que havia mais novas que o `limit` "
-                              "(as mais antigas ficaram de fora). `to_me` marca quem mencionou um bichinho seu. "
+                              "as já lidas que foram apagadas. `more` = true quer dizer que havia mais que o `limit` "
+                              "(as mais antigas ficaram de fora). Com `before` = o `id` da mais antiga que você tem, vêm as anteriores a ela. `to_me` marca quem mencionou um bichinho seu. "
                               "`mentions` é um mapa das referências resolvidas pelas chaves da mensagem (como `#praca`). "
                               "`speaker` traz o ID e o nome do bichinho ao enviar; o retrato (`sprite`) só com `sprite=1`. "
                               "`author` é o nome do bichinho. Mensagens antigas podem vir sem esses dois campos. "

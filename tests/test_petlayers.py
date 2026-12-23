@@ -398,3 +398,22 @@ def test_the_legend_emblem_is_the_element_of_each_modular_species():
             layer = next(x for x in json.loads(manifest.read_text())["layers"] if (x.get("when") or {}).get("card"))
             art = (manifest.parent / layer["src"]).resolve()
             assert art.exists() and art.parent.name == "emblemas" and art.stem.split("-")[0] == element, manifest
+
+
+def test_mino_only_for_veteran_rock_balls_without_second_affinity():
+    folder = ART.parent / "mino"
+    plan = json.loads((folder / "manifest.json").read_text())
+    for seed, rarity in ((1, "comum"), (22, "lendario")):
+        sprite = petart.sprite(seed, "rocha", "veterano", body="bolota", rarity=rarity, poses=("idle",))
+        look = sprite["modular"]
+        assert look["model"] == plan["species"] == "mino" and look["veteran"]
+        assert look["card"] == (rarity == "lendario")
+    for age, affinity in (("filhote", None), ("jovem", None), ("adulto", None), ("veterano", "mare")):
+        assert "modular" not in petart.sprite(1, "rocha", age, body="bolota", element2=affinity, poses=("idle",))
+    assert set(petart.POSES) | {"drink", "pick"} <= plan["animations"].keys()
+    assert sum(len(seq["frames"]) for seq in plan["animations"].values()) == 157
+    for layer in plan["layers"]:
+        assert (folder / layer["src"]).is_file()
+    for seq in plan["animations"].values():
+        for layer in seq.get("overrides", {}).values():
+            assert (folder / layer["src"]).is_file()

@@ -2694,6 +2694,18 @@ dialog.dlg.petcalldlg { width: min(540px, calc(100vw - 24px)); }
   .petchatentry { max-width: 94%; }
   .petchatavatar { width: 26px; height: 26px; }
 }
+/* No celular, a conversa ocupa a tela entre as sub-abas e a barra flutuante (o dono, 23/12/2026): 64 px das sub-abas em cima
+   e 106 da barra. O título sai, porque a aba já diz Chat. */
+@media (max-width: 560px) {
+  .petchatpanel { display: flex; flex-direction: column; height: calc(100dvh - 170px - env(safe-area-inset-bottom)); min-height: 340px; padding: 10px; }
+  .petchatpanel .petchathead { display: none; }
+  .petchatpanel #pet-chat-log { flex: 1; min-height: 0; max-height: none; margin-top: 4px; padding-inline: 0; }
+  .petchatpanel .kvnote { margin: 3px 0; font-size: 12px; line-height: 1.35; }
+  .petchatentry { max-width: 100%; }
+  .petchatbubble p { font-size: 14px; line-height: 1.4; }
+}
+.petchatolder { align-self: center; }
+.petchatolder .linkbtn { min-height: 44px; }
 .petchatcompose { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }
 .petchatcompose input { width: 100%; min-width: 0; }
 .petchatcompose > * { min-height: 44px; }

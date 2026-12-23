@@ -2721,6 +2721,9 @@ def sprite(seed: int, element: str, stage: str, form: str | None = None, poses: 
     if body != petcuia.BODY:
         body = body if body in BODIES else body_of(seed, element)
     modular = MODULAR_SPECIES.get((body, element))
+    # O primeiro kit do Mino só cobre o veterano sem uma segunda afinidade.
+    if (body, element, stage) == ("bolota", "rocha", "veterano") and element2 in (None, "neutro", element):
+        modular = "mino"
     # Os itens continuam no inventário e no combate. A ilustração da espécie conserva o corpo livre.
     if modular:
         gear = None

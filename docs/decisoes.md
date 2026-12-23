@@ -3239,3 +3239,13 @@ acontecer), mas a regra não tinha limite para o azar. A sugestão #74 já pedia
   conjunto, e nenhum bichinho ganhou nem perdeu bônus na hora (três vestem peças que passaram a contar, sem fechar par).
 - **A exceção:** o comum da troca dos pesos (`troca:pesos`, dois restantes), que por regra só segura o poder e não soma nada.
 - **O degrau:** 2, ligar o que existe (o sorteio do ferreiro). Nenhum número mudou.
+
+## O épico sobe o lendário, só escolhido (23/12/2026, a sugestão #69 da caixa)
+
+- **A regra** (`petgear.FUEL_PICK`): o elevar do lendário também aceita um épico do mesmo tipo e de nível maior, mas só o que a
+  pessoa escolher. Sozinho, o elevar segue no comum, incomum ou raro, e o custo em pó e moedas é o mesmo.
+- **Por quê:** no fim de jogo o baú enche de épico, a única peça que não servia para subir a que se usa. O pó sobra, e o elevar é
+  o maior ralo dele.
+- **Recusadas:** cobrar 1,5 vez o pó no épico (o pó já freia) e o baú cheio poupar o melhor combustível (não resolve para quem
+  desmonta à mão).
+- **O degrau:** 2, ligar o que existe. A medida está em `docs/bichinho-sugestoes/69-epico-combustivel.md`.
