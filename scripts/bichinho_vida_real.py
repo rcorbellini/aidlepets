@@ -17,7 +17,7 @@ As partes:
   carregada pela sala, `pet_rounds`: os níveis subidos com a sala no nível de outra conta; o pó e os fragmentos de ajudar no
   covil dos outros; o chefão de evento); a participação (os chamados do covil, os chefões de evento, os ciclos da Arena, os
   desafios); o tempo de luta e a espera pelos chefões de evento.
-- `pessoas` (B3): os humanos e as três contas sintéticas (`@lucasandrade`, `@biafontes`, `@caiomenezes`) lado a lado: as
+- `pessoas` (B3): os humanos e as contas sintéticas (`@lucasandrade`, `@biafontes`, `@caiomenezes`, `@renataprado`) lado a lado: as
   ações e as horas com ação por dia, o nível, a experiência, o farm e o quanto vem de outras contas.
 
 O que fica de fora: as contas sem bichinho ativo; o relógio do bichinho na reserva (o tempo não passa lá, e os marcos de
@@ -47,7 +47,7 @@ from cardline import pet  # noqa: E402
 DB = Path.home() / "cardline" / "data" / "cardline.db"
 DAY = 86400.0
 WEEK = 7
-SYNTH = {68: "@lucasandrade", 69: "@biafontes", 70: "@caiomenezes"}
+SYNTH = {68: "@lucasandrade", 69: "@biafontes", 70: "@caiomenezes", 106: "@renataprado"}
 MARKS = (50, 120, 220, 400)  # a primeira habilidade (10 pontos), as pedras (20 e 40 pontos, mais o custo) e o 400
 BANDS = ((1, 50), (50, 120), (120, 220), (220, 400))
 COVIL_XP_CAP = datetime(2026, 12, 9).timestamp()  # a experiência do covil ganhou teto (docs/bichinho-xp-covil.md)

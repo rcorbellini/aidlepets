@@ -1,10 +1,10 @@
-"""As contas sintéticas do bichinho: três contas que jogam como gente, cada uma com uma build e um elemento.
+"""As contas sintéticas do bichinho: quatro contas que jogam como gente, cada uma com uma build e um elemento.
 
 Quem joga com elas é o agente `bichinho-jogador` (`.claude/agents/`), só pelas rotas que a página usa
 (`scripts/bichinho_jogar.py`). Este script só cria as contas e o token de acesso de cada uma (escopo `bichinho`,
 um ano: o servidor recusa qualquer rota fora do jogo); o resto é jogo.
 
-    uv run python scripts/bichinho_contas.py                 # cria (ou mostra) as três no cardline de verdade
+    uv run python scripts/bichinho_contas.py                 # cria (ou mostra) as quatro no cardline de verdade
     uv run python scripts/bichinho_contas.py --banco PASTA/data/cardline.db --url http://127.0.0.1:8775  # num de teste
     uv run python scripts/bichinho_contas.py --novo-token    # troca o token (o antigo para de valer)
 
@@ -25,8 +25,8 @@ from cardline import auth, db
 
 ROOT = Path(__file__).resolve().parent.parent
 FILE = ROOT / "data" / "bots" / "contas.json"
-# a build de cada conta e o elemento que ela persegue (os que menos existem no rancho em 24/11/2026: folha, sombra e
-# maré, cada um casado com a força que ele puxa no treino)
+# a build de cada conta e o elemento que ela persegue: os três primeiros são os que menos existiam no rancho em 24/11/2026,
+# cada um casado com a força que ele puxa no treino; o suporte (23/12/2026, pedido do dono) segue o da mesma conta
 BOTS = {
     "tanque": {"name": "Lucas Andrade", "handle": "lucasandrade", "build": "tanque", "element": "folha",
                "why": "Folha puxa a vida: aguenta mais, que é o que o tanque quer."},
@@ -34,6 +34,8 @@ BOTS = {
                "why": "Maré puxa a inteligência, a força do poder."},
     "golpe": {"name": "Caio Menezes", "handle": "caiomenezes", "build": "golpe", "element": "sombra",
               "why": "Sombra puxa a destreza, a do crítico."},
+    "suporte": {"name": "Renata Prado", "handle": "renataprado", "build": "suporte", "element": "rocha",
+                "why": "Rocha puxa a defesa: quem ajuda precisa ficar de pé, e o Tremor abre a casca para o golpe dos amigos."},
 }
 
 
@@ -70,7 +72,7 @@ def main() -> None:
     p.add_argument("--banco", type=Path, default=ROOT / "data" / "cardline.db", help="o banco onde as contas nascem")
     p.add_argument("--url", default="http://127.0.0.1:8000", help="o servidor desse banco (onde o agente joga)")
     p.add_argument("--arquivo", type=Path, default=FILE, help="onde ficam os tokens (fora do git)")
-    p.add_argument("--novo-token", action="store_true", help="troca o token das três")
+    p.add_argument("--novo-token", action="store_true", help="troca o token das quatro")
     a = p.parse_args()
     raw = sqlite3.connect(f"file:{a.banco}?mode=ro", uri=True)
     version = raw.execute("PRAGMA user_version").fetchone()[0]

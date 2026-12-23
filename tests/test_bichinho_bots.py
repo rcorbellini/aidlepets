@@ -52,10 +52,10 @@ def game(tmp_path, monkeypatch):
         yield {"con": con, "contas": contas, "jogar": jogar, "bots": bots, "path": path}
 
 
-def test_the_three_accounts_are_born_once_open_and_out_of_the_rankings(game):
+def test_the_accounts_are_born_once_open_and_out_of_the_rankings(game):
     con, contas, bots = game["con"], game["contas"], game["bots"]
-    assert {b["build"] for b in bots.values()} == {"tanque", "arcano", "golpe"}
-    assert len({b["element"] for b in bots.values()}) == 3
+    assert {b["build"] for b in bots.values()} == {"tanque", "arcano", "golpe", "suporte"}
+    assert len({b["element"] for b in bots.values()}) == 4
     for key, bot in bots.items():
         row = con.execute("SELECT handle, public, ranked, plan FROM users WHERE id = ?", (bot["user_id"],)).fetchone()
         assert (row["handle"], row["public"], row["ranked"]) == (contas.BOTS[key]["handle"], 1, 0)
