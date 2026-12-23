@@ -3057,6 +3057,11 @@ curinga de qualquer elemento e cai no chefão de evento e em 15% dos chefões da
 em todo chefão da defesa; dois por rara mantém a rara do elemento como o caminho normal. Em 14/12, as contas ativas
 guardavam até 194 bolos e de 200 a 1.350 raras (a falta é do elemento certo, não de raras).
 
+Corrigido em 23/12/2026, a pedido do dono: a frase dele queria dizer que o bolo vale **mais** que uma rara, e a regra saiu
+ao contrário, com dois bolos para uma rara. Agora **cada bolo cobre 3 raras** que faltam (`petlair.RARES_PER_CAKE`),
+arredondando para cima. O pedido era que ele contasse como duas, e o dono viu que podia contar como três. A medida que
+apoia o três está na [análise](bichinho-sugestoes/62-bolo-covil.md).
+
 ## O motor único em tudo e a força em todo lugar (14/12/2026, pedido do dono)
 
 O dono: "pode passar tudo pro motor único. Uma coisa que estou com receio é o item futuro, que aparenta que você comentou em
