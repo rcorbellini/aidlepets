@@ -74,18 +74,20 @@ def _scheduled(ts: float) -> float:
     return start
 
 
-def hours(t0: float, t1: float) -> list[dict]:
-    """As Horas (da agenda e do painel) que cruzam [t0, t1), da mais antiga para a mais nova: `start`, `end`, `session` e
-    `power` (a potência da sessão do painel)."""
+def hours(t0: float, t1: float, horn: bool = True) -> list[dict]:
+    """As Horas (da agenda, do painel e da Trombeta dos Chefes) que cruzam [t0, t1), da mais antiga para a mais nova: `start`,
+    `end`, `session`, `power` (a potência da sessão do painel) e `horn` (se é da trombeta). Sem `horn`, as dela ficam de fora."""
     out = []
     s = _scheduled(t0 - STAY)
     while s < t1:
         if s + STAY > t0:
-            out.append({"start": s, "end": s + STAY, "session": None, "power": 1.0})
+            out.append({"start": s, "end": s + STAY, "session": None, "power": 1.0, "horn": False})
         s += WEEK
-    for x in petsessions._of(KIND):
+    for x in petsessions.horas():
+        if not horn and petsessions.is_horn(x):
+            continue
         if x["start"] < t1 and x["end"] > t0 and x["end"] > x["start"]:
-            out.append({"start": x["start"], "end": x["end"], "session": x["id"], "power": x["power"]})
+            out.append({"start": x["start"], "end": x["end"], "session": x["id"], "power": x["power"], "horn": petsessions.is_horn(x)})
     return sorted(out, key=lambda h: h["start"])
 
 
@@ -140,10 +142,11 @@ def of_slot(slot: int) -> bool:
 
 
 def replaces(slot: int) -> bool:
-    """Se o chefão de evento comum do trecho `slot` cruza uma Hora (e sai para ela entrar)."""
+    """Se o chefão de evento comum do trecho `slot` cruza uma Hora (e sai para ela entrar). A da trombeta só toca depois que ele
+    caiu, e passa na frente dele só na hora dela, sem apagar o que ele já lutou (`petsessions.event_over`)."""
     from . import petdefense
     w0 = slot * petdefense.BOSS_EVERY + petdefense.BOSS_DELAY
-    return bool(hours(w0, w0 + petdefense.BOSS_STAY))
+    return bool(hours(w0, w0 + petdefense.BOSS_STAY, horn=False))
 
 
 def _rows(con: sqlite3.Connection, h: dict) -> dict[str, sqlite3.Row | None]:
@@ -408,6 +411,10 @@ def settle(con: sqlite3.Connection, row: sqlite3.Row, state: dict, now: float) -
             parts.append(f"{petgear.name(item)} ({kind}, sorteado entre quem bateu)")
             notify.add(con, uid, "pet", f"A {LABEL} sorteou {'um lendário' if full else 'um item'} para você: {petgear.name(item)}. Está no baú da Hora, na Praça.",
                        link="#/inicio/bichinho?aba=lugares")
+        if petsessions.caller(h["session"]) == uid:  # quem tocou a Trombeta dos Chefes: um épico ou melhor, como nas outras formas
+            gear, dusted, said = petdefense.horn_item(con, row, state, rng.choice(sorted(mine["falls"])), int(h["start"]), now)
+            data["gear"], data["dusted"] = data.get("gear", []) + gear, data.get("dusted", []) + dusted
+            parts += said
         petchest.boss(con, uid, CHEST_PLACE, "chefao", now, data)
         got = True
         pet._event(con, row, "boss", f"A {LABEL} de {day} pagou: {pet._names(parts)}. A conta ajudou a derrubar {n} de {len(places())} chefões "
@@ -425,7 +432,7 @@ def view(con: sqlite3.Connection, user_id: int | None, state: dict | None, now: 
     h = upcoming(now)
     live = h["start"] <= now
     out = {"label": LABEL, "starts_at": petdefense._iso(h["start"]), "ends_at": petdefense._iso(h["end"]), "live": live,
-           "open": h["start"] - TEASE <= now, "experimental": h["session"] is not None, "power": h["power"],
+           "open": h["start"] - TEASE <= now, "experimental": h["session"] is not None and not h["horn"], "power": h["power"],
            "places": [{"place": p, "place_label": pet.PLACES[p]["label"], "key": petdefense.BOSSES[p]["key"],
                        "label": petdefense.BOSSES[p]["label"], "region": bool(pet.PLACES[p].get("region"))} for p in places()],
            "egg_step": EGG_STEP}

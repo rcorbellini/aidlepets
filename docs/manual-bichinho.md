@@ -1,6 +1,6 @@
 # O manual do Bichinho
 
-Versão 2026.12.23.9. O manual do Bichinho do aidlepets: as regras do jogo, por seção. Os números são os de agora, tirados do próprio jogo.
+Versão 2026.12.23.10. O manual do Bichinho do aidlepets: as regras do jogo, por seção. Os números são os de agora, tirados do próprio jogo.
 
 ## O começo
 
@@ -592,7 +592,7 @@ da defesa e do covil. O Berrante de laço sai daqui
 4.500 moedas cada. Antes de comprar pelo nível,
 confira no treinador: o item sem efeito costuma valer menos que o épico que você já tem.
 
-**Pelo token:** `GET /api/pet/feira`. Com ele na feira: `comprar`, `vender`, `ferreiro` (o id do estoque), `investir` (a barraca), `encomenda` (`tipo:gema`), `aposta`, `pedra_ferreiro`, `bau` (o tamanho), `berrante`, `berrante_reforco`, `berrante_comando`, `elixir`, `estilo`.
+**Pelo token:** `GET /api/pet/feira`. Com ele na feira: `comprar`, `vender`, `ferreiro` (o id do estoque), `investir` (a barraca), `encomenda` (`tipo:gema`), `aposta`, `pedra_ferreiro`, `melhorar_trombeta` (`trombeta_filhos` ou `trombeta_chefes`), `bau` (o tamanho), `berrante`, `berrante_reforco`, `berrante_comando`, `elixir`, `estilo`.
 
 ## Os chefões
 
@@ -958,6 +958,20 @@ cartão mostra **Tocar a trombeta**; longe, leve ele antes; quando ela não pode
 cartão diz o motivo e, se for o chefão de evento, a hora em que dá), chama na hora um chefão de evento para todos,
 por 60 minutos, fora das horas do chefão da agenda (ou depois que ele caiu). Quem bate nele leva o prêmio de sempre do
 chefão de evento; quem tocou leva também um item épico ou melhor, se ele cair com a conta batendo.
+
+**As três formas da trombeta.** O ferreiro, na Feira, sobe a forma dela (a linha aparece para quem guarda alguma):
+
+| Forma | O que chama, para todos | Quanto fica | O que o ferreiro pede |
+|---|---|---|---|
+| 1. Trombeta do Desafiante | um chefão de evento | 1 hora | é o prêmio do campeão da Noite |
+| 2. Trombeta dos Filhos | a Reunião dos Filhos | 3 horas | 2 Trombetas do Desafiante, 200.000 moedas, 500 de pó |
+| 3. Trombeta dos Chefes | a Hora dos Chefes | 3 horas | 1 Trombeta do Desafiante, 1 Trombeta dos Filhos, 400.000 moedas, 1.000 de pó |
+
+Todas tocam num lugar de defesa e gastam uma a cada toque. As formas 2 e 3 pedem que a janela inteira caiba antes do próximo
+chefão da agenda, então o melhor momento é logo depois que o de agora cai. A Reunião da trombeta é só dos três filhos, no
+lugar onde você tocou: a oferenda e a Rainha das Doze ficam na terça. A Hora da trombeta cabe uma vez por dia, não passa da
+meia-noite e espera os chefões chamados no covil acabarem. O prêmio de cada evento é o de sempre, para todos que baterem, e
+quem tocou leva mais um item épico ou melhor. Quando alguém toca, todas as contas recebem um aviso.
 
 **O resultado da Noite:** depois que ela acaba, o cartão da Arena mostra a sua colocação e o botão **Ver o resultado** (na
 primeira visita com o baú esperando, ele abre sozinho): o pódio, o seu prêmio (o que o baú tem, com o botão de abrir), o item

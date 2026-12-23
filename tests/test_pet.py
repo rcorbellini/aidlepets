@@ -8900,7 +8900,7 @@ def test_the_offering_works_by_the_bichinho_token_and_the_lone_queen_call_is_gon
     from cardline.server import create_app
     con, boss, *_ = people
     soon = time.time() + HOUR
-    monkeypatch.setattr(R, "next_start", lambda ts, full=False: soon)
+    monkeypatch.setattr(R, "next_start", lambda ts, full=False, horn=True: soon)
     pet.hatch(con, boss.id, None, "Gota")
     _twelve(con, boss.id)
     token, _ = auth.new_token(con, boss.id, "robô", "bichinho", 30)
