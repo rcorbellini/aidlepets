@@ -95,8 +95,10 @@ def now_items(con: sqlite3.Connection, now: float, viewer: auth.User | None = No
     hora = pethora.at(now)
     if hora is not None:  # a Hora dos Chefes: um chefão em cada lugar, num item só
         s = _sessions(pethora.KIND).get(hora["session"]) if hora["session"] else None
+        by = petsessions.caller(hora["session"])  # a da Trombeta dos Chefes: quem tocou
         out.append(_item("hora", hora["start"], hora["end"], now, pethora.CHEST_PLACE, s, bosses=pethora.lives(con, hora, now),
-                         where="em todos os lugares", place_label="Todos os lugares"))
+                         where="em todos os lugares", place_label="Todos os lugares",
+                         **({"by": _by(con, -1, by, viewer, seen)} if by else {})))
     ev = petdefense.boss_at(now) if hora is None or petsessions.event_at(now) else None
     if ev is not None:
         life = [{"key": ev["key"], "label": ev["label"], **_life(con, ev["slot"], now)}]
@@ -110,7 +112,10 @@ def now_items(con: sqlite3.Connection, now: float, viewer: auth.User | None = No
     rv = petreunion.at(now)
     if rv is not None:
         bros = petreunion.brothers(con, rv, now)
-        out.append(_item("reuniao", rv["start"], rv["end"], now, rv["place"], petsessions.reunion_from(rv["start"]),
+        s = petsessions.reunion_from(rv["start"])
+        by = petsessions.caller(s["id"]) if s else None  # a da Trombeta dos Filhos: quem tocou
+        out.append(_item("reuniao", rv["start"], rv["end"], now, rv["place"], None if petsessions.is_horn(s) else s,
+                         **({"by": _by(con, -1, by, viewer, seen)} if by else {}),
                          bosses=[{"key": b["key"], "label": b["label"], "role": b["role"], **_life(con, b["slot"], now)} for b in bros],
                          queen=_queen(con, rv["start"], now)))
     night = petnoite.at(now)

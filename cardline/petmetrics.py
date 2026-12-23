@@ -114,7 +114,8 @@ ROUND_DAYS = 30  # quantos dias as rodadas da defesa ficam (uma por lugar a cada
 # 2026-12-23c: no covil, um Bolo de festa cobre três raras que faltam (eram dois bolos por rara)
 # 2026-12-23d: o suporte ganha as pedras-chave (a Triagem, aos 20 pontos: a cura e a bolha valem pela vida dele; a Cura que
 # Transborda, aos 40) e as habilidades (a Casca Emprestada, o Abraço e o Compasso), nos três campos (`petsupport`)
-BALANCE = "2026-12-23d"
+# 2026-12-23e: as três formas da Trombeta (`petsessions.HORN_FORMS`, `petshop.HORN_UP`): a Reunião e a Hora chamadas por quem joga
+BALANCE = "2026-12-23e"
 SKILL_POSTS = 4  # os postos da defesa (petdefense.SLOTS)
 
 _pending: dict[tuple[int, str, str], list[float]] = defaultdict(lambda: [0, 0.0])

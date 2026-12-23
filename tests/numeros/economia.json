@@ -1967,6 +1967,20 @@
    4500
   ]
  },
+ "petshop.HORN_UP": {
+  "trombeta_chefes": {
+   "base": "trombeta_filhos",
+   "moedas": 400000,
+   "po": 1000,
+   "trombeta": 1
+  },
+  "trombeta_filhos": {
+   "base": "trombeta",
+   "moedas": 200000,
+   "po": 500,
+   "trombeta": 1
+  }
+ },
  "petshop.MED_EXTRA_LEVEL": 8,
  "petshop.MED_EXTRA_STEP": 3,
  "petshop.ORDER_UP": 0.5,

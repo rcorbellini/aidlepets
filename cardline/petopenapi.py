@@ -17,7 +17,7 @@ from fastapi.openapi.utils import get_openapi
 
 from . import auth
 
-VERSION = "2026.12.23.7"  # suba quando o contrato mudar (rota, corpo, ação, campo da resposta ou o texto do guia)
+VERSION = "2026.12.23.9"  # suba quando o contrato mudar (rota, corpo, ação, campo da resposta ou o texto do guia)
 CHARGE_REPLAY = (" Nas reprises novas, `replay.charge` tem uma lista por lutador, na ordem do time. Cada mudança traz "
                  "[segundo, fração de garra de 0 a 1] e, quando há gasto, um terceiro valor com a fração antes do poder.")
 SCOPE = "bichinho"
@@ -295,7 +295,7 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
                                   "Desafiante (`kind` = `trombeta`), a Reunião dos Filhos, a Noite da Arena e os chamados no covil e a Rainha que estão no campo; a Rainha "
                                   "que a Reunião trouxe vem com `reunion: true` e sem `by`), cada um com "
                                   "`kind`, `place`, `starts_at`, `ends_at` e, nos chefões, `bosses[]` com `hp_pct` e `down`; no chamado, "
-                                  "`tier`. No covil e na Trombeta, `by` diz quem chamou: `pet` (o bichinho), "
+                                  "`tier`. No covil e na Trombeta (e na Reunião e na Hora que ela chamou), `by` diz quem chamou: `pet` (o bichinho), "
                                   "`handle` (o @, só quando a conta é visível para você) e `mine` (foi a sua conta). Quem caiu sai de `now`. `next`: o que começa nos próximos "
                                   "sete dias (até `until`), do mais perto para o mais longe. `experimental: true` marca a sessão do painel da "
                                   "equipe (para validar o jogo), com a `power` dela; `experimental_text` explica. "
@@ -510,7 +510,11 @@ ACTIONS: dict[str, tuple[str, str, str]] = {
     "berrante_comando": ("feira", "—", "Compra um Berrante de comando, com cota de um por dia."),
     "berrante_rancho": ("feira", "—", "Compra o Berrante do rancho (ferreiro nível 7, 300 mil moedas, um por semana)."),
     "berrante": ("feira", "—", "Compra o Berrante de laço (um por semana)."),
-    "trombeta": ("lugares", "—", "Toca a Trombeta do Desafiante (o prêmio do campeão da Noite da Arena) onde o ativo está: um chefão de evento para "
+    "melhorar_trombeta": ("feira", "`trombeta_filhos` ou `trombeta_chefes`", "O ferreiro sobe a forma da trombeta: gasta as trombetas, as moedas e o pó de "
+                          "`horn_ups[]` em `GET /api/pet/feira` (`horns`, já com a quantidade no `label`, `coins`, `po`; `can` diz se dá agora)."),
+    "trombeta": ("lugares", "a forma: vazio ou `trombeta`, `trombeta_filhos`, `trombeta_chefes`",
+                 "Toca uma Trombeta guardada (`pet.horns`) onde o ativo está. A dos Filhos chama a Reunião dos Filhos nesse lugar, sem a Rainha, e a dos Chefes "
+                 "chama a Hora dos Chefes em todos, por três horas cada. A do Desafiante (o prêmio do campeão da Noite da Arena): um chefão de evento para "
                  "todos, por uma hora, fora das janelas do evento da agenda (ou depois que ele caiu). Se ele cair com a conta batendo, o baú dela traz um épico ou melhor."),
     "elixir": ("feira", "vazio (o do avesso), `molde` ou `esquecimento`", "Compra um elixir do boticário, um de cada por semana: o do avesso (nível 6, troca os elementos), "
                "o do molde e o do esquecimento (400 mil moedas cada, em qualquer nível; `elixirs` em `GET /api/pet/feira`)."),
@@ -678,7 +682,7 @@ def spec(app) -> dict:
                 "health_band": "a faixa da saúde", "stats": "as forças; em cada uma, `origin` divide o treino permanente em `born` (o nascimento), `level` (os níveis) e `invested` (o resto), e `tree_bonus` é o que a árvore soma em combate", "coins": "as moedas", "items": "a sacola",
                 "talents": "a árvore e o que está oferecido", "gear": "o que veste", "goals": "os objetivos do dia, da semana e da vida",
                 "places": "os lugares, abertos ou não, com a defesa de cada um; `horn`, se a Trombeta do Desafiante toca ali (a ação `trombeta`, com o ativo no lugar)",
-                "horn_why": "para quem guarda a Trombeta do Desafiante, com o ativo num lugar em que ela toca: por que ela não toca agora (com a hora em que dá, quando é o chefão de evento), ou null se toca", "trips": "os destinos de expedição",
+                "horn_why": "para quem guarda a Trombeta do Desafiante, com o ativo num lugar em que ela toca: por que ela não toca agora (com a hora em que dá, quando é o chefão de evento), ou null se toca", "horns": "as trombetas guardadas, uma por forma (`key`, `label`, `form`, `n`, `calls`), com `why` (por que não toca agora onde ele está, ou null)", "trips": "os destinos de expedição",
                 "arena_board": "o placar da Arena do dia; `alert`, o aviso quando o morador escalado saiu da Arena sem o dono mandar voltar e os ciclos pararam (null sem alerta); `fighter`, quem luta pela conta; `night`, a Noite da Arena de agora ou a próxima (`starts_at`, `ends_at`, `live`, "
                                "`cycles`, `presence`; durante ela, `mine` com os pontos, os ciclos e a parte, e `fighting`; `last`, os campeões da "
                                "última com a contagem de cada um; `titles`, as vitórias da conta; `horns`, as Trombetas do Desafiante guardadas; `points`, durante ela, a soma dos pontos de todas as contas, e `legend_min`, a "
