@@ -1,6 +1,6 @@
 # #69: o épico como combustível do lendário
 
-**Vamos fazer (23/12/2026): o dono escolheu a opção A.** Issue #13.
+**Feita (23/12/2026), pela opção A, e sobe na próxima publicação.** Issue #13.
 
 ## 1. O resumo
 

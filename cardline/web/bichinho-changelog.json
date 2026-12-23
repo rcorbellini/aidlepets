@@ -2,6 +2,8 @@
   {
     "date": "2026-12-23",
     "changes": [
+      "Novo: o lendário também sobe de nível com um épico do mesmo tipo e de nível maior, só com o que você escolher no Elevar, dentro do baú. O automático continua usando comum, incomum ou raro, e o custo é o mesmo. Veio da caixa de sugestões.",
+      "Mudou: no celular, o chat ocupa a tela, e cabem mais mensagens de uma vez. Ele abre com as 20 mais recentes, e as anteriores chegam conforme você rola.",
       "Consertado: no celular, ao tocar no bichinho de outra pessoa, o menu flutuante agora mostra o que dá para fazer com ele: Carinho, Brincar, Presente, Desafiar e Perfil. Esses botões tinham sumido. O Voltar traz de volta o menu do seu."
     ]
   },
