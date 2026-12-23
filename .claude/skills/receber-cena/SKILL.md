@@ -1,9 +1,11 @@
 ---
 name: receber-cena
-description: Use ao importar, atualizar, animar ou validar cenários e peças vindos do Asset Factory para o Bichinho do CardLine, inclusive copas, água, gomos, frutos e colisão visual.
+description: Use ao importar, atualizar, animar ou validar cenários e peças vindos do Asset Factory para o AIdlePets e conferir interações como as da Praça, inclusive copas, água, gomos, frutos e colisão visual.
 ---
 
 # Receber uma cena modular
+
+Comece pelo [ensaio da Praça](../../../docs/cenarios-producao.md) e pelo guia da fábrica indicado nele. Confira a passagem atrás das peças e os contatos fixos, presos a um ramo e móveis.
 
 1. Leia docs/cenas-modulares.md e a identidade do lugar em docs/bichinho-arte.md. A arte segue a Clareira do Ent. Use layout só para conferir a página. Nunca envie a interface, o CSS ou as cores dos controles ao ComfyUI.
 2. Identifique o lugar, o lote e a grade. Confira a prancha da fábrica, o terreno vazio e as partes. Se faltar uma peça ou se ela estiver pintada também no chão, volte à receita da fábrica antes de publicar.
