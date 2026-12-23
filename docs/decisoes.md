@@ -3355,3 +3355,15 @@ Socorrista, com o Compasso do Maestro no lugar do Mutirão, e aprovou a ajuda va
 - **Recusados:** mais sementes (a diferença de verdade está abaixo da meta) e baixar o limite (muda o jeito dele).
 - **Fica com o dono:** aceitar também no 400 ou espaçar a tinta furiosa (`fury` 0,8 → 0,9), que cumpre a meta no 60 e no 400, não no
   120, e deixa o Kraken furioso 16% mais fácil no 400. Os números estão na ficha dos chefões, "O furioso do Kraken no 400".
+
+## O changelog e as versões saem na publicação (23/12/2026, pedido do dono)
+
+O dono: "Changelog e versão podia ser fechado no momento da issue quando fecha o pacote não? Da pra fazer um template de PR e
+um dos campos ser o que vai pro changelog não?". Todo PR mexia nas mesmas linhas (o changelog, a versão do manual, a do contrato e
+o `BALANCE`), e cada merge deixava os outros em conflito.
+
+- **O changelog** é um campo do PR; a publicação junta os campos dos PRs que ainda não foram ao ar.
+- **As versões** saem na publicação, contra a cópia que está no ar: só muda a do que mudou. A do equilíbrio segue a fotografia
+  dos números.
+- **Na cópia, não na main:** a main só recebe PR, então a publicação grava só na cópia que vai ao ar.
+- **O texto depois do merge:** o autor pode editar o PR juntado. A edição que não é do dono deixa o PR fora do changelog.

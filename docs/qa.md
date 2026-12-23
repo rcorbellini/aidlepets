@@ -17,10 +17,11 @@ dela.
 - [ ] Mudou o que é guardado ou mostrado a outras pessoas? A política de privacidade acompanha.
 - [ ] O README descreve a novidade (seção da tela e, se for o caso, a tabela da API).
 - [ ] Mudou o bichinho (rota, corpo, ação do `/api/pet/act`, número do boletim, regra que um programa precisa saber)? O
-      contrato das automações acompanha: texto revisado em `cardline/petopenapi.py`, `VERSION` nova e
+      contrato das automações acompanha: texto revisado em `cardline/petopenapi.py` e
       `scripts/openapi_bichinho.py` rodado (`docs/operacao.md`, passo 2).
 - [ ] Mudou uma regra do bichinho? O manual do jogador acompanha: `scripts/manual_bichinho.py --conferir`, a seção
-      revisada em `cardline/petmanual.py`, `VERSION` nova e o `docs/manual-bichinho.md` gerado de novo.
+      revisada em `cardline/petmanual.py` e o `docs/manual-bichinho.md` gerado de novo.
+- [ ] O campo "Para o changelog" do PR diz o que quem joga vai notar (ou `nada`).
 - [ ] Nada de `data/` no `git status`.
 
 ## Servidor de teste

@@ -39,9 +39,34 @@ jobs:
           fi
           echo "Pedido do rcorbellini."
 
+  changelog:
+    name: Juntar o changelog dos PRs
+    needs: autor
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: scripts/ci/changelog.py
+          sparse-checkout-cone-mode: false
+      - name: Ler o campo "Para o changelog" dos PRs juntados
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/ci/changelog.py --juntar mudancas.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mudancas
+          path: mudancas.json
+          retention-days: 30
+
   publicar:
     name: Publicar a main na produção
-    needs: autor
+    needs: [autor, changelog]
     if: >-
       github.event.issue.user.login == 'rcorbellini' &&
       (startsWith(github.event.issue.title, '[publicar]') ||
@@ -60,14 +85,23 @@ jobs:
       backup: ${{ steps.publicar.outputs.backup }}
       resultado: ${{ steps.publicar.outputs.resultado }}
       trava: ${{ steps.publicar.outputs.trava }}
+      versoes: ${{ steps.publicar.outputs.versoes }}
+      changelog: ${{ steps.publicar.outputs.changelog }}
+      changelog_fora: ${{ steps.publicar.outputs.changelog_fora }}
     steps:
       - uses: actions/checkout@v4  # a main, nunca o conteúdo da issue
         with:
           ref: main
           fetch-depth: 1
           persist-credentials: false
+      - uses: actions/download-artifact@v4  # os campos dos PRs: um arquivo que só o carimbo lê, como dado
+        with:
+          name: mudancas
+          path: ${{ runner.temp }}/mudancas
       - name: Publicar pela rotina da versão isolada
         id: publicar
+        env:
+          AIDLEPETS_MUDANCAS: ${{ runner.temp }}/mudancas/mudancas.json
         run: deploy/publicar.sh "$(git rev-parse HEAD)"
 
   versao:
@@ -100,7 +134,7 @@ jobs:
 
   relatar:
     name: Comentar o resultado e fechar a issue
-    needs: [autor, publicar, versao]
+    needs: [autor, changelog, publicar, versao]
     if: ${{ always() && needs.autor.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -118,6 +152,10 @@ jobs:
           BACKUP: ${{ needs.publicar.outputs.backup }}
           RESULTADO: ${{ needs.publicar.outputs.resultado }}
           TRAVA: ${{ needs.publicar.outputs.trava }}
+          VERSOES: ${{ needs.publicar.outputs.versoes }}
+          CHANGELOG: ${{ needs.publicar.outputs.changelog }}
+          CHANGELOG_FORA: ${{ needs.publicar.outputs.changelog_fora }}
+          CHANGELOG_STATUS: ${{ needs.changelog.result }}
           VERSAO_STATUS: ${{ needs.versao.result }}
           VERSAO: ${{ needs.versao.outputs.versao }}
           RELEASE: ${{ needs.versao.outputs.release }}
@@ -130,6 +168,7 @@ jobs:
             *:voltou)         titulo="A publicação falhou depois da troca e a produção voltou para \`${ANTERIOR:0:7}\`." ;;
             *:configuracao)   titulo="A publicação parou antes da troca: o commit não abre com a configuração da produção, que segue em \`${ANTERIOR:0:7}\`. Atualize a pasta \`~/aidlepets\` (\`git pull --ff-only\`), confira o \`data/config.toml\` e abra outra issue." ;;
             *:fora-do-ar)     titulo="A publicação falhou e a volta também: a produção precisa de atenção agora." ;;
+            skipped:*)        titulo="A publicação não começou: o job \"Juntar o changelog dos PRs\" terminou em \`$CHANGELOG_STATUS\`. A produção não mudou; abra outra issue." ;;
             *)                titulo="A publicação não aconteceu ($STATUS): a produção segue em \`${ANTERIOR:0:7}\`." ;;
           esac
           {
@@ -141,7 +180,12 @@ jobs:
             [ -n "$ESQUEMA" ] && echo "- Esquema do banco: \`$ESQUEMA\`"
             [ -n "$BACKUP" ] && echo "- Backup: \`data/$BACKUP\`"
             [ -n "$VERSAO" ] && echo "- Release: [$VERSAO]($RELEASE); a próxima versão é a \`$PROXIMA\`"
+            [ -n "$CHANGELOG" ] && echo "- Changelog: $CHANGELOG"
+            [ -n "$VERSOES" ] && echo "- Versões: $VERSOES"
             echo "- Execução: $EXECUCAO"
+            if [ -n "$CHANGELOG_FORA" ]; then
+              echo; echo "> ⚠️ Ficaram fora do changelog, por estar sem o campo ou por ter sido editado depois do merge: $CHANGELOG_FORA."
+            fi
             if [ "$VERSAO_STATUS" = "failure" ]; then
               echo; echo "> ⚠️ A publicação valeu, mas a release não saiu: a milestone segue aberta. Veja o job \"Fechar a versão\" na execução."
             fi

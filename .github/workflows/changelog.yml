@@ -1,0 +1,30 @@
+# O check "Changelog": todo PR para a main diz no campo "Para o changelog" o que muda para quem joga, ou "nada" (pedido do dono,
+# 23/12/2026). A publicação junta os campos (`scripts/ci/changelog.py`). Roda com o código da main (nunca o do PR) e só lê o
+# texto do PR, pelo arquivo do evento: ele não entra em comando nenhum. Editar o texto do PR roda o check de novo.
+name: Changelog
+
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+
+concurrency:
+  group: changelog-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  changelog:
+    name: Changelog
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4  # a main: o script de confiança
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/ci/changelog.py
+          sparse-checkout-cone-mode: false
+      - name: O campo do changelog está preenchido?
+        run: python3 scripts/ci/changelog.py --conferir

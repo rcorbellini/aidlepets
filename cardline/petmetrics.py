@@ -28,7 +28,7 @@ feirante evoluído; da rede neural, onde ela mais está sendo usada na prática"
   rodada da defesa, luta de chefão e ciclo da arena leva o `motor` (`petfighter.stage`: "unico" desde 14/12), para separar
   o antes e o depois.
 
-Toda linha nova leva a versão do equilíbrio (`BALANCE`): suba a cada mudança de número ou de regra, para comparar o antes
+Toda linha nova leva a versão do equilíbrio (`BALANCE`), que a publicação troca quando os números mudam, para comparar o antes
 e o depois (o jeito dos jogos que publicam o equilíbrio por versão). A leitura de tudo é o `scripts/bichinho_painel.py`.
 
 A rede roda fora de onde há banco (`pet._brain` não recebe a conexão): o que ela faz fica na memória (`note`) e entra no
@@ -45,9 +45,11 @@ import threading
 from collections import Counter, defaultdict
 from datetime import datetime
 
+from . import petversions
+
 KEEP_DAYS = 90  # quantos dias as lutas ficam (os contadores do dia são pequenos e ficam)
 ROUND_DAYS = 30  # quantos dias as rodadas da defesa ficam (uma por lugar a cada 100 s)
-# a versão do equilíbrio: suba a cada mudança de número ou de regra do bichinho (a data e uma letra), para comparar o antes e
+# a versão do equilíbrio (a data e uma letra), para comparar o antes e
 # o depois nas métricas. 2026-12-10: o ritmo e o alcance pelo foco e pelas faixas, o mesmo ritmo dos golpes nos três motores,
 # a defesa fora da vida e a casca do Golem (no ar desde as 14h28; as rodadas entre 14h28 e esta versão saíram com a anterior).
 # 2026-12-11: a Ponta da Lança atravessa (a fresta do crítico na árvore do golpe, no lugar da Mira de longe).
@@ -116,7 +118,9 @@ ROUND_DAYS = 30  # quantos dias as rodadas da defesa ficam (uma por lugar a cada
 # Transborda, aos 40) e as habilidades (a Casca Emprestada, o Abraço e o Compasso), nos três campos (`petsupport`)
 # 2026-12-23e: as três formas da Trombeta (`petsessions.HORN_FORMS`, `petshop.HORN_UP`): a Reunião e a Hora chamadas por quem joga
 # 2026-12-23f: a máquina do rancho abre até 10 cápsulas de uma vez, com o mesmo preço e as mesmas chances (`petranch.SPIN_MAX`)
-BALANCE = "2026-12-23f"
+# De 23/12/2026 em diante, a publicação dá a versão nova quando a fotografia dos números muda (`petversions`); o porquê de cada
+# uma fica no PR e no docs/decisoes.md, e esta lista não cresce mais
+BALANCE = petversions.of("equilibrio")
 SKILL_POSTS = 4  # os postos da defesa (petdefense.SLOTS)
 
 _pending: dict[tuple[int, str, str], list[float]] = defaultdict(lambda: [0, 0.0])

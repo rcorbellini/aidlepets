@@ -6,10 +6,10 @@ na produção"). O que é específico deste PC (endereços, contas) fica em `CLA
 
 ## Publicar uma mudança
 
-1. **Atualize o Changelog.** Antes do commit, edite [cardline/web/bichinho-changelog.json](../cardline/web/bichinho-changelog.json).
-   Registre as mudanças que quem usa vai perceber, em frases curtas. Use a data da publicação no formato
-   `AAAA-MM-DD`. Se já houver uma entrada para a data, acrescente as mudanças nela. Caso contrário, adicione uma
-   entrada no topo. Valide com `uv run python -m json.tool cardline/web/bichinho-changelog.json` e inclua o arquivo no commit.
+1. **Escreva o changelog no PR**, no campo "Para o changelog" (23/12/2026, pedido do dono): as mudanças que quem usa vai
+   perceber, uma por linha, com `Novo:`, `Mudou:` ou `Consertado:`; ou `nada`. O check "Changelog" confere, e a publicação
+   junta os campos. O [bichinho-changelog.json](../cardline/web/bichinho-changelog.json) do git é o histórico até
+   23/12/2026: não o edite mais.
 2. **Testes passando e o código no git:** `uv run -q pytest -q`, depois o commit no branch, o `git push` e o PR. A
    publicação é sempre de um commit que já está na `origin/main` (o merge do PR): confira com
    `git merge-base --is-ancestor <commit> origin/main` antes de preparar a cópia. Branch, commit local e `main` local à
@@ -26,9 +26,9 @@ na produção"). O que é específico deste PC (endereços, contas) fica em `CLA
 
    Mudou alguma rota do bichinho ou do sino, um corpo, uma ação do `/api/pet/act`, um número do boletim ou o jeito de
    jogar? Mesmo com o `--conferir` em dia, leia o texto de `cardline/petopenapi.py` (`INTRO`, `GUIDE`, `ACTIONS`,
-   `REPORT_FIELDS`) e corrija o que ficou falso (um limite, um preço, um formato de `arg`). Depois suba a `VERSION`,
-   rode `scripts/openapi_bichinho.py` e commite o `docs/openapi-bichinho.json` junto: é pela versão que o programa sabe
-   que precisa reler o contrato. Os testes já barram rota sem texto, ação fora do catálogo e o arquivo velho; o texto
+   `REPORT_FIELDS`) e corrija o que ficou falso (um limite, um preço, um formato de `arg`). Depois rode
+   `scripts/openapi_bichinho.py` e commite o `docs/openapi-bichinho.json` junto. A versão, por onde o programa sabe que
+   precisa reler o contrato, sai na publicação. Os testes já barram rota sem texto, ação fora do catálogo e o arquivo velho; o texto
    certo, só a revisão garante.
    **Revise o manual do jogador** (Mais → Manual na página, `GET /api/pet/manual` para os programas):
 
@@ -36,11 +36,9 @@ na produção"). O que é específico deste PC (endereços, contas) fica em `CLA
    uv run python scripts/manual_bichinho.py --conferir
    ```
 
-   Ele lista, por seção, os commits nos módulos do bichinho depois da última revisão do manual (o último commit em
-   `cardline/petmanual.py`). Leia cada seção apontada: os números vêm das constantes e se acertam sozinhos, mas a regra
+   Ele lista, por seção, os commits deste branch nos módulos do bichinho. Leia cada seção apontada: os números vêm das constantes e se acertam sozinhos, mas a regra
    descrita em palavras não (um limite novo, um sistema que mudou de jeito, uma ação nova). Corrija o que ficou falso,
-   suba `petmanual.VERSION` (mesmo sem mudar o texto: é o que marca a revisão), rode `scripts/manual_bichinho.py` e
-   commite o `docs/manual-bichinho.md` junto. Mecânica nova que um jogador precisa saber ganha texto na seção dela.
+   rode `scripts/manual_bichinho.py` e commite o `docs/manual-bichinho.md` junto. Mecânica nova que um jogador precisa saber ganha texto na seção dela.
 3. **Mudou o `SCHEMA_VERSION`?** Faça o backup antes de reiniciar, pela API de backup do SQLite (copiar o arquivo
    com o servidor no ar pode pegar o banco pela metade):
 
@@ -96,6 +94,12 @@ etiqueta `publicar`). Depois ela comenta o resultado na issue e a fecha. O corpo
   milestone, que ele abre, e fecha a atual (`scripts/ci/versao.py`). "Nada a publicar" e publicação que falhou não fecham
   a versão. Se o job falhar, a publicação vale do mesmo jeito, a issue avisa e a milestone segue aberta; dá para rodar na
   mão com `scripts/ci/versao.py <commit>` (`--ensaio` mostra antes o que faria).
+- **O changelog e as versões** (pedido do dono, 23/12/2026): a esteira lê o campo "Para o changelog" de cada PR juntado
+  (`scripts/ci/changelog.py`), e o `deploy/publicar.sh` grava na cópia, depois da suíte, o changelog com os PRs que nenhuma
+  publicação levou ainda e as versões do manual, do contrato e do equilíbrio (`scripts/ci/carimbar.py`, em
+  `cardline/versoes.json`). Cada versão só muda se o texto ou a fotografia dos números mudou contra a cópia no ar. A main não
+  muda, e lá a versão é `main`. O PR sem o campo, ou editado depois do merge por quem não é o dono, fica de fora, e a issue
+  avisa. Publicar na mão, sem o `AIDLEPETS_MUDANCAS`, deixa os PRs para o changelog da próxima.
 - **As dependências:** a cópia usa o `.venv` de `~/aidlepets`. Se o `uv.lock` mudou, rode `git pull --ff-only` e `uv sync`
   em `~/aidlepets` antes de pedir a publicação. A suíte da cópia acusa um pacote faltando.
 
