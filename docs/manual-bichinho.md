@@ -1,6 +1,6 @@
 # O manual do Bichinho
 
-Versão 2026.12.23.7. O manual do Bichinho do aidlepets: as regras do jogo, por seção. Os números são os de agora, tirados do próprio jogo.
+Versão 2026.12.23.8. O manual do Bichinho do aidlepets: as regras do jogo, por seção. Os números são os de agora, tirados do próprio jogo.
 
 ## O começo
 
@@ -740,8 +740,8 @@ carapaça dele.
 - **Pela sua participação:** quem chama leva 50% do prêmio garantido e o resto pela
   participação do bichinho na luta: o pó, os fragmentos, as moedas, a experiência e a chance do item, da pedra, da relíquia e do
   ovo. Com 0% da participação, metade; com toda ela, o prêmio inteiro. No salto, a parte vale para cada grau do caminho.
-- Quem ajudou leva fragmentos pela participação e pó: o de um chamado do grau vezes 0,1 (estar lá) mais
-  0,4 × a sua parte, nos mesmos chamados que dão os fragmentos. A vida dele cai a soma do que cada
+- Quem ajudou leva fragmentos pela participação e pó: o de um chamado do grau vezes 0,05 (estar lá) mais
+  0,2 × a sua parte, nos mesmos chamados que dão os fragmentos. A vida dele cai a soma do que cada
   bichinho tirou, uma vez só.
 - Chame com o time forte no lugar: sozinho, o chefão pode ficar de pé a hora inteira.
 

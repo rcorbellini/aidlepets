@@ -704,7 +704,7 @@ QUEEN_STAY = 3 * 3600.0
 QUEEN_RELIC, QUEEN_HELP_RELIC = .10, .05  # a chance de uma das três relíquias lendárias: de quem chamou e de cada um que ajudou (a repetida vira fragmentos)
 QUEEN_FRAGS = 750  # os fragmentos dela para quem chamou (a 5ª estrela pede 3.000: umas quatro vitórias)
 QUEEN_HELP = 150  # os de quem ajudou, pela parte do dano
-HELP_PO = (.1, .4)
+HELP_PO = (.05, .2)  # o teto da ajuda é o do grau novo (`NEW_PART`): ajudar não paga mais pó que subir (23/12/2026, rancho #82)
 QUEEN_CRYSTALS = 10
 # o pó da Rainha e de quem ajuda (09/12/2026, o dono: "condizente com [...] os recursos totais"; a medida em
 # docs/bichinho-premios-chefoes.md): o pó fixo de 200 era um terço de um chamado do covil no melhor grau. Quem chama leva o
@@ -714,6 +714,9 @@ QUEEN_CRYSTALS = 10
 QUEEN_PO, QUEEN_PO_CALLS, QUEEN_PITY = 200, 10, 3
 # quem ajuda (no covil e na Rainha) ganhava só os fragmentos, e quem não tem a relíquia não os usa: o pó de um chamado do grau
 # vezes `HELP_PO[0]` (estar lá, com as levas paradas) + `HELP_PO[1]` × a parte (bater), no mesmo portão dos fragmentos
+# Até 23/12/2026 era (.1, .4): até metade do prêmio grande, o dobro da fração de quem chama grau novo (`NEW_PART`,
+# 20/12/2026) — ajudar grau baixo rendia quase o mesmo pó que subir o próprio, sem gastar comida (rancho #82: grau
+# novo 449 pagou 189 de pó; ajudar 142 pagou 166 e 190 pagou 200). Agora o máximo da ajuda é o `NEW_PART`
 
 
 # a Rainha na escala da Arena (08/12/2026, a opção A; o dono: "não gosto da ideia da rainha batendo com base em força de
