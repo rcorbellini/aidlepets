@@ -2791,3 +2791,7 @@ A tinta do Kraken usa o tempo relativo ao impacto de cada alvo. A primeira bola 
 ### Mino, Bolota de Rocha veterana
 
 O [pedido 33 da Asset Factory](https://github.com/rcorbellini/asset-factory-aidlepets/issues/33) fornece os atlas de 20 animações em grade de 48 px. Importe a pasta `cardline/web/pets/mino` e conserve a camada local `card` com o emblema de Rocha. As orelhas, os punhos e o cristal se movem com a pose. Até haver desenhos próprios para as outras idades e afinidades secundárias, elas continuam com o desenho procedural. O nome da conta e o nome dado ao bichinho não participam da escolha.
+
+### Breu, Golem adulto de Sombra com Brasa
+
+A cabeça recuada, os dois chifres de ametista e os punhos baixos recortam a silhueta. A Brasa aparece no veio vermelho do ombro e no núcleo âmbar do peito. A receita [Breu da Asset Factory](https://github.com/rcorbellini/asset-factory-aidlepets/tree/main/art/breu) gera os 20 clipes em grade de 48 px. Ao renovar os atlas, preserve a camada local do emblema lendário de Sombra. A arte depende da fase e dos dois elementos na ordem indicada. O nome do bichinho é livre.

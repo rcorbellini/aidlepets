@@ -2724,6 +2724,9 @@ def sprite(seed: int, element: str, stage: str, form: str | None = None, poses: 
     # O primeiro kit do Mino só cobre o veterano sem uma segunda afinidade.
     if (body, element, stage) == ("bolota", "rocha", "veterano") and element2 in (None, "neutro", element):
         modular = "mino"
+    # O veio de Brasa faz parte do corpo do Breu. As outras afinidades mantêm a própria arte.
+    if (body, element, element2, stage) == ("golem", "sombra", "brasa", "adulto"):
+        modular = "breu"
     # Os itens continuam no inventário e no combate. A ilustração da espécie conserva o corpo livre.
     if modular:
         gear = None
