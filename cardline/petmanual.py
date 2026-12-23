@@ -19,7 +19,7 @@ import re
 from . import pet, petarena, petcall, pethora, petlive, petnoite, petreunion, petsessions, petchest, petdefense, petdex, petgear, petgoals, petlair, petlegacy, petleague, petpower
 from . import petbehavior, petbond, petidentity, petlean, petmind, petmoments, petranch, petreunion, petshop, petskills, pettalents
 
-VERSION = "2026.12.23.4"  # suba a cada revisão do texto (os programas usam para saber que precisam reler)
+VERSION = "2026.12.23.5"  # suba a cada revisão do texto (os programas usam para saber que precisam reler)
 PATH = "/api/pet/manual"
 
 
@@ -619,8 +619,9 @@ item nasce no máximo em {petgear.CAP_K} vezes o nível do bichinho. A cada {pet
 
 ### O baú
 Cabem {petgear.CHEST} itens guardados (o que um bichinho está vestindo não ocupa lugar; tirar o item pode passar do limite); o ateliê vende baús maiores: {chests}. No nível 10 do ateliê, o prêmio **Baú Dobrado** dobra o que o baú for (o de 140 vira 280). **Com o baú cheio**, o item novo entra no lugar do
-pior guardado de raridade menor (o épico tira um raro, o raro tira um incomum ou comum): o de raridade mais baixa,
-depois o de nível mais baixo, que ninguém veste, sem refino e que não é relíquia. Sem nenhum assim, o novo é desmontado.
+pior guardado de raridade menor (o épico tira um raro, o raro tira um incomum ou comum). O comum, o incomum e o raro também
+tiram um da mesma raridade, se ele for de nível menor. Sai o de raridade mais baixa, depois o de nível mais baixo (no mesmo
+nível, o sem elemento), que ninguém veste, sem refino e que não é relíquia. Sem nenhum assim, o novo é desmontado.
 O desmanche paga as moedas e o pó de sempre. O lendário garantido da Reunião e o da Rainha entram mesmo cheio. **O que
 virou pó aparece pelo nome** no boletim da hora (no Diário) e no baú do lugar, com "que estava guardado" quando era um
 item seu que saiu para o novo entrar. Refine o que quer guardar: o item refinado nunca sai sozinho.

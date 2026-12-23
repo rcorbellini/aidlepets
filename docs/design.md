@@ -145,23 +145,36 @@ madrugada** (petróleo, linhas finas e letra pixel em tudo; mais original, mas f
 placas da clareira** (madeira, pergaminho e corações; o mais batido, pesado no celular). A página de entrada fica como
 está (o dono: "a landing page tá boa, não mexe nela").
 
-- **A construção:** contorno de 2 px na cor `--ink`, a faixa `--lo` de 3 a 5 px embaixo de cada superfície e a sombra
-  dura de 3 a 7 px para baixo, sem desfoque. Os cantos têm 6 a 10 px. Botão apertado desce 2 px e a sombra encolhe.
+- **A construção:** contorno de 2 px na cor `--ink` e a sombra dura de 3 a 7 px para baixo, sem desfoque. O botão tem também a
+  faixa `--lo` de 3 a 5 px embaixo, a espessura da tecla. Os cantos têm 6 a 10 px. Botão apertado desce 2 px e a sombra encolhe.
 - **A cor:** o âmbar só na ação principal. A opção marcada vira tinta. A cor do assunto (a raridade, o elemento) fica
   dentro dos itens.
-- **A raridade no caderno** (22/12/2026, o dono, sobre a grade de comida: "só uma bordinha do lado e uma borda não
-  sólida no restante não tá combinando em nada com estilo atual"): o item raro é o mesmo cartão de papel, com o contorno
-  de tinta inteiro. O papel puxa a cor da raridade, sólido e sem degradê, e a beirada de baixo vira uma faixa grossa na
-  cor dela. Não há brilho borrado em volta nem anel no ícone. O épico e o lendário mantêm o reflexo que passa, e o
-  lendário mantém as faíscas. O nome fica na cor escura da raridade, porque o degradê dourado some no papel claro. As
-  regras estão no fim do `campo.css` e passam por cima do `.prar` do `app.css`.
+- **A raridade é a carta cheia** (23/12/2026, o dono, sobre a faixa colorida embaixo do cartão: "essas linhas sublinhadas
+  só em uma borda, dá muita cara de sistema feito com IA e não combina com estilo de jogo"; viu três opções na tela de
+  comer, A o encaixe de inventário, B a moldura inteira e C a carta cheia, e escolheu a C):
+  - **a carta em pé** (`.petfoodtile`, `.petgearslot`, `.petchesttile`, `.petslot`): a janela em cima, com o desenho
+    de 12 px em 4 vezes sobre a cor cheia da raridade (`--win`) e o xadrez de pixel (`--dither`), e a placa de papel
+    embaixo, com o nome inteiro em letra pixel. A própria imagem é a janela (largura toda, `object-fit: contain`). O
+    comum tem a mesma carta, com a janela de papel. Na comida, a quantidade fica no canto da janela;
+  - **a carta deitada** (`petCardRow`; a lista do baú, o ferreiro, os berrantes e os elixires): a janela é o alto do
+    cartão na largura toda, com o desenho em 6 vezes, o nome em branco e a etiqueta escura da raridade. O que o item faz usa
+    a placa inteira embaixo, e o preço ou o botão fica no pé. A primeira versão tinha o ícone num quadradinho e o texto
+    numa coluna no meio, e o dono: "ficou muito estreito, não ficou da hora não, mesmo vale lá pro ferreiro";
+  - **a linha curta** (`li.prar`, `.petopt.prar`: os bichinhos, as comidas da quitanda, os talentos): a placa com o contorno
+    inteiro, e o ícone num quadrado que é a janela. Só serve quando o texto tem uma ou duas linhas;
+  - `--win` é igual nos dois temas, porque ali é mídia, e mais escura que `--rar`: na primeira versão, o azul claro
+    engolia a Alga-lunar;
+  - o contorno é um degrau de pixel nos cantos (`--step`, `--step2`: quatro sombras que não se tocam). O reflexo macio que
+    passava saiu; as faíscas do lendário são pixels quadrados dentro da janela;
+  - **faixa ou linha de cor numa borda só não entra em cartão nenhum**, nem do lado nem embaixo. A faixa `--lo` ficou só
+    no que se aperta (o botão, o menu de cinco), onde ela é a espessura da tecla.
 - **O chip é etiqueta, o cartão de dentro é folha colada** (22/12/2026, o dono: "esses chips com esse tanto de corner
   não tá combinando"; e a ficha "dá pra melhorar mesmo"):
   - o chip tem canto de 4 a 5 px e contorno de tinta. O que se toca (o chip do lugar, `.petlairaff`) tem a sombra dura
     e afunda; o aberto vira tinta. O que só informa (`.kindchip`, o traço) fica sem sombra;
   - o cartão dentro de um painel (o cartão do lugar, o Momento Formador, a frente da Ruptura) é papel com o contorno
-    inteiro e a sombra dura. A borda fina e transparente e a barrinha do lado ficam de fora: a frente da Ruptura leva a
-    faixa roxa embaixo, como a raridade;
+    inteiro e a sombra dura. A borda fina e transparente e a barrinha do lado ficam de fora: a frente da Ruptura leva o
+    nome numa janela roxa, como a carta;
   - o que falta conquistar (a recompensa bloqueada) é hachurado, nunca tracejado;
   - os títulos de dentro dos painéis (`.kvhead b`) e os rótulos da ficha (`.petsheet dt`) vão em Jersey. Na ficha longa,
     um fio de papel separa as seções;
@@ -1235,7 +1248,7 @@ aqui fica a história de cada tela.
   de sempre dos jogos desde o Diablo (verde, azul, roxo, dourado), que as pessoas já sabem ler, e as cores são tokens
   (`--rar-incomum` … `--rar-lendario`, mais escuras no claro). A linha de uma lista ganha `.prar .prar-<raridade>` (o
   `.rar` já era a raridade das cartas: não reaproveitar): o comum fica como era; do incomum em diante, o fundo em degradê
-  e a barra na cor à esquerda (no caderno, desde 22/12/2026, o papel sólido com a faixa embaixo: veja "A raridade no caderno"); o **épico** ganha a borda acesa, o brilho em volta e um reflexo que passa de tempos em
+  e a barra na cor à esquerda (no caderno, desde 23/12/2026, a carta com a janela na cor: veja "A raridade é a carta cheia"); o **épico** ganha a borda acesa, o brilho em volta e um reflexo que passa de tempos em
   tempos; o **lendário**, o dourado que pulsa, o reflexo mais rápido e as faíscas piscando. O nome vai na cor (o
   lendário, em degradê dourado), a palavra da raridade vira uma pílula na cor dela (`.rarchip`, `petRarChip`) e o ícone
   (o item, a comida, o item do rancho, a miniatura do bichinho) ganha a moldura. Vale no menu de comer, no baú, na ficha,

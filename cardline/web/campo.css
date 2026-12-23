@@ -18,9 +18,14 @@
   --meter: #2f8f86; --meter-low: #e2643c;
   --radius: 8px; --edge: var(--ink); --tint: var(--accent);
   --shadow: 0 0 0 1px var(--ink), 0 4px 0 var(--ink);
-  /* a superfície: o contorno de 2 px (a borda de 1 px do app.css, na cor da tinta, e mais 1 px de sombra), a faixa de baixo
-     e a sombra dura */
-  --sheet: 0 0 0 1px var(--ink), inset 0 -4px 0 var(--lo), 0 4px 0 var(--ink);
+  /* a superfície: o contorno de 2 px (a borda de 1 px do app.css, na cor da tinta, e mais 1 px de sombra) e a sombra dura.
+     A faixa de baixo é só do que se aperta (23/12/2026, o dono: linha "só em uma borda" tem "cara de sistema feito com IA") */
+  --sheet: 0 0 0 1px var(--ink), 0 4px 0 var(--ink);
+  /* a carta: o contorno de pixel, com o canto em degrau (quatro sombras que não se tocam), e a janela de cada raridade, a
+     cor cheia atrás do desenho, igual nos dois temas porque ali é mídia, com o xadrez de pixel por cima */
+  --step: 0 -3px 0 var(--ink), 0 3px 0 var(--ink), -3px 0 0 var(--ink), 3px 0 0 var(--ink);
+  --step2: 0 -2px 0 var(--ink), 0 2px 0 var(--ink), -2px 0 0 var(--ink), 2px 0 0 var(--ink);
+  --dither: repeating-conic-gradient(rgb(255 255 255 / .1) 0 25%, transparent 0 50%) 0 0 / 6px 6px;
   --press: 0 0 0 1px var(--ink), inset 0 -3px 0 var(--lo), 0 3px 0 var(--ink);
   --press-down: 0 0 0 1px var(--ink), inset 0 -1px 0 var(--lo), 0 1px 0 var(--ink);
 }
@@ -76,7 +81,7 @@ body { background: transparent; }
 .viewbanner { border: 1px solid var(--ink); }
 dialog.dlg {
   border: 1px solid var(--ink); border-radius: 10px; background: var(--panel);
-  box-shadow: 0 0 0 2px var(--ink), inset 0 -5px 0 var(--lo), 0 7px 0 var(--ink);
+  box-shadow: 0 0 0 2px var(--ink), 0 7px 0 var(--ink);
 }
 dialog.dlg::backdrop { background: rgb(12 31 39 / .55); }
 .infopop, .menupop, .tip {
@@ -136,7 +141,7 @@ nav.tabs a[aria-current="page"] { background: var(--panel); color: var(--text); 
 /* ---- a barra de baixo do celular: uma régua de papel com o contorno em cima ---- */
 @media (max-width: 560px) {
   .dock { background: var(--panel); border: 1px solid var(--ink); border-radius: 12px;
-    box-shadow: 0 0 0 1px var(--ink), inset 0 -4px 0 var(--lo), 0 4px 0 var(--ink); -webkit-backdrop-filter: none; backdrop-filter: none; }
+    box-shadow: 0 0 0 1px var(--ink), 0 4px 0 var(--ink); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .docktabs a { font-family: var(--body); border-radius: 8px; }
   .docktabs a[aria-current="page"] { background: var(--ink); color: var(--panel); border-radius: 8px; }
   .docktabs a[aria-current="page"] svg { color: var(--fill); }
@@ -196,7 +201,7 @@ nav.tabs a[aria-current="page"] { background: var(--panel); color: var(--text); 
 .petstatbar > i { background: var(--meter); border-radius: 0; box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--ink) 25%, transparent); }
 /* o painel preso embaixo da cena no celular: o papel do caderno, não mais o escuro da cena */
 .petcard.pettall { background: #141826; border-color: var(--ink); }
-.pettall #pet-under { background: var(--panel); color: var(--text); box-shadow: inset 0 2px 0 var(--ink), inset 0 -4px 0 var(--lo); }
+.pettall #pet-under { background: var(--panel); color: var(--text); box-shadow: inset 0 2px 0 var(--ink); }
 .pettall #pet-under .petmeter small { color: var(--muted); }
 .pettall #pet-under .petstatbar, .pettall #pet-under .petmeter i { background: var(--lo); }
 .pettall #pet-under .petstatbar > i, .pettall #pet-under .petmeter i.on { background: var(--meter); }
@@ -213,12 +218,9 @@ nav.tabs a[aria-current="page"] { background: var(--panel); color: var(--text); 
 .petfilter button[aria-pressed="true"], .petfilter button[data-pet-ranch-panel][aria-expanded="true"] { background: var(--ink); color: var(--panel); }
 :root[data-theme="dark"] .petfilter button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .petfilter button[aria-pressed="true"] { background: var(--text); color: var(--bg); } }
-.petfoodtile { border-radius: 6px; background: var(--panel-2); box-shadow: 0 0 0 2px var(--ink), inset 0 -3px 0 var(--lo), 0 3px 0 var(--ink); margin: 2px 2px 4px; }
-.petfoodgrid { gap: 10px 8px; }
-.petfoodtile b { font: 19px/1.05 var(--pixel); }
-.petfoodtile:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 0 0 2px var(--ink), inset 0 -1px 0 var(--lo), 0 1px 0 var(--ink); }
 .petopt:hover { background: var(--panel-2); }
 details.petmore summary { color: var(--text); }
+details.petmore.petresourcefold > summary { width: 100%; }  /* o `max-content` do petmore vencia e a aba Itens rolava de lado em 390 px */
 .petmapalert { background: var(--panel-2); box-shadow: 0 0 0 2px var(--ink), 0 3px 0 var(--ink); border-radius: 6px; }
 .kindchip { border-radius: 4px; }
 
@@ -245,29 +247,113 @@ details.petmore summary { color: var(--text); }
   .pettallwide #pet-side .pethead { flex-wrap: wrap; }
 }
 
-/* ---- a raridade no caderno (pedido do dono, 22/12/2026: "uma bordinha do lado e uma borda não sólida não combina") ----
-   O item raro é o mesmo cartão de papel, com o contorno de tinta inteiro: o papel puxa a cor da raridade (sólido, sem
-   degradê transparente) e a beirada de baixo, onde o comum tem a sombra do papel, vira uma faixa grossa na cor dela.
-   Nada de brilho borrado em volta: o épico e o lendário se distinguem pelo reflexo que passa e, o lendário, pelas
-   faíscas. O ícone não ganha anel: o cartão já diz a raridade. */
-.prar:not(.prar-comum), .prar.prar-epico, .prar.prar-lendario {
-  background: color-mix(in srgb, var(--rar) 18%, var(--panel)) !important;
-  box-shadow: inset 0 0 0 2px var(--ink), inset 0 -6px 0 var(--rar) !important; border-radius: 6px; }
-.prar.prar-epico { background: color-mix(in srgb, var(--rar) 22%, var(--panel)) !important; }
-.prar.prar-lendario { background: color-mix(in srgb, var(--rar) 30%, var(--panel)) !important; animation: none; }
-.petfoodtile.prar:not(.prar-comum), .petfoodtile.prar.prar-epico, .petfoodtile.prar.prar-lendario {
-  box-shadow: 0 0 0 2px var(--ink), inset 0 -5px 0 var(--rar), 0 3px 0 var(--ink) !important; }
-.petfoodtile.prar:active:not(:disabled) { box-shadow: 0 0 0 2px var(--ink), inset 0 -3px 0 var(--rar), 0 1px 0 var(--ink) !important; }
-.prar .petgearimg, .prar .petdecorimg, .prar .petmini, .prar-epico .petgearimg, .prar-lendario .petgearimg, .prar-epico .petdecorimg,
-.prar-lendario .petdecorimg, .prar-epico .petmini, .prar-lendario .petmini { box-shadow: 0 0 0 2px var(--rar); border-radius: 6px; }
-.prar .petfood { box-shadow: none; }
+/* ---- a raridade no caderno: a carta cheia (o dono escolheu a C entre três, 23/12/2026) ----
+   A faixa só embaixo saiu ("linhas sublinhadas só em uma borda, dá muito cara de sistema feito com IA e não combina com
+   estilo de jogo"). O item é uma carta: a janela em cima com o desenho em 4 vezes, sobre a cor cheia da raridade e o
+   xadrez de pixel, e a placa de papel embaixo com o nome. O comum tem a mesma carta, com a janela de papel. Na linha de
+   lista, a janela é o quadrado do ícone e a linha é a placa. O canto é um degrau de pixel, nunca redondo. */
+.prar { --win: var(--panel); }
+.prar-incomum { --win: #357a45; }
+.prar-raro { --win: #35659c; }
+.prar-epico { --win: #5f3790; }
+.prar-lendario { --win: #bd8a20; }
+.prar:not(.prar-comum), .prar.prar-epico, .prar.prar-lendario { background: var(--panel-2) !important; box-shadow: var(--step2) !important;
+  border-radius: 0; animation: none; }
+/* o reflexo macio saiu; as faíscas do lendário viraram pixels quadrados */
+.prar.prar-epico::after, .prar.prar-lendario::after { display: none; }
+.prar.prar-epico, .prar.prar-lendario { overflow: visible; }
+.prar.prar-lendario::before { display: none; }
+
+/* a carta em pé: a comida, as peças do equipamento, os blocos do baú e os itens do rancho. O próprio desenho é a janela
+   (a imagem ocupa a largura, com o fundo da raridade) */
+.petfoodgrid, .petgearslots, .petchestgrid, .petslots { gap: 14px 12px; padding: 3px; }
+.petfoodtile, .petgearslot, .petchestgrid > li, .petslot { position: relative; align-content: start; border-radius: 0; background: var(--panel-2); box-shadow: var(--step); }
+.petfoodtile, .petgearslot, .petslot { gap: 3px; padding: 0 0 8px; }
+.petfoodtile.prar:not(.prar-comum), .petgearslot.prar:not(.prar-comum), .petchestgrid > li.prar:not(.prar-comum), .petslot.prar:not(.prar-comum) { box-shadow: var(--step) !important; }
+.petfoodtile .petfood, .petgearslot .petgearimg, .petchesttile .petgearimg, .petslot .petdecorimg {
+  display: block; box-sizing: border-box; width: 100%; height: 67px; padding: 8px 0; object-fit: contain; border-radius: 0; box-shadow: none;
+  border-bottom: 3px solid var(--ink); background: var(--panel); }
+.petslot .petdecorimg { height: 75px; padding: 4px 0; }
+.petchesttile .petgearimg { height: 59px; padding: 4px 0; }
+:is(.petfoodtile, .petgearslot, .petslot).prar > img, .petchestgrid > .prar .petgearimg { background: var(--dither), var(--win, var(--panel)); box-shadow: none; }
+.petfoodtile b { font: 19px/.95 var(--pixel); white-space: normal; overflow: visible; text-align: center; padding: 3px 3px 0; }
+.petfoodtile .petfoodtaste { font-size: 11px; }
+.petgearslot small, .petslot small { font: 18px/1 var(--pixel); padding: 3px 3px 0; text-align: center; overflow-wrap: anywhere; }
+/* quanto tem, no canto da janela: branco com contorno de tinta, como em mochila de jogo */
+.petfoodtile > .num { position: absolute; top: 43px; right: 5px; font: 20px/1 var(--pixel); color: #fff;
+  text-shadow: 2px 0 #02090c, -2px 0 #02090c, 0 2px #02090c, 0 -2px #02090c, 2px 2px #02090c, -2px 2px #02090c, 2px -2px #02090c, -2px -2px #02090c; }
+:is(.petfoodtile, .petgearslot, .petslot):active:not(:disabled, div) { transform: translateY(2px); }
+.petchesttile { padding: 0 0 4px; border-radius: 0; }
+.petchesttile small { font: 17px/1 var(--pixel); padding-top: 3px; }
+.petchesttile small b { font: 700 12px/1 var(--body); }  /* as cinco estrelas da relíquia cabem no bloco */
+.petslot[aria-pressed="true"], .petslot.prar[aria-pressed="true"] { outline: 3px solid var(--text); outline-offset: 3px; }
+.petchesttile[aria-expanded="true"] { outline: 3px solid var(--text); outline-offset: 3px; }
+/* as faíscas do lendário, em pixels quadrados dentro da janela */
+.petgearslot.prar-lendario:not([data-pet-milestone])::before, .petchestgrid > .prar-lendario::before {
+  display: block !important; content: ""; position: absolute; z-index: 1; inset: 0 0 auto; height: 50px; pointer-events: none;
+  --s: linear-gradient(#fff6c8, #fff6c8); background: var(--s) 10% 22% / 3px 3px, var(--s) 88% 14% / 3px 3px, var(--s) 82% 84% / 3px 3px, var(--s) 16% 74% / 3px 3px;
+  background-repeat: no-repeat; animation: rartwinkle 1.8s steps(3) infinite; }
+@media (prefers-reduced-motion: reduce) { .petgearslot.prar-lendario::before, .petchestgrid > .prar-lendario::before { animation: none !important; } }
+
+@media (max-width: 560px) { .petchestwallet { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 8px; } }  /* seis números numa linha se atropelavam em 390 px */
+
+/* a linha: a placa de papel com o contorno de tinta, e o ícone na janela da raridade */
+.petshoplist li.prar, .petmenu .petopt.prar, .slist.listrows > li.prar { border-radius: 0; border-bottom: 0; margin: 5px 2px; }
+.prar:not(.petfoodtile, .petgearslot, .petslot) :is(.petgearimg, .petdecorimg, .petmini, .petfood, .pethatchegg, .petlootcrystalimg, .petlootimg) {
+  border-radius: 0; box-shadow: var(--step2); background: var(--dither), var(--win); }
+.prar .petskill { box-shadow: 0 0 0 2px var(--ink); }
+:is(.petshoplist, .petmenu) .prar > .petfood { box-sizing: content-box; padding: 6px; }
+.petlootcrystal, .petqueenrelic { border-radius: 0; }
+.petlootcard .petloot { border-radius: 0; }
+.petlootcrystal.prar .petlootcrystalimg { filter: none; }
+.pethatchlist li.prar .pethatchegg { filter: none; }
+/* a carta deitada (`petCardRow` e a lista do baú; o dono, 23/12/2026: com o ícone num quadradinho e o texto numa coluna,
+   "ficou muito estreito"): a janela é o alto do cartão, na largura toda, com o desenho em 6 vezes e o nome; embaixo, o
+   que ele faz usa a placa inteira, e o preço ou o botão fica no pé. A janela aqui é mais escura no lendário, para o
+   texto branco se ler */
+.petshoplist li.petcardrow, .petshoplist.petchestlist li.petcardrow { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 0; padding: 0 0 10px;
+  margin: 7px 3px; border: 0; border-radius: 0; background: var(--panel-2) !important; box-shadow: var(--step) !important; }
+.petcardrow.prar-comum { --win: #4c5f66; }
+.petcardrow.prar-lendario { --win: #94660f; }
+.petcardtop, .petcardrow > .petchestitem { display: flex; align-items: center; gap: 14px; box-sizing: border-box; width: 100%; min-width: 0; padding: 8px 12px;
+  border-bottom: 3px solid var(--ink); background: var(--dither), var(--win); color: #fff; }
+.petcardrow.prar :is(.petcardtop, .petchestitem) .petgearimg { width: 72px; height: 72px; flex: none; background: none; box-shadow: none; }
+.petcardrow.prar :is(.petcardtop, .petchestitem) .petoptname { gap: 5px; grid-template-columns: minmax(0, 1fr); grid-auto-flow: row; }
+.petcardrow :is(.petcardtop, .petchestitem) .petoptname > * { grid-column: 1; grid-row: auto; justify-self: start; }
+.petcardrow :is(.petcardtop, .petchestitem) small span { white-space: nowrap; }
+.petshoplist.petchestlist li.petcardrow:has(> :is(label, span)) { padding-bottom: 0; }
+.petcardrow > :is(label, span).petchestitem { border-bottom: 0; }
+.petcardrow.prar :is(.petcardtop, .petchestitem) .petoptname > b { font: 25px/.95 var(--pixel); color: #fff; overflow-wrap: anywhere; }
+.petcardrow.prar :is(.petcardtop, .petchestitem) small { color: #fff; font-size: 13px; }
+.petcardrow :is(.petcardtop, .petchestitem) .rarchip { background: #0c1f27; color: #fff; box-shadow: none; }
+.petcardrow :is(.petcardtop, .petchestitem) :is(.petup, .chev) { color: #fff; }
+.petcardbody, .petcardrow > .petchestfacts, .petcardrow > .petchestmore { display: grid; gap: 5px; padding: 10px 12px 0; }
+.petcardbody > b { font-weight: 600; font-size: 14px; }
+.petcardbody small, .petcardrow > .petchestfacts small { font-size: 13px; line-height: 1.4; }
+.petcardbody > small { color: var(--muted); }
+.petcardfoot, .petcardrow > .petchestcurrentacts { display: flex; justify-content: flex-end; align-items: center; gap: 10px; padding: 10px 12px 0; }
+.petcardrow > .petchestcurrentacts { order: 1; }
+.petcardrow > .petchestmore { order: 2; margin-top: 10px; }
+.petcardrow > .petchestcurrentacts .btn { min-width: 92px; }
+@media (max-width: 359px) { .petcardrow.prar :is(.petcardtop, .petchestitem) .petgearimg { width: 48px; height: 48px; } }
+
+/* o palco do prêmio é a janela inteira */
+.petmilestonestage.prar:not(.prar-comum) { border-radius: 0; background: var(--dither), var(--win) !important; box-shadow: var(--step) !important; }
+.petmilestonestage.prar .petmilestonepiece > .petgearimg { background: none; box-shadow: none; }
+
+/* a trilha marcada na Ficha de talentos: o contorno inteiro na cor dela, sem a faixa embaixo */
+.pettalentseg button { border-radius: 6px; }
+.pettalentseg button[aria-pressed="true"] { border-color: var(--ink); background: color-mix(in srgb, var(--track) 22%, var(--panel-2));
+  box-shadow: 0 0 0 1px var(--ink), inset 0 0 0 2px var(--track); }
+
 /* o nome do lendário em degradê some no papel claro: fica a cor escura da raridade, legível */
 .prar-epico .petoptname > b, .prar-epico .rtitle > b, .prar-epico.petslot > small,
 .prar-lendario .petoptname > b, .prar-lendario .rtitle > b, .prar-lendario.petslot > small {
   background: none; color: color-mix(in srgb, var(--rar) 55%, var(--text)); }
-.rarchip { border-radius: 4px; color: var(--text); background: color-mix(in srgb, var(--rar) 22%, var(--panel-2)); box-shadow: inset 0 0 0 1.5px var(--ink); }
-.rarchip.prar-comum { background: var(--panel-2); }
-.petshoplist li.prar, .petmenu .petopt.prar, .slist.listrows > li.prar { border-radius: 6px; }
+.rarchip { border-radius: 4px; color: #fff; background: var(--win); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.rarchip.prar-incomum { --win: #357a45; } .rarchip.prar-raro { --win: #35659c; }
+.rarchip.prar-epico { --win: #7c4cab; } .rarchip.prar-lendario { --win: #94660f; }
+.rarchip.prar-comum { color: var(--text); background: var(--panel-2); }
 
 /* ---- os chips, os cartões de dentro e a ficha (pedido do dono, 22/12/2026: "esses chips com esse tanto de corner não
    tá combinando"; e a ficha "dá pra melhorar mesmo") ----
@@ -291,17 +377,22 @@ details.petmore summary { color: var(--text); }
 .petmapcard, .petmoment { border: 0; border-radius: 8px; background: var(--panel-2); box-shadow: 0 0 0 2px var(--ink), 0 4px 0 2px var(--ink);
   margin-bottom: 6px; }
 .petmoment { padding: 10px 12px; margin-bottom: 16px; }
-/* a frente da Grande Ruptura: o mesmo cartão da raridade, no roxo da Ruptura (a faixa embaixo, não do lado) */
-.petrupturefront { border: 0; border-radius: 6px; padding: 9px 11px 13px; background: color-mix(in srgb, #965ac2 14%, var(--panel));
-  box-shadow: inset 0 0 0 2px var(--ink), inset 0 -6px 0 #965ac2; }
+/* a frente da Grande Ruptura: a mesma carta, com o nome na janela roxa da Ruptura e o resto na placa */
+.petrupturefront { border: 0; border-radius: 0; padding: 0 11px 11px; margin: 3px; background: var(--panel-2); box-shadow: var(--step); }
+.petrupturefront .petruptureline:first-child { margin: 0 -11px 4px; padding: 7px 11px; border-bottom: 3px solid var(--ink);
+  background: var(--dither), #7c4cab; color: #fff; }
+.petrupturefront .petruptureline:first-child small { color: #fff; }
 .petruptureline b { font: 22px/1 var(--pixel); display: inline-flex; align-items: center; gap: 6px; }
 /* as recompensas da defesa: o resgatado é etiqueta de papel; o que falta, hachurado */
-.petgearslot { border-radius: 6px; }
-.petdefenseprizes .petgearslot { background: var(--panel); box-shadow: inset 0 0 0 2px var(--ink); }
+.petdefenseprizes .petgearslot { padding: 8px 4px; background: var(--panel); }
 .petdefenseprizes .petgearslot small { font: 19px/1 var(--pixel); }
-.petgearslot.empty, .petdefenseprizes .petgearslot.empty { outline: 0; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ink) 45%, transparent);
+.petgearslot.empty, .petslot:is(.empty, .locked), .petdefenseprizes .petgearslot.empty { outline: 0; box-shadow: var(--step);
   background: repeating-linear-gradient(-45deg, transparent 0 5px, color-mix(in srgb, var(--text) 7%, transparent) 5px 7px); color: var(--muted); }
-.petdefenseprizes .petgearslot.prar { box-shadow: 0 0 0 2px var(--ink), inset 0 -5px 0 var(--rar), 0 3px 0 2px var(--ink) !important; }
+.petgearslot.empty .petgearimg { background: none; border-bottom-color: transparent; }
+.petslot:is(.empty, .locked) { align-content: center; padding: 8px 4px; }
+/* o prêmio que dá para pegar agora: a carta inteira na cor do lendário */
+.petdefenseprizes .petgearslot.prar.prar-lendario { --win: #94660f; background: var(--dither), var(--win) !important; color: #fff; }
+.petdefenseprizes .petgearslot.prar.prar-lendario :is(i, .petico) { color: #fff; }
 /* os títulos de dentro dos painéis em letra pixel */
 .kvhead b { font: 22px/1.05 var(--pixel); }
 
