@@ -43,7 +43,7 @@ das forças do ovo (a média). O tempo de cada estágio usa a experiência por d
 experiência vem da sala e do covil (os graus novos), que o sucessor mantém quando a beira dele passa do melhor da conta.
 
 O bichinho aparece pelo número, nunca pelo nome do dono; as contas sintéticas (`@lucasandrade`, `@biafontes`,
-`@caiomenezes`) aparecem pelo nome.
+`@caiomenezes`, `@renataprado`) aparecem pelo nome.
 """
 
 from __future__ import annotations
@@ -73,7 +73,7 @@ DB = Path.home() / "cardline" / "data" / "cardline.db"
 DAY = 86400.0
 ROUNDS_DAY = int(DAY / petdefense.LEVEL_TIME)  # 864 rodadas da defesa num dia
 WEEK = 7
-SYNTH = {68: "@lucasandrade", 69: "@biafontes", 70: "@caiomenezes"}
+SYNTH = {68: "@lucasandrade", 69: "@biafontes", 70: "@caiomenezes", 106: "@renataprado"}
 BOSS_RARITY = None  # a raridade dos itens do chefão (`roll_rarity` com sorte 1), calculada uma vez
 X = pet.xp_for
 OPTS = {"v2": False}
