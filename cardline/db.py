@@ -7,7 +7,7 @@ import sqlite3
 from datetime import datetime
 from pathlib import Path
 
-SCHEMA_VERSION = 97
+SCHEMA_VERSION = 98
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS sets (
@@ -342,7 +342,8 @@ CREATE TABLE IF NOT EXISTS api_tokens (  -- os tokens de acesso que a pessoa cri
     scope      TEXT NOT NULL,          -- o que ele alcança (auth.TOKEN_SCOPES): hoje só "bichinho"
     created_at TEXT NOT NULL,
     expires_at TEXT NOT NULL,          -- não se renova com o uso: venceu, acabou
-    last_used  TEXT                    -- o último uso, gravado de 5 em 5 minutos no máximo
+    last_used  TEXT,                   -- o último uso, gravado de 5 em 5 minutos no máximo
+    agent      TEXT                    -- quem joga com ele (auth.AGENTS), para o ícone da entrada; NULL: ninguém disse; 'oculto': não mostrar
 );
 CREATE INDEX IF NOT EXISTS api_tokens_user ON api_tokens(user_id);
 
@@ -1127,6 +1128,7 @@ MIGRATIONS = {
     95: lambda con: None,  # as tabelas da Ruptura nascem pelo SCHEMA
     96: lambda con: None,  # pet_moments (a resposta única de cada Momento Formador) nasce pelo SCHEMA
     97: lambda con: _add_column(con, "pet_gear", "fails", "TEXT"),  # a garantia do refino; pet_forge nasce pelo SCHEMA
+    98: lambda con: _add_column(con, "api_tokens", "agent", "TEXT"),  # quem joga com o token, para o ícone da entrada
 }
 OWNED = ("runs", "collection", "sealed", "jobs", "lists", "storages")  # tabelas com dono (user_id)
 

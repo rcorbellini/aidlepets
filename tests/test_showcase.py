@@ -5,7 +5,7 @@ import time
 import pytest
 from fastapi.testclient import TestClient
 
-from cardline import auth, db, pet, petshowcase
+from cardline import auth, db, pet, petopenapi, petshowcase
 from cardline.config import Settings
 from cardline.server import create_app
 
@@ -148,3 +148,72 @@ def test_the_installed_app_gets_the_icons_with_their_version(site):
     assert r.status_code == 200 and r.json()["name"] == "aidlepets" and len(r.json()["icons"]) == 4
     for icon in r.json()["icons"]:
         assert "?v=" in icon["src"] and client.get(icon["src"]).status_code == 200
+
+
+def test_the_declared_agent_shows_next_to_the_pet(site):
+    """O valor atravessa o fio: do cabeçalho ou da escolha da pessoa até a vitrine, sempre um da lista."""
+    client, con, ids, settings = site
+
+    def shown():
+        petshowcase.forget(str(settings.db_path))
+        return {p["name"]: p.get("agent") for p in client.get("/api/pet/vitrine").json()["pets"].values()}
+    token, meta = auth.new_token(con, ids["Ana"], "agente", "bichinho", 30)
+    head = {"Authorization": f"Bearer {token}"}
+    assert client.get("/api/pet", headers=head).status_code == 200
+    assert shown() == {"BichoAna": None, "BichoBia": None, "BichoCaio": None}  # usou o token, mas ninguém declarou
+    wrong = client.get("/api/pet", headers=head | {auth.AGENT_HEADER: "Muse Spark 1.0"})
+    assert wrong.status_code == 400 and all(k in wrong.json()["detail"] for k in auth.AGENTS)
+    assert client.get("/api/pet", headers=head | {auth.AGENT_HEADER: " Muse "}).status_code == 200  # a caixa não importa
+    assert shown() == {"BichoAna": "muse", "BichoBia": None, "BichoCaio": None}
+
+    client.cookies.set(auth.COOKIE, auth.new_session(con, ids["Ana"]))
+    path = f"/api/tokens/{meta['id']}"
+    assert client.get("/api/tokens").json()["agents"] == auth.AGENTS
+    assert client.patch(path, json={"agent": "inventado"}).status_code == 400
+    assert client.patch(path, json={"agent": "oculto"}).json()["tokens"][0]["agent"] == "oculto"
+    # quem escondeu sai na hora, sem esperar a memória da vitrine, e o cabeçalho não desfaz a escolha
+    assert not any(p.get("agent") for p in client.get("/api/pet/vitrine").json()["pets"].values())
+    client.get("/api/pet", headers=head | {auth.AGENT_HEADER: "duet"})
+    assert shown()["BichoAna"] is None
+    client.cookies.set(auth.COOKIE, auth.new_session(con, ids["Bia"]))
+    assert client.patch(path, json={"agent": "dot"}).status_code == 404  # o token de outra conta
+
+
+def test_the_last_used_agent_wins_and_an_old_one_leaves(site):
+    client, con, ids, _ = site
+    now = time.time()
+    for agent, days in (("muse", 2), ("duet", 1), ("dot", 9)):
+        _t, meta = auth.new_token(con, ids["Bia"], agent, "bichinho", 30, agent)
+        with con:
+            con.execute("UPDATE api_tokens SET last_used = ? WHERE id = ?", (pet._iso(now - days * 86400), meta["id"]))
+    bia = next(p for p in petshowcase.build(con, now)["pets"].values() if p["name"] == "BichoBia")
+    assert (bia["agent"], bia["agent_label"]) == ("duet", "Duet")
+    late = petshowcase.build(con, now + 8 * 86400)["pets"].values()
+    assert not any(p.get("agent") for p in late)
+
+
+def test_the_message_and_the_guide_teach_the_same_list(site):
+    client, *_ = site
+    message = client.get("/").text.split('id="ld-prompt">')[1].split("</p>")[0]
+    for text in (message, client.get("/agente.md").text, petopenapi.INTRO):
+        assert auth.AGENT_HEADER in text and all(key in text for key in auth.AGENTS)
+
+
+def test_every_agent_has_its_icon():
+    from pathlib import Path
+    art = Path("cardline/web/app.js").read_text(encoding="utf-8").split("const AGENT_ART = {")[1].split("};")[0]
+    for key in auth.AGENTS:
+        drawn = art.split(f"  {key}: '")[1].split("'")[0].split(" ")
+        assert len(drawn) == 8 and all(len(r) == 8 for r in drawn), key
+
+
+def test_an_old_bank_gains_the_agent_column(tmp_path):
+    path = tmp_path / "antigo.db"
+    con = db.connect(path)
+    user = auth.upsert_user(con, "ana@teste.dev", "Ana")
+    auth.new_token(con, user.id, "antigo", "bichinho", 30)
+    con.executescript("ALTER TABLE api_tokens RENAME COLUMN agent TO outra; PRAGMA user_version = 97;")
+    con.close()
+    con = db.connect(path)
+    assert con.execute("PRAGMA user_version").fetchone()[0] == db.SCHEMA_VERSION >= 98
+    assert auth.tokens(con, user.id)[0]["agent"] is None

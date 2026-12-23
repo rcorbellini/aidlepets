@@ -24927,32 +24927,43 @@ function showPrivate(prof, who) {
 // ---- os tokens de acesso, no menu da foto: um programa (um agente, um script) joga o bichinho por você, só pelas rotas
 // do jogo. O valor aparece uma vez, na criação; depois, só o nome, a validade e o último uso ----
 const TOKEN_SCOPE = { bichinho: 'Bichinho' };
+// quem joga com o token (`auth.AGENTS`): o ícone em pixel de cada um, nosso, e não a marca do agente. Um caractere por ponto
+const AGENT_ART = {
+  muse: '...##### ...#...# ...##### ...#...# ...#...# .###.### #######. .#...#..',
+  dot: '........ .##..##. .##..##. ........ ........ .##..##. .##..##. ........',
+  duet: '.##..##. .##..##. ........ ######## ######## ######## ######## .##..##.',
+  outro: '...##... ...##... .######. .#.##.#. .######. .##..##. .######. ..#..#..',
+  script: '........ ##...... .##..... ..##.... .##..... ##...... ....#### ........',
+};
+const agentIcon = (key, label) => AGENT_ART[key] ? `<svg class="agentico" viewBox="0 0 8 8" role="img" aria-label="${esc(`Joga com ${label}`)}"><title>${esc(`Joga com ${label}`)}</title><path fill="currentColor" d="${AGENT_ART[key].split(' ').map((r, y) => [...r].map((c, x) => c === '#' ? `M${x} ${y}h1v1h-1z` : '').join('')).join('')}"/></svg>` : '';
+const agentOptions = on => `<option value="">O agente informa</option>${Object.entries(S.agents || {}).map(([k, label]) => `<option value="${k}"${k === on ? ' selected' : ''}>${esc(label)}</option>`).join('')}<option value="oculto"${on === 'oculto' ? ' selected' : ''}>Não mostrar</option>`;
 const tokenDay = iso => new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
 function tokensSection() {
-  return `<section>${kvHead('Tokens de acesso' + infoBtn('Um token deixa um programa seu (um agente, um script) cuidar, treinar e lutar com o seu bichinho e ler o sino, com o cabeçalho "Authorization: Bearer" e o token. Ele não alcança a coleção, as pipelines, a conta nem o compartilhamento, e não se renova: vence na data escolhida. Revogue o que não usa mais.', 'O que um token de acesso faz'))}<div class="kv">
+  return `<section>${kvHead('Tokens de acesso' + infoBtn('Um token deixa um programa seu (um agente, um script) cuidar, treinar e lutar com o seu bichinho e ler o sino, com o cabeçalho "Authorization: Bearer" e o token. Ele não alcança a coleção, as pipelines, a conta nem o compartilhamento, e não se renova: vence na data escolhida. Revogue o que não usa mais. Em "Quem joga", diga o agente que usa o token: o ícone dele aparece ao lado do seu bichinho na página de entrada, que é pública, se você jogou com ele nos últimos 7 dias. Em "O agente informa", o próprio agente pode dizer. Em "Não mostrar", nada aparece.', 'O que um token de acesso faz'))}<div class="kv">
       <div class="rows" id="token-list"></div>
       <div class="tokennew" id="token-new" hidden></div>
       <form class="kvform" id="token-form"><input id="token-name" placeholder="nome (onde ele vai rodar)" maxlength="40"
           autocomplete="off" required aria-label="Nome do token"><select id="token-days" aria-label="Validade">
           <option value="30">30 dias</option><option value="90" selected>90 dias</option><option value="365">1 ano</option></select>
+        <select id="token-agent" aria-label="Quem joga com este token">${agentOptions()}</select>
         <button class="btn ghost small" id="token-add">Criar</button></form></div>
     <p class="error" id="token-error" hidden></p></section>`;
 }
 function renderTokens() {
   const box = $('#token-list');
   if (!box || !S.tokens) return;
-  patch(box, S.tokens.length ? S.tokens.map(t => setRow(`<span class="tokenrow"><b>${esc(t.name)}</b><small class="muted${t.expired ? ' down' : ''}">${esc(TOKEN_SCOPE[t.scope] || t.scope)} · ${t.expired ? 'venceu' : 'vence'} em ${tokenDay(t.expires_at)} · ${t.last_used ? `usado ${ago(t.last_used)}` : 'nunca usado'}</small></span>`,
+  patch(box, S.tokens.length ? S.tokens.map(t => setRow(`<span class="tokenrow"><b>${esc(t.name)}</b><small class="muted${t.expired ? ' down' : ''}">${esc(TOKEN_SCOPE[t.scope] || t.scope)} · ${t.expired ? 'venceu' : 'vence'} em ${tokenDay(t.expires_at)} · ${t.last_used ? `usado ${ago(t.last_used)}` : 'nunca usado'}</small><label class="tokenagent"><small class="muted">Quem joga</small><select data-token-agent="${t.id}" aria-label="${esc(`Quem joga com o token ${t.name}`)}">${agentOptions(t.agent)}</select></label></span>`,
     `<button type="button" class="linkbtn" data-token-revoke="${t.id}" aria-label="${esc(`Revogar o token ${t.name}`)}">${t.expired ? 'Remover' : 'Revogar'}</button>`)).join('')
     : setRow('<span class="muted">Nenhum token</span>', ''));
 }
 async function loadTokens() {
   const fail = msg => { if ($('#token-error')) { $('#token-error').textContent = msg; $('#token-error').hidden = !msg; } };
-  try { S.tokens = (await api('/api/tokens')).tokens; renderTokens(); } catch (e) { fail(e.message); }
+  try { const r = await api('/api/tokens'); S.tokens = r.tokens; S.agents = r.agents; $('#token-agent').innerHTML = agentOptions(); renderTokens(); } catch (e) { fail(e.message); }
   $('#token-form').onsubmit = async ev => {
     ev.preventDefault();
     $('#token-add').disabled = true;
     try {
-      const t = await api('/api/tokens', json({ name: $('#token-name').value, days: +$('#token-days').value, scope: 'bichinho' }));
+      const t = await api('/api/tokens', json({ name: $('#token-name').value, days: +$('#token-days').value, scope: 'bichinho', agent: $('#token-agent').value || null }));
       S.tokens = [t, ...S.tokens.filter(x => x.id !== t.id)];
       $('#token-name').value = '';
       $('#token-new').innerHTML = `<p class="kvnote">Copie agora: o token <b>${esc(t.name)}</b> não aparece de novo.</p>
@@ -24963,6 +24974,13 @@ async function loadTokens() {
       renderTokens();
     } catch (e) { fail(e.message); }
     $('#token-add').disabled = false;
+  };
+  $('#token-list').onchange = async ev => {
+    const pick = ev.target.closest('[data-token-agent]');
+    if (!pick) return;
+    try { S.tokens = (await api(`/api/tokens/${pick.dataset.tokenAgent}`, json({ agent: pick.value || null }, 'PATCH'))).tokens; fail(''); }
+    catch (e) { fail(e.message); }
+    renderTokens();
   };
   $('#token-list').onclick = async ev => {
     const b = ev.target.closest('[data-token-revoke]');

@@ -12,7 +12,7 @@ const landing = (() => {
     const others = data.tops[by].filter(r => r.id !== on).slice(0, 4);
     box.innerHTML = `${others.map((r, i) => `<span class="ld-other o${i}" aria-hidden="true">${petImg(data.pets[r.id].sprite, 'ld-mini', true)}</span>`).join('')}
       <div class="ld-star">${petPortraitHtml({ ...p, habits: null })}</div>
-      <p class="ld-plate"><b>${esc(p.name)}</b><span>${esc(p.element_label)} · ${esc(p.stage_label)} · nível ${nint(p.level)}</span><small>${esc(place(p))}</small></p>`;
+      <p class="ld-plate"><b>${esc(p.name)}</b><span>${esc(p.element_label)} · ${esc(p.stage_label)} · nível ${nint(p.level)}</span><small>${esc(place(p))}${p.agent ? ` · joga com ${esc(p.agent_label)}` : ''}</small></p>`;
   }
   function rows() {
     const [unit, fmt] = UNITS[by];
@@ -20,7 +20,7 @@ const landing = (() => {
     $('#ld-rows').innerHTML = data.tops[by].map((r, i) => {
       const p = data.pets[r.id];
       return `<li><button type="button" data-pet="${r.id}" aria-pressed="${r.id === on}"><span class="ld-n">${i + 1}</span>${petImg(p.sprite, 'ld-mini', true)}
-        <span class="ld-who"><b>${esc(p.name)}</b><small>${esc(p.element_label)} · ${esc(p.stage_label)}</small></span><span class="ld-v">${fmt(r.value)}</span></button></li>`;
+        <span class="ld-who"><b>${esc(p.name)}</b><small>${esc(p.element_label)} · ${esc(p.stage_label)}</small></span>${p.agent ? agentIcon(p.agent, p.agent_label) : '<span></span>'}<span class="ld-v">${fmt(r.value)}</span></button></li>`;
     }).join('') || `<li class="ld-none">${by === 'arena' ? 'A próxima Noite da Arena é no sábado, às 20h. O primeiro lugar está livre.' : 'Ninguém pontuou ainda. O primeiro lugar está livre.'}</li>`;
     document.querySelectorAll('#ld-top5 [data-top]').forEach(b => b.setAttribute('aria-pressed', b.dataset.top === by));
   }

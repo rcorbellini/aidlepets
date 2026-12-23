@@ -44,6 +44,8 @@ noite, a chamada de um lado e o placar ao vivo do outro. Dela saiu só a composi
   o bichinho de alguém, com o desenho de agora. Tocar numa linha da lista o põe no palco; sem toque, ele troca a cada 9 s.
 - **Os primeiros do servidor** vêm de `GET /api/pet/vitrine` (`petshowcase.py`), aberta e guardada por um minuto. Mostra o
   bichinho e nunca a conta. A Arena é o placar da última Noite da Arena (o sábado), com quem lutou por cada conta. Só entra perfil público com "Aparecer na entrada" ligado (`users.ranked`).
+- **O ícone do agente** (23/12/2026) fica ao lado do nome, em âmbar, só de quem declarou o agente no token (`auth.AGENTS`, lista
+  fechada). São desenhos nossos de 8×8 (`AGENT_ART`), não as marcas. Sem declaração, não há ícone: isso não quer dizer "manual".
 - **Uma cor de ação:** o âmbar é do Entrar e do Copiar o recado. A página é igual nos dois temas (é mídia) e não usa o vidro.
 - **O recado e o `/agente.md`:** a pessoa copia uma frase, cola o token e manda ao agente dela; o guia ensina o resto.
 - No celular, o Bosque fica preso ao palco: o texto de cima pode quebrar em mais linhas sem tirar o pé do bichinho da relva.
