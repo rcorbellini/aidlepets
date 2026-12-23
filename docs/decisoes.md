@@ -3276,3 +3276,14 @@ direita) e a B (as trilhas: um galho por vez, um talento por linha), e escolheu 
   junta os pontos e grava com um "Confirmar". Pelo token nada muda: cada ação vale na hora.
 - **Em aberto:** a cena e o menu do topo ocupam uns 420 px no computador, e a árvore começa no meio da tela. O pedido era só os
   talentos, então o topo ficou.
+
+## As réguas acusavam mudança onde não havia (23/12/2026, achado do dono)
+
+- **O problema:** o PR das formas da trombeta, que não mexe em luta, ganhou comentários com 8 números do covil, 13 da força
+  e 48 do jeito dos chefões. Os PRs #55, #59 e #62 tinham o mesmo ruído.
+- **A causa:** a rede guarda a escolha de cada situação (`petreunion._think_cached`). `0` e `0.0` são a mesma chave na
+  memória, mas a semente do sorteio saía do texto delas, que é diferente. Valia a grafia que o processo viu primeiro, e a
+  esteira mede em vários processos, em ordem que varia. Eram 124 de 1.754 situações da régua. No jogo, a mesma luta podia
+  sair diferente depois de o servidor reiniciar.
+- **O conserto:** cada número da situação tem uma grafia só (`_think`). A régua dá o mesmo resultado com 1, 3 e 8 processos, e
+  a trombeta contra a main não muda nada nas três réguas. Nenhuma regra nem número de equilíbrio mudou.
