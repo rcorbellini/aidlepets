@@ -311,7 +311,7 @@ RANK_TOP = 5  # quantos de cada ranking a página mostra (a conta de quem olha a
 
 
 def _blank() -> dict:
-    return {"dano": 0.0, "levado": 0.0, "curado": 0.0, "por_tipo": {}, "levado_tipo": {}, "poderes": 0, "combos": 0,
+    return {"dano": 0.0, "levado": 0.0, "curado": 0.0, "por_tipo": {}, "levado_tipo": {}, "habilidade": {}, "usos": 0, "poderes": 0, "combos": 0,
             "quedas": 0, "vivo": 0.0, "ciclos": 0, "erros": 0, "pets": {}}
 
 
@@ -339,6 +339,10 @@ def tally(con: sqlite3.Connection, night: dict) -> dict[int, dict]:
             for src, dst in (("dealt", "por_tipo"), ("taken", "levado_tipo")):
                 for k, v in (c.get(src) or {}).items():
                     a[dst][k] = a[dst].get(k, 0.0) + v
+            skill = c.get("skill") or {}  # os ciclos de antes de 23/12/2026 não separam a habilidade
+            for k, v in skill.get("dealt", {}).items():
+                a["habilidade"][k] = a["habilidade"].get(k, 0.0) + v
+            a["usos"] += skill.get("uses", 0)
             a["poderes"] += c.get("powers", 0)
             a["combos"] += c.get("combos", 0)
             a["quedas"] += c.get("downs", 0)
@@ -352,13 +356,14 @@ def tally(con: sqlite3.Connection, night: dict) -> dict[int, dict]:
 
 def _sheet(a: dict, table: dict | None) -> dict:
     """A linha de uma conta no resultado, com os números redondos e as médias (como o painel do treinador)."""
-    dealt = a["por_tipo"]
+    dealt, skill = a["por_tipo"], a["habilidade"]
+    kinds = {k: v - skill.get(k, 0.0) for k, v in dealt.items()} | ({"habilidade": sum(skill.values())} if skill else {})  # cada dano numa barra só
     out = {k: round(a[k]) for k in ("dano", "levado", "curado")} | {k: a[k] for k in ("poderes", "combos", "quedas", "ciclos", "erros")}
     out.update(vivo=round(a["vivo"]), dps=round(a["dano"] / a["vivo"], 1) if a["vivo"] else 0.0,
                dtps=round(a["levado"] / a["vivo"], 1) if a["vivo"] else 0.0,
                por_poder=round(dealt.get("poder", 0.0) / a["poderes"]) if a["poderes"] else None,
-               por_tipo={k: round(v) for k, v in sorted(dealt.items(), key=lambda kv: -kv[1]) if v >= 1},
-               levado_tipo={k: round(v) for k, v in sorted(a["levado_tipo"].items(), key=lambda kv: -kv[1]) if v >= 1},
+               por_tipo={k: round(v) for k, v in sorted(kinds.items(), key=lambda kv: -kv[1]) if v >= 1},
+               usos=a["usos"], levado_tipo={k: round(v) for k, v in sorted(a["levado_tipo"].items(), key=lambda kv: -kv[1]) if v >= 1},
                pets=[{"name": n, "ciclos": c} for n, c in sorted(a["pets"].items(), key=lambda kv: -kv[1])],
                pontos=(table or {}).get("pontos", 0), ok=bool((table or {}).get("ok")))
     if table:  # os ciclos do placar (o mesmo que decide o baú)

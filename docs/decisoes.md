@@ -3367,3 +3367,15 @@ o `BALANCE`), e cada merge deixava os outros em conflito.
   dos números.
 - **Na cópia, não na main:** a main só recebe PR, então a publicação grava só na cópia que vai ao ar.
 - **O texto depois do merge:** o autor pode editar o PR juntado. A edição que não é do dono deixa o PR fora do changelog.
+
+## O treinador separa o dano da habilidade (23/12/2026, pedido do dono)
+
+O dono: "Professor Apito poderia separar os danos que conseguiu com a skill do talento".
+
+- **O que já era:** o treinador e a Arena usam a mesma luta (`petarena.brawl`) e a mesma ficha, então a habilidade já saía no
+  treino de ataque e na Arena. O dano dela ia somado no golpe e no arcano.
+- **Agora:** cada golpe que a habilidade solta leva a chave dela na reprise (o 6º campo de `shots`). O treinador e o resultado
+  da Noite somam por aí. A luta não muda.
+- **O que conta:** o golpe inteiro dado com ela, não só o que ela acrescenta. A queima e a sangria continuam no efeito.
+- **Os campos de antes ficam:** `golpe` e `arcano` seguem com o total, para os bots; a página é que desconta.
+- **Ponto aberto:** no treino de defesa ele só se defende e a habilidade não sai, nem a do tanque.

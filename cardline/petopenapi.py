@@ -411,7 +411,7 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
     ("GET", "/api/pet/feira"): ("Cuidar", "A feira", "As barracas, os preços e o estoque do dia do ferreiro. Comprar exige ele na feira (`ir` `feira`)."),
     ("GET", "/api/pet/ranch"): ("Ler", "Os bichinhos que a conta vê, e a liga do dia", "Para achar com quem brincar, a quem presentear e quem desafiar."),
     ("GET", "/api/pet/arena/noite"): ("Ler", "O resultado da Noite da Arena", "A última Noite que acabou (até 8 dias): em `players`, o "
-                                      "painel de cada conta, somado dos ciclos (`dano`, `levado`, `curado`, `dps`, `por_tipo`, `poderes`, "
+                                      "painel de cada conta, somado dos ciclos (`dano`, `levado`, `curado`, `dps`, `por_tipo` (com `habilidade`, a do talento, fora do golpe e do poder), `usos` da habilidade, `poderes`, "
                                       "`combos`, `quedas`, `vivo` em segundos, `pontos`, `rank`); em `ranks`, os rankings `dano`, `levado` e "
                                       "`curado`, cada linha com o índice em `players`, a posição e o valor (o seu sempre vem). Quem a conta "
                                       "não vê vem sem `owner`. Cada um traz o `sprite` e, em `replay`, o ciclo de mais pontos dele para a "
@@ -466,7 +466,10 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
                                 "`ataque` ou `defesa`: uma rodada simulada, sem gastar nem render. Use para comparar antes e "
                                 "depois de trocar item ou talento. No ataque, a ficha traz `power_s`: de quantos em quantos "
                                 "segundos o poder sai batendo sem parar (a garra enche no ritmo do centro, então a velocidade "
-                                "não o acelera); `every` é o preço da garra em golpes. A reprise vem dentro de `result`." + CHARGE_REPLAY),
+                                "não o acelera); `every` é o preço da garra em golpes. `skill` é a habilidade do talento (null sem ela) e, no ataque, "
+                                "`total` e `meter` trazem o dano dela em `habilidade` (já contado em `golpe` e `arcano`), a parte que veio de golpe em "
+                                "`habilidade_golpe` e quantas vezes saiu em `habilidade_usos`. Na defesa ela não sai. A reprise vem dentro de "
+                                "`result`; nela, o golpe da habilidade tem um 6º campo em `shots`, a chave dela." + CHARGE_REPLAY),
     ("POST", "/api/pet/{pet_id}/cheer"): ("Outras contas", "Torcer por um bichinho", "Uma por dia em cada um."),
     ("POST", "/api/pet/{pet_id}/play"): ("Outras contas", "Brincar junto", "No mesmo lugar, uma vez por dia em cada par."),
     ("POST", "/api/pet/{pet_id}/gift"): ("Outras contas", "Dar uma comida de presente", "A comida da sua sacola é consumida na hora, com os efeitos e limites normais, mesmo se ele estiver dormindo: guaraná e açaí o acordam; com as outras comidas ele come e volta a dormir. Só comida: o cristal de memória não vai de presente. Um presente por dia em cada um, e o que o seu bichinho dá sozinho ao amigo conta como o de hoje."),

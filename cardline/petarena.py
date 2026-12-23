@@ -357,6 +357,7 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
     leaves: list[list] = []  # [tempo, quem]: quem foi embora no meio
     talent_memory: list[dict] = [{} for _ in fighters]
     shots: list[list] = []
+    casting: dict[int, str] = {}  # a habilidade que cada um está soltando agora: o dano dela sai marcado na reprise (`hurt`)
     powers: list[list] = []
     combos: list[list] = []
     marks: list[list] = []
@@ -585,7 +586,7 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
             gain = gain_for(j, 1.0) if support.active else 1
             g["charge"] = min(full(g), g["charge"] + gain)
             keep_charge(j)
-        shots.append([round(t, 1), i, j, round(dmg, 1), kind])
+        shots.append([round(t, 1), i, j, round(dmg, 1), kind] + ([casting[i]] if i in casting else []))  # o 6º campo: a habilidade
         return dmg
 
     def heal(i: int, amount: float) -> None:
@@ -758,8 +759,10 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
                                 key=lambda k: (dist(g, fighters[k]), k))[:sk["targets"] - 1]
                 keep_s = g["splash"]
                 g["splash"] = keep_s * sk["k"]
+                casting[j] = "leque"
                 for k in [target] + others:
                     fire(j, k)
+                casting.pop(j, None)
                 g["splash"] = keep_s
                 skills.append([round(t, 1), j, "leque", 1 + len(others)])
                 continue
@@ -783,6 +786,10 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
             return
         if f.get("skill"):
             f["sk_hits"], f["sk_tgt"] = (f["sk_hits"] + 1, j) if f["sk_tgt"] == j else (1, j)
+        if sure or f.get("sk_crit"):  # o golpe que a habilidade carregou, e os da Fúria: o dano sai no nome dela
+            casting[i] = "tiro" if sure else "cambalhota"
+        elif f.get("sk_mode") == "furia" and t < f["sk_until"]:
+            casting[i] = "furia"
         crit = sure or f.get("sk_crit") or rng.random() < petpower.crit(f["crit"] + md(f, "crit"), 100 * f.get("crit_band", 0.0))
         f["sk_crit"] = False
         pierce = min(1.0, f.get("pierce", 0.0)) if crit else 0.0  # o crítico que atravessa (o lendário, a Ponta da Lança): a defesa segura menos
@@ -831,6 +838,7 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
                 for k in near[:1 + f["chain_add"] // 2] or ([j] if g["hp"] > 0 else []):
                     hurt(i, k, dmg * petpower.BASIC_CHAIN * (1 if k != j else SOLO_CHAIN), 6)
             affect(i, j, fx, dmg, edge(f, g) * f["fx_k"], f["fx_k"] ** FX_DEEP)
+        casting.pop(i, None)
 
     def occasion(i: int, target: int) -> float:
         """A ocasião (o sentido da rede, `petskills`): a hora certa da habilidade dele, lida no campo."""
@@ -931,9 +939,11 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
             keep(f, jump=before)
             f["tguard"] = (t + sk["guard_dur"], sk["guard"])
             hit = [k for k in foes_of(i) if dist(fighters[k], g) <= sk["radius"]]
+            casting[i] = key
             for k in hit:
                 hurt(i, k, f["dmg"] * sk["k"] * mitigate(fighters[k], False, f["dmg"]), 0)
                 mark(fighters[k], "stun", sk["stun"])
+            casting.pop(i, None)
             skills.append([round(t, 1), i, key, len(hit)])
             return True
         if key == "brado":  # puxa, chama e guarda
@@ -965,8 +975,10 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
             sk = f["skill"]
             hit = [j for j in foes_of(i) if math.hypot(fighters[j]["x"] - m[2], fighters[j]["y"] - m[3]) <= petpower.POWER_RADIUS * f["radius"] * sk["radius"]]
             size = f["splash"] * petpower.POWER_K * (sk["k"] + petskills.take_surplus(f))  # a sobra da garra: o Meteoro maior (o I12)
+            casting[i] = "meteoro"
             for j in hit:
                 hurt(i, j, size * edge(f, fighters[j]) * mitigate(fighters[j], True, size) * resist(f, fighters[j]), 2)
+            casting.pop(i, None)
             fx = petpower.power(f["element"])["fx"]
             for j in hit:
                 affect(i, j, dict(fx), f["splash"], edge(f, fighters[j]) * petpower.POWER_LONG * f["fx_k"], f["fx_k"] ** FX_DEEP)
@@ -977,6 +989,7 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
             sh = f.get("shell")
             if sh and (t >= sh[0] or sh[2] >= sh[1]):  # a Carapaça estoura com o que segurou
                 f["shell"] = None
+                casting[i] = "carapaca"
                 if shell_back(f):  # o H9 (a rodada 3): cada um que bateu leva de volta a parte dele, onde estiver (em volta, com o raio
                     # 12, o estouro não pegava ninguém em 81% das vezes: quem bate fica a 18–24)
                     by = f.pop("shell_by", {})
@@ -987,6 +1000,7 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
                     hit = [j for j in foes_of(i) if dist(fighters[j], f) <= f["skill"]["radius"]]
                     for j in hit:
                         hurt(i, j, sh[2] * f["skill"]["k"], 9)
+                casting.pop(i, None)
                 skills.append([round(t, 1), i, "carapaca", len(hit), round(sh[2])])  # e o quanto ela segurou (o H9: o estouro de verdade)
             if f["sk_mode"] == "furia" and (f["charge"] < f["skill"]["spend"] or f["sk_tgt"] != f["target"]):
                 f["sk_until"] = min(f["sk_until"], t)  # acabou a garra ou trocou de alvo: a fúria acaba
@@ -1331,7 +1345,9 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
         if support.shells or support.broken:  # a Casca Emprestada acabou: devolve a cada um que bateu a parte dele
             for i, j, back in support.payback(t):
                 if fighters[i]["hp"] > 0 and fighters[j]["hp"] > 0 and side[i] != side[j]:
+                    casting[i] = "casca_emprestada"
                     hurt(i, j, back, 9)
+                    casting.pop(i, None)
         for i in alive():
             if t >= fighters[i]["next"] - 1e-6:  # o relógio anda em somas de 0,2: sem a folga, a escolha escorrega um passo
                 fighters[i]["next"] = t + DECIDE
@@ -1405,7 +1421,9 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
                     if floor:  # que o golpe encheria (com o Foco V, um poder por golpe: sem isso o Avatar trocava um poder por 45%)
                         k = max(k, floor * f.get("gain", 1.0) / every(f))
                     f["splash"], f["radius"] = keep_s * k, keep_r * sk["radius"]
+                    casting[i] = "avatar"
                     fire(i, j)
+                    casting.pop(i, None)
                     f["splash"], f["radius"] = keep_s, keep_r
                 elif petskills.saving(f, t) and f["charge"] >= every(f):
                     keep_charge(i)  # guardando a garra para o Meteoro: o golpe sai, o poder espera
@@ -1480,13 +1498,20 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
 COMBAT_HIT = {0: "golpe", 1: "critico", 2: "poder", 4: "fogo", 5: "combo", 6: "salto", 8: "guardado", 9: "espinhos", 10: "areia"}
 
 
+def skill_uses(replay: dict, i: int, upto: float = math.inf) -> int:
+    """Quantas vezes a habilidade de `i` saiu até `upto`. O Leque e a Carapaça escrevem mais de uma linha por uso: conta a que abre."""
+    return sum(s[1] == i and s[0] <= upto and not (s[2] == "leque" and s[3]) and not (s[2] == "carapaca" and len(s) > 4)
+               for s in replay.get("skills", []))
+
+
 def combat(replay: dict, n: int) -> list[dict]:
     """O que cada um fez e sofreu numa luta, para calibrar (25/11/2026, o dono): o dano dado e recebido por tipo de golpe, a
-    cura, os erros, os poderes e os combos soltos, o tempo de cada efeito sofrido, o tempo vivo, as quedas e quanto
+    cura, os erros, os poderes e os combos soltos, a habilidade (`skill`: quantas vezes saiu e o dano dela, por tipo; esse dano também está em
+    `dealt`), o tempo de cada efeito sofrido, o tempo vivo, as quedas e quanto
     tempo a rede o deixou em cada jeito (`STANCES`). Sai da reprise, então fica no placar mesmo quando ela sai."""
-    out = [{"dealt": Counter(), "taken": Counter(), "healed": 0.0, "miss": 0, "powers": 0, "combos": 0,
+    out = [{"dealt": Counter(), "skill": Counter(), "taken": Counter(), "healed": 0.0, "miss": 0, "powers": 0, "combos": 0,
             "cc_taken": Counter(), "stance": Counter(), "alive": 0.0, "downs": 0} for _ in range(n)]
-    for t, i, j, dmg, kind, *_ in replay.get("shots", []):
+    for t, i, j, dmg, kind, *skill in replay.get("shots", []):
         if kind == 3:
             if 0 <= i < n:
                 out[i]["miss"] += 1
@@ -1498,6 +1523,8 @@ def combat(replay: dict, n: int) -> list[dict]:
             out[j]["taken"][label] += dmg
             if 0 <= i < n and i != j:
                 out[i]["dealt"][label] += dmg
+                if skill:
+                    out[i]["skill"][label] += dmg
     for p in replay.get("powers", []):
         if 0 <= p[1] < n:
             out[p[1]]["powers"] += 1
@@ -1531,6 +1558,7 @@ def combat(replay: dict, n: int) -> list[dict]:
              "taken_total": round(sum(o["taken"].values()), 1), "healed": round(o["healed"], 1), "miss": o["miss"], "powers": o["powers"],
              "combos": o["combos"], "cc_taken": r(o["cc_taken"]), "stance": r(o["stance"]),
              "alive": round(o["alive"], 1), "downs": o["downs"],
+             **({"skill": {"uses": uses, "dealt": r(o["skill"])}} if (uses := skill_uses(replay, i)) else {}),
              **({"support": round(replay["support_credit"][i], 1)} if replay.get("support_credit") else {})} for i, o in enumerate(out)]
 
 
@@ -1649,6 +1677,10 @@ def tally(replay: dict, mode: str, upto: float) -> dict:
            "guardados": sum(s[4] == 8 for s in dealt), "maior": round(max((s[3] for s in dealt if s[4] in HIT_KINDS + POWER_KINDS), default=0)),
            "poderes": sum(p[1] == by and p[0] <= upto for p in replay["powers"]),
            "efeitos": sum(m[3] == to and m[0] <= upto and m[2] not in ("push", "disrupt") for m in replay["fx"])}
+    if mode == "ataque":  # a habilidade do talento: o dano dela já está no golpe e no arcano, e aqui sai separado
+        skill = [s for s in dealt if len(s) > 5 and s[4] in HIT_KINDS + POWER_KINDS]
+        out.update(habilidade=round(sum(s[3] for s in skill)), habilidade_golpe=round(sum(s[3] for s in skill if s[4] in HIT_KINDS)),
+                   habilidade_usos=skill_uses(replay, by, upto))
     out["ritmo"] = round(out["golpes"] / t, 2)
     out["por_golpe"] = round(out["golpe"] / out["acertos"]) if out["acertos"] else None  # o dano médio de cada golpe que acertou
     out["por_poder"] = round(out["arcano"] / out["poderes"]) if out["poderes"] else None  # e de cada poder (os alvos somados)
@@ -1762,5 +1794,6 @@ def spar(row, state: dict, items, now: float, mode: str, salt: int, place: str =
         marks.append(replay["time"])
     meter = [tally(replay, mode, s) for s in marks]
     sheet = spar_sheet(me, them, mode)
-    return {"mode": mode, "limit": SPAR_TIME, "replay": replay, "meter": meter, "total": meter[-1], "sheet": sheet, "coach": coach_stat(state),
+    key = (me.get("skill") or {}).get("key")
+    return {"mode": mode, "skill": {"key": key, "label": petskills.SKILLS[key]["label"]} if key else None, "limit": SPAR_TIME, "replay": replay, "meter": meter, "total": meter[-1], "sheet": sheet, "coach": coach_stat(state),
             "cond": round(petdefense.kit(row, state, items, now, place)["cond"], 2)}
