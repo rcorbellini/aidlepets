@@ -1,5 +1,8 @@
 # A arte do bichinho (a bíblia de arte)
 
+**Para desenhar ou revisar pets**, comece pelo [guia de produção e mínimos por família](pets-producao.md).
+
+
 O padrão visual da aba Bichinho: o que todo desenho novo segue e o que a conferência cobra. É o documento que o agente
 `bichinho-arte` (`.claude/agents/bichinho-arte.md`) lê antes de desenhar e atualiza depois. A história de cada tela,
 com o pedido do dono e o porquê, continua em `docs/design.md` ("O bichinho"). Aqui fica a regra.

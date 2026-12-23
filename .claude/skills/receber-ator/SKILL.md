@@ -1,7 +1,13 @@
 ---
 name: receber-ator
-description: Use ao trazer do Asset Factory sprites de bichinhos, monstros, chefes, poses, efeitos de poderes e sinais de combate para o CardLine.
+description: Use ao criar, redesenhar, receber ou revisar sprites, anatomias, idades, afinidades e animações de pets do AIdlePets, inclusive monstros, chefes e efeitos da Asset Factory.
 ---
+
+## Pets do AIdlePets
+
+Leia [o guia local de produção](../../../docs/pets-producao.md) e a tabela da fábrica indicada ali. Compare a silhueta em 24 e 48 px antes de detalhar. Planeje as peças por anatomia. Para uma família completa, confira quatro idades, seis aparências por idade e vinte ações. Registre precisamente qualquer fase provisória. Confira a variação de silhueta, o emblema e as âncoras pelo compositor real. Troque o modelo pela espécie e fase, nunca pelo nome do jogador.
+
+## Atores modulares, monstros e chefes
 
 Rode node scripts/qa_actor.mjs ../asset-factory/runs/ID. Abra sheet.png e preview.gif. Compare ao desenho aprovado e confira transparência, junções e pés nas duas direções. Use o guia de ator-modular na fábrica para corrigir a receita.
 
