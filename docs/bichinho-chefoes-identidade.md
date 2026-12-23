@@ -694,7 +694,8 @@ bichinho só mexia 8 pontos nela. Os alvos de fúria, que comparam as duas, pass
 conferência mede a sala com 16 vezes as sementes (`ROOM_SEEDS`; com `--sementes 8`, 128 na Reunião e na fúria), e só as lutas e
 as peças que os alvos pedem: a diferença fica em ±3, e o teste custa quase o mesmo (uns 50 s pelos cinco chefões feitos, eram
 44). O relatório sem `--conferir` segue medindo tudo com `--sementes`. Um alvo de fúria novo se escreve contra a medida da sala
-com essas sementes, nunca contra a de 8.
+com essas sementes, nunca contra a de 8. A rede tem só 4 sorteios por situação, iguais em toda semente (`THINK_SALTS`): essa
+sorte (±1,3 na diferença do Kraken do 400, 23/12/2026) não se dilui com mais sementes.
 
 **Hoje** (o commit bc2a584, 8 sementes): **76 de 104**. Depois do Kraken: **81 de 104**; depois do Sapo-rei, **83**; depois da Gosmatriz, **86**; com o Devorador proposto, **91 de 105** (ele ganhou um alvo). Em 10/12/2026 (a defesa fora da vida, no branch `motor-unico`, e a sala com 16 vezes as sementes): **107 de 117**, antes e depois da mudança, alvo por alvo. Na `main` de 10/12 (129642a, com o Escorpião), **111 de 117**; com o ritmo dos golpes na Reunião e os dois alvos de fúria pelo mecanismo, **111 de 117**, os mesmos alvo por alvo. Em 11/12/2026 (a garra no ritmo do centro, no branch `motor-unico`, e a terça e a manhã refeitas com o
 `gain` de cada bichinho): **117 de 117** sem a garra; com ela e a base de 08/12, **116 de 117** (o Sapo-rei sai da dificuldade);
@@ -1513,6 +1514,7 @@ as arrancadas do Grifo na Reunião (sem a Fúria, 10,3 → 5,6: passou de ≈ a 
 | **A amostra pequena** (a saída de cena sobre a Rede Neural v2, 22/12/2026) | Escorpião: o ferrão não pede o tanque (120, na beira com 8 sementes) | 58,5 contra 55,0 com 8 sementes; com 24, 49,5, e com 48, 47,2: passa |
 | **O arcano da árvore baixa solta pouco poder** (a cada 4 golpes no 60 e 3 no 120; o kit de antes, a cada golpe): menos dois poderes juntos | Golem: o combo faz boa parte do dano (60, 120, 400), a Casca de pedra (120); a casca no 400 (o evento e a Reunião) | o combo 8,1 · 5,4 · 6,5 (sem a Fúria, 10,6 · 10,8 · 13,6; o alvo, 15); a Casca de pedra 1,2 (sem a Fúria, 3,6); a casca no 400, 1,9 e −1,4 (sem a Fúria, 4,1 e 4,8; o alvo, 8): o golpe do 400 atravessa a casca |
 | **A fúria pesa menos com o bichinho de verdade** | Mamute: furioso, o gelo pesa mais (60, 120); Ent: furioso, cura mais (400); a seiva na Reunião (120) | o Mamute +3,1 e +5,6 (o alvo, +8); o Ent +1,1 (o alvo, +8), e a seiva 7,4 (o alvo, 8; sem a Fúria, 4,3) |
+| **A tinta da Reunião já pega quase tanto quanto a da fúria** (23/12/2026) | Kraken: furioso, a tinta pega o golpe ainda mais (400) | 31,1 contra 23,5: +7,5 (o alvo, +10); o mesmo que o dono aceitou no 60 e no 120 |
 | **O raio da Ave e o tanque** | Ave: o raio poupa quem tem vida (400); na Reunião (60, 400) | no 400 o arcano não perde para o raio (com ele ligado, tira 33% a mais) e o tanque perde 3%; na Reunião, o tanque e o arcano perdem quase o mesmo. As quedas do raio seguem (+38 no 400) |
 
 **O que fica igual nos três níveis** (o jeito de verdade, no bichinho da v2): o Kraken e a Sombra anti-golpe pelo poder (a tinta e o
@@ -1587,7 +1589,32 @@ O que ficou na beira: **"furioso, a tinta pega o golpe ainda mais" no 60 e no 12
 muito mais (com 32 sementes, +15 → +24 no 60 e +22 → +32 no 120), e a fúria, que já cobria a luta de tinta, quase não mudou (33 e
 37): a fúria segue acima da Reunião, mas por 9 e 6,6 pontos, e não por 10. Com 8 sementes passa; com 32, não (33,4 contra 34,1 e
 38,5 contra 41,9). Ficou como ponto aberto nos dois níveis, com a medida de 32 sementes, e o dono o aceitou no mesmo dia (`aceito`, o
-ponto 18): o jeito (furioso, mais tinta no golpe) segue. No 400, onde era a exceção da Fúria, passa (34,9 contra 33,0).
+ponto 18): o jeito (furioso, mais tinta no golpe) segue. No 400, onde era a exceção da Fúria, passa (34,9 contra 33,0). (Em
+23/12/2026 se viu que passava pela sorte da amostra: "O furioso do Kraken no 400", logo abaixo.)
+
+**O furioso do Kraken no 400** (23/12/2026). O alvo "furioso, a tinta pega o golpe ainda mais" (`ga:lore` da fúria, a da Reunião
+mais 10) caiu na `main` quando cada número da rede ganhou uma grafia só (o PR #70), que trocou parte dos sorteios dela. Medido:
+
+| Kraken, nível 400 | Reunião | Fúria | A diferença (o alvo, +10) |
+|---|---|---|---|
+| a conferência (128 sementes), antes do #70 | 18,4 | 31,9 | +13,5: passava |
+| a conferência (128 sementes), depois | 29,6 | 32,4 | +2,7: não passa |
+| 8.192 sementes, antes | 21,3 | 31,5 | +10,2 (9,3 a 11,1) |
+| 8.192 sementes, depois | 23,5 | 31,1 | +7,5 (6,6 a 8,5) |
+| 32 tabelas de sorteio da rede, 1.024 sementes cada | 22,4 | 30,9 | +8,5 (7,9 a 9,1; de 6,2 a 13,8) |
+
+- **O Kraken não perdeu o jeito:** a tinta furiosa segue uns 31 contra o golpe, e mais que a da Reunião nas 32 tabelas. Quem se
+  mexe é a medida da Reunião (o desvio de ±3,4 com 128 sementes; a da fúria, ±1,2).
+- **O +10 não é a medida dele em nível nenhum:** com 8.192 sementes, a diferença é +8,4 no 60, +5,5 no 120 e +7,5 no 400. O 60 e
+  o 120 o dono já aceitou; no 400, a conferência acertava ou não pela sorte (passa em 28% dos blocos de 128 sementes; antes do
+  #70, em 55%). Mais sementes não resolvem: com elas, ele não passa.
+- **O que se fez:** a exceção do 400, como ponto aberto (○), com a medida de 8.192 sementes. O limite de +10 segue escrito, e o
+  teste ainda cai se a fúria descer de 24,9 (a folga da exceção). Nenhum número do jogo mudou.
+- **A saída pelo número, para o dono:** a tinta furiosa vem tão depressa que uma emenda na outra, e os braços prendem também o
+  arcano. Mais espaçada (`BOSS_TUNE["kraken"]["fury"]` 0,8 → 0,9), ela discrimina mais: a diferença vai a +14,7 · +8,5 · +14,4
+  (60, 120, 400; 1.024 sementes). Mas o Kraken furioso fica mais fácil (o dano da sala 1,05 · 1,05 · 1,16 vez o de hoje), fora da
+  trava da Reunião no 400, e o 120 segue abaixo do +10. Com 0,5, ele perde o jeito (a diferença cai a +0,4). A `fury` também vale
+  nas fases do evento e do covil, que não foram medidas com o número novo.
 
 A sala de seis (o relatório da Reunião e da fúria, 8 sementes, o dano do trio, antes → depois): o Kraken 2.855 → 2.864, 8.368 →
 6.356 e 143.615 → 125.925 na Reunião (60, 120, 400), e 2.260 → 2.303, 5.981 → 5.847 e 119.022 → 104.131 na fúria; a Sombra
@@ -1780,6 +1807,8 @@ pelo dono antes de virar código.
     120: a tinta da Reunião passou a pegar o golpe quase tanto quanto a da fúria, que já cobria a luta de tinta (a fúria +9 e +6,6
     sobre a Reunião, com 32 sementes; o limite pede +10). **Aceito pelo dono no mesmo dia** ("3"): com o erro na tinta quebrando a
     Fúria, o jeito (furioso, mais tinta no golpe) segue, e os dois deixam de ser pontos abertos (`aceito`).
+    Desde 23/12/2026, o mesmo alvo no **400** é ponto aberto ("O furioso do Kraken no 400"). O dono escolhe: (a) aceitar como no 60
+    e no 120, a recomendada; (b) espaçar a tinta furiosa (`fury` 0,9) e devolver a dureza por outra peça dele.
 
 ## O que mudou
 
@@ -1904,6 +1933,8 @@ não muda. Saíram a força medida fora do lutador (`force`) e o dano multiplica
 guarda do bichinho contavam duas vezes. A medida, por chefão (9 bichinhos, 4 sementes, `scripts/bichinho_covil_grau.py`): a
 mediana da mudança da beira é 0 em todos os doze, e nenhum par anda mais de um grau. A tabela por bichinho está em
 `docs/bichinho-motor-unico.md`, seção 16.
+- **23/12/2026:** o "furioso" do Kraken no 400 entra como ponto aberto (o ponto 18): a diferença de verdade é +7,5 a +8,5, e a
+  meta de +10 passava pela sorte. Nenhum número do jogo mudou.
 
 ## O que o cerco deixou (14/12/2026, para o `bichinho-chefoes`)
 

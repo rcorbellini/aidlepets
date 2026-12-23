@@ -25,7 +25,10 @@ Como os alvos foram escritos (o jeito aprovado pelo dono em 08/12/2026, a tabela
   têm essa folga; um alvo na beira se confere com `--sementes 16`. Na sala de seis (a Reunião e a fúria), as quedas fazem
   o ruído ser o dobro: a diferença fúria − Reunião do `ga` variava ±10 pontos com 8 sementes (10/12/2026). Por isso a
   conferência mede a sala com `ROOM_SEEDS` (16) vezes as sementes: ±3. Um alvo de fúria se escreve contra a medida da sala
-  com essas sementes, nunca contra a de 8.
+  com essas sementes, nunca contra a de 8;
+- a rede nos chefões tem só `petreunion.THINK_SALTS` (4) sorteios por situação, os mesmos em toda semente: mais sementes não
+  diluem essa sorte. No Kraken do 400, trocar a tabela de sorteios move a diferença fúria − Reunião em ±1,3 (23/12/2026), por
+  cima do ruído das sementes. Alvo com menos folga que isso vira com qualquer mudança que mexa nos sorteios.
 
 A medida de hoje de cada alvo, e o que se viu num protótipo de cada mudança, está na ficha.
 """
@@ -234,12 +237,15 @@ ALVOS: dict[str, list[tuple]] = {
           400: aberto("a Fúria e o Leque (sem as habilidades, 1,08; sem a v2, 0,72); a tinta segue contra o golpe (+20)", 2.19)}),
         # (21/12/2026) todo erro quebra a sequência da Fúria, também o da tinta: a tinta da Reunião passou a pegar o golpe muito
         # mais (+15 → +24 no 60, +22 → +32 no 120, 32 sementes), e a fúria, que já cobria a luta de tinta, quase não mudou (33 e 37):
-        # a fúria segue acima da Reunião, mas menos de 10 pontos. No 400, onde era a exceção da Fúria, passa (34,9 contra 33,0)
+        # a fúria segue acima da Reunião, mas menos de 10 pontos. No 400 passava pela sorte (23/12/2026): a fúria − Reunião de
+        # verdade é +8,5 (±0,6, 32 tabelas de sorteio da rede), e a conferência, com 128 sementes, varia ±3,7 em volta dela
         ("furioso, a tinta pega o golpe ainda mais", "furia", "ga:lore", ">=", ("reuniao", "ga:lore", 10),
          {60: aceito("o dono, 21/12/2026, com o erro na tinta quebrando a Fúria: a tinta da Reunião subiu mais que a "
                      "da fúria, que já cobria a luta de tinta; 33,4 contra 34,1 (32 sementes; a fúria +9 sobre a Reunião)", 33.4),
           120: aceito("o dono, 21/12/2026, com o erro na tinta quebrando a Fúria: 38,5 contra 41,9 (32 sementes; a "
-                      "fúria +6,6 sobre a Reunião, que subiu de +22 para +32)", 38.5)}),
+                      "fúria +6,6 sobre a Reunião, que subiu de +22 para +32)", 38.5),
+          400: aberto("o mesmo do 60 e do 120, que o dono aceitou: a fúria fica acima da Reunião, mas por menos de 10 pontos "
+                      "(31,1 contra 23,5, +7,5 com 8.192 sementes; +8,5 na média de 32 tabelas de sorteio da rede)", 31.1)}),
         *_rainha(),
     ],
     # Curandeiro. Contra o alvo único, a favor da área: a ninhada (o golpe num só fica nas crias, o poder em área as limpa).
