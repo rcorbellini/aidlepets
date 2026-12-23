@@ -417,3 +417,24 @@ def test_mino_only_for_veteran_rock_balls_without_second_affinity():
     for seq in plan["animations"].values():
         for layer in seq.get("overrides", {}).values():
             assert (folder / layer["src"]).is_file()
+
+
+def test_breu_matches_the_adult_shadow_golem_with_fire():
+    folder = ART.parent / "breu"
+    plan = json.loads((folder / "manifest.json").read_text())
+    def look(stage="adulto", body="golem", element="sombra", affinity="brasa"):
+        return petart.sprite(25, element, stage, poses=("idle",), body=body, element2=affinity).get("modular")
+
+    assert look()["model"] == plan["species"] == "breu"
+    assert look()["element2"] == plan["factory"]["element2"] == "brasa"
+    assert not any(look(age) for age in ("filhote", "jovem", "veterano"))
+    assert not look(affinity=None) and not look(affinity="mare")
+    assert not look(body="ave") and not look(element="rocha")
+    assert look(element="brasa", affinity="sombra")["model"] == "leiteiro"
+    assert set(petart.POSES) | {"drink", "pick"} <= plan["animations"].keys()
+    assert sum(len(seq["frames"]) for seq in plan["animations"].values()) == 157
+    for layer in plan["layers"]:
+        assert (folder / layer["src"]).is_file()
+    for seq in plan["animations"].values():
+        for layer in seq["overrides"].values():
+            assert (folder / layer["src"]).is_file()
