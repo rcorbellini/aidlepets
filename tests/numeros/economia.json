@@ -1970,13 +1970,13 @@
  "petshop.HORN_UP": {
   "trombeta_chefes": {
    "base": "trombeta_filhos",
-   "moedas": 60000,
+   "moedas": 400000,
    "po": 1000,
    "trombeta": 1
   },
   "trombeta_filhos": {
    "base": "trombeta",
-   "moedas": 30000,
+   "moedas": 200000,
    "po": 500,
    "trombeta": 1
   }

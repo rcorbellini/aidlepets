@@ -91,9 +91,11 @@ HORNS = {"berrante_reforco": ("Berrante de reforço", 4_500), "berrante_comando"
 
 # as formas da Trombeta do Desafiante (23/12/2026, o pedido do dono: "pra fazer o upgrade é necessário + trompete e recursos"): o
 # ferreiro funde a forma de antes com mais uma Trombeta do Desafiante. A Noite dá uma por semana (só ao campeão), então ela é o custo
-# de verdade: duas trombetas até a Reunião, três até a Hora. As moedas e o pó ficam perto do que o evento devolve a quem toca
-HORN_UP = {"trombeta_filhos": {"base": "trombeta", "trombeta": 1, "moedas": 30_000, "po": 500},
-           "trombeta_chefes": {"base": "trombeta_filhos", "trombeta": 1, "moedas": 60_000, "po": 1_000}}
+# de verdade: duas trombetas até a Reunião, três até a Hora. O pó fica perto do que o evento devolve a quem toca. As
+# moedas são um ralo (o dono, 23/12: "a moeda pode custar mais, normalmente sobra pros jogadores"): a faixa do Berrante do rancho e dos
+# elixires caros, perto de um dia e de um dia e meio do que ganham as contas que vencem a Noite
+HORN_UP = {"trombeta_filhos": {"base": "trombeta", "trombeta": 1, "moedas": 200_000, "po": 500},
+           "trombeta_chefes": {"base": "trombeta_filhos", "trombeta": 1, "moedas": 400_000, "po": 1_000}}
 
 
 def horn_up_cost(key: str) -> dict[str, int]:

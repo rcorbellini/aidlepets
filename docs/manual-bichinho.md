@@ -958,8 +958,8 @@ chefão de evento; quem tocou leva também um item épico ou melhor, se ele cair
 | Forma | O que chama, para todos | Quanto fica | O que o ferreiro pede |
 |---|---|---|---|
 | 1. Trombeta do Desafiante | um chefão de evento | 1 hora | é o prêmio do campeão da Noite |
-| 2. Trombeta dos Filhos | a Reunião dos Filhos | 3 horas | 2 Trombetas do Desafiante, 30.000 moedas, 500 de pó |
-| 3. Trombeta dos Chefes | a Hora dos Chefes | 3 horas | 1 Trombeta do Desafiante, 1 Trombeta dos Filhos, 60.000 moedas, 1.000 de pó |
+| 2. Trombeta dos Filhos | a Reunião dos Filhos | 3 horas | 2 Trombetas do Desafiante, 200.000 moedas, 500 de pó |
+| 3. Trombeta dos Chefes | a Hora dos Chefes | 3 horas | 1 Trombeta do Desafiante, 1 Trombeta dos Filhos, 400.000 moedas, 1.000 de pó |
 
 Todas tocam num lugar de defesa e gastam uma a cada toque. As formas 2 e 3 pedem que a janela inteira caiba antes do próximo
 chefão da agenda, então o melhor momento é logo depois que o de agora cai. A Reunião da trombeta é só dos três filhos, no

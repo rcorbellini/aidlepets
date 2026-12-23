@@ -3294,8 +3294,11 @@ direita) e a B (as trilhas: um galho por vez, um talento por linha), e escolheu 
   sala vai toda junta ou cada um cuida de um chefão, e fica no nível da Reunião ou abaixo dela no meio-termo. A Reunião
   ganha sempre em pó, itens e comida rara, e termina em uma hora. Sem contar as pedras, a Reunião paga mais. Conferir com
   a primeira Hora de verdade.
-- **O custo** (`petshop.HORN_UP`): a forma 2 são duas trombetas, 30 mil moedas e 500 de pó; a 3, a forma 2 mais uma trombeta, 60 mil
-  moedas e 1.000 de pó. A Noite dá uma trombeta por semana no jogo inteiro (o empate dá mais): o custo de verdade é o tempo, duas e três vitórias.
+- **O custo** (`petshop.HORN_UP`): a forma 2 são duas trombetas, 200 mil moedas e 500 de pó; a 3, a forma 2 mais uma trombeta, 400
+  mil moedas e 1.000 de pó. A Noite dá uma trombeta por semana no jogo inteiro (o empate dá mais): o custo de verdade é o tempo, duas e três vitórias.
+- **As moedas subiram antes de publicar** (eram 30 e 60 mil; o dono: "a moeda pode custar mais, normalmente sobra pros jogadores"): as
+  contas guardam 612 mil na mediana, e as duas que já venceram a Noite ganham de 254 a 289 mil por dia. As duas melhorias somam 600 mil,
+  pouco mais de dois dias delas.
 - **As regras de hora:** as da forma 1. Ela nunca tira o evento de ninguém: só toca se as três horas couberem antes do próximo
   chefão da agenda, com o de agora já caído. A Hora também espera os chamados do covil, que alguém pagou.
 - **Sem a Rainha:** a Reunião da trombeta não aceita a oferenda. A Rainha continua sendo da terça.
