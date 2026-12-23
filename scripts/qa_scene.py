@@ -67,6 +67,57 @@ INK = """() => {
 }"""
 
 
+# As peças da pintura têm escala diferente da do Bosque. A prova usa o compositor
+# do jogo, o passeio real, os dois sentidos e as mesmas máscaras que a defesa.
+VOLCANO = """() => {
+  const { scene, props, W } = PET.layout, tick = PET.tick, random = Math.random;
+  const objects = props.filter(o => o.obj);
+  const shrub = objects.find(o => o.kind === 'bush');
+  const startled = shrub.startled;
+  try {
+    const coverage = objects.map(o => {
+      const a = {x:o.x-12, y:o.y-26, rows:Array(24).fill('#'.repeat(24))};
+      const mask = () => o.y > a.y + 24 && petMaskCovers(o.mask,o.left,o.top,a) > PET_SEE_THROUGH;
+      const behind = mask();
+      a.y += 6;
+      return behind && !mask() && o.mask.width < 32 && o.mask.height < 32;
+    });
+    const sample = (t, moving, air) => {
+      const cv = document.createElement('canvas');
+      cv.width=376; cv.height=600;
+      const c=cv.getContext('2d'); c.scale(2,2);
+      if (air) scene.air(c,t,moving);
+      else scene.ground(c,t,moving);
+      return cv.toDataURL();
+    };
+    const fauna = sample(0,true,true) !== sample(36,true,true)
+      && sample(0,false,true) === sample(36,false,true);
+    const actions = {};
+    if (!calmMotion()) for (const [act,kind,side=0] of [['cheirar','bush'],['aquecer','torch'],['aquecer','torch',1],['aquecer','lava'],
+        ['explorar','minecart'],['explorar','obsidian'],['escalar','boulder']]) {
+      const near = props.filter(o => PET_ACT_SPOTS[act].includes(o.kind));
+      const index = near.findIndex(o => o.kind === kind) + side;
+      const a = {x:82,y:124,habits:{acts:{[act]:1}}};
+      const rolls = [0,.5,.5,(index+.5)/near.length];
+      Math.random = () => rolls.shift() ?? 0;
+      petPlan(a,W);
+      const target = a.plan.prop;
+      for (let i=0;i<600 && a.plan.phase==='go';i++) {
+        PET.tick++; petStep(a,W,true);
+      }
+      const reached = a.plan.phase==='do' && target.kind===kind
+        && Math.hypot(a.x-a.plan.x,a.y-a.plan.y) <= 4;
+      PET.tick++;
+      const gesture = petStep(a,W,true);
+      petStep(a,W,false);
+      actions[kind+side] = reached && !!gesture?.pose && !a.plan
+        && (kind!=='bush' || shrub.startled===PET.tick-1);
+    }
+    return {depth:coverage.length===3 && coverage.every(Boolean), fauna, ...actions};
+  } finally { PET.tick=tick; Math.random=random; shrub.startled=startled; }
+}"""
+
+
 def run(root: Path, place: str):
     token, url = session(root, "boss")
     out = root / "scenes" / place
@@ -91,6 +142,8 @@ def run(root: Path, place: str):
                     timeout=15000,
                 )
                 result = page.evaluate(CHECK)
+                if place == "vulcao":
+                    result.update(page.evaluate(VOLCANO))
                 if place == "praia" and width == 390:
                     result["bath"] = page.evaluate(BATH)
                     result["ink"] = page.evaluate(INK)

@@ -5251,6 +5251,19 @@ function petPlan(a, W) {  // escolhe o que fazer agora
           plan.swim = true; x = o.contact[0] - 12; y = o.contact[1] - 24;
         }
       }
+      if (PET.layout.key === 'vulcao' && PET.layout.scene) {
+        // Aquece do lado da trilha. O carrinho é observado do alto da escada.
+        if (act === 'aquecer') {
+          x = o.x + (o.x < W / 2 ? 16 : -16) - 12;
+          y = o.y - 24;
+          if (o.kind === 'torch') {
+            x = (o.x < W / 2 ? 66 : 121) - 12;
+            y = 220 - 24;
+          }
+        }
+        if (o.kind === 'minecart') { x = 49; y = 24; }
+        if (o.kind === 'bush' && act === 'cheirar') { x = o.x - 26; y = o.y - 24; }
+      }
       plan.prop = o;
       plan.height = PET_HEIGHT[o.kind] || 4;
       plan.face = o.x < x + 12;  // olha para a coisa
@@ -5313,6 +5326,7 @@ function petStep(a, W, free) {  // um quadro da vida à toa: anda até onde o pl
       if (P.swim && !petMove(a, P.x, P.y, speed)) return null;
     } else if (!petMove(a, P.x, P.y, speed)) return null;
     P.phase = 'do'; P.t0 = PET.tick;
+    if (P.act === 'cheirar' && P.prop?.kind === 'bush' && PET.layout?.scene?.air) P.prop.startled = PET.tick;
     if (P.face != null) a.flip = !P.face;
     if (P.pair && P.partner.plan) { P.partner.plan.phase = 'do'; P.partner.plan.t0 = PET.tick; }
     if (!P.dur) { a.plan = null; a.wait = 10 + Math.floor(Math.random() * 40); }
@@ -13027,12 +13041,12 @@ function petDraw() {  // um quadro da cena: o chão, as coisas e os bichinhos, d
   petRuptureClocks();
   if (p?.reunion && !p.reunion.now && p.reunion.place === key) petReunionOmen(c, W, t, p.reunion);  // o presságio da Reunião dos Filhos, no céu do lugar
   // as coisas do lugar pintam na tela que receberem (`k`): a que passa na frente do seu é pintada à parte, translúcida
-  const things = scene && !scene.painted ? scene.props.filter(o => o.obj).map(o => ({
-    y: o.y, prop: o, draw: k => scene.draw(k, o, t, moving),
-  })) : square ? PET.layout.props.map(o => ({
-    y: o.square.foot ? o.y : 0, prop: o, draw: k => petSquare.draw(k, o, W, t, moving),
-  })) : PET.layout.props.filter(o => !o.contact).map(o => ({ y: o.y, prop: o, draw: o.decor ? k => PET_DECOR_ART[o.kind](k, o.x, o.y, calmMotion() ? null : t)
-    : PET_LIVE.has(o.kind) ? k => PET_PROPS[o.kind](k, o.x, o.y, s, o.r, t) : k => k.drawImage(petPropCanvas(o.kind, key, s, o.r), o.x - 32, o.y - 60) }));
+  const things = PET.layout.props.filter(o => square || !o.contact).map(o => {
+    if (o.obj) return { y: o.y, prop: o, draw: k => scene.draw(k, o, t, moving) };
+    if (square) return { y: o.square.foot ? o.y : 0, prop: o, draw: k => petSquare.draw(k, o, W, t, moving) };
+    return { y: o.y, prop: o, draw: o.decor ? k => PET_DECOR_ART[o.kind](k, o.x, o.y, calmMotion() ? null : t)
+      : PET_LIVE.has(o.kind) ? k => PET_PROPS[o.kind](k, o.x, o.y, s, o.r, t) : k => k.drawImage(petPropCanvas(o.kind, key, s, o.r), o.x - 32, o.y - 60) };
+  });
   const wk = p?.scene?.weather?.key, wdark = PET_WEATHER_DARK[wk] || 0;
   const dark = (petNight() ? .34 : 0) + (s.dark || 0) + wdark, lamps = [];  // o escuro da cena (a noite, o lugar e o tempo) e a luz de cada bichinho
   const lamp = Math.min(1, (petNight() ? 1 : 0) + ((s.dark || 0) + wdark) * PET_LAMP_DAY) * petLampFloor(s);  // a força da luz dele: de noite e no lugar escuro, menos no chão claro
@@ -13244,7 +13258,7 @@ function petDraw() {  // um quadro da cena: o chão, as coisas e os bichinhos, d
   }
   for (const o of things) if (o.prop && visibleActors.some(a => o.y > a.foot &&
     (o.prop.obj ? petMaskCovers(o.prop.mask, o.prop.left, o.prop.top, a) : o.prop.square ? petSquare.covers(o.prop, W, a) : petCovers(o.prop, key, s, a)) > PET_SEE_THROUGH)) o.fade = true;
-  if (scene && !scene.painted) for (const item of things) {
+  if (scene) for (const item of things) {
     const prop = item.prop;
     if (!prop) continue;
     if (PET.walkNext.some(([x, y]) => y < prop.y && y > prop.top && x >= prop.left && x < prop.left + prop.mask.width &&
@@ -13263,6 +13277,7 @@ function petDraw() {  // um quadro da cena: o chão, as coisas e os bichinhos, d
     c.globalAlpha = PET_SEE_ALPHA; c.drawImage(k.canvas, 0, 0); c.globalAlpha = 1;
   });
   if (!square && s.life && moving) PET_LIFE[s.life](c, W, t, petRng(petHash(key)));
+  scene?.air?.(c, t, moving);
   if (square) petSquare.air(c, W, t, petNight(), moving);
   else if (tallH && !square && key === 'praca') petPracaPetals(c, W, t);  // as pétalas da cerejeira, por cima de tudo
   if (!square && !scene) {

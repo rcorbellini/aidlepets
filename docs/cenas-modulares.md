@@ -66,3 +66,20 @@ indicam aonde ir, sem redesenhar por cima da guia. As quatro bancas da Feira e o
 ficam na ordem de profundidade dos atores. A defesa segue a trajetória do servidor mesmo fora do
 polígono de passeio. A página conserva até quatro pacotes em memória e usa o desenho anterior durante
 a carga ou em caso de falha. Confira também uma troca de lugar antes de a imagem chegar.
+
+## Vulcão
+
+A [receita da fábrica](https://github.com/rcorbellini/asset-factory-aidlepets/blob/main/scenes/vulcao.yaml) mantém a pintura da mina e da ponte. Acrescenta uma coluna de basalto à esquerda, agulhas de obsidiana à direita e uma moita de cinco gomos. Cada instância tem apoio, sombra, máscara visual e elipse de passeio. O chão sob as três fica livre. A fila de profundidade usa o apoio transformado em 188 × 300, inclusive em pinturas de 1024 × 1536.
+
+O compositor lê as frestas luminosas uma vez, faz a lava descer pelas quedas e anima as cinco chamas e as fagulhas. A mariposa voa da moita à encosta e levanta quando o pet cheira a planta. A observação do carrinho parte da escada. O aquecimento usa a margem interna da lava ou um dos braseiros. O pet pode explorar a obsidiana e subir no basalto. São hábitos espontâneos. Nenhum altera o resultado de uma luta ou dá um item.
+
+Para reproduzir, rode a partir do AIdlePets com os repositórios lado a lado.
+
+```bash
+(cd ../asset-factory && PYTHONPATH=. uv run --frozen python scripts/painted_scene.py scenes/vulcao.yaml runs/vulcao)
+uv run python scripts/import_scene.py ../asset-factory/runs/vulcao/bundle --place vulcao
+uv run -q pytest -q tests/test_scene_bundle.py
+uv run --with playwright python scripts/qa_scene.py PASTA_DO_QA --place vulcao
+```
+
+O ensaio do navegador verifica as três máscaras, o passeio até os alvos, os gestos e a interrupção, o voo e a imobilidade com movimento reduzido. Compare também com a [lista de materiais](checklist-arte.md) e com a [prévia do Vulcão](https://github.com/rcorbellini/asset-factory-aidlepets/blob/main/examples/vulcao.mp4).

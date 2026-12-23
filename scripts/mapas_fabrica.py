@@ -106,31 +106,6 @@ MAPS = {
             (52, 75),
         ],
     ),
-    "vulcao": (
-        "ff7a23",
-        [(25, 39), (99, 34), (170, 87), (9, 157), (158, 220), (49, 238), (134, 238)],
-        [
-            ("minecart", 75, 58),
-            ("lava", 159, 127),
-            ("torch", 54, 226),
-            ("rock", 35, 173),
-        ],
-        [
-            (49, 50),
-            (69, 53),
-            (58, 74),
-            (124, 73),
-            (156, 94),
-            (167, 147),
-            (148, 200),
-            (112, 232),
-            (109, 263),
-            (75, 263),
-            (74, 227),
-            (24, 185),
-            (19, 128),
-        ],
-    ),
     "pedreira": (
         "ffc474",
         [(57, 48), (136, 61), (13, 191), (159, 244)],
@@ -387,5 +362,14 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
     sys.path.insert(0, str(args.factory.resolve()))
+    # O Vulcão inclui peças com profundidade. Evite sobrescrevê-las com a pintura plana.
+    from scripts.painted_scene import build as build_painted
+
+    source = build_painted(
+        args.factory / "scenes/vulcao.yaml",
+        args.output / "vulcao",
+        args.guides / "vulcao.png",
+    )
+    print(compile_scene(source, "vulcao"))
     for place in MAPS:
         build(args.guides, args.output, place)

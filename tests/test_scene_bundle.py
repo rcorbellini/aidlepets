@@ -33,9 +33,25 @@ def test_scene_bundle(place):
         assert plan["instances"]
         assert plan["size"] == [1024, 1536]
         assert plan["rects"]["terrain"][2:] == plan["size"]
-        assert all(
-            plan["assets"][name]["role"] == "glow" for name, _, _ in plan["instances"]
-        )
+        objects = {
+            name
+            for name, _, _ in plan["instances"]
+            if plan["assets"][name]["role"] != "glow"
+        }
+        if place == "vulcao":
+            assert objects == {"basalt", "spires", "firebush"}
+            assert len({y for name, _, y in plan["instances"] if name in objects}) == 3
+            assert (
+                sum(p["amplitude"] > 0 for p in plan["assets"]["firebush"]["parts"])
+                == 5
+            )
+            assert {p["role"] for p in plan["contacts"]} == {
+                "torch",
+                "lava",
+                "minecart",
+            }
+        else:
+            assert not objects
         roles = {c["role"] for c in plan["contacts"]}
         assert roles
         if place == "feira":
@@ -89,3 +105,14 @@ def test_bad_bundle_does_not_touch_registry(tmp_path, key):
     with pytest.raises(ValueError):
         module.compile_scene(tmp_path, "bosque", tmp_path)
     assert not (tmp_path / "petbundles.js").exists()
+
+
+def test_art_checklist_matches_catalog():
+    spec = importlib.util.spec_from_file_location(
+        "checklist", ROOT / "scripts/arte_checklist.py"
+    )
+    report = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(report)
+    items = list(report.rows())
+    assert len({(group, key) for group, key, *_ in items}) == len(items)
+    assert report.REPORT.read_text() == report.render()
