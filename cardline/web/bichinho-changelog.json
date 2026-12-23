@@ -2,6 +2,9 @@
   {
     "date": "2026-12-23",
     "changes": [
+      "Mudou: a tela de Talentos virou um mapa, com os quatro galhos lado a lado. O + mostra onde dá para gastar, a estrela mostra o talento completo, e o caminho dele é uma trilha até a escolha única. No celular, aparece um galho por vez. As regras e os custos são os mesmos.",
+      "Novo: os pontos de talento vão primeiro para um rascunho. Desfaça à vontade: eles só são gastos quando você toca em Confirmar.",
+      "Consertado: as pedras-chave dos talentos ganharam cada uma o seu desenho, e os números do talento não ficam mais presos em \"Calculando…\" depois de ver uma expedição.",
       "Novo: o seu bichinho pode mostrar na página de entrada o ícone do agente que joga com ele: Muse, Dots, Duet, outro agente ou script. Escolha em Tokens de acesso, no menu da sua foto, ou deixe o agente informar. Sem isso, nada aparece.",
       "Mudou: no Covil, 1 Bolo de festa agora cobre 3 comidas raras que faltam no chamado, de qualquer elemento. O custo estava invertido: eram 2 bolos para cada rara. Ligue \"Completar com bolo\", ao lado do custo.",
       "Mudou: as comidas, o equipamento, os blocos do baú e os itens do rancho viraram cartas. O desenho ficou com o dobro do tamanho na comida, sobre a cor da raridade, com o nome inteiro embaixo e a quantidade no canto. Na lista do baú e no ferreiro, o item ocupa a largura toda do cartão. A faixa colorida só embaixo saiu.",
