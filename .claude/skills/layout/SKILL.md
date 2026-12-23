@@ -11,8 +11,8 @@ description: Use ao mexer no visual da página do aidlepets (cardline/web: app.c
    - opção marcada sem cor (vira tinta);
    - o contorno grosso é sombra, nunca borda (a cena do bichinho mede o pai);
    - a letra pixel só em título, nome e rótulo curto;
-   - a raridade é o cartão sólido (`.prar`: papel na cor dela, contorno de tinta inteiro e a faixa embaixo), nunca a
-     barrinha do lado, o degradê transparente ou o brilho borrado;
+   - a raridade é a carta cheia (`.prar`: o desenho grande na janela com a cor dela, a placa de papel embaixo e o contorno
+     de pixel inteiro), nunca uma faixa ou linha de cor numa borda só, o degradê transparente ou o brilho borrado;
    - chip é etiqueta (canto de 4 a 5 px, contorno de tinta), nunca pílula redonda; cartão dentro de painel é folha
      colada (contorno inteiro, sombra dura); o bloqueado é hachurado, nunca tracejado;
    - nada de seletor solto (`h1`, `button`): a página de entrada não usa o caderno e não pode mudar;

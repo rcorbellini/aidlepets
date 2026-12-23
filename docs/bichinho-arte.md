@@ -185,7 +185,9 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
   musgo, gelo), e a lava, `PET_LAVA`.
 - **A raridade** tem uma cor só, a mesma em toda parte: comum cinza-claro, incomum verde, raro azul, épico roxo e
   lendário dourado (`PET_RARITY_GLOW`, e `petart.GLOWS` no corpo). É a única cor que sai da cena para a página (a
-  moldura, a pílula `petRarChip`, o medalhão do talento).
+  janela da carta, a pílula `petRarChip`, o medalhão do talento). Na página, o item é uma **carta** (23/12/2026, a opção C
+  do dono): o desenho em múltiplo inteiro sobre a cor cheia (`--win`, mais escura que o brilho, para o item claro não sumir)
+  e o nome na placa. Ícone novo se confere em cima das quatro janelas (`docs/design.md`, "A raridade é a carta cheia").
 - **O elemento é uma palavra fora da cena:** nenhum botão, texto ou fundo da página ganha a cor do elemento.
 - **Como montar uma rampa nova** (Slynyrd, Pixelblog 1): de 5 a 9 tons, o tom girando até uns 20° por passo (mais
   quente para o claro), a saturação mais alta no meio e mais baixa nas pontas, nunca 0% nem 100%, e o contraste entre
