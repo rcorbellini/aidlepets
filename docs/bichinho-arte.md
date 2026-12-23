@@ -1117,6 +1117,9 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
   conquistar é hachurado (as listras a 45°), nunca tracejado. O retrato da ficha é a foto colada com o nome numa
   etiqueta, e os rótulos da ficha vão em Jersey, como os campos de uma ficha de campo. Os detalhes estão em
   `docs/design.md`, "O chip é etiqueta".
+- **As etiquetas do mapa são estacas** (22/12/2026, o dono escolheu a B entre a placa de papel, a estaca e a fita): a
+  placa escura de contorno claro, em Jersey de 14 px, com a pontinha que aponta o lugar; o aberto em âmbar. Não use
+  placa clara sobre o mapa: ela rouba a leitura do desenho (`docs/design.md`, "As etiquetas do mapa são estacas").
 - **Os ícones são de pixel e de uma cor** (`PET_ICONS`, `PET_SKILL_ICONS`): viram SVG na cor do texto (`petIcon`). No
   medalhão do talento, o desenho em branco sobre a cor da raridade (`petSkillBadge`). Ícones de um mesmo conjunto têm
   silhuetas diferentes entre si (os iguais levam a toque errado).

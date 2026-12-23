@@ -165,6 +165,12 @@ está (o dono: "a landing page tá boa, não mexe nela").
     um fio de papel separa as seções;
   - o retrato da ficha é a foto colada, com contorno e sombra dura, e o nome vai numa etiqueta logo embaixo;
   - na linha da trombeta, o botão desce quando o texto não cabe, para o texto não se espremer numa coluna estreita.
+- **As etiquetas do mapa são estacas** (22/12/2026: três opções lado a lado, a placa de papel, a estaca e a fita de
+  pergaminho, e o dono escolheu a estaca: "Gostei do B"). A placa é escura (`#0c1f27`), com contorno claro e letra pixel
+  de 14 px, e uma pontinha embaixo aponta o lugar (no centro, ou no canto nos pinos `.l` e `.r`). É igual nos dois temas,
+  porque o mapa é mídia. O escuro deixa o desenho respirar, e a placa clara roubava a leitura do mapa. O lugar aberto
+  fica âmbar, o longe fica num petróleo mais claro e o trancado fica apagado. Como a ponta soma 6 px, o pino sobe 6 px
+  para tocar o mesmo ponto de antes. As regras ficam no fim do `campo.css`.
 - **A letra:** Rubik no texto e Jersey 10 nos títulos, nos nomes, no menu de cinco e nos rótulos curtos (a pixel pede
   uns 40% a mais de tamanho). A Jersey tem todos os acentos.
 - **A cena não muda:** nem o tamanho, nem a moldura (no computador, 540 × 862; no celular, a largura do cartão). O
