@@ -1,7 +1,11 @@
 ---
 name: receber-ator
-description: Use ao criar, redesenhar, receber ou revisar sprites, anatomias, idades, afinidades e animações de pets do AIdlePets, inclusive monstros, chefes e efeitos da Asset Factory.
+description: Use ao criar, redesenhar, receber ou revisar sprites, anatomias, idades, afinidades e animações de pets do AIdlePets, inclusive monstrinhos da defesa, monstros, chefes e efeitos da Asset Factory.
 ---
+
+## Monstrinhos da defesa
+
+Leia [o roteiro de espécie e leva](../../../docs/monstrinhos-producao.md) e o guia da fábrica indicado nele. Confira a chave regional, o apoio, os modificadores e os eventos reais antes de aprovar o piloto.
 
 ## Pets do AIdlePets
 

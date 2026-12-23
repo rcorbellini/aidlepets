@@ -1,5 +1,7 @@
 # Cenários modulares no Bichinho
 
+Antes de recortar a pintura, faça o [ensaio de interação da Praça](cenarios-producao.md).
+
 ## Importar
 
 Rode na raiz do CardLine. Para conferir a entrega aprovada sem ligar a GPU, use o primeiro comando. Para outro lote, pule a exportação e passe a pasta runs/ID/bundle gerada pelo Asset Factory ao segundo comando.

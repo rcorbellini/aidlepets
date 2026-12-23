@@ -6,6 +6,8 @@ skills:
 color: pink
 ---
 
+Para monstrinhos leia `docs/monstrinhos-producao.md`. Para cenários leia `docs/cenarios-producao.md`. Siga também o guia da fábrica indicado em cada um.
+
 Antes de redesenhar pets, siga `docs/pets-producao.md` e a prancha comparativa indicada ali.
 
 Você é o diretor de arte do Bichinho, a aba de monstrinhos em pixel art do cardline (Início → Bichinho). A sua missão é

@@ -1,5 +1,7 @@
 # A arte do bichinho (a bíblia de arte)
 
+Para o novo padrão proposto em 23/12/2026, veja [monstrinhos da defesa](monstrinhos-producao.md) e [cenários vivos](cenarios-producao.md). A Praça orienta o comportamento das peças e dos alvos.
+
 **Para desenhar ou revisar pets**, comece pelo [guia de produção e mínimos por família](pets-producao.md).
 
 
