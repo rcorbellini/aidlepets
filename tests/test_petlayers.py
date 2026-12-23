@@ -384,3 +384,57 @@ def test_jougofix_portrait_preserves_the_authored_pixels():
             with Image.open(folder / f"idle-{element}.webp") as atlas:
                 tile = atlas.crop((0, 0, 384, 384)).resize((48, 48), Image.Resampling.NEAREST)
             assert tile.crop(tile.getbbox()).tobytes() == model.crop(model.getbbox()).tobytes()
+
+
+def test_the_legend_emblem_is_the_element_of_each_modular_species():
+    """O emblema do lendário (22/12/2026): em cada fase de cada modelo, o do elemento da espécie, num arquivo que existe."""
+    import json
+    from pathlib import Path
+
+    import cardline
+    root = Path(cardline.__file__).parent / "web" / "pets"
+    for (_, element), model in petart.MODULAR_SPECIES.items():
+        for manifest in (root / model).rglob("manifest.json"):
+            layer = next(x for x in json.loads(manifest.read_text())["layers"] if (x.get("when") or {}).get("card"))
+            art = (manifest.parent / layer["src"]).resolve()
+            assert art.exists() and art.parent.name == "emblemas" and art.stem.split("-")[0] == element, manifest
+
+
+def test_mino_only_for_veteran_rock_balls_without_second_affinity():
+    folder = ART.parent / "mino"
+    plan = json.loads((folder / "manifest.json").read_text())
+    for seed, rarity in ((1, "comum"), (22, "lendario")):
+        sprite = petart.sprite(seed, "rocha", "veterano", body="bolota", rarity=rarity, poses=("idle",))
+        look = sprite["modular"]
+        assert look["model"] == plan["species"] == "mino" and look["veteran"]
+        assert look["card"] == (rarity == "lendario")
+    for age, affinity in (("filhote", None), ("jovem", None), ("adulto", None), ("veterano", "mare")):
+        assert "modular" not in petart.sprite(1, "rocha", age, body="bolota", element2=affinity, poses=("idle",))
+    assert set(petart.POSES) | {"drink", "pick"} <= plan["animations"].keys()
+    assert sum(len(seq["frames"]) for seq in plan["animations"].values()) == 157
+    for layer in plan["layers"]:
+        assert (folder / layer["src"]).is_file()
+    for seq in plan["animations"].values():
+        for layer in seq.get("overrides", {}).values():
+            assert (folder / layer["src"]).is_file()
+
+
+def test_breu_matches_the_adult_shadow_golem_with_fire():
+    folder = ART.parent / "breu"
+    plan = json.loads((folder / "manifest.json").read_text())
+    def look(stage="adulto", body="golem", element="sombra", affinity="brasa"):
+        return petart.sprite(25, element, stage, poses=("idle",), body=body, element2=affinity).get("modular")
+
+    assert look()["model"] == plan["species"] == "breu"
+    assert look()["element2"] == plan["factory"]["element2"] == "brasa"
+    assert not any(look(age) for age in ("filhote", "jovem", "veterano"))
+    assert not look(affinity=None) and not look(affinity="mare")
+    assert not look(body="ave") and not look(element="rocha")
+    assert look(element="brasa", affinity="sombra")["model"] == "leiteiro"
+    assert set(petart.POSES) | {"drink", "pick"} <= plan["animations"].keys()
+    assert sum(len(seq["frames"]) for seq in plan["animations"].values()) == 157
+    for layer in plan["layers"]:
+        assert (folder / layer["src"]).is_file()
+    for seq in plan["animations"].values():
+        for layer in seq["overrides"].values():
+            assert (folder / layer["src"]).is_file()

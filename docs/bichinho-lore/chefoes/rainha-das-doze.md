@@ -1,5 +1,8 @@
 # A Rainha das Doze, a mãe dos chefões
 
+O desfecho (22/12/2026, `petQueenStage`): quando ela volta para o fundo do vale, o vinho dela sai do lugar, a cor volta e fica
+o ovo, com quem lutou em volta. A relíquia, quando sai, sobe de onde ela sumiu e vai até quem devolveu os doze pedaços.
+
 A lore e a identidade dela, para quem for mexer no desenho, no texto ou na regra. O modelo destes arquivos está em
 `docs/bichinho-lore/README.md`. No código: `petlair.summon_queen`, `settle_queen` e `QUEEN_*` (a regra),
 `petdefense.queen_spec` e `queen_form` (as fases), `petgear.RELICS` (`escama`, `garra` e `olho`, as relíquias lendárias) e,

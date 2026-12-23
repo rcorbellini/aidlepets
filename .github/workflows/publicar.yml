@@ -8,6 +8,10 @@
 # GitHub (ubuntu-latest): o job de publicação, no runner da produção (self-hosted, aidlepets-deploy), nem começa. O runner
 # baixa só a main (nunca o conteúdo da issue), e nenhum texto da issue entra num comando. Nenhuma outra esteira deste
 # repositório roda no runner da produção: pull_request, pull_request_target e push ficam em ubuntu-latest.
+#
+# A versão (pedido do dono, 22/12/2026): quando a publicação troca o que está no ar, o job "Fechar a versão", na máquina do
+# GitHub, monta a release com os PRs e as issues da milestone aberta, fecha a milestone e abre a próxima
+# (`scripts/ci/versao.py`). Ele só fala com a API do GitHub; se falhar, a publicação continua valendo e a issue avisa.
 name: Publicar
 
 on:
@@ -66,9 +70,37 @@ jobs:
         id: publicar
         run: deploy/publicar.sh "$(git rev-parse HEAD)"
 
+  versao:
+    name: Fechar a versão
+    needs: publicar
+    if: needs.publicar.result == 'success' && needs.publicar.outputs.resultado == 'publicado'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write       # a tag e a release
+      issues: write         # fechar e abrir a milestone, passar as issues abertas para a próxima
+      pull-requests: write  # passar os PRs abertos para a próxima
+    outputs:
+      versao: ${{ steps.versao.outputs.versao }}
+      release: ${{ steps.versao.outputs.release }}
+      proxima: ${{ steps.versao.outputs.proxima }}
+    steps:
+      - uses: actions/checkout@v4  # o commit publicado, só pelo script da versão
+        with:
+          ref: ${{ needs.publicar.outputs.commit }}
+          persist-credentials: false
+          sparse-checkout: scripts/ci/versao.py
+          sparse-checkout-cone-mode: false
+      - name: Montar a release, fechar a milestone e abrir a próxima
+        id: versao
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          COMMIT: ${{ needs.publicar.outputs.commit }}
+        run: python3 scripts/ci/versao.py "$COMMIT"
+
   relatar:
     name: Comentar o resultado e fechar a issue
-    needs: [autor, publicar]
+    needs: [autor, publicar, versao]
     if: ${{ always() && needs.autor.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -86,12 +118,17 @@ jobs:
           BACKUP: ${{ needs.publicar.outputs.backup }}
           RESULTADO: ${{ needs.publicar.outputs.resultado }}
           TRAVA: ${{ needs.publicar.outputs.trava }}
+          VERSAO_STATUS: ${{ needs.versao.result }}
+          VERSAO: ${{ needs.versao.outputs.versao }}
+          RELEASE: ${{ needs.versao.outputs.release }}
+          PROXIMA: ${{ needs.versao.outputs.proxima }}
           EXECUCAO: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           case "$STATUS:$RESULTADO" in
             success:ja-no-ar) titulo="Nada a publicar: o commit \`${COMMIT:0:7}\` da main já está no ar." ;;
             success:*)        titulo="Publicado: o commit \`${COMMIT:0:7}\` da main está no ar." ;;
             *:voltou)         titulo="A publicação falhou depois da troca e a produção voltou para \`${ANTERIOR:0:7}\`." ;;
+            *:configuracao)   titulo="A publicação parou antes da troca: o commit não abre com a configuração da produção, que segue em \`${ANTERIOR:0:7}\`. Atualize a pasta \`~/aidlepets\` (\`git pull --ff-only\`), confira o \`data/config.toml\` e abra outra issue." ;;
             *:fora-do-ar)     titulo="A publicação falhou e a volta também: a produção precisa de atenção agora." ;;
             *)                titulo="A publicação não aconteceu ($STATUS): a produção segue em \`${ANTERIOR:0:7}\`." ;;
           esac
@@ -103,7 +140,11 @@ jobs:
             [ -n "$ANTERIOR" ] && echo "- Versão anterior: \`$ANTERIOR\`"
             [ -n "$ESQUEMA" ] && echo "- Esquema do banco: \`$ESQUEMA\`"
             [ -n "$BACKUP" ] && echo "- Backup: \`data/$BACKUP\`"
+            [ -n "$VERSAO" ] && echo "- Release: [$VERSAO]($RELEASE); a próxima versão é a \`$PROXIMA\`"
             echo "- Execução: $EXECUCAO"
+            if [ "$VERSAO_STATUS" = "failure" ]; then
+              echo; echo "> ⚠️ A publicação valeu, mas a release não saiu: a milestone segue aberta. Veja o job \"Fechar a versão\" na execução."
+            fi
             case "$TRAVA" in
               faltando)      echo; echo "> ⚠️ A trava do runner não está instalada no PC: qualquer esteira que peça este runner roda nele. Os passos estão no docs/operacao.md." ;;
               desatualizada) echo; echo "> ⚠️ A trava do runner no PC é diferente da main: instale a nova (docs/operacao.md)." ;;

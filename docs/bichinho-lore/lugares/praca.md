@@ -27,7 +27,7 @@ não para. Nada aqui é de ninguém e tudo é de todos: é onde os bichinhos se 
 A praça nasceu em volta da fonte, que já corria antes da rua existir. O herói de bronze é quem trouxe o primeiro ovo
 para o vale, e a cidade pôs a estátua dele virada para o portão de cima, de onde vêm os problemas. A rosa dos ventos no
 meio marca o ponto de onde se vê os dois portões: é ali que quem defende a praça fica. As cerejeiras foram plantadas
-nos cantos para a festa da primavera, e nunca mais pararam de florir. Os estandartes roxos levam a carta, o sinal de quem
+nos cantos para a festa da primavera, e nunca mais pararam de florir. Os estandartes roxos levam o símbolo do vale (a carinha com um olho aberto e o outro fechado), o sinal de quem
 cuida dos bichinhos.
 
 O primeiro ovo que o herói trouxe era da Rainha das Doze. A casca dele está no relicário do portão de baixo, e é ela que
@@ -52,7 +52,7 @@ os monstrinhos vêm buscar (`itens/primeiro-ovo.md`).
 | a festa da primavera | as duas cerejeiras nos cantos e as pétalas caindo e no chão |
 | a sombra e o frescor | as árvores em blocos que balançam, as manchas de sol e de sombra no gramado, o capim alto que ondula com o vento |
 | a rua atrás | as casinhas coloridas no alto (o fundo de antes, `PET_BACKDROPS.casas`) |
-| quem cuida dos bichinhos | os estandartes roxos com a carta dourada (no lugar da pata da referência, que é genérica) |
+| quem cuida dos bichinhos | os estandartes roxos com o símbolo dourado do aidlepets, desde 22/12/2026 (antes, a carta; no lugar da pata da referência, que é genérica) |
 
 ## As âncoras (o que não muda sem o dono)
 
@@ -77,7 +77,7 @@ os monstrinhos vêm buscar (`itens/primeiro-ovo.md`).
 O desenho passou a usar as peças que o dono mandou (o zip da praça). A praça continua a mesma: o muro com os dois
 portões, a fonte no meio, a rosa dos ventos onde quem defende fica, as casinhas atrás, a barraca e os bancos. Mudam as
 árvores: as cerejeiras dos cantos ganharam a companhia de uma amarela, uma roxa e duas verdes, cada uma balançando do
-seu jeito. Entram o mural de recados no alto, à direita, e o lampião com o estandarte da carta.
+seu jeito. Entram o mural de recados no alto, à direita, e o lampião com o estandarte do símbolo.
 
 **Em aberto, com o dono:** o zip não traz o herói de bronze, e o santuário de pedra do zip (a pedra com o losango da
 carta) ficou no lugar dele. Se o herói é uma âncora da Praça, ele volta (desenhado no estilo das peças novas); se o dono

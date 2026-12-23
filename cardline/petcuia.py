@@ -87,7 +87,8 @@ def _overlay(art, sheet, at: dict, stage: str, pose: str, index: int, seed: int,
     if tier in (1, 2):
         art._marks(sheet, at, seed % 3)
     if tier == 4 and (family != petleiteiro.BODY or stage != "veterano"):
-        art._legend_card(sheet, at, index, 1.0)
+        model = MODELS.get(family)
+        art._legend_emblem(sheet, model.ELEMENT if model else "mare", at, index, 1.0)
     if hat and not any(item[0] == "elmo" and item[2] >= 2 for item in gear):
         art._hat(sheet, hat, at)
     for item in gear:
@@ -164,7 +165,7 @@ def _paint(art, body: str, stage: str, second: str | None, pose: str, index: int
                 color = colors.get(drawing[r][c], color)
             out[r + dy][c + dx] = recolor.get(color, color)
     if golem and stage == "veterano" and tier == 4:
-        # A carta da arte aprovada ocupa o vão entre as torres. O equipamento pode encobrir a base.
+        # O emblema do lendário (`carta.png`, a chama) ocupa o vão entre as torres. O equipamento pode encobrir a base.
         x, y = petleiteiro.CARD_AT
         for pos, color in enumerate(_image(petleiteiro.SPRITES / "carta.png")):
             r, c = y + pos // petleiteiro.CARD_WIDTH + dy, x + pos % petleiteiro.CARD_WIDTH + dx
@@ -182,7 +183,7 @@ def _details(art, stage, seed, tier, quirks, marks, talents, palette):
     regions = {"head": (head[0], head[2]), "eyes": (eye[0], head[2]), "torso": (chest, head[2])}
     regions.update(dict(zip(("handLeft", "handRight"), hands)))
     args = (art, pettaku.BODY, stage, None, "idle", 0, seed, ())
-    # A carta tem uma peça própria. Aqui interessam só a pele, a medalha, os talentos e os olhos.
+    # O emblema tem uma peça própria. Aqui interessam só a pele, a medalha, os talentos e os olhos.
     plain = _paint(*args, 0, (), (), (), "", "", palette, False)
     detail = _paint(*args, min(tier, 3), quirks, marks, talents, "", "", palette, False)
     stamps = {}

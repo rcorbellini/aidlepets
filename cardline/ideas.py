@@ -1,4 +1,4 @@
-"""A caixa de sugestões do rancho: quem joga manda uma ideia de melhoria para o cardline, vê as das outras contas, diz
+"""A caixa de sugestões do rancho: quem joga manda uma ideia de melhoria para o aidlepets, vê as das outras contas, diz
 gostei ou não gostei, e a equipe responde com a decisão ("Vamos fazer", "Feita", "Não vamos fazer"). Tudo fica
 registrado: a resposta não some quando a ideia sai do topo, e quem mandou recebe um aviso no sino a cada decisão.
 

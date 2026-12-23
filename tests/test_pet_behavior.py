@@ -19,9 +19,6 @@ WELL = dict(food=90.0, energy=100.0, joy=90.0, spoil=80.0, respect=80.0)
 
 @pytest.fixture
 def settings(tmp_path, monkeypatch):
-    monkeypatch.setattr("cardline.money.usd_brl", lambda s: (5.0, "2026-12-19"))
-    monkeypatch.setattr("cardline.server.usd_brl", lambda s: (5.0, "2026-12-19"))
-    monkeypatch.setattr("cardline.server.Runner.start", lambda self: None)
     return Settings(root=tmp_path, admin_email="dono@teste.dev")
 
 

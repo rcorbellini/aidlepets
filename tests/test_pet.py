@@ -12,10 +12,10 @@ import sqlite3
 import pytest
 from fastapi.testclient import TestClient
 
-from cardline import accounts, auth, db, follows, pet, petarena, petchest, petart, petbrain, petdefense, petfighter, petgear, petgoals, petlair, petlean, petlegacy, petpower, petreunion, petshop, petskills, pettalents, petunique, pipeline
-from cardline.collection import register, save_scan
+from cardline import accounts, auth, db, follows, pet, petarena, petchest, petart, petbrain, petdefense, petfighter, petgear, petgoals, petlair, petlean, petlegacy, petpower, petreunion, petshop, petskills, pettalents, petunique
 from cardline.config import Settings
 from cardline.server import create_app
+from tests.runs import add_cards, add_run
 
 pytestmark = pytest.mark.contas  # cada conta entra com a própria sessão
 REAL_PICKS = petgoals.picks  # o sorteio de verdade dos objetivos (o fixture `_no_daily_goals` troca ele nos outros testes)
@@ -26,9 +26,6 @@ HOUR, DAY = 3600.0, 86400.0
 
 @pytest.fixture
 def settings(tmp_path, monkeypatch):
-    monkeypatch.setattr("cardline.money.usd_brl", lambda s: (5.0, "2026-10-12"))
-    monkeypatch.setattr("cardline.server.usd_brl", lambda s: (5.0, "2026-10-12"))
-    monkeypatch.setattr("cardline.server.Runner.start", lambda self: None)
     return Settings(root=tmp_path, admin_email="dono@teste.dev")
 
 
@@ -49,18 +46,12 @@ def people(settings):
 
 
 def done_run(settings, con, user_id, cards, name="abertura.mp4", status="done") -> int:
-    """Uma pipeline já pronta, com as cartas registradas na coleção."""
-    video = settings.root / name
-    video.write_bytes(name.encode())
-    run_id = pipeline.create_run(settings, video, user_id=user_id)
-    scan = {"duration": 10.0, "sets": ["1"], "scanned_at": db.now(), "cards": [
-        {"uid": f"{n:02d}", "card_id": cid, "foil": False, "t": float(n), "pack": 1, "slot": n, "price_usd": price,
-         "crop": f"crops/{n:02d}.jpg"} for n, (cid, price) in enumerate(cards, 1)]}
-    save_scan(pipeline.run_folder(settings, run_id), scan)
+    """Uma pipeline já pronta, com as cartas registradas na coleção (como a cópia do banco do cardline as traz)."""
+    run_id = add_run(con, user_id, name, status)
     if status == "done":
-        register(con, run_id, scan)
+        add_cards(con, run_id, user_id, cards)
     with con:
-        con.execute("UPDATE runs SET status = ?, finished_at = ? WHERE id = ?", (status, db.now(), run_id))
+        con.execute("UPDATE runs SET finished_at = ? WHERE id = ?", (db.now(), run_id))
     return run_id
 
 
@@ -650,11 +641,7 @@ def test_the_cards_of_a_pipeline_pull_the_element_and_come_as_food_and_coins(set
     assert view["pet"]["mood"]["express"] == "emburra" and f"#{failed}" in view["diary"][0]["text"]
     # enquanto uma roda, ele fica olhando
     patch_state(con, pet_id, stim={}, food=90.0, joy=90.0, energy=90.0)
-    video = settings.root / "e.mp4"
-    video.write_bytes(b"e")
-    running = pipeline.create_run(settings, video, user_id=boss.id)
-    with con:
-        con.execute("UPDATE runs SET status = 'running' WHERE id = ?", (running,))
+    running = add_run(con, boss.id, "e.mp4", "running")
     mood = pet.view(con, boss.id, boss)["pet"]["mood"]
     assert (mood["express"], mood["watching"]) == ("observa", running) and f"#{running}" in mood["text"]
     # muitas pipelines de aço: a afinidade com a Rocha passa a da Brasa, mas a natureza fica; a Rocha vira o segundo
@@ -4385,6 +4372,38 @@ def test_elevate_carries_a_refined_epic_up_with_a_lower_rarity_fuel(settings, pe
 
 
 
+def test_a_legendary_takes_an_epic_as_fuel_only_when_picked(settings, people):
+    """O lendário sobe com um épico, mas só com o que a pessoa escolheu (a sugestão #69 da caixa): sozinho, o elevar segue
+    no comum, incomum ou raro. O épico não sobe com épico, e o vestido, o de outro tipo ou o de outra conta não servem."""
+    con, boss, friend, third = people
+    pid = pet.hatch(con, boss.id, None, "Gota", now=T0)
+    patch_state(con, pid, coins=1_000_000)
+    def put(rarity, level, kind="elmo", user=boss.id):
+        item = petgear.make(random.Random(level), level) | {"rarity": rarity, "kind": kind}
+        return petgear.add(con, user, item, "teste", T0)
+    with con:
+        legend, epic, low, other = put("lendario", 100), put("epico", 300), put("epico", 80), put("epico", 300, "botas")
+        worn, foreign = put("epico", 310), put("epico", 300, user=friend.id)
+        con.execute("UPDATE pet_gear SET pet_id = ? WHERE id = ?", (pid, worn))
+        petgear.give(con, boss.id, "po", 10_000)
+    view = {i["id"]: i for i in pet.chest(con, boss.id, now=T0)["items"]}
+    assert view[legend]["elevate"] is None and [p["fuel"] for p in view[legend]["elevate_picks"]] == [epic]
+    assert view[low]["elevate_picks"] == []  # o épico não sobe com épico
+    with pytest.raises(ValueError, match="Um épico também serve, se você o escolher"):
+        pet.act(con, boss.id, "elevar", str(legend), now=T0 + 1)
+    for item, fuel in ((legend, low), (legend, other), (legend, worn), (legend, legend), (low, epic), (legend, "x")):
+        with pytest.raises(ValueError, match="não serve de combustível"):
+            pet.act(con, boss.id, "elevar", f"{item}:{fuel}", now=T0 + 1)
+    with pytest.raises(LookupError):
+        pet.act(con, boss.id, "elevar", f"{legend}:{foreign}", now=T0 + 1)
+    with con:
+        rare = put("raro", 200)  # com um raro no baú, o automático usa o raro, mesmo com o épico mais alto
+    assert {i["id"]: i for i in pet.chest(con, boss.id, now=T0)["items"]}[legend]["elevate"]["fuel"] == rare
+    pet.act(con, boss.id, "elevar", f"{legend}:{epic}", now=T0 + 2)
+    assert petgear.own(con, boss.id, legend)["level"] == 300 and petgear.own(con, boss.id, rare)["level"] == 200
+    assert con.execute("SELECT 1 FROM pet_gear WHERE id = ?", (epic,)).fetchone() is None
+
+
 def test_elevate_costs_dust_by_the_levels_it_gains():
     """O pó do elevar acompanha o salto (19/11/2026): subir mil níveis custa bem mais que subir vinte, e o lendário mais
     que o épico. Antes era quase o mesmo, e as seis peças chegavam ao teto com o pó de umas horas."""
@@ -5171,14 +5190,35 @@ def test_items_from_the_same_place_make_a_set_with_bonuses_at_two_four_and_six(s
             iid = petgear.add(con, boss.id, {"kind": kind, "shape": 0, "rarity": "raro", "level": 40, "element": None, "seed": 9}, src, T0)
             petgear.equip(con, boss.id, iid, pid)
     worn = petgear.worn(con, pid)
-    assert petgear.sets_worn(worn) == {"pedreira": 4, "geleira": 1}
+    assert petgear.sets_worn(worn) == {"pedreira": 4, "geleira": 2}
     kit = petdefense.kit(row_of(con, pid), state_of(con, pid), worn, T0, "praca")
     assert kit["m"]["guard"] == pytest.approx(.04) and kit["m"]["thorns"] == pytest.approx(.08) and "conjunto:pedreira:4" in kit["talents"]
     view = pet.view(con, boss.id, boss, now=T0)
     sets = view["pet"]["loadout"]["sets"]
     assert sets[0]["n"] == 4 and [b["on"] for b in sets[0]["bonus"]] == [True, True, False] and "segurado" in sets[0]["bonus"][0]["text"]
     chest = pet.chest(con, boss.id)
-    assert {i["set"]["key"] if i["set"] else None for i in chest["items"]} == {"pedreira", "geleira", None}
+    assert all(i["set"] for i in chest["items"])  # nenhum sem conjunto: o presente de quando ele nasceu também sorteia um
+    assert {"pedreira", "geleira"} <= {i["set"]["key"] for i in chest["items"]}
+
+
+def test_every_item_the_game_gives_has_a_set(settings, people):
+    """O dono (22/12/2026): "todo item sempre precisa sair com set de algum lugar". O do lugar, ou um sorteado."""
+    con, boss, friend, third = people
+    piece = {"kind": "botas", "rarity": "lendario", "effect": None}
+    for src, key in {"defesa:forte:10:subida": "forte", "covil:ent:3": "bosque", "trombeta:praia:9": "praia", "reuniao:vulcao:9": "vulcao",
+                     "ferreiro:encomenda:dunas": "dunas"}.items():
+        assert {petgear.set_of(piece | {"source": src, "seed": s}) for s in range(30)} == {key}
+    # sem lugar (a origem nova, que ninguém previu, também): o sorteio alcança todos, e a peça fica sempre no mesmo
+    for src in ("rainha", "reuniao:lendario:9", "hora:lendario:9", "ruptura:lendario:9", "noite:sorteio:9", "ferreiro", "presente", "origem:nova"):
+        assert {petgear.set_of(piece | {"source": src, "seed": s}) for s in range(200)} == set(petgear.SETS)
+    # a Rainha de verdade: o lendário e a relíquia lendária dela
+    pid = pet.hatch(con, boss.id, None, "Gota", now=T0)
+    with con:
+        petlair.settle_queen(con, row_of(con, pid), state_of(con, pid), "praca", 1.0, T0)
+        petlair.queen_relic(con, boss.id, random.Random(1), T0, fresh=True)
+    got = con.execute("SELECT * FROM pet_gear WHERE user_id = ? AND source = 'rainha'", (boss.id,)).fetchall()
+    assert {i["kind"] == petgear.RELIC for i in got} == {True, False}
+    assert all(petgear.set_of(i) in petgear.SETS and petgear.describe(i)["set"] for i in got)
 
 
 def test_a_relic_counts_as_a_piece_of_the_set_of_its_boss_place(settings, people):
@@ -7282,22 +7322,22 @@ def test_the_fire_golem_native_art_applies_to_old_pets_and_eggs(settings, people
     assert len(petart.sprite(5, "folha", "adulto", body="golem", poses=("idle",))["frames"]["idle"][0]) == 24
 
 
-def test_fire_golem_affinities_and_the_legendary_card_are_independent():
+def test_fire_golem_affinities_and_the_legendary_emblem_are_independent():
     def draw(stage="veterano", second="folha", **kwargs):
         sprite = petart.sprite(4, "brasa", stage, body="golem", element2=second, poses=("idle",), **kwargs)
         return tuple(None if c == "." else sprite["palette"][petart.petcuia.INDEX.index(c)]
                      for row in sprite["frames"]["idle"][0] for c in row)
 
     common = draw()
-    assert "#d5a256" not in common
-    assert "#d5a256" in draw(rarity="lendario")
+    assert "#ffc24f" not in common
+    assert "#ffc24f" in draw(rarity="lendario")
     assert "#71834b" in common
     assert len({draw(second=el) for el in ("folha", "mare", "raio", "sombra", "rocha")}) == 5
     assert len({draw(stage) for stage in ("filhote", "jovem", "adulto", "veterano")}) == 4
     gear = {"kinds": [("elmo", 2, "epico"), ("oculos", 1, "epico"), ("luvas", 0, "epico"), ("botas", 0, "lendario")],
             "rarity": "lendario", "colors": ["#22336a", "#6a8ae8", "#c6d6ff", "#5adc5a"]}
     dressed = draw(rarity="lendario", gear=gear, talents=["monoculo", "riscos"])
-    assert "#d5a256" in dressed and "#71834b" in dressed
+    assert "#ffc24f" in dressed and "#71834b" in dressed
     assert dressed == draw(rarity="lendario", talents=["monoculo", "riscos"])
 
 
@@ -8666,6 +8706,38 @@ def test_the_queen_descends_after_the_three_in_the_order_they_fell_and_hatches_t
     [chest] = [c for c in petchest.open_place(con, full.id, rv["place"], done + 3) if c.get("reunion_queen")]
     assert chest["present"] and len(chest["heads"]) == 3
     assert [round(c["damage_share"], 2) for c in chest["contributions"]] == [.6, .4, 0.0]  # quem ofereceu entra na arca com a parte dele (zero)
+    # o desfecho (22/12/2026, o dono: "não informa quem foi que mais contribuiu... se alguém ganhou a relíquia da rainha")
+    from cardline import petqueen
+    with con:  # as rodadas ao vivo dela, de onde sai o que cada um fez
+        con.execute("INSERT INTO pet_live(fight, idx, place, t0, length, room, closed, result) VALUES (?, 0, ?, ?, 100, '{}', ?, ?)",
+                    (f"chefao:{q['slot']}", rv["place"], q["t0"], done, json.dumps({"pets": {
+                        str(fid): {"user": full.id, "dealt": [500.0], "combos": [["brasa+mare", pid_]], "falls": 0, "held": 30.0},
+                        str(pid_): {"user": part.id, "dealt": [90.0], "combos": [], "falls": 3}}})))
+        con.execute("UPDATE users SET public = 1 WHERE id IN (?, ?)", (full.id, late.id))
+        con.execute("UPDATE users SET public = 0 WHERE id = ?", (part.id,))
+    petqueen.keep(con, done + 4)
+    with con:
+        con.execute("DELETE FROM pet_live")  # as rodadas somem; a soma ficou
+    out = petqueen.report(con, full.id, done + 5)
+    first, second, third = out["players"]
+    assert out["fell"] and first["me"] and round(first["share"], 2) == .6 and first["present"] and not second["present"]
+    assert (first["dealt"], first["held"], first["combos"], second["falls"]) == (500, 30, 1, 3) and out["ranks"]["falls"]["player"] == 1
+    assert first["prize"]["egg_drawn"] and first["prize"]["egg_hatched"] and first["prize"]["crystals"] == R.CRYSTALS
+    assert out["egg"]["mine"] and "owner" not in second and "prize" not in second  # o perfil fechado: sem nome e sem prêmio
+    assert third["offering"] and not third["fought"] and third["prize"]["gear"][0]["rarity"] == "lendario" and third["prize"]["frags"] == petlair.QUEEN_FRAGS
+    won = json.loads(con.execute("SELECT data FROM pet_chests WHERE user_id = ? ORDER BY id LIMIT 1", (late.id,)).fetchone()[0])
+    assert out["relic"]["state"] == ("saiu" if won["relics"] else "nao_saiu") and out["relic"]["player"] == 2 and "pity_left" not in out["relic"]
+    with con:  # a relíquia que saiu aparece com o nome, e a repetida diz que virou fragmentos
+        won["relics"] = [f"a {petgear.RELICS['olho']['label']} de novo (virou 750 fragmentos)"]
+        con.execute("UPDATE pet_chests SET data = ? WHERE id = (SELECT MIN(id) FROM pet_chests WHERE user_id = ?)", (json.dumps(won), late.id))
+    relic = petqueen.report(con, late.id, done + 5)["relic"]
+    assert (relic["state"], relic["key"], relic["repeat"], relic["mine"]) == ("saiu", "olho", True, True)
+    assert petqueen.summary(con, full.id, done + 5) | {"place_label": "", "ended_at": ""} == {"slot": q["slot"], "fell": True, "place": rv["place"],
+                                                                                          "place_label": "", "ended_at": "", "fought": True, "settled": True}
+    assert any(t.startswith("A Rainha das Doze caiu") and "1º de" in t for t in notes(con, full.id))
+    assert petqueen.summary(con, full.id, done + petqueen.BACK + 5) is None
+    with pytest.raises(LookupError):
+        petqueen.report(con, full.id, done + petqueen.BACK + 5)
 
 
 def test_no_queen_while_a_brother_stands_and_the_egg_opens_right_away(settings, people):

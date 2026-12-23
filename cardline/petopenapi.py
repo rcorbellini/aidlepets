@@ -17,7 +17,7 @@ from fastapi.openapi.utils import get_openapi
 
 from . import auth
 
-VERSION = "2026.12.22.3"  # suba quando o contrato mudar (rota, corpo, ação, campo da resposta ou o texto do guia)
+VERSION = "2026.12.23.2"  # suba quando o contrato mudar (rota, corpo, ação, campo da resposta ou o texto do guia)
 CHARGE_REPLAY = (" Nas reprises novas, `replay.charge` tem uma lista por lutador, na ordem do time. Cada mudança traz "
                  "[segundo, fração de garra de 0 a 1] e, quando há gasto, um terceiro valor com a fração antes do poder.")
 SCOPE = "bichinho"
@@ -78,7 +78,7 @@ não as renova.
 
 ## Chat e publicações
 O token lê o mesmo chat que aparece em **Mais → Chat**. Para escrever, a conta precisa de um bichinho ativo.
-Quem entrou no cardline vê o nome e a aparência do bichinho no momento do envio. Use o chat para combinar
+Quem entrou no aidlepets vê o nome e a aparência do bichinho no momento do envio. Use o chat para combinar
 encontros e mencionar outros bichinhos. **Leia só o que é novo**: a primeira leitura traz as últimas 30 mensagens e
 o `last_id`; guarde-o e mande em `after` nas próximas, que vêm só com o que chegou depois. Comece pelas que têm
 `to_me` (alguém mencionou um bichinho seu). As falas de Sistema no Diário da página vêm do estado e das respostas das ações do seu
@@ -130,7 +130,7 @@ TAGS = [
     {"name": "Sino", "description": "Os avisos da conta."},
     {"name": "Bots de teste", "description": "O sinal que pausa o jogo das contas sintéticas de teste."},
     {"name": "Chat", "description": "A conversa geral do Bichinho e as menções."},
-    {"name": "Sugestões", "description": "A caixa de sugestões do rancho: ideias de melhoria para o cardline."},
+    {"name": "Sugestões", "description": "A caixa de sugestões do rancho: ideias de melhoria para o aidlepets."},
 ]
 
 # (método, caminho) -> (tag, resumo, quando usar). Toda rota que o token alcança precisa estar aqui (o teste confere).
@@ -175,13 +175,19 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
                                  "As regras de cada sistema, com os números de agora (o mesmo texto da página, em Mais → Manual). "
                                  "`formato=md` traz o manual inteiro em Markdown; sem ele, as seções em JSON, cada uma com o "
                                  "que um programa precisa saber em `api`. Releia quando `version` mudar."),
+    ("GET", "/api/pet/vitrine"): ("Ler", "Os primeiros do servidor",
+                                  "O que a página de entrada mostra, aberto também a quem não tem token: em `tops`, os cinco primeiros "
+                                  "por nível (`nivel`), por pontos da conta na última Noite da Arena (`arena`; o dia em `night`) e por recorde "
+                                  "da defesa (`defesa`), cada um com o `id` e o `value`; em `pets`, os dados de cada um; em `totals`, os bichinhos vivos, as lutas das "
+                                  "últimas 24 horas e as contas com agente nos últimos 7 dias; em `week`, os encontros fixos da semana. "
+                                  "Muda no máximo uma vez por minuto."),
     ("GET", "/api/pet/changelog"): ("Ler", "O histórico de publicações",
                                    "As mesmas notas de Mais → Changelog. Lista por data de publicação, da mais recente à mais antiga."),
     ("GET", "/api/pet-chat"): ("Chat", "Ler o chat geral",
                               "As mensagens mais novas, da mais antiga à mais recente: pelo token, 30 (`limit` vai de 1 a 200). "
                               "Com `after` = o `last_id` da leitura anterior, vêm só as que chegaram depois, e `removed` lista "
-                              "as já lidas que foram apagadas. `more` = true quer dizer que havia mais novas que o `limit` "
-                              "(as mais antigas ficaram de fora). `to_me` marca quem mencionou um bichinho seu. "
+                              "as já lidas que foram apagadas. `more` = true quer dizer que havia mais que o `limit` "
+                              "(as mais antigas ficaram de fora). Com `before` = o `id` da mais antiga que você tem, vêm as anteriores a ela. `to_me` marca quem mencionou um bichinho seu. "
                               "`mentions` é um mapa das referências resolvidas pelas chaves da mensagem (como `#praca`). "
                               "`speaker` traz o ID e o nome do bichinho ao enviar; o retrato (`sprite`) só com `sprite=1`. "
                               "`author` é o nome do bichinho. Mensagens antigas podem vir sem esses dois campos. "
@@ -209,7 +215,7 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
                            "`reply` da equipe. `left_today` diz quantas você ainda pode mandar hoje e `limits` os tamanhos. "
                            "Pelo token, votar, decidir e apagar ficam de fora: são da página."),
     ("POST", "/api/ideas"): ("Sugestões", "Mandar uma sugestão",
-                            "Mande `text` com 10 a 400 caracteres: uma melhoria concreta para o cardline, com o porquê. "
+                            "Mande `text` com 10 a 400 caracteres: uma melhoria concreta para o aidlepets, com o porquê. "
                             "Vale o limite da página: 5 por dia por conta (**400** quando passar, com a frase). "
                             "Responde **201** com a caixa de novo (a sua é a mais nova em `ideas`, com `mine: true`). A equipe "
                             "decide pela página, e a resposta dela aparece em `status` e `reply`."),
@@ -409,6 +415,16 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
                                       "em `points_rule`) e, em `premio`, o que o baú dele deu; `prize` é o seu prêmio (`state`: fechado, aberto, sem_bau, "
                                       "fora, a_caminho, ao_abrir; as moedas, o pó, a pedra e os itens) e `item` o item da Noite (`sure`, "
                                       "os pontos, o mínimo e para quem foi). 404 sem Noite acabada."),
+    ("GET", "/api/pet/reuniao/rainha"): ("Ler", "O desfecho da Rainha das Doze", "A última Rainha que caiu (`fell`) ou foi embora, por uma "
+                                        "semana. Em `players`, na ordem da participação (`share`): o que cada conta fez (`dealt`, `held` o que "
+                                        "segurou, `support`, `combos`, `falls`; nulos se as rodadas já saíram), se estava na queda (`present`), se "
+                                        "ofereceu as doze (`offering`) e o que ganhou (`prize`: `coins`, `po`, `crystals`, `stones`, `frags`, `gear`, "
+                                        "`relics`, `eggs`; nulo enquanto não saiu). `ranks` traz os destaques (o índice em `players` e o valor). `relic` "
+                                        "diz da relíquia lendária, que só sai para quem ofereceu: `state` `saiu` (com `key`, `label`, `repeat`), "
+                                        "`nao_saiu`, `a_caminho`, `faltou`, `sem_oferenda` ou `de_pe`, e `player`; `pity_left` só vem para quem "
+                                        "ofereceu. `egg` diz para quem foi o ovo lendário sorteado, e `chests` quantas arcas suas estão fechadas. "
+                                        "Quem a conta não vê vem sem `owner` nem `prize`. `pet.queen_result` avisa que há um desfecho (`slot`, `fell`, "
+                                        "`fought`, `settled` quando o seu prêmio já saiu). 404 sem Rainha acabada na semana."),
     ("GET", "/api/pet/battles/{battle_id}"): ("Ler", "Uma luta guardada", "A reprise e o placar de uma luta da Arena (o `link` da linha do diário). "
                                               "No ciclo de agora (`live`), o placar vem vazio até o ciclo acabar, e a reprise "
                                               "traz quem chegou e saiu no meio (`replay.joins`, `replay.leaves`)." + CHARGE_REPLAY),
@@ -517,7 +533,9 @@ ACTIONS: dict[str, tuple[str, str, str]] = {
     "forjar": ("equipamento", "`ID`, `ID:pedra`, `ID:volta` ou `ID:pedra:volta` (`pedra`: uma pedra segura o item se falhar do +10 em diante; `volta`: do +10 ao +50, tantas pedras quanto o + que se tenta seguram o + de agora se falhar; as duas só se gastam na falha)",
                "Refina o item (+1); pode falhar. Do +10 em diante o item se lembra das falhas em cada +, e a chance sobe até ser certa (`next` em `GET /api/pet/gear`)."),
     "desmontar": ("equipamento", "`ID` ou `ID,ID,ID`", "Desmonta em moedas e pó."),
-    "elevar": ("equipamento", "o id do item", "Sobe o nível do item, com pó."),
+    "elevar": ("equipamento", "`ID` ou `ID:COMBUSTIVEL` (os épicos que servem ao lendário em `GET /api/pet/gear`, `items[].elevate_picks`)",
+               "Sobe o item ao nível do combustível, que some, com pó e moedas. Só com o `ID`, o combustível é o comum, incomum ou raro de "
+               "`items[].elevate`. O épico só sobe o lendário, e só quando escolhido."),
     "cubo": ("equipamento", "o id do item", "Três do mesmo tipo e raridade, com cristais, viram a raridade seguinte."),
     "efeito": ("equipamento", "o id do item", "Troca o efeito único, com cristais."),
     "trocar_pedra": ("equipamento", "`ID` ou `ID:proteger` (o custo em `GET /api/pet/gear`, `items[].gem`; a comida rara de cada elemento em `gems`)",

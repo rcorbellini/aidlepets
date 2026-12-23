@@ -17,9 +17,6 @@ T0 = 1_800_000_000.0
 
 @pytest.fixture
 def settings(tmp_path, monkeypatch):
-    monkeypatch.setattr("cardline.money.usd_brl", lambda s: (5.0, "2026-12-19"))
-    monkeypatch.setattr("cardline.server.usd_brl", lambda s: (5.0, "2026-12-19"))
-    monkeypatch.setattr("cardline.server.Runner.start", lambda self: None)
     return Settings(root=tmp_path, admin_email="dono@teste.dev")
 
 

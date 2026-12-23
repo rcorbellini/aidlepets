@@ -1,0 +1,17 @@
+name: Ideia
+description: Uma sugestão para o jogo (a caixa do rancho, dentro do jogo, também vale)
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problema
+    attributes:
+      label: O que incomoda hoje
+    validations:
+      required: true
+  - type: textarea
+    id: ideia
+    attributes:
+      label: A ideia
+      description: Curta e concreta. Quem decide é o dono, e "vamos fazer" pode sair diferente do pedido.
+    validations:
+      required: true

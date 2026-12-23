@@ -1,6 +1,6 @@
 # O manual do Bichinho
 
-Versão 2026.12.22.3. O manual do Bichinho do cardline: as regras do jogo, por seção. Os números são os de agora, tirados do próprio jogo.
+Versão 2026.12.23.2. O manual do Bichinho do aidlepets: as regras do jogo, por seção. Os números são os de agora, tirados do próprio jogo.
 
 ## O começo
 
@@ -11,7 +11,7 @@ embora, deixando uma herança para o próximo. Quase tudo anda sozinho enquanto 
 escolher e deixar ele no lugar certo.
 
 ### O primeiro dia
-- **Choque o ovo.** Sem nenhum monstrinho, o ovo do rancho é de graça: só dar um nome. Cada pipeline de abertura ou de
+- **Choque o ovo.** Sem nenhum monstrinho, o ovo do rancho já está à espera: é só dar um nome. Cada pipeline de abertura ou de
   cadastro também vira um monstrinho (veja *Ovos, reserva e despedida*).
 - **Escolha o elemento antes que ele escolha.** Ele nasce sem elemento. A primeira afinidade que chegar a
   6 vira a **natureza** dele, para sempre. A comida de elemento dá 2 de afinidade, e a
@@ -420,7 +420,7 @@ Abra **Mais → Chat** ou toque em **Chat** junto da cena. Você pode ler sem bi
 bichinho ou choque um ovo. A conversa mostra o nome e o retrato do bichinho que falou.
 Digite **@** e pelo menos duas letras do nome de um bichinho de perfil público, **#** para um lugar ou **!** para um
 chefão, e escolha uma sugestão. Os avisos de **Sistema** ficam em **Mais → Diário**, na página que você está usando. Veja as novidades em **Mais → Changelog**.
-As mensagens mais recentes ficam no topo. As falas que você enviou aparecem à direita e as outras à esquerda.
+As mensagens mais recentes ficam no topo, e as anteriores chegam conforme você rola a lista. As falas que você enviou aparecem à direita e as outras à esquerda.
 Para mostrar um equipamento ou uma relíquia, toque em **Mencionar item** ou digite **%** e parte do nome.
 Selecione uma peça sua, equipada ou guardada no baú, e envie. Quem tocar na menção abre a ficha atual da peça.
 Se você apagar a mensagem ou a peça sair do baú, a ficha fica indisponível.
@@ -467,8 +467,11 @@ guaraná. De 10 em 10 níveis vem o **chefão da defesa**, que dá item.
   quando: ele some depois de aberto.
 
 ### O conjunto de cada lugar
-O item que cai na defesa ou no covil de um lugar é do **conjunto** dele (o da Noite da Arena sai de um conjunto sorteado),
-e 2, 4 e 6 peças do mesmo conjunto vestidas dão bônus. O conjunto segue o estilo do lugar, não o elemento: Praça (golpe), Vulcão (golpe), Praia (tanque), Bosque (tanque), Pico (golpe), Gruta (arcano), Pedreira (tanque), Forte (tanque), Pântano (arcano), Geleira (tanque), Dunas (golpe), Cidadela do céu (arcano) e Abismo (arcano).
+Todo item é de um **conjunto**. O que cai na defesa, no covil ou de um chefão num lugar (o da Trombeta e os da Reunião
+também) é do conjunto de lá, e o da encomenda é do que você escolheu. O que não é de lugar nenhum sai de um conjunto sorteado:
+o lendário e as relíquias da Rainha das Doze, o lendário da Reunião, o da Hora dos Chefes, o da Grande Ruptura, o da Noite da
+Arena e as outras peças do ferreiro. A relíquia de um chefão conta no conjunto do lugar dele.
+Vestir 2, 4 e 6 peças do mesmo conjunto dá bônus. O conjunto segue o estilo do lugar, não o elemento: Praça (golpe), Vulcão (golpe), Praia (tanque), Bosque (tanque), Pico (golpe), Gruta (arcano), Pedreira (tanque), Forte (tanque), Pântano (arcano), Geleira (tanque), Dunas (golpe), Cidadela do céu (arcano) e Abismo (arcano).
 
 ### O boletim
 O diário traz, a cada hora, o **boletim**: na defesa, as rodadas passadas, as que pararam no seu muro (com o porquê das
@@ -476,7 +479,7 @@ tentativas: o time todo caiu, ou as vidas do Ovo acabaram, e em quantos segundos
 conta sem mexer no seu, os monstrinhos que passaram e o que rendeu; no chefão, o dano e as quedas; na Arena, os pontos.
 É o retorno do que você mudou.
 
-**Pelo token:** `/api/pet/act` `ir` com a chave do lugar (`pet.places[].key`). A defesa em `GET /api/pet/defense`; os postos em `POST /api/pet/defense/post`; os baús em `POST /api/pet/chests/open` com `place`. O boletim: as linhas do `diary` com `kind` `report`. Chat: `GET /api/pet-chat` lê (pelo token, as últimas 30 e sem os retratos; guarde o `last_id` e mande em `after` para receber só as novas; `to_me` marca quem mencionou um bichinho seu), `POST /api/pet-chat` envia com `text` e devolve o ID, `GET /api/pet-chat/mentions?q=…` sugere a chave para pôr no texto, `DELETE /api/pet-chat/{message_id}` apaga uma mensagem sua. Para compartilhar uma peça, procure com `q=%25` e o nome, e envie a `tag` da sugestão. A ficha atual fica em `GET /api/pet-chat/{message_id}/items/{item_id}`. As notas de publicação estão em `GET /api/pet/changelog`.
+**Pelo token:** `/api/pet/act` `ir` com a chave do lugar (`pet.places[].key`). A defesa em `GET /api/pet/defense`; os postos em `POST /api/pet/defense/post`; os baús em `POST /api/pet/chests/open` com `place`. O boletim: as linhas do `diary` com `kind` `report`. Chat: `GET /api/pet-chat` lê (pelo token, as últimas 30 e sem os retratos; guarde o `last_id` e mande em `after` para receber só as novas, ou o `id` da mais antiga em `before` para as anteriores; `to_me` marca quem mencionou um bichinho seu), `POST /api/pet-chat` envia com `text` e devolve o ID, `GET /api/pet-chat/mentions?q=…` sugere a chave para pôr no texto, `DELETE /api/pet-chat/{message_id}` apaga uma mensagem sua. Para compartilhar uma peça, procure com `q=%25` e o nome, e envie a `tag` da sugestão. A ficha atual fica em `GET /api/pet-chat/{message_id}/items/{item_id}`. As notas de publicação estão em `GET /api/pet/changelog`.
 
 ## O equipamento
 
@@ -519,7 +522,7 @@ item nasce no máximo em 12 vezes o nível do bichinho. A cada 40 itens de chef�
 | +15 ao +50 | 8% | 14ª | 4 pontos | 37ª |
 
 - **Elevar:** o item sobe para o nível de um comum, incomum ou raro mais alto do baú, que some. O refino, o efeito e o
-  conjunto ficam. Pede pó e moedas.
+  conjunto ficam. Pede pó e moedas. O lendário também aceita um épico, mas só o que você escolher.
 - **Cubo:** três do mesmo tipo e raridade viram a raridade seguinte. Cristais: comum 1, incomum 2, raro 6 e épico 12.
 - **Assimilar (só o lendário):** um lendário do mesmo tipo, fora de uso, **some**, e a qualidade de um atributo dele passa
   para o mesmo atributo do seu, se for maior. Você escolhe o doador e o atributo; o resto da peça (nível, refino, efeito,
@@ -547,7 +550,7 @@ item seu que saiu para o novo entrar. Refine o que quer guardar: o item refinado
 Até 3 conjuntos salvos, para trocar tudo de uma vez (um para a defesa, outro para a Arena). Os moradores do
 rancho também vestem itens; cada item fica num bichinho só.
 
-**Pelo token:** `GET /api/pet/gear`. `/api/pet/act`: `vestir`/`tirar` (o id; `ID@MORADOR` no morador), `forjar` (`ID`, `ID:pedra`, `ID:volta` do +10 em diante, ou `ID:pedra:volta`), `elevar`, `cubo`, `assimilar` (`RECEPTOR:DOADOR:ATRIBUTO`), `efeito`, `trocar_pedra` (`ID` ou `ID:proteger`), `estrela`, `desmontar` (`ID` ou `ID,ID,ID`), `salvar_equipamento`, `usar_equipamento`, `apagar_equipamento`.
+**Pelo token:** `GET /api/pet/gear`. `/api/pet/act`: `vestir`/`tirar` (o id; `ID@MORADOR` no morador), `forjar` (`ID`, `ID:pedra`, `ID:volta` do +10 em diante, ou `ID:pedra:volta`), `elevar` (`ID` ou `ID:COMBUSTIVEL`), `cubo`, `assimilar` (`RECEPTOR:DOADOR:ATRIBUTO`), `efeito`, `trocar_pedra` (`ID` ou `ID:proteger`), `estrela`, `desmontar` (`ID` ou `ID,ID,ID`), `salvar_equipamento`, `usar_equipamento`, `apagar_equipamento`.
 
 ## A feira
 
@@ -783,6 +786,10 @@ cabeças dela são os três filhos da noite, na ordem em que caíram: a primeira
 das Doze (veja acima), e cada cabeça entra sem fúria. Se algum filho estiver de pé no fim da janela, a Rainha não desce. Quem veio de fora para a Reunião (pela fronteira
 ou pelo Berrante de laço) fica também para a Rainha e volta quando ela cai ou vai embora.
 
+Quando a Rainha cai ou vai embora, o **desfecho** abre sozinho para quem lutou, uma vez, e fica uma semana em **Lugares →
+Eventos**: quem mais contribuiu, o que cada conta fez e ganhou, para quem foi o ovo lendário e se a relíquia da Rainha saiu.
+Só quem ofereceu as doze concorre à relíquia.
+
 Nas sessões experimentais chamadas pelo painel, a equipe escolhe se a Rainha vem depois dos três (lá, a escolha vale como a
 oferenda, sem relíquia).
 
@@ -846,7 +853,7 @@ arca dela, no lugar:
   o ovo lendário e a chance da relíquia lendária), numa arca à parte, e as doze relíquias vão com ela.
 - Se ela for embora de pé, o ovo sai da chocadeira como veio, sem prêmio da Rainha.
 
-**Pelo token:** `POST /api/pet/reuniao/foco` escolhe o alvo da conta. `POST /api/pet/reuniao/comando` escolhe o alvo de todos. Ambos recebem `focus` com `auto`, `escudo`, `cura` ou `golpe`. `POST /api/pet/reuniao/oferenda` (sem corpo) oferece as doze relíquias; `reunion.offering` diz quem ofereceu e `reunion.offer` se a sua conta pode.
+**Pelo token:** `POST /api/pet/reuniao/foco` escolhe o alvo da conta. `POST /api/pet/reuniao/comando` escolhe o alvo de todos. Ambos recebem `focus` com `auto`, `escudo`, `cura` ou `golpe`. `POST /api/pet/reuniao/oferenda` (sem corpo) oferece as doze relíquias; `reunion.offering` diz quem ofereceu e `reunion.offer` se a sua conta pode. `GET /api/pet/reuniao/rainha` traz o desfecho da última Rainha.
 
 ## A Hora dos Chefes
 
@@ -1005,7 +1012,7 @@ cair ou for embora.
 _Nascer, a reserva, a herança, a fusão e o Monstrodex._
 
 ### Nascer
-Cada pipeline de abertura ou de cadastro choca um ovo uma vez. O cardline escolhe as cartas, e as que ficam de fora
+Cada pipeline de abertura ou de cadastro choca um ovo uma vez. O aidlepets escolhe as cartas, e as que ficam de fora
 puxam a sorte: uma pipeline grande dá mais chance de raro, épico e lendário. A chance de nascer **brilhante** é de 1 em
 40 (o dobro com carta rara na pipeline). Com um ativo, o novo vai para a reserva.
 
@@ -1123,6 +1130,8 @@ _O token de acesso, o contrato e este manual._
 Dá para jogar por um programa, pelas mesmas regras da página: o servidor decide o resultado, o programa só escolhe a
 ação.
 
+- O jeito mais curto: mande ao seu agente de IA o endereço `/agente.md`, um guia aberto que diz como entrar e como jogar uma
+  sessão. Ele pede o token a você.
 - Crie um token no **Perfil → Tokens de acesso**, escopo *Bichinho*, e mande `Authorization: Bearer cl_…`.
 - O contrato (as rotas, o que cada uma faz e o formato de cada ação) está em `GET /api/pet/openapi`.
 - Este manual está em `GET /api/pet/manual` (JSON, por seção) e `GET /api/pet/manual?formato=md` (o texto inteiro).

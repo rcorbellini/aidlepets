@@ -151,23 +151,27 @@ SMITH_SETS = ("praca", "vulcao", "praia", "bosque", "pico", "gruta", "pedreira",
 
 
 def set_of(item) -> str | None:
-    """O conjunto pelo lugar de origem, pela escolha da encomenda ou pela semente da peça do ferreiro."""
-    if item["kind"] == RELIC:  # a relíquia conta como uma peça do conjunto do lugar do chefão dela (sugestão #9, 23/11/2026)
-        return SET_BOSS.get(_col(item, "effect"))
+    """O conjunto de um item. Todo item que o jogo dá tem um (22/12/2026, o dono: "todo item sempre precisa sair com set de
+    algum lugar"): o do lugar de onde ele veio; o escolhido, na encomenda; e, para o que não é de lugar nenhum (a Rainha das
+    Doze, o lendário da Reunião, a Hora, a Ruptura, a Noite, o ferreiro, o presente), um sorteado pela semente da peça. Origem
+    nova já nasce com o sorteio."""
     src = _col(item, "source")
-    if src is _MISSING or not src:
+    if item["kind"] == RELIC:  # a relíquia conta como uma peça do conjunto do lugar do chefão dela (sugestão #9, 23/11/2026)
+        place = SET_BOSS.get(_col(item, "effect"))
+        if place:
+            return place
+    if src is _MISSING or not src or src == GIFT:  # o comum da troca dos pesos só segura o poder: não soma em nada
         return None
-    if src in ("ferreiro", "ferreiro:aposta", "ferreiro:encomenda"):  # a encomenda antiga ainda não guardava a escolha
-        return SMITH_SETS[item["seed"] % len(SMITH_SETS)]
     head, _, rest = src.partition(":")
-    if head == "noite":  # o item da Noite da Arena não é de lugar nenhum: a semente sorteia o conjunto, como no ferreiro (20/12/2026, o dono)
-        return SMITH_SETS[item["seed"] % len(SMITH_SETS)]
-    if head == "ferreiro" and rest.startswith("encomenda:"):
-        place = rest.partition(":")[2]
-        return place if place in SETS else None
     key = rest.partition(":")[0]
-    place = key if head == "defesa" else SET_BOSS.get(key) if head == "covil" else None
-    return place if place in SETS else None
+    if src.startswith("ferreiro:encomenda:"):
+        place = rest.partition(":")[2]
+    else:
+        place = key if head in ("defesa", "reuniao", "trombeta") else SET_BOSS.get(key) if head == "covil" else None
+    if place in SETS:
+        return place
+    seed = _col(item, "seed")
+    return None if seed is _MISSING or seed is None else SMITH_SETS[seed % len(SMITH_SETS)]
 
 
 def sets_worn(item) -> dict[str, int]:
@@ -313,6 +317,9 @@ CAP_FROM = datetime.fromisoformat("2026-11-19T00:00:00-03:00").timestamp()  # no
 # elevar (17/11/2026): o item sobe para o nível de um comum, incomum ou raro mais alto do baú, que vira o combustível e
 # some. O refino, o efeito, o conjunto e a pedra ficam: o épico refinado não fica para trás quando cai um item mais alto
 FUEL = ("comum", "incomum", "raro")
+# o combustível que só entra escolhido, pela raridade do item que sobe (a sugestão #69 da caixa): o lendário também aceita o
+# épico. O cardline nunca o escolhe sozinho, porque o épico serve ao cubo e aos conjuntos
+FUEL_PICK = {"lendario": ("epico",)}
 # o pó do elevar: o PO_COST da raridade a cada ELEVATE_STEP níveis ganhos. Até 19/11/2026 era o PO_COST vezes (1 + o ganho
 # ÷ 100), quase o mesmo para subir 50 ou 1.400 níveis: as seis peças épicas iam do 90 ao teto do nível 129 por 720 de pó,
 # um quinto da semana do covil, e o pó sobrava (o dono: "após farmar algumas horas eu consigo atualizar todos os meus
@@ -848,7 +855,7 @@ def pity(con: sqlite3.Connection, user_id: int, item: dict) -> None:
 
 def fuel(con: sqlite3.Connection, user_id: int, item) -> sqlite3.Row | None:
     """O combustível para elevar o item: o comum, incomum ou raro do mesmo tipo e de nível mais alto que ele, fora de uso
-    (o de raridade mais baixa primeiro). O épico e o lendário nunca viram combustível sozinhos. Até 18/11/2026 servia
+    (o de raridade mais baixa primeiro). O épico e o lendário nunca viram combustível sozinhos (`fuel_picks`). Até 18/11/2026 servia
     qualquer tipo, e um lugar só dava o nível das seis peças: agora as botas pedem botas, e o lugar que as puxa."""
     if item["kind"] == RELIC:
         return None
@@ -856,6 +863,29 @@ def fuel(con: sqlite3.Connection, user_id: int, item) -> sqlite3.Row | None:
                        f" AND rarity IN ({','.join('?' * len(FUEL))}) ORDER BY level DESC,"
                        " CASE rarity WHEN 'comum' THEN 0 WHEN 'incomum' THEN 1 ELSE 2 END, COALESCE(refine, 0), id LIMIT 1",
                        (user_id, item["id"], item["kind"], item["level"], *FUEL)).fetchone()
+
+
+def fuel_picks(con: sqlite3.Connection, user_id: int, item) -> list[sqlite3.Row]:
+    """O combustível que a pessoa pode escolher além do automático (`FUEL_PICK`): do mesmo tipo, de nível mais alto e fora de
+    uso. O de nível mais alto vem primeiro e, no mesmo nível, o de menos refino."""
+    allowed = FUEL_PICK.get(item["rarity"], ())
+    if item["kind"] == RELIC or not allowed:
+        return []
+    return con.execute(f"SELECT * FROM pet_gear WHERE user_id = ? AND id != ? AND pet_id IS NULL AND kind = ? AND level > ?"
+                       f" AND rarity IN ({','.join('?' * len(allowed))}) ORDER BY level DESC, COALESCE(refine, 0), id",
+                       (user_id, item["id"], item["kind"], item["level"], *allowed)).fetchall()
+
+
+def picked_fuel(con: sqlite3.Connection, user_id: int, item, fuel_id: str) -> sqlite3.Row:
+    """O combustível escolhido pelo id: qualquer um que sirva ao item, o automático ou o que só entra escolhido."""
+    found = own(con, user_id, int(fuel_id)) if fuel_id.isdecimal() else None
+    allowed = (*FUEL, *FUEL_PICK.get(item["rarity"], ()))
+    if (found is None or found["id"] == item["id"] or found["pet_id"] is not None or found["kind"] != item["kind"]
+            or found["level"] <= item["level"] or found["rarity"] not in allowed):
+        kinds = [RARITIES[r]["label"].lower() for r in allowed]
+        raise ValueError(f"Esse item não serve de combustível: escolha {KINDS[item['kind']]['label'].lower()} "
+                         f"{', '.join(kinds[:-1])} ou {kinds[-1]} de nível maior que {item['level']}, fora de uso.")
+    return found
 
 
 # o cubo (17/11/2026, como o Cubo Horádrico do Diablo 2): três itens do mesmo tipo e da mesma raridade, mais cristais

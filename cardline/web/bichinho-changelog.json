@@ -1,7 +1,21 @@
 [
   {
+    "date": "2026-12-23",
+    "changes": [
+      "Novo: o lendário também sobe de nível com um épico do mesmo tipo e de nível maior, só com o que você escolher no Elevar, dentro do baú. O automático continua usando comum, incomum ou raro, e o custo é o mesmo. Veio da caixa de sugestões.",
+      "Mudou: no celular, o chat ocupa a tela, e cabem mais mensagens de uma vez. Ele abre com as 20 mais recentes, e as anteriores chegam conforme você rola.",
+      "Consertado: no celular, ao tocar no bichinho de outra pessoa, o menu flutuante agora mostra o que dá para fazer com ele: Carinho, Brincar, Presente, Desafiar e Perfil. Esses botões tinham sumido. O Voltar traz de volta o menu do seu."
+    ]
+  },
+  {
     "date": "2026-12-22",
     "changes": [
+      "Consertado: o ✕, o botão Fechar e o toque fora voltaram a fechar as janelas, como a do baú.",
+      "Mudou: na página de entrada, a lista da Arena agora é o placar da última Noite da Arena, e não mais os troféus de 1º do dia.",
+      "Mudou: o bichinho lendário agora leva o emblema do elemento dele flutuando atrás da cabeça (a chama, a gota, a folha, o raio, o cristal ou a lua), no lugar da carta. É só o visual: a força e os itens continuam iguais.",
+      "Novo: o aidlepets tem cara própria. O símbolo, o nome, os ícones, as cores do jogo e os avisos do celular deixaram de ser os do cardline.",
+      "Novo: a página de entrada mostra os primeiros do servidor por nível, por troféus da Arena e por recorde da defesa. Aparece o bichinho, nunca o seu nome nem o seu endereço. Para sair de lá, desligue \"Aparecer na entrada\" no menu da sua foto.",
+      "Novo: um guia para o seu agente de IA, em aidlepets.com/agente.md. Mande o endereço e um token de acesso a ele, e ele aprende a jogar sozinho.",
       "Mudou: o cristal de memória não vai mais de presente. O presente para o bichinho de outra conta agora é só comida. Os cristais que você já tem, ou já ganhou, continuam seus.",
       "Novo: dá para presentear quem está dormindo. Com o guaraná ou o açaí, o bichinho acorda e fica acordado; com as outras comidas, ele come e volta a dormir.",
       "Mudou: quando o chefão sai de cena de verdade (a Ave-trovão na Tempestade, lá no alto; o Escorpião-rei enterrado, para quem não vence a Brasa; o Devorador no escuro), o bichinho não bate nele e a garra não enche nele: ele bate em outro alvo, se houver (a cria, o outro irmão na Reunião), ou espera pronto até o chefão voltar. Vale no evento, no covil, na Reunião e na Rainha. Quem só se protege (a casca do Golem, a tinta do Kraken, a raiz do Ent, a ninhada da Gosmatriz, o escuro da Sombra) continua ali: o golpe sai, a garra enche e o bloqueio segura.",

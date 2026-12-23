@@ -9,7 +9,7 @@ wheels/
 # Virtual environments
 .venv
 
-# cardline: dados locais (coleção, preços, cache), saídas das pipelines e vídeos
+# os dados locais (o banco, as chaves, o cache)
 data/
 runs/
 videos/

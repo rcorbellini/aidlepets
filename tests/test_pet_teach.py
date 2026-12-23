@@ -51,9 +51,6 @@ def test_teaching_goes_to_the_draft_once_per_move_and_less_each_time():
 
 
 def test_the_owner_teaches_on_the_api(tmp_path, monkeypatch):
-    monkeypatch.setattr("cardline.money.usd_brl", lambda s: (5.0, "2026-12-19"))
-    monkeypatch.setattr("cardline.server.usd_brl", lambda s: (5.0, "2026-12-19"))
-    monkeypatch.setattr("cardline.server.Runner.start", lambda self: None)
     settings = Settings(root=tmp_path, admin_email="dono@teste.dev")
     con = db.connect(settings.db_path)
     boss = auth.upsert_user(con, "dono@teste.dev", "Dono Silva")

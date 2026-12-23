@@ -1,13 +1,13 @@
 # Testes
 
-`uv run -q pytest -q` roda tudo (~1.200 testes, ~5 min). Rode a suíte inteira antes de cada commit, não só o arquivo
-que mudou: as partes se cruzam (planos, perfis, pipelines, overlay).
+`uv run -q pytest -q` roda tudo (~780 testes, ~6 min). Rode a suíte inteira antes de cada commit, não só o arquivo
+que mudou: as partes se cruzam (as contas, os perfis, o bichinho e o contrato dos bots).
 
 ## Como os testes entram
 
 - **Por padrão, toda requisição entra como o administrador.** O `conftest.py` troca `auth.request_user` e o que foi
   criado sem dono fica com ele.
-- **Testes de contas** (entrar, perfis, planos, exclusão, redirecionamento para o `@nome`) marcam o arquivo com
+- **Testes de contas** (entrar, perfis, exclusão, redirecionamento para o `@nome`) marcam o arquivo com
   `pytestmark = pytest.mark.contas` e usam sessões de verdade. Para entrar como uma conta:
   `client.cookies.set(auth.COOKIE, auth.new_session(con, user.id))`.
 - Para ter administrador, use `Settings(root=tmp_path, admin_email="dono@teste.dev")` e crie as contas com
@@ -15,38 +15,25 @@ que mudou: as partes se cruzam (planos, perfis, pipelines, overlay).
 
 ## Nada de rede
 
-Monkeypatch o que sairia do PC:
+Nos testes, nada sai do PC. O bichinho não chama a rede; o que chamaria (o login do Google, os avisos no celular) se
+troca por monkeypatch no próprio teste, como em `test_auth.py` e `test_push.py`.
 
-| O quê | Como |
-|---|---|
-| Cotação do dólar | `monkeypatch.setattr("cardline.money.usd_brl", lambda s: (5.0, "2026-10-12"))` e o mesmo em `cardline.server.usd_brl` |
-| Pipelines rodando | `monkeypatch.setattr("cardline.server.Runner.start", lambda self: None)`: a pipeline fica na fila |
-| TCGplayer (selados) | `monkeypatch.setattr(sealed.lorcast, "fetch", fake)`, que devolve o JSON do tcgcsv (veja `test_sealed.py`) |
-| Preços das cartas | `monkeypatch.setattr("cardline.catalog.fetch_cards", lambda con, code, langs=(): [])` |
-| Sincronização de sets | o fixture `fake_sync` de `test_sets.py` (um processo curto no lugar do `cardline sync`) |
+## Aberturas de teste
 
-## Vídeos e imagens de teste
-
-- **Vídeo:** gere com `ffmpeg_exe()` e
-  `-f lavfi -i testsrc=size=64x64:rate=10:duration=1 -pix_fmt yuv420p`. Duração diferente gera sha1 diferente, e
-  isso importa porque o mesmo vídeo não entra duas vezes. Com som:
-  `-f lavfi -i sine=frequency=440:duration=2`.
-- **Imagem de carta:** grave um PNG em `index.image_path(settings, set, card_id)`. O Pillow abre pelo conteúdo,
-  mesmo com a extensão `.avif` de Lorcana.
-- **Pipeline sem rodar os passos:** `pipeline.create_run(...)` e depois `save_scan(pipeline.run_folder(...), scan)`.
-  Para executar um passo isolado: `pipeline._prices(pipeline.RunContext(settings, con, run_id))`.
-- **Marcar passos como feitos** (para testar o "desatualizado"):
-  `UPDATE run_steps SET status = 'done'` e `UPDATE runs SET status = 'done'`.
+O bichinho nasce de uma abertura que já está no banco (as que vieram na cópia do cardline). Nos testes, `tests/runs.py`
+grava uma direto: `add_run(con, user_id, status="done")` e `add_cards(con, run_id, user_id, [(card_id, preço)])`, sem
+pipeline. Para a cor da arte das cartas, aponte `pet.ART_DIR` para uma pasta com um PNG por carta (`<set>/<id>.png`), como
+em `test_pet.py`.
 
 ## Estilo
 
 - O nome do teste descreve o comportamento em inglês, como frase:
-  `test_the_next_pipeline_starts_with_the_options_of_the_last_one`.
+  `test_the_lair_pays_the_food_of_its_grade`.
 - Comentários e mensagens em PT-BR, explicando o porquê da conferência
-  (`# a liberação para os parceiros vale por vídeo: não fica`).
+  (`# o carinho vale uma vez por dia: o segundo não conta`).
 - Um teste conta uma história (criar, mudar, conferir o efeito) em vez de dez testes de uma linha.
-- Overlay: compare sprites e quadros com `numpy`, sem imagem de referência guardada. Para conferir que uma
-  refatoração não mudou o vídeo, use a comparação pixel a pixel de `docs/qa.md`.
+- Sprites: compare com `numpy`, sem imagem de referência guardada. Para conferir que uma refatoração não mudou o
+  desenho, use a comparação pixel a pixel de `docs/qa.md`.
 - **Mudou o esquema do banco?** Escreva o teste de migração: crie à mão a tabela antiga com
   `PRAGMA user_version = N-1`, abra com `db.connect` e confira a coluna nova.
 - **Teste que falha de vez em quando** é bug de corrida no código (status antes de o resultado ser gravado), não

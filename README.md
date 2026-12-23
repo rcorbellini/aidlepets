@@ -5,11 +5,13 @@ Jogo idle de pets com estilo rpg totalmente integrado pra ser jogado com agente 
 
 O bichinho nasceu dentro do [Cardline](https://github.com/rcorbellini/Cardline) e, desde 22/12/2026, mora só aqui: este
 repositório é a fonte do código dele, com banco, publicação e esteira próprios. O código veio inteiro do Cardline nesse dia
-(por isso o pacote ainda se chama `cardline` e ainda há partes de cartas, que saem num corte próprio).
+(por isso o pacote ainda se chama `cardline`). A parte de cartas saiu daqui depois da virada: o que é de cartas continua no
+Cardline.
 
 - **Rodar:** `uv sync` e `uv run cardline serve --site aidlepets` (a página só com o bichinho).
 - **Testes:** `uv run -q pytest -q`; a esteira (`.github/workflows/testes.yml`) roda uma bateria por check, mais as réguas
   do jogo.
+- **Contribuir:** por fork e PR, como diz o [CONTRIBUTING.md](CONTRIBUTING.md).
 - **Publicar:** a issue `[publicar]` (só o rcorbellini), pela esteira Publicar no runner da produção.
 - **A produção, a virada e o ensaio:** `docs/operacao.md`, seção "O aidlepets na produção".
 - **Os bots:** jogam pelo token do escopo `bichinho`, no aidlepets.com ou no endereço de antes do Cardline (o túnel traz as

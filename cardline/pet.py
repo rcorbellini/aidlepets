@@ -2279,6 +2279,8 @@ def _sweep(con: sqlite3.Connection, now: float | None = None) -> int:
         petrupture_live.advance(con, now)
     petrupture.drive(con, now)  # a escalação da Ruptura
     petreunion.drive(con, now)  # e a da Reunião dos Filhos
+    from . import petqueen
+    petqueen.keep(con, now)  # o que cada um fez na Rainha, para o desfecho
     petsessions.refresh(con)  # as sessões do painel ficam na memória do processo: a varredura relê o banco
     with con:
         _tree_sweep(con)
@@ -2533,12 +2535,12 @@ def locked(con: sqlite3.Connection, user_id: int) -> set[str]:
 
 
 def _picks(total: int) -> int:
-    """Quantas cartas o cardline escolhe: uma nas pipelines pequenas, duas num booster, três num cadastro grande."""
+    """Quantas cartas o aidlepets escolhe: uma nas pipelines pequenas, duas num booster, três num cadastro grande."""
     return 1 if total <= 5 else 2 if total < 30 else 3
 
 
 def choose(con: sqlite3.Connection, user_id: int, run_id: int) -> tuple[list[str], int]:
-    """As cartas que o cardline escolhe para o monstrinho (a pessoa não escolhe): as mais marcantes da pipeline que ainda
+    """As cartas que o aidlepets escolhe para o monstrinho (a pessoa não escolhe): as mais marcantes da pipeline que ainda
     não viraram monstrinho nesta conta. Primeiro a mais rara (no empate, a mais valiosa); as seguintes, de preferência de
     outra cor, para o monstrinho juntar elementos. Devolve as cartas e quantas ficaram de fora (a sorte da raridade)."""
     rows = con.execute("SELECT c.card_id, k.ink, k.rarity, k.game, COALESCE(c.price_usd, k.usd) AS usd FROM collection c"
@@ -2568,7 +2570,7 @@ def choose(con: sqlite3.Connection, user_id: int, run_id: int) -> tuple[list[str
 
 def pull_runs(con: sqlite3.Connection, user_id: int, limit: int = 30) -> list[dict]:
     """As pipelines que ainda podem virar monstrinho (prontas, com cartas livres e sem ter virado nenhum), cada uma com
-    quantas cartas o cardline vai escolher, quantas ficam de fora e a chance de cada raridade."""
+    quantas cartas o aidlepets vai escolher, quantas ficam de fora e a chance de cada raridade."""
     out = []
     for run in con.execute(f"SELECT id, game, kind, COALESCE(finished_at, created_at) AS at FROM runs WHERE user_id = ? AND status = 'done'"
                            f" AND kind IN ({','.join('?' * len(DISC_KINDS))}) AND id NOT IN (SELECT run_id FROM pet_pulls)"
@@ -2603,7 +2605,7 @@ def _roll(pool: int, rare_card: bool) -> tuple[str, bool]:
 
 def hatch(con: sqlite3.Connection, user_id: int, run_id: int | None, name: str, now: float | None = None,
           cards: list[str] | None = None) -> int:
-    """Deriva um monstrinho (devolve o id dele): o gacha de uma pipeline (`derive`, com as cartas que o cardline escolhe)
+    """Deriva um monstrinho (devolve o id dele): o gacha de uma pipeline (`derive`, com as cartas que o aidlepets escolhe)
     ou, sem pipeline e sem nenhum bichinho, o ovo do rancho."""
     return derive(con, user_id, run_id, cards, name, now)["pet"]
 
@@ -2678,7 +2680,7 @@ def open_egg(con: sqlite3.Connection, user_id: int, egg_id: int, name: str | Non
 def derive(con: sqlite3.Connection, user_id: int, run_id: int | None, cards: list[str] | None, name: str, now: float | None = None,
            wild: int | None = None, tx: bool = True, rarity: str | None = None, origin_label: str | None = None,
            element: str | None = None) -> dict:
-    """O gacha: o cardline escolhe as cartas da pipeline (`choose`; `cards` à mão é só para os testes), elas decidem o
+    """O gacha: o aidlepets escolhe as cartas da pipeline (`choose`; `cards` à mão é só para os testes), elas decidem o
     monstrinho, e as que ficam de fora puxam a sorte da raridade e do brilho. A pipeline vira um monstrinho uma vez só, e
     as cartas escolhidas ficam travadas na conta. Se já existe um bichinho ativo, o novo vai para a reserva (onde o tempo
     não passa).
@@ -4004,6 +4006,8 @@ def view(con: sqlite3.Connection, owner_id: int, viewer: auth.User, now: float |
         live = petdefense.on_map(con, now)  # a miniatura do chefão no lugar onde ele está (o de evento e os chamados)
         reunion = petreunion.view(con, viewer.id if viewer else None, now)  # a Reunião dos Filhos: o selo com a contagem e, durante, as vidas
         pet["reunion"] = reunion
+        from . import petqueen
+        pet["queen_result"] = petqueen.summary(con, viewer.id, now) if viewer else None  # o desfecho da última Rainha, para a página abrir
         rupture = petrupture.view(con, viewer.id, now)
         pet["rupture"] = rupture
         if final := (rupture["active"] or {}).get("boss"):
@@ -4413,12 +4417,13 @@ def _gear_act(con: sqlite3.Connection, row: sqlite3.Row, state: dict, action: st
     if action == "elevar":
         if item["kind"] == petgear.RELIC:
             raise ValueError("A relíquia não sobe de nível: ela sobe de estrela com os fragmentos do chefão dela.")
-        fuel = petgear.fuel(con, row["user_id"], item)
+        # "ID" usa o combustível automático; "ID:COMBUSTIVEL", o escolhido (o épico só entra assim, a sugestão #69 da caixa)
+        fuel = petgear.picked_fuel(con, row["user_id"], item, flag) if flag else petgear.fuel(con, row["user_id"], item)
         if fuel is None:
             where = petgear.pulled_by(item["kind"])
             kind = petgear.KINDS[item["kind"]]["label"].lower()
             raise ValueError(f"Falta combustível: elevar {label} pede {kind} comum, incomum ou raro de nível maior que {item['level']}, "
-                             f"fora de uso, no baú.{f' Onde cai mais: {' e '.join(where)}.' if where else ''}")
+                             f"fora de uso, no baú.{' Um épico também serve, se você o escolher.' if petgear.fuel_picks(con, row['user_id'], item) else ''}{f' Onde cai mais: {' e '.join(where)}.' if where else ''}")
         info = petgear.elevate_info(item, fuel)
         if state["coins"] < info["coins"]:
             raise ValueError(f"Faltam moedas: elevar {label} até o nível {info['to']} custa {info['coins']}.")
@@ -5803,6 +5808,8 @@ def chest(con: sqlite3.Connection, user_id: int, now: float | None = None) -> di
     for i in petgear.items(con, user_id):  # cada item com o elevar de agora (o combustível que o baú tem para ele)
         fuel = petgear.fuel(con, user_id, i)
         items.append(petgear.describe(i, element) | {"elevate": petgear.elevate_info(i, fuel) if fuel else None,
+                                                     "elevate_picks": [petgear.elevate_info(i, f) | {"fuel_refine": petgear.refine_of(f)}
+                                                                       for f in petgear.fuel_picks(con, user_id, i)],  # o épico, só escolhido
                                                      "cube": petgear.cube_info(con, user_id, i),
                                                      "assimilate": petgear.assimilate_options(con, user_id, i)})
     items.sort(key=lambda i: (i["id"] not in worn, -i["power"], -i["level"], i["id"]))

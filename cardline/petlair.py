@@ -796,13 +796,23 @@ def queen_relic(con: sqlite3.Connection, user_id: int, rng: random.Random, now: 
         return f"a {petgear.RELICS[key]['label']} de novo (virou {QUEEN_FRAGS} fragmentos)"
     con.execute("INSERT INTO pet_gear(user_id, kind, shape, rarity, level, element, seed, found_at, source, effect, refine)"
                 " VALUES (?, ?, 0, 'lendario', ?, NULL, ?, ?, 'rainha', ?, 1)",
-                (user_id, petgear.RELIC, QUEEN_LEVEL, zlib.crc32(key.encode()), petgear._iso(now), key))
+                (user_id, petgear.RELIC, QUEEN_LEVEL, rng.randrange(2 ** 31), petgear._iso(now), key))  # a semente sorteia o conjunto dela (`petgear.set_of`)
     return f"a relíquia lendária {petgear.RELICS[key]['label']}"
 
 
+def relic_of(text: str) -> dict | None:
+    """A relíquia lendária que uma frase de `queen_relic` diz (as arcas guardam a frase): qual é e se veio repetida."""
+    key = next((k for k in petgear.LEGEND_RELICS if petgear.RELICS[k]["label"] in text), None)
+    if key is None:
+        return None
+    r = petgear.RELICS[key]
+    return {"key": key, "label": r["label"], "text": r["text"], "repeat": "de novo" in text}
+
+
 def settle_queen(con: sqlite3.Connection, row: sqlite3.Row, state: dict, place: str, share: float, now: float,
-                 story: dict | None = None) -> None:
-    """A Rainha das Doze caiu: o prêmio de quem a chamou (dentro da transação de quem paga, `collect_boss`)."""
+                 story: dict | None = None) -> dict | None:
+    """A Rainha das Doze caiu: o prêmio de quem a chamou (dentro da transação de quem paga, `collect_boss`). Devolve a
+    relíquia lendária que saiu (`relic_of`), ou None."""
     user_id = row["user_id"]
     rng = random.Random(zlib.crc32(f"rainha:{user_id}:{now}".encode()))
     got: list[str] = []
@@ -817,14 +827,17 @@ def settle_queen(con: sqlite3.Connection, row: sqlite3.Row, state: dict, place: 
     item_id = petgear.add(con, user_id, item, "rainha", now, state, force=True, lost=lost)
     got.append(f"{petgear.name(item)} (lendário)")
     chest["gear"].append(item_id)
+    chest["named"] = [{"name": petgear.name(item), "rarity": "lendario"}]  # pelo nome, para o desfecho (`petqueen`): o item pode sair do baú depois
     if lost:
         got.append(petgear.lost_text(lost).rstrip(".").replace("Com o baú cheio", "com o baú cheio"))
         chest["dusted"] = lost
     lucky = rng.random() < QUEEN_RELIC
     owed = petgear.mats(con, user_id).get("pity:rainha", 0) + 1 >= QUEEN_PITY  # a garantia: a vitória `QUEEN_PITY` sem ela
+    relic = None
     if lucky or owed:
         got.append(queen_relic(con, user_id, rng, now, fresh=owed and not lucky))
         chest["relics"].append(got[-1])
+        relic = relic_of(got[-1])
         con.execute("DELETE FROM pet_mats WHERE user_id = ? AND key = 'pity:rainha'", (user_id,))
     else:
         petgear.give(con, user_id, "pity:rainha", 1)
@@ -842,6 +855,7 @@ def settle_queen(con: sqlite3.Connection, row: sqlite3.Row, state: dict, place: 
     petchest.boss(con, user_id, place, "covil", now, chest)
     pet._event(con, row, "boss", f"A Rainha das Doze caiu {petdefense.IN[place]}! {row['name']} teve {round(share * 100)}% da participação e ganhou "
                f"{pet._names(got)}.", now)
+    return relic
 
 
 def _relic(con: sqlite3.Connection, user_id: int, spec: dict, tier: int, now: float) -> str:

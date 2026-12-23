@@ -18,7 +18,6 @@ class FakeResponse:
 
 @pytest.fixture
 def settings(tmp_path, monkeypatch):
-    monkeypatch.setattr("cardline.server.Runner.start", lambda self: None)
     return Settings(root=tmp_path, admin_email="dono@teste.dev")
 
 
@@ -56,7 +55,7 @@ def test_a_phone_subscribes_and_gets_each_new_notice_once(settings, sent):
         assert push.send_pending(settings, con) == 0  # cada aviso sai uma vez
         endpoint, payload, claims = sent[-1]
         assert endpoint == phone["endpoint"] and claims == {"sub": push.CONTACT}
-        assert payload == {"title": "Cardline", "body": "@amiga pediu Elsa.", "tag": "trade-3", "url": "/@dono#/negociacoes/3"}
+        assert payload == {"title": "aidlepets", "body": "@amiga pediu Elsa.", "tag": "trade-3", "url": "/@dono#/negociacoes/3"}
 
         assert client.post("/api/push/test").json() == {"sent": 1}
         assert sent[-1][1]["tag"] == "test"

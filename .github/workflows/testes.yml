@@ -78,7 +78,7 @@ jobs:
           - { chave: forca,    titulo: "Bichinho, força: o treino, os talentos, os itens e a ficha do lutador" }
           - { chave: lugares,  titulo: "Bichinho, lugares e rotina: a praça, o rancho, as expedições, a reserva e as metas" }
           - { chave: bichinho, titulo: "Bichinho, o resto: o que não coube nas baterias acima" }
-          - { chave: cartas,   titulo: "Cartas e site: o reconhecimento, as pipelines, o overlay, a coleção e as contas" }
+          - { chave: cartas,   titulo: "Site e contas: o login, os tokens, os perfis, os avisos e a esteira" }
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/preparar

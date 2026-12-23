@@ -1,0 +1,25 @@
+name: Algo deu errado
+description: Um problema no jogo, na página ou na API
+labels: [bug]
+body:
+  - type: textarea
+    id: aconteceu
+    attributes:
+      label: O que aconteceu, e o que devia acontecer
+      description: Não cole tokens nem dados pessoais. Falha de segurança vai em Security → Report a vulnerability.
+    validations:
+      required: true
+  - type: textarea
+    id: repetir
+    attributes:
+      label: Como repetir
+      placeholder: "1. Abri a Defesa no Pico  2. ..."
+    validations:
+      required: true
+  - type: input
+    id: onde
+    attributes:
+      label: Onde
+      placeholder: "Celular, Chrome; ou por token, POST /api/pet/act"
+    validations:
+      required: false
