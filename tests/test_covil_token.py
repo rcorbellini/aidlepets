@@ -6,7 +6,7 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
-from cardline import auth, db, pet, petdefense, petlair, petreunion
+from cardline import auth, db, pet, petdefense, petlair, petreunion, petrupture
 from cardline.config import Settings
 from cardline.server import create_app
 
@@ -15,6 +15,10 @@ pytestmark = pytest.mark.contas  # aqui o login é o de verdade
 
 @pytest.fixture
 def world(tmp_path, monkeypatch):
+    # O teste roda com o relógio de verdade: sem isto, falha enquanto um chefão, a Reunião ou a Grande Ruptura ocupa o lugar
+    monkeypatch.setattr(petdefense, "boss_at", lambda _: None)
+    monkeypatch.setattr(petreunion, "at", lambda _: None)
+    monkeypatch.setattr(petrupture, "reserved", lambda *_, **__: False)
     settings = Settings(root=tmp_path, admin_email="dono@teste.dev")
     con = db.connect(settings.db_path)
     user = auth.upsert_user(con, "amiga@teste.dev", "Amiga Souza")
@@ -50,10 +54,8 @@ def test_the_token_reads_the_lair_tiers_with_the_step_and_the_new_tier_part(worl
     assert far.status_code >= 400 and "salto" in far.text
 
 
-def test_the_token_can_complete_the_missing_rare_food_with_cake_on_a_jump(world, monkeypatch):
+def test_the_token_can_complete_the_missing_rare_food_with_cake_on_a_jump(world):
     client, con, user = world
-    monkeypatch.setattr(petdefense, "boss_at", lambda _: None)
-    monkeypatch.setattr(petreunion, "at", lambda _: None)
     token, _ = auth.new_token(con, user.id, "Meu agente", "bichinho", 30)
     headers = {"Authorization": f"Bearer {token}"}
     pid = pet.hatch(con, user.id, None, "Musgo")
