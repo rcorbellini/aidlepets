@@ -3265,6 +3265,18 @@ acontecer), mas a regra não tinha limite para o azar. A sugestão #74 já pedia
   peça melhor); e o cadeado por item, que segue guardado desde a #49 (o refino já protege).
 - **O degrau:** 1, ajustar. A medida está em `docs/bichinho-sugestoes/81-bau-cheio-raro.md`.
 
+## O mapa dos talentos (23/12/2026, pedido do dono)
+
+O dono: "Vamos repensar somente a interface da parte de talentos, pode propor duas novas opções e principalmente pra web as
+pessoas não tão gostando". Viu, num protótipo com os dados reais, a A (o mapa: os quatro galhos lado a lado e o detalhe à
+direita) e a B (as trilhas: um galho por vez, um talento por linha), e escolheu a A.
+
+- **Só a tela mudou:** os pontos, os custos, as travas e as rotas são os mesmos.
+- **O ponto agora passa por um rascunho:** antes, cada toque gastava na hora e só o Elixir do esquecimento desfazia. A página
+  junta os pontos e grava com um "Confirmar". Pelo token nada muda: cada ação vale na hora.
+- **Em aberto:** a cena e o menu do topo ocupam uns 420 px no computador, e a árvore começa no meio da tela. O pedido era só os
+  talentos, então o topo ficou.
+
 ## As três formas da Trombeta do Desafiante (23/12/2026, pedido do dono)
 
 - **O pedido:** "fazer upgrade no trompete que ganha do evento da arena pra ele ter 3 formas", na "ordem das formas de acordo com a
