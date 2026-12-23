@@ -1,26 +1,35 @@
-// Asset Factory. O atlas usa dois pixels por unidade do campo de 188 × 300.
+// Asset Factory. A pintura e os contatos compartilham o campo lógico de 188 × 300.
 // Só a vida à toa consulta o piso. Na luta os pés vêm da simulação do servidor.
 const petScenery = (() => {
   const cache = new Map();
+  let last;
   function get(key) {
     if (!Object.hasOwn(PET_BUNDLES, key)) return null;
     const old = cache.get(key);
-    if (old) return old.scene;
+    if (old) {
+      if (cache.size > 1 && key !== last) { cache.delete(key); cache.set(key, old); }
+      last = key;
+      return old.scene;
+    }
     const entry = { scene: null };
+    // Libera atlas e telas fora de uso quando o jogador percorre o vale e a fronteira.
+    last = key;
     cache.set(key, entry);
+    if (cache.size > 4) cache.delete(cache.keys().next().value);
     const dir = '/scenes/' + key + '/';
-    fetch(dir + PET_BUNDLES[key]).then(r => {
+    entry.ready = fetch(dir + PET_BUNDLES[key]).then(r => {
       if (!r.ok) throw Error('Não carregou o manifesto de ' + key);
       return r.json();
     }).then(async plan => {
       const atlas = new Image();
       atlas.src = dir + plan.atlas;
       await atlas.decode();
+      if (cache.get(key) !== entry) return;
       entry.scene = compile(plan, atlas);
-      if (S.pet?.pet?.scene.place === key) petFrame(); // também no modo parado
+      if ((S.pet?.pet?.scene.place || 'rancho') === key) petFrame(); // também no modo parado
     }).catch(error => {
       console.warn('Mantendo o desenho anterior do lugar.', error);
-      setTimeout(() => cache.delete(key), 30000);
+      setTimeout(() => { if (cache.get(key) === entry) cache.delete(key); }, 30000);
     });
     return null;
   }
@@ -52,9 +61,12 @@ const petScenery = (() => {
         start = j; dx = shift;
       }
     }
+    const [width, height] = plan.size, sx = 188 / width, sy = 300 / height;
+    const painted = width === 1024;
     const floor = buffer(...plan.size), mobile = layers.filter(p => p.amplitude);
     for (const p of layers) if (!p.amplitude) part(floor, p, null, 0);
-    const props = plan.instances.map(([id, x, y], i) => {
+    const lights = plan.instances.filter(([id]) => assets[id].role === 'glow');
+    const props = plan.instances.filter(([id]) => assets[id].role !== 'glow').map(([id, x, y], i) => {
       const obj = assets[id], [ax, ay] = obj.anchor, [rx, ry] = obj.radius;
       for (const [radius, alpha] of [[1.8, .18], [1, .32]]) {
         floor.fillStyle = 'rgba(16,26,30,' + alpha + ')';
@@ -68,11 +80,21 @@ const petScenery = (() => {
       for (const p of obj.parts) part(mask, p, null, 0);
       return { kind: obj.role, x: x / 2, y: y / 2, r: i * 7, obj, left, top, mask: mask.canvas };
     });
-    for (const {role, point: [x, y]} of plan.contacts) props.push({kind: role, x: x / 2, y: y / 2, contact: [x / 2, y / 2]});
+    for (const {role, point: [x, y]} of plan.contacts) props.push({kind: role, x: x * sx, y: y * sy, contact: [x * sx, y * sy]});
 
     function ground(c, t, moving) {
-      c.save(); c.scale(.5, .5);
+      c.save(); c.scale(sx, sy);
+      if (painted) c.imageSmoothingEnabled = true;
       c.drawImage(floor.canvas, 0, 0);
+      // A luz nasce nos pontos da pintura, sem deslocar a base de pedra ou a água.
+      for (const [i, [id, x, y]] of lights.entries()) {
+        const {anchor, parts} = assets[id];
+        c.save(); c.translate(x - anchor[0], y - anchor[1]);
+        c.globalCompositeOperation = 'screen';
+        c.globalAlpha = moving ? .61 + .29 * Math.sin(t * .31 + i * 2.7) : .6;
+        for (const p of parts) part(c, p, null, 0);
+        c.restore();
+      }
       if (stream) put(c, stream.frames[moving ? Math.floor(t * stream.fps / 8) % stream.frames.length : 0], ...stream.at);
       for (const p of mobile) part(c, p, moving ? t : null, 0);
       c.restore();
@@ -89,7 +111,7 @@ const petScenery = (() => {
     // Caminhos em células de dois pixels lógicos. Escolhe o ponto acessível mais próximo
     // do alvo (por exemplo, a beira do poço). Não altera postos nem trajetórias de defesa.
     const grid = buffer(94, 150);
-    grid.scale(.25, .25); put(grid, plan.collision, 0, 0);
+    grid.scale(sx / 2, sy / 2); put(grid, plan.collision, 0, 0);
     grid.fillStyle = '#000';
     for (const o of props) if (o.obj) {
       const [rx, ry] = o.obj.radius;
@@ -130,7 +152,32 @@ const petScenery = (() => {
       if (origin !== start) steps.push([start % 94 * 2 - 11, Math.floor(start / 94) * 2 - 23]);
       return steps;
     }
-    return {props, ground, draw, path};
+    // A banca cresce com a barraca. O balcão cobre os pés de quem atende.
+    function stall(c, key, x, y, level, vendor) {
+      if (!assets[key]) return false;
+      const {parts, anchor} = assets[key], scale = (52 + level) / 320;
+      c.save(); c.translate(x, y); c.scale(scale, scale); c.translate(-anchor[0], -anchor[1]);
+      c.imageSmoothingEnabled = true;
+      c.fillStyle = 'rgba(54, 29, 20, .26)';
+      c.beginPath(); c.ellipse(170, 289, 153, 20, 0, 0, Math.PI * 2); c.fill();
+      for (const p of parts) part(c, p, null, 0);
+      c.save(); c.beginPath(); c.rect(0, 0, 320, key === 'ferreiro' ? 207 : 192); c.clip();
+      c.translate(160, key === 'ferreiro' ? 246 : 235); c.scale(6, 6);
+      vendor(c); c.restore();
+      if (level >= 6) {
+        c.fillStyle = level === 10 ? '#ffdb71' : '#f6bc68';
+        for (let i = 0; i < level - 5; i++) {
+          c.save(); c.translate(160 + (i - (level - 6) / 2) * 14, 48); c.rotate(Math.PI/4); c.fillRect(-4,-4,8,8); c.restore();
+        }
+      }
+      c.restore();
+      return true;
+    }
+    return {props, ground, draw, path, painted, stall};
   }
-  return {get};
+  // A Arena também pode estar aberta fora do mapa, inclusive com a animação parada.
+  function whenReady(key, redraw) {
+    if (!get(key)) cache.get(key)?.ready.then(() => { if (cache.get(key)?.scene) redraw(); });
+  }
+  return {get, whenReady};
 })();

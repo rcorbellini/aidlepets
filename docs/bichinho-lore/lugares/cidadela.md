@@ -1,0 +1,11 @@
+# Cidadela do céu
+
+## O ponto inicial
+
+As harpias atravessam as ruínas que flutuam entre as nuvens.
+
+## A identidade
+
+Quem olha entre os pilares vê outras ilhas. As juntas das lajes claras ainda mostram onde ficava a praça da rosa dos ventos.
+
+No jogo, veja `pet.PLACES["cidadela"]` e `PET_SCENES.cidadela`.
