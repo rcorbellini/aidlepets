@@ -1350,6 +1350,7 @@ a.petround { text-decoration: none; }
 .petskill-comum { --sk: #7d8494; }
 .petskill-raro { --sk: #3a7fd6; }
 .petskill-epico { --sk: #9a4fe0; }
+.petskill-pedra { --sk: #14343f; color: #ffcf6b; }
 .petskill-unico { --sk: #e0a020; box-shadow: inset 0 0 0 2px #8a5a00, 0 0 12px rgb(240 180 40 / .55); }
 /* a escolha única: um cartão dourado no topo dos talentos, com as três opções lado a lado (uma embaixo da outra no celular) */
 .petunique { display: grid; gap: 8px; margin: 2px 0 12px; padding: 12px; border-radius: 16px;
@@ -1368,170 +1369,6 @@ a.petround { text-decoration: none; }
 .petuniqueopt:focus-visible { outline: 2px solid var(--rar-lendario); outline-offset: 2px; }
 .petuniqueopt .petoptname { min-width: 0; }
 .petlost s { color: var(--muted); }
-/* A estrela aponta para as mesmas ofertas. O estado usa forma e texto junto do medalhão. */
-.pettalentmilestones { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px;
-  margin: 0 0 2px; padding: 0; list-style: none; }
-.pettalentmilestones li { position: relative; display: grid; justify-items: center; align-content: start; gap: 3px; min-width: 0;
-  text-align: center; color: var(--muted); }
-.pettalentmilestones li + li::before { content: ""; position: absolute; left: calc(-50% - 4px); right: 50%; top: 14px;
-  border-top: 1px solid var(--line); }
-.pettalentmilestones .petskill { z-index: 1; width: 28px; height: 28px; }
-.pettalentmilestones .petskill .petico { width: 15px; }
-.pettalentmilestones li:not(.on) .petskill { background: var(--panel); color: var(--muted); box-shadow: none; border: 1px dashed var(--muted); }
-.pettalentmilestones li[data-choice-state="disponivel"] .petskill { border: 2px solid var(--rar-lendario); color: var(--text); }
-.pettalentmilestones b { font-size: 11px; line-height: 1.15; overflow-wrap: anywhere; color: var(--text); }
-.pettalentmilestones small { font-size: 10px; }
-.pettalentpaths, .pettalentability { display: grid; gap: 8px; margin-top: 20px; padding-top: 14px; scroll-margin-top: 14px; border-top: 1px solid var(--line); }
-.pettalentpathshead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 5px 12px; }
-.pettalentpaths h4, .pettalentability h4 { margin: 0; font-size: 15px; }
-.pettalentpaths > p, .pettalentpathshead small { margin: 0; color: var(--muted); font-size: 12px; }
-.pettalentpane [data-choice-state="guardada"] .petskill { filter: grayscale(1); }
-@media (max-width: 520px) {
-  .pettalentmilestones { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 10px; }
-  .pettalentmilestones li:nth-child(4)::before { display: none; }
-}
-/* Um orçamento para as três trilhas. Os medalhões mostram a raridade, e as formas mostram a progressão. */
-.pettalenttree { display: grid; gap: 12px; min-width: 0; container: pet-talents / inline-size; }
-.pettalenttree [data-track], .pettalenttree[data-track] { --track: var(--text); }
-.pettalenttree [data-track="golpe"], .pettalenttree[data-track="golpe"] { --track: light-dark(#824637, #e2a48a); }
-.pettalenttree [data-track="tanque"], .pettalenttree[data-track="tanque"] { --track: light-dark(#2b664f, #8ad2b0); }
-.pettalenttree [data-track="arcano"], .pettalenttree[data-track="arcano"] { --track: light-dark(#59459d, #bda8f5); }
-.pettalenttree [data-track="suporte"], .pettalenttree[data-track="suporte"] { --track: light-dark(#266376, #94d3e1); }
-.pettalenttop { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 28px; padding: 6px 0 1px; }
-.pettalenttitle h3 { margin: 0; font-size: clamp(24px, 5vw, 33px); line-height: 1.1; letter-spacing: -.035em; }
-.pettalenttitle > span, .pettalentbudget small, .pettalentbudgetnotes { color: var(--muted); font-size: 12px; }
-.pettalentledger { display: grid; gap: 6px; flex: 1 1 250px; max-width: 390px; min-width: 0; }
-.pettalentbudget, .pettalentbudgetnotes { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; }
-.pettalentbudget { font-size: 15px; }
-.pettalentbudgetnotes:empty { display: none; }
-.pettalentpips { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px; }
-.pettalentpips i { height: 6px; border-radius: 2px;
-  background: linear-gradient(to right, var(--text) 0 var(--used), var(--muted) var(--used) var(--earned),
-    color-mix(in srgb, var(--text) 13%, transparent) var(--earned)); }
-.pettalentseg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-.pettalentseg button { scroll-margin-top: 12px; display: flex; align-items: center; justify-content: center; gap: 9px; min-width: 0; min-height: 58px; padding: 7px 8px;
-  border: 1px solid var(--line); border-radius: 13px; background: transparent; color: var(--text); cursor: pointer; font: inherit; text-align: start; }
-.pettalentseg button > .petico { flex: none; width: 24px; height: 24px; color: var(--track); }
-.pettalentseg button > span { display: grid; gap: 2px; min-width: 0; }
-.pettalentseg b { font-size: 15px; }
-.pettalentseg small { color: var(--muted); font-size: 11px; }
-.pettalentseg button[aria-pressed="true"] { border-color: color-mix(in srgb, var(--track) 48%, var(--line));
-  background: color-mix(in srgb, var(--track) 11%, transparent); box-shadow: inset 0 -3px color-mix(in srgb, var(--track) 65%, transparent); }
-.pettalentwork { display: grid; align-items: start; gap: 12px; min-width: 0; }
-.pettalentbranch { min-width: 0; padding: 10px; border: 1px solid color-mix(in srgb, var(--track) 22%, var(--line)); border-radius: 17px;
-  background: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--track) 15%, transparent) 1px, transparent 1.3px) 0 0 / 11px 11px,
-    linear-gradient(145deg, color-mix(in srgb, var(--track) 11%, transparent), transparent 65%); }
-.pettalentbranch ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
-.pettalentnode { display: grid; grid-template-columns: 34px minmax(0, 1fr); align-items: center; row-gap: 7px; column-gap: 8px;
-  width: 100%; height: 100%; min-height: 73px; padding: 8px; border: 1px solid var(--line); border-radius: 11px;
-  background: color-mix(in srgb, var(--panel) 88%, var(--bg)); color: var(--text);
-  font: 600 13px/1.2 system-ui, sans-serif; text-align: start; cursor: pointer; }
-.pettalentnodename { display: grid; gap: 3px; min-width: 0; overflow-wrap: anywhere; }
-.pettalentnodename small { color: var(--muted); font-size: 11px; font-weight: 500; }
-.pettalentnode .petskill { width: 34px; height: 34px; }
-.pettalentnode .petskill .petico { width: 18px; height: 18px; }
-.pettalentnode[aria-expanded="true"] { border-color: var(--muted); box-shadow: inset 0 0 0 1px var(--muted); }
-.pettalentmini { grid-column: 1 / -1; display: flex; align-items: center; gap: 2px; justify-content: flex-start; padding-left: 1px; }
-.pettalentmini i { box-sizing: border-box; flex: 0 1 9px; min-width: 0; height: 4px; background: color-mix(in srgb, var(--text) 17%, transparent); }
-.pettalentmini i.gate { flex-basis: 5px; width: 5px; height: 5px; margin: 0 2px; transform: rotate(45deg); }
-.pettalentmini i:nth-child(8) { margin-inline-start: 6px; }
-.pettalentmini i.unique { flex-basis: 9px; height: auto; background: none; color: var(--muted); font: 9px/1 system-ui, sans-serif; opacity: .55; }
-.pettalentmini i.on { background: var(--text); }
-.pettalentmini i.available { background: transparent; box-shadow: inset 0 0 0 1px var(--muted); }
-.pettalentmini i.unique:is(.on, .available) { background: none; box-shadow: none; color: var(--text); opacity: 1; }
-.pettalentdetail { display: grid; gap: 10px; min-width: 0; padding: 13px; border: 1px solid var(--line); border-radius: 17px;
-  background: color-mix(in srgb, var(--text) 4%, transparent); scroll-margin-top: 14px; }
-.pettalentdetailhead { display: flex; gap: 10px; align-items: center; min-width: 0; }
-.pettalentdetailhead .petskill { width: 40px; height: 40px; }
-.pettalentdetailhead .petskill .petico { width: 18px; height: 18px; }
-.pettalentdetailhead .pettalentback { min-height: 44px; margin-left: auto; font-size: 12px; flex: none; }
-.pettalentdetail h4, .pettalentdetail p { margin: 0; }
-.pettalentdetail h4 { font-size: 17px; overflow-wrap: anywhere; }
-.pettalentdetail p { font-size: 13px; }
-.pettalentdetailhead small, .pettalentextension > small { color: var(--muted); font-size: 12px; }
-.pettalentroute { border-block: 1px solid var(--line); padding: 3px 0; }
-.pettalentsteps { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
-/* O fio acompanha cada segmento. O intervalo do V identifica o começo da extensão. */
-.pettalentstep { position: relative; display: grid; place-items: center; align-content: center; gap: 1px;
-  min-width: 0; min-height: 47px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--text); cursor: pointer; font: inherit; }
-.pettalentstep + .pettalentstep::before { content: ""; position: absolute; right: 50%; top: 23px; width: 100%; border-top: 1px solid var(--line); pointer-events: none; }
-.pettalentstep:has(.pettalentforkmark)::after { content: ""; position: absolute; top: 35px; left: calc(50% - 5px);
-  width: 10px; height: 4px; border: 1px solid var(--muted); border-bottom: 0; border-radius: 2px 2px 0 0; }
-.pettalentforkmark { position: absolute; left: 50%; top: 33px; height: 3px; border-left: 1px solid var(--muted); }
-.pettalentstepmark { position: relative; display: inline-grid; place-items: center; width: 25px; height: 25px;
-  border: 1px solid var(--muted); border-radius: 50%; background: var(--bg); font-size: 11px; font-weight: 750; }
-.pettalentstep.gate .pettalentstepmark { width: 16px; height: 16px; border-radius: 3px; transform: rotate(45deg); }
-.pettalentstep.unique { align-content: start; padding-top: 11px; }
-.pettalentstep.unique .pettalentstepmark { border-radius: 5px; }
-.pettalentstep.unique .petico { width: 14px; height: 14px; }
-.pettalentstep.unique small { position: relative; color: var(--muted); font-size: 9px; font-weight: 600; }
-.pettalentstep[data-state="bloqueado"] .pettalentstepmark { border-style: dashed; color: var(--muted); }
-.pettalentstep[data-state="aprendido"] .pettalentstepmark { border-color: var(--text); background: var(--text); color: var(--bg); }
-.pettalentstep.unique[data-state="liberada"] .pettalentstepmark {
-  border-color: var(--rar-lendario); background: var(--panel); color: var(--text);
-}
-.pettalentjump { justify-self: start; min-height: 44px; }
-.pettalentstep[aria-pressed="true"] { background: color-mix(in srgb, var(--text) 8%, transparent); }
-.pettalentstep[aria-pressed="true"] .pettalentstepmark { outline: 1px solid var(--muted); outline-offset: 2px; }
-.pettalentextension { display: grid; grid-template-columns: minmax(0, 1fr) minmax(110px, 43%); align-items: center; padding-top: 1px; }
-.pettalentextension > small { display: flex; align-items: center; gap: 6px; padding-left: 3px; line-height: 1.15; }
-.pettalentextension > small::after { content: ""; flex: 1 1 8px; border-top: 1px dashed var(--line); }
-.pettalentnext { display: grid; gap: 7px; align-content: start; min-width: 0; font-size: 13px; }
-.pettalentnext .btn { justify-self: start; min-height: 44px; height: auto; }
-.pettalentstephead { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 3px 10px; }
-.pettalentstephead b { font-size: 14px; }
-.pettalentcost { color: var(--muted); font-size: 11px; }
-.pettalentchoices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; min-width: 0; }
-.pettalentfork { position: relative; padding-top: 12px; }
-.pettalentfork::before { content: ""; position: absolute; left: 25%; right: 25%; top: 5px; height: 8px; border: 1px solid var(--muted);
-  border-bottom: 0; border-radius: 4px 4px 0 0; }
-.pettalentfork::after { content: ""; position: absolute; left: 50%; top: 0; height: 5px; border-left: 1px solid var(--muted); }
-.pettalentchoice { display: grid; align-content: start; align-items: start; gap: 4px; min-width: 0; min-height: 44px;
-  padding: 8px; border: 1px solid var(--line); border-radius: 9px; background: transparent; color: var(--text); text-align: start;
-  font: 500 13px/1.25 system-ui, sans-serif; overflow-wrap: anywhere; }
-button.pettalentchoice { cursor: pointer; border-color: var(--muted); }
-.pettalentchoice.on { border-color: var(--muted); }
-.pettalentchoice small, .pettalentlocked { color: var(--muted); font-size: 12px; }
-.pettalentchoicehead { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.pettalentchoicehead .petskill { width: 32px; height: 32px; }
-.pettalentchoicehead .petskill .petico { width: 18px; }
-.pettalentgain { float: inline-end; margin-inline-start: 3px; color: var(--text); }
-.pettalentlocked, .pettalentchosen { display: flex; align-items: flex-start; gap: 6px; }
-.pettalentlocked .petico, .pettalentchosen .petico { width: 12px; height: 12px; flex: none; margin-top: 1px; }
-.pettalentreset { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; margin-top: 10px; }
-.pettalentreset small { font-size: 12px; }
-@media (hover: hover) {
-  .pettalentseg button:hover, .pettalentnode:hover, .pettalentstep:hover, button.pettalentchoice:hover {
-    box-shadow: inset 0 0 0 1px var(--muted);
-  }
-}
-@container pet-talents (min-width: 750px) {
-  .pettalentwork { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); align-items: stretch; }
-  .pettalentbranch { padding: 12px; }
-  .pettalentdetail { align-content: start; }
-  .pettalentdetailhead .pettalentback { display: none; }
-}
-@container pet-talents (min-width: 995px) {
-  .pettalentbranch ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-@container pet-talents (max-width: 420px) {
-  .pettalentseg { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .pettalentseg button { justify-content: flex-start; gap: 7px; padding: 6px 9px; }
-  .pettalentseg button > .petico { width: 18px; height: 18px; }
-  .pettalentseg b { font-size: 13px; }
-  .pettalentbranch { padding: 6px; }
-  .pettalentnode { grid-template-columns: 30px minmax(0, 1fr); gap: 5px; padding: 6px; }
-  .pettalentnode .petskill { width: 30px; height: 30px; }
-}
-@container pet-talents (max-width: 310px) {
-  .pettalentdetail { padding: 8px; }
-  .pettalentstepmark { width: 23px; height: 23px; font-size: 10px; }
-  .pettalentstep.gate .pettalentstepmark { width: 14px; height: 14px; }
-  .pettalentfork { grid-template-columns: minmax(0, 1fr); padding: 0 0 0 12px; }
-  .pettalentfork::before { left: 0; right: auto; top: 12px; bottom: 12px; width: 8px; height: auto;
-    border: 1px solid var(--muted); border-right: 0; border-radius: 4px 0 0 4px; }
-  .pettalentfork::after { display: none; }
-}
 /* os objetivos (19/11/2026): o chip "2/3" por cima da cena e o painel no Cuidar (barras, o feito, o prêmio em ícone, as
    dez medalhas da vida). Estado se lê sem ler: o feito é o visto num quadrado cheio; o que falta, o quadrado vazio */
 .pethudside { display: grid; justify-items: end; gap: 4px; }
@@ -2746,12 +2583,6 @@ dialog.dlg.petcalldlg { width: min(540px, calc(100vw - 24px)); }
 #boss-power-range { flex: 1; min-width: 120px; max-width: 260px; }
 /* o custo que falta, na forja do baú: em vermelho e com o quanto tem, para quem vê o botão apagado saber o que juntar */
 .petchestoptext small .petlack, .petchestoptext .petlack { color: var(--down); font-weight: 600; }
-/* o valor de verdade do talento (a entrega 1 da revisão dos talentos, 15/12/2026): os números da Ficha antes e depois, numa coluna */
-.pettalentreal { display: grid; gap: 4px; min-width: 0; }
-.pettalentrealhead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
-.pettalentrealhead b { font-size: 13px; }
-.pettalentrealhead small, .pettalentreal > small { color: var(--muted); font-size: 12px; }
-.pettalentreal .petmeterkv { grid-template-columns: minmax(0, 1fr); gap: 4px; }
 
 /* A Ruptura marca a mesma frente no mapa, no visor da cena e na agenda. */
 .petrupturepinval { display: inline-flex; align-items: center; gap: 3px; margin-left: 4px; padding: 0 5px; border-radius: 999px;

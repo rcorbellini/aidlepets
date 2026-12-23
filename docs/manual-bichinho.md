@@ -1,6 +1,6 @@
 # O manual do Bichinho
 
-Versão 2026.12.23.6. O manual do Bichinho do aidlepets: as regras do jogo, por seção. Os números são os de agora, tirados do próprio jogo.
+Versão 2026.12.23.7. O manual do Bichinho do aidlepets: as regras do jogo, por seção. Os números são os de agora, tirados do próprio jogo.
 
 ## O começo
 
@@ -360,8 +360,10 @@ somam no atributo do ramo: o 1º (+3) abre o grau III, o 2º (+5) abre os graus 
 - **A trava do grau III:** para aprender o grau III de um talento, escolha antes o primeiro nó de atributo dele. Para
   os graus IV e V, o segundo nó.
 - **O grau V** de alguns talentos tem duas versões: escolha uma.
-- **O valor de verdade:** o texto do talento diz o que ele promete. No detalhe dele na árvore, o bloco **Na Ficha** mostra o
-  que muda nos números da luta (antes e depois), hoje e com o próximo grau, depois das faixas e da potência da arena. Acima de
+- **O rascunho:** na página, os pontos postos no mapa só valem quando você toca em **Confirmar**; até lá, **Desfazer** tira o
+  último. Depois de confirmados, só voltam ao refazer a árvore. Pelo token, cada ponto vale na hora.
+- **O valor de verdade:** o texto do talento diz o que ele promete. No detalhe dele no mapa, a tabela **Na Ficha** mostra o
+  que muda nos números da luta (sem ele e com ele; hoje e com o próximo grau), depois das faixas e da potência da arena. Acima de
   50% de crítico, por exemplo, um talento de crítico rende bem menos que o texto. O talento que não muda a Ficha age na luta
   (a área, os efeitos, quem vem nele, a ajuda aos aliados).
 - **As escolhas únicas:** cada talento completo (os quatro nós) libera a próxima escolha única, na ordem: **O jeito de lutar** (Fúria, Guarda, Arcano e Dupla de Confiança); **O despertar do poder** (Estouro, Eco do elemento, Cadência e Cúpula de Emergência); **O instinto** (Caçador, Vidente, Colosso e Tomar a Frente); **A lenda** (Fênix, Ampulheta e Titã); **A ascensão** (Sol, Lua, Estrela-guia e Maré de Socorro); **O mito** (Dragão, Oráculo, Montanha, Último de Pé e Chamado de Volta).

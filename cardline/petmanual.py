@@ -19,7 +19,7 @@ import re
 from . import pet, petarena, petcall, pethora, petlive, petnoite, petreunion, petsessions, petchest, petdefense, petdex, petgear, petgoals, petlair, petlegacy, petleague, petpower
 from . import petbehavior, petbond, petidentity, petlean, petmind, petmoments, petranch, petreunion, petshop, petskills, pettalents
 
-VERSION = "2026.12.23.6"  # suba a cada revisão do texto (os programas usam para saber que precisam reler)
+VERSION = "2026.12.23.7"  # suba a cada revisão do texto (os programas usam para saber que precisam reler)
 PATH = "/api/pet/manual"
 
 
@@ -423,8 +423,10 @@ somam no atributo do ramo: {gates}.
 - **A trava do grau III:** para aprender o grau III de um talento, escolha antes o primeiro nó de atributo dele. Para
   os graus IV e V, o segundo nó.
 - **O grau V** de alguns talentos tem duas versões: escolha uma.
-- **O valor de verdade:** o texto do talento diz o que ele promete. No detalhe dele na árvore, o bloco **Na Ficha** mostra o
-  que muda nos números da luta (antes e depois), hoje e com o próximo grau, depois das faixas e da potência da arena. Acima de
+- **O rascunho:** na página, os pontos postos no mapa só valem quando você toca em **Confirmar**; até lá, **Desfazer** tira o
+  último. Depois de confirmados, só voltam ao refazer a árvore. Pelo token, cada ponto vale na hora.
+- **O valor de verdade:** o texto do talento diz o que ele promete. No detalhe dele no mapa, a tabela **Na Ficha** mostra o
+  que muda nos números da luta (sem ele e com ele; hoje e com o próximo grau), depois das faixas e da potência da arena. Acima de
   50% de crítico, por exemplo, um talento de crítico rende bem menos que o texto. O talento que não muda a Ficha age na luta
   (a área, os efeitos, quem vem nele, a ajuda aos aliados).
 - **As escolhas únicas:** cada talento completo (os quatro nós) libera a próxima escolha única, na ordem: {paths}.
