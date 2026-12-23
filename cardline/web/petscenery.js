@@ -25,7 +25,7 @@ const petScenery = (() => {
       atlas.src = dir + plan.atlas;
       await atlas.decode();
       if (cache.get(key) !== entry) return;
-      entry.scene = compile(plan, atlas);
+      entry.scene = compile(plan, atlas, key);
       if ((S.pet?.pet?.scene.place || 'rancho') === key) petFrame(); // também no modo parado
     }).catch(error => {
       console.warn('Mantendo o desenho anterior do lugar.', error);
@@ -34,7 +34,71 @@ const petScenery = (() => {
     return null;
   }
 
-  function compile(plan, atlas) {
+  // As frestas seguem a pintura. Só o material incandescente recebe o pulso de lava.
+  function volcano(floor, props) {
+    const braziers = [[152,186], [351,143], [559,124], [267,1187], [754,1187]];
+    const ribbons = [];
+    for (const [x, y, w, h, speed] of [[592,15,354,126,1], [855,137,77,112,3],
+      [821,243,197,72,1], [945,315,71,185,3], [0,500,65,423,2], [401,1370,247,166,1]]) {
+      const pixels = floor.getImageData(x, y, w, h).data;
+      for (let j = 0; j < h; j += 5) for (let i = 0; i < w; i += 5) {
+        const k = (j * w + i) * 4;
+        if (pixels[k] > 229 && pixels[k+1] > 63 && pixels[k+2] < 78) {
+          const along = speed === 1 ? i + j : j + Math.round(6 * Math.sin(i * .2));
+          ribbons.push([x+i, y+j, Math.floor(along / 5), speed]);
+        }
+      }
+    }
+    const shrub = props.find(o => o.kind === 'bush');
+    function heat(c, t) {
+      c.save();
+      c.fillStyle = '#ffdf57';
+      c.globalAlpha = .52;
+      for (const [x,y,phase,speed] of ribbons) {
+        if (((phase - t * speed) & 15) < 2) c.fillRect(x, y, 5, 6);
+      }
+      c.globalAlpha = 1;
+      for (const [x,y] of braziers) {
+        for (let i = 0; i < 5; i++) {
+          const age = (t + x + 7*i) % 17;
+          const u = x + (i-2)*5 + Math.round(4*Math.sin((t+i)*.8));
+          const h = 5 + Math.round(6*(1 + Math.sin(i*5 + t*.9))) + (i === 2 ? 10 : 0);
+          c.fillStyle = '#ff7409'; c.fillRect(u, y-h, 5, h);
+          c.fillStyle = '#ffea71'; c.fillRect(u, y-h*.55, 5, Math.ceil(h*.55));
+          c.fillStyle = age < 9 ? '#ffcf46' : '#fa601c';
+          c.fillRect(u + Math.round(age*.6), y-18-age*3, 3, 4);
+        }
+      }
+      c.restore();
+    }
+    // A mariposa pousa na moita e na flor da encosta. O focinho a espanta.
+    function air(c, t, moving) {
+      if (!shrub) return;
+      const tick = moving ? t : 0;
+      const phase = tick % 112;
+      const trip = Math.max(0, Math.min(1, (phase - 21) / 32, (104 - phase) / 30));
+      const flight = moving && shrub.startled != null ? (t - shrub.startled) / 30 : -1;
+      const lift = flight >= 0 && flight < 1 ? Math.sin(flight * Math.PI) : 0;
+      const u = (1 - Math.cos(trip * Math.PI)) / 2;
+      const x = Math.round(shrub.x + (168 - shrub.x)*u + 8*lift);
+      const y = Math.round(shrub.y - 20 - 9*u - Math.sin(u*Math.PI)*15 - 13*lift);
+      const wing = trip > 0 && trip < 1 || lift > 0 ? [2,5,4,1][tick % 4] : 2;
+      c.save(); c.translate(x, y);
+      for (const side of [-1,1]) {
+        c.save(); c.scale(side, 1);
+        c.fillStyle = '#432540'; c.fillRect(0,-3,wing+1,4); c.fillRect(1,1,2,2);
+        c.fillStyle = '#ffce77'; c.fillRect(1,-2,wing,2);
+        c.fillStyle = '#fff5d9'; c.fillRect(wing,-2,1,1);
+        c.fillStyle = '#ef8244'; c.fillRect(1,1,1,1);
+        c.restore();
+      }
+      c.fillStyle = '#321f32'; c.fillRect(0,-2,1,5);
+      c.restore();
+    }
+    return {heat, air};
+  }
+
+  function compile(plan, atlas, key) {
     const { rects, assets, layers, stream } = plan;
     const buffer = (w, h) => {
       const cv = document.createElement('canvas');
@@ -73,15 +137,16 @@ const petScenery = (() => {
         floor.beginPath(); floor.ellipse(x, y, rx * radius, ry * radius, 0, 0, Math.PI * 2); floor.fill();
       }
       // Máscara em unidades lógicas, com a mesma origem inteira de petMaskCovers.
-      const left = Math.floor((x - ax) / 2), top = Math.floor((y - ay) / 2);
+      const left = Math.floor((x - ax) * sx), top = Math.floor((y - ay) * sy);
       const extent = n => Math.max(...obj.parts.map(p => p.at[n] + rects[p.file][2 + n]));
-      const mask = buffer(Math.ceil(extent(0) / 2) + 1, Math.ceil(extent(1) / 2) + 1);
-      mask.scale(.5, .5); mask.translate(x - ax - left * 2, y - ay - top * 2);
+      const mask = buffer(Math.ceil(extent(0) * sx) + 1, Math.ceil(extent(1) * sy) + 1);
+      mask.scale(sx, sy); mask.translate(x - ax - left / sx, y - ay - top / sy);
       for (const p of obj.parts) part(mask, p, null, 0);
-      return { kind: obj.role, x: x / 2, y: y / 2, r: i * 7, obj, left, top, mask: mask.canvas };
+      return { kind: obj.role, x: x * sx, y: y * sy, r: i * 7, obj, left, top, mask: mask.canvas };
     });
     for (const {role, point: [x, y]} of plan.contacts) props.push({kind: role, x: x * sx, y: y * sy, contact: [x * sx, y * sy]});
 
+    const forge = key === 'vulcao' ? volcano(floor, props) : null;
     function ground(c, t, moving) {
       c.save(); c.scale(sx, sy);
       if (painted) c.imageSmoothingEnabled = true;
@@ -95,13 +160,14 @@ const petScenery = (() => {
         for (const p of parts) part(c, p, null, 0);
         c.restore();
       }
+      if (moving) forge?.heat(c, t);
       if (stream) put(c, stream.frames[moving ? Math.floor(t * stream.fps / 8) % stream.frames.length : 0], ...stream.at);
       for (const p of mobile) part(c, p, moving ? t : null, 0);
       c.restore();
     }
     function draw(c, o, t, moving) {
       const [ax, ay] = o.obj.anchor;
-      c.save(); c.scale(.5, .5); c.translate(o.x * 2 - ax, o.y * 2 - ay);
+      c.save(); c.scale(sx, sy); c.translate(o.x / sx - ax, o.y / sy - ay);
       for (const p of o.obj.parts) {
         if (p.role === 'fruit' && o.pickedUntil > t) continue;
         part(c, p, moving ? t : null, o.r);
@@ -115,7 +181,7 @@ const petScenery = (() => {
     grid.fillStyle = '#000';
     for (const o of props) if (o.obj) {
       const [rx, ry] = o.obj.radius;
-      grid.beginPath(); grid.ellipse(o.x * 2, o.y * 2, rx + 3, ry + 2, 0, 0, Math.PI * 2); grid.fill();
+      grid.beginPath(); grid.ellipse(o.x / sx, o.y / sy, rx + 1.5 / sx, ry + 1 / sy, 0, 0, Math.PI * 2); grid.fill();
     }
     const pixels = grid.getImageData(0, 0, 94, 150).data;
     function open(k) {
@@ -173,7 +239,7 @@ const petScenery = (() => {
       c.restore();
       return true;
     }
-    return {props, ground, draw, path, painted, stall};
+    return {props, ground, draw, path, painted, stall, air: forge?.air};
   }
   // A Arena também pode estar aberta fora do mapa, inclusive com a animação parada.
   function whenReady(key, redraw) {
