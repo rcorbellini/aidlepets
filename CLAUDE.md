@@ -43,10 +43,13 @@ Cardline. O resto deste arquivo é o roteiro de sempre, que veio de lá: onde el
    Mudou um número ou uma fórmula do bichinho (o balanceamento, a economia de qualquer recurso, o que um prêmio paga ou
    o que um item faz no bichinho)? Criou um recurso ou um evento (pedido do dono, 20/12/2026: só com a autorização dele)?
    O teste `tests/numeros/` quebra e diz o que mudou. Se foi de propósito, grave a fotografia nova
-   (`uv run python scripts/ci/numeros.py --gravar`) e suba o `petmetrics.BALANCE`: o PR passa a esperar a aprovação do dono.
+   (`uv run python scripts/ci/numeros.py --gravar`): o PR passa a esperar a aprovação do dono.
 4. Faça um commit por funcionalidade, com título e corpo em PT-BR (o que muda para quem usa e o porquê). Termine a
    mensagem com as linhas de atribuição que a sessão indicar. A pasta `data/` nunca entra (veja Segurança).
    **A main só recebe PR** (desde 19/12/2026, pedido do dono): crie um branch, faça o push dele e abra o PR para a `main`.
+   Preencha o campo **"Para o changelog"** do modelo (`Novo:`, `Mudou:`, `Consertado:` ou `nada`): a publicação junta os
+   campos no Changelog do jogo e dá as versões do manual, do contrato e do equilíbrio. Não edite o
+   `bichinho-changelog.json` nem suba versão no PR (era o que fazia todo PR conflitar, 23/12/2026).
    A esteira (`.github/workflows/testes.yml`) roda as 13 baterias, cada uma num check, e o merge só sai com o check "Testes"
    verde. O PR que muda a fotografia dos números (`tests/numeros/`), as metas dos chefões e do triângulo ou a própria
    esteira, a publicação, as contas ou as dependências espera a aprovação do dono (`.github/CODEOWNERS`): nesse caso, não faça o merge; avise o dono e deixe com ele.
@@ -63,10 +66,9 @@ Cardline. O resto deste arquivo é o roteiro de sempre, que veio de lá: onde el
    inner source"): só se publica um commit que já está na `origin/main` (o merge do PR), nunca um branch nem um commit
    local. A `main` deste PC nunca fica à frente nem divergente da `origin/main`: nada de commit direto nela, e ela só anda
    com `git pull --ff-only`. Mexeu no bichinho? Antes de publicar, revise o **contrato das
-   automações** (`cardline/petopenapi.py`, servido em `GET /api/pet/openapi`): o texto ainda é verdade, a `VERSION`
-   subiu e o `docs/openapi-bichinho.json` foi gerado de novo (`scripts/openapi_bichinho.py`, `docs/operacao.md`). E o
+   automações** (`cardline/petopenapi.py`, servido em `GET /api/pet/openapi`): o texto ainda é verdade e o `docs/openapi-bichinho.json` foi gerado de novo (`scripts/openapi_bichinho.py`, `docs/operacao.md`). E o
    **manual do jogador** (`cardline/petmanual.py`, Mais → Manual e `GET /api/pet/manual`): `scripts/manual_bichinho.py
-   --conferir` aponta as seções cujo código mudou; revise, suba a `VERSION` e gere o `docs/manual-bichinho.md`.
+   --conferir` aponta as seções cujo código mudou; revise e gere o `docs/manual-bichinho.md`.
 6. A resposta final é curta e organizada: o que mudou para quem usa, o que depende do dono (contas externas,
    decisões) e os commits.
 
@@ -109,7 +111,7 @@ Cardline. O resto deste arquivo é o roteiro de sempre, que veio de lá: onde el
   elemento que muda, as formas, o treino com mini jogo, os lugares, as lutas e a morte; o tempo anda quando alguém olha e
   na varredura da agenda, `sweep`), `petbrain.py` (a rede de neurônios que disparam, em numpy, que decide o que ele faz e
   aprende com cada cuidado; o gacha das pipelines e a reserva ficam no `pet.py`, em `derive`) e `petart.py` (os sprites de 24×24 no estilo dos 16 bits, com nove corpos), `petgear.py` (o equipamento e o baú
-  da conta), `petdefense.py` (a defesa dos lugares: o tower defense sem fim, que anda sozinho como os jogos idle), `petreport.py` (o boletim da hora no diário: a defesa, a caça, o chefão e a Arena, com os números em `pet_events.data`), `petmetrics.py` (as métricas do equilíbrio: o fluxo de tudo o que entra e sai, as rodadas da defesa com o placar de cada bichinho, a foto do dia e o uso; a leitura é o `scripts/bichinho_painel.py`; suba o `BALANCE` a cada mudança de número ou de regra), `petopenapi.py` (o contrato das automações, em `GET /api/pet/openapi`: revise a cada mudança no bichinho), `petbirth.py` (o Nascimento: os traços de dois lados do ovo, nunca bônus, a terra natal, os tempos e onde o jeito rende em estrelas; a
+  da conta), `petdefense.py` (a defesa dos lugares: o tower defense sem fim, que anda sozinho como os jogos idle), `petreport.py` (o boletim da hora no diário: a defesa, a caça, o chefão e a Arena, com os números em `pet_events.data`), `petmetrics.py` (as métricas do equilíbrio: o fluxo de tudo o que entra e sai, as rodadas da defesa com o placar de cada bichinho, a foto do dia e o uso; a leitura é o `scripts/bichinho_painel.py`; o `BALANCE` sai na publicação quando a fotografia dos números muda, `petversions.py`), `petopenapi.py` (o contrato das automações, em `GET /api/pet/openapi`: revise a cada mudança no bichinho), `petbirth.py` (o Nascimento: os traços de dois lados do ovo, nunca bônus, a terra natal, os tempos e onde o jeito rende em estrelas; a
   régua em `scripts/bichinho_vocacao.py`), `petmoments.py` (os Momentos Formadores: o detector no desafio e no ciclo da
   Arena, a escolha sem volta que move os eixos e deixa uma Marca de dois lados, e ele decidindo sozinho quando o prazo acaba), `petlean.py` (o motor
   das inclinações: os traços e as Marcas mudam a decisão na arena, no desafio, na defesa, nos chefões e na expedição, nunca

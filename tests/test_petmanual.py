@@ -50,7 +50,7 @@ def test_the_html_is_escaped_and_keeps_the_short_markdown():
 
 def test_the_manual_in_git_is_the_one_the_code_serves():
     saved = (ROOT / "docs" / "manual-bichinho.md").read_text()
-    assert saved == petmanual.markdown(), "o manual mudou: revise cardline/petmanual.py, suba a VERSION e rode scripts/manual_bichinho.py"
+    assert saved == petmanual.markdown(), "o manual mudou: revise cardline/petmanual.py e rode scripts/manual_bichinho.py"
 
 
 def test_the_page_and_the_token_read_the_manual(settings):

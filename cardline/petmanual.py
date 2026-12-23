@@ -7,7 +7,7 @@ e expor eles via rota pros agente").
 
 Os números saem das constantes do jogo (os f-strings abaixo), então um preço ou um limite que muda aparece sozinho. O
 texto não: cada seção diz de que módulos ela fala (`sources`), e `scripts/manual_bichinho.py --conferir` lista os
-commits nesses módulos desde a última revisão do manual. Mudou o jogo, revise a seção, suba `VERSION` e rode
+commits do branch nesses módulos. Mudou o jogo, revise a seção e rode
 `scripts/manual_bichinho.py` (a rotina de publicação, em `docs/operacao.md`, pede isso). O `docs/manual-bichinho.md`
 é a cópia no git, para o diff mostrar o que mudou para quem joga."""
 from __future__ import annotations
@@ -17,9 +17,9 @@ import math
 import re
 
 from . import pet, petarena, petcall, pethora, petlive, petnoite, petreunion, petsessions, petchest, petdefense, petdex, petgear, petgoals, petlair, petlegacy, petleague, petpower
-from . import petbehavior, petbond, petidentity, petlean, petmind, petmoments, petranch, petreunion, petshop, petskills, petsupport, pettalents
+from . import petbehavior, petbond, petidentity, petlean, petmind, petmoments, petranch, petreunion, petshop, petskills, petsupport, pettalents, petversions
 
-VERSION = "2026.12.23.10"  # suba a cada revisão do texto (os programas usam para saber que precisam reler)
+VERSION = petversions.of("manual")  # a publicação dá a nova quando o texto muda (os programas usam para saber que precisam reler)
 PATH = "/api/pet/manual"
 
 

@@ -50,11 +50,10 @@ def test_every_action_the_pet_understands_is_in_the_catalog():
 
 
 def test_the_contract_in_git_is_the_one_the_code_serves(app):
-    """`docs/openapi-bichinho.json` é o contrato revisado: mudou o jogo, rode `scripts/openapi_bichinho.py`, revise o diff
-    e suba a VERSION."""
+    """`docs/openapi-bichinho.json` é o contrato revisado: mudou o jogo, rode `scripts/openapi_bichinho.py`, revise o diff."""
     served = json.loads(json.dumps(petopenapi.spec(app), ensure_ascii=False))
     saved = json.loads((ROOT / "docs" / "openapi-bichinho.json").read_text())
-    assert served == saved, "o contrato mudou: revise cardline/petopenapi.py, suba a VERSION e rode scripts/openapi_bichinho.py"
+    assert served == saved, "o contrato mudou: revise cardline/petopenapi.py e rode scripts/openapi_bichinho.py"
 
 
 def test_the_token_reads_the_contract_and_the_automatic_docs_are_gone(settings):

@@ -130,7 +130,7 @@ def test_the_publish_pipeline_closes_the_version_only_after_a_real_publication()
     job = re.search(r"^  versao:\n((?:    .*\n|\s*\n)+)", text, re.MULTILINE).group(1)
     assert "needs.publicar.outputs.resultado == 'publicado'" in job
     assert "runs-on: ubuntu-latest" in job and "self-hosted" not in job
-    assert "needs: [autor, publicar, versao]" in text  # a issue conta a release (ou que ela não saiu)
+    assert "needs: [autor, changelog, publicar, versao]" in text  # a issue conta a release (ou que ela não saiu)
 
 
 def test_the_open_version_pipeline_never_checks_out_code():

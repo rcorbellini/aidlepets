@@ -3,6 +3,7 @@
 #   1. extrai o commit em ~/aidlepets-releases/<commit> (`git archive`, da pasta onde o script roda) e
 #      confere se ele abre com a configuração da casa (o cardline.toml e o data/config.toml): se não abre, para aqui;
 #   2. roda a suíte DENTRO da cópia e confere o contrato das automações (`scripts/openapi_bichinho.py --conferir`);
+#      e grava na cópia as versões do manual, do contrato e do equilíbrio e o changelog dos PRs (`scripts/ci/carimbar.py`);
 #   3. espera a fila (`runs` e `jobs`) esvaziar: reiniciar no meio de uma pipeline a deixa interrompida;
 #   4. se o SCHEMA_VERSION subiu, faz o backup do banco pela API do SQLite em data/cardline-antes-v<N>.db;
 #   5. aponta o drop-in para a cópia, `daemon-reload`, `restart` e confere (serviço ativo, página 200, esquema);
@@ -106,6 +107,12 @@ passo "2. Testes e contrato das automações na cópia"
   TZ=UTC PYTHONPATH="$DEST" PYTHONSAFEPATH=1 "$PY" -m pytest -q -p no:cacheprovider
   PYTHONPATH="$DEST" PYTHONSAFEPATH=1 "$PY" scripts/openapi_bichinho.py --conferir
 )
+
+# ---------- 2b. as versões e o changelog, só na cópia ----------
+# depois da suíte: os testes comparam os arquivos do git, sem carimbo. O AIDLEPETS_MUDANCAS são os campos dos PRs (a esteira os
+# junta); sem ele, na mão, os PRs ficam para a próxima publicação pela issue
+passo "2b. As versões e o changelog"
+PYTHONSAFEPATH=1 "$PY" "$DEST/scripts/ci/carimbar.py" "$DEST" "$ATIVA" ${AIDLEPETS_MUDANCAS:+--mudancas "$AIDLEPETS_MUDANCAS"}
 
 # ---------- 3. a fila vazia ----------
 passo "3. Esperar a fila vazia (até ${FILA_ESPERA}s)"

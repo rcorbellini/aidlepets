@@ -4,9 +4,8 @@
     uv run python scripts/ci/areas.py --base origin/main   # na máquina
 
 Mostra, por seção (os testes do balanceamento e da economia, a esteira), os arquivos que o PR mudou; quando a fotografia
-dos números mudou (`tests/numeros/`), o que mudou número a número; e avisa quando o equilíbrio mudou sem subir o
-`petmetrics.BALANCE` (a regra do CLAUDE.md: "suba o `BALANCE` a cada mudança de número ou de regra"). Só informa: quem trava
-o merge é a proteção da main, com a aprovação do code owner.
+dos números mudou (`tests/numeros/`), o que mudou número a número (a versão do equilíbrio sai na publicação,
+`scripts/ci/carimbar.py`). Só informa: quem trava o merge é a proteção da main, com a aprovação do code owner.
 """
 
 from __future__ import annotations
@@ -67,13 +66,10 @@ def main() -> int:
     import numeros
 
     photos = [f for f in changed if f.startswith("tests/numeros/") and f.endswith(".json")]
-    renewed = []  # as fotografias que já existiam e mudaram (a primeira não pede subir o BALANCE)
     numbers: list[str] = []  # o que muda nas fotografias: o comentário no PR leva só isto
     for path in photos:
         old = subprocess.run(["git", "show", f"{base}:{path}"], cwd=ROOT, capture_output=True, text=True)
         before = json.loads(old.stdout) if old.returncode == 0 else {}
-        if before and path.endswith(("balanceamento.json", "fichas.json", "premios.json", "efeitos.json", "recursos.json", "eventos.json")):
-            renewed.append(path)
         after = json.loads((ROOT / path).read_text(encoding="utf-8")) if (ROOT / path).exists() else {}
         diff = numeros.differences(before, after, limit=25)
         part = ["", f"**O que muda em `{path}`** ({len(diff)} {'linha' if len(diff) == 1 else 'linhas'}):", ""]
@@ -81,16 +77,6 @@ def main() -> int:
         lines += part
         if diff:
             numbers += part
-    if renewed:
-        bump = subprocess.run(["git", "diff", base, "HEAD", "--", "cardline/petmetrics.py"], cwd=ROOT,
-                              capture_output=True, text=True).stdout
-        if not re.search(r"^\+BALANCE = ", bump, re.M):
-            note = ("O equilíbrio mudou (a fotografia é nova) e o `petmetrics.BALANCE` não subiu. Suba a versão: o painel "
-                    "compara o antes e o depois por ela.")
-            lines += ["", f"> ⚠️ {note}"]
-            numbers += ["", f"> ⚠️ {note}"]
-            print(f"::warning file=cardline/petmetrics.py::{note}")
-
     text = "\n".join(lines) + "\n"
     import resumo  # a pasta scripts/ci entra no caminho por ser a do próprio script
     resumo.write(text, "\n".join(["### 📸 A fotografia dos números", *numbers]) + "\n" if numbers else None)

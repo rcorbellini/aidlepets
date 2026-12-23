@@ -6,7 +6,7 @@ boletim da hora no diário (`petreport`).
 O esqueleto (os caminhos, os métodos, os corpos) sai do próprio FastAPI, então rota nova aparece sozinha; o texto de
 cada uma é escrito aqui (`GUIDE`, `ACTIONS`). Os testes (`tests/test_petopenapi.py`) barram rota do escopo sem texto,
 ação do `pet.act` fora do catálogo e o arquivo `docs/openapi-bichinho.json` diferente do que o código gera: mudou o
-jogo, revise o texto, suba `VERSION` e rode `scripts/openapi_bichinho.py` (a rotina de publicação, em
+jogo, revise o texto e rode `scripts/openapi_bichinho.py` (a rotina de publicação, em
 `docs/operacao.md`, pede isso)."""
 from __future__ import annotations
 
@@ -15,9 +15,9 @@ import re
 
 from fastapi.openapi.utils import get_openapi
 
-from . import auth
+from . import auth, petversions
 
-VERSION = "2026.12.23.10"  # suba quando o contrato mudar (rota, corpo, ação, campo da resposta ou o texto do guia)
+VERSION = petversions.of("contrato")  # a publicação dá a nova quando o contrato muda (rota, corpo, ação, campo ou o texto do guia)
 CHARGE_REPLAY = (" Nas reprises novas, `replay.charge` tem uma lista por lutador, na ordem do time. Cada mudança traz "
                  "[segundo, fração de garra de 0 a 1] e, quando há gasto, um terceiro valor com a fração antes do poder.")
 SCOPE = "bichinho"
