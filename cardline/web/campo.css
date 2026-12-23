@@ -341,10 +341,199 @@ details.petmore.petresourcefold > summary { width: 100%; }  /* o `max-content` d
 .petmilestonestage.prar:not(.prar-comum) { border-radius: 0; background: var(--dither), var(--win) !important; box-shadow: var(--step) !important; }
 .petmilestonestage.prar .petmilestonepiece > .petgearimg { background: none; box-shadow: none; }
 
-/* a trilha marcada na Ficha de talentos: o contorno inteiro na cor dela, sem a faixa embaixo */
-.pettalentseg button { border-radius: 6px; }
-.pettalentseg button[aria-pressed="true"] { border-color: var(--ink); background: color-mix(in srgb, var(--track) 22%, var(--panel-2));
-  box-shadow: 0 0 0 1px var(--ink), inset 0 0 0 2px var(--track); }
+/* ---- os Talentos: o mapa (23/12/2026, o dono escolheu a opção A): os quatro galhos lado a lado e o detalhe à direita. O âmbar
+   é só onde dá para gastar; a janela cheia é o que ele já tem, e a de papel, o que falta (docs/design.md, "O mapa dos talentos") ---- */
+.ptal { container: ptal / inline-size; display: grid; gap: 14px; min-width: 0; font-size: 14px; line-height: 1.4; }
+.ptal *, .ptal *::before, .ptal *::after { box-sizing: border-box; min-width: 0; }
+.ptal button { font-family: inherit; }
+.ptal button:focus-visible { outline: 3px solid var(--fill); outline-offset: 2px; }
+.ptal h4 { margin: 0; font: 400 21px/1 var(--pixel); letter-spacing: .01em; }
+.ptal h4 small { font: 400 12px/1.3 var(--body); color: var(--muted); margin-left: 4px; }
+.ptal p { margin: 0; }
+.ptal small { font-size: 12px; }
+.ptal [data-track="golpe"], .ptal .t-golpe { --track: #a3482f; --trackink: light-dark(#a3482f, #e2a48a); }
+.ptal [data-track="tanque"], .ptal .t-tanque { --track: #2b664f; --trackink: light-dark(#2b664f, #8ad2b0); }
+.ptal [data-track="arcano"], .ptal .t-arcano { --track: #59459d; --trackink: light-dark(#59459d, #bda8f5); }
+.ptal [data-track="suporte"], .ptal .t-suporte { --track: #266376; --trackink: light-dark(#266376, #94d3e1); }
+/* a janela: o desenho de 9 em pixel inteiro (27, 36 ou 45), na cor cheia da raridade; de papel enquanto não tem ponto */
+.ptal-win { --w: #6b7280; display: grid; place-items: center; flex: none; width: 42px; height: 42px; margin: 2px; color: #fff; background: var(--dither), var(--w); box-shadow: var(--step2); }
+.ptal-win .petico { width: 27px; }
+.ptal-win.t-raro { --w: #2f6fc4; } .ptal-win.t-epico { --w: #7d3cc4; } .ptal-win.t-unico { --w: #b87a0a; } .ptal-win.t-pedra { --w: #14343f; color: #ffcf6b; }
+.ptal-win.off { background: var(--panel-2); color: var(--muted); }
+/* os pontos: quantos há para gastar e para onde foram os outros, na cor de cada galho */
+.ptal-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; min-height: 42px; }
+.ptal-head .error { flex-basis: 100%; }
+#app .ptal-points { display: flex; align-items: center; gap: 10px; margin: 0; font: 600 14px/1.25 var(--body); }
+.ptal-points > b { font: 400 46px/.8 var(--pixel); }
+.ptal-points small { display: block; color: var(--muted); font-weight: 400; }
+.ptal-meter { flex: 1 1 260px; display: flex; height: 26px; border: 2px solid var(--ink); border-radius: 5px; overflow: hidden; background: var(--panel-2); }
+.ptal-meter i { flex: 0 1 0; container-type: inline-size; display: grid; place-items: center; overflow: hidden; background: var(--track); color: #fff; font-style: normal; }
+.ptal-meter i + i { border-left: 2px solid var(--ink); }
+.ptal-meter span { font: 400 16px/1 var(--pixel); white-space: nowrap; }
+@container (max-width: 74px) { .ptal-meter span { display: none; } }
+.ptal-meter .free { background: repeating-linear-gradient(135deg, var(--fill) 0 4px, color-mix(in srgb, var(--fill) 55%, var(--panel)) 4px 8px); }
+.ptal-meter .wait { background: var(--panel-2); }
+.ptal-draft { display: flex; gap: 10px; }
+.ptal .ptal-saving { font-weight: 600; }
+.ptal .at-detail { display: none; }
+.ptal-map { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 16px; }
+.ptal-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.ptal-col { display: grid; align-content: start; gap: 8px; padding: 0 8px 8px; border: 2px solid var(--ink); border-radius: 8px;
+  background: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--trackink) 22%, transparent) 1px, transparent 1.3px) 0 0 / 9px 9px, color-mix(in srgb, var(--trackink) 9%, var(--panel)); }
+.ptal-branch { display: flex; align-items: center; gap: 8px; margin: 0 -8px; min-height: 42px; padding: 0 10px; border: 0; border-radius: 5px 5px 0 0; background: var(--track); color: #fff; cursor: pointer; }
+.ptal-branch .petico { width: 18px; }
+.ptal-branch b { flex: 1; text-align: left; font: 400 23px/1 var(--pixel); }
+.ptal-branch span { font: 400 25px/1 var(--pixel); }
+/* a régua do galho, com cada pedra-chave no ponto em que abre */
+.ptal-trunk { position: relative; height: 60px; margin: 2px 20px 0 4px; }
+.ptal-trunk::before { content: ""; position: absolute; inset: 18px 0 auto; height: 10px; border: 2px solid var(--ink); background: var(--panel); }
+.ptal-trunk > i { position: absolute; left: 2px; top: 20px; height: 6px; max-width: calc(100% - 4px); background: var(--track); }
+.ptal-trunk.none { display: grid; place-items: center; margin-inline: 0; color: var(--muted); }
+.ptal-trunk.none::before { content: none; }
+.ptal-stone { position: absolute; top: 0; width: 46px; margin-left: -23px; padding: 0; border: 0; background: none; color: var(--text); display: grid; justify-items: center; gap: 3px; cursor: pointer; }
+.ptal-stone .ptal-win { width: 40px; height: 40px; }
+.ptal-stone small { font-size: 11px; line-height: 1; }
+.ptal-stone[aria-pressed="true"] .ptal-win { outline: 3px solid var(--fill); outline-offset: 3px; }
+.ptal-col ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+.ptal-node { position: relative; display: grid; justify-items: center; align-content: start; gap: 5px; width: 100%; height: 100%; min-height: 92px; padding: 7px 2px 5px;
+  border: 2px solid transparent; border-radius: 6px; background: none; color: var(--text); font-size: 13px; line-height: 1.12; cursor: pointer; }
+.ptal-node b { font-weight: 600; }
+.ptal-node.none b { color: var(--muted); font-weight: 500; }
+.ptal-node[aria-pressed="true"] { background: var(--panel); border-color: var(--ink); }
+@media (hover: hover) { .ptal-node:hover, .ptal-abilities button:hover { background: color-mix(in srgb, var(--panel) 70%, transparent); } }
+/* o selo no canto: o + (dá para gastar) e a estrela (completo) */
+.ptal-node:is(.can, .full)::after, .ptal-stone.can::after { content: "+"; position: absolute; left: calc(50% + 14px); top: 1px; width: 18px; height: 18px;
+  font: 400 20px/15px var(--pixel); text-align: center; background: var(--fill); color: var(--fill-ink); box-shadow: 0 0 0 2px var(--ink); }
+.ptal-node.full::after { content: "★"; font: 12px/18px sans-serif; background: #b87a0a; color: #fff; }
+.ptal-stone.can::after { top: -5px; }
+.ptal-bar { display: flex; gap: 1px; padding: 2px; background: var(--ink); }
+.ptal-bar i { width: 5px; height: 6px; background: var(--panel); }
+.ptal-bar i.on { background: var(--meter); }
+.ptal-bar i.next { background: var(--fill); }
+.ptal-bar i.fresh { background: var(--fill-lo); }
+.ptal-node.full .ptal-bar i.on { background: #ffcf6b; }
+.ptal-right { display: grid; grid-template-rows: 1fr auto; gap: 18px; }
+.ptal-detail { display: grid; align-content: start; gap: 12px; padding: 14px; border: 1px solid var(--ink); border-radius: 8px; background: var(--panel); box-shadow: var(--sheet); scroll-margin: 14px 0 110px; }
+.ptal-detailhead { display: flex; align-items: center; gap: 12px; }
+.ptal-detailhead .ptal-win { width: 60px; height: 60px; }
+.ptal-detailhead .petico { width: 45px; }
+.ptal-detailhead h4 { font-size: 28px; }
+.ptal-detailhead small { display: block; margin-top: 4px; color: var(--muted); }
+/* a trilha do talento (23/12/2026, o dono sobre a fila de caixas: "ainda acho que dá pra melhorar"): cada parada pinta o trecho do
+   trilho que chega nela; o próximo passo é o maior e o único em âmbar */
+.ptal-trail { list-style: none; margin: 2px 0 0; padding: 0; display: flex; max-width: 440px; min-height: 66px; }
+.ptal-trail li { --rail: var(--panel-2); flex: 28 1 0; position: relative; display: grid; justify-items: center; align-content: start; grid-template-rows: 36px auto; align-items: center; }
+.ptal-trail li + li::before { content: ""; position: absolute; right: 50%; top: 14px; width: 115%; height: 8px; border-block: 2px solid var(--ink); background: var(--rail); }
+.ptal-trail li.gate { flex-grow: 25; }
+.ptal-trail li.next { flex-grow: 38; }
+.ptal-trail li.on { --rail: var(--track); }
+.ptal-trail li.fresh { --rail: var(--fill-lo); }
+.ptal-trail :is(b, svg) { position: relative; z-index: 1; }
+.ptal-trail b { display: grid; place-items: center; width: 24px; height: 24px; border: 2px solid var(--ink); background: var(--panel-2); color: var(--muted); font: 400 18px/1 var(--pixel); }
+.ptal-trail .on b { background: var(--track); color: #fff; }
+.ptal-trail svg { width: 22px; }
+.ptal-trail .rim { fill: var(--ink); }
+.ptal-trail .gem { fill: var(--panel-2); }
+.ptal-trail .on .gem { fill: var(--track); }
+.ptal-trail .fresh .gem { fill: var(--fill-lo); }
+.ptal-trail .fresh b { background: var(--fill-lo); color: var(--fill-ink); }
+.ptal-trail .next b { width: 32px; height: 32px; background: var(--fill); color: var(--fill-ink); font-size: 23px; }
+.ptal-trail .next svg { width: 33px; }
+.ptal-trail .next .gem { fill: var(--fill); }
+.ptal-trail small { position: relative; color: var(--muted); font: 400 15px/1 var(--pixel); text-align: center; }
+.ptal-trail :is(.on, .next) small { color: var(--text); }
+.ptal-trail .goal .petico { box-sizing: border-box; width: 26px; height: 26px; padding: 2px; border: 2px solid var(--ink); background: var(--panel-2); color: var(--muted); }
+.ptal-trail .goal.on .petico { background: #b87a0a; color: #fff; }
+.ptal-effect, .ptal-quiet, .ptal-ability p { font-size: 13px; }
+.ptal .ptal-quiet { color: var(--muted); }
+.ptal-real { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.ptal-real :is(th, td) { padding: 5px 0; border: 0; text-align: right; font-weight: 400; white-space: nowrap; background: none; }
+.ptal-real thead th { padding: 2px 0; font-size: 12px; color: var(--muted); }
+.ptal-real tbody :is(th, td) { border-top: 1px solid var(--line); }
+.ptal-real tr > :first-child { text-align: left; white-space: normal; }
+.ptal-real tr > :not(:first-child) { padding-left: 12px; }
+.ptal-go { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 46px; }
+.ptal-ask { font-weight: 600; }
+.ptal-ask small { color: var(--muted); font-weight: 400; margin-left: 4px; }
+.ptal-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.ptal-opts .btn { display: grid; align-content: center; gap: 2px; min-height: 46px; height: auto; padding: 8px 10px 10px; text-align: left; white-space: normal; line-height: 1.25; }
+.ptal-opts b { font-weight: inherit; }
+.ptal-opts small { font-weight: 400; }
+.ptal-note { display: flex; align-items: center; gap: 8px; padding: 9px 10px; border-radius: 6px; background: var(--panel-2); font-size: 13px; }
+.ptal-note .petico { width: 18px; }
+.ptal-note.done .petico { color: #b87a0a; }
+.ptal-ability { display: grid; gap: 8px; align-content: start; }
+.ptal-ability .btn { justify-self: start; }
+.ptal-abilities { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ptal-abilities button { display: grid; justify-items: center; align-content: start; gap: 4px; padding: 8px 4px; border: 1px solid var(--ink); border-radius: 6px; background: var(--panel); color: var(--text); box-shadow: var(--press); font-size: 13px; line-height: 1.1; cursor: pointer; }
+.ptal-abilities button[aria-pressed="true"] { background: var(--panel-2); box-shadow: 0 0 0 2px var(--ink); }
+.ptal-abilities small { min-height: 1em; line-height: 1; color: var(--muted); }
+.ptal-uniq { display: grid; grid-template-columns: 180px minmax(0, 1fr); align-items: center; gap: 10px; padding-top: 12px; border-top: 2px solid var(--line); }
+.ptal-uniq h4 small { display: block; margin: 5px 0 0; }
+.ptal-uniq ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.ptal-uniq li > * { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 9px; width: 100%; padding: 0; border: 0; background: none; color: var(--text); text-align: left; font-size: 13px; line-height: 1.2; }
+.ptal-uniq li > button { cursor: pointer; border-radius: 6px; }
+.ptal-uniq li > button small { color: var(--accent); text-decoration: underline; }
+.ptal-uniq .ptal-win { grid-row: 1 / 3; }
+.ptal-uniq b { align-self: end; }
+.ptal-uniq small { color: var(--muted); }
+.ptal-uniq li:not([data-choice-state="ativa"], [data-choice-state="disponivel"]) b { color: var(--muted); }
+.ptal .petunique { margin: 0; border-radius: 0; background: var(--dither), #b87a0a; box-shadow: var(--step); color: #fff; }
+.ptal .petuniquehead :is(b, span), .ptal .petunique > .kvnote { color: #fff; }
+.ptal .petuniquehead b { font: 400 23px/1 var(--pixel); }
+.ptal .petuniqueopt { border: 1px solid var(--ink); border-radius: 6px; background: var(--panel); box-shadow: var(--press); }
+.ptal .petuniqueopt .petskill { width: 42px; height: 42px; margin: 2px; border-radius: 0; background: var(--dither), #b87a0a; box-shadow: var(--step2); }
+.ptal .petuniqueopt .petskill .petico { width: 27px; filter: none; }
+.pettalentpane [data-choice-state="guardada"] .petskill { filter: grayscale(1); }
+.pettalentreset { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; margin-top: 14px; }
+.pettalentreset small { font-size: 12px; }
+@container ptal (min-width: 1500px) {
+  .ptal-map { grid-template-columns: minmax(0, 1fr) 380px; }
+  .ptal-node { min-height: 108px; font-size: 14px; }
+  .ptal-node .ptal-win { width: 52px; height: 52px; }
+  .ptal-node .petico { width: 36px; }
+  .ptal-node::after { left: calc(50% + 19px) !important; }
+  .ptal-bar i { width: 7px; height: 8px; }
+}
+@container ptal (max-width: 340px) {
+  .ptal-trail b, .ptal-trail .goal .petico { width: 20px; height: 20px; padding: 0; font-size: 15px; }
+  .ptal-trail svg:not(.petico) { width: 16.5px; }
+  .ptal-trail .next b { width: 26px; height: 26px; font-size: 18px; }
+  .ptal-trail .next svg:not(.petico) { width: 22px; }
+  .ptal-trail small { font-size: 13px; }
+}
+@container ptal (max-width: 980px) {
+  .ptal-map, .ptal-uniq { grid-template-columns: minmax(0, 1fr); }
+}
+/* no celular, um galho por vez: os quatro viram o seletor do alto, e o detalhe vem logo embaixo dos talentos */
+@container ptal (max-width: 760px) {
+  .ptal-meter { flex-basis: 100%; }
+  .ptal .at-top { display: none; }
+  .ptal .ptal-draft.at-detail { display: flex; width: 100%; padding-top: 12px; border-top: 2px solid var(--line); }
+  .ptal .ptal-saving.at-detail { display: block; }
+  .ptal-draft .btn { flex: 1; min-height: 44px; }
+  .ptal-cols { gap: 0 6px; }
+  .ptal-col { display: contents; }
+  .ptal-branch { grid-row: 1; display: grid; justify-items: center; align-content: center; gap: 3px; margin: 0; min-height: 76px; padding: 7px 4px; border: 1px solid var(--ink); border-radius: 6px; background: var(--panel); color: var(--text); box-shadow: var(--press); }
+  .ptal-branch .petico { color: var(--trackink); }
+  .ptal-branch b { font-size: 18px; }
+  .ptal-branch span { font-size: 20px; }
+  .ptal-col.cur .ptal-branch { background: var(--track); color: #fff; box-shadow: 0 0 0 1px var(--ink); }
+  .ptal-col.cur .petico { color: inherit; }
+  .ptal-col:not(.cur) :is(ul, .ptal-trunk) { display: none; }
+  .ptal-col :is(ul, .ptal-trunk) { grid-column: 1 / -1; }
+  .ptal-trunk { margin: 14px 24px 4px 4px; }
+  .ptal-trunk.none { height: 28px; }
+  .ptal-col ul { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .ptal-node { font-size: 12px; }
+  .ptal-uniq ol { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ptal-uniq li > * { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
+  .ptal-uniq .ptal-win { grid-row: auto; }
+}
+/* em tela larga, só o mapa cresce: a cena e o topo da página ficam no tamanho de sempre */
+@media (min-width: 1600px) {
+  .pet-talent-open .pettalentpane { --wide: min(1720px, 100vw - 64px); width: max(100%, var(--wide)); margin-left: min(0px, (100% - var(--wide)) / 2); }
+}
 
 /* o nome do lendário em degradê some no papel claro: fica a cor escura da raridade, legível */
 .prar-epico .petoptname > b, .prar-epico .rtitle > b, .prar-epico.petslot > small,

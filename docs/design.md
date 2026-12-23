@@ -196,7 +196,8 @@ está (o dono: "a landing page tá boa, não mexe nela").
   menu não some quando a lista é longa (a reclamação de antes: em 1920, a página ocupava 1220 px, a cena deixava um vão
   embaixo e o menu ficava no meio da coluna da direita; a sugestão #27 pedia "a interface maior"). Entre 960 e 1599 px
   continua em duas colunas: em 1440, a terceira coluna deixava o mapa com 436 px, menor que os 630 de antes. Os lugares
-  baixos e a Ficha de talentos seguem como eram (largura de 1220 px), para a cena não mudar de escala.
+  baixos e a Ficha de talentos seguem como eram (largura de 1220 px), para a cena não mudar de escala; na de talentos, só o
+  mapa passa dessa largura.
 - **As fontes:** [Papaya Plaza Game UI, de Anni Runge](https://dribbble.com/shots/27831571-Papaya-Plaza-Game-UI) (a
   referência do dono: a moldura em duas camadas, a sombra dura, o botão com a faixa de baixo, as abas de fichário e o
   item com ícone num quadrado; não veio a caixa alta pixel em todo o texto, que não aguenta o português longo do jogo),
@@ -948,24 +949,30 @@ aqui fica a história de cada tela.
   computador e empilhados no celular). A confirmação (`ask`) diz quais opções ficam para trás. Embaixo da barra de nível,
   o link "Escolha única: …" abre a subaba Talentos. **O caminho** (`petRoadHtml`, `.petroad`) lista os próximos seis
   níveis que trazem alguma coisa, com a pílula do nível à esquerda e o que vem em cada marco ao lado.
-- **A árvore de talentos:** a Ficha usa toda a largura da aba no computador e mantém a cena em um resumo acima da
-  árvore. Golpe, Tanque, Arcano e Suporte ocupam quatro colunas no computador e duas no celular. Cada trilha tem um seletor com ícone de pixel e pontos investidos. A régua dos pontos
-  compartilhados agrupa os pontos. O tom do texto marca o gasto, o médio marca o disponível e o apagado vem com o
-  nível. Cada talento tem um medalhão da raridade e uma régua com traços para os graus, losangos para os atributos e uma
-  estrela no fim. As marcas completas ficam cheias. A próxima, quando pode ser comprada, fica contornada.
-- **O caminho de cada talento** fica ao lado da grade em tela larga e abaixo dela nas demais. O primeiro trecho conecta
-  I, II, atributo, III, atributo, IV e V. No grau V, os talentos com especialização oferecem as duas versões no próprio detalhe. O segundo
-  trecho conecta os dois atributos finais à estrela da escolha única. O último atributo completa o talento e libera
-  a próxima escolha. Tocar a estrela mostra o requisito ou abre a seção das escolhas, sem gastar ponto. Dá para abrir
-  os nós bloqueados e ver o que eles dão e o que falta. O custo aparece em pontos de talento. A recompensa dos
-  atributos é um número na base de combate. A lista das forças distingue esse número do treino permanente e o radar
-  mostra a base e o total em combate. Aprender avança o detalhe para o próximo nó e solta estrelas na cena
-  (`PET_FX.talento`). A marca no corpo usa tinta clara com contorno escuro (`TALENT`, `TALENT_D`).
-- **Escolhas únicas e refazer:** os seis medalhões ficam abaixo da árvore, em duas linhas no celular. O texto identifica
-  escolhas ativas, disponíveis, bloqueadas e guardadas. O contorno tracejado marca o bloqueio. O dourado identifica
-  uma escolha ativa ou disponível. A oferta mostra as três opções e pede confirmação. No histórico, as que ficaram
-  para trás aparecem riscadas (`.petlost s`). O refazer grátis guarda as escolhas feitas e libera de novo seus efeitos
-  conforme os caminhos são concluídos. O refazer pago permite escolher de novo ao completar os caminhos.
+- **O mapa dos talentos** (23/12/2026; o dono: "Vamos repensar somente a interface da parte de talentos... principalmente pra web
+  as pessoas não tão gostando". Viu duas opções, A o mapa e B as trilhas, uma tabela com um talento por linha, e escolheu a A).
+  Antes, a tela mostrava um galho por vez em cartões iguais, abria num talento já completo mesmo com pontos livres, escondia as
+  travas de 20 e 40 pontos dentro do detalhe e deixava a habilidade e as escolhas únicas longe da árvore. Agora (`.ptal`,
+  `petTalentsHtml`):
+  - **os quatro galhos lado a lado** (`.ptal-col`), cada um com a cor no alto e a **régua do galho**: a barra dos pontos com cada
+    pedra-chave no ponto em que abre. No celular (até 760 px do painel), os altos viram o seletor e aparece um galho por vez;
+  - **o talento é uma janela** (`.ptal-win`), como na carta: a cor cheia da raridade quando já tem ponto, de papel quando não tem.
+    Embaixo, a barrinha dos nove passos. O selo **+** em âmbar é só onde dá para gastar agora, e a estrela é o completo;
+  - **o detalhe fica à direita** (embaixo no celular), com a trilha, o efeito de hoje, os números da Ficha em colunas com nome
+    ("hoje" e "depois") e o que fazer agora. A tela abre no talento mais adiantado em que dá para gastar;
+  - **a trilha dos nove passos** (`.ptal-trail`): um trilho que enche até onde ele foi, com os graus em paradas quadradas, os
+    atributos em losangos (o valor e o atributo escolhido embaixo) e a estrela da escolha única na chegada. O próximo passo é o
+    maior e o único em âmbar. A primeira versão era uma fila de caixas, com grau e atributo quase iguais, e o dono: "essa parte
+    eu ainda acho que dá pra melhorar";
+  - **o rascunho:** os pontos se põem e se desfazem à vontade, e o **Confirmar** grava todos depois de uma pergunta só (antes, cada
+    toque gastava na hora). No celular, os botões ficam no detalhe. O servidor recebe um pedido por ponto, e o mapa mostra
+    "Gravando 3 de 12…". As travas do rascunho repetem as do servidor (`petTalentModel`), e o `tests/test_pet_talentos_mapa.py`
+    compara as duas: mudou uma trava no `pettalents.py`, mude lá também;
+  - **a habilidade** fica embaixo do detalhe: tocar mostra o que ela faz, e "Usar" troca. **As escolhas únicas** ficam numa linha no
+    pé do mapa, e a oferta aberta vem logo no alto, antes dos galhos;
+  - a partir de 1600 px, só o painel dos talentos cresce (até 1720 px): a cena e o topo ficam do tamanho de sempre.
+- **Escolhas únicas e refazer:** a oferta mostra as três opções e pede confirmação. No histórico, as que ficaram
+  para trás aparecem riscadas (`.petlost s`). O refazer está no `docs/bichinho-talentos.md`.
 - **O campo de treino** (12/11/2026, o dono: "o local de treino precisa ser um lugar"): uma cena própria
   (`PET_SCENES.campo`), de terra batida, com a arquibancada de madeira, o placar e as flâmulas no fundo
   (`PET_BACKDROPS.arquibancada`), a pista com as raias de giz embaixo (`PET_FLOORS.lanes`) e um canto por força, que é

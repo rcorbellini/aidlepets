@@ -1133,6 +1133,13 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
   linha vazia. A estrela em cima do escudo e a fresta com a estrela dentro foram testadas e descartadas: a primeira
   lia como brasão, e a segunda como a cruz de um escudo de cruzado. O ícone se confere no medalhão de verdade, a 44, 34
   e 26 px, nos dois temas, ao lado dos vizinhos da árvore (`bichinho_vitrine.py --parte icones` mostra todos juntos).
+- **O talento na árvore é uma janela, não um medalhão** (23/12/2026, o mapa dos talentos): quadrada, com a cor cheia da
+  raridade, o xadrez e o contorno em degrau (`.ptal-win`), e o desenho de 9 em pixel inteiro (27, 36 ou 45 px). De papel
+  enquanto não tem ponto. O medalhão redondo (`petSkillBadge`) segue nas listas, no caminho e no histórico.
+- **As pedras-chave** (23/12/2026): foram ao ar sem desenho e sem cor, e apareciam como a estrela do Brilho, branca sobre o
+  papel. Agora cada uma tem o seu, em ouro sobre petróleo: a mira (Atirador), a caveira (Execução), a revoada de estilhaços
+  (Lançador), o raio (Sobrecarga), a torre (Bastião) e o muro de tijolos (Muralha). Talento novo sem desenho quebra o
+  `tests/test_pet_talentos_mapa.py`.
 - **Suporte** (13/12/2026). O medalhão do ramo mostra a cruz sobre a mão. Cada talento tem silhueta de 9×9. Na luta, a cura acende uma cruz no aliado, a bolha desenha o arco azul enquanto a proteção absorve dano e o manto conserva o arco na cor do elemento enquanto vale. O chamado marca o caído com uma ampulheta.
 - **Os botões redondos do menu** têm 48 px (44 até 359 px), com o ícone e o nome embaixo; o escolhido fica mais escuro
   (`aria-pressed`), sem cor de destaque.
