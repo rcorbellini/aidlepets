@@ -2727,6 +2727,8 @@ def sprite(seed: int, element: str, stage: str, form: str | None = None, poses: 
     # O veio de Brasa faz parte do corpo do Breu. As outras afinidades mantêm a própria arte.
     if (body, element, element2, stage) == ("golem", "sombra", "brasa", "adulto"):
         modular = "breu"
+    if (body, element, stage) == ("bolota", "folha", "adulto") and element2 in (None, "neutro", element):
+        modular = "brotinho"
     # Os itens continuam no inventário e no combate. A ilustração da espécie conserva o corpo livre.
     if modular:
         gear = None

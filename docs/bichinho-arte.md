@@ -2795,3 +2795,7 @@ O [pedido 33 da Asset Factory](https://github.com/rcorbellini/asset-factory-aidl
 ### Breu, Golem adulto de Sombra com Brasa
 
 A cabeça recuada, os dois chifres de ametista e os punhos baixos recortam a silhueta. A Brasa aparece no veio vermelho do ombro e no núcleo âmbar do peito. A receita [Breu da Asset Factory](https://github.com/rcorbellini/asset-factory-aidlepets/tree/main/art/breu) gera os 20 clipes em grade de 48 px. Ao renovar os atlas, preserve a camada local do emblema lendário de Sombra. A arte depende da fase e dos dois elementos na ordem indicada. O nome do bichinho é livre.
+
+### Brotinho, Bolota adulta de Folha
+
+A [muda da Asset Factory](https://github.com/rcorbellini/asset-factory-aidlepets/tree/main/art/brotinho) tem folhas com orvalho num talo flexível, uma flor branca e a barriga creme. As folhas acompanham o passo com um quadro de atraso. A semente parte do broto no quadro 6. A folha direita colhe o fruto e a boca encontra a água no quadro 4. Ao renovar a pasta `brotinho`, preserve o emblema lendário de Folha. Outras fases e combinações com segunda afinidade conservam a arte anterior.
