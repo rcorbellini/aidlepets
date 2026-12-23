@@ -128,6 +128,7 @@ jobs:
             success:ja-no-ar) titulo="Nada a publicar: o commit \`${COMMIT:0:7}\` da main já está no ar." ;;
             success:*)        titulo="Publicado: o commit \`${COMMIT:0:7}\` da main está no ar." ;;
             *:voltou)         titulo="A publicação falhou depois da troca e a produção voltou para \`${ANTERIOR:0:7}\`." ;;
+            *:configuracao)   titulo="A publicação parou antes da troca: o commit não abre com a configuração da produção, que segue em \`${ANTERIOR:0:7}\`. Atualize a pasta \`~/aidlepets\` (\`git pull --ff-only\`), confira o \`data/config.toml\` e abra outra issue." ;;
             *:fora-do-ar)     titulo="A publicação falhou e a volta também: a produção precisa de atenção agora." ;;
             *)                titulo="A publicação não aconteceu ($STATUS): a produção segue em \`${ANTERIOR:0:7}\`." ;;
           esac

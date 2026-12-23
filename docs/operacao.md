@@ -226,4 +226,5 @@ uma versão mais nova do cardline").
 
 | Sintoma | Causa e saída |
 |---|---|
+| A publicação parou: "o commit não abre com a configuração da produção" | O servidor lê o `cardline.toml` e o `data/config.toml` da casa (`~/aidlepets`), não os da cópia, e recusa chave que o código não conhece. Atualize a casa (`git -C ~/aidlepets pull --ff-only`), tire do `data/config.toml` as chaves que saíram e abra outra issue `[publicar]`. Nada foi trocado |
 | A luta do chefão ou da Reunião não acompanha quem chega | A página escuta `GET /api/pet/ao-vivo` (SSE). Pelo túnel, a conexão fica aberta: o servidor manda um comentário a cada 25 s (o Cloudflare corta a conexão parada em 100 s) e fecha em 10 min, e o navegador volta sozinho. Confira com `curl -N` numa sessão temporária: chega `event: luta` na hora. Sem SSE, a página ainda busca a luta no fim de cada rodada. A versão de cada lugar fica na memória do servidor: depois de reiniciar, ela volta do zero e a página só busca de novo. |
