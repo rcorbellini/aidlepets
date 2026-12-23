@@ -773,7 +773,9 @@ def _think(mind: dict, felt: dict, salt: int) -> tuple[str | None, dict]:
     """A escolha da rede e o rastro de cada motor, com o que ele sente arredondado (a dor e a vantagem de 0,1 em 0,1): a mesma
     situação, com o mesmo sorteio (`THINK_SALTS` por situação), dá a mesma escolha e sai da memória (a luta dos chefões roda
     muitas vezes: a reprise, a prévia do chamado e as réguas)."""
-    q = tuple(sorted((k, round(v, 1)) for k, v in felt.items()))
+    # uma grafia só para cada número: 0, 0.0 e -0.0 são a mesma chave na memória, mas davam sorteios diferentes (o texto da
+    # semente), e a luta dependia de qual delas o processo viu primeiro (23/12/2026)
+    q = tuple(sorted((k, round(float(v), 1) + 0.0) for k, v in felt.items()))
     return _think_cached(mind["seed"], tuple(sorted(mind["temper"].items())), tuple(sorted(mind["learned"].items())), q,
                          salt % THINK_SALTS, tuple(sorted((mind.get("tune") or {}).items())))
 
