@@ -320,3 +320,30 @@ details.petmore summary { color: var(--text); }
 /* a ficha longa (Quem ele é) separada em seções, como as páginas de um caderno: um fio de papel antes de cada título */
 .petpane > .kvhead { margin-top: 22px; padding-top: 14px; border-top: 2px solid var(--line); }
 .petaxes { margin-top: 14px; }
+
+/* ---- a navegação (pedido do dono, 22/12/2026) ----
+   "Aquele escrito bichinho não faz o menor sentido": o título da aba e a fileira de abas de cima (Bichinho, Admin) saem.
+   O Admin vai para o Mais (`.petsubadmin`) e para o menu da conta. No celular, a barra flutuante leva os cinco botões do
+   bichinho (`#dockpet`, preenchida por `petDockSync`) no lugar de Bichinho e Admin, e os de dentro da página somem: a
+   cena em pé fica livre embaixo. */
+header.top > nav.tabs { display: none !important; }
+.seg a.petsubadmin { display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 5px; color: var(--muted);
+  font-weight: 600; font-size: 14px; text-decoration: none; white-space: nowrap; }
+.seg a.petsubadmin:hover { color: var(--text); }
+.seg a.petsubadmin { gap: 5px; }
+.seg a.petsubadmin svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+#dockpet:empty { display: none; }
+@media (max-width: 560px) {
+  #app.petdockon { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
+  #app.petdockon .dock { padding: 8px 6px 12px; }
+  #app.petdockon .docktabs { display: none; }
+  #app.petdockon #home-bichinho .petdock { display: none; }
+  #dockpet { width: 100%; }
+  #dockpet .petdock { margin: 0; gap: 2px; }
+  #dockpet .petroundico { width: 46px; height: 40px; }
+  #dockpet .petround small { font-size: 17px; }
+  #pet-bar .petmoresub a.petsubadmin { padding-inline: 6px; }
+  #pet-bar .petmoresub a.petsubadmin span { display: none; }  /* no celular, só o escudo: as seis abas cabem na linha */
+}
+@media (max-width: 380px) { #pet-bar .petmoresub button { padding-inline: 4px; font-size: 13px; } #pet-bar .petmoresub { gap: 1px; } }
+@media (max-width: 340px) { #pet-bar .petmoresub button { padding-inline: 2px; font-size: 12.5px; } #pet-bar .petmoresub a.petsubadmin { padding-inline: 3px; } }

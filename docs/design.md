@@ -752,8 +752,8 @@ alvo do grupo enquanto o comando vale. O Ferreiro usa o chifre da família ao la
   mais antiga. O seletor de Mais usa recuos menores a 320 px para manter as cinco opções visíveis. Sem bichinho
   ativo, a tela do ovo oferece Chat e Changelog junto do atalho da cena.
 - **A Praça em pé** (30/11/2026; o dono mandou uma referência de cena de jogo de celular e aprovou o arranjo em quatro
-  rodadas de proposta). Na Praça, a cena é um retrato de 300 de altura. No celular, os botões redondos ficam soltos por
-  cima da parte de baixo da cena (sem faixa de fundo), o lugar, a hora e a defesa ficam em cima, à esquerda, e o painel do
+  rodadas de proposta). Na Praça, a cena é um retrato de 300 de altura. No celular, os botões redondos ficavam soltos por
+  cima da parte de baixo da cena (desde 22/12/2026, eles moram na barra flutuante), o lugar, a hora e a defesa ficam em cima, à esquerda, e o painel do
   bichinho fica preso embaixo da cena, largo e baixo (o nome, o nível, a experiência e as quatro barras). No computador,
   nada fica por cima da cena: ela fica na coluna da esquerda, e o resto vai para o cartão do lado, em cima dos cuidados.
   Os outros lugares seguem na faixa larga até virarem em pé, um de cada vez. A regra visual está na bíblia
@@ -1119,6 +1119,15 @@ aqui fica a história de cada tela.
   esquerda com três quintos da largura e o painel abre ao lado. A cena é a tela principal do jogo e fica aberta em todas
   as abas. Trocar a aba pelo menu mantém a posição da página. No celular, o cenário chega perto das bordas e só os textos
   e controles têm recuo interno. Na Arena, a luta ocupa o espaço da cena. Na expedição, esse espaço mostra a sala da viagem.
+- **No celular, os cinco botões moram na barra flutuante** (22/12/2026, o dono: "o menu flutuante não poderia levar os
+  menus de baixo da cena? E move o admin pra dentro dos ..."; "aquele escrito bichinho não faz menor sentido, tá
+  ocupando lugar precioso"). Até 560 px, a barra de baixo (`#dock`) leva Cuidar, Treinar, Lugares, Ficha e Mais
+  (`#dockpet`, preenchida por `petDockSync` a cada `renderPet` e a cada troca de rota). Os botões de dentro da página
+  somem (`#app.petdockon`), e a cena em pé fica livre embaixo. O toque troca a aba e rola até o painel quando ele está
+  fora de vista. No Admin, nenhum dos cinco fica marcado, e o toque volta para o bichinho. Sem bichinho seu (o ovo ou o
+  perfil de outra pessoa), a barra volta a ser a de sempre. O título "Bichinho" e a fileira de abas de cima saíram (o
+  título só aparece no perfil de outra pessoa, como "Perfil"). O Admin é a última aba do Mais (`.petsubadmin`; no
+  celular, só o escudo, para as seis caberem em 320 px) e continua no menu da conta, agora também no computador.
   - **Cuidar** junta os cinco cuidados em pílulas logo abaixo do menu (`.petfilter.petcares`: Comer, Carinho, Brincar,
     Bronca e Dormir, ou Acordar), com a lista do escolhido (`.petmenu`; a comida, de começo): cada opção é uma linha com
     o nome, uma frase e, à direita, o que importa para escolher (quantos tem e se ele gosta; a força que a brincadeira

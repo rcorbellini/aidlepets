@@ -833,7 +833,6 @@ nav.tabs a { white-space: nowrap; flex: none; }
    embaixo, com ícone e nome. As abas e o "+ Nova" do topo somem; o Admin fica no menu da foto. Rolando para baixo, a
    ação se recolhe (.min) e a barra fica só com as abas. */
 .dock { display: none; }
-@media (min-width: 561px) { .adminlink { display: none !important; } }  /* no computador, o Admin é uma aba */
 @media (max-width: 560px) {
   header.top > nav.tabs { display: none !important; }
   #app { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }

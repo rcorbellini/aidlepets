@@ -1099,7 +1099,8 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
   petróleo de 2 px e a sombra dura de 2 px, iguais nos dois temas (a cena é mídia): leem sobre qualquer chão sem o
   desfoque de antes. O menu de cinco é de botões de papel quadrados (8 px de canto) com o rótulo em Jersey 10; por cima
   da cena (a Praça em pé, no celular), o rótulo leva o contorno de 2 px em petróleo e o aberto vira petróleo com o ícone
-  âmbar. As barras das necessidades são quadradinhos com contorno (`--meter`, coral quando baixa). A cena em si não
+  âmbar. No celular, desde 22/12/2026, os cinco moram na barra flutuante de baixo, e a cena em pé fica livre (`docs/design.md`,
+  "No celular, os cinco botões moram na barra flutuante"). As barras das necessidades são quadradinhos com contorno (`--meter`, coral quando baixa). A cena em si não
   mudou de tamanho nem de moldura.
 - **A raridade nas listas é um cartão sólido** (22/12/2026, o dono, sobre a grade de comida: "só uma bordinha do lado e
   uma borda não sólida no restante não tá combinando em nada com estilo atual"). O item raro (`.prar`: a comida, a

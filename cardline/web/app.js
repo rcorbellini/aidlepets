@@ -418,8 +418,9 @@ const pageOwner = () => RO() ? S.viewAs.id : S.me?.user?.id;
 // o link de algo de outra conta abre no endereço dela; o da própria página, aqui mesmo
 const userHref = (u, hash = '') => u.id === pageOwner() ? (hash || '#/inicio') : `/@${encodeURIComponent(u.handle)}${hash}`;
 const plural = (n, one, many) => `${nint(n)} ${n === 1 ? one : many}`;
-function renderHomeTabs() {
-  $('#home-title').textContent = RO() ? 'Perfil' : 'Bichinho';
+function renderHomeTabs() {  // o título "Bichinho" não dizia nada e tomava a primeira linha (o dono, 22/12/2026): fica só no perfil de outra pessoa
+  $('#home-title').textContent = 'Perfil';
+  $('#home-title').closest('.toolbar').hidden = !RO();
 }
 async function loadHome() { if (currentView() === 'resumo') return loadPet(); }
 function renderHome() {
@@ -20004,7 +20005,8 @@ function petMoreHtml(d, sub) {
 }
 function petSubBar(bar, mode, tabs) {
   patch(bar, tabs ? `<div class="toolbar feedbar"><div class="seg${mode === 'mais' ? ' petmoresub' : ''}" role="group" aria-label="${esc(PET_MODES[mode])}">${
-    Object.entries(tabs).map(([k, label]) => `<button type="button" data-petsub="${k}" aria-pressed="false">${label}</button>`).join('')}</div></div>` : '');
+    Object.entries(tabs).map(([k, label]) => `<button type="button" data-petsub="${k}" aria-pressed="false">${label}</button>`).join('')}${
+    mode === 'mais' && S.me?.admin && !RO() ? '<a class="petsubadmin" href="#/admin/chefoes" aria-label="Admin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/></svg><span>Admin</span></a>' : ''}</div></div>` : '');  // o Admin mora no Mais (o dono, 22/12/2026)
   bar.querySelectorAll('[data-petsub]').forEach(button => {
     button.setAttribute('aria-pressed', String(petTab === mode && petSub[mode] === button.dataset.petsub));
   });
@@ -20167,9 +20169,32 @@ function petXpWatch(d) {  // compara a experiência com a última vista: o "+N X
   }
   Object.assign(PET, { xpFor: p.id, xpSeen: p.xp, levelSeen: p.level.n });
 }
+// a barra flutuante do celular leva os cinco botões do bichinho (o dono, 22/12/2026: "o menu flutuante não poderia levar os
+// menus de baixo da cena?"); os de dentro da página somem no celular pelo CSS (`#app.petdockon`). Sem bichinho seu (o ovo,
+// o perfil de outra pessoa), a barra volta a ser a de sempre.
+function petDockSync() {
+  const d = S.pet, on = !!(d?.mine && d.pet && !d.error && !RO());
+  $('#app').classList.toggle('petdockon', on);
+  if (!on) { patch($('#dockpet'), ''); return; }
+  patch($('#dockpet'), petDockHtml(d.pet));
+  if (currentView() !== 'resumo') $('#dockpet').querySelectorAll('[aria-pressed]').forEach(b => b.setAttribute('aria-pressed', 'false'));
+}
+$('#dockpet').addEventListener('click', ev => {
+  const tab = ev.target.closest('[data-pettab]');
+  if (!tab) return;
+  const mode = tab.dataset.pettab;
+  const go = () => {
+    const inner = $(`#home-bichinho .petdock [data-pettab="${mode}"]`);
+    if (inner) inner.click(); else { petGo(mode); renderPet(); }
+    const content = $('#pet-bar');  // o que o botão abre fica embaixo da cena: rola até lá quando está fora de vista
+    if (content && content.getBoundingClientRect().top > innerHeight * 0.7) content.scrollIntoView({ block: 'start', behavior: calmMotion() ? 'auto' : 'smooth' });
+  };
+  if (currentView() !== 'resumo') { location.hash = '#/inicio/bichinho'; setTimeout(go, 60); } else go();
+});
 function renderPet() {
   const box = $('#home-bichinho'), d = S.pet;
   petXpWatch(d);
+  petDockSync();
   if (currentView() !== 'resumo' || homeTab !== 'bichinho') return;
   if (!$('#pet-top')) {
     box.innerHTML = '<div id="pet-tip"></div><div id="pet-top"></div><div id="pet-content"><div id="pet-side"></div><div id="pet-bar"></div><div id="pet-chat-body" hidden></div><div id="pet-diary-feedback" role="status"></div><div id="pet-pane"></div></div>';
@@ -24925,6 +24950,7 @@ async function route() {
     if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
   renderAll();
+  petDockSync();  // no Admin, nenhum dos cinco botões fica marcado
 }
 window.addEventListener('hashchange', route);
 
