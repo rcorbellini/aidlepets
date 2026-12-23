@@ -6596,8 +6596,9 @@ def test_the_flow_says_where_each_item_came_from_and_where_it_went(settings, peo
 
 
 def test_a_full_chest_scraps_by_itself_and_pays_coins_and_dust_like_the_manual_scrap(settings, people, monkeypatch):
-    """O baú cheio (24/11/2026, a sugestão #19): o desmanche automático paga as moedas e o pó, como o manual. O comum ou
-    incomum novo é desmontado na hora; o raro ou melhor desmonta o pior comum fora de uso e entra. Sem o estado, só o pó."""
+    """O baú cheio (24/11/2026, a sugestão #19): o desmanche automático paga as moedas e o pó, como o manual. O item
+    novo que não é melhor que nenhum guardado é desmontado na hora; o raro desmonta o pior comum fora de uso e entra. Sem o
+    estado, só o pó."""
     con, boss, friend, _ = people
     pet.hatch(con, boss.id, None, "Gota", now=T0)
     monkeypatch.setattr(petgear, "CHEST", 3)
@@ -6607,7 +6608,7 @@ def test_a_full_chest_scraps_by_itself_and_pays_coins_and_dust_like_the_manual_s
             petgear.add(con, boss.id, petgear.make(random.Random(n), 40) | {"rarity": "comum"}, "teste", T0)
         assert petgear.chest(con, boss.id) == 3
         state = {"coins": 0}
-        common = petgear.make(random.Random(9), 900) | {"rarity": "comum"}
+        common = petgear.make(random.Random(9), 40) | {"rarity": "comum"}  # do nível dos guardados: não tira nenhum
         assert petgear.add(con, boss.id, common, "defesa:vulcao:30:muro", T0, state) is None  # não entrou: virou moedas e pó
         assert state["coins"] == petgear.scrap_value(common) > 0
         assert len(petgear.items(con, boss.id)) == 3
@@ -7819,14 +7820,14 @@ def test_the_reunion_egg_follows_presence_at_each_fall_and_one_legendary_goes_to
 
 
 def test_a_guaranteed_item_enters_a_full_gear_chest(settings, people):
-    """O lendário garantido da Reunião não vira pó com o baú de itens cheio (`force`); o item comum vira, como sempre."""
+    """O lendário garantido da Reunião não vira pó com o baú de itens cheio (`force`); o item que não é melhor que nenhum vira."""
     con, boss, *_ = people
     rng = random.Random(3)
     with con:
         for _ in range(petgear.chest(con, boss.id)):
             con.execute("INSERT INTO pet_gear(user_id, kind, shape, rarity, level, seed, found_at, pet_id) VALUES (?, 'elmo', 0, 'raro', 1, 1, 'x', NULL)",
                         (boss.id,))
-        assert petgear.add(con, boss.id, petgear.make(rng, 5) | {"rarity": "raro"}, "teste", T0) is None
+        assert petgear.add(con, boss.id, petgear.make(rng, 1) | {"rarity": "raro"}, "teste", T0) is None
         assert petgear.add(con, boss.id, petgear.make(rng, 5) | {"rarity": "lendario"}, "teste", T0, force=True)
 
 
@@ -8544,8 +8545,8 @@ def test_a_full_chest_keeps_the_better_item_and_says_what_turned_to_dust(setting
         have = {i["id"] for i in petgear.items(con, boss.id)}
         assert low not in have and {refined, worn} <= have  # saiu o raro sem cuidado; o refinado e o vestido ficam
         assert lost == [{"name": lost[0]["name"], "rarity": "raro", "level": 1, "new": False}]
-        rare = petgear.make(rng, 900) | {"rarity": "raro"}
-        assert petgear.add(con, boss.id, rare, "defesa:vulcao:30:chefao", T0, lost=lost) is None  # o raro não tira outro raro
+        rare = petgear.make(rng, 1) | {"rarity": "raro"}
+        assert petgear.add(con, boss.id, rare, "defesa:vulcao:30:chefao", T0, lost=lost) is None  # nenhum raro é pior que ele
         assert lost[1]["new"] and lost[1]["rarity"] == "raro"
     said = petgear.lost_text(lost)
     assert "que estava guardado" in said and lost[1]["name"] in said and said.startswith("Com o baú cheio, viraram pó")
