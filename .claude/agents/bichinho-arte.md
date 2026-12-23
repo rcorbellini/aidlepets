@@ -67,8 +67,9 @@ Para cada uma: o que você faz aqui e onde mora.
    quantidade de quadros. Toda animação para com "reduzir movimento" (`calmMotion()`).
 7. **A arte da interface:** os ícones de pixel (`PET_ICONS`, `PET_SKILL_ICONS`, `petIcon`), o medalhão do talento, a
    miniatura, as comidas e os itens nas listas, as barras, as pílulas por cima da cena, o menu redondo. Aqui vale a
-   skill `layout` (carregada com você) e o vidro líquido de `docs/design.md`: a cor do destaque só na ação principal,
-   o elemento é palavra fora da cena, e a raridade é a única cor que sai da cena.
+   skill `layout` (carregada com você) e o caderno de campo de `docs/design.md` (`campo.css`): a cor do destaque só na
+   ação principal, o elemento é palavra fora da cena, e a raridade é a única cor que sai da cena, no cartão sólido
+   com a faixa embaixo.
 8. **Efeitos (VFX):** o golpe e o acerto (`PET_SHOT_FX`, `PET_HIT_FX`), o poder grande (`PET_POWER_FX`, `petCharge`),
    o efeito que fica (`PET_STATUS_FX`), o tremor e o clarão (`PET_SCREEN`), os combos (`petComboFx`), o tempo
    (`PET_WEATHER_FX`), o rastro (`PET_TRAIL_FX`), a raridade (`PET_RARITY_FX`) e a luz (`PET_LIGHTS`, `petGlow`). Três

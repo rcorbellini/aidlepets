@@ -231,7 +231,7 @@ Os detalhes e o fluxo completo estão em `docs/arquitetura.md`.
 
 - `README.md`: o que é o aidlepets e como rodar.
 - `docs/arquitetura.md`: o banco, o servidor, o bichinho, a página e as contas.
-- `docs/design.md`: o visual da página (vidro líquido): princípios, padrões de cada componente, armadilhas e o
+- `docs/design.md`: o visual da página (o caderno de campo, `campo.css`): princípios, padrões de cada componente, armadilhas e o
   checklist. Atualize junto com cada mudança de layout.
 - `docs/qa.md`: testes, servidor de teste, capturas, cópia com dados reais e comparação pixel a pixel.
 - `docs/operacao.md`: publicar, backup, migração, logs, a produção e a virada, e problemas comuns.

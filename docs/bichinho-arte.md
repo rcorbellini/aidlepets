@@ -1099,8 +1099,27 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
   petróleo de 2 px e a sombra dura de 2 px, iguais nos dois temas (a cena é mídia): leem sobre qualquer chão sem o
   desfoque de antes. O menu de cinco é de botões de papel quadrados (8 px de canto) com o rótulo em Jersey 10; por cima
   da cena (a Praça em pé, no celular), o rótulo leva o contorno de 2 px em petróleo e o aberto vira petróleo com o ícone
-  âmbar. As barras das necessidades são quadradinhos com contorno (`--meter`, coral quando baixa). A cena em si não
+  âmbar. No celular, desde 22/12/2026, os cinco moram na barra flutuante de baixo, e a cena em pé fica livre (`docs/design.md`,
+  "No celular, os cinco botões moram na barra flutuante"). As barras das necessidades são quadradinhos com contorno (`--meter`, coral quando baixa). A cena em si não
   mudou de tamanho nem de moldura.
+- **A raridade nas listas é um cartão sólido** (22/12/2026, o dono, sobre a grade de comida: "só uma bordinha do lado e
+  uma borda não sólida no restante não tá combinando em nada com estilo atual"). O item raro (`.prar`: a comida, a
+  feira, o baú, a ficha, o rancho) é o mesmo cartão de papel do comum, com o contorno de tinta inteiro. O papel puxa a
+  cor da raridade, sólido (`color-mix` com `--panel`, de 18% no incomum e no raro a 30% no lendário), e a beirada de
+  baixo vira uma faixa de 5 a 6 px na cor dela. Fica de fora: a barrinha do lado, o degradê transparente, o brilho
+  borrado em volta, o pulso do lendário e o anel no ícone. O épico e o lendário mantêm o reflexo, e o lendário mantém
+  as faíscas. O nome fica na cor escura da raridade, porque o degradê dourado some no papel claro. A pílula
+  (`.rarchip`) é uma etiqueta de canto de 4 px, com contorno de tinta. As regras ficam no fim do `campo.css`.
+- **Chip é etiqueta, cartão de dentro é folha colada** (22/12/2026, o dono: "esses chips com esse tanto de corner não
+  tá combinando"). Pílula redonda (999 px) não entra mais: o chip tem canto de 4 a 5 px e contorno de tinta, e o que se
+  toca tem a sombra dura. Os cartões de dentro (o lugar, o Momento Formador, a frente da Ruptura) são papel com contorno
+  inteiro e sombra dura. A cor do assunto vai na faixa de baixo, como na raridade (o roxo da Ruptura). O que falta
+  conquistar é hachurado (as listras a 45°), nunca tracejado. O retrato da ficha é a foto colada com o nome numa
+  etiqueta, e os rótulos da ficha vão em Jersey, como os campos de uma ficha de campo. Os detalhes estão em
+  `docs/design.md`, "O chip é etiqueta".
+- **As etiquetas do mapa são estacas** (22/12/2026, o dono escolheu a B entre a placa de papel, a estaca e a fita): a
+  placa escura de contorno claro, em Jersey de 14 px, com a pontinha que aponta o lugar; o aberto em âmbar. Não use
+  placa clara sobre o mapa: ela rouba a leitura do desenho (`docs/design.md`, "As etiquetas do mapa são estacas").
 - **Os ícones são de pixel e de uma cor** (`PET_ICONS`, `PET_SKILL_ICONS`): viram SVG na cor do texto (`petIcon`). No
   medalhão do talento, o desenho em branco sobre a cor da raridade (`petSkillBadge`). Ícones de um mesmo conjunto têm
   silhuetas diferentes entre si (os iguais levam a toque errado).
@@ -1365,8 +1384,8 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
 - **O Elixir do avesso é lendário** (o dono, 25/11/2026: "Esse elixir do avesso precisa ficar com aspecto de lendário").
   Nenhum brilho novo: ele usa o tratamento de raridade que já existe, como o néctar dourado. No desenho, a rolha e o anel
   do gargalo em ouro (a rampa do lendário, `#fff2b0`, `#f6c64a`, `#c0801a`) e as três faíscas brancas da comida rara
-  (`rare: 3`); o redemoinho fica igual. Na linha do boticário e na ficha, a linha `prar prar-lendario` (o fundo dourado
-  que pulsa, o reflexo, as faíscas, o nome em degradê e a moldura acesa no ícone) e a pílula "Lendário" (`petRarChip`).
+  (`rare: 3`); o redemoinho fica igual. Na linha do boticário e na ficha, a linha `prar prar-lendario` (desde 22/12/2026,
+  o cartão dourado sólido com a faixa embaixo, o reflexo e as faíscas: veja "A raridade nas listas é um cartão sólido") e a pílula "Lendário" (`petRarChip`).
   Na ficha, o título da linha passou a ser o nome do item, e o par ("Raio lidera, Sombra em segundo") foi para a frase de
   cima: com o degradê dourado no par, o lendário parecia ser o elemento. No gole, as dez faíscas da comida lendária,
   pelo `tier: 'lendaria'` do desenho (`PET_FX.comer` usa `fx.rare || spec.tier`), sem mexer no servidor. A raridade aqui

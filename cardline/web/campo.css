@@ -268,3 +268,104 @@ details.petmore summary { color: var(--text); }
 .rarchip { border-radius: 4px; color: var(--text); background: color-mix(in srgb, var(--rar) 22%, var(--panel-2)); box-shadow: inset 0 0 0 1.5px var(--ink); }
 .rarchip.prar-comum { background: var(--panel-2); }
 .petshoplist li.prar, .petmenu .petopt.prar, .slist.listrows > li.prar { border-radius: 6px; }
+
+/* ---- os chips, os cartões de dentro e a ficha (pedido do dono, 22/12/2026: "esses chips com esse tanto de corner não
+   tá combinando"; e a ficha "dá pra melhorar mesmo") ----
+   Chip é etiqueta: canto de 4 a 5 px e contorno de tinta. O que se toca (o chip do lugar) tem a sombra dura e afunda;
+   o que só informa (o `kindchip`, o traço) fica sem sombra. Cartão dentro de painel é folha colada: papel, contorno de
+   tinta inteiro e a sombra dura, nunca a borda fina e transparente nem a barrinha do lado. O que falta conquistar é
+   hachurado, nunca tracejado. */
+.kindchip { border-radius: 4px; background: var(--panel-2); color: var(--text); box-shadow: inset 0 0 0 1.5px var(--ink); padding: 2px 8px; }
+.kindchip.lugar { background: var(--panel-2); }
+.petlairaff { min-height: 30px; padding: 3px 10px 3px 8px; border-radius: 5px; background: var(--panel); color: var(--text);
+  box-shadow: 0 0 0 1.5px var(--ink), 0 2px 0 1.5px var(--ink); margin: 1px 1px 3px; font-weight: 600; }
+.petlairaffs { gap: 8px 7px; }
+.petlairaff:active { transform: translateY(2px); box-shadow: 0 0 0 1.5px var(--ink), 0 0 0 1.5px var(--ink); }
+.petlairaff[aria-expanded="true"] { background: var(--ink); color: var(--panel); }
+:root[data-theme="dark"] .petlairaff[aria-expanded="true"] { background: var(--text); color: var(--bg); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .petlairaff[aria-expanded="true"] { background: var(--text); color: var(--bg); } }
+.petlairaff.warn { background: var(--panel-2); color: var(--muted); box-shadow: 0 0 0 1.5px var(--ink); }
+.petlairaff.hot { background: var(--fill); color: var(--fill-ink); }
+.pettripbag .petlairaff, .pettripgives .petlairaff { box-shadow: inset 0 0 0 1.5px var(--ink); margin: 0; }
+/* o cartão do lugar e o Momento Formador: a folha colada no painel */
+.petmapcard, .petmoment { border: 0; border-radius: 8px; background: var(--panel-2); box-shadow: 0 0 0 2px var(--ink), 0 4px 0 2px var(--ink);
+  margin-bottom: 6px; }
+.petmoment { padding: 10px 12px; margin-bottom: 16px; }
+/* a frente da Grande Ruptura: o mesmo cartão da raridade, no roxo da Ruptura (a faixa embaixo, não do lado) */
+.petrupturefront { border: 0; border-radius: 6px; padding: 9px 11px 13px; background: color-mix(in srgb, #965ac2 14%, var(--panel));
+  box-shadow: inset 0 0 0 2px var(--ink), inset 0 -6px 0 #965ac2; }
+.petruptureline b { font: 22px/1 var(--pixel); display: inline-flex; align-items: center; gap: 6px; }
+/* as recompensas da defesa: o resgatado é etiqueta de papel; o que falta, hachurado */
+.petgearslot { border-radius: 6px; }
+.petdefenseprizes .petgearslot { background: var(--panel); box-shadow: inset 0 0 0 2px var(--ink); }
+.petdefenseprizes .petgearslot small { font: 19px/1 var(--pixel); }
+.petgearslot.empty, .petdefenseprizes .petgearslot.empty { outline: 0; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ink) 45%, transparent);
+  background: repeating-linear-gradient(-45deg, transparent 0 5px, color-mix(in srgb, var(--text) 7%, transparent) 5px 7px); color: var(--muted); }
+.petdefenseprizes .petgearslot.prar { box-shadow: 0 0 0 2px var(--ink), inset 0 -5px 0 var(--rar), 0 3px 0 2px var(--ink) !important; }
+/* os títulos de dentro dos painéis em letra pixel */
+.kvhead b { font: 22px/1.05 var(--pixel); }
+
+/* a ficha: o retrato é a foto colada no caderno, com o nome numa etiqueta por cima da beirada; os rótulos da ficha vão
+   em letra pixel, como os campos de uma ficha de campo */
+.petportraitcv { border-radius: 8px; box-shadow: 0 0 0 2px var(--ink), 0 5px 0 2px var(--ink); }
+.petportrait figcaption { position: relative; z-index: 1; margin-top: -24px; padding: 3px 12px 2px; border-radius: 4px; background: var(--panel);
+  color: var(--text); font: 22px/1 var(--pixel); box-shadow: 0 0 0 2px var(--ink), 0 3px 0 2px var(--ink); }
+.petsheet > div { align-items: baseline; }
+.petsheet dt { font: 19px/1.1 var(--pixel); color: var(--muted); }
+.petradar figcaption { margin-top: 8px; }
+/* a trombeta no cartão do lugar: o texto não se espreme numa coluna de dez letras; o botão desce quando não cabe */
+.petlootrow.pethorn { flex-wrap: wrap; }
+.petlootrow.pethorn .petoptname { flex: 1 1 190px; }
+.petlootrow.pethorn .btn { margin-left: auto; }
+/* a ficha longa (Quem ele é) separada em seções, como as páginas de um caderno: um fio de papel antes de cada título */
+.petpane > .kvhead { margin-top: 22px; padding-top: 14px; border-top: 2px solid var(--line); }
+.petaxes { margin-top: 14px; }
+
+/* ---- a navegação (pedido do dono, 22/12/2026) ----
+   "Aquele escrito bichinho não faz o menor sentido": o título da aba e a fileira de abas de cima (Bichinho, Admin) saem.
+   O Admin vai para o Mais (`.petsubadmin`) e para o menu da conta. No celular, a barra flutuante leva os cinco botões do
+   bichinho (`#dockpet`, preenchida por `petDockSync`) no lugar de Bichinho e Admin, e os de dentro da página somem: a
+   cena em pé fica livre embaixo. */
+header.top > nav.tabs { display: none !important; }
+.seg a.petsubadmin { display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 5px; color: var(--muted);
+  font-weight: 600; font-size: 14px; text-decoration: none; white-space: nowrap; }
+.seg a.petsubadmin:hover { color: var(--text); }
+.seg a.petsubadmin { gap: 5px; }
+.seg a.petsubadmin svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+#dockpet:empty { display: none; }
+@media (max-width: 560px) {
+  #app.petdockon { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
+  #app.petdockon .dock { padding: 8px 6px 12px; }
+  #app.petdockon .docktabs { display: none; }
+  #app.petdockon #home-bichinho .petdock { display: none; }
+  #dockpet { width: 100%; }
+  #dockpet .petdock { margin: 0; gap: 2px; }
+  #dockpet .petroundico { width: 46px; height: 40px; }
+  #dockpet .petround small { font-size: 17px; }
+  #pet-bar .petmoresub a.petsubadmin { padding-inline: 6px; }
+  #pet-bar .petmoresub a.petsubadmin span { display: none; }  /* no celular, só o escudo: as seis abas cabem na linha */
+}
+@media (max-width: 380px) { #pet-bar .petmoresub button { padding-inline: 4px; font-size: 13px; } #pet-bar .petmoresub { gap: 1px; } }
+@media (max-width: 340px) { #pet-bar .petmoresub button { padding-inline: 2px; font-size: 12.5px; } #pet-bar .petmoresub a.petsubadmin { padding-inline: 3px; } }
+
+/* ---- as etiquetas do mapa: a estaca (o dono escolheu a B, 22/12/2026) ----
+   A placa escura de contorno claro, com a pontinha embaixo que aponta o lugar; iguais nos dois temas (o mapa é mídia).
+   O escuro deixa o desenho respirar; o lugar aberto fica âmbar. A ponta soma 6 px embaixo, então o pino sobe 6 px para
+   ela tocar o mesmo ponto de antes. */
+.petpin { transform: translate(-50%, calc(-100% - 2px)); }
+.petpin.l { transform: translate(-4px, calc(-100% - 2px)); }
+.petpin.r { transform: translate(calc(-100% + 4px), calc(-100% - 2px)); }
+.petpin > b { position: relative; gap: 4px; padding: 1px 4px 0; border: 1.5px solid #fffaf0; border-radius: 3px; background: #0c1f27; color: #fffaf0;
+  font: 14px/1 var(--pixel); box-shadow: 0 0 0 1.5px #0c1f27, 0 3px 0 1.5px rgb(12 31 39 / .6); }
+.petpin > b::after { content: ""; position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); border: 4px solid transparent;
+  border-bottom: 0; border-top-color: #fffaf0; }
+.petpin.l > b::after { left: 8px; transform: none; }
+.petpin.r > b::after { left: auto; right: 8px; transform: none; }
+.petpin.far > b { background: #26414a; font-weight: 400; }
+.petpin.locked > b { background: #3a4a50; color: #c9c2ae; border-color: #c9c2ae; }
+.petpin.locked > b::after { border-top-color: #c9c2ae; }
+.petpin[aria-pressed="true"] > b { background: #ffb23e; color: #0c1f27; }
+.petpin:focus-visible > b { outline: 2px solid #ffb23e; outline-offset: 2px; }
+.petpinn { border-radius: 2px; background: #fffaf0; color: #0c1f27; font: 12px/1 var(--pixel); padding: 1px 2px 0; }
+.petpin[aria-pressed="true"] .petpinn { background: #0c1f27; color: #fffaf0; }
+.petpinnew { border-radius: 2px; font: 12px/1 var(--pixel); padding: 1px 2px 0; }

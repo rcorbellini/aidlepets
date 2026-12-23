@@ -153,6 +153,24 @@ está (o dono: "a landing page tá boa, não mexe nela").
   cor dela. Não há brilho borrado em volta nem anel no ícone. O épico e o lendário mantêm o reflexo que passa, e o
   lendário mantém as faíscas. O nome fica na cor escura da raridade, porque o degradê dourado some no papel claro. As
   regras estão no fim do `campo.css` e passam por cima do `.prar` do `app.css`.
+- **O chip é etiqueta, o cartão de dentro é folha colada** (22/12/2026, o dono: "esses chips com esse tanto de corner
+  não tá combinando"; e a ficha "dá pra melhorar mesmo"):
+  - o chip tem canto de 4 a 5 px e contorno de tinta. O que se toca (o chip do lugar, `.petlairaff`) tem a sombra dura
+    e afunda; o aberto vira tinta. O que só informa (`.kindchip`, o traço) fica sem sombra;
+  - o cartão dentro de um painel (o cartão do lugar, o Momento Formador, a frente da Ruptura) é papel com o contorno
+    inteiro e a sombra dura. A borda fina e transparente e a barrinha do lado ficam de fora: a frente da Ruptura leva a
+    faixa roxa embaixo, como a raridade;
+  - o que falta conquistar (a recompensa bloqueada) é hachurado, nunca tracejado;
+  - os títulos de dentro dos painéis (`.kvhead b`) e os rótulos da ficha (`.petsheet dt`) vão em Jersey. Na ficha longa,
+    um fio de papel separa as seções;
+  - o retrato da ficha é a foto colada, com contorno e sombra dura, e o nome vai numa etiqueta logo embaixo;
+  - na linha da trombeta, o botão desce quando o texto não cabe, para o texto não se espremer numa coluna estreita.
+- **As etiquetas do mapa são estacas** (22/12/2026: três opções lado a lado, a placa de papel, a estaca e a fita de
+  pergaminho, e o dono escolheu a estaca: "Gostei do B"). A placa é escura (`#0c1f27`), com contorno claro e letra pixel
+  de 14 px, e uma pontinha embaixo aponta o lugar (no centro, ou no canto nos pinos `.l` e `.r`). É igual nos dois temas,
+  porque o mapa é mídia. O escuro deixa o desenho respirar, e a placa clara roubava a leitura do mapa. O lugar aberto
+  fica âmbar, o longe fica num petróleo mais claro e o trancado fica apagado. Como a ponta soma 6 px, o pino sobe 6 px
+  para tocar o mesmo ponto de antes. As regras ficam no fim do `campo.css`.
 - **A letra:** Rubik no texto e Jersey 10 nos títulos, nos nomes, no menu de cinco e nos rótulos curtos (a pixel pede
   uns 40% a mais de tamanho). A Jersey tem todos os acentos.
 - **A cena não muda:** nem o tamanho, nem a moldura (no computador, 540 × 862; no celular, a largura do cartão). O
@@ -740,8 +758,8 @@ alvo do grupo enquanto o comando vale. O Ferreiro usa o chifre da família ao la
   mais antiga. O seletor de Mais usa recuos menores a 320 px para manter as cinco opções visíveis. Sem bichinho
   ativo, a tela do ovo oferece Chat e Changelog junto do atalho da cena.
 - **A Praça em pé** (30/11/2026; o dono mandou uma referência de cena de jogo de celular e aprovou o arranjo em quatro
-  rodadas de proposta). Na Praça, a cena é um retrato de 300 de altura. No celular, os botões redondos ficam soltos por
-  cima da parte de baixo da cena (sem faixa de fundo), o lugar, a hora e a defesa ficam em cima, à esquerda, e o painel do
+  rodadas de proposta). Na Praça, a cena é um retrato de 300 de altura. No celular, os botões redondos ficavam soltos por
+  cima da parte de baixo da cena (desde 22/12/2026, eles moram na barra flutuante), o lugar, a hora e a defesa ficam em cima, à esquerda, e o painel do
   bichinho fica preso embaixo da cena, largo e baixo (o nome, o nível, a experiência e as quatro barras). No computador,
   nada fica por cima da cena: ela fica na coluna da esquerda, e o resto vai para o cartão do lado, em cima dos cuidados.
   Os outros lugares seguem na faixa larga até virarem em pé, um de cada vez. A regra visual está na bíblia
@@ -1107,6 +1125,15 @@ aqui fica a história de cada tela.
   esquerda com três quintos da largura e o painel abre ao lado. A cena é a tela principal do jogo e fica aberta em todas
   as abas. Trocar a aba pelo menu mantém a posição da página. No celular, o cenário chega perto das bordas e só os textos
   e controles têm recuo interno. Na Arena, a luta ocupa o espaço da cena. Na expedição, esse espaço mostra a sala da viagem.
+- **No celular, os cinco botões moram na barra flutuante** (22/12/2026, o dono: "o menu flutuante não poderia levar os
+  menus de baixo da cena? E move o admin pra dentro dos ..."; "aquele escrito bichinho não faz menor sentido, tá
+  ocupando lugar precioso"). Até 560 px, a barra de baixo (`#dock`) leva Cuidar, Treinar, Lugares, Ficha e Mais
+  (`#dockpet`, preenchida por `petDockSync` a cada `renderPet` e a cada troca de rota). Os botões de dentro da página
+  somem (`#app.petdockon`), e a cena em pé fica livre embaixo. O toque troca a aba e rola até o painel quando ele está
+  fora de vista. No Admin, nenhum dos cinco fica marcado, e o toque volta para o bichinho. Sem bichinho seu (o ovo ou o
+  perfil de outra pessoa), a barra volta a ser a de sempre. O título "Bichinho" e a fileira de abas de cima saíram (o
+  título só aparece no perfil de outra pessoa, como "Perfil"). O Admin é a última aba do Mais (`.petsubadmin`; no
+  celular, só o escudo, para as seis caberem em 320 px) e continua no menu da conta, agora também no computador.
   - **Cuidar** junta os cinco cuidados em pílulas logo abaixo do menu (`.petfilter.petcares`: Comer, Carinho, Brincar,
     Bronca e Dormir, ou Acordar), com a lista do escolhido (`.petmenu`; a comida, de começo): cada opção é uma linha com
     o nome, uma frase e, à direita, o que importa para escolher (quantos tem e se ele gosta; a força que a brincadeira
