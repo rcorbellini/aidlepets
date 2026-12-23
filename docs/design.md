@@ -751,6 +751,9 @@ alvo do grupo enquanto o comando vale. O Ferreiro usa o chifre da família ao la
   quem está lendo uma antiga continua na mesma linha. O chat de mesa do Loreforge (spec 074) serviu de referência
   para os avatares fora dos balões, com mensagens próprias à direita, as das outras pessoas à esquerda. Os balões usam preenchimentos rasos e o nome e o sprite do bichinho no envio.
   O histórico anterior ao registro de autoria usa um marcador neutro. Quem está sem ativo pode ler. Os avisos de Sistema aparecem no Diário, com texto e horário.
+  **No celular, a conversa ocupa a tela** (23/12/2026, o dono: "mal dá pra ler dois balões"): o painel vai das sub-abas à
+  barra flutuante, sem o título, e abrir a aba rola até ele. A lista tinha no máximo 39% da altura.
+  **Vinte por vez:** a página pede 20 mensagens e busca as anteriores perto do fim da lista (ou em "Ver anteriores").
   **Menção de item:** o atalho junto ao campo insere `%` e mostra as peças da conta, com ícone, nível, refino ou
   estrelas. A menção sublinhada abre um diálogo de leitura com o ícone, os dados atuais e os efeitos da peça,
   usando a arte e os componentes do baú. Se ela sair do baú, o diálogo explica que a peça ficou indisponível.

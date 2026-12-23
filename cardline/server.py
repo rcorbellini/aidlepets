@@ -171,7 +171,7 @@ class PetChatMessage(BaseModel):
 class PetChatHistory(BaseModel):
     messages: list[PetChatMessage]
     last_id: int = Field(description="Guarde e mande em `after` na próxima leitura.")
-    more: bool = Field(description="Havia mais mensagens novas que o `limit`: as mais antigas ficaram de fora.")
+    more: bool = Field(description="Havia mais mensagens que o `limit`: as mais antigas ficaram de fora.")
     removed: list[int] | None = Field(default=None, description="Com `after`: as mensagens já lidas que foram apagadas.")
 
 
@@ -771,14 +771,14 @@ def create_app(settings: Settings) -> FastAPI:
         return json.loads((WEB / "bichinho-changelog.json").read_text(encoding="utf-8"))
 
     @app.get("/api/pet-chat", response_model=PetChatHistory, response_model_exclude_none=True)
-    def pet_chat(after: int | None = Query(None, ge=0, lt=2**63), limit: int | None = Query(None, ge=1, le=petchat.HISTORY),
-                 sprite: bool | None = None):
+    def pet_chat(after: int | None = Query(None, ge=0, lt=2**63), before: int | None = Query(None, ge=1, lt=2**63),
+                 limit: int | None = Query(None, ge=1, le=petchat.HISTORY), sprite: bool | None = None):
         """O histórico recente do chat geral, lido com a sessão ou o token. O token lê pouco e sem os retratos."""
         v = viewer()
         token = v.scope is not None
         with contextlib.closing(con()) as c:
             admin = not token and auth.is_admin(c, settings, v.user)
-            return petchat.recent(c, v.user.id, admin, after=after,
+            return petchat.recent(c, v.user.id, admin, after=after, before=before,
                                   limit=limit or (petchat.TOKEN_HISTORY if token else petchat.HISTORY),
                                   sprites=not token if sprite is None else sprite)
 
