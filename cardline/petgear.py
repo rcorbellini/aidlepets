@@ -151,23 +151,27 @@ SMITH_SETS = ("praca", "vulcao", "praia", "bosque", "pico", "gruta", "pedreira",
 
 
 def set_of(item) -> str | None:
-    """O conjunto pelo lugar de origem, pela escolha da encomenda ou pela semente da peça do ferreiro."""
-    if item["kind"] == RELIC:  # a relíquia conta como uma peça do conjunto do lugar do chefão dela (sugestão #9, 23/11/2026)
-        return SET_BOSS.get(_col(item, "effect"))
+    """O conjunto de um item. Todo item que o jogo dá tem um (22/12/2026, o dono: "todo item sempre precisa sair com set de
+    algum lugar"): o do lugar de onde ele veio; o escolhido, na encomenda; e, para o que não é de lugar nenhum (a Rainha das
+    Doze, o lendário da Reunião, a Hora, a Ruptura, a Noite, o ferreiro, o presente), um sorteado pela semente da peça. Origem
+    nova já nasce com o sorteio."""
     src = _col(item, "source")
-    if src is _MISSING or not src:
+    if item["kind"] == RELIC:  # a relíquia conta como uma peça do conjunto do lugar do chefão dela (sugestão #9, 23/11/2026)
+        place = SET_BOSS.get(_col(item, "effect"))
+        if place:
+            return place
+    if src is _MISSING or not src or src == GIFT:  # o comum da troca dos pesos só segura o poder: não soma em nada
         return None
-    if src in ("ferreiro", "ferreiro:aposta", "ferreiro:encomenda"):  # a encomenda antiga ainda não guardava a escolha
-        return SMITH_SETS[item["seed"] % len(SMITH_SETS)]
     head, _, rest = src.partition(":")
-    if head == "noite":  # o item da Noite da Arena não é de lugar nenhum: a semente sorteia o conjunto, como no ferreiro (20/12/2026, o dono)
-        return SMITH_SETS[item["seed"] % len(SMITH_SETS)]
-    if head == "ferreiro" and rest.startswith("encomenda:"):
-        place = rest.partition(":")[2]
-        return place if place in SETS else None
     key = rest.partition(":")[0]
-    place = key if head == "defesa" else SET_BOSS.get(key) if head == "covil" else None
-    return place if place in SETS else None
+    if src.startswith("ferreiro:encomenda:"):
+        place = rest.partition(":")[2]
+    else:
+        place = key if head in ("defesa", "reuniao", "trombeta") else SET_BOSS.get(key) if head == "covil" else None
+    if place in SETS:
+        return place
+    seed = _col(item, "seed")
+    return None if seed is _MISSING or seed is None else SMITH_SETS[seed % len(SMITH_SETS)]
 
 
 def sets_worn(item) -> dict[str, int]:

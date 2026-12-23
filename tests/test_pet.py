@@ -5158,14 +5158,34 @@ def test_items_from_the_same_place_make_a_set_with_bonuses_at_two_four_and_six(s
             iid = petgear.add(con, boss.id, {"kind": kind, "shape": 0, "rarity": "raro", "level": 40, "element": None, "seed": 9}, src, T0)
             petgear.equip(con, boss.id, iid, pid)
     worn = petgear.worn(con, pid)
-    assert petgear.sets_worn(worn) == {"pedreira": 4, "geleira": 1}
+    assert petgear.sets_worn(worn) == {"pedreira": 4, "geleira": 2}
     kit = petdefense.kit(row_of(con, pid), state_of(con, pid), worn, T0, "praca")
     assert kit["m"]["guard"] == pytest.approx(.04) and kit["m"]["thorns"] == pytest.approx(.08) and "conjunto:pedreira:4" in kit["talents"]
     view = pet.view(con, boss.id, boss, now=T0)
     sets = view["pet"]["loadout"]["sets"]
     assert sets[0]["n"] == 4 and [b["on"] for b in sets[0]["bonus"]] == [True, True, False] and "segurado" in sets[0]["bonus"][0]["text"]
     chest = pet.chest(con, boss.id)
-    assert {i["set"]["key"] if i["set"] else None for i in chest["items"]} == {"pedreira", "geleira", None}
+    assert {i["set"]["key"] if i["set"] else None for i in chest["items"]} == {"pedreira", "geleira"}  # nenhum sem conjunto
+
+
+def test_every_item_the_game_gives_has_a_set(settings, people):
+    """O dono (22/12/2026): "todo item sempre precisa sair com set de algum lugar". O do lugar, ou um sorteado."""
+    con, boss, friend, third = people
+    piece = {"kind": "botas", "rarity": "lendario", "effect": None}
+    for src, key in {"defesa:forte:10:subida": "forte", "covil:ent:3": "bosque", "trombeta:praia:9": "praia", "reuniao:vulcao:9": "vulcao",
+                     "ferreiro:encomenda:dunas": "dunas"}.items():
+        assert {petgear.set_of(piece | {"source": src, "seed": s}) for s in range(30)} == {key}
+    # sem lugar (a origem nova, que ninguém previu, também): o sorteio alcança todos, e a peça fica sempre no mesmo
+    for src in ("rainha", "reuniao:lendario:9", "hora:lendario:9", "ruptura:lendario:9", "noite:sorteio:9", "ferreiro", "presente", "origem:nova"):
+        assert {petgear.set_of(piece | {"source": src, "seed": s}) for s in range(200)} == set(petgear.SETS)
+    # a Rainha de verdade: o lendário e a relíquia lendária dela
+    pid = pet.hatch(con, boss.id, None, "Gota", now=T0)
+    with con:
+        petlair.settle_queen(con, row_of(con, pid), state_of(con, pid), "praca", 1.0, T0)
+        petlair.queen_relic(con, boss.id, random.Random(1), T0, fresh=True)
+    got = con.execute("SELECT * FROM pet_gear WHERE user_id = ? AND source = 'rainha'", (boss.id,)).fetchall()
+    assert {i["kind"] == petgear.RELIC for i in got} == {True, False}
+    assert all(petgear.set_of(i) in petgear.SETS and petgear.describe(i)["set"] for i in got)
 
 
 def test_a_relic_counts_as_a_piece_of_the_set_of_its_boss_place(settings, people):

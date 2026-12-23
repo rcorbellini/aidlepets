@@ -796,7 +796,7 @@ def queen_relic(con: sqlite3.Connection, user_id: int, rng: random.Random, now: 
         return f"a {petgear.RELICS[key]['label']} de novo (virou {QUEEN_FRAGS} fragmentos)"
     con.execute("INSERT INTO pet_gear(user_id, kind, shape, rarity, level, element, seed, found_at, source, effect, refine)"
                 " VALUES (?, ?, 0, 'lendario', ?, NULL, ?, ?, 'rainha', ?, 1)",
-                (user_id, petgear.RELIC, QUEEN_LEVEL, zlib.crc32(key.encode()), petgear._iso(now), key))
+                (user_id, petgear.RELIC, QUEEN_LEVEL, rng.randrange(2 ** 31), petgear._iso(now), key))  # a semente sorteia o conjunto dela (`petgear.set_of`)
     return f"a relíquia lendária {petgear.RELICS[key]['label']}"
 
 
