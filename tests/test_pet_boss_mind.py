@@ -93,3 +93,17 @@ def test_he_remembers_what_each_way_gave_against_each_boss_and_takes_the_best_as
     assert n == 2 and v == pytest.approx(mind_["value"] + petreunion.PLAN_RATE, abs=1e-3)
     _, _, again = brawler(1, 3, mind=state["mind"])  # a sala seguinte leva a memória
     assert again["mind"]["plan"][boss] == memory
+
+def test_the_same_situation_thinks_the_same_whatever_came_first():
+    """0, 0.0 e -0.0 são a mesma situação: antes, a escolha guardada era a da primeira grafia que o processo viu, e a mesma
+    luta mudava de número (as réguas do PR acusavam mudança onde não havia)."""
+    base = {"fome": 0, "sono": 0, "rival": 1, "vantagem": .5, "vinculo": .3}
+    spellings = [base | {"dor": z, "rival": r} for z in (0, 0.0, -0.0, -.04) for r in (1, 1.0)]
+    for seed in range(1, 7):
+        mind = {"seed": seed, "temper": petbrain.temperament(seed), "learned": {}, "tune": {}}
+        for salt in range(petreunion.THINK_SALTS):
+            seen = []
+            for felt in spellings:
+                petreunion._think_cached.cache_clear()  # cada uma como a primeira do processo
+                seen.append(petreunion._think(mind, felt, salt))
+            assert all(x == seen[0] for x in seen)

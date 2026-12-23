@@ -6055,8 +6055,11 @@ const PET_ABILITY = {  // a build (a cor do ícone que sobe), quanto o que fica 
   investida: { build: 'tanque', guard: 1.5, label: 'Investida de pedra', say: 'virou pedra e saltou' },
   brado: { build: 'tanque', taunt: 3, label: 'Brado', say: 'soltou o brado' },
   carapaca: { build: 'tanque', dur: 4, label: 'Carapaça', say: 'fechou a carapaça' },
+  casca_emprestada: { build: 'suporte', friend: true, dur: 4, label: 'Casca Emprestada', say: 'emprestou uma casca' },
+  abraco: { build: 'suporte', friend: true, dur: 3, label: 'Abraço', say: 'saltou para abraçar um amigo' },
+  compasso: { build: 'suporte', dur: 6, label: 'Compasso', say: 'marcou o compasso' },
 };
-const PET_ABILITY_INK = { golpe: '#ff7a5a', arcano: '#c4a0ff', tanque: '#f0c060' };
+const PET_ABILITY_INK = { golpe: '#ff7a5a', arcano: '#c4a0ff', tanque: '#f0c060', suporte: '#7ee0b8' };
 const PET_ABILITY_ICONS = {  // 9×9, a silhueta de cada uma (a ficha e o ícone que sobe na luta)
   furia: ['.##...##.', '##.....##', '#.......#', '.........', '.........', '.........', '#.......#', '##.....##', '.##...##.'],  // a marca da raiva
   tiro: ['....#....', '..#####..', '.#..#..#.', '.#.....#.', '####.####', '.#.....#.', '.#..#..#.', '..#####..', '....#....'],  // a mira
@@ -6067,9 +6070,13 @@ const PET_ABILITY_ICONS = {  // 9×9, a silhueta de cada uma (a ficha e o ícone
   investida: ['....####.', '...######', '##.######', '...######', '####.####', '...######', '##.######', '...######', '....####.'],  // a pedra que avança, com os riscos da corrida
   brado: ['.....#...', '..#...#..', '#..#...#.', '##..#..#.', '##..#..#.', '#..#...#.', '..#...#..', '.....#...', '.........'],  // a boca e as ondas
   carapaca: ['...###...', '..#...#..', '.#.###.#.', '#.#...#.#', '#.#...#.#', '#.#...#.#', '.#.###.#.', '..#...#..', '...###...'],  // a casca de favo
+  casca_emprestada: ['..#####..', '.#.....#.', '#...#...#', '#..###..#', '#...#...#', '#.......#', '.#.....#.', '..#.#.#..', '.........'],  // a casca com a cruz dentro
+  abraco: ['.##...##.', '####.####', '#########', '#########', '.#######.', '..#####..', '...###...', '....#....', '.........'],  // o coração
+  compasso: ['..#######', '..#######', '..#.....#', '..#.....#', '..#.....#', '.##....##', '###...###', '###...###', '.#.....#.'],  // as duas notas
 };
 const PET_FURY_K = ['#ffffff', '#ffe0a0', '#ff8a3a', '#e0302a', '#8a1010', '#3a0808'];
 const PET_STONE_K = ['#ffffff', '#f0e8d8', '#c8bca8', '#8a7e70', '#5a5048', '#2a2420'];
+const PET_AID_K = ['#ffffff', '#d8ffe8', '#7ee0b8', '#2f9a78', '#0f4a3c'];  // o verde da ajuda: a cor do galho do suporte
 const PET_SHELL_K = ['#fff6d0', '#ffe08a', '#e0b050', '#a87428', '#5a3a10'];
 function petAbilityGlyph(c, key, x, y, ink, z = 1) {  // o ícone com o contorno escuro, para ler em qualquer chão; z, o tamanho do pixel
   const rows = PET_ABILITY_ICONS[key];
@@ -6089,6 +6096,7 @@ function petAbilityAura(c, x, y, top, col, lit, o) {  // a aura atrás do corpo:
 function petAbilitySpan(log, n) {  // de quando a quando o desenho do registro n aparece (null: a linha não desenha sozinha)
   const ev = log[n], [t, i, key] = ev, A = PET_ABILITY[key];
   if (!A) return null;
+  if (A.friend) return [t, (ev[5] ?? t + A.dur) + .5];
   if (A.dur && key !== 'carapaca') return [t, (ev[4] ?? t + A.dur) + .4];
   if (key === 'carapaca') {
     if (ev.length > 4) return null;  // o estouro: quem desenha é a abertura dela
@@ -6269,6 +6277,49 @@ const PET_ABILITY_FX = {
     }
     if (!o.calm) { const g = (o.tk * .25) % 6.283; petPx(c, '#ffffff', x + Math.round(Math.cos(g) * rx), cy + Math.round(Math.sin(g) * ry), 2, 2); }  // o brilho que corre a casca
   },
+  casca_emprestada(c, x, y, top, u, o) {  // a casca verde fecha em volta do amigo; no fim racha e as lascas voam
+    if (!o.friend) return;
+    const [fx, fy] = o.friend, K = PET_AID_K, cy = fy - 11, after = u - o.end;
+    if (after >= 0) {
+      if (o.calm) return;
+      petShock(c, fx, cy, Math.min(.999, after / .5), 20, .9, K);
+      petSparks(c, fx, cy, after, 10, o.seed, K, { v: 32, g: 20, spread: 2, size: 2 });
+      return;
+    }
+    if (!o.calm && u < .35) {  // a casca sai de quem emprestou e chega no amigo
+      const q = u / .35, px = x + (fx - x) * q, py = y - 11 + (cy - y + 11) * q - Math.sin(q * Math.PI) * 8;
+      petDisc(c, K[4], px, py, 5, 5); petDisc(c, K[2], px, py, 4, 4); petPx(c, K[0], px - 2, py - 2, 2, 2);
+      return;
+    }
+    c.globalAlpha = .18; petDisc(c, K[2], fx, cy, 14, 16); c.globalAlpha = 1;
+    for (let j = 0; j < 44; j++) {  // a borda de 2 px, com a luz em cima à esquerda
+      const a = j / 44 * 6.283, cs = Math.cos(a), sn = Math.sin(a), lit = -.7 * cs - .7 * sn, px = fx + Math.round(cs * 15), py = cy + Math.round(sn * 17);
+      petPx(c, K[4], px - 1, py - 1, 3, 3);
+      petPx(c, lit > .3 ? K[1] : lit > -.3 ? K[2] : K[3], px, py, 2, 2);
+    }
+    petPx(c, K[0], fx - 1, cy - 21, 3, 1); petPx(c, K[0], fx, cy - 22, 1, 3);  // a cruz no alto: é ajuda, e não a Carapaça
+  },
+  abraco(c, x, y, top, u, o) {  // os braços de luz fecham em volta dos dois, e o coração bate em cima do amigo
+    if (!o.friend || u >= o.end) return;
+    const [fx, fy, ftop] = o.friend, K = PET_AID_K, open = o.calm ? 1 : Math.min(1, u / .3), mx = (x + fx) / 2, my = (y + fy) / 2 - 9;
+    const rx = Math.max(16, Math.abs(fx - x) / 2 + 12), n = Math.round(22 * open);
+    for (let j = 0; j < n; j++) for (const s of [-1, 1]) {
+      const a = 1.571 + s * (3.142 - j / 22 * 3.142), px = mx + Math.round(Math.cos(a) * rx), py = my + Math.round(Math.sin(a) * 14);
+      petPx(c, K[4], px - 1, py - 1, 3, 3); petPx(c, j % 4 ? K[2] : K[1], px, py, 2, 2);
+    }
+    petAbilityGlyph(c, 'abraco', fx - 4, ftop - 12 - (o.calm ? 0 : (o.tk >> 2) % 2), '#ff8aa8');
+  },
+  compasso(c, x, y, top, u, o) {  // a cada batida um anel abre no chão até os amigos, e as notas sobem
+    const K = PET_AID_K;
+    if (u >= o.end) return;
+    if (o.calm) { petRing(c, x, y, 16, .4, K[2]); petAbilityGlyph(c, 'compasso', x - 4, top - 12, K[1]); return; }
+    const beat = u % .75 / .75;
+    petRing(c, x, y, Math.round(6 + 30 * petOut(beat)), .4, beat < .4 ? K[1] : K[2], null, 0, beat * .6, Math.floor(u / .75) * 5);
+    for (let j = 0; j < 2; j++) {
+      const q = (u / 1.5 + j * .5) % 1, nx = x + (j ? 9 : -13) + Math.round(Math.sin(q * 6.283 + j) * 3), ny = top + 4 - Math.round(q * 20);
+      c.globalAlpha = 1 - q * q; petPx(c, K[4], nx - 1, ny - 1, 6, 9); petPx(c, K[1], nx + 3, ny, 1, 6); petPx(c, K[2], nx, ny + 5, 4, 2); c.globalAlpha = 1;
+    }
+  },
 };
 // o desenho das habilidades numa luta: `log` é o registro dela (`skills`) e `o` diz onde está cada um (o.foot(i) → [x, y] do pé,
 // ou null; o.top(i), o alto da cabeça; o.foe(ev) e o.land(ev), o alvo do tiro e o ponto do Meteoro; o.el(i); o.mine(i), o seu, que
@@ -6292,8 +6343,9 @@ function petAbilityLayer(things, c, log, time, tick, o) {
     const ev = log[n], [t, i, key] = ev, A = PET_ABILITY[key], at = o.foot(i);
     if (!at) continue;
     const [x, y] = at, top = o.top?.(i) ?? y - 22, u = time - t, el = o.el?.(i) || 'neutro', dir = o.dir?.(i) || 1, seed = Math.round(t * 10) + i * 7;
-    const fx = { end: key === 'carapaca' ? span[2] - t : (ev[4] ?? t + (A.dur || 0)) - t, el, tk: tick, calm, dir, seed, burst: o.burst !== false };
+    const fx = { end: key === 'carapaca' ? span[2] - t : A.friend ? span[1] - .5 - t : (ev[4] ?? t + (A.dur || 0)) - t, el, tk: tick, calm, dir, seed, burst: o.burst !== false };
     if (key === 'tiro') fx.foe = o.foe?.(ev);
+    if (A.friend) { const f = o.foot(ev[4]); fx.friend = f && [...f, o.top?.(ev[4]) ?? f[1] - 22]; }
     if (key === 'meteoro') {
       fx.land = o.land?.(ev);
       if (u >= 0 && o.shake && o.seen && !o.seen.has(`ab${t}:${i}`)) { o.seen.add(`ab${t}:${i}`); o.shake(el, i); }  // o Meteoro é poder: o tremor dele
@@ -16809,6 +16861,8 @@ const PET_SKILL_ICONS = {
   sobrecarga: ['....###..', '...###...', '..###....', '.#######.', '....###..', '...###...', '..###....', '..##.....', '..#......'],
   bastiao: ['#.#...#.#', '#########', '.#######.', '..#####..', '..##.##..', '..#...#..', '..#...#..', '.#######.', '#########'],
   muralha: ['.........', '###.###.#', '#########', '#.###.###', '#########', '###.###.#', '#########', '#.###.###', '#########'],
+  triagem: ['...##....', '...##....', '.######..', '.######..', '...##...#', '...##..#.', '#.....#..', '.#...#...', '..#.#....'],  // a cruz e o visto: quem precisa primeiro
+  transborda: ['.#..#..#.', '..#...#..', '#########', '#.......#', '#.#####.#', '.#.###.#.', '..#...#..', '...###...', '..#####..'],  // a taça cheia que respinga
 };
 const PET_TIER_LABEL = { comum: 'Comum', raro: 'Raro', epico: 'Épico', unico: 'Escolha única' };
 function petSkillBadge(key, tier = 'comum', roman = '') {  // o medalhão do talento ou da escolha: o desenho dele na cor da raridade

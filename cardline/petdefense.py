@@ -881,7 +881,7 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
     support = petsupport.Support([f for _, f in posts])
     medics = {i for i, (_, f) in enumerate(posts) if f.get("aid_heal")}
     casters = {i for i, (_, f) in enumerate(posts) if f.get("aid_shield") or f.get("aid_call")}
-    protected_party = any(f.get("aid_shield") or f.get("aid_cover") or f.get("aid_reserve") for _, f in posts)
+    protected_party = any(petsupport.protects(f) for _, f in posts)
     has_dome = any(f.get("aid_dome") for _, f in posts)
     php = [support.reserve(i, h) for i, h in enumerate(php)]
     php_max = list(php)
@@ -1029,12 +1029,12 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
         cool[j] -= delay
         cool[i] += delay
 
-    def protected(i: int, dmg: float, element: str | tuple | None = None) -> float:
+    def protected(i: int, dmg: float, element: str | tuple | None = None, attacker=None) -> float:
         if not protected_party:
             return dmg
         nearby = partners(i, incoming=True)
         before = list(php)
-        dmg = support.incoming(i, t, dmg, element, nearby, php, members=standing())
+        dmg = support.incoming(i, t, dmg, element, nearby, php, members=standing(), attacker=attacker)
         for j in [i, *nearby]:
             paid = before[j] - php[j]
             if paid and record:
@@ -1074,7 +1074,7 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
         st = sks[i]
         extra = st["tguard"][1] if st and t < st["tguard"][0] else 0.0  # a pedra da Investida, o Brado (a v2)
         dmg = bulk * ATK_K * max(0.0, 1 - f.get("guard", 0.0) - extra + .5 * f.get("spell_guard", 0.0)) * 100 / (100 + .5 * f.get("defense", 0.0))
-        dmg = protected(i, dmg)
+        dmg = protected(i, dmg, attacker=m["id"])
         sh = st["shell"] if st else None
         if sh and t < sh[0] and sh[2] < sh[1]:  # a Carapaça segura até o teto, e guarda quem mordeu (a volta)
             held = min(dmg, sh[1] - sh[2])
@@ -1429,6 +1429,8 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
             return False  # um amigo sendo mordido (sozinho, ele já leva tudo; no caminho, ninguém morde o posto: não sai, como a Carapaça)
         if key_ == "carapaca" and not bitten:
             return False  # ninguém mordendo ele (no caminho, ninguém chega no posto: a Carapaça não sai)
+        if key_ in petsupport.SKILLS and not support.ready(key_, partners(i), php, php_max):
+            return False  # nenhum amigo que precise dela
         if key_ == "investida" and shielded(target, i):  # o salto mira quem ele fere (o P2): o vizinho do protegido, ou espera
             target = next((m for m in sorted(near, key=lambda m: (mdist(m, target), m["id"])) if m["hp"] > 0 and not shielded(m, i)), None)
             if target is None:
@@ -1438,6 +1440,13 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
         st["uses"][key_] += 1
         if record:
             petpower.record_charge(charge_tracks[i], t, hits[i], f["every"], hits[i] + sk["garra"])
+        if key_ in petsupport.SKILLS:
+            row = support.use(i, sk, t, partners(i), php, php_max)
+            if row is not None:
+                if key_ == "abraco" and hunt:  # salta para o lado de quem ele abraça (no caminho, o posto não sai do lugar)
+                    spots[i] = (spots[row[4]][0] - 3.0, spots[row[4]][1])
+                skill_log.append(row)
+                return True
         if key_ in petskills.MODES:
             st["sk_mode"], st["sk_until"] = key_, t + sk["dur"]
             open_modes[i] = [round(t, 1), i, key_, 0]
@@ -1546,6 +1555,11 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
             nxt += 1
         if skilled:
             skill_tick()
+        if support.shells or support.broken:  # a Casca Emprestada acabou: devolve a cada um que mordeu a parte dele
+            for i, mid, back in support.payback(t):
+                m = next((m for m in active if m["id"] == mid and m["hp"] > 0), None)
+                if m is not None and pdown[i] is None:
+                    hurt(m, back, i, 9)
         if nxt >= len(queue) and not active:
             break
         for m in active:  # andar (parado de atordoado ou preso; mais devagar molhado ou na lentidão em volta de um posto)
@@ -1745,7 +1759,8 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
             target = attack_target(i, near)
             st = sks[i]
             mode = st["sk_mode"] if st and t < st["sk_until"] else None
-            cool[i] += 1.0 / (f["rate"] * (st["skill"]["rate"] if mode == "furia" else 1.0))  # a Fúria bate mais rápido
+            cool[i] += 1.0 / (f["rate"] * (st["skill"]["rate"] if mode == "furia" else 1.0)  # a Fúria bate mais rápido
+                              * (support.haste(i, t, partners(i, incoming=True)) if support.tempo else 1.0))  # e o Compasso de um amigo
             # a garra no ritmo do centro (`petpower.GARRA_CENTRO`): cada golpe enche `gain`, e `hits` guarda o que falta para o
             # próximo poder (a sobra fica)
             add = f.get("gain", 1.0)

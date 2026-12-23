@@ -776,7 +776,9 @@ def _think(mind: dict, felt: dict, salt: int) -> tuple[str | None, dict]:
     """A escolha da rede e o rastro de cada motor, com o que ele sente arredondado (a dor e a vantagem de 0,1 em 0,1): a mesma
     situação, com o mesmo sorteio (`THINK_SALTS` por situação), dá a mesma escolha e sai da memória (a luta dos chefões roda
     muitas vezes: a reprise, a prévia do chamado e as réguas)."""
-    q = tuple(sorted((k, round(v, 1)) for k, v in felt.items()))
+    # uma grafia só para cada número: 0, 0.0 e -0.0 são a mesma chave na memória, mas davam sorteios diferentes (o texto da
+    # semente), e a luta dependia de qual delas o processo viu primeiro (23/12/2026)
+    q = tuple(sorted((k, round(float(v), 1) + 0.0) for k, v in felt.items()))
     return _think_cached(mind["seed"], tuple(sorted(mind["temper"].items())), tuple(sorted(mind["learned"].items())), q,
                          salt % THINK_SALTS, tuple(sorted((mind.get("tune") or {}).items())))
 
@@ -960,7 +962,7 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
     support = petsupport.Support(P)
     medics = {i for i, p in enumerate(P) if p.get("aid_heal") or p.get("aid_cleanse")}
     casters = {i for i, p in enumerate(P) if p.get("aid_shield") or p.get("aid_call")}
-    protected_party = any(p.get("aid_shield") or p.get("aid_reserve") or p.get("aid_cover") for p in P)
+    protected_party = any(petsupport.protects(p) for p in P)
     has_dome = any(p.get("aid_dome") for p in P)
     for i, p in enumerate(P):
         p["hp_max"] = support.reserve(i, p["hp_max"])
@@ -1162,12 +1164,12 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
                 and ((support.reach(i) < dist(P[i], q) <= support.rescue_reach(i)) if rescue
                      else dist(P[i], q) <= support.reach(j if incoming else i))]
 
-    def protect(p: dict, amount: float, element: str | tuple | None) -> float:
+    def protect(p: dict, amount: float, element: str | tuple | None, src: int | None = None) -> float:
         if not protected_party:
             return amount
         hp = [q["hp"] for q in P]
         amount = support.incoming(p["i"], t, amount, element, partners(p["i"], incoming=True), hp,
-                                  members=[q["i"] for q in P if not q["out"] and q["down"] is None])
+                                  members=[q["i"] for q in P if not q["out"] and q["down"] is None], attacker=src)
         for q, life in zip(P, hp):
             if life == q["hp"] or q["down"] is not None:
                 continue
@@ -1203,7 +1205,7 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
         else:
             extra = p["tguard"][1] if p.get("tguard") and t < p["tguard"][0] else 0.0  # a pedra da Investida, o Brado (a v2)
             amount *= boss_k * max(0.0, 1 - p["guard"] - extra) * petarena.through(p["armor"], kind != "golpe", amount / max(1.0, p["hp_max"]) * 100)
-        amount = protect(p, amount, element)
+        amount = protect(p, amount, element, src)
         sh = p.get("shell")
         if sh and t < sh[0] and sh[2] < sh[1] and amount > 0:  # a Carapaça segura até o teto dela, e guarda quem bateu (a volta)
             held = min(amount, sh[1] - sh[2])
@@ -1423,6 +1425,8 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
             return False  # nenhum amigo apanhando perto dele
         if key_ == "carapaca" and not any(b["target"] == p["i"] for b in alive()):
             return False  # ninguém vindo nele
+        if key_ in petsupport.SKILLS and not support.ready(key_, partners(p["i"]), [q["hp"] for q in P], max_hp):
+            return False  # nenhum amigo que precise dela
         p["hits"] += gain_  # o ataque vira a habilidade: a garra dele entra antes de ela gastar
         p["hits"] -= sk["garra"]
         if model:  # o mesmo teto de dois poderes do ataque (o I12): o que passa vira a sobra, e não garra guardada
@@ -1431,6 +1435,14 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
             petpower.record_charge(charge_tracks[p["i"]], t, p["hits"], p["every"], p["hits"] + sk["garra"])
         p["sk_ready"] = t + sk["cd"]
         log["hab:" + key_] += 1
+        if key_ in petsupport.SKILLS:
+            row = support.use(p["i"], sk, t, partners(p["i"]), [q["hp"] for q in P], max_hp)
+            if row is not None:
+                if key_ == "abraco":  # salta para o lado de quem ele abraça
+                    p["x"], p["y"] = min(W - 2.0, max(2.0, P[row[4]]["x"] - SEP)), P[row[4]]["y"]
+                    key(p, True)
+                skill_log.append(row)
+                return True
         if key_ in petskills.MODES:
             p["sk_mode"], p["sk_until"] = key_, t + sk["dur"]
             open_modes[p["i"]] = [round(t, 1), p["i"], key_, 0]
@@ -1587,6 +1599,11 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
         dmg_k, rate_k = FURY_DMG ** fz, FURY_RATE ** fz
         if skilled:
             skill_tick()
+        if support.shells or support.broken:  # a Casca Emprestada acabou: devolve a cada irmão a parte dele (a cria não conta)
+            for i, k_, back in support.payback(t):
+                b = next((x for x in alive() if x["k"] == k_), None)
+                if b is not None and P[i]["down"] is None:
+                    bro_hurt(b, back, P[i])
         # --- os bichinhos ---
         for p in P:
             if p["out"]:
@@ -1679,6 +1696,8 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
             sk = p.get("skill")
             mode = p["sk_mode"] if sk and t < p["sk_until"] else None
             fury_rate = sk["rate"] if mode == "furia" else 1.0  # a Fúria bate mais rápido
+            if support.tempo:  # o Compasso de um amigo
+                fury_rate *= support.haste(i, t, partners(i, incoming=True))
             p["cd"] += 1 / (p["rate"] * fury_rate) * (p.get("chill_k", 1.0) if on(p, "chill") else 1.0) * (p.get("frost_k", 1.0) if on(p, "frost") else 1.0)  # o enrosco: o golpe tantas vezes mais devagar
             if mode == "furia" and p["sk_tgt"] != g.get("k"):  # trocou de alvo: a fúria acaba
                 p["sk_until"], mode = t, None

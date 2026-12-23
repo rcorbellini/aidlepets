@@ -1,6 +1,6 @@
 # O manual do Bichinho
 
-Versão 2026.12.23.8. O manual do Bichinho do aidlepets: as regras do jogo, por seção. Os números são os de agora, tirados do próprio jogo.
+Versão 2026.12.23.9. O manual do Bichinho do aidlepets: as regras do jogo, por seção. Os números são os de agora, tirados do próprio jogo.
 
 ## O começo
 
@@ -374,8 +374,8 @@ somam no atributo do ramo: o 1º (+3) abre o grau III, o 2º (+5) abre os graus 
 - **A faixa pessoal:** quem investe no crítico (o Certeiro) ou no alcance (o Olho de águia) alarga a própria faixa, então o
   talento rende mais para quem é daquele galho.
 - **A trava de outro galho:** o grau III de um talento de outro galho pede 20 pontos no galho dele.
-- **As pedras-chave:** um grau só, que custa 4 pontos e pede pontos no galho (golpe: Atirador (20) e Execução (40); arcano: Lançador (20) e Sobrecarga (40); tanque: Bastião (20) e Muralha (40)).
-- **A habilidade da build:** com 10 pontos no galho de luta dele, o bichinho leva uma habilidade (golpe: Fúria, Tiro certeiro, Cambalhota; arcano: Leque, Meteoro, Avatar do elemento; tanque: Investida de pedra, Brado, Carapaça).
+- **As pedras-chave:** um grau só, que custa 4 pontos e pede pontos no galho (golpe: Atirador (20) e Execução (40); arcano: Lançador (20) e Sobrecarga (40); tanque: Bastião (20) e Muralha (40); suporte: Triagem (20) e Cura que Transborda (40)).
+- **A habilidade da build:** com 10 pontos no galho dele, o bichinho leva uma habilidade (golpe: Fúria, Tiro certeiro, Cambalhota; arcano: Leque, Meteoro, Avatar do elemento; tanque: Investida de pedra, Brado, Carapaça; suporte: Casca Emprestada, Abraço, Compasso).
   Ela gasta a garra e tem recarga; a rede decide a hora certa (a ocasião). Trocar é livre, na aba de talentos. Os talentos
   do galho viram o grau dela (o Letal deixa a Fúria mais forte, a Vastidão alarga o Meteoro). A garra guarda até
   2 poderes; o que passa disso só o Meteoro aproveita, num meteoro maior.
@@ -388,6 +388,12 @@ somam no atributo do ramo: o 1º (+3) abre o grau III, o 2º (+5) abre os graus 
   entre os aliados ao alcance. Ombro Amigo assume parte da pancada e Partilha de Fôlego entrega garra. Limpar a Ferida
   remove veneno, queimadura ou sangramento. Abrir a Guarda prepara o golpe do companheiro. Passo de Resgate aproxima o suporte
   do ferido e Reserva de Vida separa parte da vida máxima do suporte para impedir uma queda.
+- **A ajuda e a vida dele:** a cura e a bolha valem pelo golpe e pelo poder do suporte. Com a pedra **Triagem**, valem pela
+  vida máxima dele, se for mais: no grau V, a cura vai até 4% dela, e a bolha, até 7% (divididos
+  entre os amigos); com um amigo abaixo de metade da vida, todo golpe vira cura. Com a **Cura que Transborda**, o que passa da
+  vida cheia vira bolha, até 15% da vida do amigo.
+- **As habilidades do suporte:** a Casca Emprestada vai no amigo mais ferido e devolve parte a quem bateu; o Abraço salta até ele
+  e leva parte do dano; o Compasso acelera os amigos perto. Sozinho, nenhuma sai e a garra não se gasta.
 - **Nós de suporte:** cada ponto de Alcance de ajuda aumenta o raio em 0,12 unidade. Cada ponto de Força da ajuda
   acrescenta 0,3% à cura, à bolha de absorção, à garra entregue e ao dano preparado para outro atacante.
 - **Versões do grau V:** Manto Elemental substitui a absorção por dois segundos de imunidade ao elemento primário

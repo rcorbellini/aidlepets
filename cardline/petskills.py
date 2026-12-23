@@ -26,7 +26,7 @@ from __future__ import annotations
 
 from collections import Counter
 
-from . import petpower  # o petbrain e o pettalents entram nas funções (o petarena importa este módulo cedo)
+from . import petpower, petsupport  # o petbrain e o pettalents entram nas funções (o petarena importa este módulo cedo)
 
 ON = False  # as habilidades valem na luta (`enable` liga; com `PUBLISHED`, liga no fim deste módulo)
 # a v2 no jogo publicado (o dono, 21/12/2026: "liga junto"): o processo nasce com a árvore v2 e as habilidades. `disable` volta
@@ -84,7 +84,24 @@ SKILLS = {
                  "text": "Uma casca que segura o dano por quatro segundos (até um quarto da vida) e, quando acaba, devolve a cada um "
                          "que bateu nela 15% do que ele pôs, onde ele estiver."},
 }
-MENU = {b: tuple(k for k, s in SKILLS.items() if s["build"] == b) for b in ("golpe", "arcano", "tanque")}
+# o suporte (23/12/2026, o dono: "sem os poderes que pode ficar alternando igual as outras builds"): o efeito mora no
+# `petsupport.Support`, igual nos três campos; aqui, os números. No grau V dos talentos que as alimentam: a casca de 25% da vida dele, o
+# Abraço de metade do dano por 3 s e o Compasso de 25% por 6 s
+SKILLS |= {
+    "casca_emprestada": {"build": "suporte", "label": "Casca Emprestada", "cost": .5, "cd": 12.0, "dur": 4.0, "cap": .15, "back": .15,
+                         "sense": "amigo_ferido", "ref": "Molten Shell (Path of Exile), Power Word: Shield (WoW)",
+                         "text": "Empresta uma casca ao amigo mais ferido: por quatro segundos ela segura até 15% da vida do suporte (e mais 2% "
+                                 "por grau da Bolha de Guarda) e, quando acaba, devolve a cada um que bateu 15% do que ele pôs."},
+    "abraco": {"build": "suporte", "label": "Abraço", "cost": .5, "cd": 10.0, "dur": 2.0, "k": .4, "guard": .3,
+               "sense": "amigo_ferido", "ref": "Intervene (WoW), Unbreakable (Braum, LoL)",
+               "text": "Salta até o amigo mais ferido e, por dois segundos (e mais 0,2 por grau do Passo de Resgate), leva 40% do dano dele "
+                       "(e mais 2% por grau do Ombro Amigo), segurando 30% do que leva."},
+    "compasso": {"build": "suporte", "label": "Compasso", "cost": .5, "cd": 14.0, "dur": 4.5, "rate": 1.15,
+                 "sense": "amigo_lutando", "ref": "Haste Aura (Path of Exile), Bloodlust (WoW)",
+                 "text": "Marca o ritmo por quatro segundos e meio (e mais 0,3 por grau de Abrir a Guarda): os amigos perto batem 15% mais "
+                         "rápido (e mais 2% por grau da Partilha de Fôlego)."},
+}
+MENU = {b: tuple(k for k, s in SKILLS.items() if s["build"] == b) for b in ("golpe", "arcano", "tanque", "suporte")}
 # a mesma habilidade nos três campos (o P1 dos talentos v2, a regra do motor único: os números vêm da ficha, `sheet`, pelo
 # `petfighter`). Na arena a rede decide (o "especial" e a ocasião); na defesa e nos chefões não há rede no meio da luta, então ela
 # sai no Automático: pronta (a garra e a recarga) e na ocasião dela, a de cada campo, escrita aqui (a página e o manual leem)
@@ -108,8 +125,14 @@ FIELDS = {
               "chefoes": "Quando um chefão bate num amigo perto dele: os chefões em volta vêm nele por três segundos."},
     "carapaca": {"defesa": "Quando mordem nele: devolve a cada um a parte dele. No Forte ninguém chega no posto: não sai.",
                  "chefoes": "Quando um chefão vem nele: devolve a cada chefão a parte dele."},
+    "casca_emprestada": {"defesa": "Quando um amigo perto está abaixo de 70% da vida. No Forte ninguém morde o posto: não sai.",
+                         "chefoes": "Quando um amigo perto está abaixo de 70% da vida: devolve a cada chefão a parte dele."},
+    "abraco": {"defesa": "Quando um amigo perto está abaixo de 70% da vida. No Forte ninguém morde o posto: não sai.",
+               "chefoes": "Quando um amigo perto está abaixo de 70% da vida."},
+    "compasso": {"defesa": "Sai com um amigo ao alcance da ajuda. Sozinho, não sai.",
+                 "chefoes": "Sai com um amigo ao alcance da ajuda. Sozinho, não sai."},
 }
-MODES = ("furia", "leque", "avatar", "ferrao")  # as que abrem um modo por um tempo (as outras saem num golpe só)
+MODES = ("furia", "leque", "avatar", "ferrao", "compasso")  # as que abrem um modo por um tempo (as outras saem num golpe só)
 
 # as candidatas (a revisão 2 dos talentos, §16: "o Ferrão deve ser uma das primeiras hipóteses de teste para o golpe"). Ficam fora do
 # cardápio: a régua põe uma nele só na rodada dela (`candidate`); o jogo nunca vê
@@ -132,6 +155,9 @@ FEED = {
     "investida": (("gelo", "stun", .06), ("provocar", "radius", .6), ("casca", "guard", .03)),
     "brado": (("provocar", "reach", 1.5), ("casca", "guard", .02)),
     "carapaca": (("guarda_arcana", "cap", .02), ("espinhos", "k", .1)),
+    "casca_emprestada": (("bolha", "cap", .02),),
+    "abraco": (("ombro", "k", .02), ("passo_resgate", "dur", .2)),
+    "compasso": (("partilha_garra", "rate", .02), ("abrir_guarda", "dur", .3)),
 }
 
 
@@ -221,6 +247,9 @@ IMMUNE = {
     "investida": "A Investida não fere nem atordoa esse protegido; os outros em volta, sim.",
     "brado": "O Brado não chama esse protegido.",
     "carapaca": "A Carapaça não devolve nada a esse protegido.",
+    "casca_emprestada": "A Casca Emprestada segura a mordida desse protegido, mas não devolve nada a ele.",
+    "abraco": "O Abraço segura a mordida desse protegido como a de qualquer um.",
+    "compasso": "O Compasso acelera os amigos também contra esse protegido.",
 }
 
 
@@ -342,6 +371,12 @@ STONES = {  # a primeira pede 20 pontos no galho; a segunda, 40. O efeito inteir
     "sobrecarga": {"build": "arcano", "need": 40, "label": "Sobrecarga", "mod": {"spell_crit": .5 / W1, "hp": .9 ** (1 / W1)}},
     "bastiao": {"build": "tanque", "need": 20, "label": "Bastião", "mod": {"def_dmg": .4 / W1, "haste": .85 ** (1 / W1)}},
     "muralha": {"build": "tanque", "need": 40, "label": "Muralha", "mod": {"reflect": .03 / W1, "haste": .9 ** (1 / W1)}},
+    # o suporte (23/12/2026): as regras moram no `petsupport` (`TRIAGE_HIT`, `TRIAGE_POWER`, `SPILL_TOP`)
+    "triagem": {"build": "suporte", "need": 20, "label": "Triagem", "mod": {"aid_triage": 1 / W1},
+                "text": "A cura e a bolha passam a valer pela vida dele, e não pelo golpe e o poder: a cura vale até 4% da vida dele, e a bolha, "
+                        "7%. Com um amigo abaixo de metade da vida, todo golpe vira cura."},
+    "transborda": {"build": "suporte", "need": 40, "label": "Cura que Transborda", "mod": {"aid_spill": 1 / W1, "hp": .9 ** (1 / W1)},
+                   "text": "A cura que passa da vida cheia vira bolha, até 15% da vida do amigo. A vida dele fica 10% menor."},
 }
 ORDER = {  # a ordem da régua: o galho, as pedras quando o galho deixa (`need`), e, no tanque, o que sobra nas magias
     # o golpe leva a Ponta da Lança (o contra da guarda) antes do Ímpeto e do Certeiro: sem ela, no 200 o tanque o vencia em 97%; com
@@ -352,6 +387,8 @@ ORDER = {  # a ordem da régua: o galho, as pedras quando o galho deixa (`need`)
     # vão para a próxima
     "tanque": ("casca", "vigor", "espinhos", "provocar", "gelo", "guarda_arcana", "bastiao", "muralha", "canalizar", "foco",
                "eco_arcano", "fresta_arcana", "vastidao"),
+    # os oito talentos (72 pontos) e as duas pedras fecham os 80
+    "suporte": (*petsupport.TALENTS, "triagem", "transborda"),
 }
 # o V5 da revisão 2 (avaliar): os talentos de identidade sem a potência reduzida da arena. O número que define a build (o golpe
 # do Firme, o poder do Canalizar, a vida do Vigor) passa para o campo que multiplica inteiro (`dmg_id`...); o resto do talento
@@ -498,7 +535,7 @@ def tree_kit(build: str, level: int, element: str, skip: tuple = (), order: tupl
                 in_branch += STONE_COST
     variants = {key: next(iter(options)) for key, options in pettalents.VARIANTS.items() if talents.count(key) == 5}
     return {"talents": tuple(talents), "talent_tree": pettalents.new_tree() | {"gates": gates, "variants": variants},
-            "paths": AB.BUILD_KITS[build]["paths"], "element": element}
+            "paths": AB.SUPPORT_PATHS if build == "suporte" else AB.BUILD_KITS[build]["paths"], "element": element}
 
 
 if PUBLISHED:

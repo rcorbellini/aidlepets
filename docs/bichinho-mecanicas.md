@@ -76,6 +76,13 @@ Até 21/12/2026, o crédito nos chefões redistribuía até 20% da participaçã
 segurou (o tanque) e dos 50% do dano, com o teto da parte média da sala (a Reunião dos Filhos, abaixo). As regras partilhadas
 ficam em `petsupport.py`. Os testes comparam a mesma leva e o mesmo chefe com e sem apoio.
 
+**As pedras-chave e as habilidades (23/12/2026, pedido do dono).** O suporte tem o que as outras builds têm. Aos 20 pontos, a
+**Triagem**: a cura e a bolha valem pela vida dele (`TRIAGE_HIT`, `TRIAGE_POWER`), e com um amigo abaixo de metade da vida todo golpe
+vira cura. Aos 40, a **Cura que Transborda**: o que passa da vida cheia vira bolha (`SPILL_TOP`), por 10% da vida dele. Com 10 pontos no
+galho, uma de três habilidades: a **Casca Emprestada** (a Carapaça, num amigo), o **Abraço** (o Ombro Amigo com o salto da Investida) e
+o **Compasso** (o ritmo da Fúria, para os amigos). Os números ficam em `petskills.SKILLS`; o efeito, no `petsupport.Support`, igual nos
+três campos. Sozinho, nenhuma sai. Os oito talentos (72 pontos) e as duas pedras (8) fecham os 80.
+
 ## 2. O ciclo central
 
 1. **Nascer:** a pipeline vira um ovo. O cardline escolhe as cartas, e o servidor sorteia a raridade e o brilho.

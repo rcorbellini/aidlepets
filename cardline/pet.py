@@ -1693,7 +1693,7 @@ def _talent_action(con: sqlite3.Connection, user_id: int, action: str, arg: str 
         elif action == "habilidade":  # a habilidade da build (a árvore v2): trocar é livre, a escolha vale na próxima luta
             build = pettalents.lean(state)
             if not petskills.ON or build not in petskills.MENU:
-                raise ValueError("As habilidades chegam com a árvore nova: invista num galho de luta (golpe, arcano ou tanque).")
+                raise ValueError("As habilidades chegam com a árvore nova: invista num galho (golpe, arcano, tanque ou suporte).")
             if arg not in petskills.MENU[build]:
                 raise ValueError(f"Escolha uma habilidade do galho {petpower.BUILDS[build].lower()}: "
                                  + ", ".join(petskills.SKILLS[k]["label"] for k in petskills.MENU[build]) + ".")
@@ -3663,7 +3663,7 @@ def _talents_view(state: dict, nature: str) -> dict:
 
 def _ability_view(state: dict) -> dict | None:
     """A habilidade da build (a árvore v2, `petskills`): o cardápio do galho dele, a escolhida e o que falta para destravar.
-    Sem a v2 ligada, ou sem galho de luta (o suporte), None."""
+    Sem a v2 ligada, ou sem um galho na frente dos outros, None."""
     build = pettalents.lean(state)
     if not petskills.ON or build not in petskills.MENU:
         return None
