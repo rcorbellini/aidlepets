@@ -135,7 +135,7 @@ def test_species_selection_is_independent_of_name_rarity_and_equipment():
                 assert bare["modular"]["card"] and bare["modular"]["hat"] == "laco"
                 assert bare["modular"]["element2"] == affinity
         same_element = petart.sprite(1, element, "adulto", body="ave", poses=("idle",))
-        other = "rocha" if element == "sombra" else "sombra"
+        other = next(e for e in ("rocha", "sombra", "folha", "mare") if (body, e) not in petart.MODULAR_SPECIES)
         other_element = petart.sprite(1, other, "adulto", body=body, poses=("idle",))
         assert "modular" not in same_element and "modular" not in other_element
 
@@ -400,7 +400,7 @@ def test_the_legend_emblem_is_the_element_of_each_modular_species():
             assert art.exists() and art.parent.name == "emblemas" and art.stem.split("-")[0] == element, manifest
 
 
-def test_mino_only_for_veteran_rock_balls_without_second_affinity():
+def test_mino_keeps_the_rock_body_with_second_affinity():
     folder = ART.parent / "mino"
     plan = json.loads((folder / "manifest.json").read_text())
     for seed, rarity in ((1, "comum"), (22, "lendario")):
@@ -409,7 +409,7 @@ def test_mino_only_for_veteran_rock_balls_without_second_affinity():
         assert look["model"] == plan["species"] == "mino" and look["veteran"]
         assert look["card"] == (rarity == "lendario")
     for age, affinity in (("filhote", None), ("jovem", None), ("adulto", None), ("veterano", "mare")):
-        assert "modular" not in petart.sprite(1, "rocha", age, body="bolota", element2=affinity, poses=("idle",))
+        assert petart.sprite(1, "rocha", age, body="bolota", element2=affinity, poses=("idle",))["modular"]["element2"] == affinity
     assert set(petart.POSES) | {"drink", "pick"} <= plan["animations"].keys()
     assert sum(len(seq["frames"]) for seq in plan["animations"].values()) == 157
     for layer in plan["layers"]:
@@ -426,9 +426,9 @@ def test_breu_matches_the_adult_shadow_golem_with_fire():
         return petart.sprite(25, element, stage, poses=("idle",), body=body, element2=affinity).get("modular")
 
     assert look()["model"] == plan["species"] == "breu"
-    assert look()["element2"] == plan["factory"]["element2"] == "brasa"
-    assert not any(look(age) for age in ("filhote", "jovem", "veterano"))
-    assert not look(affinity=None) and not look(affinity="mare")
+    assert look()["element2"] == "brasa" and plan["primary"] == "sombra"
+    assert all(look(age) for age in ("filhote", "jovem", "veterano"))
+    assert look(affinity=None)["model"] == look(affinity="mare")["model"] == "breu"
     assert not look(body="ave") and not look(element="rocha")
     assert look(element="brasa", affinity="sombra")["model"] == "leiteiro"
     assert set(petart.POSES) | {"drink", "pick"} <= plan["animations"].keys()
@@ -448,10 +448,10 @@ def test_brotinho_sends_seeds_from_the_sprout():
         return petart.sprite(32, element, stage, poses=("idle",), body=body, element2=affinity).get("modular")
 
     assert look()["model"] == plan["species"] == "brotinho"
-    assert not any(look(age) for age in ("filhote", "jovem", "veterano"))
-    assert not look(affinity="brasa") and not look(body="golem")
+    assert all(look(age) for age in ("filhote", "jovem", "veterano"))
+    assert look(affinity="brasa")["model"] == "brotinho" and not look(body="golem")
     assert look(element="mare")["model"] == "bibi"
-    assert [layer["id"] for layer in plan["layers"]] == ["base", "body", "leaves", "light", "card"]
+    assert [layer["id"] for layer in plan["layers"] if not layer["id"].startswith("growth-")] == ["base", "body", "leaves", "light", "card"]
     assert (folder / plan["layers"][-1]["src"]).is_file()
     assert set(petart.POSES) | {"drink", "pick"} <= plan["animations"].keys()
     for name, seq in plan["animations"].items():
@@ -460,3 +460,40 @@ def test_brotinho_sends_seeds_from_the_sprout():
             assert points["projectile"][1] < points["eyes"][1]
         for layer in seq["overrides"].values():
             assert (folder / layer["src"]).is_file()
+
+
+def test_young_companions_and_their_elemental_tails():
+    from cardline import petpower
+
+    for (body, primary), name in petart.NURSERY.items():
+        folder = ART.parent / name / "child"
+        m = json.loads((folder / "manifest.json").read_text())
+        assert len(m["animations"]) == 20
+        assert (folder / m["layers"][-1]["src"]).is_file()
+        for element in petpower.ELEMENTS:
+            sprite = petart.sprite(17, primary, "filhote", body=body, element2=element, poses=("idle",))
+            assert sprite["modular"]["model"] == name + "/child"
+        for seq in m["animations"].values():
+            base = seq["overrides"]["base"]
+            assert set(base["elementSources"]) == set(petpower.ELEMENTS) - {primary}
+            files = [base["src"], *base["elementSources"].values()]
+            assert len({(folder / src).read_bytes() for src in files}) == 6
+
+
+def test_elemental_growth_follows_the_face_and_jougofix_has_a_real_blink():
+    for name in ("mino", "breu", "brotinho"):
+        folder = ART.parent / name
+        m = json.loads((folder / "manifest.json").read_text())
+        growth = [layer for layer in m["layers"] if layer.get("anchor") == "growth"]
+        assert len({(folder / layer["src"]).read_bytes() for layer in growth}) == 5
+        assert set(m["affinityColors"]) == {m["primary"]} | {layer["when"]["element2"] for layer in growth}
+        assert len({tuple(f["anchors"]["growth"]) for f in m["animations"]["walk"]["frameData"]}) > 1
+    for age in ("child", "young", "", "veteran"):
+        folder = ART.parent / "jougofix" / age
+        m = json.loads((folder / "manifest.json").read_text())
+        for name in ("attack", "power", "pick", "blink"):
+            base = m["animations"][name]["overrides"]["base"]
+            assert base["src"].startswith(name + "-")
+            for file in (base["src"], *base["elementSources"].values()):
+                with Image.open(folder / file) as sheet:
+                    assert sheet.crop((0, 0, 384, 384)).tobytes() != sheet.crop((384, 0, 768, 384)).tobytes()

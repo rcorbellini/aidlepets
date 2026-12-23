@@ -2799,15 +2799,15 @@ A tinta do Kraken usa o tempo relativo ao impacto de cada alvo. A primeira bola 
 
 ### Mino, Bolota de Rocha veterana
 
-O [pedido 33 da Asset Factory](https://github.com/rcorbellini/asset-factory-aidlepets/issues/33) fornece os atlas de 20 animações em grade de 48 px. Importe a pasta `cardline/web/pets/mino` e conserve a camada local `card` com o emblema de Rocha. As orelhas, os punhos e o cristal se movem com a pose. Até haver desenhos próprios para as outras idades e afinidades secundárias, elas continuam com o desenho procedural. O nome da conta e o nome dado ao bichinho não participam da escolha.
+O [pedido 33 da Asset Factory](https://github.com/rcorbellini/asset-factory-aidlepets/issues/33) fornece os atlas de 20 animações em grade de 48 px. Importe a pasta `cardline/web/pets/mino` e conserve a camada local `card` com o emblema de Rocha. As orelhas, os punhos e o cristal se movem com a pose. A afinidade secundária faz crescer cristais junto à orelha. O nome da conta e o nome dado ao bichinho não participam da escolha.
 
 ### Breu, Golem adulto de Sombra com Brasa
 
-A cabeça recuada, os dois chifres de ametista e os punhos baixos recortam a silhueta. A Brasa aparece no veio vermelho do ombro e no núcleo âmbar do peito. A receita [Breu da Asset Factory](https://github.com/rcorbellini/asset-factory-aidlepets/tree/main/art/breu) gera os 20 clipes em grade de 48 px. Ao renovar os atlas, preserve a camada local do emblema lendário de Sombra. A arte depende da fase e dos dois elementos na ordem indicada. O nome do bichinho é livre.
+A cabeça recuada, os dois chifres de ametista e os punhos baixos recortam a silhueta. A Brasa aparece no veio vermelho do ombro e no núcleo âmbar do peito. A receita [Breu da Asset Factory](https://github.com/rcorbellini/asset-factory-aidlepets/tree/main/art/breu) gera os 20 clipes em grade de 48 px. Ao renovar os atlas, preserve a camada local do emblema lendário de Sombra. Cada segunda afinidade muda o veio do ombro e a luz do núcleo. O nome do bichinho é livre.
 
 ### Brotinho, Bolota adulta de Folha
 
-A [muda da Asset Factory](https://github.com/rcorbellini/asset-factory-aidlepets/tree/main/art/brotinho) tem folhas com orvalho num talo flexível, uma flor branca e a barriga creme. As folhas acompanham o passo com um quadro de atraso. A semente parte do broto no quadro 6. A folha direita colhe o fruto e a boca encontra a água no quadro 4. Ao renovar a pasta `brotinho`, preserve o emblema lendário de Folha. Outras fases e combinações com segunda afinidade conservam a arte anterior.
+A [muda da Asset Factory](https://github.com/rcorbellini/asset-factory-aidlepets/tree/main/art/brotinho) tem folhas com orvalho num talo flexível, uma flor branca e a barriga creme. As folhas acompanham o passo com um quadro de atraso. A semente parte do broto no quadro 6. A folha direita colhe o fruto e a boca encontra a água no quadro 4. Ao renovar a pasta `brotinho`, preserve o emblema lendário de Folha. As outras afinidades abrem uma flor na haste lateral.
 
 ## Pinturas do vale e da fronteira, 23/12/2026
 
@@ -2817,3 +2817,11 @@ vem da área tranquila no centro. O Forte guarda os quatro acessos ao Primeiro O
 os lutadores dentro da corda. O arco de costelas distingue o Abismo da Gruta de cristais. A cabana,
 o boneco e a ponte distinguem o Pico da Geleira. A Feira tem uma folha separada para os quatro balcões.
 As receitas e o roteiro ficam em [Cenários modulares](cenas-modulares.md).
+
+## Afinidades de seis famílias
+
+A coluna do elemento principal mostra a forma pura. As demais mostram a segunda afinidade. As pranchas da fábrica ficam em [examples/afinidades](https://github.com/rcorbellini/asset-factory-aidlepets/tree/main/examples/afinidades). Mino, Breu e Brotinho compartilham os atlas entre idades, com escala de 68% para filhote e 84% para jovem. Adultos e veteranos usam a escala inteira. As camadas de crescimento acompanham o rosto e continuam visíveis com a tinta do bichinho.
+
+Jougofix tem quatro idades e seis desenhos de casco por idade. O friso e a faceta refletem a afinidade. O leque e as antenas acompanham as patas, o poder carrega a gema e a pata da frente colhe o fruto. Rode `uv run python scripts/bichinho_jougofix.py` para refazer os atlas. O primeiro quadro em repouso preserva o mestre em pixels.
+
+Samambaia é a raposinha filhote de Folha. Tem as patas escondidas entre os fetos e uma fronde enrolada na cauda. Luar é o fantasma filhote de Sombra. Ele flutua com dois pavios e uma cauda curva. A cauda muda de forma a cada afinidade nos dois. As demais idades desses dois corpos seguem com o desenho procedural. Na Asset Factory, rode `uv run python nursery.py DESTINO` com a pasta de espécies como destino.

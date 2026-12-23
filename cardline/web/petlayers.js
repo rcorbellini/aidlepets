@@ -284,6 +284,9 @@ const petLayers = (() => {
     const assets = layers.map(layer => {
       const item = look.gear[layer.when?.slot];
       let colors = layer.rarityPalettes?.[item?.rarity] || layer.colors, mask;
+      if (layer.op === 'RECOLOR' && layer.region === 'skin' && manifest.affinityColors) {
+        colors = manifest.affinityColors[look.element2 || manifest.primary] || colors;
+      }
       if (layer.op === 'RECOLOR' && layer.region === 'skin' && look.skin?.length) {
         colors = Object.fromEntries(manifest.skinColors.flatMap((group, i) => group.map(color => [color, look.skin[i]])));
         const region = sequence.skinMask || manifest.skinMask;
