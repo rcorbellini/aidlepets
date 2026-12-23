@@ -86,14 +86,12 @@ def suggest(con: sqlite3.Connection, query: str, user_id: int) -> list[dict]:
             and (q in _fold(item["label"]) or q in item["tag"][1:])][:6]
 
 
-def recent(con: sqlite3.Connection, user_id: int, admin: bool, *, after: int | None = None,
+def recent(con: sqlite3.Connection, user_id: int, admin: bool, *, after: int | None = None, before: int | None = None,
            limit: int = HISTORY, sprites: bool = True) -> dict:
-    """As mensagens mais novas. Com `after`, só as que chegaram depois dela: quem lê de novo não recebe o que já leu."""
-    if after is None:
-        rows = con.execute("SELECT * FROM pet_chat WHERE text IS NOT NULL ORDER BY id DESC LIMIT ?", (limit + 1,)).fetchall()
-    else:
-        rows = con.execute("SELECT * FROM pet_chat WHERE text IS NOT NULL AND id > ? ORDER BY id DESC LIMIT ?",
-                           (after, limit + 1)).fetchall()
+    """As mensagens mais novas. Com `after`, só as que chegaram depois dela: quem lê de novo não recebe o que já leu.
+    Com `before`, as anteriores a ela: a página mostra poucas e busca o resto quando a pessoa rola."""
+    rows = con.execute("SELECT * FROM pet_chat WHERE text IS NOT NULL AND id > ? AND id < ? ORDER BY id DESC LIMIT ?",
+                       (after or 0, 2**63 - 1 if before is None else before, limit + 1)).fetchall()
     more, rows = len(rows) > limit, rows[:limit]
     tags = {m[1].lower() for row in rows if row["speaker"] for m in TAG.finditer(row["text"])}
     pets = [int(match[1]) for tag in tags if (match := PET_TAG.fullmatch(tag))]

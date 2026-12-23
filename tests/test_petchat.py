@@ -205,6 +205,12 @@ def test_chat_token_reads_little_without_portraits_and_only_what_is_new(tmp_path
         portraits = client.get(path, headers=headers, params={"sprite": 1, "limit": 2}).json()["messages"]
         assert len(portraits) == 2 and portraits[0]["speaker"]["sprite"] == {"modular": {}}
 
+        # As anteriores, de página em página: sem repetir, sem pular, e `more` acaba junto com elas.
+        older = client.get(path, headers=headers, params={"before": first["messages"][0]["id"], "limit": 3}).json()
+        assert [m["text"] for m in older["messages"]] == ["Mensagem 2", "Mensagem 3", "Mensagem 4"] and older["more"]
+        rest = client.get(path, headers=headers, params={"before": older["messages"][0]["id"], "limit": 3}).json()
+        assert [m["text"] for m in rest["messages"]] == ["Mensagem 0", "Mensagem 1"] and not rest["more"]
+
         # Nada novo: a resposta vem vazia e o cursor fica onde estava.
         cursor = first["last_id"]
         idle = client.get(path, headers=headers, params={"after": cursor}).json()
