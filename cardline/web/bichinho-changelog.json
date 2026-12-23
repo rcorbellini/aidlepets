@@ -2,6 +2,8 @@
   {
     "date": "2026-12-23",
     "changes": [
+      "Novo: a máquina de cápsulas do rancho abre 1, 5 ou 10 de uma vez, com moedas ou com as grátis. As chances são as mesmas de abrir uma a uma.",
+      "Consertado: a janela da cápsula parava em \"Girando…\" sem mostrar o item que saiu.",
       "Novo: o suporte ganhou as duas pedras-chave, a Triagem (20 pontos) e a Cura que Transborda (40), e três habilidades para alternar: Casca Emprestada, Abraço e Compasso. Com a Triagem, a cura e a bolha dele valem pela vida dele, e não pelo golpe.",
       "Mudou: a tela de Talentos virou um mapa, com os quatro galhos lado a lado. O + mostra onde dá para gastar, a estrela mostra o talento completo, e o caminho dele é uma trilha até a escolha única. No celular, aparece um galho por vez. As regras e os custos são os mesmos.",
       "Novo: os pontos de talento vão primeiro para um rascunho. Desfaça à vontade: eles só são gastos quando você toca em Confirmar.",

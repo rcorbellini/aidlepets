@@ -17,7 +17,7 @@ from fastapi.openapi.utils import get_openapi
 
 from . import auth
 
-VERSION = "2026.12.23.7"  # suba quando o contrato mudar (rota, corpo, ação, campo da resposta ou o texto do guia)
+VERSION = "2026.12.23.8"  # suba quando o contrato mudar (rota, corpo, ação, campo da resposta ou o texto do guia)
 CHARGE_REPLAY = (" Nas reprises novas, `replay.charge` tem uma lista por lutador, na ordem do time. Cada mudança traz "
                  "[segundo, fração de garra de 0 a 1] e, quando há gasto, um terceiro valor com a fração antes do poder.")
 SCOPE = "bichinho"
@@ -552,7 +552,9 @@ ACTIONS: dict[str, tuple[str, str, str]] = {
     "salvar_equipamento": ("equipamento", "o nome (até 24 letras)", "Salva o que ele veste (até 3)."),
     "usar_equipamento": ("equipamento", "o índice do salvo (0, 1, 2)", "Veste o salvo de uma vez."),
     "apagar_equipamento": ("equipamento", "o índice do salvo", "Apaga o salvo."),
-    "rancho": ("rancho", "`capsula` (a grátis), `girar` (2.000 moedas) ou a arrumação de um item", "A máquina e os itens do rancho."),
+    "rancho": ("rancho", "`capsula` (a grátis), `girar` (2.000 moedas), `capsula:N` ou `girar:N` (de 1 a 10 de uma vez) ou a arrumação de um item",
+               "A máquina e os itens do rancho. O que saiu vem em `result.capsules`, na ordem (com uma só, também em `result.capsule`). "
+               "Com `N`, ou dá para pagar todas, ou nenhuma gira."),
     "morador": ("rancho", "`por:ID` ou `tirar:ID`", "Põe um da reserva para morar no rancho, ou tira. O morador descansa em casa: "
                 "`pet.residents.list[].energy` sobe de 0 a 100 em `pet.residents.rest_h` horas (8 sem item, até 4 com os itens de descanso); "
                 "na reserva, a energia fica parada. Trocar por um morador (`/api/pet/swap`) é o rodízio de treino: o ativo "

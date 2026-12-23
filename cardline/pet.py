@@ -1440,6 +1440,21 @@ def _event(con: sqlite3.Connection, row: sqlite3.Row, kind: str, text: str, now:
     return cur.rowcount > 0
 
 
+def _capsules_text(many: list[dict]) -> str:
+    """Várias cápsulas numa linha só do diário: os novos, os que subiram de estrela (o nível em que ficaram), as cópias e as
+    moedas dos que já estavam no máximo."""
+    new = [g["label"] for g in many if g["new"]]
+    up = list({g["key"]: f"{g['label']} {'★' * g['level']}" for g in many if g.get("up")}.values())
+    copies = sum(1 for g in many if not g["new"] and not g.get("up") and not g.get("max"))
+    refund = sum(g["refund"] for g in many)
+    parts = [f"{'novo' if len(new) == 1 else 'novos'}: {_names(new)}" if new else "",
+             f"{'subiu' if len(up) == 1 else 'subiram'} de estrela: {_names(up)}" if up else "",
+             f"{copies} {'cópia' if copies == 1 else 'cópias'} para o próximo nível" if copies else "",
+             f"{refund} moedas dos que já estavam no máximo" if refund else ""]
+    text = "; ".join(x for x in parts if x)
+    return f"Saíram {len(many)} cápsulas. {text[0].upper()}{text[1:]}."
+
+
 def _stim(state: dict, channel: str, level: float, now: float) -> None:
     state["stim"][channel] = [round(max(level, _stim_level(state, channel, now)), 3), now]
 
@@ -5007,15 +5022,21 @@ def act(con: sqlite3.Connection, user_id: int, action: str, arg: str | None = No
         return out
     if action == "rancho":  # os itens do rancho: girar a máquina, abrir a cápsula grátis, pôr e guardar (longe ou dormindo também)
         with con:
-            if arg in ("girar", "capsula"):
-                got = petranch.spin(con, row["user_id"], state, arg == "capsula", now)
-                petgoals.tick(con, row, state, "girar", now)  # o objetivo da máquina: a paga e a grátis contam igual
-                text = (f"Saiu da cápsula: {got['label']} ({got['rarity_label'].lower()})." if got["new"] else
+            asked = petranch.spins(arg)
+            if asked:
+                free, n = asked
+                many = petranch.spin_many(con, row["user_id"], state, free, n, now)
+                petgoals.tick(con, row, state, "girar", now, n)  # o objetivo da máquina: a paga e a grátis contam igual
+                got = many[0]
+                text = (_capsules_text(many) if n > 1 else
+                        f"Saiu da cápsula: {got['label']} ({got['rarity_label'].lower()})." if got["new"] else
                         f"Saiu de novo: {got['label']}, que já está no máximo e virou {got['refund']} moedas." if got.get("max") else
                         f"Saiu de novo: {got['label']}, que subiu para {'★' * got['level']}." if got.get("up") else
                         f"Saiu de novo: {got['label']} (mais uma cópia para o próximo nível).")
-                _stim(state, "novidade", .8 if got["new"] else .4, now)  # coisa nova no rancho: ele fica curioso
-                out.update(capsule=got, pose="happy", fx={"kind": "vestir"}, text=text)
+                _stim(state, "novidade", .8 if any(g["new"] for g in many) else .4, now)  # coisa nova no rancho: ele fica curioso
+                out.update(capsules=many, pose="happy", fx={"kind": "vestir"}, text=text)
+                if n == 1:
+                    out["capsule"] = got
                 _event(con, row, "decor", text, now)
             else:
                 out.update(text=petranch.arrange(con, row["user_id"], arg), pose="happy", fx={"kind": "vestir"})
