@@ -153,6 +153,18 @@ está (o dono: "a landing page tá boa, não mexe nela").
   cor dela. Não há brilho borrado em volta nem anel no ícone. O épico e o lendário mantêm o reflexo que passa, e o
   lendário mantém as faíscas. O nome fica na cor escura da raridade, porque o degradê dourado some no papel claro. As
   regras estão no fim do `campo.css` e passam por cima do `.prar` do `app.css`.
+- **O chip é etiqueta, o cartão de dentro é folha colada** (22/12/2026, o dono: "esses chips com esse tanto de corner
+  não tá combinando"; e a ficha "dá pra melhorar mesmo"):
+  - o chip tem canto de 4 a 5 px e contorno de tinta. O que se toca (o chip do lugar, `.petlairaff`) tem a sombra dura
+    e afunda; o aberto vira tinta. O que só informa (`.kindchip`, o traço) fica sem sombra;
+  - o cartão dentro de um painel (o cartão do lugar, o Momento Formador, a frente da Ruptura) é papel com o contorno
+    inteiro e a sombra dura. A borda fina e transparente e a barrinha do lado ficam de fora: a frente da Ruptura leva a
+    faixa roxa embaixo, como a raridade;
+  - o que falta conquistar (a recompensa bloqueada) é hachurado, nunca tracejado;
+  - os títulos de dentro dos painéis (`.kvhead b`) e os rótulos da ficha (`.petsheet dt`) vão em Jersey. Na ficha longa,
+    um fio de papel separa as seções;
+  - o retrato da ficha é a foto colada, com contorno e sombra dura, e o nome vai numa etiqueta logo embaixo;
+  - na linha da trombeta, o botão desce quando o texto não cabe, para o texto não se espremer numa coluna estreita.
 - **A letra:** Rubik no texto e Jersey 10 nos títulos, nos nomes, no menu de cinco e nos rótulos curtos (a pixel pede
   uns 40% a mais de tamanho). A Jersey tem todos os acentos.
 - **A cena não muda:** nem o tamanho, nem a moldura (no computador, 540 × 862; no celular, a largura do cartão). O
