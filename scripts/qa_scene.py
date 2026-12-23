@@ -93,10 +93,10 @@ VOLCANO = """() => {
     const fauna = sample(0,true,true) !== sample(36,true,true)
       && sample(0,false,true) === sample(36,false,true);
     const actions = {};
-    if (!calmMotion()) for (const [act,kind] of [['cheirar','bush'],['aquecer','torch'],
+    if (!calmMotion()) for (const [act,kind,side=0] of [['cheirar','bush'],['aquecer','torch'],['aquecer','torch',1],['aquecer','lava'],
         ['explorar','minecart'],['explorar','obsidian'],['escalar','boulder']]) {
       const near = props.filter(o => PET_ACT_SPOTS[act].includes(o.kind));
-      const index = near.findIndex(o => o.kind === kind);
+      const index = near.findIndex(o => o.kind === kind) + side;
       const a = {x:82,y:124,habits:{acts:{[act]:1}}};
       const rolls = [0,.5,.5,(index+.5)/near.length];
       Math.random = () => rolls.shift() ?? 0;
@@ -110,7 +110,7 @@ VOLCANO = """() => {
       PET.tick++;
       const gesture = petStep(a,W,true);
       petStep(a,W,false);
-      actions[kind] = reached && !!gesture?.pose && !a.plan
+      actions[kind+side] = reached && !!gesture?.pose && !a.plan
         && (kind!=='bush' || shrub.startled===PET.tick-1);
     }
     return {depth:coverage.length===3 && coverage.every(Boolean), fauna, ...actions};

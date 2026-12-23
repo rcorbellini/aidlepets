@@ -20,12 +20,12 @@ SCENES = {
         "[Mina, basalto, obsidiana e moita](cenas-modulares.md#vulcão). Lava, fogo, folhagem e mariposa. Aquecer, explorar, escalar e cheirar.",
     ),
     "bosque": (
-        "Conferir",
-        "Água, copa, arbusto e travessia. Registrar dois cruzamentos e duas ações completas no mesmo ensaio.",
+        "Fora",
+        "Árvores e arbusto funcionam. A rota até o poço termina 20 unidades antes do destino. Corrigir a margem e repetir a prova.",
     ),
     "praia": (
-        "Conferir",
-        "Maré, barco e palmeira. Registrar segundo cruzamento e exploração além do banho.",
+        "Dentro",
+        "Barco e palmeira encobrem o ator. Maré, folhas e gaivota. Banho nas duas margens e exploração do barco, concha e estrela.",
     ),
 }
 GESTURES = {

@@ -5256,6 +5256,10 @@ function petPlan(a, W) {  // escolhe o que fazer agora
         if (act === 'aquecer') {
           x = o.x + (o.x < W / 2 ? 16 : -16) - 12;
           y = o.y - 24;
+          if (o.kind === 'torch') {
+            x = (o.x < W / 2 ? 66 : 121) - 12;
+            y = 220 - 24;
+          }
         }
         if (o.kind === 'minecart') { x = 49; y = 24; }
         if (o.kind === 'bush' && act === 'cheirar') { x = o.x - 26; y = o.y - 24; }

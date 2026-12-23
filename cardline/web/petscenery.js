@@ -82,17 +82,23 @@ const petScenery = (() => {
       const u = (1 - Math.cos(trip * Math.PI)) / 2;
       const x = Math.round(shrub.x + (168 - shrub.x)*u + 8*lift);
       const y = Math.round(shrub.y - 20 - 9*u - Math.sin(u*Math.PI)*15 - 13*lift);
-      const wing = trip > 0 && trip < 1 || lift > 0 ? [2,5,4,1][tick % 4] : 2;
+      // Duas asas anteriores e duas caudas curtas. Ao pousar, a asa fecha sobre o dorso.
+      const wing = (trip > 0 && trip < 1) || lift > 0 ? [3, 6, 5, 2][tick % 4] : 3;
       c.save(); c.translate(x, y);
-      for (const side of [-1,1]) {
+      for (const side of [-1, 1]) {
         c.save(); c.scale(side, 1);
-        c.fillStyle = '#432540'; c.fillRect(0,-3,wing+1,4); c.fillRect(1,1,2,2);
-        c.fillStyle = '#ffce77'; c.fillRect(1,-2,wing,2);
-        c.fillStyle = '#fff5d9'; c.fillRect(wing,-2,1,1);
-        c.fillStyle = '#ef8244'; c.fillRect(1,1,1,1);
+        const tip = wing - 1, tail = Math.ceil(wing * .62);
+        c.fillStyle = '#412537';
+        c.fillRect(0, -2, wing, 3); c.fillRect(1, -4, tip, 2); c.fillRect(2, -5, tip, 3);
+        c.fillRect(1, 1, tail, 2); c.fillRect(1, 3, 1, 1);
+        c.fillStyle = '#df7748'; c.fillRect(1, -2, tip, 2); c.fillRect(1, 1, tail - 1, 1);
+        c.fillStyle = '#ffca79'; c.fillRect(2, -4, tip - 1, 2); c.fillRect(1, -2, 2, 1);
+        c.fillStyle = '#ffefbf'; c.fillRect(tip, -4, 1, 1);
+        c.fillStyle = '#823952'; c.fillRect(Math.ceil(wing / 2), -2, 1, 1);
         c.restore();
       }
-      c.fillStyle = '#321f32'; c.fillRect(0,-2,1,5);
+      c.fillStyle = '#321f32'; c.fillRect(0, -3, 1, 6);
+      c.fillStyle = '#ffdc91'; c.fillRect(0, -2, 1, 2);
       c.restore();
     }
     return {heat, air};
