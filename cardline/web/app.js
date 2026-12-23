@@ -5251,6 +5251,10 @@ function petPlan(a, W) {  // escolhe o que fazer agora
           plan.swim = true; x = o.contact[0] - 12; y = o.contact[1] - 24;
         }
       }
+      if (act === 'agua' && o.approach) {
+        x = o.approach[0] - PET_S / 2;
+        y = o.approach[1] - PET_S;
+      }
       if (PET.layout.key === 'vulcao' && PET.layout.scene) {
         // Aquece do lado da trilha. O carrinho é observado do alto da escada.
         if (act === 'aquecer') {
@@ -5326,6 +5330,11 @@ function petStep(a, W, free) {  // um quadro da vida à toa: anda até onde o pl
       if (P.swim && !petMove(a, P.x, P.y, speed)) return null;
     } else if (!petMove(a, P.x, P.y, speed)) return null;
     P.phase = 'do'; P.t0 = PET.tick;
+    if (P.act === 'agua' && P.prop?.approach) {
+      // Uma rota interrompida não pode disparar a reação no outro lado da margem.
+      if (Math.hypot(a.x - P.x, a.y - P.y) > 2) { a.plan = null; return null; }
+      P.prop.arrivedAt = PET.tick;
+    }
     if (P.act === 'cheirar' && P.prop?.kind === 'bush' && PET.layout?.scene?.air) P.prop.startled = PET.tick;
     if (P.face != null) a.flip = !P.face;
     if (P.pair && P.partner.plan) { P.partner.plan.phase = 'do'; P.partner.plan.t0 = PET.tick; }
@@ -5375,6 +5384,12 @@ const PET_ACTS = {  // cada atividade: a pose e o que aparece em volta, quadro a
   cochilar(a, k) { return { pose: 'sleep', over: (c, x, y, W, top) => petGlyph(c, PET_GLYPHS.zs, x + 18, top - 4 - ((k >> 3) % 3), '#ffffff') }; },
   brincar(a, k) { return { pose: 'happy', dy: petArc(k, 8, 5), dx: Math.round(Math.sin(k / 5) * 6), flip: Math.floor(k / 8) % 2 === 0 }; },
   agua(a, k, P) {
+    if (P.prop?.approach) {
+      const beat = k % 16, flip = P.prop.x < a.x + PET_S / 2;
+      if (k === 4 || k === 20) P.prop.sippedAt = PET.tick;
+      if (k < 32 && beat < 8) return { pose: 'drink', elapsed: beat * 125, flip };
+      return { pose: k < 32 ? 'watch' : 'happy', flip };
+    }
     return { pose: k % 16 < 8 ? 'happy' : 'idle', clip: P.swim ? 15 : 0,
              front: (c, x, y) => {
                for (let i = 0; i < 4; i++) { const u = (k + i * 4) % 12; petPx(c, '#bfe6ff', x + 4 + i * 5, y + (P.swim ? 14 : 20) - Math.round(Math.sin(u / 12 * Math.PI) * 6)); }
@@ -13209,7 +13224,7 @@ function petDraw() {  // um quadro da cena: o chão, as coisas e os bichinhos, d
         if (fallen) c.globalAlpha = .45;
         if (!mod.hide) {
           const modularPose = cue?.pose || (fallen ? 'defeat' : name === 'walk' && a.plan?.act === 'correr' ? 'run' : name);
-          const elapsed = cue?.elapsed ?? (gesture ? mod.intent.elapsed : petLayers.age(a, modularPose, ph * 125));
+          const elapsed = cue?.elapsed ?? (gesture ? (mod.elapsed ?? mod.intent?.elapsed ?? 0) : petLayers.age(a, modularPose, ph * 125));
           // O corpo indexado dobra em direção ao contato mantendo os pés apoiados na laje.
           const bend = gesture && !a.sprite.modular ? Math.sin(Math.PI * Math.min(1, elapsed / 1000)) : 0;
           if (bend) {

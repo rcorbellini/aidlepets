@@ -20,8 +20,8 @@ SCENES = {
         "[Mina, basalto, obsidiana e moita](cenas-modulares.md#vulcão). Lava, fogo, folhagem e mariposa. Aquecer, explorar, escalar e cheirar.",
     ),
     "bosque": (
-        "Fora",
-        "Árvores e arbusto funcionam. A rota até o poço termina 20 unidades antes do destino. Corrigir a margem e repetir a prova.",
+        "Dentro",
+        "[Poço do Bosque](cenas-modulares.md#bosque). Carvalho e pinheiros, riacho, folhas e libélula. Bebida pela margem seca e coleta no arbusto.",
     ),
     "praia": (
         "Dentro",
