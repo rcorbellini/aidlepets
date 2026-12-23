@@ -1,5 +1,7 @@
 # A arte do bichinho (a bíblia de arte)
 
+Antes de escolher o próximo material, confira o [checklist por espécie e lugar](checklist-arte.md). Em 23/12/2026 o Vulcão ganhou [peças com profundidade, lava e fauna](cenas-modulares.md#vulcão) para permitir a passagem e o contato com o cenário.
+
 Para o novo padrão proposto em 23/12/2026, veja [monstrinhos da defesa](monstrinhos-producao.md) e [cenários vivos](cenarios-producao.md). A Praça orienta o comportamento das peças e dos alvos.
 
 **Para desenhar ou revisar pets**, comece pelo [guia de produção e mínimos por família](pets-producao.md).
