@@ -473,11 +473,17 @@ TOKEN_SCOPES = {  # o escopo e as rotas que ele alcança, por lista do que pode:
 TOKEN_DAYS = (30, 90, 365)
 TOKEN_LIMIT = 10  # por conta, contando os vencidos que ainda não foram removidos
 TOKEN_NAME = 40
+# quem joga com o token, para o ícone na página de entrada (23/12/2026, pedido do dono). A lista é fechada, para ninguém escrever
+# cada um de um jeito: agente novo entra aqui e ganha o desenho em `AGENT_ART` (app.js). É o que a pessoa ou o agente declara,
+# sem prova: serve de enfeite e nunca vale prêmio
+AGENTS = {"muse": "Muse", "dot": "Dots", "duet": "Duet", "outro": "Outro agente", "script": "Script"}
+AGENT_HIDDEN = "oculto"  # a pessoa escolheu não mostrar: o cabeçalho do agente não muda isso
+AGENT_HEADER = "X-Aidlepets-Agent"
 
 
 def _token_json(row, now: datetime) -> dict:
     return {"id": row["id"], "name": row["name"], "scope": row["scope"], "created_at": row["created_at"],
-            "expires_at": row["expires_at"], "last_used": row["last_used"],
+            "expires_at": row["expires_at"], "last_used": row["last_used"], "agent": row["agent"],
             "expired": datetime.fromisoformat(row["expires_at"]) < now}
 
 
@@ -488,8 +494,34 @@ def tokens(con, user_id: int) -> list[dict]:
     return [_token_json(r, now) for r in rows]
 
 
-def new_token(con, user_id: int, name: str, scope: str, days: int) -> tuple[str, dict]:
+def _agent(value: str | None) -> str | None:
+    """A escolha da pessoa: um da lista, `oculto` ou nada (o agente pode dizer pelo cabeçalho)."""
+    if value is not None and value not in AGENTS and value != AGENT_HIDDEN:
+        raise ValueError(f"Esse agente não está na lista. Use um destes: {', '.join(AGENTS)}, ou {AGENT_HIDDEN}.")
+    return value
+
+
+def set_token_agent(con, user_id: int, token_id: int, agent: str | None) -> bool:
+    """A pessoa diz quem joga com o token, ou esconde. Só no token dela."""
+    with con:
+        return con.execute("UPDATE api_tokens SET agent = ? WHERE id = ? AND user_id = ?",
+                           (_agent(agent), token_id, user_id)).rowcount > 0
+
+
+def declare_agent(con, token: str, value: str) -> None:
+    """O agente diz quem é pelo cabeçalho. Só vale enquanto a pessoa não escolheu: a escolha dela, até a de esconder, manda."""
+    key = value.strip().lower()
+    if key not in AGENTS:
+        raise ValueError(f"{AGENT_HEADER} não está na lista. Use um destes: {', '.join(AGENTS)}. Se nenhum serve, use outro.")
+    row = con.execute("SELECT agent FROM api_tokens WHERE token_hash = ?", (_hash(token),)).fetchone()
+    if row is not None and row["agent"] is None:  # lê antes: as próximas chamadas não gravam nada
+        with con:
+            con.execute("UPDATE api_tokens SET agent = ? WHERE token_hash = ? AND agent IS NULL", (key, _hash(token)))
+
+
+def new_token(con, user_id: int, name: str, scope: str, days: int, agent: str | None = None) -> tuple[str, dict]:
     """Cria o token e devolve o valor (a única vez que ele aparece) com os dados dele."""
+    agent = _agent(agent)
     name = " ".join((name or "").split())[:TOKEN_NAME]
     if not name:
         raise ValueError("Dê um nome ao token, para saber onde ele está em uso.")
@@ -502,10 +534,10 @@ def new_token(con, user_id: int, name: str, scope: str, days: int) -> tuple[str,
     token = TOKEN_PREFIX + secrets.token_urlsafe(32)
     now = datetime.now().astimezone()
     with con:
-        cur = con.execute("INSERT INTO api_tokens(user_id, name, token_hash, scope, created_at, expires_at)"
-                          " VALUES (?, ?, ?, ?, ?, ?)",
+        cur = con.execute("INSERT INTO api_tokens(user_id, name, token_hash, scope, created_at, expires_at, agent)"
+                          " VALUES (?, ?, ?, ?, ?, ?, ?)",
                           (user_id, name, _hash(token), scope, now.isoformat(timespec="seconds"),
-                           (now + timedelta(days=days)).isoformat(timespec="seconds")))
+                           (now + timedelta(days=days)).isoformat(timespec="seconds"), agent))
     row = con.execute("SELECT * FROM api_tokens WHERE id = ?", (cur.lastrowid,)).fetchone()
     return token, _token_json(row, now)
 

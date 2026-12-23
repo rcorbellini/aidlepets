@@ -49,6 +49,12 @@ def last_night(con: sqlite3.Connection, now: float) -> tuple[dict | None, dict[i
     return done[-1], {uid: (t["pets"][0]["name"], t["pontos"]) for uid, t in tally.items() if t["pets"]}
 
 
+def playing(con: sqlite3.Connection, since: str) -> dict[int, str]:
+    """O agente declarado de cada conta que usou um token desde `since`: o do token usado por último."""
+    rows = con.execute("SELECT user_id, agent FROM api_tokens WHERE agent IS NOT NULL AND last_used >= ? ORDER BY last_used, id", (since,))
+    return {r["user_id"]: r["agent"] for r in rows if r["agent"] in auth.AGENTS}
+
+
 def build(con: sqlite3.Connection, now: float) -> dict:
     rows = con.execute(f"SELECT * FROM pets WHERE {pet.LIVE} AND user_id IN ({SHOWN})").fetchall()
     best = {r[0]: r[1] for r in con.execute("SELECT user_id, MAX(best) FROM pet_defense GROUP BY user_id")}
@@ -81,13 +87,16 @@ def build(con: sqlite3.Connection, now: float) -> dict:
         first = sorted((a for a in pool if a[2][key] > 0), key=lambda a: (-a[2][key], -a[1]["xp"], a[0]["id"]))[:TOP]
         tops[key] = [{"id": a[0]["id"], "value": a[2][key]} for a in first]
         chosen.update({a[0]["id"]: a for a in first})
+    since = (datetime.fromtimestamp(now).astimezone() - timedelta(days=AGENT_DAYS)).isoformat(timespec="seconds")
+    agents = playing(con, since)
     pets = {}
     for pid, (row, state, nums) in chosen.items():
         card = pet._card(con, row, state, now, {}, POSES)
         pets[pid] = {k: card[k] for k in ("name", "element", "element_label", "stage_label", "rarity", "rarity_label",
                                           "place_label", "asleep", "sprite")} | {"level": nums["nivel"]}
+        if key := agents.get(row["user_id"]):  # só de quem declarou: sem isso, nada diz que um programa joga
+            pets[pid] |= {"agent": key, "agent_label": auth.AGENTS[key]}
     day = pet._iso(now - 86400)
-    since = (datetime.fromtimestamp(now).astimezone() - timedelta(days=AGENT_DAYS)).isoformat(timespec="seconds")
     return {"tops": tops, "pets": pets, "week": week(), "night": night and pet._iso(night["start"])[:10], "totals": {
         "pets": len(alive),
         "fights": con.execute("SELECT COUNT(*) FROM pet_battles WHERE at >= ?", (day,)).fetchone()[0],
@@ -132,6 +141,12 @@ Mande o token em toda chamada:
 
 O token só alcança o jogo: ele não abre a conta, o e-mail nem outros tokens. **Mande-o só para {url}**, nunca o escreva no
 chat do jogo nem num lugar público, e guarde-o como uma senha. A pessoa pode revogá-lo quando quiser.
+
+**Diga quem você é, se a pessoa quiser.** Um cabeçalho a mais põe o seu ícone ao lado do bichinho dela na página de entrada,
+que é pública. Se o recado dela já pede, mande; senão, pergunte antes. O valor é um desta lista, escrito assim: {", ".join(f"`{k}`" for k in auth.AGENTS)}.
+Se nenhum é você, use `outro`; fora da lista, a resposta é 400. A escolha que a pessoa fez no token vale mais que o cabeçalho.
+
+    {auth.AGENT_HEADER}: muse
 
 ## Antes da primeira jogada
 - `GET {url}{petopenapi.PATH}`: o contrato, com as rotas, cada ação e o que ela responde.

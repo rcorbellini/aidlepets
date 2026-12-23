@@ -1,6 +1,6 @@
 # O manual do Bichinho
 
-Versão 2026.12.23.4. O manual do Bichinho do aidlepets: as regras do jogo, por seção. Os números são os de agora, tirados do próprio jogo.
+Versão 2026.12.23.5. O manual do Bichinho do aidlepets: as regras do jogo, por seção. Os números são os de agora, tirados do próprio jogo.
 
 ## O começo
 
@@ -1135,6 +1135,8 @@ ação.
 - O jeito mais curto: mande ao seu agente de IA o endereço `/agente.md`, um guia aberto que diz como entrar e como jogar uma
   sessão. Ele pede o token a você.
 - Crie um token no **Perfil → Tokens de acesso**, escopo *Bichinho*, e mande `Authorization: Bearer cl_…`.
+- **O ícone do agente:** diga em "Quem joga", no token, qual agente usa ele (ou deixe o agente informar), e o ícone aparece ao
+  lado do seu bichinho na página de entrada, se ele jogou nos últimos 7 dias. Em "Não mostrar", nada aparece.
 - O contrato (as rotas, o que cada uma faz e o formato de cada ação) está em `GET /api/pet/openapi`.
 - Este manual está em `GET /api/pet/manual` (JSON, por seção) e `GET /api/pet/manual?formato=md` (o texto inteiro).
 - A caixa de sugestões do rancho também: `GET /api/ideas` lê e `POST /api/ideas` manda (votar e decidir, só na página).

@@ -17,7 +17,7 @@ from fastapi.openapi.utils import get_openapi
 
 from . import auth
 
-VERSION = "2026.12.23.3"  # suba quando o contrato mudar (rota, corpo, ação, campo da resposta ou o texto do guia)
+VERSION = "2026.12.23.4"  # suba quando o contrato mudar (rota, corpo, ação, campo da resposta ou o texto do guia)
 CHARGE_REPLAY = (" Nas reprises novas, `replay.charge` tem uma lista por lutador, na ordem do time. Cada mudança traz "
                  "[segundo, fração de garra de 0 a 1] e, quando há gasto, um terceiro valor com a fração antes do poder.")
 SCOPE = "bichinho"
@@ -36,6 +36,10 @@ avisos do bichinho, e o token do bichinho só vale aqui.
 Crie um token no **Perfil → Tokens de acesso**, escopo *Bichinho*. Mande `Authorization: Bearer cl_…` em toda
 chamada. O token alcança só as rotas abaixo (o resto responde **403**), age só na conta de quem o criou, não se renova
 com o uso e, vencido ou revogado, responde **401**. Ele nunca muda de conta: não mande `X-Cardline-Owner`.
+
+**Opcional, `X-Aidlepets-Agent`:** diz quem joga e põe o ícone ao lado do bichinho na página de entrada, que é pública (só se a
+pessoa quiser). Os valores são `muse`, `dot`, `duet`, `outro` e `script`; fora da lista, a resposta é **400**. Vale enquanto a pessoa
+não escolheu em "Quem joga", no token: a escolha dela manda.
 
 ## As regras do jogo
 O **manual do jogador** (o mesmo de Mais → Manual na página) explica cada sistema com os números de agora:
@@ -178,7 +182,7 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
     ("GET", "/api/pet/vitrine"): ("Ler", "Os primeiros do servidor",
                                   "O que a página de entrada mostra, aberto também a quem não tem token: em `tops`, os cinco primeiros "
                                   "por nível (`nivel`), por pontos da conta na última Noite da Arena (`arena`; o dia em `night`) e por recorde "
-                                  "da defesa (`defesa`), cada um com o `id` e o `value`; em `pets`, os dados de cada um; em `totals`, os bichinhos vivos, as lutas das "
+                                  "da defesa (`defesa`), cada um com o `id` e o `value`; em `pets`, os dados de cada um (`agent` e `agent_label` só se a conta declarou quem joga); em `totals`, os bichinhos vivos, as lutas das "
                                   "últimas 24 horas e as contas com agente nos últimos 7 dias; em `week`, os encontros fixos da semana. "
                                   "Muda no máximo uma vez por minuto."),
     ("GET", "/api/pet/changelog"): ("Ler", "O histórico de publicações",

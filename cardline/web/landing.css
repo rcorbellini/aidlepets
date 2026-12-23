@@ -91,7 +91,7 @@
 .landing .ld-unit { color: var(--mist); font-size: 14px; padding: 0 6px; }
 #ld-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 #ld-rows button {
-  width: 100%; min-height: 56px; display: grid; grid-template-columns: 18px 48px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 4px 10px 4px 8px;
+  width: 100%; min-height: 56px; display: grid; grid-template-columns: 18px 48px minmax(0, 1fr) auto auto; align-items: center; gap: 10px; padding: 4px 10px 4px 8px;
   border: 0; border-radius: 9px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
 }
 #ld-rows button:hover { background: rgb(255 255 255 / .06); }
@@ -100,6 +100,7 @@
 .ld-who { display: grid; line-height: 1.25; min-width: 0; }
 .ld-who b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ld-who small { color: var(--mist); font-size: 13px; }
+#ld-rows .agentico { width: 24px; height: 24px; color: var(--amber); shape-rendering: crispEdges; }  /* 8 pontos, 3 px cada */
 .ld-v { font-weight: 600; font-variant-numeric: tabular-nums; }
 .ld-none { color: var(--mist); padding: 16px 6px; }
 .ld-totals { margin: 4px 6px 0; padding-top: 12px; border-top: 2px solid var(--pine); display: grid; gap: 4px; font-size: 14px; }

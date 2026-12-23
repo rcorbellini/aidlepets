@@ -247,6 +247,11 @@ class AccessTokenBody(BaseModel):
     name: str
     scope: str = "bichinho"
     days: int = 90
+    agent: str | None = None  # quem joga com ele (auth.AGENTS), "oculto" ou nada
+
+
+class TokenAgentBody(BaseModel):
+    agent: str | None = None
 
 
 class PetChest(BaseModel):
@@ -409,6 +414,11 @@ class AuthGate:
         view = headers.get("x-cardline-owner", "")
         if view and view != str(user.id):
             return await JSONResponse({"detail": "Um token age só na conta de quem o criou."}, 403)(scope, receive, send)
+        if agent := headers.get(auth.AGENT_HEADER.lower()):
+            try:
+                auth.declare_agent(db.connect(self.settings.db_path), headers["authorization"][7:].strip(), agent)
+            except ValueError as e:
+                return await JSONResponse({"detail": str(e)}, 400)(scope, receive, send)
         token = auth.CURRENT.set(auth.Viewer(user, user.id, scope_name))
         acting = auth.API_ACTION.set(scope["method"] not in ("GET", "HEAD"))
         try:
@@ -1480,22 +1490,36 @@ def create_app(settings: Settings) -> FastAPI:
     @app.get("/api/tokens")
     def tokens_list():
         """Os tokens de acesso de quem entrou (o nome, o escopo, a validade e o último uso; o valor nunca)."""
-        return {"tokens": auth.tokens(con(), page_only()), "scopes": list(auth.TOKEN_SCOPES), "days": list(auth.TOKEN_DAYS)}
+        return {"tokens": auth.tokens(con(), page_only()), "scopes": list(auth.TOKEN_SCOPES), "days": list(auth.TOKEN_DAYS),
+                "agents": auth.AGENTS}
 
     @app.post("/api/tokens", status_code=201)
     def token_create(body: AccessTokenBody):
         """Cria um token. O valor vem só nesta resposta: o banco guarda a impressão digital dele (sha256)."""
         try:
-            token, meta = auth.new_token(con(), page_only(), body.name, body.scope, body.days)
+            token, meta = auth.new_token(con(), page_only(), body.name, body.scope, body.days, body.agent)
         except ValueError as e:
             raise HTTPException(400, str(e)) from e
         return {"token": token, **meta}
+
+    @app.patch("/api/tokens/{token_id}")
+    def token_agent(token_id: int, body: TokenAgentBody):
+        """Diz quem joga com o token, para o ícone na página de entrada, ou esconde."""
+        try:
+            found = auth.set_token_agent(con(), page_only(), token_id, body.agent)
+        except ValueError as e:
+            raise HTTPException(400, str(e)) from e
+        if not found:
+            raise HTTPException(404, "Token não encontrado.")
+        petshowcase.forget(str(settings.db_path))  # quem escondeu sai da entrada na hora
+        return {"tokens": auth.tokens(con(), viewer().user.id)}
 
     @app.delete("/api/tokens/{token_id}")
     def token_revoke(token_id: int):
         """Revoga: o token para de valer na hora."""
         if not auth.revoke_token(con(), page_only(), token_id):
             raise HTTPException(404, "Token não encontrado.")
+        petshowcase.forget(str(settings.db_path))
         return {"tokens": auth.tokens(con(), viewer().user.id)}
 
     # --- arquivos ------------------------------------------------------------------------------
