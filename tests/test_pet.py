@@ -5165,7 +5165,8 @@ def test_items_from_the_same_place_make_a_set_with_bonuses_at_two_four_and_six(s
     sets = view["pet"]["loadout"]["sets"]
     assert sets[0]["n"] == 4 and [b["on"] for b in sets[0]["bonus"]] == [True, True, False] and "segurado" in sets[0]["bonus"][0]["text"]
     chest = pet.chest(con, boss.id)
-    assert {i["set"]["key"] if i["set"] else None for i in chest["items"]} == {"pedreira", "geleira"}  # nenhum sem conjunto
+    assert all(i["set"] for i in chest["items"])  # nenhum sem conjunto: o presente de quando ele nasceu também sorteia um
+    assert {"pedreira", "geleira"} <= {i["set"]["key"] for i in chest["items"]}
 
 
 def test_every_item_the_game_gives_has_a_set(settings, people):
