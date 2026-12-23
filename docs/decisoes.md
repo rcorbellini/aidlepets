@@ -3249,3 +3249,13 @@ acontecer), mas a regra não tinha limite para o azar. A sugestão #74 já pedia
 - **Recusadas:** cobrar 1,5 vez o pó no épico (o pó já freia) e o baú cheio poupar o melhor combustível (não resolve para quem
   desmonta à mão).
 - **O degrau:** 2, ligar o que existe. A medida está em `docs/bichinho-sugestoes/69-epico-combustivel.md`.
+
+## O raro novo tira o raro pior do baú cheio (23/12/2026, a sugestão #81 da caixa)
+
+- **A regra** (`petgear.spare_for`): com o baú cheio, o comum, o incomum e o raro novos também tiram um guardado da mesma
+  raridade, se ele for de nível menor. Sai o de raridade mais baixa, depois o de nível mais baixo, e no mesmo nível o sem
+  elemento. O épico e o lendário não tiram outro igual: o efeito pode ser o que a pessoa guarda.
+- **Por quê:** o raro novo virava pó mesmo sendo melhor que um guardado (pelo menos 273 em uma semana).
+- **Recusadas:** poupar o elemento antes do nível, como veio no PR (o elevar usa o nível, e o elemento vale uns 2,4 níveis: saía a
+  peça melhor); e o cadeado por item, que segue guardado desde a #49 (o refino já protege).
+- **O degrau:** 1, ajustar. A medida está em `docs/bichinho-sugestoes/81-bau-cheio-raro.md`.

@@ -4,6 +4,7 @@
     "changes": [
       "Mudou: as comidas, o equipamento, os blocos do baú e os itens do rancho viraram cartas. O desenho ficou com o dobro do tamanho na comida, sobre a cor da raridade, com o nome inteiro embaixo e a quantidade no canto. Na lista do baú e no ferreiro, o item ocupa a largura toda do cartão. A faixa colorida só embaixo saiu.",
       "Novo: o lendário também sobe de nível com um épico do mesmo tipo e de nível maior, só com o que você escolher no Elevar, dentro do baú. O automático continua usando comum, incomum ou raro, e o custo é o mesmo. Veio da caixa de sugestões.",
+      "Mudou: com o baú cheio, o item comum, incomum ou raro que chega agora tira o lugar do guardado de nível mais baixo da mesma raridade, se for melhor que ele, em vez de virar pó. No mesmo nível, sai primeiro o sem elemento. O item refinado, o vestido e a relíquia nunca saem sozinhos: refine o que quer guardar. Veio da caixa de sugestões.",
       "Mudou: no celular, o chat ocupa a tela, e cabem mais mensagens de uma vez. Ele abre com as 20 mais recentes, e as anteriores chegam conforme você rola.",
       "Consertado: no celular, ao tocar no bichinho de outra pessoa, o menu flutuante agora mostra o que dá para fazer com ele: Carinho, Brincar, Presente, Desafiar e Perfil. Esses botões tinham sumido. O Voltar traz de volta o menu do seu."
     ]

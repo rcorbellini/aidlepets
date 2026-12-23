@@ -1,6 +1,6 @@
 # O manual do Bichinho
 
-Versão 2026.12.23.2. O manual do Bichinho do aidlepets: as regras do jogo, por seção. Os números são os de agora, tirados do próprio jogo.
+Versão 2026.12.23.3. O manual do Bichinho do aidlepets: as regras do jogo, por seção. Os números são os de agora, tirados do próprio jogo.
 
 ## O começo
 
@@ -540,8 +540,9 @@ item nasce no máximo em 12 vezes o nível do bichinho. A cada 40 itens de chef�
 
 ### O baú
 Cabem 60 itens guardados (o que um bichinho está vestindo não ocupa lugar; tirar o item pode passar do limite); o ateliê vende baús maiores: 80 lugares (ateliê 3, 80.000 moedas), 100 lugares (ateliê 5, 200.000 moedas), 120 lugares (ateliê 7, 400.000 moedas) e 140 lugares (ateliê 9, 750.000 moedas). No nível 10 do ateliê, o prêmio **Baú Dobrado** dobra o que o baú for (o de 140 vira 280). **Com o baú cheio**, o item novo entra no lugar do
-pior guardado de raridade menor (o épico tira um raro, o raro tira um incomum ou comum): o de raridade mais baixa,
-depois o de nível mais baixo, que ninguém veste, sem refino e que não é relíquia. Sem nenhum assim, o novo é desmontado.
+pior guardado de raridade menor (o épico tira um raro, o raro tira um incomum ou comum). O comum, o incomum e o raro também
+tiram um da mesma raridade, se ele for de nível menor. Sai o de raridade mais baixa, depois o de nível mais baixo (no mesmo
+nível, o sem elemento), que ninguém veste, sem refino e que não é relíquia. Sem nenhum assim, o novo é desmontado.
 O desmanche paga as moedas e o pó de sempre. O lendário garantido da Reunião e o da Rainha entram mesmo cheio. **O que
 virou pó aparece pelo nome** no boletim da hora (no Diário) e no baú do lugar, com "que estava guardado" quando era um
 item seu que saiu para o novo entrar. Refine o que quer guardar: o item refinado nunca sai sozinho.
