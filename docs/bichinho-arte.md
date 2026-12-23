@@ -2398,6 +2398,15 @@ item 8 é o que mais muda a cara do jogo. O que entra na cena com os itens 8 e 9
   | No campo | a caixa dela não é simétrica (a cabeça vai longe do pé): ela fica dentro da cena pela caixa de verdade e mais 4 px para a bolha, e os bichinhos se afastam do meio do desenho, não do pé |
   | O cartão | o texto da fase diz que a cabeça da frente luta como o chefão dela e que o combo com o elemento dela não pega nos 20 minutos; o texto do covil também perdeu o poder de 6 em 6 s |
 
+### O desfecho da Rainha (22/12/2026)
+
+A cena do resultado (`petQueenStage`, 104 de altura, 2 ou 3 vezes) usa o que já existia: o chão do lugar (`petGroundAt`), ela
+(`petQueenCv`), a queda com o ovo (`petQueenFall`) e os bichinhos com o desenho deles. Três tempos: 1,5 s em pé sob o vinho, 4 s
+de queda, em que o vinho sai e a cor do lugar volta, e o ovo com o halo de ouro. Se a relíquia saiu, ela voa 2 s até quem ganhou.
+Os bichinhos ficam dos dois lados do ovo, virados para ele, com quem olha sempre na cena; o 1º leva a coroa. Consertado junto: no
+último quadro da queda a opacidade do buraco ficava negativa, o canvas a ignorava e o buraco voltava preto (também na luta ao
+vivo). Conta que chega a zero por divisão leva `Math.max(0, …)` antes de virar `globalAlpha`.
+
 ### Pendências da Rainha no lugar (14/12/2026)
 
 - A oferenda foi conferida com os dados reais (a cópia, o Bosque, no celular e no computador). Ela no campo, só na

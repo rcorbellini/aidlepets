@@ -3450,7 +3450,7 @@ function petLootSheet(place, got, selected = null) {  // a ficha do que entrou: 
       story = petReuLootStory(ch, place);
     } else {
       const grade = ch.grade ? ` · grau ${PET_ROMAN[ch.grade] || ch.grade}` : '';
-      head = [`${ch.label}${grade}`, `${where} · ${petLootWhen(ch.at)} · ${ch.hora ? `${ch.hora.day} · ${ch.hora.falls} de ${ch.hora.of} quedas${ch.hora.full ? ' · a Hora cheia' : ''}` : ch.kind === 'chefao' ? 'chefão de evento' : ch.helper ? 'você ajudou no chamado' : 'chamado por você no covil'}`];
+      head = [`${ch.label}${grade}`, `${where} · ${petLootWhen(ch.at)} · ${ch.hora ? `${ch.hora.day} · ${ch.hora.falls} de ${ch.hora.of} quedas${ch.hora.full ? ' · a Hora cheia' : ''}` : ch.kind === 'chefao' ? 'chefão de evento' : ch.reunion_queen ? 'depois dos três filhos' : ch.queen && ch.offering ? 'o prêmio de quem ofereceu as doze' : ch.helper ? 'você ajudou no chamado' : 'chamado por você no covil'}`];
       const pct = Math.round((ch.share || 0) * 100);
       story = `<div class="pettriphead"><b>Sua participação: ${pct}%</b><small>${esc([`${nint(ch.place_rank)}º de ${nint(ch.of)}`, ...(ch.combos ? [plural(ch.combos, 'combo', 'combos')] : []), ...(ch.repeat ? ['o grau já tinha saído na semana'] : []), ...(ch.cut ? [`${Math.round(ch.cut * 100)}% do prêmio pela sua participação`] : [])].join(' · '))}</small></div>
         <span class="petstatbar" role="meter" aria-label="Sua participação" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></span>`;
@@ -3482,6 +3482,7 @@ function petLootSheet(place, got, selected = null) {  // a ficha do que entrou: 
     <p class="kvnote">${league ? `A liga paga os pontos de cada dia (a Arena e os duelos) na manhã seguinte. Já está no seu bolso: ${cup ? 'a taça' : 'a medalha'} só guarda para você ver.` : bags ? 'Já está no seu bolso desde a volta. A trouxinha só guarda para você ver.' : 'Já está no seu bolso desde que entrou. O baú só guarda para você ver.'}</p>
     ${got.length > 1 ? total() : got.map(block).join('') || '<p class="kvnote">O baú já estava vazio.</p>'}
     ${loose.length ? `<p class="kvnote petlootscrapnote" role="alert" hidden></p>` : ''}
+    ${got.some(c => c.queen) && S.pet?.pet?.queen_result ? '<div class="actions"><button type="button" class="btn ghost" data-pet-loot-queen>Ver o desfecho da Rainha</button></div>' : ''}
     ${got.some(c => c.egg) && S.pet?.eggs ? '<div class="actions"><button type="button" class="btn" data-pet-loot-hatch>Abrir na chocadeira</button></div>' : ''}
     ${got.some(c => c.gear.length) ? `<div class="actions">${loose.length ? `<button type="button" class="btn ghost" data-pet-loot-scrap${selected.size ? '' : ' disabled'}>Desmanchar selecionados</button>` : ''}<button type="button" class="btn ghost" data-pet-loot-gear>Ver o baú do equipamento</button></div>` : ''}</div>`;
   dlg.className = 'dlg narrow';
@@ -3498,6 +3499,7 @@ function petLootSheet(place, got, selected = null) {  // a ficha do que entrou: 
   });
   body.onclick = async ev => {
     if (ev.target.closest('[data-pet-loot-gear]')) { dlg.close(); petChest(); return; }
+    if (ev.target.closest('[data-pet-loot-queen]')) { dlg.close(); petQueenReport(); return; }
     if (ev.target.closest('[data-pet-loot-hatch]')) { dlg.close(); petHatchery(); return; }
     if (!go || go.disabled || !ev.target.closest('[data-pet-loot-scrap]')) return;
     const picked = loose.filter(g => selected.has(g.id));
@@ -14405,7 +14407,7 @@ function petQueenEgg(c, x, y, a, tick) {  // o ovo que ela sempre deixa quando c
 function petQueenFall(c, l, u, tick) {  // a queda da Rainha (u de 0 a 1): o clarão, ela volta a se enrolar no fundo do vale (afunda no chão, que levanta terra dos lados) e fica o ovo
   const calm = calmMotion(), Q = l.Q, sink = calm ? 1 : Math.max(0, Math.min(1, (u - .14) / .5));
   const cv = petQueenCv(Q.front, Q.back, l.z, 0, 3, l.dir, u < .14 && !calm), H = cv.height, x = Math.round(l.fx - cv.width / 2), top = l.fy + 3 - H;
-  c.globalAlpha = .55 * (1 - Math.max(0, (u - .7) / .3)); petDisc(c, '#1a0c14', l.fx, l.fy + 1, Math.round(20 * l.z * (1 - sink * .55)), 3); c.globalAlpha = 1;  // o buraco onde ela entra
+  c.globalAlpha = .55 * Math.max(0, 1 - Math.max(0, (u - .7) / .3)); petDisc(c, '#1a0c14', l.fx, l.fy + 1, Math.round(20 * l.z * (1 - sink * .55)), 3); c.globalAlpha = 1;  // o buraco onde ela entra
   if (sink < 1) { const d0 = Math.round(sink * (H - 4)); c.drawImage(cv, 0, 0, cv.width, H - 2 - d0, x, top + d0, cv.width, H - 2 - d0); }
   if (!calm && sink > 0 && sink < 1) for (let i = 0; i < 12; i++) {  // a terra que pula da beira
     const k = ((tick + i * 3) % 7) / 7, side = i % 2 ? 1 : -1, px = l.fx + side * Math.round((8 + (i * 13) % 14) * l.z + k * 6), py = l.fy - Math.round(k * (1 - k) * 4 * (4 + i % 3 * 2));
@@ -15792,6 +15794,7 @@ async function loadPet(quiet = false) {  // `quiet`: a releitura de fundo, que n
   if (S.pet.pet && S.pet.mine && petTab === 'lugares' && petSub.lugares === 'eventos') loadAgenda(quiet);
   if (S.pet.pet && S.pet.mine && PET_OF[S.pet.pet.scene.place] && (!PET.def || PET.def.place !== S.pet.pet.scene.place)) loadDefense();
   if (PET.wantFight) { const id = PET.wantFight; PET.wantFight = null; openFight(id); }
+  if (PET.wantQueen) { PET.wantQueen = false; petQueenReport(); }
   if (PET.pick && S.pet?.pet && !quiet) petGlance(PET.pick);
 }
 async function loadRanch() {
@@ -18715,7 +18718,7 @@ function petAgendaHtml(p) {
     if (days.at(-1)?.d !== d) days.push({ d, items: [] });
     days.at(-1).items.push(x);
   }
-  return petRuptureAgendaHtml(rupture) + petHoraHtml(A.hora) + `<section class="panel tradegroup petpane"><div class="blockhead"><h3>Acontecendo agora</h3>${infoBtn(guide, 'Como funciona a agenda')}</div>
+  return petQueenResultCard() + petRuptureAgendaHtml(rupture) + petHoraHtml(A.hora) + `<section class="panel tradegroup petpane"><div class="blockhead"><h3>Acontecendo agora</h3>${infoBtn(guide, 'Como funciona a agenda')}</div>
     ${A.now.some(x => x.kind !== 'ruptura') ? `<ul class="petagenda">${A.now.filter(x => x.kind !== 'ruptura').map(x => petAgendaRow(x, true)).join('')}</ul>` : '<p class="kvnote">Nenhum chefão no campo agora. O próximo está logo abaixo.</p>'}
     ${exp}</section>
     <section class="panel tradegroup petpane"><div class="blockhead"><h3>Próximos 7 dias</h3></div>
@@ -20273,6 +20276,7 @@ function renderPet() {
   petArenaStill();
   petBichosScroll();
   petNightAuto();
+  petQueenAuto();
 }
 function petNightAuto() {  // o resultado da Noite abre sozinho uma vez, na primeira visita com o baú dela esperando (o dono: "nem vi meu prêmio")
   const r = S.pet?.mine && S.pet.pet?.arena_board?.night?.result;
@@ -23664,7 +23668,7 @@ function openArena(f, opt = {}) {  // a luta da arena: a reprise em tempo real (
 //    segundo em segundo (a medida vem pronta do servidor, `petarena.tally`). Não gasta nem rende nada
 const petDec = (v, d = 1) => v == null ? '–' : v.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
 const petShare = v => v == null ? '–' : `${Math.round(v * 100)}%`;  // a fração inteira (o petPct mostra o décimo)
-const petBig = (v, d = 1) => v == null ? '–' : v >= 1e6 ? `${petDec(v / 1e6)} mi` : v >= 1e5 ? `${nint(Math.round(v / 1e3))} mil` : petDec(v, d);  // o número do quadro grande cabe em três colunas no celular
+const petBig = (v, d = 1) => v == null ? '–' : v >= 1e9 ? `${petDec(v / 1e9)} bi` : v >= 1e6 ? `${petDec(v / 1e6)} mi` : v >= 1e5 ? `${nint(Math.round(v / 1e3))} mil` : petDec(v, d);  // o número do quadro grande cabe em três colunas no celular
 function petMeterHtml(r, m) {  // o painel do treino: três números grandes, de onde veio o dano e o resto da medida
   const atk = r.mode === 'ataque', F = r.fighters, hp = r.replay.hp_max[0], name = F[0].name;
   const tile = (label, value, sub) => `<div class="petmetertile"><small>${esc(label)}</small><b class="num">${value}</b>${sub ? `<small class="petmetersub">${sub}</small>` : ''}</div>`;
@@ -23798,6 +23802,204 @@ async function petNightReport(btn) {
   try { R = await api('/api/pet/arena/noite'); } catch (e) { notice(e.message); }
   if (btn.isConnected) btn.disabled = false;
   if (R) openNightReport(R);
+}
+// -- o desfecho da Rainha das Doze (petqueen.py, 22/12/2026, o dono: "não tem um ranking, não informa quem foi que mais
+//    contribuiu... principalmente se alguém ganhou a relíquia da rainha... foi muito anti climax"): o irmão maior do
+//    resultado da Noite. Em cima, a cena: ela em pé no lugar da batalha, no vinho dela, com quem lutou na frente; cai, volta
+//    para o fundo do vale, a cor do lugar volta e fica o ovo (e a relíquia, se saiu, voa para quem ganhou). Embaixo, a
+//    relíquia, o pódio, a arca de quem olha, o que cada um levou e os destaques
+const PET_QUEEN_RANKS = [['dealt', 'Mais dano', 'desafiar'], ['held', 'Mais segurou', 'imune'], ['support', 'Mais ajudou', 'curandeiro'],
+  ['combos', 'Mais combos', 'frag'], ['falls', 'Caiu e voltou', 'subir']];
+const petQueenSpan = s => { const m = Math.floor(s / 60); return m < 60 ? `${m} min` : `${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}`; };
+const petQueenName = p => p.pet || (p.owner ? petOwner(p.owner) : p.me ? 'Você' : 'Perfil fechado');
+const petQueenAcct = p => [p.pet && p.owner ? petOwner(p.owner) : '', p.me ? 'você' : ''].filter(Boolean).join(' · ');
+const petQueenFull = p => p.pet && p.owner ? `${p.pet} (${petOwner(p.owner)})` : petQueenName(p);
+function petRelicImg(key) {  // a relíquia sozinha, no tamanho da miniatura
+  const cv = petTripCanvas(12, 12);
+  petRelicPaint(cv.getContext('2d'), key);
+  return `<img class="petlootcrystalimg" src="${cv.toDataURL()}" alt="" width="48" height="48">`;
+}
+function petQueenLoot(Z) {  // o que a conta levou, o mais raro primeiro
+  if (!Z) return '';
+  const chip = (icon, text, cls = '') => `<span class="petnightchip${cls}">${petIcon(icon)}${text}</span>`, n = (icon, v, label) => v ? `<span class="petqueenbit">${petIcon(icon)}<b class="num">${nint(v)}</b><small>${label}</small></span>` : '';
+  return [...Z.relics.map(r => chip('reliquia', esc(r.label), ' gold')), ...Z.gear.map(g => chip('item', esc(g.name), g.rarity === 'lendario' ? ' gold' : '')),
+    Z.eggs ? chip('presente', Z.eggs > 1 ? `${nint(Z.eggs)} ovos lendários` : 'Ovo lendário', ' gold') : '', Z.egg_hatched ? chip('presente', 'Ovo da Reunião chocado') : '',
+    n('cristal', Z.crystals, Z.crystals > 1 ? 'cristais' : 'cristal'), n('reliquia', Z.frags, 'fragm.'), n('moeda', Z.coins, 'moedas'), n('po', Z.po, 'pó'), n('pedra', Z.stones, Z.stones > 1 ? 'pedras' : 'pedra')].join('');
+}
+function petQueenRelicHtml(R) {  // a pergunta da noite: a relíquia saiu? Para quem?
+  const L = R.relic, p = L.player == null ? null : R.players[L.player], who = L.mine ? 'você' : p && !L.hidden ? petQueenFull(p) : 'outra conta', odds = `${Math.round(L.chance * 100)}%`;
+  if (L.state === 'saiu') return `<section class="petlootcrystal petqueenrelic prar prar-lendario">${petRelicImg(L.key)}<span class="petoptname"><small>A relíquia da Rainha saiu para ${esc(who)}</small>
+    <b>${esc(L.label)}</b><small>${esc(L.repeat ? 'Era repetida e virou fragmentos dela.' : L.text)}</small></span></section>`;
+  const [title, text] = {
+    nao_saiu: ['A relíquia da Rainha não saiu', L.mine ? `Você ofereceu as doze e tinha ${odds} de chance. ${L.pity_left > 1 ? `Ela vem garantida em até ${nint(L.pity_left)} vitórias suas.` : 'Na sua próxima vitória, ela vem garantida.'}`
+      : `Só quem oferece as doze concorre: ${who} tinha ${odds} de chance.`],
+    a_caminho: ['A relíquia da Rainha ainda não foi revelada', `O prêmio de ${who}, que ofereceu as doze, ainda está a caminho.`],
+    faltou: ['Sem relíquia desta vez', 'Faltava uma das doze relíquias da oferenda na hora da queda.'],
+    sem_oferenda: ['Sem relíquia desta vez', 'A relíquia da Rainha só sai para quem oferece as doze, e ninguém ofereceu.'],
+    de_pe: ['A relíquia ficou com ela', 'Para concorrer à relíquia, a Rainha precisa cair.'],
+  }[L.state];
+  return `<section class="petqueenrelic none"><span class="petqueenrelics" aria-hidden="true">${['escama', 'garra', 'olho'].map(petRelicImg).join('')}</span>
+    <span class="petoptname"><b>${esc(title)}</b><small>${esc(text)}</small></span></section>`;
+}
+function petQueenEggHtml(R) {
+  const E = R.egg, p = E?.player == null ? null : R.players[E.player];
+  if (!E) return '';
+  const who = E.mine ? 'você' : p && !E.hidden ? petQueenFull(p) : 'outra conta';
+  return `<p class="kvnote petnightitem">${petIcon('presente')}<span><b>O ovo lendário da Rainha</b> foi para ${esc(who)}, no sorteio entre quem estava na queda.</span></p>`;
+}
+function petQueenPrizeHtml(R, me) {  // a arca de quem olha
+  if (!R.fell) return '';
+  if (!me) return '<p class="kvnote">Sua conta não lutou contra ela desta vez.</p>';
+  if (!me.prize) return `<section class="petnightprize"><span><h3>Seu prêmio</h3><p class="kvnote">${me.paid ? 'Já está no seu bolso.' : 'Está a caminho: sai em alguns minutos.'}</p></span></section>`;
+  return `<section class="petnightprize${R.chests ? ' new' : ''}">${petLootImg({ kind: 'covil', tier: 'lendario' })}<span><h3>${esc(`Seu prêmio: ${me.rank}º de ${R.players.length}`)}</h3>
+    <span class="petnightchips">${petQueenLoot(me.prize)}</span>
+    ${R.chests ? `<span class="actions"><button type="button" class="btn small" data-queen-loot data-write>${R.chests > 1 ? 'Abrir as arcas' : 'Abrir a arca'}</button></span>` : '<small class="muted">Arca aberta.</small>'}</span></section>`;
+}
+function petQueenPanelHtml(R, p) {  // a ficha de luta de quem está tocado, com a parte de cada número no time
+  const sum = k => R.players.reduce((a, x) => a + (x[k] || 0), 0);
+  const tile = (label, k) => { const all = sum(k); return `<div class="petmetertile"><small>${label}</small><b class="num">${p[k] == null ? '–' : petBig(p[k], 0)}</b>${all && p[k] != null ? `<small class="petmetersub">${petReuShare(p[k] / all) || '0%'} do time</small>` : ''}</div>`; };
+  const rows = [['Participação', petReuShare(p.share)], ['Combos', nint(p.combos || 0)], ['Quedas', p.falls == null ? '–' : nint(p.falls)],
+    ...(R.fell ? [['Na hora da queda', p.present ? 'estava lá' : 'não estava']] : []), ...(p.offering ? [['Oferenda', 'as doze relíquias']] : [])];
+  return `<div class="petmeterhead"><b>${esc(petQueenName(p))} <small class="petnacct">${esc(petQueenAcct(p))}</small></b><small>${p.rank}º lugar</small></div>
+    <div class="petmetertiles">${tile('Dano', 'dealt')}${tile('Segurou', 'held')}${tile('Ajudou', 'support')}</div>
+    <dl class="petmeterkv">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd class="num">${esc(String(v))}</dd></div>`).join('')}</dl>`;
+}
+function petGroundAt(key, W, H) {  // o chão de um lugar noutra altura, sem mexer no da cena que está na tela
+  const was = [PET_H, PET.ground];
+  PET_H = H; PET.ground = null;
+  try { return petGround(key, W); } finally { [PET_H, PET.ground] = was; }
+}
+const PET_QUEEN_END = { H: 104, stand: 12, fall: 34, relic: 18 };  // a altura da cena e os tempos, em quadros: ela em pé, a queda e a relíquia que voa
+function petQueenStage(cv, R) {  // a cena do desfecho; devolve como pular para o fim
+  const E = PET_QUEEN_END, H = E.H, box = cv.parentElement.clientWidth, zoom = box >= 560 ? 3 : 2, W = Math.floor(box / zoom), c = cv.getContext('2d');
+  Object.assign(cv, { width: W * 2, height: H * 2 });
+  Object.assign(cv.style, { width: `${W * zoom}px`, height: `${H * zoom}px` });
+  c.setTransform(2, 0, 0, 2, 0, 0); c.imageSmoothingEnabled = false;
+  const ground = petGroundAt(R.place, W, H), Q = PET_QUEEN, heads = R.heads.map(h => h.key), [front, back] = petQueenHeads({ heads, phase: 3 }, heads[2] || 'dragao');
+  const mid = Math.round(W / 2), l = { Q: { front, back }, z: 1.5, dir: 1, fx: mid, fy: 66 };
+  // quem lutou, dos dois lados do ovo e virado para ele: o 1º à esquerda, na frente, o 2º à direita, e assim até a beira
+  const per = Math.min(5, Math.floor((mid - 38) / 18) + 1), fit = R.players.filter(p => p.sprite && p.fought), shown = fit.slice(0, per * 2), mine = fit.find(p => p.me);
+  if (mine && !shown.includes(mine)) shown[shown.length - 1] = mine;  // quem olha está sempre na cena
+  const gap = per > 1 ? Math.min(26, (mid - 38) / (per - 1)) : 0;
+  const cast = shown.map((p, i) => {
+    const side = i % 2 ? 1 : -1, n = i >> 1;
+    return { p, side, x: Math.round(mid + side * (24 + n * gap)), y: 98 - (n % 2) * 9 };
+  }).sort((a, b) => a.y - b.y);
+  const won = R.relic.state === 'saiu' ? cast.find(a => a.p === R.players[R.relic.player]) : null, art = R.relic.state === 'saiu' ? petTripCanvas(12, 12) : null;
+  if (art) petRelicPaint(art.getContext('2d'), R.relic.key);
+  const end = R.fell ? E.stand + E.fall + (art ? E.relic : 0) : 0;
+  let t = calmMotion() ? end : 0, timer = null;
+  const draw = () => {
+    const calm = calmMotion(), u = R.fell ? Math.max(0, Math.min(1, (t - E.stand) / E.fall)) : 0, k = 1 - .8 * Math.max(0, (u - .45) / .55), after = u >= 1;
+    c.clearRect(0, 0, W, H);
+    c.drawImage(ground, 0, 0);
+    c.save(); c.globalCompositeOperation = 'multiply'; c.globalAlpha = .8 * k; c.fillStyle = Q.Q[4]; c.fillRect(0, 0, W, H); c.restore();  // o vinho dela: some com a queda, e a cor do lugar volta
+    if (u <= 0) {
+      const body = petQueenCv(front, back, l.z, calm ? 0 : (t >> 2) % 2, 3, l.dir, false);
+      c.globalAlpha = .45; petDisc(c, '#0e0610', l.fx, l.fy, 34, 4); c.globalAlpha = 1;
+      c.drawImage(body, Math.round(l.fx - body.width / 2), l.fy + 3 - body.height + (calm ? 0 : Math.round(Math.sin(t / 6))));
+    } else {
+      if (after) petHalo(c, l.fx, l.fy - 4, 26, Q.G[4], .5);
+      petQueenFall(c, l, u, t);
+    }
+    if (!calm) for (let i = 0; i < 16; i++) {  // as brasas dela; depois da queda, o ouro do ovo
+      const life = 60 + (i * 23) % 40, q = ((t + i * 37) % life) / life, x = (i * 53 + 17) % W + Math.round(Math.sin((t + i * 11) / 9) * 2);
+      c.globalAlpha = (q < .15 ? q / .15 : 1 - (q - .15) / .85) * .9;
+      petPx(c, after ? Q.G[i % 2 ? 4 : 5] : i % 2 ? Q.Q[6] : '#ff9a88', x, H - 6 - Math.round(q * H * .7));
+    }
+    c.globalAlpha = 1;
+    for (const a of cast) {
+      const s = a.p.sprite, hop = after && !calm && (t + a.x) % 16 < 4 ? 2 : 0, pose = after ? 'happy' : 'idle', frames = s.frames[pose] || s.frames.idle, x = a.x - 12, y = a.y - 24 - hop;
+      petShade(c, a.x, a.y, 8, 2, .4);
+      petBlitActor(c, s, pose, t * 125, frames[calm ? 0 : (t >> 2) % frames.length], x, y, a.side > 0, { repaint: draw });
+      if (a.p.rank === 1 && after) {  // a coroa de quem mais contribuiu
+        const crest = s.modular && petLayers.point(s, 'crest', x, y, a.side > 0), cx = a.x - 4 - a.side, cy = Math.round(crest ? crest[1] : y + petTopRow(s)) - 7;
+        ['.o..o..o.', 'olooloolo', 'ollolollo', 'olllllllo', 'odddddddo', '.ooooooo.'].forEach((row, j) => [...row].forEach((ch, i) => { const col = { o: Q.G[0], l: Q.G[4], d: Q.G[2] }[ch]; if (col) petPx(c, col, cx + i, cy + j); }));
+      }
+    }
+    if (art && after) {  // a relíquia sobe de onde ela sumiu e vai até quem ganhou
+      const q = Math.min(1, (t - E.stand - E.fall) / E.relic), e = q * q * (3 - 2 * q), to = won ? [won.x, won.y - 40] : [mid, 34];
+      const x = Math.round(l.fx + (to[0] - l.fx) * e), y = Math.round(l.fy - 16 + (to[1] - l.fy + 16) * e - Math.sin(Math.PI * q) * 14 + (q < 1 || calm ? 0 : Math.sin(t / 5)));
+      petHalo(c, x, y, 18, Q.G[4], .8, 1);
+      if (q >= 1) petStar4(c, x, y, calm ? 7 : 6 + (t >> 1) % 3, [Q.G[2], Q.G[2], Q.G[3], Q.G[4]], t);
+      c.drawImage(art, x - 6, y - 6);
+    }
+  };
+  draw();
+  timer = setInterval(() => {
+    if (!cv.isConnected || !$('#dlg').open) { clearInterval(timer); return; }
+    if (document.hidden || calmMotion()) return;
+    t++;
+    draw();
+  }, 125);
+  return () => { t = Math.max(t, end); draw(); };
+}
+function openQueenReport(R) {
+  const P = R.players, me = P.find(p => p.me && p.fought) || P.find(p => p.me);
+  let pick = Math.max(0, P.indexOf(me));
+  const podium = [1, 0, 2].map(i => P[i] ? `<button type="button" class="petnightstep s${i + 1}${P[i].me ? ' me' : ''}" data-queen-player="${i}">
+      <i class="petnightcrown">${i ? '' : petIcon('coroa')}</i>${petNightFace(P[i], 'petnightpodimg')}<b>${esc(petQueenName(P[i]))}</b><small class="petnacct">${esc(petQueenAcct(P[i]))}</small>
+      <span class="petnightplace">${petReuShare(P[i].share)}</span></button>` : '<span></span>').join('');
+  const rows = P.map((p, i) => `<li><button type="button" class="petnightrow${p.me ? ' me' : ''}" data-queen-player="${i}">
+      <span class="num petnpos">${i + 1}º</span>${petNightFace(p, 'petmini petnface')}<b>${esc(petQueenName(p))} <small class="petnacct">${esc(petQueenAcct(p))}</small></b>
+      <span class="num petnpts">${petReuShare(p.share)}</span>
+      <span class="petstatbar" aria-hidden="true"><i style="width:${(p.share / (P[0].share || 1) * 100).toFixed(1)}%"></i></span>
+      <span class="petqueenloot">${p.offering ? `<span class="petnightchip">${petIcon('coroa')}Ofereceu as doze</span>` : ''}${petQueenLoot(p.prize) || (!R.fell ? '' : `<small class="muted">${p.owner ? (p.paid ? 'sem prêmio' : 'prêmio a caminho') : 'prêmio não visível'}</small>`)}</span></button></li>`).join('');
+  const ranks = PET_QUEEN_RANKS.filter(([k]) => R.ranks[k]).map(([k, label, icon]) => { const top = R.ranks[k], p = P[top.player]; return `<button type="button" class="petnighthi" data-queen-player="${top.player}">${petIcon(icon)}<small>${label}</small>
+      <b>${esc(petQueenName(p))}</b><small class="num">${k === 'falls' ? plural(top.value, 'vez', 'vezes') : petBig(top.value, 0)}</small></button>`; }).join('');
+  const info = 'A colocação é pela participação: 50% pelo dano, 30% pelo que segurou (o golpe que veio no bichinho quando ele era o alvo dela) e 20% pelo que ajudou. Todos que bateram levam moedas, pó e fragmentos dela pela participação; quem estava na queda leva um cristal, tem o ovo da Reunião chocado e concorre ao ovo lendário. A relíquia da Rainha só sai para quem ofereceu as doze.';
+  $('#dlgbody').innerHTML = `<div class="editcard petnight petqueenend">
+    <button class="iconbtn close" type="button" data-close aria-label="Fechar">✕</button>
+    <h2>${R.fell ? 'A Rainha das Doze caiu!' : 'A Rainha das Doze foi embora'} ${infoBtn(info, 'Como funciona o desfecho')}</h2>
+    <p class="kvnote">${esc([`${R.day}, ${R.in}`, `${petQueenSpan(R.secs)} de luta`, plural(P.filter(p => p.fought).length, 'bichinho', 'bichinhos'), ...(R.fell ? [] : [`ela saiu com ${nint(R.hp_pct)}% da vida`])].join(' · '))}</p>
+    <div class="petqueenstage"><canvas id="pet-queen-end" role="img" aria-label="${esc(R.fell ? 'A Rainha volta para o fundo do vale e deixa um ovo. Quem lutou comemora em volta.' : 'A Rainha em pé, com quem lutou na frente dela.')}"></canvas></div>
+    ${petQueenRelicHtml(R)}
+    <h3 class="petnighth">Quem mais contribuiu</h3><div class="petnightpodium" role="group" aria-label="O pódio">${podium}</div>
+    ${petQueenPrizeHtml(R, me)}${petQueenEggHtml(R)}
+    <h3 class="petnighth">${R.fell ? 'O que cada um levou' : 'Quem lutou'} <small>${esc(plural(P.length, 'conta', 'contas'))}</small></h3><ol class="petnightlist">${rows}</ol>
+    ${ranks ? `<h3 class="petnighth">Destaques</h3><div class="petnighthis">${ranks}</div>` : ''}
+    <div id="pet-queen-meter" class="petrupturemeter" role="region" aria-label="Ficha de quem está escolhido" aria-live="polite"></div></div>`;
+  const body = $('#dlgbody'), meter = $('#pet-queen-meter');
+  const show = () => {
+    patch(meter, petQueenPanelHtml(R, P[pick]));
+    body.querySelectorAll('[data-queen-player]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.queenPlayer === pick)));
+  };
+  $('#dlg').className = 'dlg';
+  if (P.length) show();
+  if (!$('#dlg').open) $('#dlg').showModal();
+  const skip = petQueenStage($('#pet-queen-end'), R);
+  body.onclick = e => {
+    if (e.target.id === 'pet-queen-end') { skip(); return; }
+    if (e.target.closest('[data-queen-loot]')) { $('#dlg').close(); petLootOpen(R.place); return; }
+    const b = e.target.closest('[data-queen-player]');
+    if (!b) return;
+    pick = +b.dataset.queenPlayer;
+    show();
+    meter.scrollIntoView({ block: 'nearest', behavior: calmMotion() ? 'auto' : 'smooth' });
+  };
+}
+async function petQueenReport(btn = null) {
+  if (btn) btn.disabled = true;
+  let R = null;
+  try { R = await api('/api/pet/reuniao/rainha'); } catch (e) { notice(e.message); }
+  if (btn?.isConnected) btn.disabled = false;
+  if (!R) return;
+  store.set('petqueenseen', R.slot);
+  openQueenReport(R);
+}
+function petQueenAuto() {  // abre sozinho uma vez, para quem lutou, quando o prêmio já saiu (e depois de a queda passar na cena)
+  const r = S.pet?.mine && S.pet.pet?.queen_result;
+  if (!r?.fought || !r.settled || store.get('petqueenseen') === r.slot || Date.now() - Date.parse(r.ended_at) < 15e3) return;
+  if (PET.loot || PET.busy || PET.queenAsk || document.querySelector('dialog[open]')) return;
+  PET.queenAsk = true;
+  petQueenReport().finally(() => { PET.queenAsk = false; });
+}
+function petQueenResultCard() {  // a porta do desfecho em Eventos, por uma semana
+  const r = S.pet?.pet?.queen_result;
+  if (!r) return '';
+  return `<section class="panel tradegroup petpane"><div class="blockhead"><h3>Rainha das Doze</h3></div>
+    <button type="button" class="petagendarow" data-pet-queen-result aria-haspopup="dialog">${petIcon('coroa')}<span class="petoptname"><b>Ver o desfecho</b>
+      <small>${esc(`${r.fell ? 'Ela caiu' : 'Ela foi embora de pé'} · ${r.place_label} · ${petLootWhen(Date.parse(r.ended_at) / 1000)}`)}</small></span><span class="chev" aria-hidden="true">›</span></button></section>`;
 }
 function openSpar(r) {
   const atk = r.mode === 'ataque', name = r.fighters[0].name, R = r.replay, end = R.time, S_ = r.sheet, total = r.total;
@@ -24119,6 +24321,8 @@ $('#home-bichinho').addEventListener('click', ev => {
   if (oathBtn) { petOath(oathBtn.dataset.petOath, oathBtn); return; }
   const night = hit('[data-pet-night]');
   if (night) { petNightReport(night); return; }
+  const queenEnd = hit('[data-pet-queen-result]');
+  if (queenEnd) { petQueenReport(queenEnd); return; }
   if (solo) { PET.solo = solo.dataset.petSolo === '1'; store.set('petsolo', PET.solo); renderPet(); return; }
   if (hit('[data-pet-shop]')) { petShop(); return; }
   const stall = hit('[data-pet-stall]');
@@ -24921,6 +25125,7 @@ function applyUrl() {
   const path = (location.hash || '').split('?')[0], p = hashQuery();
   if (path === '#/inicio/bichinho') {  // o aviso de uma luta abre a reprise; o ?aba= abre o pedaço certo (o chefão, a ficha)
     PET.wantFight = +p?.get('luta') || null;
+    PET.wantQueen = p?.get('desfecho') === 'rainha';
     const aba = PET_ABA[p?.get('aba')];
     if (aba) petGo(...aba);
     if (PET_RANCH_ABA.has(p?.get('aba'))) petRanchOpen();

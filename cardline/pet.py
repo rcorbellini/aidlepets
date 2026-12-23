@@ -2279,6 +2279,8 @@ def _sweep(con: sqlite3.Connection, now: float | None = None) -> int:
         petrupture_live.advance(con, now)
     petrupture.drive(con, now)  # a escalação da Ruptura
     petreunion.drive(con, now)  # e a da Reunião dos Filhos
+    from . import petqueen
+    petqueen.keep(con, now)  # o que cada um fez na Rainha, para o desfecho
     petsessions.refresh(con)  # as sessões do painel ficam na memória do processo: a varredura relê o banco
     with con:
         _tree_sweep(con)
@@ -4004,6 +4006,8 @@ def view(con: sqlite3.Connection, owner_id: int, viewer: auth.User, now: float |
         live = petdefense.on_map(con, now)  # a miniatura do chefão no lugar onde ele está (o de evento e os chamados)
         reunion = petreunion.view(con, viewer.id if viewer else None, now)  # a Reunião dos Filhos: o selo com a contagem e, durante, as vidas
         pet["reunion"] = reunion
+        from . import petqueen
+        pet["queen_result"] = petqueen.summary(con, viewer.id, now) if viewer else None  # o desfecho da última Rainha, para a página abrir
         rupture = petrupture.view(con, viewer.id, now)
         pet["rupture"] = rupture
         if final := (rupture["active"] or {}).get("boss"):

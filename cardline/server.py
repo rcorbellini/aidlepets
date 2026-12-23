@@ -44,6 +44,7 @@ from . import petdefense as pet_defense_mod
 from . import petintent as pet_intent_mod
 from . import petlair as pet_lair_mod
 from . import petnoite as pet_noite_mod
+from . import petqueen as pet_queen_mod
 from . import petreunion as pet_reunion_mod
 from . import petagenda as pet_agenda_mod
 from . import petrupture, petrupture_live, petsessions
@@ -1133,6 +1134,11 @@ def create_app(settings: Settings) -> FastAPI:
         """O resultado da última Noite da Arena que acabou: o painel de cada conta (o dano dado, o levado, o curado, os
         poderes, os combos, as quedas) e os rankings de quem causou mais dano, quem levou mais e quem curou mais."""
         return pet_call(pet_noite_mod.report, con(), me(), time.time())
+
+    @app.get("/api/pet/reuniao/rainha")
+    def pet_queen_result():
+        """O desfecho da última Rainha das Doze (uma semana): a colocação, o que cada conta fez e ganhou, a relíquia e o ovo."""
+        return pet_call(pet_queen_mod.report, con(), me(), time.time())
 
     @app.get("/api/pet/battles/{battle_id}")
     def pet_battle_view(battle_id: int):

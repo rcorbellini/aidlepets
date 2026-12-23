@@ -19,7 +19,7 @@ import re
 from . import pet, petarena, petcall, pethora, petlive, petnoite, petreunion, petsessions, petchest, petdefense, petdex, petgear, petgoals, petlair, petlegacy, petleague, petpower
 from . import petbehavior, petbond, petidentity, petlean, petmind, petmoments, petranch, petreunion, petshop, petskills, pettalents
 
-VERSION = "2026.12.22.6"  # suba a cada revisão do texto (os programas usam para saber que precisam reler)
+VERSION = "2026.12.22.7"  # suba a cada revisão do texto (os programas usam para saber que precisam reler)
 PATH = "/api/pet/manual"
 
 
@@ -884,6 +884,10 @@ cabeças dela são os três filhos da noite, na ordem em que caíram: a primeira
 das Doze (veja acima), e cada cabeça entra sem fúria. Se algum filho estiver de pé no fim da janela, a Rainha não desce. Quem veio de fora para a Reunião (pela fronteira
 ou pelo Berrante de laço) fica também para a Rainha e volta quando ela cai ou vai embora.
 
+Quando a Rainha cai ou vai embora, o **desfecho** abre sozinho para quem lutou, uma vez, e fica uma semana em **Lugares →
+Eventos**: quem mais contribuiu, o que cada conta fez e ganhou, para quem foi o ovo lendário e se a relíquia da Rainha saiu.
+Só quem ofereceu as doze concorre à relíquia.
+
 Nas sessões experimentais chamadas pelo painel, a equipe escolhe se a Rainha vem depois dos três (lá, a escolha vale como a
 oferenda, sem relíquia).
 
@@ -1230,7 +1234,7 @@ SECTIONS: list[dict] = [
      "`defense=true` na prévia e `defense: true` no corpo chamam reforço para o muro. `voltar_chamado` sai e `dispensar_reforcos` manda os reforços de volta.", "sources": ("petdefense", "petlair", "petcall", "petgear")},
     {"key": "reuniao", "title": "A Reunião dos Filhos", "summary": "Toda terça à noite: três chefões juntos, o foco e o ovo.",
      "body": _reuniao, "api": "`POST /api/pet/reuniao/foco` escolhe o alvo da conta. `POST /api/pet/reuniao/comando` escolhe o alvo de todos. Ambos recebem `focus` com `auto`, `escudo`, `cura` ou `golpe`. "
-     "`POST /api/pet/reuniao/oferenda` (sem corpo) oferece as doze relíquias; `reunion.offering` diz quem ofereceu e `reunion.offer` se a sua conta pode.",
+     "`POST /api/pet/reuniao/oferenda` (sem corpo) oferece as doze relíquias; `reunion.offering` diz quem ofereceu e `reunion.offer` se a sua conta pode. `GET /api/pet/reuniao/rainha` traz o desfecho da última Rainha.",
      "sources": ("petreunion", "petchest")},
     {"key": "hora", "title": "A Hora dos Chefes", "summary": "Todo domingo à noite: todos os chefões de evento ao mesmo tempo, a rota e o baú.",
      "body": _hora, "api": "A Hora em `GET /api/pet/eventos` (`hora`: quando, os chefões e os lugares, a vida de cada um na de agora, "

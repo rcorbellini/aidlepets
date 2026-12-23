@@ -1,6 +1,6 @@
 # O manual do Bichinho
 
-Versão 2026.12.22.6. O manual do Bichinho do aidlepets: as regras do jogo, por seção. Os números são os de agora, tirados do próprio jogo.
+Versão 2026.12.22.7. O manual do Bichinho do aidlepets: as regras do jogo, por seção. Os números são os de agora, tirados do próprio jogo.
 
 ## O começo
 
@@ -786,6 +786,10 @@ cabeças dela são os três filhos da noite, na ordem em que caíram: a primeira
 das Doze (veja acima), e cada cabeça entra sem fúria. Se algum filho estiver de pé no fim da janela, a Rainha não desce. Quem veio de fora para a Reunião (pela fronteira
 ou pelo Berrante de laço) fica também para a Rainha e volta quando ela cai ou vai embora.
 
+Quando a Rainha cai ou vai embora, o **desfecho** abre sozinho para quem lutou, uma vez, e fica uma semana em **Lugares →
+Eventos**: quem mais contribuiu, o que cada conta fez e ganhou, para quem foi o ovo lendário e se a relíquia da Rainha saiu.
+Só quem ofereceu as doze concorre à relíquia.
+
 Nas sessões experimentais chamadas pelo painel, a equipe escolhe se a Rainha vem depois dos três (lá, a escolha vale como a
 oferenda, sem relíquia).
 
@@ -849,7 +853,7 @@ arca dela, no lugar:
   o ovo lendário e a chance da relíquia lendária), numa arca à parte, e as doze relíquias vão com ela.
 - Se ela for embora de pé, o ovo sai da chocadeira como veio, sem prêmio da Rainha.
 
-**Pelo token:** `POST /api/pet/reuniao/foco` escolhe o alvo da conta. `POST /api/pet/reuniao/comando` escolhe o alvo de todos. Ambos recebem `focus` com `auto`, `escudo`, `cura` ou `golpe`. `POST /api/pet/reuniao/oferenda` (sem corpo) oferece as doze relíquias; `reunion.offering` diz quem ofereceu e `reunion.offer` se a sua conta pode.
+**Pelo token:** `POST /api/pet/reuniao/foco` escolhe o alvo da conta. `POST /api/pet/reuniao/comando` escolhe o alvo de todos. Ambos recebem `focus` com `auto`, `escudo`, `cura` ou `golpe`. `POST /api/pet/reuniao/oferenda` (sem corpo) oferece as doze relíquias; `reunion.offering` diz quem ofereceu e `reunion.offer` se a sua conta pode. `GET /api/pet/reuniao/rainha` traz o desfecho da última Rainha.
 
 ## A Hora dos Chefes
 
