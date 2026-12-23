@@ -4417,12 +4417,13 @@ def _gear_act(con: sqlite3.Connection, row: sqlite3.Row, state: dict, action: st
     if action == "elevar":
         if item["kind"] == petgear.RELIC:
             raise ValueError("A relíquia não sobe de nível: ela sobe de estrela com os fragmentos do chefão dela.")
-        fuel = petgear.fuel(con, row["user_id"], item)
+        # "ID" usa o combustível automático; "ID:COMBUSTIVEL", o escolhido (o épico só entra assim, a sugestão #69 da caixa)
+        fuel = petgear.picked_fuel(con, row["user_id"], item, flag) if flag else petgear.fuel(con, row["user_id"], item)
         if fuel is None:
             where = petgear.pulled_by(item["kind"])
             kind = petgear.KINDS[item["kind"]]["label"].lower()
             raise ValueError(f"Falta combustível: elevar {label} pede {kind} comum, incomum ou raro de nível maior que {item['level']}, "
-                             f"fora de uso, no baú.{f' Onde cai mais: {' e '.join(where)}.' if where else ''}")
+                             f"fora de uso, no baú.{' Um épico também serve, se você o escolher.' if petgear.fuel_picks(con, row['user_id'], item) else ''}{f' Onde cai mais: {' e '.join(where)}.' if where else ''}")
         info = petgear.elevate_info(item, fuel)
         if state["coins"] < info["coins"]:
             raise ValueError(f"Faltam moedas: elevar {label} até o nível {info['to']} custa {info['coins']}.")
@@ -5807,6 +5808,8 @@ def chest(con: sqlite3.Connection, user_id: int, now: float | None = None) -> di
     for i in petgear.items(con, user_id):  # cada item com o elevar de agora (o combustível que o baú tem para ele)
         fuel = petgear.fuel(con, user_id, i)
         items.append(petgear.describe(i, element) | {"elevate": petgear.elevate_info(i, fuel) if fuel else None,
+                                                     "elevate_picks": [petgear.elevate_info(i, f) | {"fuel_refine": petgear.refine_of(f)}
+                                                                       for f in petgear.fuel_picks(con, user_id, i)],  # o épico, só escolhido
                                                      "cube": petgear.cube_info(con, user_id, i),
                                                      "assimilate": petgear.assimilate_options(con, user_id, i)})
     items.sort(key=lambda i: (i["id"] not in worn, -i["power"], -i["level"], i["id"]))

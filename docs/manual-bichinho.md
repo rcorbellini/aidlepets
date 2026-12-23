@@ -1,6 +1,6 @@
 # O manual do Bichinho
 
-Versão 2026.12.22.7. O manual do Bichinho do aidlepets: as regras do jogo, por seção. Os números são os de agora, tirados do próprio jogo.
+Versão 2026.12.23.1. O manual do Bichinho do aidlepets: as regras do jogo, por seção. Os números são os de agora, tirados do próprio jogo.
 
 ## O começo
 
@@ -522,7 +522,7 @@ item nasce no máximo em 12 vezes o nível do bichinho. A cada 40 itens de chef�
 | +15 ao +50 | 8% | 14ª | 4 pontos | 37ª |
 
 - **Elevar:** o item sobe para o nível de um comum, incomum ou raro mais alto do baú, que some. O refino, o efeito e o
-  conjunto ficam. Pede pó e moedas.
+  conjunto ficam. Pede pó e moedas. O lendário também aceita um épico, mas só o que você escolher.
 - **Cubo:** três do mesmo tipo e raridade viram a raridade seguinte. Cristais: comum 1, incomum 2, raro 6 e épico 12.
 - **Assimilar (só o lendário):** um lendário do mesmo tipo, fora de uso, **some**, e a qualidade de um atributo dele passa
   para o mesmo atributo do seu, se for maior. Você escolhe o doador e o atributo; o resto da peça (nível, refino, efeito,
@@ -550,7 +550,7 @@ item seu que saiu para o novo entrar. Refine o que quer guardar: o item refinado
 Até 3 conjuntos salvos, para trocar tudo de uma vez (um para a defesa, outro para a Arena). Os moradores do
 rancho também vestem itens; cada item fica num bichinho só.
 
-**Pelo token:** `GET /api/pet/gear`. `/api/pet/act`: `vestir`/`tirar` (o id; `ID@MORADOR` no morador), `forjar` (`ID`, `ID:pedra`, `ID:volta` do +10 em diante, ou `ID:pedra:volta`), `elevar`, `cubo`, `assimilar` (`RECEPTOR:DOADOR:ATRIBUTO`), `efeito`, `trocar_pedra` (`ID` ou `ID:proteger`), `estrela`, `desmontar` (`ID` ou `ID,ID,ID`), `salvar_equipamento`, `usar_equipamento`, `apagar_equipamento`.
+**Pelo token:** `GET /api/pet/gear`. `/api/pet/act`: `vestir`/`tirar` (o id; `ID@MORADOR` no morador), `forjar` (`ID`, `ID:pedra`, `ID:volta` do +10 em diante, ou `ID:pedra:volta`), `elevar` (`ID` ou `ID:COMBUSTIVEL`), `cubo`, `assimilar` (`RECEPTOR:DOADOR:ATRIBUTO`), `efeito`, `trocar_pedra` (`ID` ou `ID:proteger`), `estrela`, `desmontar` (`ID` ou `ID,ID,ID`), `salvar_equipamento`, `usar_equipamento`, `apagar_equipamento`.
 
 ## A feira
 

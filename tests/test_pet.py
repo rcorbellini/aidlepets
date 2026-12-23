@@ -4372,6 +4372,38 @@ def test_elevate_carries_a_refined_epic_up_with_a_lower_rarity_fuel(settings, pe
 
 
 
+def test_a_legendary_takes_an_epic_as_fuel_only_when_picked(settings, people):
+    """O lendário sobe com um épico, mas só com o que a pessoa escolheu (a sugestão #69 da caixa): sozinho, o elevar segue
+    no comum, incomum ou raro. O épico não sobe com épico, e o vestido, o de outro tipo ou o de outra conta não servem."""
+    con, boss, friend, third = people
+    pid = pet.hatch(con, boss.id, None, "Gota", now=T0)
+    patch_state(con, pid, coins=1_000_000)
+    def put(rarity, level, kind="elmo", user=boss.id):
+        item = petgear.make(random.Random(level), level) | {"rarity": rarity, "kind": kind}
+        return petgear.add(con, user, item, "teste", T0)
+    with con:
+        legend, epic, low, other = put("lendario", 100), put("epico", 300), put("epico", 80), put("epico", 300, "botas")
+        worn, foreign = put("epico", 310), put("epico", 300, user=friend.id)
+        con.execute("UPDATE pet_gear SET pet_id = ? WHERE id = ?", (pid, worn))
+        petgear.give(con, boss.id, "po", 10_000)
+    view = {i["id"]: i for i in pet.chest(con, boss.id, now=T0)["items"]}
+    assert view[legend]["elevate"] is None and [p["fuel"] for p in view[legend]["elevate_picks"]] == [epic]
+    assert view[low]["elevate_picks"] == []  # o épico não sobe com épico
+    with pytest.raises(ValueError, match="Um épico também serve, se você o escolher"):
+        pet.act(con, boss.id, "elevar", str(legend), now=T0 + 1)
+    for item, fuel in ((legend, low), (legend, other), (legend, worn), (legend, legend), (low, epic), (legend, "x")):
+        with pytest.raises(ValueError, match="não serve de combustível"):
+            pet.act(con, boss.id, "elevar", f"{item}:{fuel}", now=T0 + 1)
+    with pytest.raises(LookupError):
+        pet.act(con, boss.id, "elevar", f"{legend}:{foreign}", now=T0 + 1)
+    with con:
+        rare = put("raro", 200)  # com um raro no baú, o automático usa o raro, mesmo com o épico mais alto
+    assert {i["id"]: i for i in pet.chest(con, boss.id, now=T0)["items"]}[legend]["elevate"]["fuel"] == rare
+    pet.act(con, boss.id, "elevar", f"{legend}:{epic}", now=T0 + 2)
+    assert petgear.own(con, boss.id, legend)["level"] == 300 and petgear.own(con, boss.id, rare)["level"] == 200
+    assert con.execute("SELECT 1 FROM pet_gear WHERE id = ?", (epic,)).fetchone() is None
+
+
 def test_elevate_costs_dust_by_the_levels_it_gains():
     """O pó do elevar acompanha o salto (19/11/2026): subir mil níveis custa bem mais que subir vinte, e o lendário mais
     que o épico. Antes era quase o mesmo, e as seis peças chegavam ao teto com o pó de umas horas."""
