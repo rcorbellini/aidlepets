@@ -19,7 +19,7 @@ import re
 from . import pet, petarena, petcall, pethora, petlive, petnoite, petreunion, petsessions, petchest, petdefense, petdex, petgear, petgoals, petlair, petlegacy, petleague, petpower
 from . import petbehavior, petbond, petidentity, petlean, petmind, petmoments, petranch, petreunion, petshop, petskills, pettalents
 
-VERSION = "2026.12.22.7"  # suba a cada revisão do texto (os programas usam para saber que precisam reler)
+VERSION = "2026.12.23.1"  # suba a cada revisão do texto (os programas usam para saber que precisam reler)
 PATH = "/api/pet/manual"
 
 
@@ -601,7 +601,7 @@ item nasce no máximo em {petgear.CAP_K} vezes o nível do bichinho. A cada {pet
 {luck}
 
 - **Elevar:** o item sobe para o nível de um comum, incomum ou raro mais alto do baú, que some. O refino, o efeito e o
-  conjunto ficam. Pede pó e moedas.
+  conjunto ficam. Pede pó e moedas. O lendário também aceita um épico, mas só o que você escolher.
 - **Cubo:** três do mesmo tipo e raridade viram a raridade seguinte. Cristais: {cube}.
 - **Assimilar (só o lendário):** um lendário do mesmo tipo, fora de uso, **some**, e a qualidade de um atributo dele passa
   para o mesmo atributo do seu, se for maior. Você escolhe o doador e o atributo; o resto da peça (nível, refino, efeito,
@@ -1222,7 +1222,7 @@ SECTIONS: list[dict] = [
      "sources": ("pet", "petdefense", "petgear", "petchest", "petreport", "petchat")},
     {"key": "equipamento", "title": "O equipamento", "summary": "Os seis tipos, a qualidade do lendário, a forja, o elevar, o cubo, a assimilação, as relíquias e o baú.",
      "body": _equipamento, "api": "`GET /api/pet/gear`. `/api/pet/act`: `vestir`/`tirar` (o id; `ID@MORADOR` no morador), "
-     "`forjar` (`ID`, `ID:pedra`, `ID:volta` do +10 em diante, ou `ID:pedra:volta`), `elevar`, `cubo`, `assimilar` (`RECEPTOR:DOADOR:ATRIBUTO`), `efeito`, `trocar_pedra` (`ID` ou `ID:proteger`), `estrela`, `desmontar` (`ID` ou `ID,ID,ID`), "
+     "`forjar` (`ID`, `ID:pedra`, `ID:volta` do +10 em diante, ou `ID:pedra:volta`), `elevar` (`ID` ou `ID:COMBUSTIVEL`), `cubo`, `assimilar` (`RECEPTOR:DOADOR:ATRIBUTO`), `efeito`, `trocar_pedra` (`ID` ou `ID:proteger`), `estrela`, `desmontar` (`ID` ou `ID,ID,ID`), "
      "`salvar_equipamento`, `usar_equipamento`, `apagar_equipamento`.", "sources": ("petgear", "petunique", "petlegacy", "petshop")},
     {"key": "feira", "title": "A feira", "summary": "As quatro barracas, o que cada nível abre e o ferreiro.", "body": _feira,
      "api": "`GET /api/pet/feira`. Com ele na feira: `comprar`, `vender`, `ferreiro` (o id do estoque), `investir` (a barraca), "

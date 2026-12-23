@@ -17,7 +17,7 @@ from fastapi.openapi.utils import get_openapi
 
 from . import auth
 
-VERSION = "2026.12.23.1"  # suba quando o contrato mudar (rota, corpo, ação, campo da resposta ou o texto do guia)
+VERSION = "2026.12.23.2"  # suba quando o contrato mudar (rota, corpo, ação, campo da resposta ou o texto do guia)
 CHARGE_REPLAY = (" Nas reprises novas, `replay.charge` tem uma lista por lutador, na ordem do time. Cada mudança traz "
                  "[segundo, fração de garra de 0 a 1] e, quando há gasto, um terceiro valor com a fração antes do poder.")
 SCOPE = "bichinho"
@@ -533,7 +533,9 @@ ACTIONS: dict[str, tuple[str, str, str]] = {
     "forjar": ("equipamento", "`ID`, `ID:pedra`, `ID:volta` ou `ID:pedra:volta` (`pedra`: uma pedra segura o item se falhar do +10 em diante; `volta`: do +10 ao +50, tantas pedras quanto o + que se tenta seguram o + de agora se falhar; as duas só se gastam na falha)",
                "Refina o item (+1); pode falhar. Do +10 em diante o item se lembra das falhas em cada +, e a chance sobe até ser certa (`next` em `GET /api/pet/gear`)."),
     "desmontar": ("equipamento", "`ID` ou `ID,ID,ID`", "Desmonta em moedas e pó."),
-    "elevar": ("equipamento", "o id do item", "Sobe o nível do item, com pó."),
+    "elevar": ("equipamento", "`ID` ou `ID:COMBUSTIVEL` (os épicos que servem ao lendário em `GET /api/pet/gear`, `items[].elevate_picks`)",
+               "Sobe o item ao nível do combustível, que some, com pó e moedas. Só com o `ID`, o combustível é o comum, incomum ou raro de "
+               "`items[].elevate`. O épico só sobe o lendário, e só quando escolhido."),
     "cubo": ("equipamento", "o id do item", "Três do mesmo tipo e raridade, com cristais, viram a raridade seguinte."),
     "efeito": ("equipamento", "o id do item", "Troca o efeito único, com cristais."),
     "trocar_pedra": ("equipamento", "`ID` ou `ID:proteger` (o custo em `GET /api/pet/gear`, `items[].gem`; a comida rara de cada elemento em `gems`)",

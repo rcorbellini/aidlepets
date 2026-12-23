@@ -16395,7 +16395,7 @@ function petChestBlocks() {  // a visão em blocos do baú, lembrada neste apare
   try { return localStorage.getItem('cardline.petchest.blocks') === '1'; } catch { return false; }
 }
 async function petChest(kind = null, itemId = null) {  // o baú: os itens de um lugar (ou todos), vestir, tirar, refinar e desmontar; o item aberto mostra a forja e o desmonte
-  let data = null, open = itemId, error = '', result = '', busy = false, stone = false, back = false, gemGuard = true, assim = {}, pick = null, who = null, setKey = null, blocks = petChestBlocks();  // setKey: o filtro de conjunto (null: todos; 'sem': os que não são de conjunto); blocks: a visão em blocos, lembrada neste aparelho  // pick: os ids marcados para desmontar em lote (null fora da seleção); who: quem veste (o ativo ou um morador)
+  let data = null, open = itemId, error = '', result = '', busy = false, stone = false, back = false, gemGuard = true, assim = {}, fuelPick = {}, pick = null, who = null, setKey = null, blocks = petChestBlocks();  // setKey: o filtro de conjunto (null: todos; 'sem': os que não são de conjunto); blocks: a visão em blocos, lembrada neste aparelho  // pick: os ids marcados para desmontar em lote (null fora da seleção); who: quem veste (o ativo ou um morador)
   const wearer = () => (data?.wearers || []).find(w => w.id === who) || data?.wearers?.[0];
   const holder = id => (data?.wearers || []).find(w => w.worn.includes(id));  // quem veste este item (um item é de um bichinho só)
   const whoDot = w => w?.color ? `<i class="petaldot petwhodot" style="--c:${esc(w.color)}" aria-hidden="true"></i>` : '';  // a bolinha da cor do bichinho (a sugestão #23 da caixa): a mesma no item e no nome de quem veste
@@ -16432,7 +16432,11 @@ async function petChest(kind = null, itemId = null) {  // o baú: os itens de um
         return operation('reliquia', stars, need ? `A próxima estrela pede ${have >= i.star_cost ? `${nint(i.star_cost)} fragmentos` : `<span class="petlack">${nint(i.star_cost)} fragmentos</span>`} ${i.frag === 'frag:rainha' ? 'da Rainha das Doze' : 'do chefão dela'} (tem ${nint(have)}).` : 'Todas as estrelas.',
           need ? action(i, 'estrela', 'Subir estrela', have >= i.star_cost) : '');
       }
-      const next = i.next, elevate = i.elevate, cube = i.cube;
+      const next = i.next, cube = i.cube, picks = i.elevate_picks || [];
+      const chosen = picks.find(p => p.fuel === fuelPick[i.id]), elevate = chosen || i.elevate;  // o épico só entra escolhido (a sugestão #69 da caixa)
+      const fuelHtml = picks.length ? `<div class="petchestselect petassim"><select id="fuel-${i.id}" data-fuel="${i.id}" aria-label="Combustível">
+        <option value="">${i.elevate ? esc(`Nível ${nint(i.elevate.to)}, automático`) : 'Escolher um épico'}</option>${picks.map(p =>
+          `<option value="${p.fuel}"${p === chosen ? ' selected' : ''}>${esc(`Nível ${nint(p.to)}, épico: ${p.fuel_name}`)}</option>`).join('')}</select></div>` : '';
       const protection = next?.risk === 'quebra' ? `<label class="switchrow petstone"><input type="checkbox" data-gear-stone${stone && data.mats.pedra ? ' checked' : ''}${data.mats.pedra ? '' : ' disabled'}>
         <span>Usar pedra se falhar (tem ${nint(data.mats.pedra)})</span></label>` : '';
       const luck = next?.sure_at ? `<span class="petluck">${next.chance >= 1 ? 'Esta é certa: as falhas de antes garantiram.'
@@ -16444,8 +16448,9 @@ async function petChest(kind = null, itemId = null) {  // o baú: os itens de um
         action(i, 'forjar', 'Refinar', next && canSpend(next)), protection + backGuard)
         + operation('subir', elevate ? `Elevar até o nível ${nint(elevate.to)}` : 'Elevar o nível',
           elevate ? `${poCost(elevate.po)} · ${coinCost(elevate.coins)}. Consome ${esc(elevate.fuel_name)}. O refino e o efeito ficam.${noPet}`
+            : picks.length ? 'Nenhuma peça comum, incomum ou rara serve. Escolha um épico para usar de combustível.'
             : `<span class="petlack">Falta uma peça do mesmo lugar, de nível maior, comum, incomum ou rara e fora de uso.</span>${data.pulls?.[i.kind]?.length ? ` Onde cai mais: ${esc(petAnd(data.pulls[i.kind]))}.` : ''}`,
-          action(i, 'elevar', 'Elevar', elevate && canSpend(elevate)))
+          action(i, 'elevar', 'Elevar', elevate && canSpend(elevate)), fuelHtml)
         + (cube ? operation('cristal', `Subir para ${esc(cube.to_label.toLowerCase())}`,
           cube.ready ? `Consome outras duas peças do mesmo tipo e raridade · ${crystalCost(cube.cost)} · fica no nível ${nint(cube.level)}.${noPet}`
             : `Pede <span class="petlack">outras duas peças do mesmo tipo e raridade</span> (tem ${nint(cube.mates.length)}) e ${crystalCost(cube.cost)}.`,
@@ -16561,6 +16566,10 @@ async function petChest(kind = null, itemId = null) {  // o baú: os itens de um
       menuSelect(select);
       select.onchange = () => { assim[+select.dataset.assim] = Number(select.value); draw(`#${select.id}-menu`); };
     }
+    for (const select of body.querySelectorAll('select[data-fuel]')) {  // o combustível do elevar
+      menuSelect(select);
+      select.onchange = () => { fuelPick[+select.dataset.fuel] = Number(select.value) || null; draw(`#${select.id}-menu`); };
+    }
     for (const select of body.querySelectorAll('.petchestfilter select')) {
       menuSelect(select);
       select.onchange = () => {
@@ -16633,7 +16642,12 @@ async function petChest(kind = null, itemId = null) {  // o baú: os itens de um
         ok: 'Trocar', danger: !guard })) return;
       gemArg = `${item.id}${guard ? ':proteger' : ''}`;
     }
-    if (act.dataset.gear === 'elevar' && !await ask(`Elevar ${item.name} até o nível ${nint(item.elevate.to)}?`, { text: `${item.elevate.fuel_name} vira o combustível e some do baú. Custa ${nint(item.elevate.po)} de pó e ${plural(item.elevate.coins, 'moeda', 'moedas')}.`, ok: 'Elevar' })) return;
+    if (act.dataset.gear === 'elevar') {
+      const chosen = (item.elevate_picks || []).find(p => p.fuel === fuelPick[item.id]), e = chosen || item.elevate;
+      if (!await ask(`Elevar ${item.name} até o nível ${nint(e.to)}?`, { text: `${e.fuel_name}${chosen ? ` (épico${chosen.fuel_refine ? `, com o refino +${chosen.fuel_refine}` : ''})` : ''} vira o combustível e some do baú. Custa ${nint(e.po)} de pó e ${plural(e.coins, 'moeda', 'moedas')}.`, ok: 'Elevar', danger: !!chosen })) return;
+      if (chosen) gemArg = `${item.id}:${chosen.fuel}`;
+      fuelPick[item.id] = null;
+    }
     if (act.dataset.gear === 'desmontar' && !await ask(`Desmontar ${item.name}?`, { text: `Ele vira ${plural(item.scrap, 'moeda', 'moedas')} e ${nint(item.scrap_po)} de pó de forja, e some do baú.`, ok: 'Desmontar', danger: true })) return;
     let useStone = false, useBack = false;
     if (act.dataset.gear === 'forjar') {

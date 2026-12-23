@@ -4,7 +4,7 @@ Sem argumentos, lista as ideias lendo o banco só para ler: o número, o status,
 mandou (os dados das outras contas não vão para as análises).
 
 Com `--decidir N --status S --resposta "…"`, grava a decisão pela rota da página (`PATCH /api/ideas/N` no servidor de
-127.0.0.1:8000), com uma sessão temporária do administrador, apagada no fim. É a rota que avisa quem mandou: nunca mude
+127.0.0.1:8001), com uma sessão temporária do administrador, apagada no fim. É a rota que avisa quem mandou: nunca mude
 o status direto no banco.
 
     uv run python scripts/sugestoes.py
@@ -26,7 +26,7 @@ sys.path.insert(0, str(ROOT))
 
 from cardline import ideas  # noqa: E402
 
-SERVER = "http://127.0.0.1:8000"
+SERVER = "http://127.0.0.1:8001"
 
 
 def show(db_path: Path) -> None:
