@@ -2,11 +2,11 @@
 
 **Dentro** indica que há prova do mínimo. **Fora** indica uma lacuna conhecida. **Conferir** reserva o item sem prova suficiente ou sem régua própria. Só marque a caixa depois da revisão. A caixa mede a régua mínima, não a aprovação final de estilo.
 
-Comece por [Vulcão](cenas-modulares.md#vulcão), depois confira a Praia com o [Caranguejo](monstrinhos-producao.md) e reveja o [Jougofix](pets-producao.md). Para cada rodada registre o material, a lacuna, a prova e a revisão. Atualize a avaliação em `scripts/arte_checklist.py` e rode `uv run python scripts/arte_checklist.py`. O teste confere a lista contra os catálogos.
+Em cenários, “Dentro” mede interação e profundidade. O acabamento tem avaliação própria na [revisão dos 17 cenários](revisao-cenarios/README.md). Só as Dunas têm a base aprovada no Estudo 2. Próxima prova sugerida na Praia. Para cada rodada registre o material, a lacuna, a prova e a revisão. Atualize a avaliação em `scripts/arte_checklist.py` e rode `uv run python scripts/arte_checklist.py`. O teste confere a lista contra os catálogos.
 
 | Grupo | Dentro | Fora | Conferir | Total |
 | --- | ---: | ---: | ---: | ---: |
-| Cenários | 9 | 8 | 0 | 17 |
+| Cenários | 10 | 7 | 0 | 17 |
 | Pets | 0 | 63 | 1 | 64 |
 | Monstrinhos | 0 | 73 | 0 | 73 |
 | Chefões | 0 | 0 | 13 | 13 |
@@ -22,7 +22,7 @@ Comece por [Vulcão](cenas-modulares.md#vulcão), depois confira a Praia com o [
 - [ ] **Feira** · `feira` · Fora — Separar dois volumes com máscara e provar ritmos e contatos.
 - [x] **Pântano** · `pantano` · Dentro — [Brejo do Pântano](cenas-modulares.md#pântano). Tronco e juncos com máscara. Sapo, vagalumes, névoa e barco. Beber, explorar, subir e se esconder.
 - [x] **Geleira** · `geleira` · Dentro — [Arco da Geleira](cenas-modulares.md#geleira). Rocha e cristais com máscara. Placas, cascatas, neve e pinguim. Beber, explorar, subir e se esconder.
-- [ ] **Dunas** · `dunas` · Fora — Separar dois volumes com máscara e provar ritmos e contatos.
+- [x] **Dunas** · `dunas` · Dentro — [Oásis das Dunas](cenas-modulares.md#dunas). Estudo 2 aprovado. Obelisco, coluna e palmeira com máscara. Queda, folhas e escaravelho. Beber, explorar, cochilar e escalar.
 - [ ] **Cidadela do céu** · `cidadela` · Fora — Separar dois volumes com máscara e provar ritmos e contatos.
 - [ ] **Abismo** · `abismo` · Fora — Separar dois volumes com máscara e provar ritmos e contatos.
 - [x] **Vulcão** · `vulcao` · Dentro — [Mina, basalto, obsidiana e moita](cenas-modulares.md#vulcão). Lava, fogo, folhagem e mariposa. Aquecer, explorar, escalar e cheirar.

@@ -72,13 +72,15 @@ const petSquare = (() => {
     for (const p of records) if (p.kind === 'tree' || p.kind === 'fruittree') shadows.push(canopyShadow(p));
     if (white) { atlas = petSnowSheet(atlas, null, width / 188, 1); petSnowOver(c, 0, 0, cv.width, cv.height, width / 188, 1); }  // depois da sombra das copas, que sai da folha de sempre
     for (const p of records) if (p.parts) {
-      under.set(p, shade(p));
+      // O layout ativo ainda aponta para a peça anterior quando a neve troca a folha.
+      under.set(p.id, shade(p));
       // A folga do palco: o quanto o bloco pode andar no vento mais forte, com o empurrão de quem passa.
       const pivot = wind[p.id]?.[0] ?? p.foot, bend = p.kind === 'flower' ? .065 : p.kind === 'fruittree' ? .045 : 0;
       p.reach = 2 + Math.ceil(Math.max(...p.parts.flatMap(part => [part.y, part.y + part.rect[3]].map(y =>
         part.sway.reduce((sum, [at, amount]) => sum + Math.abs(amount * (y - at)), bend * Math.abs(y - pivot))))));
     }
     terrain = cv; snow = white;
+    if (S.pet?.pet?.scene.place === 'praca') petFrame(); // também com movimento reduzido
   }
   function ready() {
     if ((!terrain || snow !== petXmas()) && !pending && Date.now() >= retryAt) {
@@ -224,7 +226,7 @@ const petSquare = (() => {
     }
     const k = stage.getContext('2d');
     k.setTransform(1, 0, 0, 1, 0, 0); k.clearRect(0, 0, stage.width, stage.height);
-    k.drawImage(under.get(p), m, m);
+    k.drawImage(under.get(p.id), m, m);
     for (const part of p.parts) {
       let lean = bend, shift = -bend * pivot;
       for (const [at, amount, period, phase] of part.sway) {

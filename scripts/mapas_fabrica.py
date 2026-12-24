@@ -81,26 +81,6 @@ MAPS = {
             (42, 86),
         ],
     ),
-    "dunas": (
-        "ffdb83",
-        [(64, 70), (143, 48), (169, 168), (134, 271)],
-        [
-            ("pillar", 45, 90),
-            ("rock", 34, 183),
-            ("pond", 130, 244),
-            ("boulder", 157, 177),
-        ],
-        [
-            (69, 46),
-            (124, 70),
-            (153, 94),
-            (162, 161),
-            (144, 221),
-            (99, 259),
-            (47, 222),
-            (22, 132),
-        ],
-    ),
     "cidadela": (
         "ffdd8a",
         [(27, 60), (156, 64), (29, 204), (137, 220), (93, 127)],
@@ -251,6 +231,9 @@ if __name__ == "__main__":
     # Preserve as peças com profundidade ao reexportar as pinturas.
     from scripts.painted_scene import build as build_painted
 
+    # A guia das Dunas já está na grade final e faz parte da receita.
+    dunes = build_painted(args.factory / "scenes/dunas.yaml", args.output / "dunas")
+    print(compile_scene(dunes, "dunas"))
     for place in ("vulcao", "pico", "gruta", "pedreira", "pantano", "geleira"):
         source = build_painted(
             args.factory / f"scenes/{place}.yaml",

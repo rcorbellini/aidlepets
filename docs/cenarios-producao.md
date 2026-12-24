@@ -1,6 +1,12 @@
 # Como testar um lugar vivo no AIdlePets
 
-Use o [guia de direção e separação das peças](https://github.com/rcorbellini/asset-factory-aidlepets/blob/main/docs/arte-cenarios.md) antes de gerar. Para empacotar e importar, siga [Cenários modulares](cenas-modulares.md). A Praça fornece a referência de comportamento. A pintura da família aprovada fornece o acabamento.
+Use o [guia de direção e separação das peças](https://github.com/rcorbellini/asset-factory-aidlepets/blob/main/docs/arte-cenarios.md) antes de gerar. Para empacotar e importar, siga [Cenários modulares](cenas-modulares.md). A Praça fornece a referência de comportamento. O [Estudo 2 das Dunas](https://github.com/rcorbellini/asset-factory-aidlepets/blob/main/art/dunas/estudo-2.png) fornece o acabamento para todos os biomas.
+
+## Aprovar a base antes dos recortes
+
+Abra a [revisão por lugar e as seis pranchas](revisao-cenarios/README.md). Preserve a identidade do local e todos os usos existentes. Compare com o Estudo 2 a 1×, sem interface, primeiro vazio e depois com Mino, Jougofix, Dante e Leiteiro. Confira filhote, jovem, adulto e veterano. Olhos, patas e sombras precisam ser fáceis de localizar. Se a textura do chão chamar a atenção primeiro, agrupe tons. Se a folha virar um bloco quadrado, recupere a silhueta em 376 × 600. Evite textura minúscula ou ampliar uma pintura de 188 × 300.
+
+Mostre a proposta e aguarde a aprovação da base. Depois separe os volumes e compare o repouso com o aprovado. Converta cada apoio da grade de arte para a lógica dividindo os eixos por dois. Nos cenários antigos, use a transformação própria de cada pintura até a troca. Faça a prova funcional abaixo antes de publicar.
 
 ## Ensaio de referência na Praça
 
