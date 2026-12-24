@@ -117,3 +117,31 @@ A margem seca recebe os pés em (151, 754). Os anéis de cada gole surgem junto 
 uv run python scripts/import_scene.py ../asset-factory/runs/gruta/bundle --place gruta
 uv run --with playwright python scripts/qa_scene.py PASTA_DO_QA --place gruta
 ```
+
+## Pedreira
+
+A [receita da encosta](https://github.com/rcorbellini/asset-factory-aidlepets/blob/main/scenes/pedreira.yaml) separa o bloco com ferramentas e o palete amarrado. Os dois ficam nas laterais. A máscara cobre quem passa atrás, e a colisão deixa a frente livre para subir ou vasculhar. Os pés param sete pixels lógicos à frente do apoio e sobem 24 até a face superior.
+
+O pivô da carga suspensa fica no alto da corda. A picareta gira pelo cabo em dois golpes quando o bichinho chega para explorar. As lascas são visuais. A lagartixa sai do bloco na aproximação e volta depois da escalada. No modo de movimento reduzido ela fica tomando sol e a grua para. Compare com a [prévia](https://github.com/rcorbellini/asset-factory-aidlepets/blob/main/examples/pedreira.mp4).
+
+Com a conta de QA já na Pedreira, confira os dois volumes, a aproximação ao vagonete, a picareta, a escalada e a busca na carga.
+
+```bash
+(cd ../asset-factory && PYTHONPATH=. uv run --frozen python scripts/painted_scene.py scenes/pedreira.yaml runs/pedreira)
+uv run python scripts/import_scene.py ../asset-factory/runs/pedreira/bundle --place pedreira
+uv run --with playwright python scripts/qa_scene.py PASTA_DO_QA --place pedreira
+```
+
+## Pântano
+
+A [receita do brejo](https://github.com/rcorbellini/asset-factory-aidlepets/blob/main/scenes/pantano.yaml) conserva o caminho entre as pontes. O tronco e os juncos encobrem quem passa atrás. As quatro pontas dos juncos oscilam com períodos diferentes e a base fica fixa. O papel `float` mantém o barco fora da colisão do passeio. Ele balança na água e responde à chegada do pet.
+
+Na margem esquerda os pés param em (166, 365) e a água responde em (111, 359). O sapo salta para a folha acima do baú quando o pet se aproxima. Sem movimento, fica na margem. A [prévia](https://github.com/rcorbellini/asset-factory-aidlepets/blob/main/examples/pantano.mp4) mostra a bebida e a visita ao barco.
+
+Com a conta de QA no Pântano, confira também o tronco, o abrigo nos juncos, a árvore, os cogumelos e a samambaia.
+
+```bash
+(cd ../asset-factory && PYTHONPATH=. uv run --frozen python scripts/painted_scene.py scenes/pantano.yaml runs/pantano)
+uv run python scripts/import_scene.py ../asset-factory/runs/pantano/bundle --place pantano
+uv run --with playwright python scripts/qa_scene.py PASTA_DO_QA --place pantano
+```

@@ -6,7 +6,7 @@ Comece por [Vulcão](cenas-modulares.md#vulcão), depois confira a Praia com o [
 
 | Grupo | Dentro | Fora | Conferir | Total |
 | --- | ---: | ---: | ---: | ---: |
-| Cenários | 6 | 11 | 0 | 17 |
+| Cenários | 8 | 9 | 0 | 17 |
 | Pets | 0 | 63 | 1 | 64 |
 | Monstrinhos | 0 | 73 | 0 | 73 |
 | Chefões | 0 | 0 | 13 | 13 |
@@ -20,7 +20,7 @@ Comece por [Vulcão](cenas-modulares.md#vulcão), depois confira a Praia com o [
 - [x] **Praça** · `praca` · Dentro — [Fonte, laranjas e borboletas](cenarios-producao.md). Copa, fonte e muros com máscara.
 - [ ] **Campo de treino** · `campo` · Fora — Separar dois volumes com máscara e provar ritmos e contatos.
 - [ ] **Feira** · `feira` · Fora — Separar dois volumes com máscara e provar ritmos e contatos.
-- [ ] **Pântano** · `pantano` · Fora — Separar dois volumes com máscara e provar ritmos e contatos.
+- [x] **Pântano** · `pantano` · Dentro — [Brejo do Pântano](cenas-modulares.md#pântano). Tronco e juncos com máscara. Sapo, vagalumes, névoa e barco. Beber, explorar, subir e se esconder.
 - [ ] **Geleira** · `geleira` · Fora — Separar dois volumes com máscara e provar ritmos e contatos.
 - [ ] **Dunas** · `dunas` · Fora — Separar dois volumes com máscara e provar ritmos e contatos.
 - [ ] **Cidadela do céu** · `cidadela` · Fora — Separar dois volumes com máscara e provar ritmos e contatos.
@@ -30,7 +30,7 @@ Comece por [Vulcão](cenas-modulares.md#vulcão), depois confira a Praia com o [
 - [x] **Bosque** · `bosque` · Dentro — [Poço do Bosque](cenas-modulares.md#bosque). Carvalho e pinheiros, riacho, folhas e libélula. Bebida pela margem seca e coleta no arbusto.
 - [x] **Pico** · `pico` · Dentro — [Lago do Pico](cenas-modulares.md#pico). Ponte, pinheiro e granito. Neve, fumaça, riacho e pássaro. Aquecer, beber, explorar, escalar e se esconder.
 - [x] **Gruta** · `gruta` · Dentro — [Cascata da Gruta](cenas-modulares.md#gruta). Ametista e água-marinha com máscara. Quedas, reflexos e morcego. Beber, explorar, cheirar e se aquecer.
-- [ ] **Pedreira** · `pedreira` · Fora — Separar dois volumes com máscara e provar ritmos e contatos.
+- [x] **Pedreira** · `pedreira` · Dentro — [Grua da Pedreira](cenas-modulares.md#pedreira). Bloco e carga com máscara. Pó, grua, picareta e lagartixa. Explorar, escalar e vasculhar.
 - [ ] **Arena** · `arena` · Fora — Separar dois volumes com máscara e provar ritmos e contatos.
 - [ ] **Forte** · `forte` · Fora — Separar dois volumes com máscara e provar ritmos e contatos.
 

@@ -179,27 +179,35 @@ WOODLAND = """() => {
 }"""
 
 
-# Na Gruta e no Pico, teste a aproximação, a reação da fauna e a volta da água.
+# Confira a aproximação, a reação da fauna e a interrupção da ação.
 VISIT = """place => {
-  const cave=place==='gruta';
-  const water=cave?'cavepool':'frozenpond';
-  const visits=cave ? [['agua',water],['aquecer','torch'],['cheirar','glowshroom'],
-                        ['explorar','crystal',0],['explorar','crystal',1]] :
-    [['explorar','snowman'],['explorar','cabin'],['agua',water],
-     ['aquecer','lamp'],['escalar','boulder'],['esconder','pine']];
+  const yard=place==='pedreira', swamp=place==='pantano';
+  const {water,trigger,visits,frame=90,moment=100,volumes=2} = {
+    pantano: {water:'pond',trigger:'pond',visits:[
+      ['agua','pond'],['explorar','boat'],['cheirar','mushroom'],['cochilar','tree'],
+      ['forragear','fern'],['escalar','log'],['esconder','bush']]},
+    pedreira: {trigger:'blocks',frame:12,visits:[
+      ['explorar','minecart'],['explorar','pickaxe'],['escalar','blocks'],['forragear','pile']]},
+    gruta: {water:'cavepool',trigger:'cavepool',frame:32,visits:[
+      ['agua','cavepool'],['aquecer','torch'],['cheirar','glowshroom'],
+      ['explorar','crystal',0],['explorar','crystal',1]]},
+    pico: {water:'frozenpond',trigger:'snowman',moment:16,volumes:3,visits:[
+      ['explorar','snowman'],['explorar','cabin'],['agua','frozenpond'],
+      ['aquecer','lamp'],['escalar','boulder'],['esconder','pine']]},
+  }[place];
   const {scene,props,W}=PET.layout, tick=PET.tick, random=Math.random;
   const objects=props.filter(o=>o.obj), contacts=props.filter(o=>o.approach);
   const before=contacts.map(o=>[o,o.arrivedAt,o.sippedAt]);
   try {
-    const flight = (t,moving) => {
+    const flight = (t,moving,layer=scene.air) => {
       const cv=document.createElement('canvas');
       cv.width=376; cv.height=600;
-      const c=cv.getContext('2d'); c.scale(2,2); scene.air(c,t,moving);
+      const c=cv.getContext('2d'); c.scale(2,2); layer(c,t,moving);
       return cv.toDataURL();
     };
     const result={
-      wings:flight(0,true)!==flight(cave?32:90,true) && flight(0,false)===flight(90,false),
-      depth:objects.length===(cave?2:3) && objects.every(o=>{
+      wings:flight(0,true)!==flight(frame,true) && flight(0,false)===flight(90,false),
+      depth:objects.length===volumes && objects.every(o=>{
         const a={x:o.x-12,y:o.y-26,rows:Array(24).fill('#'.repeat(24))};
         const obscured=()=>o.y>a.y+24 && petMaskCovers(o.mask,o.left,o.top,a)>PET_SEE_THROUGH;
         const covered=obscured(); a.y+=6;
@@ -218,14 +226,32 @@ VISIT = """place => {
       for (let i=0;i<650 && a.plan?.phase==='go';i++) { PET.tick++; petStep(a,W,true); }
       const reached=a.plan?.phase==='do' && target===near[index] && target.kind===kind &&
         Math.hypot(a.x-a.plan.x,a.y-a.plan.y)<=(target.approach?2:4);
-      if (kind===(cave?water:'snowman')) {
+      if (kind===trigger) {
         target.arrivedAt=undefined;
-        const moment=cave?100:16, perched=flight(moment,true);
+        const perched=flight(moment,true);
         target.arrivedAt=moment-16;
         result.startled=perched!==flight(moment,true);
       }
+      if (swamp && kind==='boat') {
+        const moment=PET.tick+3, rocked=flight(moment,true,scene.ground);
+        target.arrivedAt=undefined;
+        result.boatWake=rocked!==flight(moment,true,scene.ground);
+      }
+      if (yard && kind==='pickaxe') {
+        const strike=PET.tick+11, active=flight(strike,true,scene.ground);
+        target.arrivedAt=undefined;
+        result.chips=active!==flight(strike,true,scene.ground);
+      }
       let gesture;
-      for (let i=0;i<4;i++) { PET.tick++; gesture=petStep(a,W,true); }
+      const frames=act==='escalar'?8:4;
+      for (let i=0;i<frames;i++) { PET.tick++; gesture=petStep(a,W,true); }
+      if (swamp && kind==='pond') {
+        const ripple=flight(PET.tick,true,scene.ground);
+        const sip=target.sippedAt; target.sippedAt=undefined;
+        result.ripple=ripple!==flight(PET.tick,true,scene.ground);
+        target.sippedAt=sip;
+      }
+      if (yard && kind==='blocks') result.climb=Math.abs(a.y+24+gesture.dy-(target.y-17))<2;
       petStep(a,W,false);
       result[kind+offset]=!!(reached && gesture?.pose && !a.plan &&
         (kind!==water || (gesture.pose==='drink' && target.sippedAt===PET.tick)));
@@ -262,7 +288,7 @@ def run(root: Path, place: str):
                     timeout=15000,
                 )
                 result = page.evaluate(CHECK)
-                if place in ("gruta", "pico"):
+                if place in ("gruta", "pico", "pedreira", "pantano"):
                     result.update(page.evaluate(VISIT, place))
                 if place == "bosque":
                     result.update(page.evaluate(WOODLAND))

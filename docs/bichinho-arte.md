@@ -1,5 +1,9 @@
 # A arte do bichinho (a bíblia de arte)
 
+No [Pântano](cenas-modulares.md#pântano), a névoa e os vagalumes ficam nas margens. A clareira entre as pontes continua livre para a defesa.
+
+Na [Pedreira](cenas-modulares.md#pedreira), a carga balança na grua. A lagartixa azul-petróleo contrasta com a pedra ocre e sai do caminho quando o bichinho sobe.
+
 A [Gruta](cenas-modulares.md#gruta) mantém o centro em penumbra. Os cristais laterais refletem no chão e o morcego acorda quando o bichinho se aproxima da água.
 
 Em 23/12/2026 o [Pico](cenas-modulares.md#pico) ganhou a travessia da ponte, um ponto para beber no degelo e o voo do passarinho da trilha.

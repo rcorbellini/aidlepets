@@ -59,6 +59,24 @@ def test_scene_bundle(place):
                 sum(p["role"] == "leaf" for p in plan["assets"]["frostpine"]["parts"])
                 == 5
             )
+        elif place == "pantano":
+            assert objects == {"root", "reeds", "skiff"}
+            assert plan["assets"]["skiff"]["role"] == "float"
+            assert plan["assets"]["root"]["role"] == "log"
+            assert [p["role"] for p in plan["assets"]["reeds"]["parts"]] == [
+                "fixed",
+            ] + ["leaf"] * 4
+            assert {c["role"] for c in plan["contacts"]} == {
+                "pond", "tree", "fern", "mushroom", "boat",
+            }
+            assert all("approach" in c for c in plan["contacts"])
+        elif place == "pedreira":
+            assert objects == {"benchstone", "cargo", "sling", "iron"}
+            assert {plan["assets"][key]["role"] for key in objects} == {
+                "blocks", "pile", "hoist", "tool",
+            }
+            assert {c["role"] for c in plan["contacts"]} == {"minecart", "pickaxe"}
+            assert all("approach" in c for c in plan["contacts"])
         elif place == "gruta":
             assert objects == {"amethyst", "aquamarine"}
             assert all(plan["assets"][key]["role"] == "crystal" for key in objects)
