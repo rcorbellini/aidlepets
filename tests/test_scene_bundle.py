@@ -132,7 +132,17 @@ def test_scene_bundle(place):
             assert {"hut", "well", "garden", "pond"} <= roles
     if place == "praia":
         assert set(plan["assets"]) == {"palm", "boat", "shell", "star", "rock"}
-        assert len([p for p in plan["contacts"] if p["role"] == "pond"]) == 2
+        ponds = [p["point"] for p in plan["contacts"] if p["role"] == "pond"]
+        assert ponds == [[140, 120], [242, 126]]
+        assert plan["stream"]["fps"] == 8
+        assert len(plan["assets"]["palm"]["parts"]) == 6
+        with Image.open(atlas) as sheet:
+            u, v, _, _ = plan["rects"][plan["collision"]]
+            x, y, _, _ = plan["rects"][plan["stream"]["frames"][0]]
+            for px, py in ponds:
+                assert sheet.getpixel((x + px, y + py))[:3] == (243, 223, 163)
+                assert sheet.getpixel((u + px, v + py))[0] == 0
+                assert sheet.getpixel((u + px, v + py + 10))[0] == 255
     elif place == "bosque":
         assert len(plan["assets"]) == 7
         pond = next(c for c in plan["contacts"] if c["role"] == "pond")

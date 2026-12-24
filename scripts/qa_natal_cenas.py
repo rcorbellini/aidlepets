@@ -83,13 +83,18 @@ def run(root, out, width=390, theme="light"):
                         checks["pixels-" + mode] = (image != base) == (mode == "on")
                         checks["geometry-" + mode] = r == geometry
                     if mode == "on":
-                        if key == "dunas":
-                            # Compare a queda e a área de bebida, longe das peças móveis.
+                        if key in ("dunas", "praia"):
+                            # A neve deve preservar a água do oásis e da enseada.
                             with (
                                 Image.open(BytesIO(base)) as plain,
                                 Image.open(BytesIO(image)) as snow,
                             ):
-                                for x, y in ((294, 550), (338, 506)):
+                                points = (
+                                    ((294, 550), (338, 506))
+                                    if key == "dunas"
+                                    else ((140, 120), (242, 126), (185, 68))
+                                )
+                                for x, y in points:
                                     checks[f"agua-{x}"] = plain.getpixel(
                                         (x, y)
                                     ) == snow.getpixel((x, y))

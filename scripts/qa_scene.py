@@ -34,6 +34,29 @@ BATH = """() => {
   const tick = PET.tick, random = Math.random;
   const ponds = PET.layout.props.filter(p => p.kind === 'pond');
   try {
+    const {props,W}=PET.layout;
+    for (const [act,kind] of [['explorar','boat'],['explorar','shell'],['explorar','star'],
+      ['cochilar','palm'],['escalar','rock'],['treinar','rock']]) {
+      const near=props.filter(o=>PET_ACT_SPOTS[act].includes(o.kind));
+      const target=near.find(o=>o.kind===kind);
+      const a={x:82,y:124,habits:{acts:{[act]:1}}};
+      const rolls=[0,.5,.5,(near.indexOf(target)+.5)/near.length];
+      Math.random=()=>rolls.shift()??.5;
+      petPlan(a,W);
+      if (!target || a.plan.prop!==target) throw Error('Alvo incorreto em '+act+' '+kind);
+      const arrived=target.arrivedAt;
+      try {
+        for (let i=0;i<650 && a.plan?.phase==='go';i++) { PET.tick++; petStep(a,W,true); }
+        if (a.plan?.phase!=='do' || Math.hypot(a.x-a.plan.x,a.y-a.plan.y)>2)
+          throw Error('Aproximação interrompida em '+act+' '+kind);
+        petStep(a,W,false);
+        if (a.plan) return false;
+      } finally { target.arrivedAt=arrived; }
+    }
+    for (const o of props.filter(o=>['palm','boat'].includes(o.kind))) {
+      const a={x:o.x-12,y:o.y-26,rows:Array(24).fill('#'.repeat(24))};
+      if (petMaskCovers(o.mask,o.left,o.top,a)<=PET_SEE_THROUGH) throw Error('Cobertura de '+o.kind);
+    }
     return ponds.length === 2 && ponds.every((o, i) => {
       const a = {x: 85, y: 140, habits: {acts: {agua: 1}}};
       // Força a escolha da margem e o banho só neste quadro de QA.

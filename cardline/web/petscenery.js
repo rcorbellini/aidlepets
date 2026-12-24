@@ -642,7 +642,7 @@ const petScenery = (() => {
         floor.beginPath(); floor.moveTo(-rx,-23); floor.lineTo(rx,-28);
         floor.lineTo(rx+44,-5); floor.lineTo(54,33); floor.lineTo(-rx,2);
         floor.closePath(); floor.fill(); floor.restore();
-      } else if (obj.role !== 'railing' && key !== 'dunas') for (const [radius, alpha] of [[1.8, .18], [1, .32]]) {
+      } else if (obj.role !== 'railing' && key !== 'dunas' && key !== 'praia') for (const [radius, alpha] of [[1.8, .18], [1, .32]]) {
         floor.fillStyle = 'rgba(16,26,30,' + alpha + ')';
         floor.beginPath(); floor.ellipse(x, y, rx * radius, ry * radius, 0, 0, Math.PI * 2); floor.fill();
       }
@@ -657,6 +657,18 @@ const petScenery = (() => {
     for (const {role, point: [x, y], approach} of plan.contacts) {
       props.push({kind: role, x: x * sx, y: y * sy, contact: [x * sx, y * sy],
         approach: approach && [approach[0] * sx, approach[1] * sy]});
+    }
+    if (key === 'praia') {
+      // A sombra já faz parte da areia. Os apoios ficam fora do casco e das raízes.
+      const byKind = kind => props.find(o => o.kind === kind);
+      byKind('boat').approach = [147,199];
+      byKind('palm').approach = [27,125];
+      byKind('shell').approach = [121,249];
+      byKind('star').approach = [63,245];
+      const rock = byKind('rock');
+      rock.approach = [171,114];
+      rock.approachByAct = {treinar:[153,107]};
+      rock.climbHeight = 16;
     }
     const shore = key === 'dunas' ? desert(props) : key === 'geleira' ? glacier(props) : key === 'pantano' ? marsh(props) : null;
     const yard = key === 'pedreira' ? quarry(props) : null;
