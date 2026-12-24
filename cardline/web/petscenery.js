@@ -155,6 +155,83 @@ const petScenery = (() => {
     return {water, air};
   }
 
+  function marsh(props) {
+    const byKind = kind => props.find(o => o.kind === kind);
+    const bank = byKind('pond'), boat = byKind('boat'), root = byKind('log'), reeds = byKind('bush');
+    root.approach = [root.x-6, root.y+6];
+    root.climbHeight = 18;
+    // O abrigo fica na face de trás dos juncos, fora da colisão da raiz.
+    reeds.approach = [reeds.x, reeds.y-6];
+    const frog = [
+      ['.dd...dd.', 'dgydddygd', 'dgdgggdgd', '.lglllgl.', 'gdgggggdg', 'gdylylydg', 'dd.....dd'],
+      ['.dd...dd.', 'dgydddygd', '.dgggggd.', '..lyyyl..', '..dgggd..', '.dg...gd.', 'dg.....gd', 'g.......g'],
+    ];
+    const inks = {d:'#183b35',g:'#73ac38',l:'#c8e863',y:'#fff5ab'};
+    function bob(c,t,moving) {
+      if (!moving) return;
+      const age = t-boat.arrivedAt;
+      const wake = age>=0 && age<32 ? (1-age/32)*Math.sin(age*.65) : 0;
+      c.translate(0,Math.round(2*Math.sin(t/6)+wake*4));
+      c.rotate(.012*Math.sin(t/9)+.055*wake);
+    }
+    function ring(c,x,y,age) {
+      if (!(age>=0 && age<14)) return;
+      c.globalAlpha = .85*(1-age/14);
+      c.fillStyle = '#bffbd3';
+      for (let i=0;i<26;i++) {
+        const a=i*Math.PI/13;
+        c.fillRect(Math.round(x+(2+age*.6)*Math.cos(a)),Math.round(y+(1+age*.23)*Math.sin(a)),1,1);
+      }
+    }
+    function water(c,t) {
+      c.save();
+      for (const [i,[x,y]] of [[13,70],[8,140],[16,246],[36,259],[143,272],[176,92],[178,239]].entries()) {
+        const age=(t+i*27)%65;
+        if (age<8) {
+          c.globalAlpha=.65; c.fillStyle='#bdeba4';
+          c.fillRect(x,y+3-Math.floor(age/2),2,1);
+        }
+        ring(c,x,y,age-8);
+      }
+      ring(c,bank.x-2,bank.y,t-bank.sippedAt);
+      ring(c,174,86,t-boat.arrivedAt-2);
+      c.restore();
+    }
+    function air(c,t,moving) {
+      const tick = moving ? t : 0;
+      c.save();
+      // A névoa rente às margens deixa livres o miolo da luta e as duas pontes.
+      for (let i=0;i<7;i++) {
+        const x=(i%2?161:23)+9*Math.sin(tick/37+i), y=85+i*28;
+        c.save(); c.translate(x,y); c.scale(1,.22);
+        const mist=c.createRadialGradient(0,0,1,0,0,33);
+        mist.addColorStop(0,'rgba(206,241,195,.18)'); mist.addColorStop(1,'rgba(206,241,195,0)');
+        c.fillStyle=mist; c.fillRect(-33,-33,66,66); c.restore();
+      }
+      for (let i=0;i<13;i++) {
+        const a=tick/13+i*7;
+        const x=Math.round((i%2?156:29)+13*Math.sin(a*.47)), y=Math.round(58+i*16+4*Math.cos(a));
+        c.globalAlpha=.15+.8*Math.max(0,Math.sin(a));
+        c.fillStyle='#ebff85'; c.fillRect(x,y,1,1);
+        c.globalAlpha*=.23; c.fillRect(x-1,y-1,3,3);
+      }
+      c.globalAlpha=1;
+      const age=t-bank.arrivedAt;
+      const k=moving ? (age>=0 ? age : t+115)%208 : 115;
+      const u=Math.max(0,Math.min(1,k/8,(78-k)/10));
+      const jump=u>0 && u<1;
+      const x=Math.round(bank.x+2-17*u), y=Math.round(bank.y-2-10*u-13*Math.sin(Math.PI*u));
+      const rows=frog[+jump];
+      for (let j=0;j<rows.length;j++) for (let i=0;i<rows[j].length;i++) {
+        const color=inks[rows[j][i]];
+        if (color) { c.fillStyle=color; c.fillRect(x+i-4,y+j-rows.length,1,1); }
+      }
+      if (moving) ring(c,x,y,k-8);
+      c.restore();
+    }
+    return {bob,water,air};
+  }
+
   function quarry(props) {
     const stone = props.find(o => o.kind === 'blocks');
     const pick = props.find(o => o.kind === 'pickaxe');
@@ -406,10 +483,15 @@ const petScenery = (() => {
       for (const p of obj.parts) part(floor, p, null, 0);
       floor.restore();
     }
-    const rig = plan.instances.filter(([id]) => ['hoist','tool'].includes(assets[id].role));
-    const props = plan.instances.filter(([id]) => !['glow','ground','hoist','tool'].includes(assets[id].role)).map(([id, x, y], i) => {
+    const rig = plan.instances.filter(([id]) => ['hoist','tool','float'].includes(assets[id].role));
+    const props = plan.instances.filter(([id]) => !['glow','ground','hoist','tool','float'].includes(assets[id].role)).map(([id, x, y], i) => {
       const obj = assets[id], [ax, ay] = obj.anchor, [rx, ry] = obj.radius;
-      if (key === 'pedreira') {
+      if (key === 'pantano' && obj.role === 'log') {
+        floor.fillStyle = 'rgba(16,29,14,.31)';
+        floor.beginPath(); floor.ellipse(x-34,y+6,44,12,-.3,0,Math.PI*2); floor.fill();
+        floor.beginPath(); floor.moveTo(x-35,y); floor.quadraticCurveTo(x+20,y-24,x+114,y-9);
+        floor.quadraticCurveTo(x+27,y-6,x-20,y+12); floor.fill();
+      } else if (key === 'pedreira') {
         // A sombra acompanha a quina dos blocos e a luz que vem do alto à esquerda.
         floor.save(); floor.translate(x,y);
         floor.fillStyle = 'rgba(89,47,30,.33)';
@@ -432,6 +514,7 @@ const petScenery = (() => {
       props.push({kind: role, x: x * sx, y: y * sy, contact: [x * sx, y * sy],
         approach: approach && [approach[0] * sx, approach[1] * sy]});
     }
+    const swamp = key === 'pantano' ? marsh(props) : null;
     const yard = key === 'pedreira' ? quarry(props) : null;
     const cave = key === 'gruta' ? cavern(props) : null;
     const summit = key === 'pico' ? peak(props) : null;
@@ -454,7 +537,9 @@ const petScenery = (() => {
       // O apoio é o pivô da corda ou do cabo. Nenhuma das peças bloqueia o caminho.
       for (const [id,x,y] of rig) {
         const {anchor,parts,role} = assets[id];
-        c.save(); c.translate(x,y); c.rotate(yard.angle(role,t,moving));
+        c.save(); c.translate(x,y);
+        if (role === 'float') swamp.bob(c,t,moving);
+        else c.rotate(yard.angle(role,t,moving));
         c.translate(-anchor[0],-anchor[1]);
         for (const p of parts) part(c,p,null,0);
         c.restore();
@@ -463,6 +548,7 @@ const petScenery = (() => {
       if (stream) put(c, stream.frames[moving ? Math.floor(t * stream.fps / 8) % stream.frames.length : 0], ...stream.at);
       for (const p of mobile) part(c, p, moving ? t : null, 0);
       c.restore();
+      if (moving) swamp?.water(c,t);
       if (moving) woods?.water(c, t);
       if (moving) yard?.ground(c,t);
       if (moving) cave?.ground(c,t);
@@ -542,7 +628,7 @@ const petScenery = (() => {
       c.restore();
       return true;
     }
-    return {props, ground, draw, path, painted, stall, air: forge?.air ?? woods?.air ?? summit?.air ?? cave?.air ?? yard?.air};
+    return {props, ground, draw, path, painted, stall, air: forge?.air ?? woods?.air ?? summit?.air ?? cave?.air ?? yard?.air ?? swamp?.air};
   }
   // A Arena também pode estar aberta fora do mapa, inclusive com a animação parada.
   function whenReady(key, redraw) {
