@@ -64,6 +64,10 @@ SKILLS = {
     # o estouro leva ao menos o poder que o golpe encheria (`floor`, a rodada 3): com o Foco V a garra enche um poder por golpe, e o
     # Avatar trocava esse poder por 45% dele (o impacto no ciclo era −0,09; com o piso, −0,02, e no 120 nada muda)
     "avatar": {"build": "arcano", "label": "Avatar do elemento", "cost": 1.0, "cd": 15.0, "dur": 6.0, "k": .45, "floor": 1.0, "radius": .6,
+               # na defesa e nos chefões (24/12/2026, o dono: "tô achando o avatar fraco demais"): o estouro tem o raio do poder e leva
+               # 25% da garra que passaria do teto. A arena fica como era (a sobra ali fez o arcano soberano). A medida:
+               # docs/bichinho-avatar.md
+               "field_radius": 1.0, "field_surplus": .25,
                "sense": "no_alcance", "ref": "Avatar of Fire (Path of Exile), Combustion e Metamorphosis (WoW)",
                "text": "Por seis segundos, todo golpe vira um estouro do elemento em área (45% do poder, ou o poder inteiro de quem "
                        "já solta um por golpe), e o poder não sai."},
@@ -117,8 +121,8 @@ FIELDS = {
               "chefoes": "Abre com dois ou mais alvos ao alcance (os irmãos da Reunião, as crias); contra um chefão sozinho, não sai."},
     "meteoro": {"defesa": "Igual: cai no ponto do monstrinho; quem andou sai de baixo.",
                 "chefoes": "Igual: cai no ponto do chefão (e pega as crias e o irmão do lado)."},
-    "avatar": {"defesa": "Igual: cada golpe vira um estouro em volta do monstrinho.",
-               "chefoes": "Igual: cada golpe vira um estouro em volta do chefão."},
+    "avatar": {"defesa": "Cada golpe vira um estouro em volta do monstrinho, do tamanho do poder, e leva um quarto da garra que ia sobrar.",
+               "chefoes": "Cada golpe vira um estouro em volta do chefão, do tamanho do poder, e leva um quarto da garra que ia sobrar. Na tinta do Kraken ele não erra."},
     "investida": {"defesa": "Salta até o monstrinho (no Forte, o posto fica) e atordoa quem está em volta dele.",
                   "chefoes": "Salta até o chefão e o atordoa (até 2 s; de novo logo depois, dura a metade)."},
     "brado": {"defesa": "Quando mordem um amigo: quem está perto morde só nele por três segundos. Sozinho no lugar ele já leva todas, e no Forte ninguém morde o posto: não sai.",
@@ -266,7 +270,7 @@ def immune_text(state: dict, lean: str | None) -> str | None:
 
 # a sobra da garra (o I12, o dono aprovou em 16/12/2026: "a garra que passa do teto vira estouro ou um Meteoro maior, em vez de se
 # perder"). O que passa do teto de dois poderes fica guardado, até `SURPLUS_TOP` poderes. No jogo (`surplus_mode` 2, o dono em
-# 21/12/2026) só o Meteoro a gasta, num meteoro maior; a régua mede o 1 (todo estouro leva) e o 0 (se perde) com `V2["sobra"]`
+# 21/12/2026) só o Meteoro a gasta, num meteoro maior (e o Avatar, um quarto dela, fora da arena: `avatar_share`); a régua mede o 1 (todo estouro leva) e o 0 (se perde) com `V2["sobra"]`
 SURPLUS_TOP = 1.0
 
 
@@ -278,11 +282,29 @@ def overflow(f: dict, top: float, every: int, key: str = "charge") -> float:
     extra = (f[key] - top) / every
     f[key] = top
     mode = surplus_mode()
-    if not mode or mode == 2 and (f.get("skill") or {}).get("key") != "meteoro":
+    share = avatar_share(f, key)
+    if not share and (not mode or mode == 2 and (f.get("skill") or {}).get("key") != "meteoro"):
         return extra
+    if share:
+        lost, extra = extra * (1 - share), extra * share
+        keep = min(extra, max(0.0, SURPLUS_TOP - f.get("surplus", 0.0)))
+        f["surplus"] = f.get("surplus", 0.0) + keep
+        return lost + extra - keep
     keep = min(extra, max(0.0, petpower.V2.get("sobra_top", SURPLUS_TOP) - f.get("surplus", 0.0)))  # a régua mede outros tetos
     f["surplus"] = f.get("surplus", 0.0) + keep
     return extra - keep
+
+
+def avatar_share(f: dict, key: str) -> float:
+    """A parte da sobra que o Avatar guarda para os estouros dele, só na defesa e nos chefões (`key` "hits"; na arena, a garra é a
+    `charge`, e a sobra em todo estouro fazia o arcano soberano). A régua troca com `V2["avatar_sobra"]`."""
+    sk = f.get("skill") or {}
+    return petpower.V2.get("avatar_sobra", sk.get("field_surplus", 0.0)) if key == "hits" and sk.get("key") == "avatar" else 0.0
+
+
+def avatar_radius(sk: dict) -> float:
+    """O raio do estouro do Avatar na defesa e nos chefões, em vezes o do poder (a régua troca com `V2["avatar_raio"]`)."""
+    return petpower.V2.get("avatar_raio", sk.get("field_radius", sk["radius"]))
 
 
 def surplus_mode() -> float:
@@ -296,8 +318,8 @@ def surplus_mode() -> float:
 
 def take_surplus(f: dict, burst: bool = False) -> float:
     """A sobra guardada sai no estouro que sai agora (em poderes, somada ao tamanho dele) e zera. `burst`: o poder comum e o
-    estouro do Avatar, que só a levam no jeito 1."""
-    if burst and surplus_mode() != 1:
+    estouro do Avatar, que só a levam no jeito 1 (menos quem leva o Avatar, que guarda a parte dele, `avatar_share`)."""
+    if burst and surplus_mode() != 1 and (f.get("skill") or {}).get("key") != "avatar":
         return 0.0
     extra = f.get("surplus", 0.0)
     if extra:

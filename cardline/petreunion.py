@@ -1772,7 +1772,8 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
                     p["sk_hits"], p["sk_tgt"] = (p["sk_hits"] + 1, g["k"]) if p["sk_tgt"] == g["k"] else (1, g["k"])
             if mode == "furia":  # a Fúria: cada golpe gasta a garra, e o poder não sai
                 p["hits"] = max(0.0, p["hits"] - sk["spend"])
-            elif mode == "avatar" and not missed:  # o Avatar: o golpe vira um estouro do elemento, e o poder espera
+            elif mode == "avatar" and (not missed or not deflected and petpower.V2.get("avatar_tinta", 1.0)):  # o Avatar: o golpe
+                # vira um estouro do elemento, e o poder espera. Na tinta ele não erra, como o poder (a régua troca com `avatar_tinta`)
                 power, solo = True, True
                 pk = max(sk["k"], sk.get("floor", 0.0) * gain / p["every"])
             elif mode == "leque" and power:
@@ -1902,7 +1903,7 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
             if power:
                 # O mesmo estouro alcança os irmãos vizinhos. Cada um sente o poder pela própria defesa.
                 for b in alive():
-                    if b is g or dist(b, g) > SPLASH_R * (sk["radius"] if mode == "avatar" else 1.0) + BOSS_R:
+                    if b is g or dist(b, g) > SPLASH_R * (petskills.avatar_radius(sk) if mode == "avatar" else 1.0) + BOSS_R:
                         continue
                     edge_b = petarena.edge(p, b)
                     nearby = power_damage(b, size, edge_b, guard(b, p)) * gate("power", p, b)

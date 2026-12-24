@@ -3405,3 +3405,12 @@ botão de resgatar gratuito.
 - **Uma arte só:** a neve se pinta por cima da arte de cada lugar (`petSnowOver`), então lugar novo já ganha a dele. A água e a
   lava ficam à vista.
 - **O presente:** a aura Flocos de Natal, uma por conta, só na semana. Não se vende.
+
+## O Avatar mais forte na defesa e nos chefões (24/12/2026, pedido do dono)
+
+O dono: "tô achando o avatar fraco demais"; "ele não pode ser soberano também".
+
+- **O que muda:** fora da arena, o estouro tem o raio do poder, leva um quarto da garra que ia sobrar e não erra na tinta do Kraken.
+- **Por que não mais:** com metade da sobra ou toda, ele cumpre menos alvos dos chefões no 400.
+- **A arena não muda:** ali o arcano com o Avatar já é forte no um contra um.
+- A medida e o que fica aberto: `docs/bichinho-avatar.md`.

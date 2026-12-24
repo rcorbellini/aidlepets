@@ -1367,7 +1367,7 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
         else:
             f["splash"] = keep_s * k + extra
             if avatar:
-                f["radius"] = keep_r * st["skill"]["radius"]
+                f["radius"] = keep_r * petskills.avatar_radius(st["skill"])
             fire(j, target)
         f["splash"], f["radius"] = keep_s, keep_r
 

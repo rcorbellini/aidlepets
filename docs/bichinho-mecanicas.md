@@ -244,6 +244,9 @@ a regra de um lendário pode virar talento (e o contrário) antes de nascer uma 
 > e a sala de verdade). Medido: nos chefões em grupo o tanque segura mais com as habilidades (41% → 50% dos golpes), mas a sala
 > vence sem ele e mais depressa: o papel dele ali está com o dono.
 >
+> **O Avatar fora da arena (24/12/2026; `docs/bichinho-avatar.md`).** Na defesa e nos chefões, o estouro dele tem o raio do poder,
+> leva um quarto da garra que ia sobrar e não erra na tinta do Kraken. A arena não muda.
+>
 > **O arcano da v2 contra os chefões (21/12/2026; `docs/bichinho-talentos-v2-arcano-chefoes.md`).** O arcano "a mais" da régua
 > dos chefões era quase todo da régua: ligar a v2 trocava os itens dos bichinhos dela (`arena_balance.make`, a ocasião sorteia à
 > parte desde então) e o Brilho valia por cima do Canalizar. No bichinho de verdade, a v2 deixa o arcano igual contra os chefões
