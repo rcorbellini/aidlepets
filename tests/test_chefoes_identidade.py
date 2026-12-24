@@ -8,7 +8,7 @@ import pytest
 
 from cardline import db
 from cardline import pet  # noqa: F401  (o pet primeiro: a ordem dos imports do jogo)
-from cardline import petarena, petdefense, petlair, petpower, petreunion as R
+from cardline import petarena, petdefense, petlair, petpower, petreunion as R, petskills
 from scripts import bichinho_chefoes_habilidades as H
 
 
@@ -524,3 +524,38 @@ def test_the_fan_spreads_when_the_target_is_a_spawn_of_the_brood():
             casts += [next((s[3] for s in rows if s[1] == i and s[3] and s[0] == t), 0) for t in shots]
             seen += [sum(x[0] == t and x[1] == i and x[4] for x in rp["area"]) for t in shots]  # a cena recebe os alvos a mais
     assert casts and min(casts) >= 1 and max(casts) >= 2 and max(seen) >= 1
+
+
+def _double_caster(monkeypatch, skill: dict | None = None) -> dict:
+    """Um arcano que solta dois poderes por ataque, com a área no campo inteiro: a cria aguenta um poder e cai com dois."""
+    monkeypatch.setattr(H.R, "SPLASH_R", 1e3)
+    return dict(H.pets_for("praca", 120)[2], every=1, gain=2.0, rate=.7, echo=0.0, reach=60.0, skill=skill)
+
+
+@pytest.mark.parametrize("ctx", ["evento", "reuniao"])
+def test_the_area_on_the_brood_follows_the_size_of_the_power(monkeypatch, ctx):
+    """O motor é um só (o dono, 24/12/2026): a cria vizinha leva o tamanho do poder que saiu, como na arena e na defesa. No poder
+    duplo, a ninhada inteira cai no primeiro poder, com o alvo numa cria (o evento) ou em outro irmão (a Reunião)."""
+    arcano = _double_caster(monkeypatch)
+    bros, me = H.brothers("praca", ctx)
+    event = H.R.solo_event("praca", {"keys": []}, 1, False) if ctx == "evento" else None
+    aim = me if ctx == "evento" else next(b["k"] for b in bros if b["role"] == "escudo")
+    rp = H.R.fight([arcano], [aim], [False], bros, "area-dupla", record=True, event=event)["replay"]
+    powers = [x for x in rp["shots"] if x[1] == 0 and x[3] in (2, 5)]
+    assert powers and any(x[2] >= 10 for x in powers) == (ctx == "evento")
+    down = [c for c in rp["brood"] if c["down"] is not None]
+    assert len(down) > 2
+    for c in down:
+        assert sum(c["born"] < x[0] <= c["down"] for x in powers) == 1
+
+
+def test_the_avatar_burst_is_smaller_on_the_brood_too(monkeypatch):
+    """O estouro do Avatar tem o raio dele (`radius`) nas crias, como nos irmãos, na arena e na defesa."""
+    def area(radius: float) -> int:
+        spec = petskills.SKILLS["avatar"]
+        skill = dict(spec, key="avatar", garra=1, cd=0.0, dur=1e3, radius=radius)
+        bros, me = H.brothers("praca", "evento")
+        event = H.R.solo_event("praca", {"keys": []}, 1, False)
+        return H.R.fight([_double_caster(monkeypatch, skill)], [me], [False], bros, "area-avatar", event=event)["log"]["crias na área"]
+
+    assert area(1.0) > 0 and area(0.0) == 0
