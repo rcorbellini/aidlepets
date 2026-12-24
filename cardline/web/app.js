@@ -1040,6 +1040,18 @@ function petUniqCanvas(key, gem) {  // o desenho do único novo (ou null), pinta
   }
   return cvs[id];
 }
+function petGearPaint(c, g) {  // o desenho de 12x12 do item: a relíquia e a arma pelo modelo, o resto pelo tipo e pela forma
+  if (g.kind === 'reliquia' && g.relic && petRelicPaint(c, g.relic)) return;
+  if (g.kind === 'arma') { petArmPaint(c, g.arm?.key, g.colors); return; }
+  (PET_GEAR_ART[g.kind]?.[g.shape] || PET_GEAR_ART.amuleto[1])(c, g.colors);
+}
+function petArmPaint(c, key, colors) {  // a arma no ícone: o cabo, a lâmina e o brilho nas cores dela
+  const [dark, body, light, glow] = colors;
+  for (let i = 0; i < 8; i++) { petPx(c, dark, 2 + i, 8 - i, 3, 2); petPx(c, body, 3 + i, 8 - i, 1, 1); }
+  petPx(c, light, 8, 3, 1, 1); petPx(c, light, 9, 2, 1, 1); petPx(c, glow, 10, 1, 1, 1);
+  petPx(c, dark, 1, 6, 2, 2); petPx(c, dark, 4, 9, 2, 2); petPx(c, dark, 1, 10, 2, 2);
+}
+const petLastSlot = kind => ['reliquia', 'arma'].includes(kind);  // a relíquia e a arma: não se desmontam e não somam Poder
 function petGearImg(g) {  // o ícone do item, num quadradinho como a miniatura do bichinho (o único ganha a marca do elemento e a moldura)
   const art = g.unique && PET_UNIQ_ART[g.unique.key];
   if (art) {  // o lendário novo: o desenho dele, com a marca e a aura da pedra que está encaixada nele
@@ -1048,11 +1060,11 @@ function petGearImg(g) {  // o ícone do item, num quadradinho como a miniatura 
     return `<img class="petmini petgearimg unico lenda" src="${urls[gem]}" alt="" width="48" height="48">`;
   }
   const mark = g.unique ? PET_UNIQ_MARK[g.element || g.unique.element] : null;  // a marca é a da pedra (ela se troca na forja)
-  const key = `${g.kind}:${g.shape}:${g.colors.join()}:${g.unique ? g.element || g.unique.element : ''}:${g.relic || ''}`;
+  const key = `${g.kind}:${g.shape}:${g.colors.join()}:${g.unique ? g.element || g.unique.element : ''}:${g.relic || g.arm?.key || ''}`;
   if (!petGearUrls.has(key)) {
     const cv = document.createElement('canvas'), c = cv.getContext('2d');
     cv.width = cv.height = 12;
-    if (!(g.kind === 'reliquia' && g.relic && petRelicPaint(c, g.relic))) (PET_GEAR_ART[g.kind]?.[g.shape] || PET_GEAR_ART.amuleto[1])(c, g.colors);
+    petGearPaint(c, g);
     if (mark) mark.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === '#') { petPx(c, g.colors[0], 8 + x - 1, y, 1, 1); petPx(c, g.colors[3], 8 + x, y, 1, 1); } }));
     petGearUrls.set(key, cv.toDataURL());
   }
@@ -3181,14 +3193,14 @@ function petLootThings(c, d, key, W, t) {  // o caixote e a pilha de agora, na o
 }
 const PET_LOOT_T0 = .5;  // a antecipação: o tremor antes de abrir
 function petLootFly(got) {  // o que voa de cada baú na abertura: as comidas e os itens, o melhor por último (com o feixe dele)
-  const out = [], rank = g => (PET_LOOT_TIER[g.rarity] || 0) + (g.kind === 'reliquia' ? 4 : 0);
+  const out = [], rank = g => (PET_LOOT_TIER[g.rarity] || 0) + (petLastSlot(g.kind) ? 4 : 0);
   for (const ch of got) {
     const from = ch.kind === 'defesa' ? 'crate' : 'pile';
     for (const r of ch.row.filter(r => r.food).slice(0, 2)) out.push({ from, cv: petFoodCanvas(r.food), rank: -1 });
     for (const g of ch.gear) {
       const cv = document.createElement('canvas'), k = cv.getContext('2d'); cv.width = cv.height = 12;
-      if (!(g.kind === 'reliquia' && g.relic && petRelicPaint(k, g.relic))) (PET_GEAR_ART[g.kind]?.[g.shape] || PET_GEAR_ART.amuleto[1])(k, g.colors);
-      out.push({ from, cv, rank: rank(g), tier: g.kind === 'reliquia' ? 'lendario' : g.rarity });
+      petGearPaint(k, g);
+      out.push({ from, cv, rank: rank(g), tier: petLastSlot(g.kind) ? 'lendario' : g.rarity });
     }
     if (ch.row.some(r => r.icon === 'cristal')) out.push({ from, cv: petTripFindCv({ kind: 'cristal' }), rank: 99, tier: 'lendario', crystal: true, big: true, best: true });  // o cristal de memória: quase por último, como o lendário
     for (const e of petLootEggs(ch)) {  // o ovo (11/12/2026): o maior prêmio, depois de tudo; o lendário com o feixe de ouro, o de sorteio na cor do piso (no mínimo o azul do raro)
@@ -3405,7 +3417,7 @@ function petLootEggHtml(e, extra = '') {  // o bloco aceso do ovo na ficha: o de
     <span class="petoptname"><b>${esc(title)}</b><small>${esc([odds, extra].filter(Boolean).join(' · '))}${odds || extra ? '<br>' : ''}${esc(what)}</small></span></div>`;
 }
 function petLootSheet(place, got, selected = null) {  // a ficha do que entrou: um bloco por baú (o caixote primeiro, a arca de melhor prêmio por último)
-  const canScrap = g => g.kind !== 'reliquia' && g.pet_id == null;
+  const canScrap = g => !petLastSlot(g.kind) && g.pet_id == null;
   const loose = got.flatMap(ch => ch.gear).filter(canScrap);
   selected ??= new Set(loose.map(g => g.id));
   const where = (S.pet?.pet?.places || []).find(x => x.key === place)?.label || place, bags = got.length > 0 && got.every(c0 => c0.kind === 'trouxa');
@@ -3468,7 +3480,7 @@ function petLootSheet(place, got, selected = null) {  // a ficha do que entrou: 
   const total = () => {  // o que entrou nos baús todos, somado: a fileira, o equipamento (o melhor por último) e o resto
     const sum = new Map();
     for (const r of got.flatMap(ch => ch.row)) { const id = `${r.icon || ''}:${r.food || ''}:${r.label}`; sum.set(id, { ...r, n: (sum.get(id)?.n || 0) + r.n }); }
-    const order = ['comum', 'incomum', 'raro', 'epico', 'lendario'], rk = g => order.indexOf(g.rarity) + (g.kind === 'reliquia' ? 9 : 0);
+    const order = ['comum', 'incomum', 'raro', 'epico', 'lendario'], rk = g => order.indexOf(g.rarity) + (petLastSlot(g.kind) ? 9 : 0);
     const all = { row: [...sum.values()], gear: got.flatMap(ch => ch.gear).sort((a, b) => rk(a) - rk(b)), relics: got.flatMap(ch => ch.relics), looks: got.flatMap(ch => ch.looks),
       egg: got.find(ch => ch.egg)?.egg, eggs: got.flatMap(ch => petLootEggs(ch).map(e => e.raw)), gone: got.reduce((a, ch) => a + ch.gone, 0), dusted: got.flatMap(ch => ch.dusted || []) };
     const from = got.map(ch => {
@@ -16514,7 +16526,7 @@ function petStatsHtml(p, mine) {  // as seis forças: o talento nasce com ele, e
   return `<ul class="petstats${mine ? '' : ' ro'}">${p.stats.map(s => `<li><span class="petstatname"><span>${esc(s.label)}${PET_STAT_INFO[s.key] ? infoBtn(PET_STAT_INFO[s.key] + (mine ? PET_STAT_INFO_ALL(s.label.toLowerCase()) : ''), `No que ${s.label.toLowerCase()} impacta`) : ''}</span>
     ${origin ? petOriginBar(s, top) : `<span class="petstatbar"><i style="width:${(s.value / top * 100).toFixed(1)}%"></i></span>`}<small>${petSpans(sub(s))}</small></span><b class="num">${nint(s.value)}${s.bonus ? `<small class="petbonus">+${nint(s.bonus)}</small>` : ''}</b>
     ${mine ? petIconButton(petIcon('subir'), `Treinar ${s.label.toLowerCase()}`, `data-pet-train="${s.key}"${p.asleep ? ' disabled' : ''}`) : ''}</li>`).join('')}${origin ? petOriginKeys() : ''}${mine && p.loadout
-    ? `<li class="petpowerrow"><span class="petstatname"><span>Poder${infoBtn(PET_POWER_INFO, 'No que o poder impacta')}</span><small>${p.gear?.length ? `dos itens: ${nint(Math.min(6, p.gear.filter(g => g.kind !== 'reliquia').length))} de 6 lugares, pesos iguais` : 'sem itens: vista algum no Equipamento'}</small></span><b class="num">${nint(p.loadout.rating)}</b><span></span></li>` : ''}</ul>`;
+    ? `<li class="petpowerrow"><span class="petstatname"><span>Poder${infoBtn(PET_POWER_INFO, 'No que o poder impacta')}</span><small>${p.gear?.length ? `dos itens: ${nint(Math.min(6, p.gear.filter(g => !petLastSlot(g.kind)).length))} de 6 lugares, pesos iguais` : 'sem itens: vista algum no Equipamento'}</small></span><b class="num">${nint(p.loadout.rating)}</b><span></span></li>` : ''}</ul>`;
 }
 const PET_GEAR_GHOST = ['#2e3138', '#5a5f6a', '#8a909c', '#b4b8c2'];  // o lugar vazio: o desenho do tipo, apagado
 const petGearEffect = g => g.unique ? petUniqueHtml(g.unique) : g.effect ? `<small class="peteffect">✦ ${esc(g.effect.label)}: ${esc(g.effect.text)}</small>` : '';
@@ -16527,13 +16539,21 @@ function petGearSetHtml(set, equipped = null, compact = false) {
     <b>${separator} ${nint(b.need)} peças</b> ${esc(b.text)}</span>`).join('');
   return `<small class="petsetline"><span aria-hidden="true">◆</span> ${esc(set.label)}${build}${count}${bonuses}</small>`;
 }
-const petGearDetails = (g, equipped = null) => petGearEffect(g) + petGearSetHtml(g.set, equipped);
+const petSkyChips = a => `<small class="petskies"><span class="petsky good">${esc(a.good.label)} +${nint(a.good.pct)}%</span>${a.bad.map(b => `<span class="petsky bad">${esc(b.label)} −${nint(-b.pct)}%</span>`).join('')}</small>`;
+function petArmHtml(a) {  // a arma: o que a habilidade faz agora, os tempos e a hora certa em cada campo
+  return `<small class="peteffect">✦ ${esc(a.skill)}: ${esc(a.text)}</small>
+    <small><b>${esc(a.value_text)}</b> · recarga de ${petNum1(a.cd)} s · gasta ${nint(a.garra)}% da garra de um poder</small>
+    ${petSkyChips(a)}
+    <small class="petqual${a.perfect ? ' top' : ''}">${a.perfect ? '★ Perfeita: nenhum tempo ruim e qualidade 100' : `Qualidade ${nint(a.quality)} de 100`} · entalhe ${esc(a.notch.label.toLowerCase())}</small>
+    <details class="petmore petarmwhen"><summary>Quando ela sai</summary><p class="kvnote"><b>Arena:</b> ${esc(a.fields.arena)}<br><b>Defesa:</b> ${esc(a.fields.defesa)}<br><b>Chefões:</b> ${esc(a.fields.chefoes)}<br>${esc(a.notch.text)}${a.damage ? ' O dano sai no elemento do bichinho.' : ''}</p></details>`;
+}
+const petGearDetails = (g, equipped = null) => (g.arm ? petArmHtml(g.arm) : petGearEffect(g)) + petGearSetHtml(g.set, equipped);
 function petGearHtml(p) {  // os lugares do equipamento, o que tudo junto soma e os efeitos únicos
   const by = Object.fromEntries((p.gear || []).map(g => [g.kind, g])), L = p.loadout;
   const cells = L.slots.map(x => { const g = by[x.kind];
     return `<button type="button" class="petgearslot${g ? petRar(g.rarity) : ' empty'}" data-pet-chest="${x.kind}"
-      aria-label="${esc(g ? `${x.part}: ${g.name}, nível ${g.level}` : `${x.part}: vazio. Escolher no baú`)}">${petGearImg(g || { kind: x.kind, shape: 0, colors: PET_GEAR_GHOST })}
-      <small>${esc(x.part)}</small><i class="num">${g ? (g.kind === 'reliquia' ? '★'.repeat(g.stars || 1) : `nível ${nint(g.level)}`) : x.kind === 'reliquia' ? 'dos chefões' : 'vazio'}</i></button>`; }).join('');
+      aria-label="${esc(g ? `${x.part}: ${g.name}${petLastSlot(g.kind) ? '' : `, nível ${g.level}`}` : `${x.part}: vazio. Escolher no baú`)}">${petGearImg(g || { kind: x.kind, shape: 0, colors: PET_GEAR_GHOST })}
+      <small>${esc(x.part)}</small><i class="num">${g ? (g.kind === 'reliquia' ? '★'.repeat(g.stars || 1) : g.kind === 'arma' ? `+${nint(g.refine)}` : `nível ${nint(g.level)}`) : petLastSlot(x.kind) ? 'dos chefões' : 'vazio'}</i></button>`; }).join('');
   const fx = (p.gear || []).filter(g => g.effect), saved = p.loadouts || [];
   const loads = `${kvHead('Equipamentos salvos', saved.length < p.loadouts_max && p.gear.length ? '<button type="button" class="linkbtn" data-pet-loadsave>Salvar o de agora</button>' : '')}
     ${saved.length ? `<ul class="petshoplist petloads">${saved.map((x, i) => `<li><span class="petoptname"><b>${esc(x.name)}</b><small>${esc(x.items.join(', ') || 'nenhum item no baú')}</small>
@@ -16543,7 +16563,7 @@ function petGearHtml(p) {  // os lugares do equipamento, o que tudo junto soma e
       : `<p class="kvnote">Salve o que ${esc(p.name)} veste agora (até ${nint(p.loadouts_max)}) para trocar tudo de uma vez: um de tanque para segurar, um de golpe para a arena. Trocar de item é de graça; trocar de talento custa caro.</p>`}`;
   return `<section class="panel tradegroup petpane"><div class="blockhead"><h3>Equipamento</h3><span class="kindchip">${plural(p.chest, 'item', 'itens')}</span>
     <button type="button" class="btn ghost small petchestbtn" data-pet-chest>${petChestImg(petChestOf(p.chest_cap), 24)}Abrir baú</button></div>
-    <div class="petgearslots" role="group" aria-label="Os sete lugares do equipamento (o sétimo é a relíquia)">${cells}</div>
+    <div class="petgearslots" role="group" aria-label="Os oito lugares do equipamento (os dois últimos são a relíquia e a arma)">${cells}</div>
     <p class="kvnote petcommon petgearstats">${p.gear.length ? petSpans([`poder ${nint(L.rating)} na defesa`, ...L.bonus.map(b => `+${nint(b.value)} de ${b.label}`)]) : `${esc(p.name)} não está usando nada.`}</p>
     ${loads}
     ${(L.sets || []).length ? `${kvHead('Conjuntos')}<ul class="petshoplist petsets">${L.sets.map(c => `<li><span class="petoptname"><b>${esc(c.label)} <span class="num">${c.n}/6</span></b>
@@ -16556,7 +16576,7 @@ function petGearHtml(p) {  // os lugares do equipamento, o que tudo junto soma e
         <div class="petgeareffectmore"><small>${esc(PET_BUILDS[g.unique.build] || g.unique.build)}</small>${petUniqueHtml(g.unique, true)}</div></details>`
         : `<div class="petgeareffectrow">${effect}</div>`}</li>`;
     }).join('')}</ul>` : ''}
-    <details class="petmore pethow"><summary>Como funciona</summary><p class="kvnote">Seis lugares no corpo, um item de cada tipo, e a relíquia. Cada item amplia o treino: soma uma porcentagem das forças treinadas, pela raridade (comum 10%, incomum 15%, raro 25%, épico 40%, lendário 60%; as outras forças sorteadas, a metade), e o refino soma um pouco. O nível do item vale na defesa: os seis tipos pesam igual no poder, que multiplica o golpe, então ele cresce quando todos sobem juntos (o lugar vazio não soma). O épico e o lendário trazem um efeito único. O item da defesa ou do covil de um lugar é do conjunto dele: duas, quatro e seis peças do mesmo lugar dão bônus no estilo do lugar. O sétimo lugar é a relíquia, só dos chefões. O poder vem em escala de dez: dez a mais é dez vezes mais forte. Os itens vêm dos chefões da defesa (de dez em dez níveis), de segurar o muro, das expedições, das pipelines e do ferreiro da feira, até um teto que sobe com o nível dele. A forja refina com pó, e elevar leva o item ao nível de um comum, incomum ou raro mais alto, que vira o combustível: o refino e o efeito ficam. O cubo junta três do mesmo tipo e raridade, mais cristais de memória, e o primeiro sobe de raridade. A defesa e o covil de um lugar com elemento puxam o tipo da força dele: o Vulcão, as luvas; a Praia, os óculos. O baú fica quando o bichinho se vai.</p></details></section>`;
+    <details class="petmore pethow"><summary>Como funciona</summary><p class="kvnote">Seis lugares no corpo, um item de cada tipo, a relíquia e a arma. A arma não soma força nem poder: ela traz a habilidade de um chefão, que sai sozinha na hora certa. Cada item amplia o treino: soma uma porcentagem das forças treinadas, pela raridade (comum 10%, incomum 15%, raro 25%, épico 40%, lendário 60%; as outras forças sorteadas, a metade), e o refino soma um pouco. O nível do item vale na defesa: os seis tipos pesam igual no poder, que multiplica o golpe, então ele cresce quando todos sobem juntos (o lugar vazio não soma). O épico e o lendário trazem um efeito único. O item da defesa ou do covil de um lugar é do conjunto dele: duas, quatro e seis peças do mesmo lugar dão bônus no estilo do lugar. O sétimo lugar é a relíquia, só dos chefões. O poder vem em escala de dez: dez a mais é dez vezes mais forte. Os itens vêm dos chefões da defesa (de dez em dez níveis), de segurar o muro, das expedições, das pipelines e do ferreiro da feira, até um teto que sobe com o nível dele. A forja refina com pó, e elevar leva o item ao nível de um comum, incomum ou raro mais alto, que vira o combustível: o refino e o efeito ficam. O cubo junta três do mesmo tipo e raridade, mais cristais de memória, e o primeiro sobe de raridade. A defesa e o covil de um lugar com elemento puxam o tipo da força dele: o Vulcão, as luvas; a Praia, os óculos. O baú fica quando o bichinho se vai.</p></details></section>`;
 }
 const PET_RISK = { nada: 'não falha', volta: 'se falhar, volta um +', quebra: 'se falhar, pode partir o item' };
 const petNum1 = v => Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
@@ -16570,11 +16590,11 @@ function petChestBlocks() {  // a visão em blocos do baú, lembrada neste apare
   try { return localStorage.getItem('cardline.petchest.blocks') === '1'; } catch { return false; }
 }
 async function petChest(kind = null, itemId = null) {  // o baú: os itens de um lugar (ou todos), vestir, tirar, refinar e desmontar; o item aberto mostra a forja e o desmonte
-  let data = null, open = itemId, error = '', result = '', busy = false, stone = false, back = false, gemGuard = true, assim = {}, fuelPick = {}, pick = null, who = null, setKey = null, blocks = petChestBlocks();  // setKey: o filtro de conjunto (null: todos; 'sem': os que não são de conjunto); blocks: a visão em blocos, lembrada neste aparelho  // pick: os ids marcados para desmontar em lote (null fora da seleção); who: quem veste (o ativo ou um morador)
+  let data = null, open = itemId, error = '', result = '', busy = false, stone = false, back = false, gemGuard = true, assim = {}, fuelPick = {}, armPick = {}, armDonor = {}, pick = null, who = null, setKey = null, blocks = petChestBlocks();  // setKey: o filtro de conjunto (null: todos; 'sem': os que não são de conjunto); blocks: a visão em blocos, lembrada neste aparelho  // pick: os ids marcados para desmontar em lote (null fora da seleção); who: quem veste (o ativo ou um morador)
   const wearer = () => (data?.wearers || []).find(w => w.id === who) || data?.wearers?.[0];
   const holder = id => (data?.wearers || []).find(w => w.worn.includes(id));  // quem veste este item (um item é de um bichinho só)
   const whoDot = w => w?.color ? `<i class="petaldot petwhodot" style="--c:${esc(w.color)}" aria-hidden="true"></i>` : '';  // a bolinha da cor do bichinho (a sugestão #23 da caixa): a mesma no item e no nome de quem veste
-  const loose = i => i.kind !== 'reliquia' && !holder(i.id);  // o que pode entrar no lote: fora de uso, sem a relíquia
+  const loose = i => !petLastSlot(i.kind) && !holder(i.id);  // o que pode entrar no lote: fora de uso, sem a relíquia nem a arma
   const draw = (focus = '') => {
     const W = wearer(), all = data?.items || [], worn = new Set(W ? W.worn : data?.worn || []), items = kind ? all.filter(i => i.kind === kind) : all;
     const equipped = new Map((W ? W.worn : []).map(id => { const g = all.find(x => x.id === id); return g ? [g.kind, g] : null; }).filter(Boolean));  // o item vestido de cada lugar por quem veste
@@ -16584,7 +16604,7 @@ async function petChest(kind = null, itemId = null) {  // o baú: os itens de um
       if (key) wornSets.set(key, (wornSets.get(key) || 0) + 1);
     }
     const current = !pick && kind ? equipped.get(kind) : null;
-    const up = i => !worn.has(i.id) && i.level > (equipped.get(i.kind)?.level || 0);  // a seta: o nível passa o do vestido no mesmo lugar (indiferente da raridade)
+    const up = i => !petLastSlot(i.kind) && !worn.has(i.id) && i.level > (equipped.get(i.kind)?.level || 0);  // a seta: o nível passa o do vestido no mesmo lugar (indiferente da raridade)
     const upMark = i => up(i) ? petUpMark(i.part, equipped.get(i.kind)?.level) : '';
     const picked = pick ? all.filter(i => pick.has(i.id)) : [];
     const part = data?.slots.find(x => x.kind === kind)?.part;
@@ -16600,18 +16620,8 @@ async function petChest(kind = null, itemId = null) {  // o baú: os itens de um
     const action = (i, key, label, enabled = true, extra = '') => `<button type="button" class="btn ghost small" data-gear="${key}" data-id="${i.id}"${enabled ? '' : ' disabled'}${extra}>${label}</button>`;
     const operation = (icon, title, description, button = '', extra = '') => `<div class="petchestop">
       <div class="petchestoptext">${petIcon(icon)}<p><b>${title}</b><small>${description}</small></p></div>${button}${extra}</div>`;
-    const forgeHtml = i => {
-      if (i.kind === 'reliquia') {
-        const stars = '★'.repeat(i.stars) + '☆'.repeat(i.stars_max - i.stars);
-        const need = i.stars < i.stars_max, have = data.mats[i.frag || `frag:${i.relic}`] || 0;
-        return operation('reliquia', stars, need ? `A próxima estrela pede ${have >= i.star_cost ? `${nint(i.star_cost)} fragmentos` : `<span class="petlack">${nint(i.star_cost)} fragmentos</span>`} ${i.frag === 'frag:rainha' ? 'da Rainha das Doze' : 'do chefão dela'} (tem ${nint(have)}).` : 'Todas as estrelas.',
-          need ? action(i, 'estrela', 'Subir estrela', have >= i.star_cost) : '');
-      }
-      const next = i.next, cube = i.cube, picks = i.elevate_picks || [];
-      const chosen = picks.find(p => p.fuel === fuelPick[i.id]), elevate = chosen || i.elevate;  // o épico só entra escolhido (a sugestão #69 da caixa)
-      const fuelHtml = picks.length ? `<div class="petchestselect petassim"><select id="fuel-${i.id}" data-fuel="${i.id}" aria-label="Combustível">
-        <option value="">${i.elevate ? esc(`Nível ${nint(i.elevate.to)}, automático`) : 'Escolher um épico'}</option>${picks.map(p =>
-          `<option value="${p.fuel}"${p === chosen ? ' selected' : ''}>${esc(`Nível ${nint(p.to)}, épico: ${p.fuel_name}`)}</option>`).join('')}</select></div>` : '';
+    const refineHtml = i => {  // o refino, igual para todo item, a arma também
+      const next = i.next;
       const protection = next?.risk === 'quebra' ? `<label class="switchrow petstone"><input type="checkbox" data-gear-stone${stone && data.mats.pedra ? ' checked' : ''}${data.mats.pedra ? '' : ' disabled'}>
         <span>Usar pedra se falhar (tem ${nint(data.mats.pedra)})</span></label>` : '';
       const luck = next?.sure_at ? `<span class="petluck">${next.chance >= 1 ? 'Esta é certa: as falhas de antes garantiram.'
@@ -16619,8 +16629,38 @@ async function petChest(kind = null, itemId = null) {  // o baú: os itens de um
       const backGuard = next?.guard ? `<label class="switchrow petstone"><input type="checkbox" data-gear-back${back && data.mats.pedra >= next.guard ? ' checked' : ''}${data.mats.pedra >= next.guard ? '' : ' disabled'}>
         <span>Não voltar: ${nint(next.guard)} pedras, só se falhar</span></label>` : '';  // a pedra contra a volta (05/12/2026, o dono)
       return operation('po', next ? `Refinar para +${nint(next.to)}` : 'Refino máximo',
-        next ? `${Math.round(next.chance * 100)}% de chance · ${poCost(next.po)} · ${coinCost(next.coins)} · ${esc(PET_RISK[next.risk])}. ${luck}${noPet}` : `Esta peça já está no +${nint(data.refine.max)}.`,
-        action(i, 'forjar', 'Refinar', next && canSpend(next)), protection + backGuard)
+        next ? `${next.value_text ? `Vai para <b>${esc(next.value_text)}</b>. ` : ''}${Math.round(next.chance * 100)}% de chance · ${poCost(next.po)} · ${coinCost(next.coins)} · ${esc(PET_RISK[next.risk])}. ${luck}${noPet}` : `Esta peça já está no +${nint(data.refine.max)}.`,
+        action(i, 'forjar', 'Refinar', next && canSpend(next)), protection + backGuard);
+    };
+    const armHtml = i => {  // a melhoria da arma: outras armas apagam um tempo ruim ou, desmanchadas, sobem a qualidade
+      const M = i.improve || {}, P = M.polish, marked = armPick[i.id] || [], fit = P && P.have.filter(d => marked.includes(d.id));
+      const say = d => `${d.name}, qualidade ${nint(d.quality)}`;
+      return (M.clean || []).map(c => { const d = c.donors.find(x => x.id === armDonor[`${i.id}:${c.flaw}`]) || c.donors[0];
+        return operation('feito', `Apagar o tempo ruim: ${esc(c.label.toLowerCase())}`, d ? `Gasta ${esc(say(d))}. Não falha.${noPet}`
+          : `<span class="petlack">Falta outra arma, de qualquer modelo, com ${esc(c.label.toLowerCase())} como tempo bom e fora de uso.</span>`,
+          action(i, 'limpar_arma', 'Apagar', !!d && data.pet, ` data-flaw="${c.flaw}"`),
+          c.donors.length > 1 ? `<div class="petchestselect petassim"><select id="flaw-${i.id}-${c.flaw}" data-flaw-pick="${i.id}:${c.flaw}" aria-label="Arma para gastar">${c.donors.map(x =>
+            `<option value="${x.id}"${x === d ? ' selected' : ''}>${esc(say(x))}</option>`).join('')}</select></div>` : ''); }).join('')
+        + operation('cristal', P ? `Subir a qualidade para ${nint(P.to)}` : 'Qualidade máxima', !P ? 'A qualidade já está no 100.'
+          : `Desmancha ${plural(P.arms, 'arma', 'armas')}, de qualquer modelo. ${P.have.length >= P.arms ? `Marcadas: ${fit.length} de ${P.arms}.` : `<span class="petlack">Tem ${nint(P.have.length)} fora de uso.</span>`}${noPet}`,
+          P ? action(i, 'polir_arma', 'Subir', fit.length === P.arms && data.pet) : '',
+          P && P.have.length >= P.arms ? `<div class="petarmpicks">${P.have.map(d => `<label class="switchrow petstone"><input type="checkbox" data-arm-pick="${i.id}" value="${d.id}"${marked.includes(d.id) ? ' checked' : ''}${!marked.includes(d.id) && fit.length >= P.arms ? ' disabled' : ''}>
+            <span>${esc(say(d))}</span></label>`).join('')}</div>` : '');
+    };
+    const forgeHtml = i => {
+      if (i.kind === 'reliquia') {
+        const stars = '★'.repeat(i.stars) + '☆'.repeat(i.stars_max - i.stars);
+        const need = i.stars < i.stars_max, have = data.mats[i.frag || `frag:${i.relic}`] || 0;
+        return operation('reliquia', stars, need ? `A próxima estrela pede ${have >= i.star_cost ? `${nint(i.star_cost)} fragmentos` : `<span class="petlack">${nint(i.star_cost)} fragmentos</span>`} ${i.frag === 'frag:rainha' ? 'da Rainha das Doze' : 'do chefão dela'} (tem ${nint(have)}).` : 'Todas as estrelas.',
+          need ? action(i, 'estrela', 'Subir estrela', have >= i.star_cost) : '');
+      }
+      if (i.kind === 'arma') return refineHtml(i) + armHtml(i);
+      const cube = i.cube, picks = i.elevate_picks || [];
+      const chosen = picks.find(p => p.fuel === fuelPick[i.id]), elevate = chosen || i.elevate;  // o épico só entra escolhido (a sugestão #69 da caixa)
+      const fuelHtml = picks.length ? `<div class="petchestselect petassim"><select id="fuel-${i.id}" data-fuel="${i.id}" aria-label="Combustível">
+        <option value="">${i.elevate ? esc(`Nível ${nint(i.elevate.to)}, automático`) : 'Escolher um épico'}</option>${picks.map(p =>
+          `<option value="${p.fuel}"${p === chosen ? ' selected' : ''}>${esc(`Nível ${nint(p.to)}, épico: ${p.fuel_name}`)}</option>`).join('')}</select></div>` : '';
+      return refineHtml(i)
         + operation('subir', elevate ? `Elevar até o nível ${nint(elevate.to)}` : 'Elevar o nível',
           elevate ? `${poCost(elevate.po)} · ${coinCost(elevate.coins)}. Consome ${esc(elevate.fuel_name)}. O refino e o efeito ficam.${noPet}`
             : picks.length ? 'Nenhuma peça comum, incomum ou rara serve. Escolha um épico para usar de combustível.'
@@ -16669,11 +16709,11 @@ async function petChest(kind = null, itemId = null) {  // o baú: os itens de um
       return `<li class="petchestrow petcardrow prar prar-${petRarKey(i.rarity)}">
         <button type="button" class="petchestitem" data-gear-open="${i.id}" aria-expanded="${expanded}" aria-label="${esc(`${expanded ? 'Recolher' : 'Ver'} detalhes de ${i.name}`)}">
           ${petGearImg(i)}<span class="petoptname"><b>${esc(i.name)}${upMark(i)}${MENU_CHEVRON}</b>
-          <small>${petRarChip(i.rarity, i.rarity_label)}${petPerfectChip(i)} ${petSpans([...(isCurrent ? [] : [i.part.toLowerCase()]), `nível ${nint(i.level)}`, `poder ${nint(i.rating)}`])}</small>
+          <small>${petRarChip(i.rarity, i.rarity_label)}${petPerfectChip(i)} ${petSpans([...(isCurrent ? [] : [i.part.toLowerCase()]), ...(i.arm ? [i.arm.skill, `+${nint(i.refine)}`] : [`nível ${nint(i.level)}`, `poder ${nint(i.rating)}`])])}</small>
           ${ownership}</span></button>
         <div class="petchestcurrentacts">${quick}${wearing ? action(i, 'tirar', 'Tirar') : action(i, 'vestir', 'Usar', data.pet)}</div>
         ${!isCurrent || expanded ? `<div class="petchestfacts">${petQualityHtml(i)}${i.bonus.length ? `<small>${petBonusHtml(i.bonus)}</small>` : ''}${petGearDetails(i, setPieces)}</div>`
-          : i.set ? `<div class="petchestfacts">${petGearSetHtml(i.set, setPieces, true)}</div>` : ''}
+          : i.set ? `<div class="petchestfacts">${i.arm ? `<small><b>${esc(i.arm.value_text)}</b></small>${petSkyChips(i.arm)}` : ''}${petGearSetHtml(i.set, setPieces, true)}</div>` : ''}
         ${expanded ? `<div class="petchestmore">${forgeHtml(i)}</div>` : ''}</li>`;
     };
     const setOf = i => i.set?.key || 'sem';
@@ -16683,7 +16723,7 @@ async function petChest(kind = null, itemId = null) {  // o baú: os itens de um
     if (setKey && (!sets.length || (setKey === 'sem' ? !noSet : !sets.some(([key]) => key === setKey)))) setKey = null;
     const shown = items.filter(i => i.id !== current?.id && (!setKey || setOf(i) === setKey) && (!pick || loose(i)));
     const grid = blocks && !pick;
-    const tip = i => [i.name, `${i.rarity_label} · ${i.part.toLowerCase()} · nível ${nint(i.level)} · poder ${nint(i.rating)}`, ...(i.quality ? [i.quality.perfect ? 'Perfeito: todos os atributos no 100' : `Qualidade ${petNum1(i.quality.overall)}`] : []),
+    const tip = i => [i.name, i.arm ? `${i.rarity_label} · +${nint(i.refine)} · qualidade ${nint(i.arm.quality)}` : `${i.rarity_label} · ${i.part.toLowerCase()} · nível ${nint(i.level)} · poder ${nint(i.rating)}`, ...(i.quality ? [i.quality.perfect ? 'Perfeito: todos os atributos no 100' : `Qualidade ${petNum1(i.quality.overall)}`] : []),
       ...i.bonus.map(b => `+${nint(b.value)}% de ${b.label}${b.quality != null ? ` (qualidade ${b.quality})` : ''}`),
       ...(i.effect ? [`${i.effect.label}: ${i.effect.text}`] : []), ...(i.set ? [i.set.label] : []), ...(up(i) ? [equipped.has(i.kind) ? 'Nível acima da peça equipada' : 'Lugar vazio para quem veste'] : []),
       ...(worn.has(i.id) && W ? [`Vestido por ${W.name}`] : holder(i.id) ? [`Vestido por ${holder(i.id).name}`] : [])].join('\n');  // o mouse por cima mostra os atributos (no toque, o clique abre o item embaixo)
@@ -16691,7 +16731,7 @@ async function petChest(kind = null, itemId = null) {  // o baú: os itens de um
       const h = holder(i.id), refine = i.kind === 'reliquia' ? '★'.repeat(i.stars) : i.refine ? `+${nint(i.refine)}` : '';
       return `<li class="${petRar(i.rarity)}"><button type="button" class="petchesttile" data-gear-open="${i.id}" aria-expanded="${open === i.id}" title="${esc(tip(i))}"
       aria-label="${esc(`${i.name}, ${i.rarity_label.toLowerCase()}, nível ${i.level}${h ? (worn.has(i.id) ? ', vestido' : `, com ${h.name}`) : ''}${up(i) ? (equipped.has(i.kind) ? ', nível acima da peça equipada' : ', lugar vazio para quem veste') : ''}`)}">${petGearImg(i)}${up(i) ? '<i class="petchestup" aria-hidden="true">▲</i>' : ''}
-      <small class="num">${nint(i.level)}${refine ? ` <b>${refine}</b>` : ''}</small>${h ? `<i class="petchestworn" style="--c:${esc(h.color || '')}" aria-hidden="true"></i>` : ''}</button></li>`;
+      <small class="num">${i.arm ? '' : nint(i.level)}${refine ? ` <b>${refine}</b>` : ''}</small>${h ? `<i class="petchestworn" style="--c:${esc(h.color || '')}" aria-hidden="true"></i>` : ''}</button></li>`;
     };
     const picked1 = grid ? shown.find(i => i.id === open) : null;
     const listHtml = grid ? `<ul class="petchestgrid" aria-label="Os itens do baú">${shown.map(tile).join('')}</ul>${picked1 ? `<ul class="petshoplist petchestlist">${rowHtml(picked1)}</ul>` : shown.length ? '<p class="kvnote">Passe o mouse ou toque num bloco para ver os atributos e usar.</p>' : ''}`
@@ -16708,7 +16748,7 @@ async function petChest(kind = null, itemId = null) {  // o baú: os itens de um
           ...(data.mats.cristal ? [['cristal', nint(data.mats.cristal), 'cristais', `${plural(data.mats.cristal, 'cristal', 'cristais')} de memória`]] : []),
           ...(data.top ? [['feito', nint(data.top), 'nível máx.', `Os itens de ${data.pet} caem até o nível ${nint(data.top)}; o teto sobe com o nível dele`]] : [])]
           .map(([icon, n, label, tip, warn]) => `<span role="listitem" title="${esc(tip)}" aria-label="${esc(tip)}">${petIcon(icon)}<b class="num${warn ? ' warn' : ''}">${n}</b><small>${label}</small></span>`).join('')}</div>` : '<p class="kvnote">Carregando…</p>'}
-      ${pick ? '<p class="kvnote">Marque os itens para desmontar de uma vez. O que está em uso e a relíquia ficam de fora.</p>' : ''}
+      ${pick ? '<p class="kvnote">Marque os itens para desmontar de uma vez. O que está em uso, a relíquia e a arma ficam de fora.</p>' : ''}
       ${data ? `<div class="petchestpick">${pick ? `<button type="button" class="linkbtn" data-pick-low>Marcar comuns e incomuns</button>
         <button type="button" class="linkbtn" data-pick-none>Desmarcar</button><button type="button" class="linkbtn" data-pick-off>Cancelar</button>`
         : `<button type="button" class="linkbtn" data-pick-on${data.pet && all.some(loose) ? '' : ' disabled'}>Desmontar vários</button>`}${pick ? '' : `<span class="petchestview" role="group" aria-label="Como ver os itens"><button type="button" class="linkbtn" data-chest-view="lista" aria-pressed="${!blocks}">Lista</button><button type="button" class="linkbtn" data-chest-view="blocos" aria-pressed="${blocks}">Blocos</button></span>`}</div>` : ''}
@@ -16741,6 +16781,10 @@ async function petChest(kind = null, itemId = null) {  // o baú: os itens de um
       menuSelect(select);
       select.onchange = () => { assim[+select.dataset.assim] = Number(select.value); draw(`#${select.id}-menu`); };
     }
+    for (const select of body.querySelectorAll('select[data-flaw-pick]')) {  // a arma que apaga o tempo ruim
+      menuSelect(select);
+      select.onchange = () => { armDonor[select.dataset.flawPick] = Number(select.value); draw(`#${select.id}-menu`); };
+    }
     for (const select of body.querySelectorAll('select[data-fuel]')) {  // o combustível do elevar
       menuSelect(select);
       select.onchange = () => { fuelPick[+select.dataset.fuel] = Number(select.value) || null; draw(`#${select.id}-menu`); };
@@ -16767,6 +16811,12 @@ async function petChest(kind = null, itemId = null) {  // o baú: os itens de um
     if (ev.target.closest('[data-gear-stone]')) { stone = ev.target.closest('[data-gear-stone]').checked; return; }
     if (ev.target.closest('[data-gear-back]')) { back = ev.target.closest('[data-gear-back]').checked; return; }
     if (ev.target.closest('[data-gem-guard]')) { gemGuard = ev.target.closest('[data-gem-guard]').checked; return; }
+    const mark = ev.target.closest('[data-arm-pick]');
+    if (mark) {  // as armas que se desmancham para subir a qualidade
+      const id = +mark.dataset.armPick, had = armPick[id] || [];
+      armPick[id] = mark.checked ? [...had, +mark.value] : had.filter(x => x !== +mark.value);
+      draw(`[data-arm-pick="${id}"][value="${mark.value}"]`); return;
+    }
     const box = ev.target.closest('[data-pick]');
     if (box) { box.checked ? pick.add(+box.dataset.pick) : pick.delete(+box.dataset.pick); draw(); return; }
     if (ev.target.closest('[data-pick-on]:not([disabled])')) { pick = new Set(); open = null; draw(); return; }
@@ -16810,6 +16860,14 @@ async function petChest(kind = null, itemId = null) {  // o baú: os itens de um
         ok: 'Assimilar', danger: true })) return;
       gemArg = `${item.id}:${o.donor}:${o.stat}`;
       assim[item.id] = 0;
+    }
+    if (['limpar_arma', 'polir_arma'].includes(act.dataset.gear)) {
+      const clean = act.dataset.gear === 'limpar_arma', c = clean && item.improve.clean.find(x => x.flaw === act.dataset.flaw), P = item.improve.polish;
+      const spent = clean ? [c.donors.find(d => d.id === armDonor[`${item.id}:${c.flaw}`]) || c.donors[0]] : P.have.filter(d => (armPick[item.id] || []).includes(d.id));
+      if (!await ask(clean ? `Apagar ${c.label.toLowerCase()} de ${item.name}?` : `Subir ${item.name} para a qualidade ${nint(P.to)}?`,
+        { text: `${petAnd(spent.map(d => d.name))} ${spent.length === 1 ? 'some' : 'somem'} do baú.`, ok: clean ? 'Apagar' : 'Subir', danger: true })) return;
+      gemArg = `${item.id}:${spent.map(d => d.id).join(',')}`;
+      armPick[item.id] = [];
     }
     if (act.dataset.gear === 'trocar_pedra') {
       const g = item.gem, food = (data.gems || []).find(x => x.element === g.food_of), guard = gemGuard && data.mats.pedra >= g.guard;
@@ -18276,7 +18334,7 @@ function petRuptureAgendaHtml(R) {
     <p class="kvnote">${live ? `Corrupção global <b>${nint(E.corruption)}</b> · ${nint(E.waves)}/${nint(E.waves_total)} levas · Restam` : 'Começa em'} ${petRuptureTimer(live ? E.ends_at : E.starts_at)}</p>
     <ul class="petagenda">${(E.fronts || []).map(f => `<li><button type="button" class="petagendarow${live && !f.purified ? ' live' : ''}" data-pet-event-map="${esc(f.place)}">
       ${petIcon(f.purified ? 'feito' : 'frag')}<span class="petoptname"><b>${esc(f.label)}${E.last_front === f.place ? ' · Última frente' : ''}</b>
-      <small>${esc(live ? `${petRuptureValue(f)} · ${nint(f.wins)}/${nint(f.total)} levas` : `${f.reaction_label || f.reaction} · recebe pulso de ${petRuptureRoom(E, f.source)}`)}</small></span>
+      <small>${esc(live ? `${petRuptureValue(f)} · ${nint(f.wins)}/${nint(f.total)} levas` : `${f.reaction_label || f.reaction} · recebe pulso de ${petRuptureRoom(E, f.source)}`)}</small>${f.arm ? `<small>${esc(`Se cair por último, sorteia: ${f.arm.label} (${f.arm.skill.toLowerCase()})`)}</small>` : ''}</span>
       <span class="chev" aria-hidden="true">›</span></button></li>`).join('')}</ul>${petRuptureLineupHtml(E)}</section>`;
   return event(active, true) + event(announced, false) + petRuptureResultCard(last);
 }
@@ -19116,11 +19174,13 @@ function petLairHtml(p) {
       ${petLairStars(rl, L.stars_max)}
       <span class="petlairfrags">${ico('frag')}${need ? `<span class="petstatbar" role="img" aria-label="${nint(rl.frags)} de ${nint(need)} fragmentos para a próxima estrela"><i style="width:${Math.min(100, rl.frags / need * 100)}%"></i></span><small class="num">${nint(rl.frags)}/${nint(need)}</small>`
         : `<small class="num">${nint(rl.frags)}</small><small>${rl.stars ? 'todas as estrelas' : 'guardados até a relíquia sair'}</small>`}</span></div>`;
+    const arm = here.arm ? `<div class="petlairrelic petlairarm">${petGearImg({ kind: 'arma', shape: 0, arm: here.arm, colors: here.arm.colors })}<span class="rowtitle"><b>${esc(here.arm.label)}</b>${infoBtn(here.arm.text, `Sobre a arma ${here.arm.label}`)}</span>
+      <small>${here.arm.open ? `${petPct(here.arm.chance)} de chance na primeira vitória da semana` : 'A chance desta semana já foi'}</small></div>` : '';
     lair = `<div class="petlairhead">${petMonImg(here.key, here.element).replace('class="petmini"', 'class="petmini petlairboss"')}
         <div class="petoptname"><span class="rowtitle"><b>${esc(here.label)}</b>${here.text ? infoBtn(here.text, `Sobre ${here.label}`) : ''}</span><small>${esc(where(here))}</small>${tries}</div></div>
       ${field || (R ? `<p class="petaway">${esc(R.text)}</p>` : '')}
       ${kvHead('Graus', legend)}
-      <div class="petlairtiers" role="group" aria-label="Os graus">${tiers}</div>${prize}${relic}`;
+      <div class="petlairtiers" role="group" aria-label="Os graus">${tiers}</div>${prize}${relic}${arm}`;
   }
   const list = L.bosses.map(b => `<li${b.here ? ' class="here"' : ''}>${petMonImg(b.key, b.element)}<span class="petoptname"><b>${esc(b.label)}</b>
     <small>${esc(where(b))}${b.here ? ' · você está aqui' : ''}</small><span class="petlairrow">${petLairRuler(b.best, b.best_roman)}<b class="num">${b.best_roman || '–'}</b>${petLairStars(b.relic, L.stars_max)}</span></span></li>`).join('');
