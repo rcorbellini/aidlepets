@@ -188,6 +188,22 @@ def test_every_arm_works_in_the_defense_and_against_the_bosses(key):
     assert fired
 
 
+def test_the_arm_comes_out_even_for_whoever_fires_a_power_on_every_hit():
+    """O arcano com a garra no fim solta um poder por golpe e nunca tem sobra: a arma olha a garra antes do poder."""
+    row, st, items = AB.make(5, element="mare", level=120)
+    items = items + [arm("trovao") | {"id": 9, "pet_id": 1, "source": "t"}]
+    spec, place = petdefense.BOSSES["pico"], "pico"
+    bro = {"k": 0, "place": place, "key": spec["key"], "label": spec["label"], "element": spec.get("element"), "role": petreunion.ROLE_OF[place],
+           "hp": petreunion.HP, "hp_max": petreunion.HP, "alive": True}
+    p = petreunion.brawler(row, st, items, AB.NOW, place) | {"awake": True, "every": 1, "gain": 1.0, "skill": None}
+    p["arm"] = p["arm"] | {"garra": .5, "slip": 0.0}
+    res = petreunion.fight([p], [0], [False], [bro], "teste", event=petreunion.solo_event(place, {"keys": []}, 1, False), record=True)
+    assert [a for a in res["replay"].get("arms", []) if a[2] == "trovao"]
+    f = petdefense.fighter(row, st, items, AB.NOW, True, "forte") | {"every": 1, "gain": 1.0, "skill": None}
+    f["arm"] = f["arm"] | {"garra": .5, "slip": 0.0}
+    assert sum(petdefense.simulate("forte", 40, [f])["arm_uses"])
+
+
 def test_the_lair_pays_the_arm_at_most_once_a_week_per_boss(settings, people, monkeypatch):
     con, boss, *_ = people
     pid = pet.hatch(con, boss.id, None, "Gota", now=T0)

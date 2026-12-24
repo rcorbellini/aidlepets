@@ -1615,6 +1615,26 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
         if record:
             arm_log.append([round(t, 1), i, key, [m["id"] for m in got], round(x, 1), lane, round(dur, 1)])
 
+    def arm_try(i: int) -> None:
+        """A arma sai se está pronta, com garra e na hora certa, no relógio e no golpe que acabou de encher a garra
+        (`petreunion.fight` faz o mesmo)."""
+        f, st = posts[i][1], arm_st[i]
+        if (st["wait"] > 0 or hits[i] < f["arm"]["garra"] or t < stun[i] or (has_dome and support.holding(i, t))
+                or (sks[i] and petskills.saving(sks[i], t))):
+            return
+        aim_ = arm_aim(i)
+        if aim_ is None:
+            return
+        if arm_rng.random() < f["arm"]["slip"]:  # ele se atrapalhou e perdeu a hora
+            st["wait"] = petarms.SLIP_LATE
+            return
+        before = hits[i]
+        hits[i] -= f["arm"]["garra"]
+        st["wait"] = f["arm"]["cd"]
+        if record:
+            petpower.record_charge(charge_tracks[i], t, hits[i], f["every"], before)
+        use_arm(i, *aim_)
+
     def arm_tick() -> None:
         """O relógio das armas: o raio que cai e, na hora certa, o uso, antes do poder (`petarena.brawl` faz o mesmo)."""
         for b in [b for b in bolts if t >= b[0] - 1e-6]:
@@ -1628,25 +1648,9 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
             if record:
                 arm_log.append([round(t, 1), i, "trovao", [m["id"] for m in got], round(b[2]["x"], 1), b[2]["lane"], 0.0])
         for i, st in enumerate(arm_st):
-            f = posts[i][1]
-            if not st or not f["awake"] or f["dmg"] <= 0 or pdown[i] is not None:
-                continue
-            st["wait"] -= DT
-            if (st["wait"] > 0 or hits[i] < f["arm"]["garra"] or t < stun[i] or (has_dome and support.holding(i, t))
-                    or (sks[i] and petskills.saving(sks[i], t))):
-                continue
-            aim_ = arm_aim(i)
-            if aim_ is None:
-                continue
-            if arm_rng.random() < f["arm"]["slip"]:  # ele se atrapalhou e perdeu a hora
-                st["wait"] = petarms.SLIP_LATE
-                continue
-            before = hits[i]
-            hits[i] -= f["arm"]["garra"]
-            st["wait"] = f["arm"]["cd"]
-            if record:
-                petpower.record_charge(charge_tracks[i], t, hits[i], f["every"], before)
-            use_arm(i, *aim_)
+            if st and posts[i][1]["awake"] and posts[i][1]["dmg"] > 0 and pdown[i] is None:
+                st["wait"] -= DT
+                arm_try(i)
 
     armed = any(arm_st)
     changes = iter(corruption)
@@ -1916,6 +1920,9 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
                 add, mode = 0.0, st["sk_mode"]
             if st and mode == "furia" and st["sk_tgt"] != target["id"]:  # trocou de alvo: a fúria acaba
                 st["sk_until"], mode = t, None
+            if arm_st[i] and arm_st[i]["wait"] <= 0:  # a garra do golpe entra antes, para a arma sair antes do poder
+                hits[i], add = hits[i] + add, 0.0
+                arm_try(i)
             charged = hits[i] + add
             many = 1  # os poderes deste golpe (a garra da v2: até dois)
             if st:
