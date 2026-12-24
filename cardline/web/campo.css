@@ -224,36 +224,42 @@ details.petmore.petresourcefold > summary { width: 100%; }  /* o `max-content` d
 .petmapalert { background: var(--panel-2); box-shadow: 0 0 0 2px var(--ink), 0 3px 0 var(--ink); border-radius: 6px; }
 .kindchip { border-radius: 4px; }
 
-/* ---- o computador largo: três colunas (pedido do dono, 22/12/2026; a sugestão #27 pedia "a interface maior") ----
-   A ficha e o menu à esquerda, a cena no meio, do tamanho de sempre, e o conteúdo à direita com o espaço que sobra. A
-   ficha e a cena ficam presas no alto: o menu nunca some ao rolar uma lista longa. Só nos lugares em pé (a cena de
-   540 px); os baixos e a Ficha de talentos seguem como eram. */
+/* ---- o computador largo: a ficha, a cena e as colunas (pedidos do dono, 22 e 24/12/2026; a sugestão #27) ----
+   A ficha e o menu à esquerda, da altura da cena; a cena no meio, do tamanho de sempre; e à direita uma coluna por botão
+   aberto (`--cols`, `petShown` no app.js). A ficha e a cena ficam presas no alto e nunca mudam de lugar: a árvore dos
+   talentos abre embaixo. Só nos lugares em pé (a cena de 540 px); os baixos seguem em 1220 px. */
 @media (min-width: 1600px) {
   .wrap { max-width: 1720px; }
-  #home-bichinho.petwide:not(.pettallwide), #home-bichinho.petwide.pet-talent-open { max-width: 1220px; }
-  #home-bichinho.petwide.pettallwide:not(.pet-talent-open) {
-    max-width: none; grid-template-columns: minmax(300px, 360px) auto minmax(0, 1fr); column-gap: 20px;
-    grid-template-rows: auto auto auto 1fr;  /* a altura que sobra da cena fica na última linha, e não entre as abas e o conteúdo */
+  #app.petcolson:has(#view-resumo:not([hidden])) { max-width: calc(100vw - 48px); }
+  #home-bichinho.petwide:not(.pettallwide) { max-width: 1220px; }
+  #home-bichinho.petwide.pettallwide {
+    max-width: none; grid-template-columns: minmax(300px, 360px) 540px repeat(var(--cols, 1), minmax(0, 860px)); column-gap: 20px;
+    grid-template-rows: auto auto auto;
   }
-  .pettallwide:not(.pet-talent-open) #pet-content { display: contents; }
-  .pettallwide:not(.pet-talent-open) #pet-tip { grid-column: 1 / -1; grid-row: 1; }
-  .pettallwide:not(.pet-talent-open) #pet-side { grid-column: 1; grid-row: 2 / span 3; align-self: start; position: sticky; top: 12px; }
-  .pettallwide:not(.pet-talent-open) #pet-top { grid-column: 2; grid-row: 2 / span 3; }
-  .pettallwide:not(.pet-talent-open) #pet-bar { grid-column: 3; grid-row: 2; }
-  /* todo filho do #pet-content que ocupa espaço precisa de lugar aqui: sem ele, o chat caía em cima da ficha e empurrava a cena */
-  .pettallwide:not(.pet-talent-open) #pet-chat-body { grid-column: 3; grid-row: 3; }
-  .pettallwide:not(.pet-talent-open) #pet-pane { grid-column: 3; grid-row: 4; }
-  /* o chat aberto desce até o pé da cena (o dono, 24/12/2026): a linha dele fica com a altura que sobra, e o `contain`
-     impede a conversa comprida de esticar a página; quem rola é a lista */
-  #home-bichinho.petwide.pettallwide:not(.pet-talent-open):has(#pet-chat-body:not([hidden])) { grid-template-rows: auto auto 1fr auto; }
-  .pettallwide:not(.pet-talent-open) #pet-chat-body:not([hidden]) { align-self: stretch; contain: size; min-height: 480px; }
-  .pettallwide:not(.pet-talent-open) .petchatpanel { display: flex; flex-direction: column; box-sizing: border-box; height: 100%; margin-block: 0; }
-  .pettallwide:not(.pet-talent-open) #pet-chat-log { flex: 1; min-height: 0; max-height: none; }
-  /* a ficha na coluna estreita: as quatro barras em duas linhas e as pílulas embaixo do lugar */
+  .pettallwide #pet-top { grid-column: 2; grid-row: 2; }
+  .pettallwide #pet-side { grid-column: 1; grid-row: 2; align-self: start; position: sticky; top: 12px; }
+  .pettallwide .petcol { grid-column: auto; grid-row: 2; }  /* em fila, na ordem do menu */
+  .pettallwide #pet-tree { grid-row: 3; }
+  .pettallwide #pet-diary-feedback { grid-row: 4; }
+  /* o chat aberto desce até o pé da cena (o dono, 24/12/2026); quem rola é a lista */
+  .pettallwide #pet-chat-body:not([hidden]) { height: max(480px, var(--petsceneh, 862px) - 52px); }
+  .pettallwide .petchatpanel { display: flex; flex-direction: column; box-sizing: border-box; height: 100%; margin-block: 0; }
+  .pettallwide #pet-chat-log { flex: 1; min-height: 0; max-height: none; }
+  /* a ficha tem a altura da cena, e o menu fica no pé dela. Na janela mais baixa que a cena, a altura é a da janela: presa no
+     alto, uma ficha maior esconderia o menu */
+  .pettallside { box-sizing: border-box; display: flex; flex-direction: column; min-height: min(var(--petsceneh, 862px), 100vh - 76px); margin-bottom: 0; }
+  .pettallside .petdock { margin-top: auto; }
   .pettallwide #pet-side .petneeds { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pettallwide #pet-side .petsideplace { flex-direction: column; }
   .pettallwide #pet-side .petsidechips { justify-content: flex-start; }
   .pettallwide #pet-side .pethead { flex-wrap: wrap; }
+}
+@media (min-width: 1600px) and (min-height: 860px) {  /* com altura de sobra: uma barra por linha e a última fala do chat inteira */
+  .pettallside { gap: 18px; }
+  .pettallwide #pet-side .petneeds { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .pettallside .petchatline { align-items: flex-start; }
+  .pettallside [data-chat-toggle] { align-items: flex-start; flex-direction: column; gap: 4px; padding-block: 8px 10px; }
+  .pettallside [data-chat-preview]:not([hidden]) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; white-space: normal; line-height: 1.4; }
 }
 
 /* ---- a raridade no caderno: a carta cheia (o dono escolheu a C entre três, 23/12/2026) ----
@@ -541,7 +547,7 @@ details.petmore.petresourcefold > summary { width: 100%; }  /* o `max-content` d
 }
 /* em tela larga, só o mapa cresce: a cena e o topo da página ficam no tamanho de sempre */
 @media (min-width: 1600px) {
-  .pet-talent-open .pettalentpane { --wide: min(1720px, 100vw - 64px); width: max(100%, var(--wide)); margin-left: min(0px, (100% - var(--wide)) / 2); }
+  .pet-talent-open:not(.pettallwide) .pettalentpane { --wide: min(1720px, 100vw - 64px); width: max(100%, var(--wide)); margin-left: min(0px, (100% - var(--wide)) / 2); }
 }
 
 /* o nome do lendário em degradê some no papel claro: fica a cor escura da raridade, legível */
@@ -633,12 +639,12 @@ header.top > nav.tabs { display: none !important; }
   #dockpet .petround small { font-size: 17px; }
   #dockpet .petdockfocus { grid-template-columns: repeat(6, minmax(0, 1fr)); }  /* o bichinho tocado: o Voltar e os cinco dele */
   #dockpet .petdockfocus .petroundico { width: 42px; }
-  #pet-bar .petmoresub a.petsubadmin { padding-inline: 6px; }
-  #pet-bar .petmoresub a.petsubadmin span { display: none; }  /* no celular, só o escudo: as seis abas cabem na linha */
+  .petcolbar .petmoresub a.petsubadmin { padding-inline: 6px; }
+  .petcolbar .petmoresub a.petsubadmin span { display: none; }  /* no celular, só o escudo: as seis abas cabem na linha */
 }
 @media (max-width: 380px) { #dockpet .petdockfocus { gap: 1px; } #dockpet .petdockfocus .petroundico { width: 38px; } #dockpet .petdockfocus .petround small { font-size: 14px; } }
-@media (max-width: 380px) { #pet-bar .petmoresub button { padding-inline: 4px; font-size: 13px; } #pet-bar .petmoresub { gap: 1px; } }
-@media (max-width: 340px) { #pet-bar .petmoresub button { padding-inline: 2px; font-size: 12.5px; } #pet-bar .petmoresub a.petsubadmin { padding-inline: 3px; } }
+@media (max-width: 380px) { .petcolbar .petmoresub button { padding-inline: 4px; font-size: 13px; } .petcolbar .petmoresub { gap: 1px; } }
+@media (max-width: 340px) { .petcolbar .petmoresub button { padding-inline: 2px; font-size: 12.5px; } .petcolbar .petmoresub a.petsubadmin { padding-inline: 3px; } }
 
 /* ---- as etiquetas do mapa: a estaca (o dono escolheu a B, 22/12/2026) ----
    A placa escura de contorno claro, com a pontinha embaixo que aponta o lugar; iguais nos dois temas (o mapa é mídia).

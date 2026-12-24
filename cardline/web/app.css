@@ -941,7 +941,7 @@ p.center { text-align: center; margin: -32px 0 40px; }  /* "Excluir a lista", em
    mini jogos e a luta antiga ficam no verde claro de um visor (--lcd-bg), para o contorno escuro aparecer. */
 #home-bichinho { max-width: 680px; margin: 0 auto; }
 #home-bichinho.petwide { max-width: 1220px; }
-#pet-content, #pet-top, #pet-bar, #pet-pane { min-width: 0; }
+#pet-content, #pet-top, .petcol, .petcolbar, .petcolpane, #pet-tree { min-width: 0; }
 #pet-tip:empty { display: none; }
 #pet-head, #pet-under { padding-inline: 12px; min-width: 0; }
 .petcarepane .petcares { margin-top: 0; }
@@ -961,7 +961,7 @@ p.center { text-align: center; margin: -32px 0 40px; }  /* "Excluir a lista", em
   .petwide #pet-tip { grid-column: 1 / -1; }
   .petwide #pet-top { grid-column: 1; }
   .petwide #pet-content { grid-column: 2; }
-  .petwide #pet-bar .toolbar { margin-top: 0; }
+  .petwide .petcolbar .toolbar { margin-top: 0; }
   .petwide .petstats:not(.ro) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr)); gap: 12px 16px; }
 }
 @media (min-width: 960px) and (min-height: 740px) {
@@ -977,11 +977,11 @@ p.center { text-align: center; margin: -32px 0 40px; }  /* "Excluir a lista", em
 .petpane { margin: 0 0 12px; }
 /* Na Ficha de talentos, a cena cabe num resumo e a árvore usa toda a largura do jogo. */
 @media (min-width: 960px) {
-  #home-bichinho.petwide.pet-talent-open #pet-top, #home-bichinho.petwide.pet-talent-open #pet-content { grid-column: 1 / -1; }
-  #home-bichinho.petwide.pet-talent-open #pet-top { position: static; }
-  .pet-talent-open .petcard { grid-template-columns: minmax(260px, 34%) minmax(0, 1fr); align-items: start; }
-  .pet-talent-open .petcard > .petscene, .pet-talent-open .petcard > #pet-arenaview { grid-area: 1 / 1 / span 2; align-self: center; }
-  .pet-talent-open .petcard > #pet-head, .pet-talent-open .petcard > #pet-under { grid-column: 2; padding-inline: 0 12px; }
+  #home-bichinho.petwide.pet-talent-open:not(.pettallwide) #pet-top, #home-bichinho.petwide.pet-talent-open:not(.pettallwide) #pet-content { grid-column: 1 / -1; }
+  #home-bichinho.petwide.pet-talent-open:not(.pettallwide) #pet-top { position: static; }
+  .pet-talent-open:not(.pettallwide) .petcard { grid-template-columns: minmax(260px, 34%) minmax(0, 1fr); align-items: start; }
+  .pet-talent-open:not(.pettallwide) .petcard > .petscene, .pet-talent-open:not(.pettallwide) .petcard > #pet-arenaview { grid-area: 1 / 1 / span 2; align-self: center; }
+  .pet-talent-open:not(.pettallwide) .petcard > #pet-head, .pet-talent-open:not(.pettallwide) .petcard > #pet-under { grid-column: 2; padding-inline: 0 12px; }
 }
 
 .pethead { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -2459,7 +2459,11 @@ dialog.dlg.petcalldlg { width: min(540px, calc(100vw - 24px)); }
 .pettall .infobtn { color: rgb(255 255 255 / .7); }
 .pettallnote { margin: 0; font-size: 12.5px; color: rgb(255 255 255 / .78); }
 @media (max-width: 359px) { .pettall .pettallover .petroundico { width: 38px; height: 38px; } .pettallsay { bottom: 78px; } }
-#pet-side:empty { display: none; }
+#pet-side:empty, #pet-tree:empty { display: none; }
+.pettalentlead { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pettalentlead > span { display: grid; gap: 3px; min-width: 0; }
+.pettalentlead small { color: var(--muted); }
+.pettalentlead .btn { flex: none; }
 .pettallside { display: grid; gap: 12px; }
 .pettallside .pethead { padding: 0; }
 .petsideplace { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding-top: 12px; border-top: 1px solid var(--line); min-width: 0; }
@@ -2470,7 +2474,19 @@ dialog.dlg.petcalldlg { width: min(540px, calc(100vw - 24px)); }
 .pettallside .pethudchip { display: inline-flex; align-items: center; gap: 5px; height: 28px; line-height: 28px; padding: 0 11px; background: color-mix(in srgb, var(--text) 8%, transparent); color: var(--text); font-size: 13px; }
 .pettallside .pethudchip .petico { width: 13px; }
 @media (min-width: 960px) {
-  #home-bichinho.petwide.pettallwide { grid-template-columns: auto minmax(0, 1fr); }
+  /* a ficha em cima e a tela embaixo dela, à direita da cena; a árvore dos talentos abre embaixo de tudo, na largura toda */
+  #home-bichinho.petwide.pettallwide { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto 1fr auto; }
+  .pettallwide #pet-content { display: contents; }
+  .pettallwide #pet-tip { grid-row: 1; }
+  .pettallwide #pet-top { grid-column: 1; grid-row: 2 / span 2; }
+  .pettallwide #pet-side { grid-column: 2; grid-row: 2; min-width: 0; }
+  .pettallwide .petcol { grid-column: 2; grid-row: 3; }
+  .pettallwide #pet-tree { grid-column: 1 / -1; grid-row: 4; }
+  .pettallwide #pet-diary-feedback { grid-column: 1 / -1; grid-row: 5; }
+  /* com a árvore aberta, as colunas param no pé da cena e rolam por dentro: um diário comprido empurrava a árvore para longe */
+  .pettallwide.pet-talent-open .petcol:not([hidden]) { align-self: stretch; contain: size; min-height: 340px; display: flex; flex-direction: column; }
+  .pettallwide.pet-talent-open .petcolpane { flex: 1; min-height: 0; overflow-y: auto; margin: -3px -6px 12px; padding: 3px 6px 6px; scrollbar-width: thin; }
+  .pettallwide.pet-talent-open .petcolpane:empty { display: none; }
   .pettallwide #pet-top { position: sticky; top: 12px; }
   .pettallwide .petcard.pettall { background: none; border: 0; box-shadow: none; }
   .pettallwide .pettall .petscene { border-radius: 22px; box-shadow: 0 18px 40px rgb(0 0 0 / .35); }
@@ -2565,9 +2581,10 @@ dialog.dlg.petcalldlg { width: min(540px, calc(100vw - 24px)); }
 .petchatitemhead p, .petchatitembonus { margin: 4px 0; }
 .petchatitemhead p span { white-space: nowrap; }
 
-#pet-bar { scroll-margin-block: 12px 80px; }
+.petcol, .petcolbar { scroll-margin-block: 12px 80px; }
+#pet-tree { scroll-margin-top: 12px; }
 .petmoresub button { white-space: nowrap; }
-@media (max-width: 520px) { #pet-bar .petmoresub button { padding-inline: 5px; } }
+@media (max-width: 520px) { .petcolbar .petmoresub button { padding-inline: 5px; } }
 .petchangelogentry { padding-block: 10px; }
 .petchangelogentry + .petchangelogentry { border-top: 1px solid var(--line); }
 .petchangelogentry h4 { margin: 0 0 4px; font-size: 14px; }
