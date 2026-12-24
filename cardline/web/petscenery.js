@@ -155,6 +155,61 @@ const petScenery = (() => {
     return {water, air};
   }
 
+  function desert(props) {
+    const find = kind => props.find(o => o.kind === kind);
+    const pond = find('pond'), column = find('boulder'), sign = find('sign'), palm = find('palm');
+    column.approach = [column.x,column.y+4];
+    column.approachByAct = {esconder:[column.x,column.y-6], treinar:[column.x-13,column.y]};
+    column.climbHeight = 25;
+    sign.approach = [sign.x-14,sign.y];
+    palm.approach = [palm.x-9,palm.y-2];
+
+    function water(c,t) {
+      c.save();
+      // A queda segue a inclinação do canal. O reflexo termina antes das duas margens.
+      c.fillStyle = '#c2f4bb';
+      for (let i=0;i<3;i++) {
+        const h = (t*2+i*5)%13;
+        c.fillRect(169-Math.floor(h/3),247+h,1,2);
+      }
+      for (let i=0;i<5;i++) {
+        const x=137+(i*13)%27+Math.round(2*Math.sin(t*.26+i));
+        c.fillStyle = i%2 ? '#51c597' : '#8fdfab';
+        c.fillRect(x,267+i*4,3+(i+t)%4,1);
+      }
+      const age=t-pond.sippedAt;
+      if (age>=0 && age<13) {
+        c.fillStyle='#ddffcc';
+        for (let i=0;i<20;i++) {
+          const a=i*Math.PI/10;
+          c.fillRect(Math.round(pond.x+2+(2+age*.46)*Math.cos(a)),Math.round(pond.y+3+(1+age*.2)*Math.sin(a)),1,1);
+        }
+      }
+      c.restore();
+    }
+
+    function air(c,t,moving) {
+      // O escaravelho deixa a margem quando o pet chega e volta pelo mesmo caminho.
+      const tick=moving?t:0, age=tick-pond.arrivedAt;
+      const flee=moving && age>=0 && age<64 ? Math.sin(Math.PI*age/64) : 0;
+      const x=145+Math.round(5*Math.sin(tick*.06)+12*flee);
+      const y=246+Math.round(2*Math.cos(tick*.11)-19*flee);
+      c.save();
+      c.fillStyle='#552d28';
+      c.fillRect(x-2,y-1,5,3); c.fillRect(x-1,y-2,3,5);
+      const step=Math.floor(tick/2)%2;
+      for (const side of [-1,1]) {
+        c.fillRect(x+side*3,y-1-step,1,1);
+        c.fillRect(x+side*3,y+2-step,1,1);
+      }
+      c.fillStyle='#147369'; c.fillRect(x-1,y-1,3,3);
+      c.fillStyle='#64e4b4'; c.fillRect(x-1,y-1,1,2);
+      c.fillStyle='#ffd267'; c.fillRect(x+1,y,1,1);
+      c.restore();
+    }
+    return {water,air};
+  }
+
   function glacier(props) {
     const byKind = kind => props.find(o => o.kind === kind);
     const shore = byKind('frozenpond'), rock = byKind('boulder'), ice = byKind('icecrystal');
@@ -586,7 +641,7 @@ const petScenery = (() => {
         floor.beginPath(); floor.moveTo(-rx,-23); floor.lineTo(rx,-28);
         floor.lineTo(rx+44,-5); floor.lineTo(54,33); floor.lineTo(-rx,2);
         floor.closePath(); floor.fill(); floor.restore();
-      } else if (obj.role !== 'railing') for (const [radius, alpha] of [[1.8, .18], [1, .32]]) {
+      } else if (obj.role !== 'railing' && key !== 'dunas') for (const [radius, alpha] of [[1.8, .18], [1, .32]]) {
         floor.fillStyle = 'rgba(16,26,30,' + alpha + ')';
         floor.beginPath(); floor.ellipse(x, y, rx * radius, ry * radius, 0, 0, Math.PI * 2); floor.fill();
       }
@@ -602,7 +657,7 @@ const petScenery = (() => {
       props.push({kind: role, x: x * sx, y: y * sy, contact: [x * sx, y * sy],
         approach: approach && [approach[0] * sx, approach[1] * sy]});
     }
-    const shore = key === 'geleira' ? glacier(props) : key === 'pantano' ? marsh(props) : null;
+    const shore = key === 'dunas' ? desert(props) : key === 'geleira' ? glacier(props) : key === 'pantano' ? marsh(props) : null;
     const yard = key === 'pedreira' ? quarry(props) : null;
     const cave = key === 'gruta' ? cavern(props) : null;
     const summit = key === 'pico' ? peak(props) : null;

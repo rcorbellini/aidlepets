@@ -1,5 +1,9 @@
 # A arte do bichinho (a bíblia de arte)
 
+## Cenários a partir de 24/12/2026
+
+A direção aprovada é **Dunas · Estudo 2**. Para uma base nova ou revista, siga a [revisão visual](revisao-cenarios/README.md) e o [ensaio de produção](cenarios-producao.md). Use formas amplas e luz em planos, piso calmo e detalhes nas bordas. Desenhe em 376 × 600 para o campo lógico de 188 × 300. Cada bioma conserva suas cores e seu marco. As pinturas descritas nos registros anteriores documentam as versões existentes.
+
 Na [Geleira](cenas-modulares.md#geleira), o arco de gelo enquadra as cascatas. As placas de gelo e o pinguim se movem na lateral direita, fora do centro da defesa.
 
 No [Pântano](cenas-modulares.md#pântano), a névoa e os vagalumes ficam nas margens. A clareira entre as pontes continua livre para a defesa.
@@ -26,7 +30,7 @@ marcada como **proposta**.
 
 ## Paisagem modular do Bosque, 18/12/2026
 
-A Clareira do Ent abre a nova família de cenários naturalistas. O carvalho de raízes abertas domina o alto à esquerda, a cascata corre pela direita até o poço e a clareira mantém contraste baixo para a luta. Agulhas azul-petróleo, copas âmbar, relva de musgo e pedras ocre recebem luz quebrada de cima à esquerda. A referência artística da fábrica está em art/bosque/clareira.png, fora deste repositório. A interface fica fora das referências de geração.
+A Clareira do Ent foi a referência original do Bosque. O carvalho de raízes abertas domina o alto à esquerda, a cascata corre pela direita até o poço e a clareira mantém contraste baixo para a luta. Agulhas azul-petróleo, copas âmbar, relva de musgo e pedras ocre recebem luz quebrada de cima à esquerda. A referência artística da fábrica está em art/bosque/clareira.png, fora deste repositório. A interface fica fora das referências de geração.
 
 Desenhe o terreno completo sob cada objeto. Separe base, volumes de folhagem e cachos. As flores têm grupos próprios, a água tem quadros e as pedras têm contato e sombra. Planeje a parte escondida e confira o que aparece no afastamento máximo. As peças da fábrica continuam individuais dentro do atlas. Consulte [o contrato e a conferência](cenas-modulares.md).
 
@@ -2817,7 +2821,7 @@ recebe tratamento mais intenso e conserva a silhueta do chefão local na versão
 
 ## Enseada do Kraken e atores da fábrica • 18/12/2026
 
-A [Praia](bichinho-lore/lugares/praia.md) segue a pixel art naturalista da Clareira do Ent. Na grade 376 × 600, o coqueiro tem tronco fixo e cinco grupos de folhas. A arrebentação corre em 16 quadros a 8 Hz. A simulação continua dona dos pés na luta. No passeio, os contatos na margem guiam o banho. Consulte [o fluxo de importação](cenas-modulares.md).
+A [Praia](bichinho-lore/lugares/praia.md) foi criada com a Clareira do Ent como referência original. Na grade 376 × 600, o coqueiro tem tronco fixo e cinco grupos de folhas. A arrebentação corre em 16 quadros a 8 Hz. A simulação continua dona dos pés na luta. No passeio, os contatos na margem guiam o banho. Consulte [o fluxo de importação](cenas-modulares.md).
 
 Para trabalhar poses, use a skill receber-ator. O compositor de bichinhos lê peças com âncoras por quadro. A pinça ou a boca determina a saída de um projétil. Monstros e chefões têm relógios e planos próprios. Confira a antecipação, a saída, o contato e a recuperação contra os tempos da luta. A prova do caranguejo fica na fábrica, fora do catálogo de espécies.
 

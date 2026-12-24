@@ -31,14 +31,19 @@ def test_scene_bundle(place):
         assert len(plan["stream"]["frames"]) == 16
     else:
         assert plan["instances"]
-        assert plan["size"] == [1024, 1536]
+        assert plan["size"] == ([376, 600] if place == "dunas" else [1024, 1536])
         assert plan["rects"]["terrain"][2:] == plan["size"]
         objects = {
             name
             for name, _, _ in plan["instances"]
             if plan["assets"][name]["role"] != "glow"
         }
-        if place == "pico":
+        if place == "dunas":
+            assert objects == {"column", "obelisk", "palm"}
+            assert {plan["assets"][key]["role"] for key in objects} == {"sign", "palm", "boulder"}
+            assert {c["role"] for c in plan["contacts"]} == {"pond", "statue", "flower"}
+            assert [p["role"] for p in plan["assets"]["palm"]["parts"]] == ["fixed"] + ["leaf"] * 5
+        elif place == "pico":
             assert objects == {
                 "rail",
                 "granite",
