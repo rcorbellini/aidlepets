@@ -191,17 +191,25 @@ está (o dono: "a landing page tá boa, não mexe nela").
 - **A cena não muda:** nem o tamanho, nem a moldura (no computador, 540 × 862; no celular, a largura do cartão). O
   conteúdo dela é mídia e fica igual nos dois temas, inclusive as pílulas por cima (papel claro com contorno) e o menu de
   cinco quando fica por cima da cena.
-- **O computador largo (1600 px ou mais), nos lugares em pé:** três colunas, a ficha e o menu à esquerda (300 a 360 px),
-  a cena no meio e o conteúdo à direita com o resto da largura, até 1720 px. A ficha e a cena ficam presas no alto: o
-  menu não some quando a lista é longa (a reclamação de antes: em 1920, a página ocupava 1220 px, a cena deixava um vão
-  embaixo e o menu ficava no meio da coluna da direita; a sugestão #27 pedia "a interface maior"). Entre 960 e 1599 px
-  continua em duas colunas: em 1440, a terceira coluna deixava o mapa com 436 px, menor que os 630 de antes. Os lugares
-  baixos e a Ficha de talentos seguem como eram (largura de 1220 px), para a cena não mudar de escala; na de talentos, só o
-  mapa passa dessa largura.
-  **Todo filho do `#pet-content` precisa de coluna e linha no `campo.css`:** nessa largura ele é `display: contents`, e quem
-  fica sem lugar cai na primeira vaga da grade. Foi assim que o Chat subiu para cima da ficha e empurrou a cena
-  (23/12/2026). Confira as sub-abas de Mais também em 1600 px, não só a tela inicial.
-  O chat desce até o pé da cena (o dono, 24/12/2026), e só a lista de mensagens rola.
+- **O computador largo (1600 px ou mais), nos lugares em pé:** a ficha e o menu à esquerda (300 a 360 px), a cena no meio
+  e o conteúdo à direita. A ficha e a cena ficam presas no alto: o menu não some quando a lista é longa (a sugestão #27
+  pedia "a interface maior"). Entre 960 e 1599 px são duas colunas: em 1440, a terceira deixava o mapa com 436 px. Os
+  lugares baixos seguem com 1220 px, para a cena não mudar de escala.
+  - **A ficha tem a altura da cena** (o dono, 24/12/2026: "ficar com o tamanho de altura igual ao da sena central"): o menu no
+    pé, uma barra por linha e a última fala do chat em até quatro linhas. A altura vem de `--petsceneh` (o `petFit`). Na
+    janela mais baixa que a cena, vale a altura da janela: presa no alto, uma ficha maior esconderia o menu.
+  - **Uma coluna por botão aberto** (o dono, 24/12/2026: "transformar os botões ali em toggle podendo selecionar a quantidade
+    de coluna que caberia"): cada coluna de conteúdo pede 500 px, então cabem duas a partir de 2004 px, três a partir de
+    2524 e quatro a partir de 3044 (`petColMax`). O botão abre e fecha a dele, na ordem do menu; sem vaga, a nova entra no
+    lugar da mais antiga, e a última aberta não fecha. Onde só cabe uma, o menu escolhe, como sempre. Código que pergunta
+    "essa tela está à vista?" usa `petSees(botão, sub-aba)`, e não o `petTab`, que é só o último botão tocado.
+  - **A ficha e a cena nunca mudam de lugar** (o dono, 24/12/2026: "a coluna dos menus ali não pode fica mudando de lugar"). A
+    árvore dos talentos abre embaixo, na largura toda (`#pet-tree`), e a coluna da Ficha mostra os pontos, o "Ver a árvore",
+    o poder e os combos. Com ela aberta, as colunas param no pé da cena e rolam por dentro. Vale a partir de 960 px.
+  - **Todo filho do `#pet-content` precisa de lugar na grade:** no computador ele é `display: contents`, e quem fica sem lugar
+    cai na primeira vaga. Foi assim que o Chat subiu para cima da ficha e empurrou a cena (23/12/2026). Tela nova entra numa
+    `.petcol`. Confira em 1600, 1920 e 2560 px, com as sub-abas de Mais e a de Talentos.
+  - O chat desce até o pé da cena (o dono, 24/12/2026), e só a lista de mensagens rola.
 - **As fontes:** [Papaya Plaza Game UI, de Anni Runge](https://dribbble.com/shots/27831571-Papaya-Plaza-Game-UI) (a
   referência do dono: a moldura em duas camadas, a sombra dura, o botão com a faixa de baixo, as abas de fichário e o
   item com ícone num quadrado; não veio a caixa alta pixel em todo o texto, que não aguenta o português longo do jogo),
