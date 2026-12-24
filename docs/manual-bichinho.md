@@ -316,8 +316,9 @@ como falha. Com **Sozinho** ligado, ele treina sem o mini jogo e a nota sai do f
 
 ### O treinador
 Na ficha, o treinador mede uma rodada de 30 segundos de **ataque** (o dano por segundo, os críticos, o dano médio de cada
-golpe e de cada poder e de quantos em quantos segundos o poder sai) ou de **defesa** (o que ele leva, esquiva e segura),
+golpe e de cada poder, de quantos em quantos segundos o poder sai e, separado, o dano da habilidade do talento) ou de **defesa** (o que ele leva, esquiva e segura),
 sem gastar nada. O treinador nunca cai: a rodada vai sempre até o fim, e o dano por segundo é o que se sustenta.
+A habilidade pode não sair numa rodada: é ele quem escolhe a hora, e na defesa ele só se defende e não a usa.
 Use antes e depois de trocar um item ou um talento: o número de "poder do equipamento" sozinho não diz se a luta melhorou.
 
 ### O Elixir do molde

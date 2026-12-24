@@ -23996,7 +23996,9 @@ function petMeterHtml(r, m) {  // o painel do treino: três números grandes, de
     ? tile('DPS', petBig(m.dps), 'dano por segundo') + tile('Dano total', petBig(m.dano, 0)) + tile('Críticos', nint(m.criticos), `${petShare(m.crit_pct)} dos acertos`)
     : tile('DPS levado', petBig(m.dps), 'dano por segundo') + tile('Vida', `${nint(m.vida)}<small>/${nint(hp)}</small>`, m.caiu != null ? `caiu aos ${petDec(m.caiu)} s` : petShare(m.vida / hp))
       + tile('Esquivas', nint(m.erros), `${petShare(m.esquiva_pct)} dos golpes`);
-  const parts = [['Golpe', m.golpe, atk ? 'com os críticos' : 'as bolas'], [atk ? 'Arcano' : 'Poder', m.arcano, atk ? `o poder: ${F[0].power_label}` : `o dele: ${F[1].power_label}`],
+  const K = atk && r.skill, kHit = K ? m.habilidade_golpe : 0, kPow = K ? m.habilidade - kHit : 0;  // o dano da habilidade sai do golpe e do arcano: cada dano numa barra só
+  const parts = [['Golpe', Math.max(0, m.golpe - kHit), atk ? 'com os críticos' : 'as bolas'], [atk ? 'Arcano' : 'Poder', Math.max(0, m.arcano - kPow), atk ? `o poder: ${F[0].power_label}` : `o dele: ${F[1].power_label}`],
+    ...(K ? [[K.label, m.habilidade, m.habilidade_usos ? `saiu ${plural(m.habilidade_usos, 'vez', 'vezes')}` : m.t >= r.replay.time ? 'não saiu' : 'a habilidade']] : []),
     ...(atk ? [['Efeito', m.efeito, 'queima e sangria']] : [])];  // o treinador não tem elemento: na defesa, nada fica
   const top = Math.max(1, m.dano);
   const each = v => v == null ? '–' : nint(v);  // a média de cada golpe e de cada poder (a sugestão #52 da caixa)
@@ -24021,7 +24023,7 @@ const PET_NIGHT_RANKS = [['dano', 'Mais dano', 'desafiar', 'o dano causado'], ['
   ['curado', 'Mais cura', 'curandeiro', 'a vida que voltou']];
 const PET_NIGHT_KIND = { golpe: ['Golpe', 'o comum'], critico: ['Crítico', 'o golpe forte'], guardado: ['Golpe guardado', 'em quem defendia'],
   salto: ['Salto', 'o golpe de chegada'], poder: ['Poder', 'o arcano'], combo: ['Combo', 'soltou junto'], fogo: ['Efeito', 'queima e sangria'],
-  espinhos: ['Espinhos', 'o que voltou'], areia: ['Areia', 'a areia que fecha'] };
+  habilidade: ['Habilidade', 'a do talento'], espinhos: ['Espinhos', 'o que voltou'], areia: ['Areia', 'a areia que fecha'] };
 const petNightWho = p => p.owner ? petOwner(p.owner) : 'Outra conta';
 // o bichinho em destaque e a conta discreta ao lado (09/12/2026, o dono: "em vez do nome da conta deveria ter o nome do
 // bichinho, pode até ter de forma mais discreta a conta do lado"); o bichinho é o que mais lutou pela conta na Noite
@@ -24035,7 +24037,7 @@ function petNightPanelHtml(R, p) {  // o painel de uma conta na Noite: o mesmo d
     <span class="petstatbar" aria-hidden="true"><i style="width:${(v / top * 100).toFixed(1)}%"></i></span><b class="num">${petBig(v, 0)}</b></li>`; }).join('')}</ul>` : '';
   const pets = (p.pets || []).map(x => x.name).filter(Boolean);
   const rows = [['Curado', nint(p.curado)], ['Poderes', nint(p.poderes)], ['Dano por poder', p.por_poder == null ? '–' : nint(p.por_poder)],
-    ['Combos', nint(p.combos)], ['Quedas', nint(p.quedas)], ['Tempo de pé', `${nint(Math.round(p.vivo / 60))} min`],
+    ...(p.usos ? [['Habilidade usada', plural(p.usos, 'vez', 'vezes')]] : []), ['Combos', nint(p.combos)], ['Quedas', nint(p.quedas)], ['Tempo de pé', `${nint(Math.round(p.vivo / 60))} min`],
     ['Ciclos', `${nint(p.ciclos)} de ${nint(R.cycles)}`], ...(pets.length ? [['Lutou', esc(pets.join(', '))]] : [])];
   const tag = [`${p.rank}º do placar`, ...(p.champion ? ['campeã'] : []), ...(p.ok ? [] : ['sem o baú'])].join(' · ');
   // o prêmio de quem está tocado (10/12/2026, o dono: "na hora de selecionar o primeiro e o terceiro no pódio podia mostrar

@@ -1318,6 +1318,9 @@ aqui fica a história de cada tela.
   Desde 09/12/2026 (a sugestão #52), o treinador nunca cai, e a lista ganha o dano médio por golpe, por poder e a
   recarga do poder; os números grandes do quadro saem curtos (`petBig`: "584 mil", "17,6 mi") para caberem em três
   colunas no celular.
+  Desde 23/12/2026 (o dono), quem tem a habilidade do talento ganha uma barra com o nome dela, entre o arcano e o efeito,
+  com quantas vezes saiu ("não saiu", se a rodada acabou sem ela). O dano dela sai do golpe e do arcano: cada dano fica
+  numa barra só. O resultado da Noite faz igual, na barra **Habilidade**.
 - **O resultado da Noite da Arena** (09/12/2026, o dono: "um painel semelhante a esse do treinador Apito por jogador e um
   ranking de quem causou mais dano, quem tankou mais, quem curou mais"): o botão **Resultado da Noite de dd/mm**
   (`ghost`, com o ícone da taça) no bloco da Noite, embaixo da Arena, abre o diálogo (`openNightReport`). Em cima, os
