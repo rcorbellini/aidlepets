@@ -5251,9 +5251,11 @@ function petPlan(a, W) {  // escolhe o que fazer agora
           plan.swim = true; x = o.contact[0] - 12; y = o.contact[1] - 24;
         }
       }
-      if (o.approach) {
-        x = o.approach[0] - PET_S / 2;
-        y = o.approach[1] - PET_S;
+      // Para se esconder, contorne a peça em vez de parar na face de escalada.
+      const approach = o.approachByAct?.[act] ?? o.approach;
+      if (approach) {
+        x = approach[0] - PET_S / 2;
+        y = approach[1] - PET_S;
       }
       if (PET.layout.key === 'vulcao' && PET.layout.scene) {
         // Aquece do lado da trilha. O carrinho é observado do alto da escada.
