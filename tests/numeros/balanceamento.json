@@ -1187,6 +1187,7 @@
   "0": "golpe",
   "1": "critico",
   "10": "areia",
+  "12": "gosminhas",
   "2": "poder",
   "4": "fogo",
   "5": "combo",
@@ -1341,6 +1342,293 @@
  "petarena.TRIP": 0.6,
  "petarena.TRIP_VULN": 0.5,
  "petarena.ZOOM": 45.0,
+ "petarms.ARMS": {
+  "gelo": {
+   "boss": "mamute",
+   "build": "tanque",
+   "cd": 14.0,
+   "colors": [
+    "#16324a",
+    "#4a90b8",
+    "#e6f9ff",
+    "#9fe8ff"
+   ],
+   "label": "Lança de Gelo",
+   "lore": "Uma ponta da presa do Mamute. Nunca derreteu, nem nas Dunas.",
+   "reach": 1.0,
+   "secs": 4.0,
+   "skill": "Chão gelado",
+   "text": "O chão congela em volta do alvo: quem está ali bate mais devagar.",
+   "unit": "parte",
+   "v": 0.074
+  },
+  "gosmas": {
+   "boss": "reigosma",
+   "build": "arcano",
+   "cd": 15.0,
+   "colors": [
+    "#123a2a",
+    "#2f9e6b",
+    "#c4ffe0",
+    "#7dffb0"
+   ],
+   "label": "Frasco de Gosma",
+   "lore": "Três filhotes da Gosmatriz, que ela não contou.",
+   "reach": 1.0,
+   "secs": 6.0,
+   "skill": "Gosminhas",
+   "text": "Três gosminhas pulam na frente dele e levam os golpes no lugar dele, até estourarem.",
+   "unit": "parte",
+   "v": 0.043
+  },
+  "lingua": {
+   "boss": "saporei",
+   "build": "golpe",
+   "cd": 13.0,
+   "colors": [
+    "#143016",
+    "#3f7d2c",
+    "#ffb3c1",
+    "#e0486b"
+   ],
+   "label": "Chicote-Língua",
+   "lore": "O Sapo-rei tem outra. Esta é a de ir à feira.",
+   "reach": 1.5,
+   "skill": "Puxão",
+   "text": "Puxa para perto quem mais ameaça e o segura ali.",
+   "unit": "segundos",
+   "v": 0.4
+  },
+  "mordida": {
+   "boss": "devoradorrei",
+   "build": "golpe",
+   "cd": 14.0,
+   "colors": [
+    "#0c0c1a",
+    "#34305e",
+    "#c3bdf0",
+    "#c45aff"
+   ],
+   "label": "Garfo do Abismo",
+   "lore": "O Devorador come com ele em dia de visita.",
+   "reach": 1.0,
+   "secs": 1.6,
+   "skill": "Mordida",
+   "text": "Uma mordida no alvo, e por alguns segundos nada cura quem foi mordido.",
+   "unit": "dano",
+   "v": 0.34
+  },
+  "onda": {
+   "boss": "kraken",
+   "build": "arcano",
+   "cd": 13.0,
+   "colors": [
+    "#0b2b3f",
+    "#1478a0",
+    "#9be7ff",
+    "#3ab4ff"
+   ],
+   "label": "Tridente da Maré",
+   "lore": "O Kraken tinha oito. Este é o que ele deixou cair.",
+   "push": 12.0,
+   "reach": 0.95,
+   "secs": 3.0,
+   "skill": "Onda",
+   "text": "Uma onda empurra quem está em volta e deixa todos com os passos pesados.",
+   "unit": "parte",
+   "v": 0.13
+  },
+  "pisao": {
+   "boss": "golem",
+   "build": "tanque",
+   "cd": 14.0,
+   "colors": [
+    "#2a2622",
+    "#6f6559",
+    "#ded6c8",
+    "#5ae2d2"
+   ],
+   "label": "Marreta do Colosso",
+   "lore": "O dedo mindinho do Golem Colossal, com cabo.",
+   "reach": 0.8,
+   "skill": "Pisão",
+   "text": "Uma pancada no chão que atordoa quem está em volta dele.",
+   "unit": "segundos",
+   "v": 0.26
+  },
+  "raizes": {
+   "boss": "ent",
+   "build": "tanque",
+   "cd": 14.0,
+   "colors": [
+    "#23170b",
+    "#6b4a1f",
+    "#c9e08a",
+    "#5adc5a"
+   ],
+   "label": "Cajado de Raízes",
+   "lore": "O Ent Ancião o deu de bom grado. Os outros, não.",
+   "reach": 1.1,
+   "skill": "Raízes",
+   "text": "Raízes sobem do chão e prendem quem está em volta do alvo no lugar.",
+   "unit": "segundos",
+   "v": 0.55
+  },
+  "sopro": {
+   "boss": "dragao",
+   "build": "tanque",
+   "cd": 14.0,
+   "colors": [
+    "#3a0f05",
+    "#c2410c",
+    "#ffd9a0",
+    "#ff5a3a"
+   ],
+   "label": "Sopro Engarrafado",
+   "lore": "Um suspiro do Dragão, bem arrolhado. Ainda está quente.",
+   "reach": 0.95,
+   "skill": "Baforada",
+   "text": "Uma baforada no rosto do alvo: por um instante, ele não consegue bater.",
+   "unit": "segundos",
+   "v": 0.36
+  },
+  "trovao": {
+   "boss": "avetrovao",
+   "build": "arcano",
+   "cd": 15.0,
+   "colors": [
+    "#1e2a5a",
+    "#3f63c9",
+    "#cfe0ff",
+    "#ffe23a"
+   ],
+   "delay": 1.2,
+   "label": "Cetro do Trovão",
+   "lore": "O topo do poleiro da Ave-trovão, onde caíram todos os raios que ela não quis.",
+   "radius": 1.6,
+   "reach": 1.0,
+   "skill": "Raio do céu",
+   "text": "Chama um raio no ponto do alvo: cai um instante depois e pega quem estiver em volta. Quem anda rápido sai de baixo.",
+   "unit": "dano",
+   "v": 0.85
+  },
+  "veneno": {
+   "boss": "escorpiao",
+   "build": "golpe",
+   "cd": 14.0,
+   "colors": [
+    "#3a2408",
+    "#a8691c",
+    "#f6dc9a",
+    "#9be04a"
+   ],
+   "label": "Agulha das Dunas",
+   "lore": "Fina como um fio de areia. O Escorpião-rei tem muitas.",
+   "reach": 0.9,
+   "secs": 4.0,
+   "skill": "Ferroada",
+   "text": "Espinhos envenenados em quem está perto: o veneno pinga por alguns segundos.",
+   "unit": "dano",
+   "v": 0.72
+  },
+  "vento": {
+   "boss": "grifo",
+   "build": "golpe",
+   "cd": 14.0,
+   "colors": [
+    "#243447",
+    "#5f7f9e",
+    "#f4fbff",
+    "#ffd45a"
+   ],
+   "label": "Catavento do Grifo",
+   "lore": "Gira sozinho, e o que vem na direção dele muda de ideia.",
+   "reach": 1.2,
+   "secs": 4.0,
+   "skill": "Desvio",
+   "text": "O vento gira em volta dele e desvia uma parte da força de todo poder que chega.",
+   "unit": "parte",
+   "v": 0.13
+  },
+  "vulto": {
+   "boss": "sombra",
+   "build": "golpe",
+   "cd": 15.0,
+   "colors": [
+    "#12081f",
+    "#3b1d5e",
+    "#b79be0",
+    "#c45aff"
+   ],
+   "label": "Adaga do Breu",
+   "lore": "Cortada do escuro da Gruta; de dia, quase não se acha a lâmina.",
+   "reach": 1.0,
+   "skill": "Sumiço",
+   "text": "Some no breu: o golpe de ninguém o acha. O poder ainda acha.",
+   "unit": "segundos",
+   "v": 0.43
+  }
+ },
+ "petarms.CEIL": 2.0,
+ "petarms.COVIL_CHANCE": 0.01,
+ "petarms.FIRST": 3.0,
+ "petarms.FLAWS": {
+  "1": 1,
+  "2": 3,
+  "3": 3,
+  "4": 1
+ },
+ "petarms.FLOOR": 0.25,
+ "petarms.GROW": 0.7,
+ "petarms.NOTCHES": {
+  "fundo": {
+   "cd": 1.15,
+   "cost": 1.0,
+   "label": "Fundo",
+   "power": 1.12,
+   "text": "12% mais força, e recarrega 15% mais devagar."
+  },
+  "leve": {
+   "cd": 1.0,
+   "cost": 0.7,
+   "label": "Leve",
+   "power": 0.92,
+   "text": "Gasta 30% menos garra, com 8% menos força."
+  },
+  "ligeiro": {
+   "cd": 0.85,
+   "cost": 1.0,
+   "label": "Ligeiro",
+   "power": 0.88,
+   "text": "Recarrega 15% mais depressa, com 12% menos força."
+  }
+ },
+ "petarms.QUALITY": {
+  "0": 0.8,
+  "100": 1.2,
+  "25": 0.9,
+  "50": 1.0,
+  "75": 1.1
+ },
+ "petarms.RUNGS": {
+  "100": 4,
+  "25": 1,
+  "50": 2,
+  "75": 3
+ },
+ "petarms.SLIP": 0.1,
+ "petarms.SLIP_LATE": 3.0,
+ "petarms.SWING": {
+  "calor": 0.45,
+  "chuva": 0.45,
+  "dia": 0.2,
+  "neve": 0.6,
+  "nevoa": 0.3,
+  "noite": 0.2,
+  "sol": 0.3,
+  "tempestade": 0.6,
+  "vento": 0.3
+ },
  "petbirth.AXIS_FIT": {
   "arena": [
    [
