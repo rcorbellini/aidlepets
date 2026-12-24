@@ -80,16 +80,17 @@ def duel(pool, a) -> None:
 
 
 def _wall(args):
-    build, element, place, arm = args
+    build, element, place, seed, arm = args
     import bichinho_muro as MU
-    row, st, items = AB.make(**dict(E.cell(build, element, LEVEL), seed=7, **({"arm": arm} if arm else {})))
+    row, st, items = AB.make(**dict(E.cell(build, element, LEVEL), seed=seed, **({"arm": arm} if arm else {})))
     return MU.wall(place, MU.fighter(row, st, items, AB.NOW, place))
 
 
 def defense(pool, a) -> None:
-    """O muro sozinho, em três lugares do caminho, no Forte e na caça: o quanto o nível que ele segura muda, em %. O que passa de
-    um ponto a mais no muro de 400 já é um dia de farm."""
-    keys = [(b, e, x) for x in a.lugares for b in E.BUILDS for e in pet.WHEEL]
+    """O muro sozinho, na caça e no Forte: o quanto o nível que ele segura muda, em %, na média de `--sortes` bichinhos por célula.
+    O muro do tanque na caça depende muito da sorte: o Catavento, que não sai na defesa, é o controle. O que ele "muda" é só sorte, e
+    diferença menor que essa não diz nada."""
+    keys = [(b, e, x, 7 + 10 * s) for x in a.lugares for b in E.BUILDS for e in pet.WHEEL for s in range(a.sortes)]
     base = dict(zip(keys, pool.map(_wall, [(*k, None) for k in keys])))
     print("o muro sem arma: " + "  ".join(f"{x} {statistics.mean(v for k, v in base.items() if k[2] == x):.0f}" for x in a.lugares), flush=True)
     for key in a.armas:
@@ -114,7 +115,8 @@ def _boss(args):
 
 def bosses(pool, a) -> None:
     """O chefão de evento (nivelado): o dano de um bichinho sozinho e o de um time de cinco, todos com a mesma arma, em vezes o de
-    sem arma. O time mostra se o controle de muitas armas prende o chefão."""
+    sem arma. O time mostra se o controle de muitas armas prende o chefão. O `soma` é o que muda no dano das três builds juntas: no
+    400 o tanque tira perto de um quarentavo do que o golpe tira, e um +30% só dele não é quase nada na luta."""
     from cardline import petdefense, petreunion
     places = [x for x in petdefense.BOSSES if x in petreunion.ROLE_OF]
     for n in (1, 5):
@@ -127,7 +129,8 @@ def bosses(pool, a) -> None:
                 rel = {k: 100 * (got[k] / base[k] - 1) for k in keys}
                 by = {x: statistics.mean(v for k, v in rel.items() if k[0] == x) for x in places}
                 top = max(by, key=by.get)
-                print(f"{n} {key:8} {point:8} média {statistics.mean(rel.values()):+5.1f}% | " + "  ".join(
+                print(f"{n} {key:8} {point:8} média {statistics.mean(rel.values()):+5.1f}%  soma "
+                      f"{100 * (sum(got.values()) / sum(base.values()) - 1):+5.1f}% | " + "  ".join(
                     f"{b[:3]} {statistics.mean(v for k, v in rel.items() if k[1] == b):+5.1f}" for b in E.BUILDS)
                     + f" | mais em {top} {by[top]:+.0f}%, menos em {min(by, key=by.get)} {min(by.values()):+.0f}%", flush=True)
 
@@ -142,6 +145,7 @@ def main() -> None:
     p.add_argument("--pontos", type=lambda s: s.split(","), default=list(POINTS))
     p.add_argument("--lutas", type=int, default=4, help="as lutas de cada par do duelo (324 pares)")
     p.add_argument("--lugares", type=lambda s: s.split(","), default=["pico", "bosque", "forte", "praca", "abismo"])
+    p.add_argument("--sortes", type=int, default=6, help="os bichinhos de cada célula no muro")
     p.add_argument("--sementes", type=int, default=2, help="as sementes de cada luta de chefão")
     p.add_argument("--procs", type=int, default=14)
     p.add_argument("--mexe", action="append", default=[], help="ARMA.CAMPO=VALOR, só nesta rodada")

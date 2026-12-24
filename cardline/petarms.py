@@ -1,6 +1,6 @@
 """As armas (24/12/2026, o pedido do dono): o oitavo lugar do bichinho, só lendárias, cada uma com a habilidade de um chefão.
 
-O dono: "a arma não é para ficar mais forte, é para abrir uma habilidade nova [...] situacional, nenhuma soberana". A arma não
+O dono: "a habilidade traz uma mecânica nova" e "não pode haver um item onde ele é soberano como um todo". A arma não
 soma força nem Poder (como a relíquia): ela traz uma habilidade que sai sozinha, custa `COST` do poder em garra e tem a recarga
 dela. Ela conta como uma peça do conjunto.
 
