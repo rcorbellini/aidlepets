@@ -155,6 +155,68 @@ const petScenery = (() => {
     return {water, air};
   }
 
+  function quarry(props) {
+    const stone = props.find(o => o.kind === 'blocks');
+    const pick = props.find(o => o.kind === 'pickaxe');
+    // A frente do bloco recebe os pés. O pet sobe até a face de cima.
+    for (const o of props) if (o.obj) {
+      o.approach = [o.x, o.y + 7];
+      o.climbHeight = 24;
+    }
+    function angle(role,t,moving) {
+      if (!moving) return 0;
+      if (role === 'hoist') return .044*Math.sin(t*Math.PI/26);
+      const k = t-pick.arrivedAt;
+      if (!(k>=0 && k<30)) return 0;
+      const beat = k%15;
+      return beat<8 ? -.54*beat/8 : beat<11 ? -.54+.32*(beat-8) : .42*(15-beat)/4;
+    }
+    function ground(c,t) {
+      c.save();
+      // Rajadas baixas de pó junto às duas paredes, longe das barras da defesa.
+      for (let i=0; i<34; i++) {
+        const age = (t+i*23)%53;
+        const x = (i%2 ? 134 : 18) + i*11%16 + age*.45;
+        const y = 97+i*31%119 - age*.14 + Math.sin((age+i)/4);
+        c.globalAlpha = .51*Math.sin(age*Math.PI/53);
+        c.fillStyle = i%3 ? '#fff1bc' : '#ab6331';
+        c.fillRect(Math.round(x),Math.round(y),1+i%3,1);
+      }
+      const k = t-pick.arrivedAt, age = k%15-11;
+      if (k<30 && age>=0) {
+        c.globalAlpha = 1-age/5;
+        for (let i=0; i<7; i++) {
+          c.fillStyle = i%2 ? '#ffefaf' : '#8f4829';
+          c.fillRect(149+Math.round((i-3)*(age+1)*.6),62-age*(i%3+2)+age*age,2,1);
+        }
+      }
+      c.restore();
+    }
+    function air(c,t,moving) {
+      // A lagartixa foge pelas lascas e volta depois da escalada.
+      const elapsed = t-stone.arrivedAt;
+      const k = moving ? (elapsed>=0 ? elapsed%196 : (t+95)%196) : 90;
+      const u = Math.max(0,Math.min(1,k/14,(80-k)/19));
+      const run = u>0 && u<1;
+      const x = Math.round(stone.x-26*u), y = Math.round(stone.y-17+8*u+5*Math.sin(Math.PI*u));
+      c.save(); c.translate(x,y); c.scale(k<61 ? -1 : 1,1);
+      const step = run ? k%2 : 0;
+      c.fillStyle='#633f35'; c.globalAlpha=.43; c.fillRect(-5,2,11,1); c.globalAlpha=1;
+      c.fillStyle='#14383e';
+      for (let i=0;i<9;i++) c.fillRect(-3-i,Math.round(Math.sin(i*.55+(moving?t/5:0))*i*.23),1,i<4?2:1);
+      for (const side of [-1,1]) {
+        c.fillRect(-3+side*step,2*side,2,1); c.fillRect(2-side*step,2*side,2,1);
+        c.fillRect(-4+side*step,3*side,2,1); c.fillRect(3-side*step,3*side,2,1);
+      }
+      c.fillRect(-4,-1,9,3); c.fillRect(3,-2,4,3);
+      c.fillStyle='#248684'; c.fillRect(-3,-1,6,2); c.fillRect(4,-2,2,1);
+      c.fillStyle='#a9ddb0'; c.fillRect(-2,-1,4,1);
+      if (!moving || k%40!==8) { c.fillStyle='#ffdc66'; c.fillRect(5,-1,1,1); }
+      c.restore();
+    }
+    return {angle,ground,air};
+  }
+
   function cavern(props) {
     const pool = props.find(o => o.kind === 'cavepool');
     const crystals = props.filter(o => o.kind === 'crystal');
@@ -344,9 +406,17 @@ const petScenery = (() => {
       for (const p of obj.parts) part(floor, p, null, 0);
       floor.restore();
     }
-    const props = plan.instances.filter(([id]) => !['glow','ground'].includes(assets[id].role)).map(([id, x, y], i) => {
+    const rig = plan.instances.filter(([id]) => ['hoist','tool'].includes(assets[id].role));
+    const props = plan.instances.filter(([id]) => !['glow','ground','hoist','tool'].includes(assets[id].role)).map(([id, x, y], i) => {
       const obj = assets[id], [ax, ay] = obj.anchor, [rx, ry] = obj.radius;
-      if (obj.role !== 'railing') for (const [radius, alpha] of [[1.8, .18], [1, .32]]) {
+      if (key === 'pedreira') {
+        // A sombra acompanha a quina dos blocos e a luz que vem do alto à esquerda.
+        floor.save(); floor.translate(x,y);
+        floor.fillStyle = 'rgba(89,47,30,.33)';
+        floor.beginPath(); floor.moveTo(-rx,-23); floor.lineTo(rx,-28);
+        floor.lineTo(rx+44,-5); floor.lineTo(54,33); floor.lineTo(-rx,2);
+        floor.closePath(); floor.fill(); floor.restore();
+      } else if (obj.role !== 'railing') for (const [radius, alpha] of [[1.8, .18], [1, .32]]) {
         floor.fillStyle = 'rgba(16,26,30,' + alpha + ')';
         floor.beginPath(); floor.ellipse(x, y, rx * radius, ry * radius, 0, 0, Math.PI * 2); floor.fill();
       }
@@ -362,6 +432,7 @@ const petScenery = (() => {
       props.push({kind: role, x: x * sx, y: y * sy, contact: [x * sx, y * sy],
         approach: approach && [approach[0] * sx, approach[1] * sy]});
     }
+    const yard = key === 'pedreira' ? quarry(props) : null;
     const cave = key === 'gruta' ? cavern(props) : null;
     const summit = key === 'pico' ? peak(props) : null;
     const woods = key === 'bosque' ? woodland(props) : null;
@@ -380,11 +451,20 @@ const petScenery = (() => {
         for (const p of parts) part(c, p, null, 0);
         c.restore();
       }
+      // O apoio é o pivô da corda ou do cabo. Nenhuma das peças bloqueia o caminho.
+      for (const [id,x,y] of rig) {
+        const {anchor,parts,role} = assets[id];
+        c.save(); c.translate(x,y); c.rotate(yard.angle(role,t,moving));
+        c.translate(-anchor[0],-anchor[1]);
+        for (const p of parts) part(c,p,null,0);
+        c.restore();
+      }
       if (moving) forge?.heat(c, t);
       if (stream) put(c, stream.frames[moving ? Math.floor(t * stream.fps / 8) % stream.frames.length : 0], ...stream.at);
       for (const p of mobile) part(c, p, moving ? t : null, 0);
       c.restore();
       if (moving) woods?.water(c, t);
+      if (moving) yard?.ground(c,t);
       if (moving) cave?.ground(c,t);
       summit?.ground(c, t, moving);
     }
@@ -462,7 +542,7 @@ const petScenery = (() => {
       c.restore();
       return true;
     }
-    return {props, ground, draw, path, painted, stall, air: forge?.air ?? woods?.air ?? summit?.air ?? cave?.air};
+    return {props, ground, draw, path, painted, stall, air: forge?.air ?? woods?.air ?? summit?.air ?? cave?.air ?? yard?.air};
   }
   // A Arena também pode estar aberta fora do mapa, inclusive com a animação parada.
   function whenReady(key, redraw) {

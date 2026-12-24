@@ -117,3 +117,17 @@ A margem seca recebe os pés em (151, 754). Os anéis de cada gole surgem junto 
 uv run python scripts/import_scene.py ../asset-factory/runs/gruta/bundle --place gruta
 uv run --with playwright python scripts/qa_scene.py PASTA_DO_QA --place gruta
 ```
+
+## Pedreira
+
+A [receita da encosta](https://github.com/rcorbellini/asset-factory-aidlepets/blob/main/scenes/pedreira.yaml) separa o bloco com ferramentas e o palete amarrado. Os dois ficam nas laterais. A máscara cobre quem passa atrás, e a colisão deixa a frente livre para subir ou vasculhar. Os pés param sete pixels lógicos à frente do apoio e sobem 24 até a face superior.
+
+O pivô da carga suspensa fica no alto da corda. A picareta gira pelo cabo em dois golpes quando o bichinho chega para explorar. As lascas são visuais. A lagartixa sai do bloco na aproximação e volta depois da escalada. No modo de movimento reduzido ela fica tomando sol e a grua para. Compare com a [prévia](https://github.com/rcorbellini/asset-factory-aidlepets/blob/main/examples/pedreira.mp4).
+
+Com a conta de QA já na Pedreira, confira os dois volumes, a aproximação ao vagonete, a picareta, a escalada e a busca na carga.
+
+```bash
+(cd ../asset-factory && PYTHONPATH=. uv run --frozen python scripts/painted_scene.py scenes/pedreira.yaml runs/pedreira)
+uv run python scripts/import_scene.py ../asset-factory/runs/pedreira/bundle --place pedreira
+uv run --with playwright python scripts/qa_scene.py PASTA_DO_QA --place pedreira
+```
