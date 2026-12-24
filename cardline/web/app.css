@@ -1837,7 +1837,9 @@ a.petround { text-decoration: none; }
 .petsky.good { font-weight: 650; background: color-mix(in srgb, var(--rar-lendario) 26%, transparent); }
 .petsky.bad { color: var(--muted); }
 .petarmpicks { grid-column: 1 / -1; min-width: 0; max-height: 190px; overflow-y: auto; }
-.petlairarm .petgearimg { width: 24px; height: 24px; }
+.petlairarm { grid-template-columns: auto minmax(0, 1fr); }  /* a chance embaixo do nome: ao lado, no celular, uma cobria a outra */
+.petlairarm > .petgearimg { grid-row: 1 / 3; width: 36px; height: 36px; border-radius: 0; background: none; }  /* o 12×12 em três vezes */
+.petlairarm > .petgearimg ~ :not(.rowtitle) { grid-column: 2; }
 /* os oito lugares do equipamento, cada um com o
    item (na moldura da raridade) ou o desenho apagado do tipo; tocar abre o baú naquele lugar */
 .petchestbtn { gap: 6px; padding-left: 8px; }

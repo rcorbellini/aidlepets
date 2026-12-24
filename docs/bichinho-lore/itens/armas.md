@@ -39,3 +39,7 @@ raio do Cetro sai no elemento do bichinho, não no da Ave-trovão.
   Chicote, a presa na Lança).
 - As quatro cores de `ARMS[...]["colors"]`: o contorno, o corpo, a luz e o brilho. O brilho é o do golpe em cena.
 - O golpe em cena é o do chefão em ponto pequeno, com a cor do elemento do bichinho onde há dano.
+- As peças no ícone: o raio preso na forquilha (Cetro), a lâmina de fumaça (Adaga), os três braços com ventosas no cabo
+  (Tridente), a brasa atrás do vidro (Sopro), o gancho com broto e as raízes no pé (Cajado), a ponta de gelo (Lança), a língua com
+  a ponta grossa no cabo verde (Chicote), as quatro pás com o miolo dourado (Catavento), o espinho com a gota de veneno (Agulha), os
+  dentes do Devorador (Garfo), a gosminha que espia pela boca do vidro (Frasco) e o núcleo aceso na pedra (Marreta).
