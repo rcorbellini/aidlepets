@@ -1525,6 +1525,15 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
   `petart.sprite` e o desenho do chapéu de explorador nos achados da expedição ficaram no código, sem uso (veja "Os
   problemas conhecidos").
 
+### O saco de Natal da expedição (24/12/2026)
+
+- O dono: "Durante evento de natal o sacos de recompensa da expedição podiam ser saco de presente de natal".
+- **O desenho** (`petGiftSack`, em `petnatal.js`, 24×22, a mesma tela da trouxinha): o saco vermelho e largo no chão, a barra de
+  pelo branco, a corda de ouro e, na boca, um presente azul e a bengala doce. O vermelho é o do presente do chefão; o que separa
+  os dois é a silhueta, redonda contra a caixa.
+- **Onde:** no pino, no cartão do destino e na ficha, só na Semana do Natal (`PET_LOOT_ART.trouxa` escolhe). O brilho continua o
+  do melhor que tem dentro. O ícone `trouxa` das listas não muda: ele quer dizer "expedição", não o prêmio.
+
 ### O presente do primeiro Natal (24/12/2026)
 
 - **O baú de presente** (`petXmasTrunk`, 34×32): a arca de tampa abaulada, e não a caixa dos outros presentes. O papel é vermelho

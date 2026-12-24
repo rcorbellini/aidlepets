@@ -62,7 +62,7 @@ function petXmasFall(c, W, t, H) {
 
 // -- os presentes no lugar dos baús. Cada um cabe na mesma tela e tem a boca na mesma altura do baú que troca, então a pilha,
 //    o brilho, a abertura e o toque não mudam. A cor do papel diz de onde veio: vermelho e ouro no chefão, verde e ouro no
-//    covil, vinho e nácar na Reunião, roxo e prata na Ruptura e azul e branco na defesa
+//    covil, vinho e nácar na Reunião, roxo e prata na Ruptura e azul e branco na defesa. A expedição tem o saco
 const PET_GIFT = {
   defesa: { K: ['#0e1630', '#1f3a74', '#2f5ba6', '#4a80cc', '#86b2ee'], R: ['#7a90b0', '#d4e0ee', '#ffffff'], dots: '#a9c8f4' },
   chefao: { K: ['#2e0a14', '#7a1a26', '#ae2a32', '#d2433f', '#f07a66'], R: ['#8a5410', '#e8b63c', '#fff0a4'], stripe: '#c03338' },
@@ -111,6 +111,26 @@ function petGiftChest(kind, open = false) {  // o de cada chefão
     s.shadow(12);
     if (open) { const P = PET_GIFT[kind] || PET_GIFT.chefao; petPx(s.c, P.K[0], 4, H - 21, 20, 5); petPx(s.c, P.K[2], 5, H - 20, 18, 3); petPx(s.c, P.R[1], 13, H - 20, 3, 3); }  // a tampa, atrás
     petGiftBox(s.c, 2, 24, H - 17, H, PET_GIFT[kind] || PET_GIFT.chefao, open);
+  });
+}
+function petGiftSack() {  // o da expedição: o saco vermelho do Papai Noel no lugar da trouxinha, com a barra de pelo branco, a corda de ouro e, na boca, um presente e a bengala doce
+  return petRcSprite('natal-saco', 24, 22, S => {
+    const c = S.c, fy = S.fy, [ink, dark, mid, light, hi] = PET_GIFT.chefao.K, O = PET_GIFT.chefao.R, D = PET_GIFT.defesa; S.shadow(9);
+    const Sk = S.part([ink, '#58121f', dark, mid, light, hi], { rough: .1, tex: (x, y, v) => v + (y < fy - 4 && (x === 8 || x === 12) ? -.2 : 0) });  // as pregas que descem da corda
+    const Fur = S.part(['#5a6f92', '#8ea6c4', '#c9d9ea', '#e6eff8', '#ffffff', '#ffffff']);
+    S.ball(12, fy - 3.5, 10, 6.5, Sk, { cut: fy + .5 });
+    S.tube([[12, fy - 6, 5], [12, fy - 7, 4.5]], Sk);
+    S.tube([[7, fy - 11, 1.9], [17, fy - 11, 1.9]], Fur);
+    // o que sai da boca vem antes do saco: a barra de pelo cobre o pé dos dois
+    petPx(c, D.K[0], 5, fy - 18, 9, 8); petPx(c, D.K[2], 6, fy - 17, 7, 6); petPx(c, D.K[4], 6, fy - 17, 7, 1); petPx(c, D.K[1], 12, fy - 16, 1, 5);
+    petPx(c, D.R[2], 8, fy - 17, 2, 6); petPx(c, D.R[1], 10, fy - 17, 1, 6);
+    petPx(c, D.K[0], 6, fy - 20, 3, 2); petPx(c, D.K[0], 10, fy - 20, 3, 2); petPx(c, D.R[2], 7, fy - 19, 2, 1); petPx(c, D.R[1], 10, fy - 19, 2, 1); petPx(c, D.R[2], 9, fy - 18);  // o laço
+    const cane = [[16, 12], [16, 13], [16, 14], [16, 15], [16, 16], [16, 17], [17, 18], [18, 19], [19, 19], [20, 18], [20, 17], [20, 16]];
+    for (const [x, y] of cane) { petPx(c, ink, x - 1, fy - y, 3, 1); petPx(c, ink, x, fy - y - 1, 1, 3); }
+    cane.forEach(([x, y], i) => petPx(c, i % 4 < 2 ? '#ffffff' : light, x, fy - y));
+    S.render();
+    petPx(c, O[0], 8, fy - 8, 9, 1); petPx(c, O[1], 8, fy - 9, 8, 1); petPx(c, O[2], 9, fy - 9, 3, 1);  // a corda, com as duas pontas
+    petPx(c, O[1], 14, fy - 7, 1, 3); petPx(c, O[2], 14, fy - 4); petPx(c, O[1], 16, fy - 7, 1, 2); petPx(c, O[2], 16, fy - 5);
   });
 }
 

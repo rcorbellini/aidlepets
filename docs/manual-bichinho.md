@@ -964,8 +964,8 @@ juntos), ele sai lendário.
 _Todo ano: a neve, os presentes e a aura de graça._
 
 Todo ano, na semana do dia 25 de dezembro (de segunda a domingo, no horário de Brasília; se o 25 cai na segunda, começa na
-véspera), é a **Semana do Natal**: neva em todos os lugares e no mapa, e os baús da defesa e dos chefões viram presentes. É só
-enfeite: os prêmios são os de sempre, e o tempo de cada lugar continua valendo no humor.
+véspera), é a **Semana do Natal**: neva em todos os lugares e no mapa, os baús da defesa e dos chefões viram presentes, e a
+trouxinha da expedição vira o saco do Papai Noel. É só enfeite: os prêmios são os de sempre, e o tempo de cada lugar continua valendo no humor.
 
 **O presente:** em **Lugares → Eventos**, o botão **Resgatar grátis** dá a aura **Flocos de Natal**, uma por conta. Ela
 fica com você depois do evento, para usar ou tirar no ateliê. Quem não resgatou espera o Natal seguinte.
