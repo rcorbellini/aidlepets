@@ -30,7 +30,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass, replace
 
-from . import pet, petarena, petdefense, petlean, petpower, petskills, pettalents, petsupport
+from . import pet, petarena, petarms, petdefense, petlean, petpower, petskills, pettalents, petsupport
 
 
 @dataclass(frozen=True)
@@ -166,7 +166,7 @@ def fighter(row, state: dict, items, now: float, place: str, profile: str, ctx: 
                                     p.screen, m["reach_band"]),
             "speed": p.speed[0] + petpower.focus(s, "velocidade") / p.speed[1], "crit": crit, "miss": md("miss"), "slow": slow,
             "hp": hp if on else 0.0, "armor": s["defesa"] + m["vel_armor"] * s["velocidade"],
-            "guard": m["guard"]}
+            "guard": m["guard"], "arm": petarms.sheet(items, state, row["seed"], place, now, every)}
 
 
 # as fichas de cada campo: o que a defesa, a arena e os chefões leem hoje, com os nomes e os arredondamentos deles
@@ -178,7 +178,7 @@ def as_defense(f: dict, owner: bool, place: str, ctx: str | None) -> dict:
     """A torre da defesa (`petdefense.fighter`): arredondada, com as vidas da casa, o passo da caça e o humor."""
     row, state, k = f["row"], f["state"], f["kit"]
     s, m = k["stats"], k["m"]
-    return {"pet": row["id"], "user": row["user_id"], "name": row["name"], "element": f["element"], "element2": f["element2"],
+    return _arm(f, {"pet": row["id"], "user": row["user_id"], "name": row["name"], "element": f["element"], "element2": f["element2"],
             "awake": f["awake"], "owner": owner, "power": round(k["power"], 3), "cond": k["cond"],
             "hunt_pace": pet.rhythm(row, state, f["traits"])["pace"] if place in petdefense.SURVIVAL and ctx is None else 1.0,
             "dmg": round(f["dmg"], 3), "rate": round(f["rate"], 3), "gain": f["gain"], "reach": round(f["reach"], 2), "crit": round(f["crit"], 3),
@@ -189,7 +189,7 @@ def as_defense(f: dict, owner: bool, place: str, ctx: str | None) -> dict:
             "spice": k["spice"], "double": m["double"], "fx_k": m["fx"], "chain_add": m["chain"],
             "basic_chance": m["basic_chance"], "talents": k["talents"], "bonds": k["bonds"], "hp": round(f["hp"], 3),
             "defense_stat": s["defesa"], "defense": f["armor"], "guard": f["guard"], "hp_k": m["hp"], "tree_sig": k["tree_sig"],
-            **{key: m[key] for key in _MODS}, **{key: m[key] for key in petpower.COMBAT_MODS}, **_skill(f)}
+            **{key: m[key] for key in _MODS}, **{key: m[key] for key in petpower.COMBAT_MODS}, **_skill(f)})
 
 
 def _skill(f: dict) -> dict:
@@ -200,11 +200,23 @@ def _skill(f: dict) -> dict:
     return {"skill": petskills.sheet(f["state"], pettalents.lean(f["state"]), f["every"])}
 
 
+def _arm(f: dict, sheet: dict) -> dict:
+    """A arma na ficha dos três campos (`petarms.sheet`): os números da habilidade, com o tempo do lugar. O dano dela sai do dano
+    por segundo desta ficha, então acompanha o golpe, o poder e o ritmo dele em cada campo. Sem arma, a ficha não muda."""
+    if not f["arm"]:
+        return sheet
+    from . import petreunion
+    arm = dict(f["arm"], reach=round(f["arm"]["reach"] * f["reach"], 2))
+    if arm["key"] in petarms.DAMAGE:
+        arm["hit"] = round(petreunion.dps(sheet) * arm["v"], 3)
+    return sheet | {"arm": arm}
+
+
 def as_arena(f: dict) -> dict:
     """O bichinho na arena (`petarena.fighter`): o crítico bruto (as faixas entram na luta, com o humor), a vida inteira."""
     k = f["kit"]
     s, m = k["stats"], k["m"]
-    return {"row": f["row"], "state": f["state"], "item": f["items"], "element": f["element"], "element2": f["element2"],
+    return _arm(f, {"row": f["row"], "state": f["state"], "item": f["items"], "element": f["element"], "element2": f["element2"],
             "talents": k["talents"], "bonds": k["bonds"], "gear": round(f["item"], 3), "rating": round(f["rating"], 1),
             "spice": petarena.SPICE_EL.get(f["element2"], petarena.SPICE) if k["spice"] else 0.0,  # o tempero do arcano
             "hp_max": round(f["hp"]), "dmg": f["dmg"], "splash": f["splash"], "rate": f["rate"], "gain": f["gain"], "reach": f["reach"], "crit": f["crit"],
@@ -212,7 +224,7 @@ def as_arena(f: dict) -> dict:
             "vel": s["velocidade"], "double": m["double"], "fx_k": m["fx"], "chain_add": m["chain"], "basic_chance": m["basic_chance"],
             "guard": f["guard"], "lean": pettalents.lean(f["state"]),
             "skill": petskills.sheet(f["state"], pettalents.lean(f["state"]), f["every"]) if petskills.ON else None,
-            **{key: m[key] for key in _MODS}, **{key: m[key] for key in petpower.COMBAT_MODS}}
+            **{key: m[key] for key in _MODS}, **{key: m[key] for key in petpower.COMBAT_MODS}})
 
 
 def as_brawler(f: dict) -> dict:
@@ -221,14 +233,14 @@ def as_brawler(f: dict) -> dict:
     row, k, traits = f["row"], f["kit"], f["traits"]
     m = k["m"]
     lean = petlean.boss(f["state"])  # o jeito contra os chefões (`petlean.BOSS`): a distância e o sair do combo
-    return {"pet": row["id"], "user": row["user_id"], "name": row["name"], "element": f["element"], "element2": f["element2"],
+    return _arm(f, {"pet": row["id"], "user": row["user_id"], "name": row["name"], "element": f["element"], "element2": f["element2"],
             "hp_max": float(round(f["hp"])), "dmg": f["dmg"], "splash": f["splash"], "rate": f["rate"], "reach": f["reach"], "speed": f["speed"],
             "armor": f["armor"], "dex": k["stats"]["destreza"], "crit": f["crit"], "critdmg": m["critdmg"], "pierce": m["pierce"], "every": f["every"],
             "guard": f["guard"], "thorns": m["thorns"], "regen": m["regen"], "lifesteal": m["lifesteal"], "spell_heal": m.get("spell_heal", 0.0),
             "taunt": m["taunt"], "echo": m["echo"], "bleed": m["bleed"], "double": m["double"], "disrupt": m["disrupt"],
             "pref": max(.35, min(.95, .8 - .4 * traits.get("valente", 0.0) + .15 * traits.get("sensivel", 0.0) + lean["pref"])),
             "brave": traits.get("valente", 0.0), "escape_k": lean["escape"], "wounded": lean["wounded"],
-            "gain": f["gain"], **{key: m[key] for key in petsupport.MODS}, **_skill(f)}
+            "gain": f["gain"], **{key: m[key] for key in petsupport.MODS}, **_skill(f)})
 
 
 def defense(row, state: dict, items, now: float, owner: bool, place: str, ctx: str | None = None) -> dict:

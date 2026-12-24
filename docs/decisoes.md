@@ -3392,3 +3392,47 @@ O dono, sobre a habilidade sair também no treino de defesa: "Sim do tanque tamb
   da Investida aparece no dano levado, que cai, e não no segurado.
 - **O golpe que a casca segura inteiro** conta como acerto: sem isso, a esquiva sairia maior do que é.
 - **Só no treino:** a Arena, os chefões e a defesa do lugar não mudam.
+
+## As armas, a habilidade que cada chefão deixa (24/12/2026, pedido do dono)
+
+O dono: "agora vai ser a terceira via da habilidade" e "não pode haver um item onde ele é soberano como um todo". O desenho e as
+medidas estão em `docs/bichinho-armas.md`.
+
+- **O que é:** o oitavo lugar, só lendário, sem força e sem Poder, como a relíquia. Doze modelos, um por chefão, cada um com um golpe
+  dele em ponto pequeno. Conta para o conjunto.
+- **O freio:** meia garra de um poder e recarga própria (13 a 15 s). Ela sai sozinha, só na hora certa, com perto de 10% de chance de
+  ele se atrapalhar.
+- **Um elemento só:** todo dano da arma sai no elemento principal do bichinho. O segundo elemento, proposto antes, foi recusado
+  pelo dono.
+- **O sorteio:** um tempo bom e de um a quatro ruins, o entalhe, a qualidade e o conjunto. Prender cada arma a um tempo fixo foi
+  recusado: acabava com o gacha.
+- **A melhoria:** o refino segue as regras de todo item, até o +50 (um teto só para a arma foi recusado). Outra arma apaga um
+  tempo ruim, e armas desmanchadas sobem a qualidade. A perfeita leva perto de um ano, a conta que o dono pediu.
+- **Cada passo rende um pouco menos:** o refino, a qualidade e o entalhe multiplicam juntos, elevados a 0,7. Com um teto fixo,
+  a arma do fim batia nele, e o último + e o tempo bom não valiam nada.
+- **De onde cai:** o sorteio da Grande Ruptura vira a arma do chefão da última frente que cair (ideia do dono), e o covil dá 1%
+  na primeira vitória da semana contra cada chefão. A defesa, a feira e o cubo não dão arma.
+- **Meia garra em todo lugar:** o golpe perde dano contra chefão com as armas de controle, e o dono manteve a regra única em vez de
+  um quarto só nos chefões.
+- **A Adaga some de verdade (ideia do dono):** nenhum chefão acha quem está no breu, e todo golpe do escuro é crítico. É a arma da
+  build de golpe contra chefão (perto de +10% a perfeita). Na mesma entrega, a revisão das doze em cada chefão consertou o Puxão, a
+  Baforada, o Catavento, a Mordida (que corta metade da cura, e não toda) e a Ferroada.
+- **Fica para depois:** as habilidades dos talentos que quase não saem na Arena (o Avatar), numa entrega separada; e a arma
+  desenhada na mão do bichinho.
+
+## A Semana do Natal (24/12/2026, pedido do dono)
+
+O dono: "vamos criar essa semana o evento natalino [...] nos baús que eles abrem vão ficar com visual de presente e todo mapa vai
+ficar com clima de neve", registrado nos eventos em cada dia da semana, todo ano, e "uma aura do ateliê versão natalina" com o
+botão de resgatar gratuito.
+
+- **Quando:** a semana do 25 de dezembro, de segunda a domingo (`petnatal.week`). Com o 25 na segunda, abre na véspera.
+- **Só enfeite:** a neve é desenho. O tempo sorteado de cada lugar continua valendo no humor e no descanso, e os baús pagam o
+  mesmo. Trocar o tempo de verdade por neve pioraria a semana de quem é de brasa ou de folha.
+- **Uma arte só:** a neve se pinta por cima da arte de cada lugar (`petSnowOver`), então lugar novo já ganha a dele. A água e a
+  lava ficam à vista.
+- **O presente:** a aura Flocos de Natal, uma por conta, só na semana. Não se vende.
+- **A arma do primeiro Natal (só em 2026):** o dono: "como presente do primeiro evento de natal do jogo vamos dá uma arma a escolha
+  do jogador", com o presente no mapa, a contagem até o dia 25 e as opções "sem mostrar os bônus/ou debuff do clima". Uma por
+  conta, do dia 25 ao domingo. A pessoa escolhe o modelo; o resto é o sorteio de toda arma, então a perfeita continua longe. O
+  registro fica na conta (`pet_mats`): gastar a arma não devolve o presente.

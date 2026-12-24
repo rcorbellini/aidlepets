@@ -182,6 +182,7 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
 | Item da conta (os quatro berrantes e a Trombeta do Desafiante) | 12×12 (4 vezes na lista, 2 vezes no botão) | o mesmo chifre curvo nos berrantes, com a paleta e um enfeite de cada um; a trombeta, da mesma família, reta na diagonal, com a boca larga de ouro e a fita | `PET_ITEM_ART`, `petItemCanvas`, `petItemImg` |
 | O bilhete da encomenda do ferreiro | 16×16 (4 vezes: 64 px) | o papel, o risco do tipo em 12×12 em (2, 1) e o lacre no canto de baixo | `petOrderCanvas`, `petOrderImg` |
 | Ícone da relíquia | 12×12 (4 vezes na lista) | cada uma é o objeto que o chefão deixa na queda, com a paleta dele (a sugestão #9 da caixa, 23/11/2026) | `PET_RELIC_ART`, `petRelicPaint` |
+| Ícone da arma | 12×12 (4 vezes no baú, 3 na barra e no covil, 2 em cena) | uma peça do chefão por arma, cada uma com a silhueta só dela, nas quatro cores do item (o contorno, o corpo, a luz e o brilho); `vazia` é a espada apagada do lugar vazio | `PET_ARM_ART`, `petArmPaint`, `petArmIcon` |
 | Ícone do baú do ateliê (os quatro, desde 03/12/2026) | 24×24 (2 vezes na lista, o quadradinho de 48 px dos únicos); o baú cresce com os lugares: 16, 18, 20 e 22 de largura | o pé na linha 21, com a sombra embaixo | `PET_CHEST_ART`, `petChestPaint`, `petChestImg` |
 | Ícone do rastro (desde 03/12/2026) | 48×48: o pixel da cena em 4 vezes, a meia-grade em 2; três marcas do próprio rastro, de idades diferentes | o pé em (·, 10,5) da cena | `petTrailImg` (pinta com `PET_TRAIL_FX`) |
 | Rastro na cena (desde 03/12/2026) | a meia-grade: cada pixel do desenho mede meio pixel da cena, o pixel dos personagens de 48 numa caixa de 24 | o meio em x, o pé em y | `PET_TRAIL_ART`, `petTrailDraw` |
@@ -1127,8 +1128,9 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
   mudou de tamanho nem de moldura.
 - **A barra de habilidades** (23/12/2026, o dono: "na parte de baixo da cena tivesse os ícones das skills (...) semelhante a um
   World of Warcraft, que mostra o cooldown, se tá sem garra, talvez fique com uma cor diferente"). Três encaixes de 46 px no pé da
-  cena: o poder do elemento (`PET_POWER_ICONS`, 9×9, pelo que ele faz), a habilidade dos talentos (`PET_ABILITY_ICONS`) e a do
-  item, vazia até existir. O estado se lê pela cor: o aro âmbar é pronto; o relógio escuro com os segundos é a recarga; a ardósia
+  cena: o poder do elemento (`PET_POWER_ICONS`, 9×9, pelo que ele faz), a habilidade dos talentos (`PET_ABILITY_ICONS`) e a da
+  arma equipada (24/12/2026), com o ícone colorido dela em três vezes sobre o verde-azulado `#2f6672`, mais claro que o da
+  habilidade para o contorno escuro da arma não sumir; sem garra, o ícone perde a cor. O estado se lê pela cor: o aro âmbar é pronto; o relógio escuro com os segundos é a recarga; a ardósia
   com o lilás subindo é a falta de garra (o lilás é só da garra, o mesmo da barra em cima dele); o aro branco e mais luz é em uso;
   hachurado é vazio. Encaixe novo entra em `petSkillSlots`; a barra lê a reprise e não tem regra dela.
 - **A raridade nas listas é um cartão sólido** (22/12/2026, o dono, sobre a grade de comida: "só uma bordinha do lado e
@@ -1523,6 +1525,18 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
   `petart.sprite` e o desenho do chapéu de explorador nos achados da expedição ficaram no código, sem uso (veja "Os
   problemas conhecidos").
 
+### O presente do primeiro Natal (24/12/2026)
+
+- **O baú de presente** (`petXmasTrunk`, 34×32): a arca de tampa abaulada, e não a caixa dos outros presentes. O papel é vermelho
+  de bolinhas, a fita é verde, e as quinas, o fecho e o laço são de ouro. A neve assenta na tampa. A fita verde o separa do
+  presente do chefão, que é vermelho com ouro. O mesmo desenho vai no pino em 1:1, no aviso e no palco em 3 ou 4 vezes.
+- **O palco** (`petXmasStage`): a noite em cinco azuis, os pinheiros mais altos nas beiras, o fio de luzinhas em cima e o chão de
+  neve. O meio fica livre para o baú.
+- **A abertura:** ele treme por 0,55 s, vem o clarão, e as doze armas saem em leque, uma a cada 0,05 s. A arma ganha aparece em
+  cima do baú, em 2 vezes, com o feixe e as estrelas do lendário.
+- **A janela de cada arma:** o papel de bolinhas na cor da build (azul no arcano, vermelho no golpe, verde no tanque), com a neve
+  na beira. O ícone fica numa etiqueta creme: as armas escuras (a Adaga, o Garfo) sumiam direto no papel.
+
 ## 8. Efeitos (VFX)
 
 - **As habilidades da build** (21/12/2026; a v2 dos talentos foi ao ar sem desenho, e o dono perguntou se estava "algo único e
@@ -1562,6 +1576,28 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
   - Na Ficha, cada opção da habilidade leva o ícone no medalhão (o da escolhida em épico). Os ícones são outro conjunto
     (`PET_ABILITY_ICONS`), porque `PET_SKILL_ICONS.furia` já é o do talento antigo e o do afixo "furioso".
   - A vitrine: `scripts/bichinho_vitrine.py --parte habilidades` (as nove pelo mesmo `petAbilityLayer`, a folha e o GIF).
+- **A arma em cena** (24/12/2026, o oitavo item; a lore em `docs/bichinho-lore/itens/armas.md`). É o golpe do chefão em ponto
+  pequeno, e entra pela mesma camada das habilidades: as lutas passam `arms`, e a camada pergunta o ponto da regra (`spot`) e
+  onde está quem ela pegou (`foes`). O nome, a frase, as cores e os tempos ficam em `PET_ARMS`, e o desenho, em `PET_ARM_FX`,
+  com até quatro alturas: `floor` (embaixo de todos), `back` e `near` (em volta de quem usa) e `air` (por cima). A cor é a da
+  arma; **onde há dano (o raio, o veneno e a mordida), é a do elemento do bichinho**. A forma de cada uma:
+  - **Raio do céu:** a nuvem junta em cima do ponto, a sombra cresce e o anel fecha até a hora; o raio grosso cai com o clarão
+    e deixa o chão chamuscado. **Sumiço:** o breu fecha em bolos, ele quase some e ficam os dois olhos roxos.
+    O corpo apaga em 0,12 s e volta em 0,15 s debaixo da fumaça das duas pontas (`petArmDim`, o mesmo nos três campos; de uma vez,
+    piscava). Na luta dos chefões (24/12/2026, a Adaga o tira da mira), sumido: o chefão e as crias não se viram para ele, o laço do
+    chamado e a mira do pulo o largam, e a aura, as asas, o rastro e o brilho dele param. **O golpe que sai do breu é o que se lê:**
+    sem o véu de `PET_ON_BOSS.shot` e por cima do ícone da Adaga, com o número amarelo do crítico de sempre, sem efeito novo.
+  - **Onda:** o anel de água com altura e crista de espuma, a poça no pé e a água escorrendo. **Baforada:** a puxada de ar, o
+    cone de fogo em quatro camadas e as chamas em quem levou. **Raízes:** quatro arcos grossos com broto que cruzam o corpo.
+  - **Chão gelado:** a placa com a beira de cristais, as pontas que furam no começo e o gelo no pé. **Puxão:** a língua
+    sai, gruda e enlaça. **Desvio:** dois anéis de vento em sentidos contrários, com duas penas.
+  - **Ferroada:** doze espinhos que abrem, e depois as bolhas e as gotas. **Mordida:** a boca do Devorador que fecha na hora, e
+    a boquinha que come a cura enquanto dura. **Gosminhas:** três, com olhos, aos pulinhos na frente dele até estourarem.
+    **Pisão:** a marreta de cabeça para baixo que cai na hora, as rachaduras acesas e as estrelas nos tontos.
+  - O ícone da arma sobe em cima de quem usou, em pixel dobrado e nas cores dela, e o seu ganha o nome embaixo da cena. Com
+    mais de quatro na sala, o dos outros vem em pixel simples e o golpe, a 65%: doze armas juntas cobriam a luta.
+  - Nenhuma arma treme a cena (o tremor é do poder). Com "reduzir movimento", fica a marca parada. Na Arena, quem se atrapalha
+    com a arma ganha a gota de suor e o bafo cinza (`PET_STATUS_FX.slip`).
 - **A opacidade do poder subiu de novo** (21/12/2026, o dono: "nos colocamos os poderes meio opaco e eu já não gostei muito,
   até pode subir um pouco mais a opacidade de novo"): no chefão, de 60% para 75% (`PET_ON_BOSS.power`); na Reunião, o seu de
   60% para 75% e o dos outros de 45% para 55%. O combo ficou como ele aprovou (60%).

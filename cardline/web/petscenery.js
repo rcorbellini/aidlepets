@@ -5,13 +5,14 @@ const petScenery = (() => {
   let last;
   function get(key) {
     if (!Object.hasOwn(PET_BUNDLES, key)) return null;
-    const old = cache.get(key);
+    let old = cache.get(key);
+    if (old && old.snow !== petXmas()) { cache.delete(key); old = null; }  // o Natal começou ou acabou com a página aberta
     if (old) {
       if (cache.size > 1 && key !== last) { cache.delete(key); cache.set(key, old); }
       last = key;
       return old.scene;
     }
-    const entry = { scene: null };
+    const entry = { scene: null, snow: petXmas() };
     // Libera atlas e telas fora de uso quando o jogador percorre o vale e a fronteira.
     last = key;
     cache.set(key, entry);
@@ -25,7 +26,7 @@ const petScenery = (() => {
       atlas.src = dir + plan.atlas;
       await atlas.decode();
       if (cache.get(key) !== entry) return;
-      entry.scene = compile(plan, atlas, key);
+      entry.scene = compile(plan, entry.snow ? petSnowBundle(plan, atlas, key) : atlas, key);
       if ((S.pet?.pet?.scene.place || 'rancho') === key) petFrame(); // também no modo parado
     }).catch(error => {
       console.warn('Mantendo o desenho anterior do lugar.', error);

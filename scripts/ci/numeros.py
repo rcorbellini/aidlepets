@@ -44,7 +44,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 BALANCE_MODULES = ("pet", "petpower", "pettalents", "petfighter", "petbrain", "petarena", "petdefense", "petlair",
-                   "petreunion", "petlive", "petnoite", "petunique", "petsupport", "petsessions", "petrupture",
+                   "petreunion", "petlive", "petnoite", "petunique", "petarms", "petsupport", "petsessions", "petrupture",
                    "petrupture_live", "petidentity", "petbirth", "petlean", "petmoments", "petmind", "petbond")  # a ficha (o PR #1):
 # o jeito muda a decisão, nunca o dano, mas os pesos dele são números de equilíbrio que o dono aprova
 ECONOMY_MODULES = ("petgear", "petshop", "petchest", "petranch", "petlegacy", "petcall", "petgoals", "petleague", "petdex",
