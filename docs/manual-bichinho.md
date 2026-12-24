@@ -483,8 +483,8 @@ guaraná. De 10 em 10 níveis vem o **chefão da defesa**, que dá item.
 ### O conjunto de cada lugar
 Todo item é de um **conjunto**. O que cai na defesa, no covil ou de um chefão num lugar (o da Trombeta e os da Reunião
 também) é do conjunto de lá, e o da encomenda é do que você escolheu. O que não é de lugar nenhum sai de um conjunto sorteado:
-o lendário e as relíquias da Rainha das Doze, o lendário da Reunião, o da Hora dos Chefes, o da Grande Ruptura, o da Noite da
-Arena e as outras peças do ferreiro. A relíquia de um chefão conta no conjunto do lugar dele.
+o lendário e as relíquias da Rainha das Doze, o lendário da Reunião, o da Hora dos Chefes, o da Noite da
+Arena, as armas e as outras peças do ferreiro. A relíquia de um chefão conta no conjunto do lugar dele.
 Vestir 2, 4 e 6 peças do mesmo conjunto dá bônus. O conjunto segue o estilo do lugar, não o elemento: Praça (golpe), Vulcão (golpe), Praia (tanque), Bosque (tanque), Pico (golpe), Gruta (arcano), Pedreira (tanque), Forte (tanque), Pântano (arcano), Geleira (tanque), Dunas (golpe), Cidadela do céu (arcano) e Abismo (arcano).
 
 ### O boletim
@@ -497,7 +497,7 @@ conta sem mexer no seu, os monstrinhos que passaram e o que rendeu; no chefão, 
 
 ## O equipamento
 
-_Os seis tipos, a qualidade do lendário, a forja, o elevar, o cubo, a assimilação, as relíquias e o baú._
+_Os seis tipos, a qualidade do lendário, a forja, o elevar, o cubo, a assimilação, as armas, as relíquias e o baú._
 
 Seis tipos, um em cada parte do corpo: elmo (cabeça, defesa), óculos (olhos, inteligência), lenço (pescoço, destreza), amuleto (peito, vida), luvas (mãos, força) e botas (pés, velocidade). Cinco raridades: comum, incomum, raro, épico e lendário. O item multiplica o golpe e amplia as forças
 treinadas; os seis tipos pesam igual, então suba todos e não só um. O item do mesmo elemento dele rende
@@ -509,6 +509,62 @@ chance. Ela multiplica o bônus do atributo: na principal, de 48% a 72% das for�
 (o 50 é os 60% de sempre); nas outras, a metade. O refino soma por cima do valor com a qualidade. A qualidade
 geral é a média dos atributos, e a peça com todos no 100 é **perfeita** (nasce assim 1 vez em 625). O lendário achado
 antes de 07/12/2026 tem 50 em todos. O épico que vira lendário no cubo também sorteia.
+
+### A arma
+O oitavo lugar do bichinho, sempre lendária. A arma não soma força nem poder: ela traz a **habilidade de um chefão**, que
+sai sozinha na hora certa e gasta 50% da garra de um poder. Conta como uma peça do conjunto. São doze:
+
+| Arma | Chefão | O que faz | Força no +0, qualidade 50 | Recarga |
+|---|---|---|---|---|
+| Cetro do Trovão | Ave-trovão Gigante | Raio do céu: Chama um raio no ponto do alvo: cai um instante depois e pega quem estiver em volta. Quem anda rápido sai de baixo. | 0,8 segundos do dano dele em cada um | 15 s |
+| Adaga do Breu | Sombra Faminta | Sumiço: Some no breu, e do escuro todo golpe dele é crítico. O golpe não o acha; os chefões o perdem de vista, até no poder. | 0,4 s sumido | 15 s |
+| Tridente da Maré | Kraken | Onda: Uma onda empurra quem está em volta e deixa todos com os passos pesados. | 13% de passos mais pesados | 13 s |
+| Sopro Engarrafado | Dragão de Brasa | Baforada: Uma baforada no rosto do alvo: por um instante, ele não consegue bater. | 0,4 s sem bater | 14 s |
+| Cajado de Raízes | Ent Ancião | Raízes: Raízes sobem do chão e prendem quem está em volta do alvo no lugar. | 0,6 s presos | 14 s |
+| Lança de Gelo | Mamute de gelo | Chão gelado: O chão congela em volta do alvo: quem está ali bate mais devagar. | 7% do ritmo do golpe a menos | 14 s |
+| Chicote-Língua | Sapo-rei | Puxão: Puxa para perto quem mais ameaça e o segura ali. | 0,4 s seguro | 13 s |
+| Catavento do Grifo | Grifo da tempestade | Desvio: O vento gira em volta dele e desvia uma parte da força de todo poder que chega. | 13% da força do poder desviada | 14 s |
+| Agulha das Dunas | Escorpião-rei | Ferroada: Espinhos envenenados em quem está perto: o veneno pinga por alguns segundos. | 0,7 segundos do dano dele em cada um | 14 s |
+| Garfo do Abismo | Devorador do abismo | Mordida: Uma mordida no alvo, e por alguns segundos nada cura quem foi mordido. | 0,3 segundos do dano dele | 14 s |
+| Frasco de Gosma | Gosmatriz | Gosminhas: Três gosminhas pulam na frente dele e levam os golpes no lugar dele, até estourarem. | 4% da vida dele nas gosminhas | 15 s |
+| Marreta do Colosso | Golem Colossal | Pisão: Uma pancada no chão que atordoa quem está em volta dele. | 0,3 s atordoados | 14 s |
+
+O dano da arma sai no **elemento do bichinho**, com as vantagens e as resistências do poder dele. De vez em quando
+(10% das vezes, mais no teimoso e menos no disciplinado) ele se atrapalha e perde 3 segundos.
+
+**Contra chefão, quem é de golpe paga mais caro:** o poder dele é grande, e a arma gasta parte da garra. As que seguram o chefão
+trocam dano por proteção. A Adaga do Breu é a que rende dano para o golpe ali, e mais conforme melhora.
+
+Cada arma sorteia:
+- **Um tempo bom e de um a quatro ruins.** Com o tempo bom no lugar, a habilidade rende mais; com um ruim, menos: dia e noite, 20%; sol, vento e névoa, 30%; chuva e calor, 45%; tempestade e neve, 60%.
+  O tempo que aparece menos pesa mais, e o nublado não muda nada.
+- **O entalhe:** **ligeiro**: recarrega 15% mais depressa, com 12% menos força; **fundo**: 12% mais força, e recarrega 15% mais devagar; **leve**: gasta 30% menos garra, com 8% menos força.
+- **A qualidade:** 0 (×0,8), 25 (×0,9), 50 (×1,0), 75 (×1,1) e 100 (×1,2).
+- **O conjunto.**
+
+Como ela melhora:
+- **Refino:** as mesmas regras e custos dos outros itens, até o +50, com a mesma chance de partir do +10 em diante.
+  O refino, a qualidade e o entalhe multiplicam juntos, e cada passo rende um pouco menos que o anterior.
+- **Apagar um tempo ruim:** gasta outra arma, de qualquer modelo, que tenha aquele tempo como bom.
+- **Subir a qualidade:** desmancha outras armas, de qualquer modelo: 1 para o 25, 2 para o 50, 3 para o 75 e 4 para o 100.
+- A arma **perfeita** não tem tempo ruim e está na qualidade 100.
+
+Ela não se desmonta, não sobe de nível nem troca de efeito. De onde vem: o sorteio da **Grande Ruptura** (a arma do
+chefão da última frente que cair) e o **covil**, com 1% de chance na primeira vitória da semana contra cada chefão.
+
+Quando cada uma sai:
+- **Cetro do Trovão:** na Arena, quando o alvo está parado, lento ou ao alcance do golpe. Na defesa, com um monstrinho ao alcance; pega os que andam juntos. Nos chefões, com o chefão ou as crias ao alcance.
+- **Adaga do Breu:** na Arena, quando alguém o alcança no golpe. Na defesa, quando os monstrinhos mordem nele e a vida cai. No Forte, ninguém morde ele: não sai. Nos chefões, quando está batendo e o chefão vem nele, ou o golpe da lore vai sair: ele some da mira, e nada o acerta.
+- **Tridente da Maré:** na Arena, quando alguém o alcança. Na defesa, com dois ou mais ao alcance: joga todos para trás. Nos chefões, quando um chefão chega perto.
+- **Sopro Engarrafado:** na Arena, quando o alvo pode bater nele. Na defesa, no que está mordendo ele. No Forte, não sai. Nos chefões, quando o chefão vem nele ou num amigo perto: o golpe de sempre e a arrancada param, o da lore não.
+- **Cajado de Raízes:** na Arena, quando o alvo é de fugir ou de chegar. Na defesa, com um monstrinho que anda no chão ao alcance. Quem voa não sente. Nos chefões, quando o chefão corre atrás de alguém: ele não sai do lugar.
+- **Lança de Gelo:** na Arena, quando o alvo bate nele. Na defesa, com dois ou mais ao alcance: andam e mordem mais devagar. Quem voa não sente. Nos chefões, com o chefão ao alcance.
+- **Chicote-Língua:** na Arena, quando quem mais ameaça está longe. Na defesa, chama para ele quem morde um amigo. No Forte, puxa de volta quem está mais perto do cristal. Nos chefões, quando o chefão vai num amigo: ele vem para cá, e depois volta para quem estava na mira.
+- **Catavento do Grifo:** na Arena, quando o alvo está para soltar o poder. Na defesa, não sai: os monstrinhos não soltam poder. Nos chefões, quando o golpe da lore do chefão vai sair. O da Gosmatriz, o da Sombra e o do Sapo-rei o vento não desvia: não sai.
+- **Agulha das Dunas:** na Arena, quando alguém chega perto. Na defesa, com um monstrinho perto. Nos chefões, com o chefão perto.
+- **Garfo do Abismo:** na Arena, com o alvo ao alcance, melhor em quem se cura. Na defesa, vai em quem se cura; o mordido não fecha a ferida. Nos chefões, no chefão que se cura, espera a hora da cura e corta metade dela.
+- **Frasco de Gosma:** na Arena, quando alguém bate nele. Na defesa, quando os monstrinhos mordem nele. No Forte, não sai. Nos chefões, quando o chefão vem nele.
+- **Marreta do Colosso:** na Arena, quando alguém chega perto. Na defesa, com dois ou mais perto dele. Nos chefões, com o chefão perto: atordoa por pouco tempo, e cada vez menos.
 
 ### De onde vêm
 O chefão da defesa (de 10 em 10 níveis), o covil, o chefão de evento, a Reunião, as pipelines e o ferreiro da feira. O
@@ -565,7 +621,7 @@ item seu que saiu para o novo entrar. Refine o que quer guardar: o item refinado
 Até 3 conjuntos salvos, para trocar tudo de uma vez (um para a defesa, outro para a Arena). Os moradores do
 rancho também vestem itens; cada item fica num bichinho só.
 
-**Pelo token:** `GET /api/pet/gear`. `/api/pet/act`: `vestir`/`tirar` (o id; `ID@MORADOR` no morador), `forjar` (`ID`, `ID:pedra`, `ID:volta` do +10 em diante, ou `ID:pedra:volta`), `elevar` (`ID` ou `ID:COMBUSTIVEL`), `cubo`, `assimilar` (`RECEPTOR:DOADOR:ATRIBUTO`), `efeito`, `trocar_pedra` (`ID` ou `ID:proteger`), `estrela`, `desmontar` (`ID` ou `ID,ID,ID`), `salvar_equipamento`, `usar_equipamento`, `apagar_equipamento`.
+**Pelo token:** `GET /api/pet/gear`. `/api/pet/act`: `vestir`/`tirar` (o id; `ID@MORADOR` no morador), `forjar` (`ID`, `ID:pedra`, `ID:volta` do +10 em diante, ou `ID:pedra:volta`), `elevar` (`ID` ou `ID:COMBUSTIVEL`), `cubo`, `assimilar` (`RECEPTOR:DOADOR:ATRIBUTO`), `efeito`, `trocar_pedra` (`ID` ou `ID:proteger`), `limpar_arma` (`ARMA:DOADORA`), `polir_arma` (`ARMA:ID,ID`), `estrela`, `desmontar` (`ID` ou `ID,ID,ID`), `salvar_equipamento`, `usar_equipamento`, `apagar_equipamento`.
 
 ## A feira
 
@@ -711,8 +767,9 @@ baú. Para se classificar, contribua em pelo
 menos três levas inteiras. Cada leva vencida com contribuição vale um ponto, e cada terço do chefão com contribuição
 vale mais um. Na vitória, cada classificado ganha 30 comidas raras ligadas ao chefão final, dez de cada outra,
 dois remédios e dois açaís. O primeiro recebe seis de cada consumível e o segundo e o terceiro recebem quatro.
-Se a Praça for a última, a rara em destaque é sorteada na prévia. Um equipamento lendário é sorteado entre todos
-os classificados. Se o tempo acabar, o baú dá dois remédios e, com pelo menos 45 levas vencidas pelo grupo, duas
+Se a Praça for a última, a rara em destaque é sorteada na prévia. Uma **arma** é sorteada entre todos os
+classificados: a do chefão da **última frente que cair**. A agenda mostra a arma de cada frente, então o grupo escolhe
+qual vem pela ordem em que purifica as outras. Se o tempo acabar, o baú dá dois remédios e, com pelo menos 45 levas vencidas pelo grupo, duas
 comidas raras. Os baús ficam na Praça.
 
 Por 24 horas, a última frente de uma vitória rende mais 10% de moedas e pó na Defesa e no Covil. As frentes que
@@ -736,6 +793,7 @@ carapaça dele.
   caminho e, se o chefão cair, paga o prêmio de cada um, como se você os tivesse vencido um a um, numa arca só. Se ele não
   cair na hora, a comida de todos os graus foi gasta.
 
+- **A arma do chefão** tem 1% de chance na primeira vitória da semana contra ele, em qualquer grau.
 - **O prêmio grande** (item do grau, pó, pedra, relíquia, a chance de um ovo do elemento dele, fragmentos) vem na
   primeira vitória da semana em cada grau perto do seu melhor. A repetida do seu melhor grau dá item, pó e moedas.
   O equipamento sai com 90% do nível de defesa do grau, até o teto do seu bichinho, em qualquer lugar.

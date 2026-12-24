@@ -695,7 +695,7 @@ header.top > nav.tabs { display: none !important; }
 .petqueenend .petnighthis { grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr)); }
 
 /* ---- a barra de habilidades, embaixo da cena da luta (23/12/2026) ----
-   Três encaixes: o poder do elemento, a habilidade dos talentos e a do item. A cor diz o estado: colorido com o aro âmbar,
+   Três encaixes: o poder do elemento, a habilidade dos talentos e a da arma. A cor diz o estado: colorido com o aro âmbar,
    pronto; escuro com o relógio e os segundos, recarregando; ardósia com o lilás subindo, juntando garra (o lilás é a cor da
    barra de garra em cima dele); hachurado, vazio. A cena é mídia: iguais nos dois temas. */
 .petskills { position: absolute; z-index: 2; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 15px; line-height: 1; pointer-events: none; }
@@ -703,6 +703,7 @@ header.top > nav.tabs { display: none !important; }
 .petsk { position: relative; flex: none; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 4px; overflow: visible;
   background: var(--bg); color: var(--ic); box-shadow: 0 0 0 2px #0c1f27, 0 0 0 4px #fffaf0, 0 0 0 6px #0c1f27, 0 9px 0 #0c1f27; cursor: pointer; pointer-events: auto; }
 .petsk .petico { position: relative; width: 27px; height: 27px; }
+.petsk .petgearimg { position: relative; width: 36px; height: 36px; border-radius: 0; background: none; }  /* a arma: o ícone de 12×12 em três vezes, nas cores dela */
 .petsk > i { position: absolute; inset: 0; border-radius: 4px; pointer-events: none; }
 .petsk > b { position: absolute; inset: 0; display: grid; place-items: center; font: 30px/1 var(--pixel); color: #fff;
   text-shadow: 0 2px 0 #0c1f27, 2px 0 0 #0c1f27, -2px 0 0 #0c1f27, 0 -2px 0 #0c1f27; }
@@ -711,6 +712,7 @@ header.top > nav.tabs { display: none !important; }
 .petsk[data-st="pronta"] { box-shadow: inset 0 0 0 2px #ffcf6b, 0 0 0 2px #0c1f27, 0 0 0 4px #ffb23e, 0 0 0 6px #0c1f27, 0 9px 0 #0c1f27; }
 .petsk[data-st="ativa"] { filter: brightness(1.25); box-shadow: inset 0 0 0 3px #fff, 0 0 0 2px #0c1f27, 0 0 0 4px #ffb23e, 0 0 0 6px #0c1f27, 0 9px 0 #0c1f27; }
 .petsk[data-st="recarga"] .petico { opacity: .8; }
+.petsk[data-st="garra"] .petgearimg { filter: grayscale(.7) brightness(.9); }
 .petsk[data-st="ativa"] :is(.petskcd, b) { display: none; }
 .petsk[data-st="garra"] { background: #2c3444; color: #aab4c6; }
 .petsk[data-st="garra"] .petskfill { display: block; }

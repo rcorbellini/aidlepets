@@ -48,7 +48,7 @@ import sqlite3
 import zlib
 from datetime import datetime, timedelta
 
-from . import auth, feed, pet, petchest, petdefense, petgear, petgoals, petmetrics, petreunion
+from . import auth, feed, pet, petarms, petchest, petdefense, petgear, petgoals, petmetrics, petreunion
 
 TIERS = 10  # o X de antes, no grau de antes (`worth`): daqui em diante a pedra e a relíquia param de crescer e o pó segue o elevar (e vencer o X é o objetivo da vida)
 # o nível de defesa do grau I e o degrau entre um grau e o seguinte (antes, do 20 ao 650 em dez graus: abaixo do muro de todo
@@ -429,7 +429,11 @@ def view(con: sqlite3.Connection, user_id: int, here: str, now: float) -> dict:
         relic = petgear.RELICS[spec["key"]]
         best = _best_defeated(con, user_id, place, r["best"], now)
         top = best + 1
-        out.append({"place": place, "key": spec["key"], "label": spec["label"], "here": place == here, "element": spec["element"],
+        arm = petarms.ARMS[petarms.OF_BOSS[spec["key"]]]
+        out.append({"place": place,
+                    # a arma do chefão: a chance da primeira vitória da semana, e se ela ainda está de pé
+                    "arm": {"key": petarms.OF_BOSS[spec["key"]], "label": arm["label"], "skill": arm["skill"], "text": arm["text"], "colors": list(arm["colors"]),
+                            "chance": petarms.COVIL_CHANCE, "open": not (r["won"] and r["week"] == wk)}, "key": spec["key"], "label": spec["label"], "here": place == here, "element": spec["element"],
                     "egg_element": pet.ELEMENTS[spec["element"] or "neutro"]["label"].lower(),
                     "text": spec["text"], "best": best, "best_roman": roman(best) if best else None, "open": top,
                     "won": r["won"] if r["week"] == wk else [], "calls": r["tries"] if r["day"] == day else 0,
@@ -595,6 +599,8 @@ def settle(con: sqlite3.Connection, row: sqlite3.Row, state: dict, place: str, t
     k = cut(share)  # metade do prêmio garantida, a outra metade pela parte do dano
     if k < 1:
         chest["cut"] = round(k, 3)
+    if not r["won"]:  # a primeira vitória da semana contra este chefão, em qualquer grau
+        _arm(con, user_id, spec, now, state, chest, got)
     start = jump_from(con, slot, r["best"]) or tier
     if start < tier:
         chest["from"] = start
@@ -611,6 +617,21 @@ def settle(con: sqlite3.Connection, row: sqlite3.Row, state: dict, place: str, t
     from . import petmoments  # o chefão maior (a ficha v2): o primeiro grau novo vencido de cada chefão abre um Momento
     pet._moment_opened(con, row, petmoments.after_boss(state, spec["key"], petdefense.boss_the(spec), roman(tier), tier > before, now),
                        state, now)
+
+
+def _arm(con: sqlite3.Connection, user_id: int, spec: dict, now: float, state: dict, chest: dict, got: list[str]) -> None:
+    """A arma do chefão (`petarms`; 24/12/2026, o dono: "na primeira derrota da semana de cada um dos covil pode ter uma chance
+    baixa de vir pensei em algo de 1%"): uma chance por semana em cada chefão. O sorteio é à parte: os outros prêmios não mudam."""
+    rng = random.Random(zlib.crc32(f"covil-arma:{user_id}:{spec['key']}:{now}".encode()))
+    if rng.random() >= petarms.COVIL_CHANCE:
+        return
+    item = petarms.roll(spec["key"], rng.randrange(2 ** 31))
+    lost: list = []
+    chest["gear"].append(petgear.add(con, user_id, item, f"covil:{spec['key']}:arma", now, state, force=True, lost=lost))
+    got.append(f"{petgear.name(item)} (a arma do chefão)")
+    if lost:
+        got.append(petgear.lost_text(lost).rstrip(".").replace("Com o baú cheio", "com o baú cheio"))
+        chest.setdefault("dusted", []).extend(lost)
 
 
 def _grade(con: sqlite3.Connection, row: sqlite3.Row, state: dict, spec: dict, place: str, tier: int, r: dict, rng: random.Random,

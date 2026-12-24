@@ -112,6 +112,7 @@ Leia `fronts` para ver os defensores, pulsos, corrupção, bônus de vida (`heal
 (`extra_enemies_pct`) e a espera atual (`waiting`: `defensores`, `proxima`, `segurando` ou null).
 Uma frente vazia abre a leva na chegada do primeiro defensor. Levas resolvidas fecham na hora, em até 100 s. Se a frente liberar `can_hold`, um defensor
 presente pode votar em `POST /api/pet/ruptura/segurar`. O relatório traz o próprio baú em `my.chest_id`.
+O lendário do sorteio é a arma do chefão da última frente que cair: `fronts[].arm` diz qual é a de cada uma.
 Da prévia ao fim, `POST /api/pet/ruptura/escalar` com `order` (as frentes, da primeira à última) escala o ativo: na hora do
 começo ele vai sozinho para a primeira da ordem que ainda não foi purificada, e quando a frente onde ele está é purificada,
 vai para a próxima aberta da ordem. Mudar de lugar à mão vale até a próxima purificação. `lineup` traz a sua ordem, `next`,
@@ -292,7 +293,9 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
                                   "também vem na parte dele). Cada grau é `step` níveis de "
                                   "defesa acima do anterior (10, desde 08/12/2026); do 11 em diante, o `roman` vem em algarismos. "
                                   "`cake.rares` diz quantas raras que faltam cada Bolo de festa cobre, com `use_cake` (até 23/12/2026 era `cake.per_rare`, os bolos por rara). "
-                                  "O equipamento do prêmio sai com 90% do nível de defesa do grau, até o teto do bichinho, em qualquer lugar."),
+                                  "O equipamento do prêmio sai com 90% do nível de defesa do grau, até o teto do bichinho, em qualquer lugar. "
+                                  "`arm`, em cada chefão, é a arma dele: `chance` (na primeira vitória da semana contra ele, em qualquer grau) e `open` "
+                                  "(se a chance desta semana ainda está de pé)."),
     ("GET", "/api/pet/eventos"): ("Chefões", "A agenda dos eventos",
                                   "A mesma para todo mundo. `now`: o que está acontecendo agora (o chefão de evento, o da Trombeta do "
                                   "Desafiante (`kind` = `trombeta`), a Reunião dos Filhos, a Noite da Arena e os chamados no covil e a Rainha que estão no campo; a Rainha "
@@ -369,7 +372,10 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
                                    "Mande `pets` e o `ver` da prévia. Se algo mudou, 409 com a prévia nova, sem gastar. `defense: true` usa um Berrante de reforço no muro; "
                                    "`ranch: true` usa o Berrante do rancho, e `pets` são os moradores (até três)."),
     ("GET", "/api/pet/gear"): ("Cuidar", "O baú de equipamentos", "Os itens, o que cada um faz e quem veste. Vestir e forjar vão pelo `/api/pet/act`. "
-                               "No lendário, a qualidade de cada atributo (`bonus[].quality`), a geral (`quality`) e as assimilações possíveis (`assimilate`). O próximo refino vem em `next`: a chance de agora (`chance`), as falhas do item nesse + (`fails`), a chance se esta falhar (`chance_next`), a falha em que ela começa a subir (`grows_at`) e a tentativa que é certa (`sure_at`); os três últimos valem do +10 em diante."),
+                               "No lendário, a qualidade de cada atributo (`bonus[].quality`), a geral (`quality`) e as assimilações possíveis (`assimilate`). O próximo refino vem em `next`: a chance de agora (`chance`), as falhas do item nesse + (`fails`), a chance se esta falhar (`chance_next`), a falha em que ela começa a subir (`grows_at`) e a tentativa que é certa (`sure_at`); os três últimos valem do +10 em diante. "
+                               "A arma (`kind: arma`) traz em `arm` a habilidade: o que ela rende (`value_text`), a recarga (`cd`), a garra em % do preço de um poder (`garra`), "
+                               "o tempo bom (`good`) e os ruins (`bad`), o entalhe (`notch`), a qualidade (`quality`) e a hora certa em cada campo (`fields`); em `improve`, o que o baú "
+                               "tem para melhorá-la (`limpar_arma` e `polir_arma`). Ela se refina com `forjar`, como todo item."),
     ("GET", "/api/pet/talentos/valor"): ("Cuidar", "O valor de verdade de cada talento",
                                          "Os números da Ficha do bichinho ativo (o ataque e a defesa contra o treinador do campo) sem os graus "
                                          "de cada talento e com eles (`talents.CHAVE.now`) e com o próximo grau (`next`), cada número como "
@@ -560,6 +566,10 @@ ACTIONS: dict[str, tuple[str, str, str]] = {
                   "Passa a qualidade de um atributo de um lendário para o mesmo atributo de outro lendário do mesmo tipo, quando a do doador é maior. "
                   "O doador (fora de uso) some; o resto do receptor fica igual; não falha; gasta moedas, pó e cristais. A qualidade de cada atributo "
                   "do lendário está em `items[].bonus[].quality` (0, 25, 50, 75 ou 100) e a geral em `items[].quality` (`overall`, `perfect`)."),
+    "limpar_arma": ("equipamento", "`ARMA:DOADORA` (as que servem em `GET /api/pet/gear`, `items[].improve.clean[]`: o tempo ruim em `flaw` e as armas em `donors`)",
+                    "Apaga um tempo ruim da arma gastando outra arma, de qualquer modelo, que tenha esse tempo como bom. A doadora (fora de uso) some; não falha."),
+    "polir_arma": ("equipamento", "`ARMA:ID,ID` (quantas e quais em `GET /api/pet/gear`, `items[].improve.polish`: `to`, `arms` e `have`)",
+                   "Desmancha armas fora de uso para subir a qualidade da arma um degrau (0, 25, 50, 75, 100). Elas somem; não falha."),
     "estrela": ("equipamento", "o id da relíquia", "Sobe uma estrela da relíquia, com fragmentos."),
     "salvar_equipamento": ("equipamento", "o nome (até 24 letras)", "Salva o que ele veste (até 3)."),
     "usar_equipamento": ("equipamento", "o índice do salvo (0, 1, 2)", "Veste o salvo de uma vez."),

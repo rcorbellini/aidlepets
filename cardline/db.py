@@ -7,7 +7,7 @@ import sqlite3
 from datetime import datetime
 from pathlib import Path
 
-SCHEMA_VERSION = 98
+SCHEMA_VERSION = 99
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS sets (
@@ -523,7 +523,7 @@ CREATE INDEX IF NOT EXISTS pet_battles_a ON pet_battles(a_user, at);
 CREATE TABLE IF NOT EXISTS pet_gear (  -- o baú de equipamentos da conta (petgear.py): fica quando o bichinho morre
     id       INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id  INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    kind     TEXT NOT NULL,     -- elmo | oculos | lenco | amuleto | luvas | botas
+    kind     TEXT NOT NULL,     -- elmo | oculos | lenco | amuleto | luvas | botas | reliquia | arma
     shape    INTEGER NOT NULL,  -- o desenho (0 a 2)
     rarity   TEXT NOT NULL,     -- comum | incomum | raro | epico | lendario
     level    INTEGER NOT NULL,  -- o nível (o de onde foi achado; sobe na forja)
@@ -535,7 +535,8 @@ CREATE TABLE IF NOT EXISTS pet_gear (  -- o baú de equipamentos da conta (petge
     effect   TEXT,              -- o efeito único (épico e lendário), gravado desde 16/11/2026; NULL nos de antes (sai da semente)
     refine   INTEGER NOT NULL DEFAULT 0,  -- o refino da forja (+0 a +15), separado do nível
     quality  TEXT,              -- a qualidade de cada atributo do lendário, em JSON (vazio: 50 em todos)
-    fails    TEXT               -- as falhas seguidas do refino em cada +, em JSON ({"14": 3}): a garantia da forja (petgear.chance)
+    fails    TEXT,              -- as falhas seguidas do refino em cada +, em JSON ({"14": 3}): a garantia da forja (petgear.chance)
+    arm      TEXT               -- só na arma (petarms): o tempo bom, os ruins, o entalhe, a qualidade e o conjunto, em JSON
 );
 CREATE INDEX IF NOT EXISTS pet_gear_user ON pet_gear(user_id, pet_id);
 CREATE TABLE IF NOT EXISTS pet_forge (  -- cada tentativa do refino (petmetrics.forge), para conferir a taxa real contra a chance
@@ -1129,6 +1130,7 @@ MIGRATIONS = {
     96: lambda con: None,  # pet_moments (a resposta única de cada Momento Formador) nasce pelo SCHEMA
     97: lambda con: _add_column(con, "pet_gear", "fails", "TEXT"),  # a garantia do refino; pet_forge nasce pelo SCHEMA
     98: lambda con: _add_column(con, "api_tokens", "agent", "TEXT"),  # quem joga com o token, para o ícone da entrada
+    99: lambda con: _add_column(con, "pet_gear", "arm", "TEXT"),  # as armas (petarms): o que cada uma sorteou
 }
 OWNED = ("runs", "collection", "sealed", "jobs", "lists", "storages")  # tabelas com dono (user_id)
 
