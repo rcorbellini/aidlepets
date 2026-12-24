@@ -44,7 +44,7 @@ def render(out, base=None, age="adulto"):
         page.add_script_tag(
             content="const PET_S=24, S={}, calmMotion=()=>false, petFrame=()=>{};"
         )
-        for js in ("petbundles", "petlayers", "petscenery", "petsquare"):
+        for js in ("petnatal", "petbundles", "petlayers", "petscenery", "petsquare"):
             page.add_script_tag(content=(WEB / (js + ".js")).read_text())
         page.evaluate(
             """([actors,points])=>{
