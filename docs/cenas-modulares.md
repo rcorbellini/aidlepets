@@ -30,6 +30,22 @@ Verifique o conjunto sobre fundos claros e escuros. Compare uma peça parada com
 
 Com o bichinho de teste do dono no lugar e o servidor de QA no ar, rode `uv run --with playwright python scripts/qa_scene.py PASTA_DO_QA --place bosque`. O script confere que os quadros com vento mudam, que os estáticos coincidem e que existe percurso, além de gravar seis capturas em scenes/bosque dentro do QA. Para outra porta defina CARDLINE_QA_PORT.
 
+## Virada da Semana do Natal
+
+Antes de publicar uma cena ou trocar os efeitos sazonais, simule a entrada e o fim do evento sem recarregar a página. Use o servidor de QA com um pet do dono em um lugar comum, fora de expedição. O ensaio troca o cenário e o horário de fim somente na resposta em memória da página. Use Chrome e rode na raiz do AIdlePets.
+
+```bash
+for width in 320 390 1200; do
+  for theme in light dark; do
+    uv run --with playwright python scripts/qa_natal_cenas.py PASTA_DO_QA "/tmp/natal/$width-$theme" --width "$width" --theme "$theme" || exit 1
+  done
+done
+```
+
+O ensaio guarda os quadros parados antes, durante e depois da neve. Compara a volta pixel a pixel, as posições, os contatos e, nos pacotes, as máscaras de cobertura e uma rota de passeio. Exercita as visitas disponíveis nos mapas vivos e verifica os alvos da Praça. A largura de 320 usa movimento reduzido. Confira também os PNGs para encontrar um riacho ou sinal de perigo coberto de branco.
+
+Quando a Praça troca a folha de arte, a sombra interna de cada copa acompanha o identificador da peça. Isso mantém os alvos já escolhidos pelo pet. Nas Dunas, as cores verdes da queda e do lago ficam protegidas na região do oásis do terreno. Se a água mudar de posição, atualize o recorte em `petnatal.js` e os pontos de prova no ensaio.
+
 ## Dunas
 
 A [receita do oásis](https://github.com/rcorbellini/asset-factory-aidlepets/blob/main/scenes/dunas.yaml) separa a coluna, o obelisco e a palmeira de cinco gomos da base de 376 × 600. As sombras já estão no chão. A fábrica recompõe só a área oculta e testa a união dos PNGs contra a imagem aprovada. A montagem em repouso com os quatro pets também deve coincidir com a prova da base.
