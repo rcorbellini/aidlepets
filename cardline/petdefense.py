@@ -42,7 +42,7 @@ from collections import Counter
 from functools import lru_cache
 from datetime import datetime
 
-from . import auth, feed, notify, pet, petchest, petchronicle, petgear, petgoals, petlean, petlegacy, petlook, petmetrics, petpower, petreport, petskills, petsupport, pettalents
+from . import auth, feed, notify, pet, petarms, petchest, petchronicle, petgear, petgoals, petlean, petlegacy, petlook, petmetrics, petpower, petreport, petskills, petsupport, pettalents
 
 PATH = 100.0  # o comprimento do caminho
 SLOTS = (16.0, 38.0, 60.0, 82.0)  # os postos ao lado do caminho: o primeiro é o do dono
@@ -806,7 +806,8 @@ def signature(fighters: list[dict]) -> str:
     return "chefoes;" + ";".join(f"{f['pet']}:{f['dmg']}:{f['rate']}:{f['reach']}:{f['crit']}:{f['every']}:{f['splash']}:{f['slow']}:{f.get('miss', 0)}:"
                                   f"{f['element']}:{f['element2']}:{','.join(f.get('talents', []))}:"
                                   f"{','.join(f'{k}-{v}' for k, v in sorted(f.get('bonds', {}).items()))}"
-                                  + (f":{f['tree_sig']}" if f.get("tree_sig") else "") + (f"@{f['post']}" if "post" in f else "") for f in fighters)
+                                  + (f":{f['tree_sig']}" if f.get("tree_sig") else "") + (f"@{f['post']}" if "post" in f else "")
+                                  + (f":arma {','.join(f'{k}={v}' for k, v in f['arm'].items())}" if f.get("arm") else "") for f in fighters)
 
 
 def room_signature(place: str, fighters: list[dict]) -> str:
@@ -994,6 +995,12 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
             "lost": 0.0, "uses": Counter()} if model or skilled else None for _, f in posts]
     meteors: list[list] = []  # [hora da queda, posto, o ponto (um monstrinho de mentira, para `mdist`)]
     skill_log: list[list] = []
+    # a arma de cada posto (`petarms`): quanto falta, até quando ele some e as gosminhas. O sorteio dela é à parte
+    arm_st = [{"wait": petarms.FIRST, "hide": 0.0, "goo": None} if f.get("arm") else None for _, f in posts]
+    arm_rng = random.Random(zlib.crc32(f"arma:{place}:{level}:{sig}".encode()))
+    arm_log: list[list] = []  # [tempo, posto, a arma, os monstrinhos, x, caminho, quanto dura]
+    arm_uses = [0] * len(posts)
+    bolts: list[list] = []  # os raios do Cetro que ainda vão cair: [quando, posto, o ponto]
     open_modes: dict[int, list] = {}  # o modo aberto de cada posto (a linha dele no `skill_log`): ganha a hora em que acabou, para o desenho
     def slow_at(m: dict) -> float:
         slow = max((s for i, r, s in zones if pdown[i] is None and pdist(i, m) <= r), default=0.0)
@@ -1074,6 +1081,8 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
         st = sks[i]
         extra = st["tguard"][1] if st and t < st["tguard"][0] else 0.0  # a pedra da Investida, o Brado (a v2)
         dmg = bulk * ATK_K * max(0.0, 1 - f.get("guard", 0.0) - extra + .5 * f.get("spell_guard", 0.0)) * 100 / (100 + .5 * f.get("defense", 0.0))
+        if arm_st[i]:  # sumido no breu (a Adaga), a mordida não acha; as gosminhas do Frasco levam a dela
+            dmg = 0.0 if t < arm_st[i]["hide"] else petarms.goo_takes(arm_st[i]["goo"], t, dmg) if arm_st[i]["goo"] else dmg
         dmg = protected(i, dmg, attacker=m["id"])
         sh = st["shell"] if st else None
         if sh and t < sh[0] and sh[2] < sh[1]:  # a Carapaça segura até o teto, e guarda quem mordeu (a volta)
@@ -1100,6 +1109,8 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
 
     def mend(m: dict, amount: float) -> None:
         """A vida que volta (a ferida que fecha, a curandeira, a sombra comendo, o ent no evento): conta para a reprise."""
+        if on(m, "starve"):  # o mordido pelo Garfo não fecha a ferida
+            return
         before = m["hp"]
         m["hp"] = min(m["max"], m["hp"] + amount)
         m["healed"] += m["hp"] - before
@@ -1527,6 +1538,117 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
                 if (row := open_modes.pop(i, None)) is not None:
                     row.append(round(st["sk_until"], 1))
 
+    def arm_aim(i: int) -> tuple[dict, list[dict]] | None:
+        """O alvo da arma e em quem ela pega agora, ou None fora da hora certa neste campo (`petarms.FIELDS`). O protegido do
+        elemento dele não sente a arma, como não sente o poder."""
+        f, a = posts[i][1], posts[i][1]["arm"]
+        key, far = a["key"], max(a["reach"], f["reach"]) if a["key"] in ("trovao", "raizes", "gelo", "mordida") else a["reach"]
+        seen = [m for m in active if m["hp"] > 0 and m["seen"] and not shielded(m, i) and m.get("hide", 0.0) <= t and pdist(i, m) <= far]
+        biting = [m for m in active if m["hp"] > 0 and m.get("bite") is not None and pdist(i, m) <= SURV_STOP + 1e-6] if surv else []
+        if key in ("vulto", "gosmas", "sopro"):  # só onde mordem nele
+            if not biting or (key != "sopro" and php[i] >= .85 * php_max[i]):
+                return None
+            top = max(biting, key=lambda m: (m["max"], m["id"]))
+            return top, [top]
+        if key == "vento" or not seen:
+            return None
+        ground = [m for m in seen if not m["fly"]]
+        if key == "lingua":  # na caça, quem morde um amigo; no caminho, quem está mais perto do Ovo
+            pull = [m for m in ground if m.get("bite") is not None and m not in biting] if surv else [m for m in ground if m["x"] > .5 * PATH]
+            if not pull:
+                return None
+            top = max(pull, key=lambda m: (m["x"], m["id"]))
+            return top, [top]
+        if key == "mordida":
+            top = max(seen, key=lambda m: (bool(m["regen"]) + 2 * bool(m["heals"]), m["x"], m["id"]))
+            return top, [top]
+        if key in ("onda", "pisao", "veneno"):  # em volta dele
+            if len(seen) < 2 and key != "veneno" and not any(m["x"] > .8 * PATH or m.get("boss") for m in seen):
+                return None
+            return min(seen, key=lambda m: (pdist(i, m), m["id"])), seen
+        pool = seen if key == "trovao" else ground
+        radius = petpower.POWER_RADIUS * a.get("radius", 1.0)
+        rings = [(m, [o for o in (active if key == "trovao" else ground) if o["hp"] > 0 and o["seen"] and mdist(o, m) <= radius]) for m in pool]
+        if not rings:
+            return None
+        top, ring = max(rings, key=lambda x: (len(x[1]), x[0]["x"], x[0]["id"]))
+        return (top, ring) if len(ring) >= 2 or key != "gelo" else None
+
+    def use_arm(i: int, top: dict, got: list[dict]) -> None:
+        """A habilidade da arma no campo da defesa. O dano sai pelo elemento principal dele (`_edge`), como o poder."""
+        f, a, st = posts[i][1], posts[i][1]["arm"], arm_st[i]
+        key, v, dur = a["key"], a["v"], a.get("secs", a["v"])
+        x, lane = top["x"], top.get("lane", 0)
+        if key == "trovao":  # cai aonde o alvo vai estar
+            dur, got = a["delay"], []
+            x = min(PATH, x + top["speed"] * (top["f"] or 0.0) * dur)
+            bolts.append([t + dur, i, {"x": x, "lane": lane}])
+        elif key == "vulto":
+            st["hide"] = t + v
+        elif key == "gosmas":
+            st["goo"] = [t + dur, v * php_max[i]]
+        elif key == "sopro":
+            top["bite"] = max(top["bite"], v)
+        elif key == "lingua" and surv:  # chama a mordida para ele
+            top["called"] = (t + 2 * v, i)
+        elif key == "lingua":
+            jump(top, max(0.0, min(top["x"], spots[i][0]) - 6.0))
+            mark(top, "root", t + v)
+        elif key == "mordida":
+            hurt(top, a["hit"] * _edge(f, top), i, 2)
+            mark(top, "starve", t + dur, 1.0, i)
+        else:
+            for m in got:
+                if key == "onda":
+                    jump(m, max(0.0, m["x"] - a["push"]))
+                    if not m["fly"]:
+                        mark(m, "slow", t + dur, v, i)
+                elif key == "raizes":
+                    mark(m, "root", t + v)
+                elif key == "gelo":
+                    mark(m, "slow", t + dur, v, i)
+                elif key == "pisao":
+                    mark(m, "stun", t + v)
+                elif key == "veneno":
+                    mark(m, "venom", t + dur, a["hit"] * _edge(f, m) / dur, i)
+        arm_uses[i] += 1
+        if record:
+            arm_log.append([round(t, 1), i, key, [m["id"] for m in got], round(x, 1), lane, round(dur, 1)])
+
+    def arm_tick() -> None:
+        """O relógio das armas: o raio que cai e, na hora certa, o uso, antes do poder (`petarena.brawl` faz o mesmo)."""
+        for b in [b for b in bolts if t >= b[0] - 1e-6]:
+            bolts.remove(b)
+            i, f = b[1], posts[b[1]][1]
+            if not f["awake"] or pdown[i] is not None:
+                continue
+            got = [m for m in active if m["hp"] > 0 and m["seen"] and mdist(m, b[2]) <= petpower.POWER_RADIUS * f["arm"]["radius"]]
+            for m in got:
+                hurt(m, f["arm"]["hit"] * _edge(f, m), i, 2)
+            if record:
+                arm_log.append([round(t, 1), i, "trovao", [m["id"] for m in got], round(b[2]["x"], 1), b[2]["lane"], 0.0])
+        for i, st in enumerate(arm_st):
+            f = posts[i][1]
+            if not st or not f["awake"] or f["dmg"] <= 0 or pdown[i] is not None:
+                continue
+            st["wait"] -= DT
+            if (st["wait"] > 0 or hits[i] < f["arm"]["garra"] or t < stun[i] or (has_dome and support.holding(i, t))
+                    or (sks[i] and petskills.saving(sks[i], t))):
+                continue
+            aim_ = arm_aim(i)
+            if aim_ is None:
+                continue
+            if arm_rng.random() < f["arm"]["slip"]:  # ele se atrapalhou e perdeu a hora
+                st["wait"] = petarms.SLIP_LATE
+                continue
+            before = hits[i]
+            hits[i] -= f["arm"]["garra"]
+            st["wait"] = f["arm"]["cd"]
+            if record:
+                petpower.record_charge(charge_tracks[i], t, hits[i], f["every"], before)
+            use_arm(i, *aim_)
+
+    armed = any(arm_st)
     changes = iter(corruption)
     change = next(changes, None)
     scale = 1.0
@@ -1616,6 +1738,17 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
                 if "bs" in m:
                     m["bs"].dot(cut, "sangria")
                 fire_ = fire_ or blood
+            venom = on(m, "venom") if armed else None  # o veneno da Agulha, por cima do fogo e da ferida
+            if venom and m["hp"] > 0:
+                sting = absorb(m, venom[1] * DT)
+                if corruption:
+                    pst[venom[2]]["efetivo"] += min(m["hp"], sting)
+                m["hp"] -= sting
+                m["burned"] += sting
+                pst[venom[2]]["poder"] += sting
+                if "bs" in m:
+                    m["bs"].dot(sting, "sangria")
+                fire_ = fire_ or venom
             if record and m["burned"] and (round(t / DT) % 5 == 0 or m["hp"] <= 0):
                 shots.append([round(t, 1), (fire_ or [0, 0, 0])[2], m["id"], round(m["burned"], 1), 4])
                 m["burned"] = 0.0
@@ -1742,6 +1875,8 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
                     php[i] = min(php_max[i], php[i] + restored)
                     if record:
                         bites.append([round(t, 1), -1, i, -round(restored, 1)])
+        if armed:
+            arm_tick()
         for i, (p, f) in enumerate(posts):  # bater
             # o ritmo dos golpes, o mesmo da arena (10/12/2026): o que sobra do passo passa para o próximo golpe. Antes, o tempo
             # parava no zero e o golpe só saía no passo seguinte, então o ritmo virava 5, 2,5, 1,67... golpes por segundo: de 2,5
@@ -1965,6 +2100,10 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
         out["surplus_out"] = [round(st.get("surplus_out", 0.0), 2) if st else 0.0 for st in sks]
         if record:
             out["skills"] = skill_log
+    if armed:
+        out["arm_uses"] = arm_uses
+        if record:
+            out["arms"] = arm_log
     if support.active:
         for j, amount in enumerate(support.credit):
             if amount:
