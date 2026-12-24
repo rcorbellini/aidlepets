@@ -3414,3 +3414,5 @@ O dono: "tô achando o avatar fraco demais"; "ele não pode ser soberano também
 - **Por que não mais:** com metade da sobra ou toda, ele cumpre menos alvos dos chefões no 400.
 - **A arena não muda:** ali o arcano com o Avatar já é forte no um contra um.
 - A medida e o que fica aberto: `docs/bichinho-avatar.md`.
+- **As habilidades na fotografia dos números:** o `petskills` entrou em `tests/numeros/balanceamento.json`. Antes, mudar uma
+  habilidade não pedia a aprovação do dono nem subia a versão do equilíbrio.

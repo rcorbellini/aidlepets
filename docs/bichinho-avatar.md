@@ -45,4 +45,4 @@ A arena não muda: 2.184 resultados do um contra um no 400 e 60 lutas inteiras i
 - A Gosmatriz e a Sombra seguem do golpe no 400 com qualquer habilidade do arcano (a Fúria).
 - O arcano da maré com o Avatar vence 53 de 62 por 75% ou mais no um contra um do 220. Já era assim.
 - O Meteoro na Gosmatriz: 0,22 do arcano sem habilidade no 400.
-- A fotografia dos números (`tests/numeros/`) não cobre `petskills.SKILLS`: mudança numa habilidade não pede a aprovação sozinha.
+- (Fechado no mesmo dia) A fotografia dos números não cobria as habilidades; desde este PR, o `petskills` entra nela.
