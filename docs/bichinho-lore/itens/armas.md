@@ -1,0 +1,41 @@
+# As armas, o que cada chefão deixa
+
+A lore e a identidade das doze armas, para quem for mexer no desenho, no texto ou na regra. O modelo destes arquivos está em
+`docs/bichinho-lore/README.md`, e a regra, na bíblia (`docs/bichinho-arte.md`, seção 1). Chave no código: `petarms.ARMS` (o
+chefão, o nome, a habilidade, a build, as cores, a frase e os números). O desenho é do `bichinho-arte`; a regra, do
+`bichinho-design`.
+
+## O ponto inicial
+
+Os doze chefões, com o golpe que cada um já tem (`docs/bichinho-chefoes-identidade.md`). A arma não inventa poder: ela é um
+pedaço do chefão que ainda faz o que ele faz, em ponto pequeno.
+
+## A identidade
+
+A arma não deixa ninguém mais forte. Ela **empresta um golpe** de quem a deixou, e esse golpe tem hora: o céu de onde ela veio
+ajuda, e outros céus atrapalham. Por isso cada uma nasce com um tempo bom e alguns ruins. Quem a carrega não vira o chefão: o
+raio do Cetro sai no elemento do bichinho, não no da Ave-trovão.
+
+## As doze
+
+| Arma | De quem | A habilidade | A frase |
+|---|---|---|---|
+| Cetro do Trovão | Ave-trovão Gigante | Raio do céu | O topo do poleiro da Ave-trovão, onde caíram todos os raios que ela não quis. |
+| Adaga do Breu | Sombra Faminta | Sumiço | Cortada do escuro da Gruta; de dia, quase não se acha a lâmina. |
+| Tridente da Maré | Kraken | Onda | O Kraken tinha oito. Este é o que ele deixou cair. |
+| Sopro Engarrafado | Dragão de Brasa | Baforada | Um suspiro do Dragão, bem arrolhado. Ainda está quente. |
+| Cajado de Raízes | Ent Ancião | Raízes | O Ent Ancião o deu de bom grado. Os outros, não. |
+| Lança de Gelo | Mamute de gelo | Chão gelado | Uma ponta da presa do Mamute. Nunca derreteu, nem nas Dunas. |
+| Chicote-Língua | Sapo-rei | Puxão | O Sapo-rei tem outra. Esta é a de ir à feira. |
+| Catavento do Grifo | Grifo da tempestade | Desvio | Gira sozinho, e o que vem na direção dele muda de ideia. |
+| Agulha das Dunas | Escorpião-rei | Ferroada | Fina como um fio de areia. O Escorpião-rei tem muitas. |
+| Garfo do Abismo | Devorador do abismo | Mordida | O Devorador come com ele em dia de visita. |
+| Frasco de Gosma | Gosmatriz | Gosminhas | Três filhotes da Gosmatriz, que ela não contou. |
+| Marreta do Colosso | Golem Colossal | Pisão | O dedo mindinho do Golem Colossal, com cabo. |
+
+## As âncoras do desenho
+
+- Doze silhuetas que se separam no ícone de 12 × 12, cada uma com a peça do chefão à vista (o tentáculo no Tridente, a língua no
+  Chicote, a presa na Lança).
+- As quatro cores de `ARMS[...]["colors"]`: o contorno, o corpo, a luz e o brilho. O brilho é o do golpe em cena.
+- O golpe em cena é o do chefão em ponto pequeno, com a cor do elemento do bichinho onde há dano.

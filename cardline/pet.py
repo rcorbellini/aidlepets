@@ -48,7 +48,7 @@ from collections import Counter
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from . import auth, feed, games, notify, petart, petbrain, petcall, petchest, petdefense, petgear, petarena, petdex, petgoals, petlair, petleague, petlegacy, petlook, petmetrics, petshop, petunique, petpower, petranch, petreunion
+from . import auth, feed, games, notify, petart, petbrain, petcall, petchest, petdefense, petgear, petarena, petarms, petdex, petgoals, petlair, petleague, petlegacy, petlook, petmetrics, petshop, petunique, petpower, petranch, petreunion
 from . import petbehavior, petbirth, petbond, petfighter, pethora, petidentity, petlean, petmind, petmoments, petnoite, petreport, petsignature, petskills, pettalents
 
 STATS = ("vida", "forca", "inteligencia", "destreza", "velocidade", "defesa")
@@ -3983,8 +3983,7 @@ def view(con: sqlite3.Connection, owner_id: int, viewer: auth.User, now: float |
         pet["gear"] = [petgear.describe(i, row["element"]) for i in item]
         pet["loadout"] = {"power": round(petgear.power(item, row["element"]), 2), "rating": petgear.rating(petgear.power(item, row["element"])),
                           "bonus": [{"stat": k, "label": STAT_LABELS[k].lower(), "value": v} for k, v in extra.items()],
-                          "slots": [{"kind": k, "label": g["label"], "part": g["part"]} for k, g in petgear.KINDS.items()]
-                          + [{"kind": petgear.RELIC, "label": "Relíquia", "part": "Relíquia"}],  # o sétimo lugar: a relíquia dos chefões
+                          "slots": petgear.slots(),
                           "sets": petgear.sets_view(item)}
         pet["chest"] = petgear.stored(con, owner_id)
         pet["chest_cap"] = petgear.chest(con, owner_id)  # os lugares do baú da conta: o botão de abrir mostra o desenho dele
@@ -4380,13 +4379,15 @@ def _gear_act(con: sqlite3.Connection, row: sqlite3.Row, state: dict, action: st
     label = petgear.name(item)
     if item["kind"] == petgear.RELIC and action in ("forjar", "desmontar"):
         raise ValueError("A relíquia não se forja nem se desmonta: ela sobe de estrela com os fragmentos do chefão dela.")
+    if item["kind"] == petgear.ARM and action == "desmontar":
+        raise ValueError("A arma não se desmonta: gaste-a em outra arma, para apagar um tempo ruim ou subir a qualidade.")
     if action == "estrela":
         out.update(pose="happy", text=petlair.star(con, row["user_id"], item["id"]), fx={"kind": "vestir"})
         return
     if action == "cubo":  # três do mesmo tipo e raridade, mais cristais, viram este na raridade seguinte
         info = petgear.cube_info(con, row["user_id"], item)
         if info is None:
-            raise ValueError("O lendário e a relíquia não sobem de raridade.")
+            raise ValueError("O lendário, a relíquia e a arma não sobem de raridade.")
         if not info["ready"]:
             raise ValueError(f"O cubo pede mais dois do tipo {petgear.KINDS[item['kind']]['label'].lower()}, da mesma raridade "
                              f"({petgear.RARITIES[item['rarity']]['label'].lower()}), fora de uso, no baú.")
@@ -4417,9 +4418,9 @@ def _gear_act(con: sqlite3.Connection, row: sqlite3.Row, state: dict, action: st
         return
     if action == "efeito":  # trocar o efeito, por cristais: o lendário vira o outro único do tipo dele; o épico sorteia outro efeito de épico
         old = petgear.effect(item)
-        pool = ([k for k in petunique.of_kind(item["kind"]) if k != old] if item["rarity"] == "lendario" else
+        pool = [] if item["kind"] in petgear.BARE else ([k for k in petunique.of_kind(item["kind"]) if k != old] if item["rarity"] == "lendario" else
                 [k for k, e in petgear.EFFECTS.items() if e["rarity"] == "epico" and k != old] if item["rarity"] == "epico" else [])
-        if item["kind"] == petgear.RELIC or not pool:
+        if item["kind"] in petgear.BARE or not pool:
             raise ValueError("Só o épico e o lendário têm efeito para trocar.")
         if not petgear.take(con, row["user_id"], "cristal", petlegacy.EFFECT_COST, "trocar_efeito"):
             raise ValueError(f"Trocar o efeito pede {petlegacy.EFFECT_COST} cristais de memória. Eles vêm dos bichinhos que vão para o salão.")
@@ -4436,6 +4437,8 @@ def _gear_act(con: sqlite3.Connection, row: sqlite3.Row, state: dict, action: st
     if action == "elevar":
         if item["kind"] == petgear.RELIC:
             raise ValueError("A relíquia não sobe de nível: ela sobe de estrela com os fragmentos do chefão dela.")
+        if item["kind"] == petgear.ARM:
+            raise ValueError("A arma não tem nível: ela melhora no refino, na qualidade e sem os tempos ruins.")
         # "ID" usa o combustível automático; "ID:COMBUSTIVEL", o escolhido (o épico só entra assim, a sugestão #69 da caixa)
         fuel = petgear.picked_fuel(con, row["user_id"], item, flag) if flag else petgear.fuel(con, row["user_id"], item)
         if fuel is None:
@@ -4459,7 +4462,7 @@ def _gear_act(con: sqlite3.Connection, row: sqlite3.Row, state: dict, action: st
         return
     if action == "vestir":
         petgear.equip(con, row["user_id"], item["id"], who["id"])
-        part = petgear.KINDS.get(item["kind"], {"part": "Relíquia"})["part"]
+        part = petgear.KINDS.get(item["kind"], {"part": "Arma" if item["kind"] == petgear.ARM else "Relíquia"})["part"]
         out.update(pose="happy", text=f"{name} agora usa: {label} ({part.lower()}).", fx={"kind": "vestir"})
     elif action == "forjar":
         info = petgear.refine_info(item)
@@ -4605,6 +4608,50 @@ def _assimilate(con: sqlite3.Connection, row: sqlite3.Row, state: dict, arg: str
     _event(con, row, "gear", out["text"], now)
 
 
+def _arm_act(con: sqlite3.Connection, row: sqlite3.Row, state: dict, action: str, arg: str | None, out: dict, now: float) -> None:
+    """A melhoria da arma (24/12/2026, o dono; petarms): `limpar_arma` "ARMA:DOADORA" apaga o tempo ruim que é o bom da doadora;
+    `polir_arma` "ARMA:ID,ID" desmancha as armas que o degrau seguinte da qualidade pede. As gastas somem; nada falha."""
+    head, _, tail = (arg or "").partition(":")
+    try:
+        ids = [int(x) for x in tail.split(",") if x.strip()]
+        item = petgear.own(con, row["user_id"], int(head))
+        spent = [petgear.own(con, row["user_id"], i) for i in ids]
+    except ValueError:
+        raise ValueError("Escolha a arma e as que você vai gastar nela.") from None
+    if item["kind"] != petgear.ARM or not spent or any(d["kind"] != petgear.ARM for d in spent):
+        raise ValueError("Uma arma só melhora com outras armas.")
+    if len(set(ids)) != len(ids) or item["id"] in ids:
+        raise ValueError("Cada arma entra uma vez só, e a que melhora não entra.")
+    if worn := next((d for d in spent if d["pet_id"] is not None), None):
+        raise ValueError(f"{petgear.name(worn)} está vestida. Tire-a antes de gastar.")
+    arm, label = petarms.of(item), petgear.name(item)
+    if action == "limpar_arma":
+        flaw = petarms.of(spent[0])["good"]
+        if len(spent) != 1:
+            raise ValueError("Apagar um tempo ruim gasta uma arma por vez.")
+        if flaw not in arm["bad"]:
+            raise ValueError(f"{petgear.name(spent[0])} tem {petarms.SKY[flaw]} como tempo bom, e isso não é um tempo ruim de {label}.")
+        arm["bad"].remove(flaw)
+        said, why = f"{label} perdeu o tempo ruim: {petarms.SKY[flaw]}.", "limpar_arma"
+    else:
+        step = petarms.rung(item)
+        if step is None:
+            raise ValueError(f"{label} já está na qualidade 100.")
+        to, need = step
+        if len(spent) != need:
+            raise ValueError(f"Da qualidade {arm['q']} para a {to}, são {need} {'arma' if need == 1 else 'armas'}.")
+        arm["q"] = to
+        said, why = f"{label} subiu para a qualidade {to}.", "polir_arma"
+    con.execute(f"DELETE FROM pet_gear WHERE id IN ({','.join('?' * len(ids))})", ids)
+    for d in spent:
+        petgear.gone(con, row["user_id"], d["source"], why)
+    con.execute("UPDATE pet_gear SET arm = ? WHERE id = ?", (petarms.dumps(arm), item["id"]))
+    if petarms.perfect(petgear.own(con, row["user_id"], item["id"])):
+        said += " Agora ela é perfeita: nenhum tempo ruim, e a qualidade no máximo."
+    out.update(pose="happy", fx={"kind": "vestir"}, text=said)
+    _event(con, row, "gear", said, now)
+
+
 def _scrap_many(con: sqlite3.Connection, row: sqlite3.Row, state: dict, arg: str, out: dict) -> None:
     """Desmontar vários itens de uma vez: cada um vira as moedas e o pó do desmanche de um só. O que está vestido e a
     relíquia não entram, e qualquer um deles na lista recusa o lote inteiro (nada some sem querer)."""
@@ -4617,6 +4664,8 @@ def _scrap_many(con: sqlite3.Connection, row: sqlite3.Row, state: dict, arg: str
     items = [petgear.own(con, row["user_id"], i) for i in ids]
     if any(i["kind"] == petgear.RELIC for i in items):
         raise ValueError("A relíquia não se desmonta: tire-a da seleção.")
+    if any(i["kind"] == petgear.ARM for i in items):
+        raise ValueError("A arma não se desmonta: tire-a da seleção.")
     if worn := [petgear.name(i) for i in items if i["pet_id"] is not None]:
         raise ValueError(f"{worn[0]} está em uso: tire do bichinho ou da seleção para desmontar.")
     value, po = sum(petgear.scrap_value(i) for i in items), sum(petgear.scrap_po(i) for i in items)
@@ -5052,7 +5101,7 @@ def act(con: sqlite3.Connection, user_id: int, action: str, arg: str | None = No
     if action == "dispensar_reforcos":
         return petcall.dismiss(con, row, state, now)
     trip = state.get("trip")
-    if trip and action not in ("morador", "estilo", "vestir", "tirar", "forjar", "desmontar", "estrela", "elevar", "efeito", "trocar_pedra", "cubo", "assimilar", "comprar", "salvar_equipamento",
+    if trip and action not in ("morador", "estilo", "vestir", "tirar", "forjar", "desmontar", "estrela", "elevar", "efeito", "trocar_pedra", "cubo", "assimilar", "limpar_arma", "polir_arma", "comprar", "salvar_equipamento",
                                  "usar_equipamento", "apagar_equipamento"):
         raise ValueError(f"{name} está na expedição ({TRIPS[trip['to']]['label']}) e volta às "
                          f"{datetime.fromtimestamp(trip['end']).strftime('%H:%M')}.")
@@ -5094,6 +5143,13 @@ def act(con: sqlite3.Connection, user_id: int, action: str, arg: str | None = No
     if action in ("salvar_equipamento", "usar_equipamento", "apagar_equipamento"):  # os equipamentos salvos (dormindo também)
         _loadout(con, row, state, action, arg, out)
         with con:
+            _save(con, row, state, now)
+        return out
+    if action in ("limpar_arma", "polir_arma"):  # a melhoria da arma gasta outras armas, numa transação só (dormindo também)
+        with con:
+            con.execute("UPDATE pets SET updated_at = updated_at WHERE id = ?", (row["id"],))  # segura a escrita antes de ler de novo
+            row, state = _mine(con, user_id, now)
+            _arm_act(con, row, state, action, arg, out, now)
             _save(con, row, state, now)
         return out
     if action == "assimilar":  # a qualidade de um atributo de um lendário passa para outro, numa transação só (dormindo também)
@@ -5867,7 +5923,8 @@ def chest(con: sqlite3.Connection, user_id: int, now: float | None = None) -> di
                                                      "elevate_picks": [petgear.elevate_info(i, f) | {"fuel_refine": petgear.refine_of(f)}
                                                                        for f in petgear.fuel_picks(con, user_id, i)],  # o épico, só escolhido
                                                      "cube": petgear.cube_info(con, user_id, i),
-                                                     "assimilate": petgear.assimilate_options(con, user_id, i)})
+                                                     "assimilate": petgear.assimilate_options(con, user_id, i)}
+                     | ({"improve": petarms.options(con, user_id, i)} if i["kind"] == petgear.ARM else {}))  # apagar um tempo ruim e subir a qualidade
     items.sort(key=lambda i: (i["id"] not in worn, -i["power"], -i["level"], i["id"]))
     wearers = ([{"id": row["id"], "name": row["name"], "active": True, "worn": worn, "color": _color(row, state)}] if row else []) + [
         {"id": r["id"], "name": r["name"], "active": False, "worn": [i["id"] for i in petgear.worn(con, r["id"])],
@@ -5879,8 +5936,7 @@ def chest(con: sqlite3.Connection, user_id: int, now: float | None = None) -> di
             "pet": row["name"] if row else None, "wearers": wearers, "pulls": {k: petgear.pulled_by(k) for k in petgear.KINDS},
             "gems": [{"element": e, "label": ELEMENTS[e]["label"], "of": petgear.OF_ELEMENT[e], "food": RARE_OF[e], "food_label": ITEMS[RARE_OF[e]]["label"],
                       "have": (state.get("items") or {}).get(RARE_OF[e], 0) if state else 0} for e in petgear.GEMS],  # a pedra do lendário: a comida rara de cada elemento
-            "slots": [{"kind": k, "label": g["label"], "part": g["part"]} for k, g in petgear.KINDS.items()]
-            + [{"kind": petgear.RELIC, "label": "Relíquia", "part": "Relíquia"}]}
+            "slots": petgear.slots()}
 
 
 def wardrobe(con: sqlite3.Connection, user_id: int, now: float | None = None) -> dict:
