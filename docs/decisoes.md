@@ -3436,3 +3436,19 @@ botão de resgatar gratuito.
   do jogador", com o presente no mapa, a contagem até o dia 25 e as opções "sem mostrar os bônus/ou debuff do clima". Uma por
   conta, do dia 25 ao domingo. A pessoa escolhe o modelo; o resto é o sorteio de toda arma, então a perfeita continua longe. O
   registro fica na conta (`pet_mats`): gastar a arma não devolve o presente.
+
+## O Avatar mais forte na defesa e nos chefões (24/12/2026, pedido do dono)
+
+O dono: "tô achando o avatar fraco demais"; "ele não pode ser soberano também".
+
+- **O que muda:** fora da arena, o estouro tem o raio do poder, leva um quarto da garra que ia sobrar e não erra na tinta do Kraken.
+- **Por que não mais:** com metade da sobra ou toda, ele cumpre menos alvos dos chefões no 400.
+- **A arena não muda:** ali o arcano com o Avatar já é forte no um contra um.
+- A medida e o que fica aberto: `docs/bichinho-avatar.md`.
+- **As habilidades na fotografia dos números:** o `petskills` entrou em `tests/numeros/balanceamento.json`. Antes, mudar uma
+  habilidade não pedia a aprovação do dono nem subia a versão do equilíbrio.
+
+## A Gosmatriz responde à Fúria, e o Meteoro cai na cria (24/12/2026, pedido do dono)
+
+O dono: "talvez falta mais spawn de bicho ou eles precisam puxar o agro pra eles e quebrar a furia". Mais crias para todos esmagava o
+golpe no 60 e no 120, então a cria nasce só em volta de quem abriu a Fúria. A medida: `docs/bichinho-chefoes-identidade.md`, ponto 20.

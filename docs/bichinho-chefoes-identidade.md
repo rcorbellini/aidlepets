@@ -1809,6 +1809,11 @@ pelo dono antes de virar código.
     Fúria, o jeito (furioso, mais tinta no golpe) segue, e os dois deixam de ser pontos abertos (`aceito`).
     Desde 23/12/2026, o mesmo alvo no **400** é ponto aberto ("O furioso do Kraken no 400"). O dono escolhe: (a) aceitar como no 60
     e no 120, a recomendada; (b) espaçar a tinta furiosa (`fury` 0,9) e devolver a dureza por outra peça dele.
+19. **O poder numa cria ainda sai sem o `POWER_K` (1,4) e sem o Eco** (24/12/2026), que ele ganha na defesa, na arena e contra um
+    irmão. Pela regra do motor único, deveria ganhar, mas só o `POWER_K` dá ao arcano do trio +42% no 60 e +44% no 120: é uma
+    etapa própria, com a vida da cria (`BROOD["hp"]`) revista junto. **O pedido do dono para essa etapa:** "na hora que for fazer
+    isso precisa ver se o % do dano nas magia extra do leque não tá muito alto" (o `k` 0,6 do Leque em cada alvo,
+    `petskills.SKILLS`). Medir o Leque inteiro (os três alvos somam 1,8 poder) na defesa, na arena, no evento e na Reunião.
 
 ## O que mudou
 
@@ -1922,6 +1927,11 @@ pelo dono antes de virar código.
   Kraken (29,4 contra 31,8, ≈), o ferrão do Escorpião (−13,2, ○), os combos do Golem (6,5, ○; a Casca de pedra 4,6, ≈) e as
   arrancadas do Grifo na Reunião (6,1, ○). 370 de 374 (as três da terça e, fora do teste, a semana da Sombra: desvio 5,4 contra 5).
   Nenhum chefão nem a Fúria mudaram: isso espera o dono.
+- **24/12/2026, o Leque e a área nas crias (o dono: "temos um motor único, o objetivo sempre foi pra que o comportamento seja único
+  indiferente do lugar"):** o Leque que mira uma cria da Gosmatriz sai em até três inimigos, e a área do poder nas crias
+  vizinhas acompanha o tamanho do poder que saiu (e o raio do Avatar). No 400, o arcano no evento tira +12%, e a vida dela no evento
+  sobe de 1,119 para 1,17 para o tempo de queda ficar como estava (o desvio da `semana`, 0,06). 31 de 32 (a terça refeita, 77,3, já
+  falhava antes). Os outros onze não mudam.
 
 ## O pacote 3 do motor único no covil (14/12/2026)
 
@@ -1935,6 +1945,17 @@ mediana da mudança da beira é 0 em todos os doze, e nenhum par anda mais de um
 `docs/bichinho-motor-unico.md`, seção 16.
 - **23/12/2026:** o "furioso" do Kraken no 400 entra como ponto aberto (o ponto 18): a diferença de verdade é +7,5 a +8,5, e a
   meta de +10 passava pela sorte. Nenhum número do jogo mudou.
+
+20. **A Gosmatriz, o Meteoro e a Fúria** (24/12/2026, o dono: "talvez falta mais spawn de bicho ou eles precisam puxar o agro pra
+    eles e quebrar a furia"). A medida é do bichinho sozinho no evento, em vezes o dano do arcano com o Leque
+    (`scripts/bichinho_crias.py`, 12 sementes):
+    - **O Meteoro cai na cria:** quem o leva guarda o poder para ele, e ele só saía com o chefão na mira. De 0,06 · 0,18 · 0,34
+      para 0,86 · 1,09 · 1,06 (60 · 120 · 400).
+    - **A resposta à Fúria:** quem abre a Fúria nela ganha uma cria em volta 4 s depois (`BROOD["fury"]`, `fury_at`), e bater numa
+      cria recomeça os cinco acertos. No 400, de 3,77 para 2,69; no 60 e no 120 quase nada muda. O trio tira 266 mil (era 346
+      mil; o piso é 262 mil), e os 9 alvos dela passam nos três níveis. Com 3 s, o trio fica abaixo do piso no 400.
+    - **O que não serviu:** a ninhada a cada 12 s para todos deixa o golpe em 0,08 no 120 (era 0,28).
+    - **O que segue aberto:** o golpe ainda vence o arcano nela no 400, com a Fúria ou com o Tiro certeiro (2,47).
 
 ## O que o cerco deixou (14/12/2026, para o `bichinho-chefoes`)
 

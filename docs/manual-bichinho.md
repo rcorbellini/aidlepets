@@ -384,10 +384,12 @@ somam no atributo do ramo: o 1º (+3) abre o grau III, o 2º (+5) abre os graus 
 - **A habilidade da build:** com 10 pontos no galho dele, o bichinho leva uma habilidade (golpe: Fúria, Tiro certeiro, Cambalhota; arcano: Leque, Meteoro, Avatar do elemento; tanque: Investida de pedra, Brado, Carapaça; suporte: Casca Emprestada, Abraço, Compasso).
   Ela gasta a garra e tem recarga; a rede decide a hora certa (a ocasião). Trocar é livre, na aba de talentos. Os talentos
   do galho viram o grau dela (o Letal deixa a Fúria mais forte, a Vastidão alarga o Meteoro). A garra guarda até
-  2 poderes; o que passa disso só o Meteoro aproveita, num meteoro maior.
+  2 poderes; o que passa disso o Meteoro aproveita, num meteoro maior, e o Avatar, em parte, nos estouros dele na defesa e
+  nos chefões.
 - **A sequência da Fúria:** 5 acertos seguidos no mesmo alvo. Qualquer erro zera a conta, de
   onde vier: a esquiva, a mira de longe, a tinta do Kraken e o golpe que passa pela Sombra sumida no escuro. A fúria já
-  aberta segue: só trocar de alvo ou acabar a garra a encerram.
+  aberta segue: só trocar de alvo ou acabar a garra a encerram. Bater numa cria da Gosmatriz é trocar de alvo, e ela responde
+  à Fúria: 4 segundos depois, uma cria nasce em volta de quem a abriu.
 - **O protegido:** a habilidade segue a regra dele: o que é golpe não o fere, o que é estouro pega os vizinhos dele. O
   bestiário da defesa diz, na leva protegida, o que a habilidade do seu bichinho faz nele.
 - **Suporte:** Golpe de Socorro cura o aliado com a menor porcentagem de vida. Bolha de Guarda divide a proteção

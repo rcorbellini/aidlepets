@@ -9335,6 +9335,36 @@ def test_the_garra_over_the_top_feeds_the_next_burst_instead_of_vanishing(skills
     assert skills_on.overflow(g, 20.0, 10, "hits") == pytest.approx(1.5) and g["hits"] == 20.0  # a defesa e os chefões guardam em `hits`
 
 
+def test_the_avatar_keeps_a_quarter_of_the_surplus_only_outside_the_arena(skills_on):
+    """O Avatar (24/12/2026): na defesa e nos chefões (a garra em `hits`), um quarto do que passa do teto vai para o próximo estouro;
+    na arena (`charge`) tudo se perde, como antes. O raio de fora da arena é o do poder."""
+    sk = dict(skills_on.SKILLS["avatar"], key="avatar")
+    f = {"hits": 40.0, "charge": 40.0, "skill": sk}
+    assert skills_on.overflow(f, 20.0, 10) == pytest.approx(2.0) and not f.get("surplus")  # a arena
+    assert skills_on.overflow(f, 20.0, 10, "hits") == pytest.approx(1.5) and f["surplus"] == pytest.approx(.5)
+    assert skills_on.take_surplus(f, True) == pytest.approx(.5) and f["surplus"] == 0.0
+    assert skills_on.avatar_radius(sk) == 1.0 and sk["radius"] == .6
+    meteor = {"surplus": 1.0, "skill": {"key": "meteoro"}}
+    assert skills_on.take_surplus(meteor, True) == 0.0 and meteor["surplus"] == 1.0  # o poder comum não gasta a sobra do Meteoro
+
+
+@pytest.mark.parametrize("lever,old", [("avatar_tinta", 0.0), ("avatar_sobra", 0.0)])
+def test_the_avatar_hits_the_kraken_harder_with_each_piece(skills_on, lever, old):
+    """No Kraken, o estouro do Avatar não erra na tinta e leva a sobra da garra: sem cada peça, ele tira menos."""
+    def dealt() -> float:
+        total = 0.0
+        for seed in range(6):
+            room = _boss_room("arcano", "avatar")[:1]
+            room[0]["gain"] = 2.0 * room[0]["every"]
+            res = petreunion.fight(room, [0], [False], [_bro("praia", 0)], f"t{seed}", 1.0, record=True,
+                                   event=petreunion.solo_event("praia", {"keys": []}, 1, False))
+            total += sum(res["pets"][0]["dealt"])
+        return total
+    now = dealt()
+    skills_on.petpower.V2[lever] = old
+    assert now > dealt()
+
+
 def test_the_arena_spends_the_surplus_on_the_power(skills_on):
     """Na arena, quem enche mais garra do que o teto guarda bate mais forte com a sobra (o mesmo combate, a mesma semente)."""
     def left(sobra: float) -> float:

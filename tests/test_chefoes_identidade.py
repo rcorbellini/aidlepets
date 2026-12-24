@@ -8,7 +8,7 @@ import pytest
 
 from cardline import db
 from cardline import pet  # noqa: F401  (o pet primeiro: a ordem dos imports do jogo)
-from cardline import petarena, petdefense, petlair, petpower, petreunion as R
+from cardline import petarena, petdefense, petlair, petpower, petreunion as R, petskills
 from scripts import bichinho_chefoes_habilidades as H
 
 
@@ -524,3 +524,85 @@ def test_the_fan_spreads_when_the_target_is_a_spawn_of_the_brood():
             casts += [next((s[3] for s in rows if s[1] == i and s[3] and s[0] == t), 0) for t in shots]
             seen += [sum(x[0] == t and x[1] == i and x[4] for x in rp["area"]) for t in shots]  # a cena recebe os alvos a mais
     assert casts and min(casts) >= 1 and max(casts) >= 2 and max(seen) >= 1
+
+
+def _double_caster(monkeypatch, skill: dict | None = None) -> dict:
+    """Um arcano que solta dois poderes por ataque, com a área no campo inteiro: a cria aguenta um poder e cai com dois."""
+    monkeypatch.setattr(H.R, "SPLASH_R", 1e3)
+    return dict(H.pets_for("praca", 120)[2], every=1, gain=2.0, rate=.7, echo=0.0, reach=60.0, skill=skill)
+
+
+@pytest.mark.parametrize("ctx", ["evento", "reuniao"])
+def test_the_area_on_the_brood_follows_the_size_of_the_power(monkeypatch, ctx):
+    """O motor é um só (o dono, 24/12/2026): a cria vizinha leva o tamanho do poder que saiu, como na arena e na defesa. No poder
+    duplo, a ninhada inteira cai no primeiro poder, com o alvo numa cria (o evento) ou em outro irmão (a Reunião)."""
+    arcano = _double_caster(monkeypatch)
+    bros, me = H.brothers("praca", ctx)
+    event = H.R.solo_event("praca", {"keys": []}, 1, False) if ctx == "evento" else None
+    aim = me if ctx == "evento" else next(b["k"] for b in bros if b["role"] == "escudo")
+    rp = H.R.fight([arcano], [aim], [False], bros, "area-dupla", record=True, event=event)["replay"]
+    powers = [x for x in rp["shots"] if x[1] == 0 and x[3] in (2, 5)]
+    assert powers and any(x[2] >= 10 for x in powers) == (ctx == "evento")
+    down = [c for c in rp["brood"] if c["down"] is not None]
+    assert len(down) > 2
+    for c in down:
+        assert sum(c["born"] < x[0] <= c["down"] for x in powers) == 1
+
+
+def test_the_avatar_burst_is_smaller_on_the_brood_too(monkeypatch):
+    """O estouro do Avatar tem o raio dele nas crias, como nos irmãos: o de fora da arena (`petskills.avatar_radius`)."""
+    def area(radius: float) -> int:
+        spec = petskills.SKILLS["avatar"]
+        skill = dict(spec, key="avatar", garra=1, cd=0.0, dur=1e3, field_radius=radius)
+        bros, me = H.brothers("praca", "evento")
+        event = H.R.solo_event("praca", {"keys": []}, 1, False)
+        return H.R.fight([_double_caster(monkeypatch, skill)], [me], [False], bros, "area-avatar", event=event)["log"]["crias na área"]
+
+    assert area(1.0) > 0 and area(0.0) == 0
+
+
+def _alone(build: int, skill: str, seed: int, level: int = 400) -> dict:
+    """Um bichinho sozinho contra a Gosmatriz do evento, com a habilidade escolhida."""
+    p = dict(H.pets_for("praca", level)[build])
+    p["skill"] = dict(petskills.SKILLS[skill], key=skill, garra=petskills.GARRA_TOP)
+    bros, me = H.brothers("praca", "evento")
+    event = H.R.solo_event("praca", {"keys": []}, 1, False)
+    return H.R.fight([p], [me], [False], bros, f"cria-habilidade:{seed}", record=True, event=event)
+
+
+def test_the_meteor_also_falls_on_the_brood():
+    """Quem leva o Meteoro guarda o poder para ele: com a cria na frente ele também cai (24/12/2026; antes, só o golpe comum saía)."""
+    fights = [_alone(2, "meteoro", s, 120) for s in range(3)]
+    assert min(f["log"].get("hab:meteoro", 0) for f in fights) >= 3
+    assert sum(f["log"]["crias na área"] for f in fights) > 0
+
+
+def test_the_slime_mother_answers_the_fury_with_a_spawn_on_the_enraged_pet(monkeypatch):
+    """A Fúria aberta na Gosmatriz traz uma cria em volta de quem a abriu, e a cria puxa o golpe e encerra a Fúria."""
+    def run() -> tuple[int, float]:
+        fights = [_alone(1, "furia", s)["replay"] for s in range(4)]
+        modes = [(x[0], x[4]) for f in fights for x in f["skills"] if x[2] == "furia" and len(x) > 4]
+        single = sum(len(b[2]) == 1 for f in fights for b in f["broods"])
+        return single, sum(b - a for a, b in modes) / len(modes)
+
+    born, held = run()
+    monkeypatch.setitem(H.R.BROOD, "fury", 0)
+    born0, held0 = run()
+    assert born > born0 and held < held0
+
+
+def test_hitting_a_spawn_restarts_the_count_of_the_fury():
+    """Os acertos seguidos são no mesmo alvo: entre o último golpe numa cria e a Fúria há pelo menos quatro golpes no chefão."""
+    need, seen = petskills.SKILLS["furia"]["hits"], 0
+    for s in range(4):
+        rp = _alone(1, "furia", s)["replay"]
+        shots = [x for x in rp["shots"] if x[1] == 0]
+        for x in rp["skills"]:
+            if x[2] != "furia":
+                continue
+            before = [y for y in shots if y[0] <= x[0]]
+            last = max((i for i, y in enumerate(before) if y[2] >= 10), default=None)
+            if last is not None:
+                seen += 1
+                assert len(before) - 1 - last >= need - 1
+    assert seen
