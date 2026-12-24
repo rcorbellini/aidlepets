@@ -17,7 +17,7 @@ import math
 import re
 
 from . import pet, petarena, petcall, pethora, petlive, petnoite, petreunion, petsessions, petchest, petdefense, petdex, petgear, petgoals, petlair, petlegacy, petleague, petpower
-from . import petbehavior, petbond, petidentity, petlean, petmind, petmoments, petranch, petreunion, petshop, petskills, petsupport, pettalents, petversions
+from . import petbehavior, petbond, petidentity, petlean, petmind, petlook, petmoments, petnatal, petranch, petreunion, petshop, petskills, petsupport, pettalents, petversions
 
 VERSION = petversions.of("manual")  # a publicação dá a nova quando o texto muda (os programas usam para saber que precisam reler)
 PATH = "/api/pet/manual"
@@ -853,6 +853,15 @@ garantido e {_pct(petlair.QUEEN_RELIC)} de chance de uma das três relíquias le
 prêmio da fase 2 (na Reunião, abaixo)."""
 
 
+def _natal() -> str:
+    return f"""Todo ano, na semana do dia 25 de dezembro (de segunda a domingo, no horário de Brasília; se o 25 cai na segunda, começa na
+véspera), é a **{petnatal.LABEL}**: neva em todos os lugares e no mapa, e os baús da defesa e dos chefões viram presentes. É só
+enfeite: os prêmios são os de sempre, e o tempo de cada lugar continua valendo no humor.
+
+**O presente:** em **Lugares → Eventos**, o botão **Resgatar grátis** dá a aura **{petlook.LOOKS[petnatal.GIFT]['label']}**, uma por conta. Ela
+fica com você depois do evento, para usar ou tirar no ateliê. Quem não resgatou espera o Natal seguinte."""
+
+
 def _hora() -> str:
     n = len(pethora.places())
     full = round(1 / pethora.EGG_STEP)
@@ -1282,6 +1291,9 @@ SECTIONS: list[dict] = [
      "body": _hora, "api": "A Hora em `GET /api/pet/eventos` (`hora`: quando, os chefões e os lugares, a vida de cada um na de agora, "
      "`mine` com as quedas e a parte da conta, e a rota do ativo em `route`). `/api/pet/act`: `rota_hora` com os lugares na ordem, "
      "separados por vírgula (`vulcao,pico,praca`), e `sem_rota_hora` tira a rota.", "sources": ("pethora", "petdefense", "petchest")},
+    {"key": "natal", "title": "A Semana do Natal", "summary": "Todo ano: a neve, os presentes e a aura de graça.",
+     "body": _natal, "api": "O bloco `natal` em `GET /api/pet` e `GET /api/pet/eventos` (null fora da semana). `/api/pet/act`: `estilo` com "
+     "`resgatar:flocos_natal`.", "sources": ("petnatal", "petlook")},
     {"key": "arena", "title": "A Arena e a liga", "summary": "Os desafios, a Arena contínua, a liga do dia e o troféu.",
      "body": _arena, "api": "`POST /api/pet/{id}/battle` desafia; `ir` `arena` luta os ciclos; `arena_morador` (`ir:ID`, "
      "`voltar:ID`) põe um morador; `escalar` (o id) e `desescalar` cuidam da Noite (a escala em `arena_board.night.lineup`). A liga em "

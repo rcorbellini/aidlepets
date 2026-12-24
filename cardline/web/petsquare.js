@@ -9,7 +9,7 @@ const petSquare = (() => {
     cerejeira: [493, .045, 9, 12], 'arvore-frente': [1342, .05, 10, 16],
     'flores-fonte': [593, 0, 8, 3], hortensias: [529, 0, 9, 7], 'canteiro-dir': [1283, 0, 8, 18],
   };
-  let atlas, terrain, records, fruit, fruitPositions, pending, retryAt = 0;
+  let atlas, terrain, records, fruit, fruitPositions, pending, retryAt = 0, snow = false;
   const masks = new Map(), shadows = [], under = new Map(), stages = new Map();
   // Cada voo tem uma flor alcançável. A mesma trajetória serve ao olhar do bichinho e ao desenho.
   const insects = [
@@ -59,15 +59,18 @@ const petSquare = (() => {
     c.drawImage(atlas, u, v, w, h, p.x, p.y, w, h);
   }
   async function load() {
+    const white = petXmas();
     const response = await fetch(directory + 'cena-d65e1b9fa.json');
     if (!response.ok) throw Error(response.status);
     const plan = await response.json();
     const [background, sheet] = await Promise.all([image(plan.ground), image(plan.atlas)]);
+    shadows.length = 0; under.clear(); stages.clear(); masks.clear();
     atlas = sheet; records = plan.records; fruitPositions = plan.fruits; fruit = records.find(p => p.id === 'laranja');
     const cv = document.createElement('canvas'); cv.width = background.width; cv.height = background.height;
     const c = cv.getContext('2d'); c.drawImage(background, 0, 0);
     for (const p of records) if (p.foot === 0 && p !== fruit) stamp(c, p);
     for (const p of records) if (p.kind === 'tree' || p.kind === 'fruittree') shadows.push(canopyShadow(p));
+    if (white) { atlas = petSnowSheet(atlas, null, width / 188, 1); petSnowOver(c, 0, 0, cv.width, cv.height, width / 188, 1); }  // depois da sombra das copas, que sai da folha de sempre
     for (const p of records) if (p.parts) {
       under.set(p, shade(p));
       // A folga do palco: o quanto o bloco pode andar no vento mais forte, com o empurrão de quem passa.
@@ -75,10 +78,10 @@ const petSquare = (() => {
       p.reach = 2 + Math.ceil(Math.max(...p.parts.flatMap(part => [part.y, part.y + part.rect[3]].map(y =>
         part.sway.reduce((sum, [at, amount]) => sum + Math.abs(amount * (y - at)), bend * Math.abs(y - pivot))))));
     }
-    terrain = cv;
+    terrain = cv; snow = white;
   }
   function ready() {
-    if (!terrain && !pending && Date.now() >= retryAt) {
+    if ((!terrain || snow !== petXmas()) && !pending && Date.now() >= retryAt) {
       pending = load().catch(() => { retryAt = Date.now() + 5000; }).finally(() => { pending = null; });
     }
     return !!terrain;

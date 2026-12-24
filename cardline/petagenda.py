@@ -12,6 +12,7 @@ Nada aqui é regra nova: a agenda só lê os lugares em que o jogo já procura c
 - a Reunião dos Filhos: `petreunion.next_start` e `spec`;
 - a Noite da Arena: `petnoite.nights`;
 - a Hora dos Chefes: `pethora.hours`, com a vida de cada um dos chefões dela;
+- a Semana do Natal: `petnatal.days`, um item por dia;
 - as sessões do painel do administrador (`petsessions`): vêm com `experimental` e a potência, que muda a luta.
 
 A rota (`GET /api/pet/eventos`) pede a sessão ou o token, como o resto da API (10/12/2026, o dono: "Nenhum endpoint fica
@@ -25,13 +26,13 @@ from __future__ import annotations
 import json
 import sqlite3
 
-from . import auth, feed, pet, petdefense, pethora, petnoite, petreunion, petsessions
+from . import auth, feed, pet, petdefense, pethora, petnatal, petnoite, petreunion, petsessions
 
 HORIZON = 7 * 86400.0  # até onde a agenda olha para a frente
 EXPERIMENTAL = ("Sessão experimental: a equipe está testando esta luta para validar o jogo. A potência pode deixar o "
                 "chefão mais forte ou mais fraco que o de sempre, e o prêmio sai igual, pela participação.")
 KINDS = {"evento": "Chefão de evento", "trombeta": petsessions.HORN_LABEL, "covil": "Chamado no covil", "rainha": "Rainha das Doze", "reuniao": "Reunião dos Filhos",
-         "arena": "Noite da Arena", "hora": pethora.LABEL}
+         "arena": "Noite da Arena", "hora": pethora.LABEL, petnatal.KIND: petnatal.LABEL}
 
 
 def _place(key: str) -> dict:
@@ -87,6 +88,10 @@ def _queen_session(slot: int) -> dict | None:
     return next((s for s in petsessions._of("rainha") if s["slot"] == slot), None)
 
 
+def _natal(start: float, end: float, now: float) -> dict:
+    return _item(petnatal.KIND, start, end, now, pet.SHOP, where="em todos os lugares", place_label="Todos os lugares")
+
+
 def now_items(con: sqlite3.Connection, now: float, viewer: auth.User | None = None) -> list[dict]:
     """O que está acontecendo agora: o chefão de evento (ou o da Trombeta), a Reunião, a Noite da Arena e os chefões
     chamados no campo."""
@@ -99,6 +104,8 @@ def now_items(con: sqlite3.Connection, now: float, viewer: auth.User | None = No
         out.append(_item("hora", hora["start"], hora["end"], now, pethora.CHEST_PLACE, s, bosses=pethora.lives(con, hora, now),
                          where="em todos os lugares", place_label="Todos os lugares",
                          **({"by": _by(con, -1, by, viewer, seen)} if by else {})))
+    if (xmas := petnatal.at(now)) is not None:  # a Semana do Natal: o enfeite de todos os lugares, sem luta
+        out.append(_natal(*xmas, now))
     ev = petdefense.boss_at(now) if hora is None or petsessions.event_at(now) else None
     if ev is not None:
         life = [{"key": ev["key"], "label": ev["label"], **_life(con, ev["slot"], now)}]
@@ -169,6 +176,7 @@ def next_items(now: float, horizon: float = HORIZON, con: sqlite3.Connection | N
             out.append(_item("hora", h["start"], h["end"], now, pethora.CHEST_PLACE, horas.get(h["session"]) if h["session"] else None,
                              bosses=[{"key": b["key"], "label": b["label"], "place": b["place"], "place_label": pet.PLACES[b["place"]]["label"]}
                                      for b in pethora.bosses(h)], where="em todos os lugares", place_label="Todos os lugares"))
+    out += [_natal(a, b, now) for a, b in petnatal.days(now, t1) if a > now]  # um por dia
     arenas = _sessions("arena")
     for n in petnoite.nights(now, t1):
         if n["start"] > now:
@@ -186,5 +194,5 @@ def view(con: sqlite3.Connection, now: float, viewer: auth.User | None = None) -
     rupture["upcoming"] = petrupture.upcoming(con, now)
     mine = pet.active(con, viewer.id) if viewer is not None and viewer.id else None  # a rota da Hora mora no estado do ativo
     hora = pethora.view(con, viewer.id if viewer else None, json.loads(mine["state"]) if mine else None, now)
-    return {"rupture": rupture, "hora": hora, "now": now_items(con, now, viewer), "next": next_items(now, con=con), "until": petdefense._iso(now + HORIZON),
+    return {"rupture": rupture, "hora": hora, "natal": petnatal.view(con, viewer.id if viewer else None, now), "now": now_items(con, now, viewer), "next": next_items(now, con=con), "until": petdefense._iso(now + HORIZON),
             "experimental_text": EXPERIMENTAL, "kinds": KINDS}

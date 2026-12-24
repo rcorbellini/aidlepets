@@ -29,6 +29,7 @@ chão**, nunca sobe em pontinhos soltos.
 | `vagalume` | Vagalume | o companheiro: um vagalume que dá voltas em volta da cabeça dele, acende e apaga e deixa um risco de luz |
 | `orbe` | Orbe guardião | o companheiro arcano: uma esfera que boia ao lado do ombro, com o redemoinho dentro e uma faísca em volta |
 | `halo` | Halo de luz | o anel de ouro deitado em cima da cabeça, sem encostar, com o brilho que corre por ele (a auréola do lendário saiu em 19/11/2026, então não há conflito) |
+| `flocos_natal` | Flocos de Natal | o presente da Semana do Natal (não se vende): seis flocos de seis pontas em órbita, em duas alturas, e o anel de neve no chão. O contorno azul faz ler também na neve |
 
 ## As âncoras (o que não muda num redesenho)
 
