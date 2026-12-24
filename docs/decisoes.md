@@ -3431,6 +3431,8 @@ botão de resgatar gratuito.
   mesmo. Trocar o tempo de verdade por neve pioraria a semana de quem é de brasa ou de folha.
 - **Uma arte só:** a neve se pinta por cima da arte de cada lugar (`petSnowOver`), então lugar novo já ganha a dele. A água e a
   lava ficam à vista.
+- **O saco da expedição** (o dono, no mesmo dia: "o sacos de recompensa da expedição podiam ser saco de presente de natal"): a
+  trouxinha vira o saco do Papai Noel na semana, com o mesmo prêmio.
 - **O presente:** a aura Flocos de Natal, uma por conta, só na semana. Não se vende.
 - **A arma do primeiro Natal (só em 2026):** o dono: "como presente do primeiro evento de natal do jogo vamos dá uma arma a escolha
   do jogador", com o presente no mapa, a contagem até o dia 25 e as opções "sem mostrar os bônus/ou debuff do clima". Uma por

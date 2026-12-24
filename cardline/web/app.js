@@ -3077,7 +3077,8 @@ const PET_LOOT_ART = {
       PET_LOOT_SEALS.forEach((K, i) => { const x = [8, 14, 20][i] - 1, y = fy - 6; for (const [dx, dy] of i === 0 ? [[0, -1], [1, -1], [2, -1], [0, 0], [1, 0], [2, 0], [1, 1]] : mk[i].map(([dx, dy]) => [dx + 1, dy])) petPx(S.c, K, x + dx, y + dy); });
     });
   },
-  trouxa() {  // a trouxinha da expedição: o saco de aniagem com o nó e a corda vermelha (o mesmo saco do ícone `trouxa`), com um remendo; sem fresta, o brilho vem de fora
+  trouxa() {  // no Natal, o saco do Papai Noel; a trouxinha da expedição: o saco de aniagem com o nó e a corda vermelha (o mesmo saco do ícone `trouxa`), com um remendo; sem fresta, o brilho vem de fora
+    if (petXmas()) return petGiftSack();
     return petRcSprite('loot-trouxa', 24, 22, S => {
       const fy = S.fy, R = PET_RC; S.shadow(9);
       const Sk = S.part(R.burlap, { rough: .25, tex: (x, y, v) => v + ((x + y) % 2 ? .03 : -.03) + (petRcHash(x, y, 7) < .05 ? -.18 : 0) });
