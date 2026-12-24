@@ -17013,7 +17013,7 @@ function petChestBlocks() {  // a visão em blocos do baú, lembrada neste apare
   try { return localStorage.getItem('cardline.petchest.blocks') === '1'; } catch { return false; }
 }
 async function petChest(kind = null, itemId = null) {  // o baú: os itens de um lugar (ou todos), vestir, tirar, refinar e desmontar; o item aberto mostra a forja e o desmonte
-  let data = null, open = itemId, error = '', result = '', busy = false, stone = false, back = false, gemGuard = true, assim = {}, fuelPick = {}, armPick = {}, armDonor = {}, pick = null, who = null, setKey = null, blocks = petChestBlocks();  // setKey: o filtro de conjunto (null: todos; 'sem': os que não são de conjunto); blocks: a visão em blocos, lembrada neste aparelho  // pick: os ids marcados para desmontar em lote (null fora da seleção); who: quem veste (o ativo ou um morador)
+  let data = null, open = itemId, error = '', result = '', busy = false, stone = false, back = false, gemGuard = true, assim = {}, fuelPick = {}, gemPick = {}, armPick = {}, armDonor = {}, pick = null, who = null, setKey = null, blocks = petChestBlocks();  // setKey: o filtro de conjunto (null: todos; 'sem': os que não são de conjunto); blocks: a visão em blocos, lembrada neste aparelho  // pick: os ids marcados para desmontar em lote (null fora da seleção); who: quem veste (o ativo ou um morador)
   const wearer = () => (data?.wearers || []).find(w => w.id === who) || data?.wearers?.[0];
   const holder = id => (data?.wearers || []).find(w => w.worn.includes(id));  // quem veste este item (um item é de um bichinho só)
   const whoDot = w => w?.color ? `<i class="petaldot petwhodot" style="--c:${esc(w.color)}" aria-hidden="true"></i>` : '';  // a bolinha da cor do bichinho (a sugestão #23 da caixa): a mesma no item e no nome de quem veste
@@ -17096,11 +17096,13 @@ async function petChest(kind = null, itemId = null) {  // o baú: os itens de um
         + (i.gem ? (() => {  // a pedra do lendário (05/12/2026): sorteada entre as outras; paga com a comida rara do elemento da pedra de agora
           const g = i.gem, food = (data.gems || []).find(e => e.element === g.food_of);
           const ok = food && food.have >= g.food && (data.mats.cristal || 0) >= g.crystals && data.coins >= g.coins && data.pet;
-          return operation('cristal', 'Trocar a pedra', `Hoje: a pedra ${esc(food?.of || '')}. A nova sai sorteada entre as outras ${nint(g.pool.length)}, e a ressonância vale no bichinho do elemento dela. `
+          return operation('cristal', 'Trocar a pedra', `Hoje: a pedra ${esc(food?.of || '')}. ${g.sure ? 'Esta tentativa é certa: escolha a nova.' : `A nova sai sorteada entre as outras ${nint(g.pool.length)}.`} A ressonância vale no bichinho do elemento dela. `
             + `${lack(`${nint(g.food)} de ${esc(food?.food_label || 'comida rara')}`, food?.have, g.food)} · ${crystalCost(g.crystals)} · ${coinCost(g.coins)} · `
-            + `${Math.round(g.chance * 100)}% de chance; se falhar, pode partir o item.${noPet}`,
-            action(i, 'trocar_pedra', 'Trocar', ok),
-            `<label class="switchrow petstone"><input type="checkbox" data-gem-guard${gemGuard && data.mats.pedra >= g.guard ? ' checked' : ''}${data.mats.pedra >= g.guard ? '' : ' disabled'}>
+            + (g.sure ? `não falha.${noPet}` : `${Math.round(g.chance * 100)}% de chance; se falhar, pode partir o item. <span class="petluck">${g.tries ? `${plural(g.tries, 'tentativa', 'tentativas')} nesta peça. ` : ''}A ${nint(g.sure_at)}ª é certa, e nela você escolhe a pedra.</span>${noPet}`),  // a garantia da pedra (24/12/2026, a sugestão #83)
+            action(i, 'trocar_pedra', 'Trocar', ok && (!g.sure || !!gemPick[i.id])),
+            g.sure ? `<div class="petchestselect petassim"><select id="gem-${i.id}" data-gem-pick="${i.id}" aria-label="A pedra nova">
+              <option value="">Escolher a pedra</option>${g.pool.map(e => `<option value="${e}"${gemPick[i.id] === e ? ' selected' : ''}>${esc((data.gems || []).find(x => x.element === e)?.label || e)}</option>`).join('')}</select></div>`
+            : `<label class="switchrow petstone"><input type="checkbox" data-gem-guard${gemGuard && data.mats.pedra >= g.guard ? ' checked' : ''}${data.mats.pedra >= g.guard ? '' : ' disabled'}>
             <span>Proteger com ${nint(g.guard)} pedras se falhar (tem ${nint(data.mats.pedra)})</span></label>`);
         })() : '')
         + (i.quality ? (() => {  // a assimilação (07/12/2026): um lendário do mesmo tipo some e passa a qualidade de um atributo, maior
@@ -17208,6 +17210,10 @@ async function petChest(kind = null, itemId = null) {  // o baú: os itens de um
       menuSelect(select);
       select.onchange = () => { armDonor[select.dataset.flawPick] = Number(select.value); draw(`#${select.id}-menu`); };
     }
+    for (const select of body.querySelectorAll('select[data-gem-pick]')) {  // a pedra nova, na troca certa
+      menuSelect(select);
+      select.onchange = () => { gemPick[+select.dataset.gemPick] = select.value; draw(`#${select.id}-menu`); };
+    }
     for (const select of body.querySelectorAll('select[data-fuel]')) {  // o combustível do elevar
       menuSelect(select);
       select.onchange = () => { fuelPick[+select.dataset.fuel] = Number(select.value) || null; draw(`#${select.id}-menu`); };
@@ -17293,10 +17299,13 @@ async function petChest(kind = null, itemId = null) {  // o baú: os itens de um
       armPick[item.id] = [];
     }
     if (act.dataset.gear === 'trocar_pedra') {
-      const g = item.gem, food = (data.gems || []).find(x => x.element === g.food_of), guard = gemGuard && data.mats.pedra >= g.guard;
-      if (!await ask(`Trocar a pedra de ${item.name}?`, { text: `A pedra nova sai sorteada entre as outras ${nint(g.pool.length)}, e a ressonância passa a valer no bichinho do elemento dela. Gasta ${nint(g.food)} de ${food?.food_label || 'comida rara'}, ${plural(g.crystals, 'cristal', 'cristais')} e ${plural(g.coins, 'moeda', 'moedas')}, e dá certo ${Math.round(g.chance * 100)}% das vezes. ${guard ? `Se falhar, ${nint(g.guard)} pedras de proteção seguram o item.` : 'Se falhar, o item pode se partir e sumir do baú.'}`,
-        ok: 'Trocar', danger: !guard })) return;
-      gemArg = `${item.id}${guard ? ':proteger' : ''}`;
+      const g = item.gem, food = (data.gems || []).find(x => x.element === g.food_of), guard = !g.sure && gemGuard && data.mats.pedra >= g.guard;
+      const to = g.sure && (data.gems || []).find(x => x.element === gemPick[item.id]);
+      if (g.sure && !to) return;
+      if (!await ask(`Trocar a pedra de ${item.name}?`, { text: `${to ? `A pedra nova é a ${to.of}` : `A pedra nova sai sorteada entre as outras ${nint(g.pool.length)}`}, e a ressonância passa a valer no bichinho do elemento dela. Gasta ${nint(g.food)} de ${food?.food_label || 'comida rara'}, ${plural(g.crystals, 'cristal', 'cristais')} e ${plural(g.coins, 'moeda', 'moedas')}${g.sure ? '. Esta não falha, e a conta das tentativas recomeça.' : `, e dá certo ${Math.round(g.chance * 100)}% das vezes.`} ${g.sure ? '' : guard ? `Se falhar, ${nint(g.guard)} pedras de proteção seguram o item.` : 'Se falhar, o item pode se partir e sumir do baú.'}`,
+        ok: 'Trocar', danger: !g.sure && !guard })) return;
+      gemArg = `${item.id}${to ? `:${to.element}` : guard ? ':proteger' : ''}`;
+      gemPick[item.id] = '';
     }
     if (act.dataset.gear === 'elevar') {
       const chosen = (item.elevate_picks || []).find(p => p.fuel === fuelPick[item.id]), e = chosen || item.elevate;

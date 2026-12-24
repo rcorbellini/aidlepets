@@ -4511,12 +4511,18 @@ def _gear_act(con: sqlite3.Connection, row: sqlite3.Row, state: dict, action: st
 
 def _gem_swap(con: sqlite3.Connection, row: sqlite3.Row, state: dict, item, label: str, flag: str, out: dict) -> None:
     """Trocar a pedra do lendário (`petgear.gem_info`; docs/bichinho-pedra-lendario.md): gasta a comida rara do elemento da
-    pedra de agora (do bichinho ativo), os cristais e as moedas, e dá certo com a chance do +10 do refino; a pedra nova sai
+    pedra de agora (do bichinho ativo), os cristais e as moedas, e dá certo `petgear.GEM_CHANCE` das vezes; a pedra nova sai
     sorteada entre as outras. Na falha, o item parte metade das vezes, a não ser com as pedras de proteção (`proteger`),
-    que seguram e se gastam só nessa tentativa."""
+    que seguram e se gastam só nessa tentativa. O item conta as tentativas, e a `petgear.GEM_SURE`ª é certa: nela a pessoa
+    escolhe a pedra (`flag` é o elemento), e a proteção não se gasta."""
     info = petgear.gem_info(item)
     if info is None:
         raise ValueError("Só o lendário único troca a pedra.")
+    sure, chosen = info["sure"], flag if flag in petgear.GEMS else None
+    if sure and chosen not in info["pool"]:  # antes de gastar qualquer coisa
+        raise ValueError(f"Esta tentativa é certa: escolha a pedra nova ({', '.join(petgear.OF_ELEMENT[e] for e in info['pool'])}).")
+    if chosen and not sure:
+        raise ValueError(f"A pedra só se escolhe na {info['sure_at']}ª tentativa, e este item está na {info['tries'] + 1}ª. Até lá, ela é sorteada.")
     guard = flag == "proteger"
     food = RARE_OF[info["food_of"]]
     items = state.setdefault("items", {})
@@ -4535,9 +4541,10 @@ def _gem_swap(con: sqlite3.Connection, row: sqlite3.Row, state: dict, item, labe
     items[food] -= info["food"]
     state["coins"] -= info["coins"]
     petgear.flow(con, row["user_id"], "moedas", -info["coins"], "trocar_pedra")
-    if petgear.ROLL() < info["chance"]:
+    petgear.count_gem(con, item, sure)
+    if sure or petgear.ROLL() < info["chance"]:
         pool = info["pool"]
-        to = pool[min(len(pool) - 1, int(petgear.ROLL() * len(pool)))]
+        to = chosen or pool[min(len(pool) - 1, int(petgear.ROLL() * len(pool)))]
         of = petgear.OF_ELEMENT[to]
         con.execute("UPDATE pet_gear SET element = ? WHERE id = ?", (to, item["id"]))
         out.update(pose="happy", fx={"kind": "vestir"}, text=f"A pedra encaixou: {label} agora tem a pedra {of}, e a ressonância vale "

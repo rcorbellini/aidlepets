@@ -668,8 +668,10 @@ item nasce no máximo em {petgear.CAP_K} vezes o nível do bichinho. A cada {pet
 - **Trocar a pedra (só o lendário):** a pedra é o elemento do item: ela dá os {_pct(petgear.MATCH - 1)} a mais e liga a
   **ressonância** do único no bichinho do mesmo elemento. O único continua o mesmo. A pedra nova **sai sorteada** entre
   as outras cinco. Cada tentativa gasta {petgear.GEM_FOOD} da comida rara do elemento da pedra **de agora** (a do bichinho
-  ativo), {petgear.GEM_CRYSTALS} cristais e moedas, e dá certo {_pct(petgear.REFINE_CHANCE[petgear.REFINE_BREAK])} das vezes. Na falha, o item **se parte**
+  ativo), {petgear.GEM_CRYSTALS} cristais e moedas, e dá certo {_pct(petgear.GEM_CHANCE)} das vezes. Na falha, o item **se parte**
   {_pct(petgear.BREAK)} das vezes, a não ser com **{petgear.GEM_GUARD} pedras de proteção**, gastas na tentativa.
+  O item **conta as tentativas**, dando certo ou não: a **{petgear.GEM_SURE}ª é certa**, não pede proteção, e nela **você escolhe a
+  pedra**. Escolher zera a conta.
 - **Relíquia:** cada chefão tem a sua; ela sobe até {petgear.STARS_MAX} estrelas com os fragmentos dele
   ({_n(petgear.STAR_FRAG)} vezes as estrelas que ela já tem por estrela).
 - **Desmontar:** vira moedas e pó ({po} de pó pela raridade). O item refinado devolve só metade do pó do refino.
@@ -1322,7 +1324,7 @@ SECTIONS: list[dict] = [
      "sources": ("pet", "petdefense", "petgear", "petchest", "petreport", "petchat")},
     {"key": "equipamento", "title": "O equipamento", "summary": "Os seis tipos, a qualidade do lendário, a forja, o elevar, o cubo, a assimilação, as armas, as relíquias e o baú.",
      "body": _equipamento, "api": "`GET /api/pet/gear`. `/api/pet/act`: `vestir`/`tirar` (o id; `ID@MORADOR` no morador), "
-     "`forjar` (`ID`, `ID:pedra`, `ID:volta` do +10 em diante, ou `ID:pedra:volta`), `elevar` (`ID` ou `ID:COMBUSTIVEL`), `cubo`, `assimilar` (`RECEPTOR:DOADOR:ATRIBUTO`), `efeito`, `trocar_pedra` (`ID` ou `ID:proteger`), `limpar_arma` (`ARMA:DOADORA`), `polir_arma` (`ARMA:ID,ID`), `estrela`, `desmontar` (`ID` ou `ID,ID,ID`), "
+     "`forjar` (`ID`, `ID:pedra`, `ID:volta` do +10 em diante, ou `ID:pedra:volta`), `elevar` (`ID` ou `ID:COMBUSTIVEL`), `cubo`, `assimilar` (`RECEPTOR:DOADOR:ATRIBUTO`), `efeito`, `trocar_pedra` (`ID` ou `ID:proteger`; na tentativa certa, `ID:ELEMENTO`), `limpar_arma` (`ARMA:DOADORA`), `polir_arma` (`ARMA:ID,ID`), `estrela`, `desmontar` (`ID` ou `ID,ID,ID`), "
      "`salvar_equipamento`, `usar_equipamento`, `apagar_equipamento`.", "sources": ("petgear", "petarms", "petunique", "petlegacy", "petshop")},
     {"key": "feira", "title": "A feira", "summary": "As quatro barracas, o que cada nível abre e o ferreiro.", "body": _feira,
      "api": "`GET /api/pet/feira`. Com ele na feira: `comprar`, `vender`, `ferreiro` (o id do estoque), `investir` (a barraca), "
