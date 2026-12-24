@@ -42,6 +42,24 @@ def test_he_gives_his_friend_one_present_a_day_and_it_is_the_owners_present_of_t
         assert pet._auto_gift(con, row_of(con, mine), st, T0 + DAY, 0.0, 1.0)  # no dia seguinte, de novo
 
 
+def test_a_friend_with_a_full_belly_waits_for_the_present_and_nothing_breaks(settings, people):
+    # o erro do "barriga cheia" subia até o GET /api/pet (a página não abria) e parava a varredura de todos (24/12/2026)
+    con, boss, friend, third = people
+    mine = pet.hatch(con, boss.id, None, "Bolota", now=T0)
+    theirs = pet.hatch(con, third.id, None, "Trovão", now=T0)
+    meet(con, mine, theirs)
+    patch_state(con, theirs, food=100.0)
+    patch_state(con, mine, items={"biscoito": 2}, bonds={str(theirs): {"name": "Trovão", "combos": 40, "seen": T0}})
+    st, bag = state_of(con, mine), state_of(con, theirs)["items"]
+    with con:
+        assert not pet._auto_gift(con, row_of(con, mine), st, T0 + 60, 0.0, 1.0)
+    assert st["items"]["biscoito"] == 2 and not gifts(con, theirs)  # a comida fica na sacola
+    assert state_of(con, theirs)["items"] == bag
+    patch_state(con, theirs, food=60.0)  # a fome voltou no mesmo dia: agora ele recebe
+    with con:
+        assert pet._auto_gift(con, row_of(con, mine), st, T0 + 120, 0.0, 1.0)
+
+
 def test_no_present_without_a_strong_friendship_in_the_same_place_from_an_account_he_can_see(settings, people):
     con, boss, friend, third = people
     mine = pet.hatch(con, boss.id, None, "Bolota", now=T0)

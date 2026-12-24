@@ -5607,7 +5607,10 @@ def _auto_gift(con: sqlite3.Connection, row: sqlite3.Row, state: dict, now: floa
         out: dict = {}
         before = stage_of(theirs["xp"])[0]
         theirs["items"][key] = theirs["items"].get(key, 0) + 1
-        _eat(other, theirs, key, now, out)
+        try:
+            _eat(other, theirs, key, now, out)
+        except ValueError:
+            continue  # o amigo está de barriga cheia (ou de energia cheia): fica para outra hora, e a página e a agenda seguem
         state["items"][key] -= 1
         petgoals.tick(con, other, theirs, "cuidado", now)
         _grow(con, other, theirs, before, now)
