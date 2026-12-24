@@ -363,7 +363,7 @@ def _prize(state: dict, player: dict, rank: int, won: bool) -> dict:
 
 def complete(con: sqlite3.Connection, event: sqlite3.Row, state: dict, when: float, won: bool) -> None:
     """Congela o placar e o sorteio junto do último fechamento, na transação da luta."""
-    from . import pet, petgear
+    from . import petarms, petdefense
 
     if event["finished_at"] is not None:
         return
@@ -374,13 +374,9 @@ def complete(con: sqlite3.Connection, event: sqlite3.Row, state: dict, when: flo
                        for index, uid in enumerate(ranking, 1)}
     state["drawn"] = drawn = random.Random(f"ruptura-sorteio:{seed}").choice(sorted(ranking)) if won and ranking else None
     if drawn is not None:
-        best = con.execute("SELECT MAX(best) FROM pet_defense WHERE user_id = ?", (drawn,)).fetchone()[0] or 1
-        row = pet.active(con, drawn)
-        level = pet.level_of(pet._stored(row, when)["xp"]) if row else None
-        top = petgear.cap(level, when) if level is not None else None
-        item = petgear.make(random.Random(f"ruptura-item:{seed}"), best, 1, top=top)
-        item["rarity"] = "lendario"
-        state["gear"] = petgear.uniquify(item)
+        # o lendário do sorteio é a arma do chefão da última frente que caiu (24/12/2026, o dono: "o item que viria seria sempre do
+        # último lugar que caiu, ou seja eles vão ter que se coordenar"): a ordem das frentes escolhe a arma
+        state["gear"] = petarms.roll(petdefense.BOSSES[state["boss"]["place"]]["key"], random.Random(f"ruptura-item:{seed}").randrange(2 ** 31))
     con.execute("UPDATE pet_ruptures SET finished_at = ?, won = ?, state = ? WHERE id = ? AND finished_at IS NULL",
                 (when, int(won), json.dumps(state), event["id"]))
     if event["session_id"] is not None:
@@ -441,7 +437,7 @@ def _pay(con: sqlite3.Connection, event: sqlite3.Row, data: dict, uid: int, stat
         lost = []
         item_id = petgear.add(con, uid, gear, f"ruptura:lendario:{event['id']}", now, wallet, force=True, lost=lost)
         payload.update(gear=[item_id], dusted=lost)
-        message = f"Seu baú da Grande Ruptura chegou à Praça, com o lendário do sorteio: {petgear.name(gear)}."
+        message = f"Seu baú da Grande Ruptura chegou à Praça, com {'a arma' if gear['kind'] == petgear.ARM else 'o lendário'} do sorteio: {petgear.name(gear)}."
     else:
         message = "Seu baú da Grande Ruptura chegou à Praça."
     if state is None:
@@ -750,14 +746,16 @@ def _lineup_view(state: dict, user_id: int | None, can: bool) -> dict | None:
 
 
 def _labels(f: dict) -> dict:
-    from . import pet, petdefense
+    from . import pet, petarms, petdefense
 
     place = f["place"]
     boss = petdefense.BOSSES[place]
+    arm = petarms.ARMS[petarms.OF_BOSS[boss["key"]]]  # a arma que o sorteio dá se esta for a última frente a cair
     label = boss["label"]
     adjective = "corrompida" if petdefense.boss_the(boss).startswith("a ") else "corrompido"
     return {"label": pet.PLACES[place]["label"], "boss_key": boss["key"], "boss_label": f"{label} {adjective}",
-            "rare_label": pet.ITEMS[f["rare"]]["label"], "reaction_label": REACTION_LABELS[f["reaction"]]}
+            "rare_label": pet.ITEMS[f["rare"]]["label"], "reaction_label": REACTION_LABELS[f["reaction"]],
+            "arm": {"key": petarms.OF_BOSS[boss["key"]], "label": arm["label"], "skill": arm["skill"], "text": arm["text"]}}
 
 
 def _sheet(con: sqlite3.Connection, event: sqlite3.Row, state: dict, uid: int, viewer: int | None, seen: set[int]) -> dict:
