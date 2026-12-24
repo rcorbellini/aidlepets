@@ -183,6 +183,9 @@ WOODLAND = """() => {
 VISIT = """place => {
   const yard=place==='pedreira', swamp=place==='pantano';
   const {water,trigger,visits,frame=90,moment=100,volumes=2} = {
+    dunas: {water:'pond',trigger:'pond',volumes:3,frame:12,visits:[
+      ['agua','pond'],['explorar','sign'],['explorar','statue'],['cheirar','flower'],
+      ['cochilar','palm'],['escalar','boulder'],['esconder','boulder'],['treinar','boulder']]},
     geleira: {water:'frozenpond',trigger:'frozenpond',frame:12,visits:[
       ['agua','frozenpond'],['explorar','icecrystal'],['escalar','boulder'],['esconder','boulder'],['treinar','boulder'],['cochilar','pine']]},
     pantano: {water:'pond',trigger:'pond',visits:[
@@ -234,8 +237,8 @@ VISIT = """place => {
         target.arrivedAt=moment-16;
         result.startled=perched!==flight(moment,true);
       }
-      if (place==='geleira' && act==='esconder') result.behind=reached && a.y+24<target.y;
-      if (place==='geleira' && act==='escalar') result.front=reached && a.y+24>target.y;
+      if (['geleira','dunas'].includes(place) && act==='esconder') result.behind=reached && a.y+24<target.y;
+      if (['geleira','dunas'].includes(place) && act==='escalar') result.front=reached && a.y+24>target.y;
       if (swamp && kind==='boat') {
         const moment=PET.tick+3, rocked=flight(moment,true,scene.ground);
         target.arrivedAt=undefined;
@@ -249,7 +252,7 @@ VISIT = """place => {
       let gesture;
       const frames=act==='escalar'?8:4;
       for (let i=0;i<frames;i++) { PET.tick++; gesture=petStep(a,W,true); }
-      if (kind===water && (swamp || place==='geleira')) {
+      if (kind===water && (swamp || ['geleira','dunas'].includes(place))) {
         const ripple=flight(PET.tick,true,scene.ground);
         const sip=target.sippedAt; target.sippedAt=undefined;
         result.ripple=ripple!==flight(PET.tick,true,scene.ground);
@@ -292,7 +295,7 @@ def run(root: Path, place: str):
                     timeout=15000,
                 )
                 result = page.evaluate(CHECK)
-                if place in ("gruta", "pico", "pedreira", "pantano", "geleira"):
+                if place in ("gruta", "pico", "pedreira", "pantano", "geleira", "dunas"):
                     result.update(page.evaluate(VISIT, place))
                 if place == "bosque":
                     result.update(page.evaluate(WOODLAND))
