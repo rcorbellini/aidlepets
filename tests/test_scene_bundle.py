@@ -38,7 +38,28 @@ def test_scene_bundle(place):
             for name, _, _ in plan["instances"]
             if plan["assets"][name]["role"] != "glow"
         }
-        if place == "vulcao":
+        if place == "pico":
+            assert objects == {
+                "rail",
+                "granite",
+                "frostpine",
+                "drift",
+                "floe",
+                "spring",
+            }
+            assert {c["role"] for c in plan["contacts"]} == {
+                "cabin",
+                "snowman",
+                "lamp",
+                "frozenpond",
+            }
+            assert all("approach" in c for c in plan["contacts"])
+            assert plan["assets"]["spring"]["role"] == "ground"
+            assert (
+                sum(p["role"] == "leaf" for p in plan["assets"]["frostpine"]["parts"])
+                == 5
+            )
+        elif place == "vulcao":
             assert objects == {"basalt", "spires", "firebush"}
             assert len({y for name, _, y in plan["instances"] if name in objects}) == 3
             assert (

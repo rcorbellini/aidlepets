@@ -5251,7 +5251,7 @@ function petPlan(a, W) {  // escolhe o que fazer agora
           plan.swim = true; x = o.contact[0] - 12; y = o.contact[1] - 24;
         }
       }
-      if (act === 'agua' && o.approach) {
+      if (o.approach) {
         x = o.approach[0] - PET_S / 2;
         y = o.approach[1] - PET_S;
       }
@@ -5270,7 +5270,7 @@ function petPlan(a, W) {  // escolhe o que fazer agora
       }
       plan.prop = o;
       plan.height = PET_HEIGHT[o.kind] || 4;
-      plan.face = o.x < x + 12;  // olha para a coisa
+      plan.face = o.approach ? o.x > x + 12 : o.x < x + 12;  // olha para a coisa
       if (act === 'sentar' || act === 'escalar' || act === 'esconder') y = Math.max(y, PET_FLOOR.top - 14);  // o banco e a pedra do fundo também valem
     }
   }
@@ -5330,7 +5330,7 @@ function petStep(a, W, free) {  // um quadro da vida à toa: anda até onde o pl
       if (P.swim && !petMove(a, P.x, P.y, speed)) return null;
     } else if (!petMove(a, P.x, P.y, speed)) return null;
     P.phase = 'do'; P.t0 = PET.tick;
-    if (P.act === 'agua' && P.prop?.approach) {
+    if (P.prop?.approach) {
       // Uma rota interrompida não pode disparar a reação no outro lado da margem.
       if (Math.hypot(a.x - P.x, a.y - P.y) > 2) { a.plan = null; return null; }
       P.prop.arrivedAt = PET.tick;
