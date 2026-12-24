@@ -198,6 +198,10 @@ está (o dono: "a landing page tá boa, não mexe nela").
   continua em duas colunas: em 1440, a terceira coluna deixava o mapa com 436 px, menor que os 630 de antes. Os lugares
   baixos e a Ficha de talentos seguem como eram (largura de 1220 px), para a cena não mudar de escala; na de talentos, só o
   mapa passa dessa largura.
+  **Todo filho do `#pet-content` precisa de coluna e linha no `campo.css`:** nessa largura ele é `display: contents`, e quem
+  fica sem lugar cai na primeira vaga da grade. Foi assim que o Chat subiu para cima da ficha e empurrou a cena
+  (23/12/2026). Confira as sub-abas de Mais também em 1600 px, não só a tela inicial.
+  O chat desce até o pé da cena (o dono, 24/12/2026), e só a lista de mensagens rola.
 - **As fontes:** [Papaya Plaza Game UI, de Anni Runge](https://dribbble.com/shots/27831571-Papaya-Plaza-Game-UI) (a
   referência do dono: a moldura em duas camadas, a sombra dura, o botão com a faixa de baixo, as abas de fichário e o
   item com ícone num quadrado; não veio a caixa alta pixel em todo o texto, que não aguenta o português longo do jogo),
