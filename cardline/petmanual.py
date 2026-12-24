@@ -902,7 +902,11 @@ véspera), é a **{petnatal.LABEL}**: neva em todos os lugares e no mapa, e os b
 enfeite: os prêmios são os de sempre, e o tempo de cada lugar continua valendo no humor.
 
 **O presente:** em **Lugares → Eventos**, o botão **Resgatar grátis** dá a aura **{petlook.LOOKS[petnatal.GIFT]['label']}**, uma por conta. Ela
-fica com você depois do evento, para usar ou tirar no ateliê. Quem não resgatou espera o Natal seguinte."""
+fica com você depois do evento, para usar ou tirar no ateliê. Quem não resgatou espera o Natal seguinte.
+
+**O presente do primeiro Natal ({petnatal.ARM_YEAR}):** uma **arma à sua escolha**, uma por conta. O presente fica no **mapa**, com a contagem até o
+dia 25, à meia-noite, e vai até o fim da semana. Ao abrir, você escolhe uma das doze; o tempo bom, os ruins, o entalhe, a
+qualidade e o conjunto dela saem no sorteio de toda arma e aparecem depois."""
 
 
 def _hora() -> str:
@@ -1336,7 +1340,7 @@ SECTIONS: list[dict] = [
      "separados por vírgula (`vulcao,pico,praca`), e `sem_rota_hora` tira a rota.", "sources": ("pethora", "petdefense", "petchest")},
     {"key": "natal", "title": "A Semana do Natal", "summary": "Todo ano: a neve, os presentes e a aura de graça.",
      "body": _natal, "api": "O bloco `natal` em `GET /api/pet` e `GET /api/pet/eventos` (null fora da semana). `/api/pet/act`: `estilo` com "
-     "`resgatar:flocos_natal`.", "sources": ("petnatal", "petlook")},
+     "`resgatar:flocos_natal`; `presente_natal` com a chave da arma (`natal.arm.options`).", "sources": ("petnatal", "petlook")},
     {"key": "arena", "title": "A Arena e a liga", "summary": "Os desafios, a Arena contínua, a liga do dia e o troféu.",
      "body": _arena, "api": "`POST /api/pet/{id}/battle` desafia; `ir` `arena` luta os ciclos; `arena_morador` (`ir:ID`, "
      "`voltar:ID`) põe um morador; `escalar` (o id) e `desescalar` cuidam da Noite (a escala em `arena_board.night.lineup`). A liga em "

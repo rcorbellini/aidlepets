@@ -5102,7 +5102,7 @@ def act(con: sqlite3.Connection, user_id: int, action: str, arg: str | None = No
     if action == "dispensar_reforcos":
         return petcall.dismiss(con, row, state, now)
     trip = state.get("trip")
-    if trip and action not in ("morador", "estilo", "vestir", "tirar", "forjar", "desmontar", "estrela", "elevar", "efeito", "trocar_pedra", "cubo", "assimilar", "limpar_arma", "polir_arma", "comprar", "salvar_equipamento",
+    if trip and action not in ("morador", "estilo", "vestir", "tirar", "forjar", "desmontar", "estrela", "elevar", "efeito", "trocar_pedra", "cubo", "assimilar", "limpar_arma", "polir_arma", "presente_natal", "comprar", "salvar_equipamento",
                                  "usar_equipamento", "apagar_equipamento"):
         raise ValueError(f"{name} está na expedição ({TRIPS[trip['to']]['label']}) e volta às "
                          f"{datetime.fromtimestamp(trip['end']).strftime('%H:%M')}.")
@@ -5151,6 +5151,19 @@ def act(con: sqlite3.Connection, user_id: int, action: str, arg: str | None = No
             con.execute("UPDATE pets SET updated_at = updated_at WHERE id = ?", (row["id"],))  # segura a escrita antes de ler de novo
             row, state = _mine(con, user_id, now)
             _arm_act(con, row, state, action, arg, out, now)
+            _save(con, row, state, now)
+        return out
+    if action == "presente_natal":  # a arma à escolha do primeiro Natal (petnatal): de qualquer lugar, dormindo também
+        from . import petnatal
+        with con:
+            con.execute("UPDATE pets SET updated_at = updated_at WHERE id = ?", (row["id"],))  # segura a escrita antes de ler de novo
+            row, state = _mine(con, user_id, now)
+            item_id, extra = petnatal.take_arm(con, user_id, arg, now, state)
+            got = petgear.describe(petgear.own(con, user_id, item_id))
+            text = f"O presente de Natal trouxe {got['name']}!" + (f" {petgear.lost_text(extra['lost'])}" if extra["lost"] else "")
+            _stim(state, "novidade", .8, now)
+            _event(con, row, "gear", text, now)
+            out.update(pose="happy", fx={"kind": "vestir"}, text=text, gift={"id": item_id} | got)
             _save(con, row, state, now)
         return out
     if action == "assimilar":  # a qualidade de um atributo de um lendário passa para outro, numa transação só (dormindo também)

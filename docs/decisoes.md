@@ -3432,3 +3432,7 @@ botão de resgatar gratuito.
 - **Uma arte só:** a neve se pinta por cima da arte de cada lugar (`petSnowOver`), então lugar novo já ganha a dele. A água e a
   lava ficam à vista.
 - **O presente:** a aura Flocos de Natal, uma por conta, só na semana. Não se vende.
+- **A arma do primeiro Natal (só em 2026):** o dono: "como presente do primeiro evento de natal do jogo vamos dá uma arma a escolha
+  do jogador", com o presente no mapa, a contagem até o dia 25 e as opções "sem mostrar os bônus/ou debuff do clima". Uma por
+  conta, do dia 25 ao domingo. A pessoa escolhe o modelo; o resto é o sorteio de toda arma, então a perfeita continua longe. O
+  registro fica na conta (`pet_mats`): gastar a arma não devolve o presente.
