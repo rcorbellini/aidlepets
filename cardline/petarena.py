@@ -319,7 +319,7 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
     sobrar um (a aliança se desfaz quando só sobram aliados, e a areia fecha depois do tempo); sem ele, para no lado que
     sobra (o treino). Com `hunt`, o primeiro e o segundo (quem desafiou e quem foi desafiado) se procuram; sem ele (a
     rodada da arena), ninguém tem alvo marcado e cada um começa num ponto sorteado. O treino (`spar`) marca o lutador que
-    faz o que o treino manda: `puppet` (sem a rede: avança sempre), `still` (não sai do lugar) e `passive` (não bate).
+    faz o que o treino manda: `puppet` (sem a rede: avança sempre), `still` (não sai do lugar) e `passive` (não bate; só a habilidade do tanque sai).
     Com `respawn` (a arena contínua, 23/11/2026), quem cai antes do tempo volta depois de tantos segundos, com a vida cheia,
     num ponto sorteado da areia (`ups` na reprise); depois do tempo, a areia fecha e ninguém volta. Enquanto há volta,
     quando todos os que estão em pé são do mesmo time, os times se refazem na hora (`regroup`), com os caídos junto.
@@ -370,6 +370,7 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
     skills: list[list] = []  # as habilidades (`petskills`, desligado no jogo): [tempo, quem, a habilidade, quantos pegou] (a Carapaça
     # que estoura leva também o quanto segurou)
     meteors: list[list] = []  # o Meteoro chamado: [quando cai, quem, x, y]
+    held_log: list[list] = []  # só no treino de defesa: [tempo, quem, o que a habilidade segurou, se o golpe parou inteiro nela]
     open_modes: dict[int, list] = {}  # o modo aberto de cada um (a linha dele em `skills`): ganha a hora em que acabou, para o desenho
     t, decision = 0.0, 0
     end = limit + (CLOSE if last else 0.0)
@@ -546,6 +547,8 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
                 guard *= 1 - min(1.0, fighters[i]["spell_pierce"])
         elif kind in (0, 1, 6, 8):
             guard -= .5 * g.get("spell_guard", 0.0)
+        if g.get("passive") and kind != 2 and g.get("tguard") and t < g["tguard"][0]:  # o treino mede o que a habilidade segurou
+            held_log.append([round(t, 1), j, round(dmg * g["tguard"][1], 1), 0])
         dmg = max(1.0, dmg * (1 - guard))
         if g.get("shell") and t < g["shell"][0] and g["shell"][2] < g["shell"][1]:  # a Carapaça segura até o teto dela
             held = min(dmg, g["shell"][1] - g["shell"][2])
@@ -553,6 +556,8 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
             if shell_back(g) and 0 <= i != j:  # o estouro volta em quem bateu, na parte de cada um (o H9)
                 g["shell_by"][i] = g["shell_by"].get(i, 0.0) + held
             dmg -= held
+            if g.get("passive"):  # o 4º campo: o golpe comum que a casca segurou inteiro (ele não entra em `shots`)
+                held_log.append([round(t, 1), j, round(held, 1), int(dmg <= 0 and kind in (0, 1, 8))])
             if dmg <= 0:
                 return 0.0
         if support.active:
@@ -1527,7 +1532,8 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
             # relato do dono: "o primeiro que chega no range do outro evapora o outro"; a régua é `bichinho_curvas.py duelo`)
             if f.get("sk_sure") and on(f, "stun"):  # atordoado enquanto mira: perde o Tiro certeiro
                 f["sk_sure"] = False
-            if f["stance"] == "hesita" or on(f, "stun") or on(f, "mute") or f["target"] is None or f.get("passive") or f.get("rescue_target") is not None:
+            if (f["stance"] == "hesita" or on(f, "stun") or on(f, "mute") or f["target"] is None
+                    or (f.get("passive") and not petskills.defends(f)) or f.get("rescue_target") is not None):
                 f["cd"] = 0.0
                 continue
             r = reach(f)
@@ -1558,6 +1564,10 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
                         f["lost"] = f.get("lost", 0.0) + petskills.overflow(f, top, every(f))
                 sk = f.get("skill")
                 if sk and skill_ready(i, j) and use_skill(i, j):  # a habilidade (`petskills`) toma o lugar do golpe
+                    continue
+                if f.get("passive"):  # o treino de defesa do tanque (24/12/2026, o dono): a garra enche no ritmo dos golpes que ele daria, para a
+                    f["charge"] = min(full(f), f["charge"])  # habilidade sair na mesma regra da luta, mas nem o golpe nem o poder saem
+                    keep_charge(i)
                     continue
                 f["charge"] = petskills.capped(f, t, every(f))  # enquanto o poder espera, a garra não passa do máximo (o contrato, G3)
                 mode = f["sk_mode"] if sk and t < f["sk_until"] else None  # o modo vale desde o golpe que o abriu (G8)
@@ -1629,6 +1639,7 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
     replay = {"time": round(t, 1), "field": list(FIELD), "tracks": [f["keys"] for f in fighters], "stances": stance_log, "shots": shots,
               "powers": powers, "combos": combos, "fx": marks, "downs": downs, "ups": ups, "breaks": breaks, "close": limit if last else None,
               "joins": joins, "leaves": leaves, "charge": charge_tracks, **({"skills": skills} if skills else {}), **({"arms": arms} if arms else {}),
+              **({"held": held_log} if held_log else {}),
               "hp": [round(f["hp"]) for f in fighters], "hp_max": [f["hp_max"] for f in fighters]}
     if support.active:
         replay.update(support=support.events, support_credit=support.credit)
@@ -1834,6 +1845,12 @@ def tally(replay: dict, mode: str, upto: float) -> dict:
         skill = [s for s in dealt if len(s) > 5 and s[4] in HIT_KINDS + POWER_KINDS]
         out.update(habilidade=round(sum(s[3] for s in skill)), habilidade_golpe=round(sum(s[3] for s in skill if s[4] in HIT_KINDS)),
                    habilidade_usos=skill_uses(replay, by, upto))
+    else:  # a do tanque: o que ela segurou (a casca, a guarda) e o que devolveu ou bateu; o golpe que a casca segurou inteiro também acertou
+        held = [h for h in replay.get("held", []) if h[1] == to and h[0] <= upto]
+        whole = sum(h[3] for h in held)
+        out.update(golpes=out["golpes"] + whole, acertos=out["acertos"] + whole, habilidade_usos=skill_uses(replay, to, upto),
+                   habilidade_segurado=round(sum(h[2] for h in held)),
+                   habilidade_dano=round(sum(s[3] for s in shots if s[1] == to and s[2] == by and len(s) > 5)))
     out["ritmo"] = round(out["golpes"] / t, 2)
     out["por_golpe"] = round(out["golpe"] / out["acertos"]) if out["acertos"] else None  # o dano médio de cada golpe que acertou
     out["por_poder"] = round(out["arcano"] / out["poderes"]) if out["poderes"] else None  # e de cada poder (os alvos somados)
@@ -1844,7 +1861,7 @@ def tally(replay: dict, mode: str, upto: float) -> dict:
     if mode == "defesa":
         lost = sum(s[3] for s in shots if s[2] == 0 and s[4] != 9)  # o que ele perdeu e o que voltou (a cura é o dano negativo)
         down = next((d[0] for d in replay["downs"] if d[1] == 0 and d[0] <= upto), None)
-        out.update(devolvido=round(sum(s[3] for s in shots if s[1] == 0 and s[2] == 1 and s[4] == 9)),
+        out.update(devolvido=round(sum(s[3] for s in shots if s[1] == 0 and s[2] == 1 and s[4] == 9 and len(s) == 5)),  # só os espinhos
                    curado=round(-sum(s[3] for s in shots if s[2] == 0 and s[4] == 7)),
                    vida=0 if down is not None else max(0, min(replay["hp_max"][0], round(replay["hp_max"][0] - lost))),
                    caiu=down, esquiva_pct=round(misses / out["golpes"], 3) if out["golpes"] else None)
@@ -1948,5 +1965,6 @@ def spar(row, state: dict, items, now: float, mode: str, salt: int, place: str =
     meter = [tally(replay, mode, s) for s in marks]
     sheet = spar_sheet(me, them, mode)
     key = (me.get("skill") or {}).get("key")
-    return {"mode": mode, "skill": {"key": key, "label": petskills.SKILLS[key]["label"]} if key else None, "limit": SPAR_TIME, "replay": replay, "meter": meter, "total": meter[-1], "sheet": sheet, "coach": coach_stat(state),
+    return {"mode": mode, "skill": {"key": key, "label": petskills.SKILLS[key]["label"], "defends": petskills.defends(me)} if key else None,
+            "limit": SPAR_TIME, "replay": replay, "meter": meter, "total": meter[-1], "sheet": sheet, "coach": coach_stat(state),
             "cond": round(petdefense.kit(row, state, items, now, place)["cond"], 2)}

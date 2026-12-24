@@ -5279,9 +5279,11 @@ function petPlan(a, W) {  // escolhe o que fazer agora
           plan.swim = true; x = o.contact[0] - 12; y = o.contact[1] - 24;
         }
       }
-      if (o.approach) {
-        x = o.approach[0] - PET_S / 2;
-        y = o.approach[1] - PET_S;
+      // Para se esconder, contorne a peça em vez de parar na face de escalada.
+      const approach = o.approachByAct?.[act] ?? o.approach;
+      if (approach) {
+        x = approach[0] - PET_S / 2;
+        y = approach[1] - PET_S;
       }
       if (PET.layout.key === 'vulcao' && PET.layout.scene) {
         // Aquece do lado da trilha. O carrinho é observado do alto da escada.
@@ -17817,7 +17819,7 @@ function petTrainHtml(p) {
     ${judge}${petStatsHtml(p, true)}
     ${where}${petMoldHtml(p)}</section>
     <section class="panel tradegroup petpane"><div class="blockhead"><h3>Com o treinador</h3>
-      ${infoBtn('São 30 segundos com o Professor Apito. No ataque, você mede o dano e os críticos. Na defesa, mede o dano recebido, as esquivas e os bloqueios. Sem custo nem recompensa.', 'Sobre o treino com o treinador')}</div>
+      ${infoBtn('São 30 segundos com o Professor Apito. No ataque, você mede o dano e os críticos. Na defesa, mede o dano recebido, as esquivas, os bloqueios e o que a habilidade do tanque segurou. Sem custo nem recompensa.', 'Sobre o treino com o treinador')}</div>
       <div class="petspar"><button type="button" class="btn ghost small" data-pet-spar="ataque"${p.asleep ? ' disabled' : ''}>${petIcon('desafiar')} Ataque</button>
       <button type="button" class="btn ghost small" data-pet-spar="defesa"${p.asleep ? ' disabled' : ''}>${petIcon('imune')} Defesa</button></div>
       ${p.build ? `<details class="petmore" data-pet-fold="build-${p.id}"><summary>Números da build</summary>${petBuildHtml(p)}</details>` : ''}</section>${petBrainHtml(p)}`;
@@ -24429,6 +24431,8 @@ function petMeterHtml(r, m) {  // o painel do treino: três números grandes, de
   const parts = [['Golpe', Math.max(0, m.golpe - kHit), atk ? 'com os críticos' : 'as bolas'], [atk ? 'Arcano' : 'Poder', Math.max(0, m.arcano - kPow), atk ? `o poder: ${F[0].power_label}` : `o dele: ${F[1].power_label}`],
     ...(K ? [[K.label, m.habilidade, m.habilidade_usos ? `saiu ${plural(m.habilidade_usos, 'vez', 'vezes')}` : m.t >= r.replay.time ? 'não saiu' : 'a habilidade']] : []),
     ...(atk ? [['Efeito', m.efeito, 'queima e sangria']] : [])];  // o treinador não tem elemento: na defesa, nada fica
+  // na defesa só a habilidade do tanque sai (`skill.defends`): o que ela segurou não é dano levado, então vai na lista e não nas barras
+  const guard = !atk && r.skill?.defends ? m.habilidade_usos ? `saiu ${plural(m.habilidade_usos, 'vez', 'vezes')}` : m.t >= r.replay.time ? 'não saiu' : '–' : '';
   const top = Math.max(1, m.dano);
   const each = v => v == null ? '–' : nint(v);  // a média de cada golpe e de cada poder (a sugestão #52 da caixa)
   const gap = m.recarga != null ? `${petDec(m.recarga)} s` : atk ? (r.sheet.power_s != null ? `${petDec(r.sheet.power_s)} s` : `${nint(r.sheet.every)} golpes`) : '–';  // a recarga medida; antes do 2º poder, a regra
@@ -24440,6 +24444,7 @@ function petMeterHtml(r, m) {  // o painel do treino: três números grandes, de
        ['Golpes por segundo', petDec(m.ritmo, 2)], ['Efeitos que deixou', nint(m.efeitos)]]
     : [['Dano por golpe levado', each(m.por_golpe)], ['Dano por poder levado', each(m.por_poder)], ['Poder dele a cada', gap],
        ['Golpes guardados', nint(m.guardados)], ['Críticos levados', nint(m.criticos)], ['Maior golpe levado', nint(m.maior)], ['Poderes levados', nint(m.poderes)],
+       ...(guard ? [[r.skill.label, guard], ['Segurado por ela', nint(m.habilidade_segurado)], ['Dano dela', nint(m.habilidade_dano)]] : []),
        ['Devolvido (espinhos)', nint(m.devolvido)], ['Curado', nint(m.curado)], ['Efeitos sofridos', nint(m.efeitos)]];
   return `<div class="petmeterhead"><b>${atk ? `O ataque de ${esc(name)}` : `A defesa de ${esc(name)}`}</b><small class="num">${nint(Math.min(Math.floor(m.t), Math.round(r.limit)))} s de ${nint(Math.round(r.limit))}</small></div>
     <div class="petmetertiles">${tiles}</div>${bars}<dl class="petmeterkv">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd class="num">${v}</dd></div>`).join('')}</dl>`;

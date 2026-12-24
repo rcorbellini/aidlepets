@@ -131,3 +131,31 @@ Com a conta de QA já na Pedreira, confira os dois volumes, a aproximação ao v
 uv run python scripts/import_scene.py ../asset-factory/runs/pedreira/bundle --place pedreira
 uv run --with playwright python scripts/qa_scene.py PASTA_DO_QA --place pedreira
 ```
+
+## Pântano
+
+A [receita do brejo](https://github.com/rcorbellini/asset-factory-aidlepets/blob/main/scenes/pantano.yaml) conserva o caminho entre as pontes. O tronco e os juncos encobrem quem passa atrás. As quatro pontas dos juncos oscilam com períodos diferentes e a base fica fixa. O papel `float` mantém o barco fora da colisão do passeio. Ele balança na água e responde à chegada do pet.
+
+Na margem esquerda os pés param em (166, 365) e a água responde em (111, 359). O sapo salta para a folha acima do baú quando o pet se aproxima. Sem movimento, fica na margem. A [prévia](https://github.com/rcorbellini/asset-factory-aidlepets/blob/main/examples/pantano.mp4) mostra a bebida e a visita ao barco.
+
+Com a conta de QA no Pântano, confira também o tronco, o abrigo nos juncos, a árvore, os cogumelos e a samambaia.
+
+```bash
+(cd ../asset-factory && PYTHONPATH=. uv run --frozen python scripts/painted_scene.py scenes/pantano.yaml runs/pantano)
+uv run python scripts/import_scene.py ../asset-factory/runs/pantano/bundle --place pantano
+uv run --with playwright python scripts/qa_scene.py PASTA_DO_QA --place pantano
+```
+
+## Geleira
+
+A [receita do arco](https://github.com/rcorbellini/asset-factory-aidlepets/blob/main/scenes/geleira.yaml) preserva a pista central. Cristais e granito entram na fila de profundidade. As duas placas flutuam em ritmos diferentes. A placa sul recebe a onda do mergulho do pinguim. As cascatas ficam atrás do arco e a neve atravessa a pista em rajadas.
+
+Na margem direita, os pés ficam em (851, 799) e os goles formam anéis em (908, 800). O pinguim desliza, mergulha e volta ao gelo. Com movimento reduzido, permanece em pé. A rocha tem um ponto para subir pela frente. O campo opcional `approachByAct` indica onde se esconder atrás dela e onde treinar de lado.
+
+Com a conta de QA na Geleira, confira a bebida, o mergulho, os cristais, as três aproximações da rocha e o descanso junto ao pinheiro. Compare com a [prévia](https://github.com/rcorbellini/asset-factory-aidlepets/blob/main/examples/geleira.mp4).
+
+```bash
+(cd ../asset-factory && PYTHONPATH=. uv run --frozen python scripts/painted_scene.py scenes/geleira.yaml runs/geleira)
+uv run python scripts/import_scene.py ../asset-factory/runs/geleira/bundle --place geleira
+uv run --with playwright python scripts/qa_scene.py PASTA_DO_QA --place geleira
+```

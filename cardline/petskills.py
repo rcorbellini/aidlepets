@@ -200,6 +200,11 @@ def saving(f: dict, t: float) -> bool:
     return bool(sk) and sk["key"] == "meteoro" and f.get("stance") == "especial" and t >= f.get("sk_ready", 0.0)
 
 
+def defends(f: dict) -> bool:
+    """A habilidade dele é do tanque (`MENU`): a que sai no treino de defesa, em que ele não bate."""
+    return bool(f.get("skill")) and f["skill"]["key"] in MENU["tanque"]
+
+
 def holds_power(f: dict, t: float) -> bool:
     """O poder espera: no modo que segura o poder (a Fúria, o Avatar) ou juntando para o Meteoro."""
     if not f.get("skill"):

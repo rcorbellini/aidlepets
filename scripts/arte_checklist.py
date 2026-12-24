@@ -11,6 +11,14 @@ REPORT = ROOT / "docs/checklist-arte.md"
 
 # A aprovação é visual. Cinco arquivos ou vinte chaves não provam que há movimento.
 SCENES = {
+    "geleira": (
+        "Dentro",
+        "[Arco da Geleira](cenas-modulares.md#geleira). Rocha e cristais com máscara. Placas, cascatas, neve e pinguim. Beber, explorar, subir e se esconder.",
+    ),
+    "pantano": (
+        "Dentro",
+        "[Brejo do Pântano](cenas-modulares.md#pântano). Tronco e juncos com máscara. Sapo, vagalumes, névoa e barco. Beber, explorar, subir e se esconder.",
+    ),
     "pedreira": (
         "Dentro",
         "[Grua da Pedreira](cenas-modulares.md#pedreira). Bloco e carga com máscara. Pó, grua, picareta e lagartixa. Explorar, escalar e vasculhar.",

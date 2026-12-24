@@ -53,7 +53,7 @@ def test_the_coach_splits_the_skill_out_of_the_strike_and_the_power():
     assert (end["dano"], end["golpe"], end["arcano"], end["efeito"]) == (102, 40, 57, 5)  # os números de sempre não mudam
     assert (end["habilidade"], end["habilidade_golpe"], end["habilidade_usos"]) == (37, 30, 1)
     assert petarena.tally(replay, "ataque", 1.5)["habilidade"] == 0  # a medida anda com a luta
-    assert "habilidade" not in petarena.tally(replay, "defesa", 10.0)  # na defesa ele só se defende: a habilidade não sai
+    assert "habilidade" not in petarena.tally(replay, "defesa", 10.0)  # na defesa a medida é outra (o que ela segurou)
 
 
 def test_the_night_shows_each_damage_in_one_bar_only():
@@ -63,3 +63,36 @@ def test_the_night_shows_each_damage_in_one_bar_only():
     assert out["por_tipo"] == {"golpe": 35, "habilidade": 35, "poder": 30} and out["usos"] == 2 and out["por_poder"] == 10
     old = petnoite._sheet(petnoite._blank() | {"dano": 60.0, "por_tipo": {"golpe": 60.0}}, None)  # os ciclos de antes, sem a separação
     assert old["por_tipo"] == {"golpe": 60} and json.dumps(old)
+
+
+def coached(key, salt, **kit):  # o treino de defesa: ele não bate, e o treinador avança
+    me = combatant(0, key, decide="sempre", passive=True, **kit)
+    return petarena.brawl([me, combatant(1, puppet=True, endless=True)], [0, 1], NOW, salt, limit=30)[1]
+
+
+@pytest.mark.parametrize("key", petskills.MENU["tanque"])
+def test_the_tank_skill_works_in_the_defense_drill(key):
+    replay = coached(key, 1)
+    end = petarena.tally(replay, "defesa", 30.0)
+    assert end["habilidade_usos"] >= 1 and end["habilidade_segurado"] > 0
+    assert all(len(s) > 5 or s[4] == 9 for s in replay["shots"] if s[1] == 0 and s[2] == 1)  # bater, ele continua sem bater
+    assert petarena.tally(replay, "defesa", .2)["habilidade_segurado"] == 0  # a medida anda com a luta
+
+
+@pytest.mark.parametrize("key", [k for k in petskills.SKILLS if k not in petskills.MENU["tanque"]])
+def test_the_other_skills_stay_out_of_the_defense_drill(key):
+    replay = coached(key, 1)
+    assert "skills" not in replay and "held" not in replay and not [s for s in replay["shots"] if s[1] == 0 and s[2] == 1 and s[4] != 9]
+
+
+def test_only_the_drill_logs_what_the_skill_held():
+    assert "held" not in fights("carapaca")
+
+
+def test_the_blow_the_shell_stops_whole_is_a_hit_and_not_a_dodge():
+    replay = {"time": 10.0, "powers": [], "fx": [], "downs": [], "hp_max": [100, 100], "skills": [[1.0, 0, "carapaca", 0], [5.0, 0, "carapaca", 1, 30]],
+              "held": [[2.0, 0, 20.0, 1], [3.0, 0, 10.0, 0]],
+              "shots": [[1.0, 1, 0, 0, 3], [3.0, 1, 0, 5, 0], [4.0, 0, 1, 2, 9], [5.0, 0, 1, 4, 9, "carapaca"]]}
+    end = petarena.tally(replay, "defesa", 10.0)
+    assert (end["golpes"], end["acertos"], end["erros"], end["esquiva_pct"]) == (3, 2, 1, .333)
+    assert (end["habilidade_usos"], end["habilidade_segurado"], end["habilidade_dano"], end["devolvido"]) == (1, 30, 4, 2)

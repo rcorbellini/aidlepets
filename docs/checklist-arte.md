@@ -6,7 +6,7 @@ Comece por [Vulcão](cenas-modulares.md#vulcão), depois confira a Praia com o [
 
 | Grupo | Dentro | Fora | Conferir | Total |
 | --- | ---: | ---: | ---: | ---: |
-| Cenários | 7 | 10 | 0 | 17 |
+| Cenários | 9 | 8 | 0 | 17 |
 | Pets | 0 | 63 | 1 | 64 |
 | Monstrinhos | 0 | 73 | 0 | 73 |
 | Chefões | 0 | 0 | 13 | 13 |
@@ -20,8 +20,8 @@ Comece por [Vulcão](cenas-modulares.md#vulcão), depois confira a Praia com o [
 - [x] **Praça** · `praca` · Dentro — [Fonte, laranjas e borboletas](cenarios-producao.md). Copa, fonte e muros com máscara.
 - [ ] **Campo de treino** · `campo` · Fora — Separar dois volumes com máscara e provar ritmos e contatos.
 - [ ] **Feira** · `feira` · Fora — Separar dois volumes com máscara e provar ritmos e contatos.
-- [ ] **Pântano** · `pantano` · Fora — Separar dois volumes com máscara e provar ritmos e contatos.
-- [ ] **Geleira** · `geleira` · Fora — Separar dois volumes com máscara e provar ritmos e contatos.
+- [x] **Pântano** · `pantano` · Dentro — [Brejo do Pântano](cenas-modulares.md#pântano). Tronco e juncos com máscara. Sapo, vagalumes, névoa e barco. Beber, explorar, subir e se esconder.
+- [x] **Geleira** · `geleira` · Dentro — [Arco da Geleira](cenas-modulares.md#geleira). Rocha e cristais com máscara. Placas, cascatas, neve e pinguim. Beber, explorar, subir e se esconder.
 - [ ] **Dunas** · `dunas` · Fora — Separar dois volumes com máscara e provar ritmos e contatos.
 - [ ] **Cidadela do céu** · `cidadela` · Fora — Separar dois volumes com máscara e provar ritmos e contatos.
 - [ ] **Abismo** · `abismo` · Fora — Separar dois volumes com máscara e provar ritmos e contatos.
