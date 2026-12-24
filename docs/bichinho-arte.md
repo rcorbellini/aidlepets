@@ -1521,6 +1521,18 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
   `petart.sprite` e o desenho do chapéu de explorador nos achados da expedição ficaram no código, sem uso (veja "Os
   problemas conhecidos").
 
+### O presente do primeiro Natal (24/12/2026)
+
+- **O baú de presente** (`petXmasTrunk`, 34×32): a arca de tampa abaulada, e não a caixa dos outros presentes. O papel é vermelho
+  de bolinhas, a fita é verde, e as quinas, o fecho e o laço são de ouro. A neve assenta na tampa. A fita verde o separa do
+  presente do chefão, que é vermelho com ouro. O mesmo desenho vai no pino em 1:1, no aviso e no palco em 3 ou 4 vezes.
+- **O palco** (`petXmasStage`): a noite em cinco azuis, os pinheiros mais altos nas beiras, o fio de luzinhas em cima e o chão de
+  neve. O meio fica livre para o baú.
+- **A abertura:** ele treme por 0,55 s, vem o clarão, e as doze armas saem em leque, uma a cada 0,05 s. A arma ganha aparece em
+  cima do baú, em 2 vezes, com o feixe e as estrelas do lendário.
+- **A janela de cada arma:** o papel de bolinhas na cor da build (azul no arcano, vermelho no golpe, verde no tanque), com a neve
+  na beira. O ícone fica numa etiqueta creme: as armas escuras (a Adaga, o Garfo) sumiam direto no papel.
+
 ## 8. Efeitos (VFX)
 
 - **As habilidades da build** (21/12/2026; a v2 dos talentos foi ao ar sem desenho, e o dono perguntou se estava "algo único e

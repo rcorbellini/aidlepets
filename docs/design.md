@@ -761,6 +761,23 @@ botão. Enquanto a seleção recalcula a prévia, o botão fica desabilitado. Se
 prévia nova e a mensagem aparece no rodapé. **A faixa do amigo chamado** fica no cartão do encontro (`.petcalled`),
 com **Tirar de lá** como `.linkbtn`.
 
+### O presente do primeiro Natal (24/12/2026, pedido do dono)
+
+O dono: "coloque um ícone no mapa, com contagem de tempo até o natal, semelhante a preparação dos evento de chefe [...] Precisa
+ser um baú e interface toda decorada do natal". O código fica em `petnatal.js` (`petXmasGift`) e no fim do `campo.css`.
+
+- **Onde aparece:** o pino no mapa do vale, na mata vazia entre o Pico e o Vulcão; a linha `petmapalert` em cima dos dois mapas
+  (na fronteira não há pino); e a linha na Semana do Natal, em Eventos. Depois de pego, some do mapa e fica só em Eventos.
+- **Os estados:** a espera (a contagem grande e as doze para espiar), o baú fechado, a abertura de 2 s (com "reduzir movimento",
+  vai direto), a escolha e o resultado. Na virada da hora a tela muda sozinha (`petXmasTick`, pelo `opens_at`).
+- **O clima não aparece antes de escolher** (pedido do dono). Uma linha diz que o clima, o entalhe, a qualidade e o conjunto são
+  surpresa. No resultado, o cartão do item do baú mostra tudo.
+- **Escolher é um grupo de rádios:** o cartão inteiro é o `label`, as setas andam entre as doze, e o detalhe abre no próprio
+  cartão por CSS, sem redesenhar a lista. O botão fica preso no pé e pergunta antes, porque a escolha não volta.
+- **A decoração:** a moldura é o papel listrado, igual nos dois temas porque é mídia; dentro dela, o papel do caderno.
+- **Contagem em tela que se redesenha:** use `petXmasTimer`, que põe o número logo depois do desenho. Com o número dentro do
+  HTML, o `patch` refaz o painel a cada volta e tira o foco de quem usa o teclado.
+
 ### Os berrantes de reforço e de comando
 
 **Chamar reforços** aparece junto do time na Defesa em um muro. Abre o mesmo diálogo do Berrante, com o nível do muro
