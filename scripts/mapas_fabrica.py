@@ -58,27 +58,6 @@ MAPS = {
             (24, 90),
         ],
     ),
-    "pedreira": (
-        "ffc474",
-        [(57, 48), (136, 61), (13, 191), (159, 244)],
-        [
-            ("blocks", 139, 77),
-            ("minecart", 96, 51),
-            ("pile", 38, 210),
-            ("rock", 148, 216),
-        ],
-        [
-            (42, 65),
-            (80, 48),
-            (139, 69),
-            (164, 109),
-            (157, 204),
-            (110, 245),
-            (80, 263),
-            (39, 215),
-            (26, 129),
-        ],
-    ),
     "pantano": (
         "dcff64",
         [(24, 92), (42, 57), (156, 76), (167, 155), (130, 228), (29, 204), (69, 251)],
@@ -317,7 +296,7 @@ if __name__ == "__main__":
     # Preserve as peças com profundidade ao reexportar as pinturas.
     from scripts.painted_scene import build as build_painted
 
-    for place in ("vulcao", "pico", "gruta"):
+    for place in ("vulcao", "pico", "gruta", "pedreira"):
         source = build_painted(
             args.factory / f"scenes/{place}.yaml",
             args.output / place,

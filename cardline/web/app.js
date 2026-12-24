@@ -5269,7 +5269,7 @@ function petPlan(a, W) {  // escolhe o que fazer agora
         if (o.kind === 'bush' && act === 'cheirar') { x = o.x - 26; y = o.y - 24; }
       }
       plan.prop = o;
-      plan.height = PET_HEIGHT[o.kind] || 4;
+      plan.height = o.climbHeight || PET_HEIGHT[o.kind] || 4;
       plan.face = o.approach ? o.x > x + 12 : o.x < x + 12;  // olha para a coisa
       if (act === 'sentar' || act === 'escalar' || act === 'esconder') y = Math.max(y, PET_FLOOR.top - 14);  // o banco e a pedra do fundo também valem
     }

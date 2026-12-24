@@ -6,7 +6,7 @@ Comece por [Vulcão](cenas-modulares.md#vulcão), depois confira a Praia com o [
 
 | Grupo | Dentro | Fora | Conferir | Total |
 | --- | ---: | ---: | ---: | ---: |
-| Cenários | 6 | 11 | 0 | 17 |
+| Cenários | 7 | 10 | 0 | 17 |
 | Pets | 0 | 63 | 1 | 64 |
 | Monstrinhos | 0 | 73 | 0 | 73 |
 | Chefões | 0 | 0 | 13 | 13 |
@@ -30,7 +30,7 @@ Comece por [Vulcão](cenas-modulares.md#vulcão), depois confira a Praia com o [
 - [x] **Bosque** · `bosque` · Dentro — [Poço do Bosque](cenas-modulares.md#bosque). Carvalho e pinheiros, riacho, folhas e libélula. Bebida pela margem seca e coleta no arbusto.
 - [x] **Pico** · `pico` · Dentro — [Lago do Pico](cenas-modulares.md#pico). Ponte, pinheiro e granito. Neve, fumaça, riacho e pássaro. Aquecer, beber, explorar, escalar e se esconder.
 - [x] **Gruta** · `gruta` · Dentro — [Cascata da Gruta](cenas-modulares.md#gruta). Ametista e água-marinha com máscara. Quedas, reflexos e morcego. Beber, explorar, cheirar e se aquecer.
-- [ ] **Pedreira** · `pedreira` · Fora — Separar dois volumes com máscara e provar ritmos e contatos.
+- [x] **Pedreira** · `pedreira` · Dentro — [Grua da Pedreira](cenas-modulares.md#pedreira). Bloco e carga com máscara. Pó, grua, picareta e lagartixa. Explorar, escalar e vasculhar.
 - [ ] **Arena** · `arena` · Fora — Separar dois volumes com máscara e provar ritmos e contatos.
 - [ ] **Forte** · `forte` · Fora — Separar dois volumes com máscara e provar ritmos e contatos.
 
