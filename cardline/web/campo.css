@@ -233,13 +233,16 @@ details.petmore.petresourcefold > summary { width: 100%; }  /* o `max-content` d
   #home-bichinho.petwide:not(.pettallwide), #home-bichinho.petwide.pet-talent-open { max-width: 1220px; }
   #home-bichinho.petwide.pettallwide:not(.pet-talent-open) {
     max-width: none; grid-template-columns: minmax(300px, 360px) auto minmax(0, 1fr); column-gap: 20px;
+    grid-template-rows: auto auto auto 1fr;  /* a altura que sobra da cena fica na última linha, e não entre as abas e o conteúdo */
   }
   .pettallwide:not(.pet-talent-open) #pet-content { display: contents; }
   .pettallwide:not(.pet-talent-open) #pet-tip { grid-column: 1 / -1; grid-row: 1; }
-  .pettallwide:not(.pet-talent-open) #pet-side { grid-column: 1; grid-row: 2 / span 2; align-self: start; position: sticky; top: 12px; }
-  .pettallwide:not(.pet-talent-open) #pet-top { grid-column: 2; grid-row: 2 / span 2; }
+  .pettallwide:not(.pet-talent-open) #pet-side { grid-column: 1; grid-row: 2 / span 3; align-self: start; position: sticky; top: 12px; }
+  .pettallwide:not(.pet-talent-open) #pet-top { grid-column: 2; grid-row: 2 / span 3; }
   .pettallwide:not(.pet-talent-open) #pet-bar { grid-column: 3; grid-row: 2; }
-  .pettallwide:not(.pet-talent-open) #pet-pane { grid-column: 3; grid-row: 3; }
+  /* todo filho do #pet-content que ocupa espaço precisa de lugar aqui: sem ele, o chat caía em cima da ficha e empurrava a cena */
+  .pettallwide:not(.pet-talent-open) #pet-chat-body { grid-column: 3; grid-row: 3; }
+  .pettallwide:not(.pet-talent-open) #pet-pane { grid-column: 3; grid-row: 4; }
   /* a ficha na coluna estreita: as quatro barras em duas linhas e as pílulas embaixo do lugar */
   .pettallwide #pet-side .petneeds { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pettallwide #pet-side .petsideplace { flex-direction: column; }
