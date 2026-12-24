@@ -2319,7 +2319,7 @@ def test_the_equipment_shows_on_the_pet_adds_to_its_forces_and_stays_in_the_ches
     assert len(chest["items"]) == 1 and chest["worn"] == [gift["id"]] and (gift["rarity"], gift["level"], gift["element"]) == ("comum", 1, None)
     assert "primeiro equipamento" in diary(con, pet_id, "gear")[0]
     view = pet.view(con, boss.id, boss, now=T0)["pet"]
-    assert [g["id"] for g in view["gear"]] == [gift["id"]] and view["chest"] == 0 and len(view["loadout"]["slots"]) == 7  # os seis e a relíquia  # o vestido não ocupa lugar no baú
+    assert [g["id"] for g in view["gear"]] == [gift["id"]] and view["chest"] == 0 and len(view["loadout"]["slots"]) == 8  # os seis, a relíquia e a arma  # o vestido não ocupa lugar no baú
     # o item mostra a porcentagem (o comum, 10%), e a ficha, o que ela soma nas forças treinadas dele
     own = next(s for s in view["stats"] if s["key"] == gift["stat"])
     assert gift["bonus"][0]["value"] == 10 and own["bonus"] == round(own["value"] * .10) > 0

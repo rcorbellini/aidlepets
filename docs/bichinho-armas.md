@@ -1,0 +1,119 @@
+# As armas: a habilidade que cada chefão deixa
+
+O pedido do dono (23 e 24/12/2026): "agora vai ser a terceira via da habilidade", "a habilidade traz uma mecânica nova" e "não pode
+haver um item onde ele é soberano como um todo". O código é `cardline/petarms.py`; a régua, `scripts/bichinho_armas.py`; a lore,
+`docs/bichinho-lore/itens/armas.md`.
+
+## O resumo
+
+A arma é o oitavo lugar do bichinho, sempre lendária. Não soma força nem Poder: traz um golpe de chefão em ponto pequeno, que sai
+sozinho na hora certa. O que varia de uma para outra é o tempo bom, os tempos ruins, o entalhe, a qualidade e o conjunto.
+
+## A escada: criar, com as peças que já existiam
+
+Os quatro primeiros degraus não serviam: nenhum item dava uma habilidade que sai sozinha, e o único muda números, não abre um
+golpe. O resto veio de casa:
+
+| Peça | De onde veio |
+|---|---|
+| os doze golpes | os chefões (`petdefense.BOSSES`), um por lugar |
+| o lugar sem força e sem Poder | a relíquia |
+| a garra e a recarga | o poder e as habilidades dos talentos |
+| o tempo do lugar, o dia e a noite | `pet.weather`, `petlean.is_night` |
+| o refino | `petgear.refine_info`, sem mudar nada |
+| a qualidade de 0 a 100 | os atributos do lendário |
+| o controle que rende cada vez menos nos chefões | o atordoado (`petreunion.stun_boss`) |
+
+**O que não entrou:** moeda, pedra ou loja nova. A melhoria gasta armas, então a que não serve tem uso.
+
+## As regras
+
+- **O freio:** meia garra de um poder e recarga de 13 a 15 s. A primeira vez sai aos 3 s.
+- **A hora certa:** cada arma tem a sua em cada campo (`petarms.FIELDS`). Perto de 10% das vezes ele se atrapalha e perde 3 s, mais
+  no teimoso e menos no disciplinado.
+- **O dano:** no elemento principal do bichinho, na roda, na resistência e no protegido, como o poder dele.
+- **O sorteio:** um tempo bom; de um a quatro ruins (dois e três são os mais comuns, e o dia e a noite nunca juntos); o entalhe (ligeiro,
+  fundo ou leve); a qualidade; o conjunto. O tempo que aparece menos pesa mais: dia e noite 20%, sol, vento e névoa 30%, chuva
+  e calor 45%, tempestade e neve 60%. O nublado é neutro.
+- **A melhoria:** o refino de todo item, até o +50; uma arma apaga o tempo ruim que é o bom dela; 1, 2, 3 e 4 armas sobem a
+  qualidade para 25, 50, 75 e 100.
+- **A conta da força:** base × (refino × qualidade × entalhe) elevado a 0,7 × tempo. Sem teto: o último + e o tempo bom sempre
+  contam.
+- **De onde cai:** o sorteio da Grande Ruptura (a arma do chefão da última frente que cair) e o covil (1% na primeira vitória da
+  semana contra cada chefão).
+
+## As medidas
+
+**O um contra um da Arena**, nível 400, lendário nos seis lugares, as três builds nos seis elementos (324 pares, 3 lutas em cada). A arma só
+de um lado, em pontos de vitória a mais. "No meio" é +15, qualidade 50 e tempo neutro; "perfeita" é +50, qualidade 100, sem tempo
+ruim e com um tempo raro (neve ou tempestade) no céu, o melhor caso.
+
+| Arma | Chefão | Habilidade | No meio | Perfeita | Perfeita: golpe · arcano · tanque |
+|---|---|---|---|---|---|
+| Cetro do Trovão | Ave-trovão Gigante | Raio do céu | +1,6 | +6,6 | +6,5 · +5,6 · +7,7 |
+| Adaga do Breu | Sombra Faminta | Sumiço | +2,5 | +5,2 | +7,1 · +9,3 · -0,6 |
+| Tridente da Maré | Kraken | Onda | +0,2 | +2,4 | +6,8 · +1,5 · -1,2 |
+| Sopro Engarrafado | Dragão de Brasa | Baforada | +1,3 | +6,5 | +11,4 · +4,6 · +3,4 |
+| Cajado de Raízes | Ent Ancião | Raízes | +1,7 | +5,3 | +10,8 · +2,5 · +2,8 |
+| Lança de Gelo | Mamute de gelo | Chão gelado | +2,0 | +6,3 | +8,3 · +5,6 · +4,9 |
+| Chicote-Língua | Sapo-rei | Puxão | +3,0 | +4,1 | +8,6 · +0,3 · +3,4 |
+| Catavento do Grifo | Grifo da tempestade | Desvio | +1,2 | +3,6 | +4,6 · +3,4 · +2,8 |
+| Agulha das Dunas | Escorpião-rei | Ferroada | +2,0 | +7,0 | +8,0 · +5,6 · +7,4 |
+| Garfo do Abismo | Devorador do abismo | Mordida | +2,7 | +5,1 | +5,9 · +3,7 · +5,9 |
+| Frasco de Gosma | Gosmatriz | Gosminhas | +2,1 | +3,4 | +5,9 · +4,3 · +0,0 |
+| Marreta do Colosso | Golem Colossal | Pisão | +2,0 | +6,5 | +12,7 · +4,0 · +2,8 |
+
+As metas eram a perfeita até +7 e a do meio de +1 a +3. A Onda fica abaixo: ela é arma de defesa. Nenhuma célula com arma ganha de
+todas as outras. Uma média de três lutas por par oscila perto de 2 pontos.
+
+**O muro da defesa**, no Pico, no Forte e no Abismo, seis bichinhos por célula: a perfeita muda de −0,8% a +1,7%. O Catavento, que nem
+sai ali, "muda" +1,6%: é o tamanho da sorte. Nenhuma arma muda o muro.
+
+**O chefão de evento**, um bichinho sozinho, os doze lugares, 8 sementes, a arma perfeita. O dano a mais ou a menos:
+
+| Arma | Golpe | Arcano | Tanque | Golpe, se custasse um quarto da garra |
+|---|---|---|---|---|
+| Cetro do Trovão | −2,4% | +9,4% | +20,0% | +2,5% |
+| Agulha das Dunas | −1,9% | +8,2% | +18,5% | +2,6% |
+| Garfo do Abismo | −3,0% | +3,9% | +10,3% | +1,6% |
+| Frasco de Gosma | +0,1% | +3,6% | +4,9% | +1,9% |
+| Marreta do Colosso | −4,6% | +3,7% | +0,7% | +1,8% |
+| Adaga do Breu | −0,9% | +2,5% | +0,1% | +1,2% |
+| Catavento do Grifo | −2,9% | +0,6% | +0,1% | +0,5% |
+| Cajado de Raízes | −5,0% | −0,6% | +0,1% | +0,4% |
+| Sopro Engarrafado | −4,6% | −1,6% | −0,6% | +0,6% |
+| Tridente da Maré | −4,8% | −2,7% | −0,5% | −0,9% |
+| Lança de Gelo | −5,5% | −1,8% | −0,8% | −0,5% |
+| Chicote-Língua | 0 | 0 | 0 | 0 (sozinho, não há de quem puxar) |
+
+- **O tanque tira perto de um quarentavo do dano do golpe:** os +20% dele são menos de 1% da luta.
+- **O golpe perde com quase toda arma:** meia garra é metade de um poder dele, e o poder é grande. As quedas quase não mudam (1,81 sem
+  arma; de 1,76 a 1,82 com ela). Só as gosminhas seguram de verdade: o tanque cai 0,75 vez, contra 0,92.
+- **Ponto aberto, do dono:** um quarto da garra só nos chefões zera a perda, mas é uma regra diferente por lugar. Sem isso, a
+  build de golpe tira a arma antes de um chefão.
+
+**Sem arma, nada muda:** as lutas da Arena, da defesa e dos chefões de antes e de agora saem iguais, tiro a tiro.
+
+**O tempo até a perfeita**, em 3 mil vidas simuladas, com o que cai gasto na arma principal:
+
+| Classificados na Ruptura | Chefões do covil por semana | Mediana | O quarto mais rápido |
+|---|---|---|---|
+| 5 (como na de 23/12) | 12 | 0,9 ano | 0,7 |
+| 5 | 6 | 1,1 ano | 0,8 |
+| 10 | 12 | 1,3 ano | 0,9 |
+| 10 | 6 | 1,8 ano | 1,2 |
+| 20 | 12 | 1,7 ano | 1,2 |
+
+A conta não inclui o refino até o +50, e supõe que a conta se classifica em toda Ruptura e que ela sempre é vencida.
+
+## Os riscos
+
+- **Contra chefão, a arma pesa para o golpe** (de 2% a 5% do dano; acima).
+- **A arma pode partir no refino** do +10 em diante, como todo item. É a mesma regra, mas a arma custa mais a repor.
+- **Mais gente na Ruptura alonga o ano.** Com dez classificados, um segundo sorteio traz a conta de volta. Não foi feito.
+- **O duelo entre dois do golpe é curto** (perto de 4 s): a primeira arma decide mais ali do que nos outros.
+
+## O que ficou para depois
+
+- As habilidades dos talentos que quase não saem na Arena (o Avatar): entrega separada.
+- A arma desenhada na mão do bichinho.

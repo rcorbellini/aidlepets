@@ -110,7 +110,7 @@ def _boss(args):
     for k in range(n):
         row, st, items = AB.make(**dict(E.cell(build, element, LEVEL), seed=11 + k, **({"arm": arm} if arm else {})))
         team.append(R.brawler(row, st, items, AB.NOW, place, True) | {"awake": True, "auto_k": 0})
-    return H.run(place, "evento", team, (0,) * n, seeds)[0]
+    return H.run(place, "evento", team, (0,) * n, seeds)
 
 
 def bosses(pool, a) -> None:
@@ -121,18 +121,23 @@ def bosses(pool, a) -> None:
     places = [x for x in petdefense.BOSSES if x in petreunion.ROLE_OF]
     for n in (1, 5):
         keys = [(x, b, e) for x in places for b in E.BUILDS for e in pet.WHEEL[::2]]
-        total = lambda arm: {k: sum(v) for k, v in zip(keys, pool.map(_boss, [(*k, arm, a.sementes, n) for k in keys]))}  # noqa: E731
-        base = total(None)
+
+        def total(arm):  # o dano da sala e as quedas de cada um, por célula
+            runs = dict(zip(keys, pool.map(_boss, [(*k, arm, a.sementes, n) for k in keys])))
+            return {k: sum(d) for k, (d, _) in runs.items()}, statistics.mean(x for _, falls in runs.values() for x in falls)
+
+        base, fell = total(None)
+        print(f"{n} sem arma: {fell:.2f} quedas", flush=True)
         for key in a.armas:
             for point in a.pontos:
-                got = total((key, point))
+                got, falls = total((key, point))
                 rel = {k: 100 * (got[k] / base[k] - 1) for k in keys}
                 by = {x: statistics.mean(v for k, v in rel.items() if k[0] == x) for x in places}
                 top = max(by, key=by.get)
                 print(f"{n} {key:8} {point:8} média {statistics.mean(rel.values()):+5.1f}%  soma "
                       f"{100 * (sum(got.values()) / sum(base.values()) - 1):+5.1f}% | " + "  ".join(
                     f"{b[:3]} {statistics.mean(v for k, v in rel.items() if k[1] == b):+5.1f}" for b in E.BUILDS)
-                    + f" | mais em {top} {by[top]:+.0f}%, menos em {min(by, key=by.get)} {min(by.values()):+.0f}%", flush=True)
+                    + f" | mais em {top} {by[top]:+.0f}%, menos em {min(by, key=by.get)} {min(by.values()):+.0f}% | {falls:.2f} quedas", flush=True)
 
 
 PARTS = {"duelo": duel, "defesa": defense, "chefoes": bosses}
@@ -146,7 +151,7 @@ def main() -> None:
     p.add_argument("--lutas", type=int, default=4, help="as lutas de cada par do duelo (324 pares)")
     p.add_argument("--lugares", type=lambda s: s.split(","), default=["pico", "bosque", "forte", "praca", "abismo"])
     p.add_argument("--sortes", type=int, default=6, help="os bichinhos de cada célula no muro")
-    p.add_argument("--sementes", type=int, default=2, help="as sementes de cada luta de chefão")
+    p.add_argument("--sementes", type=int, default=8, help="as sementes de cada luta de chefão")
     p.add_argument("--procs", type=int, default=14)
     p.add_argument("--mexe", action="append", default=[], help="ARMA.CAMPO=VALOR, só nesta rodada")
     a = p.parse_args()

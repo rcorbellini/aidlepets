@@ -204,7 +204,8 @@ def slip(seed: int, state: dict) -> float:
 
 def sheet(items, state: dict, seed: int, place: str, now: float, every: int) -> dict | None:
     """A arma na ficha (o lutador): os números da luta com o tempo do lugar, ou None sem arma. A garra sai em pontos."""
-    item = next((i for i in items or () if i["kind"] == KIND), None)
+    from . import petgear
+    item = next(iter(petgear.arms(items)), None)
     if item is None or item["effect"] not in ARMS:
         return None
     spec, a = ARMS[item["effect"]], of(item)
