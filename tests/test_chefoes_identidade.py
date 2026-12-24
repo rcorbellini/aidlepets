@@ -506,3 +506,21 @@ def test_the_reunion_life_grows_only_with_the_v2_claw(sem_v2):
     sem_v2.enable()
     assert R.HP_GARRA_V2 > 1.0
     assert pts() == pytest.approx([p / R.HP_GARRA_V2 for p in before])
+
+
+def test_the_fan_spreads_when_the_target_is_a_spawn_of_the_brood():
+    """O Leque mirando uma cria da Gosmatriz sai em mais alvos, como na arena, na defesa e contra um irmão (24/12/2026): antes,
+    a cria levava 60% do poder e nenhum alvo a mais entrava (só a área de todo poder, nas crias coladas)."""
+    pets = H.pets_for("praca", 120)
+    bros, me = H.brothers("praca", "reuniao")
+    room = pets[:3] + [H.twin(p, 1) for p in pets[:3]]
+    casts, seen = [], []
+    for seed in range(4):
+        rp = H.R.fight([dict(p) for p in room], [me] * 6, [False] * 6, [dict(b) for b in bros], f"leque-cria:{seed}", record=True)["replay"]
+        rows = [s for s in rp.get("skills", []) if s[2] == "leque"]
+        for i in (2, 5):
+            opened = [(s[0], s[4]) for s in rows if s[1] == i and not s[3] and len(s) > 4]
+            shots = [x[0] for x in rp["shots"] if x[1] == i and x[3] == 2 and x[2] >= 10 and any(a <= x[0] < b - .1 for a, b in opened)]
+            casts += [next((s[3] for s in rows if s[1] == i and s[3] and s[0] == t), 0) for t in shots]
+            seen += [sum(x[0] == t and x[1] == i and x[4] for x in rp["area"]) for t in shots]  # a cena recebe os alvos a mais
+    assert casts and min(casts) >= 1 and max(casts) >= 2 and max(seen) >= 1

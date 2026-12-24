@@ -1419,6 +1419,36 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
                     log["crias na área"] += 1
         return n
 
+    def mark_area(p: dict, beside: dict[int, list]) -> None:
+        """Quem mais o poder pegou além do alvo, para a cena (`replay.area`)."""
+        if record:
+            rec["area"] += [[round(t, 1), p["i"], to, round(dmg_), fan_] for to, (dmg_, fan_) in beside.items()]
+
+    def fan(p: dict, g: dict, size: float, pk: float, beside: dict[int, list]) -> float:
+        """O Leque: o mesmo poder (já menor) em mais alvos ao alcance além de `g` (o irmão ou a cria), os irmãos e depois as
+        crias. Devolve o dano nos irmãos e anota cada um em `beside` (a cena)."""
+        sk, total = p["skill"], 0.0
+        others = sorted((b for b in alive() if b is not g and dist(b, p) - BOSS_R <= p["reach"] * 1.3),
+                        key=lambda b: (dist(b, p), b["k"]))[:sk["targets"] - 1]
+        for b in others:
+            nearby = power_damage(b, size, petarena.edge(p, b), guard(b, p)) * gate("power", p, b)
+            if nearby > 0:
+                felt_b = bro_hurt(b, nearby, p)
+                total += felt_b
+                beside[b["k"]] = [beside.get(b["k"], [0.0])[0] + felt_b, 1]
+        brood = sorted((s_ for s_ in S if s_ is not g and s_["down"] is None and dist(s_, p) - BROOD_R <= p["reach"] * 1.3),
+                       key=lambda s_: (dist(s_, p), s_["j"]))[:sk["targets"] - 1 - len(others)]
+        for s_ in brood:
+            s_["hp"] -= p["splash"] * pk
+            beside[10 + s_["j"]] = [p["splash"] * pk, 1]
+            if s_["hp"] <= 0:
+                s_["down"] = t
+                log["crias na área"] += 1
+                if record:
+                    key(s_, True)
+        skill_log.append([round(t, 1), p["i"], "leque", 1 + len(others) + len(brood)])
+        return total
+
     def skill_use(p: dict, g: dict, gain_: float) -> bool | str:
         """A habilidade sai no Automático: pronta (a garra, a recarga, sem modo aberto) e na ocasião dela neste campo (a tabela
         `petskills.FIELDS`). Devolve se ela tomou o lugar do ataque deste passo, ou "modo" (o modo abriu e o ataque segue, já sem a
@@ -2003,6 +2033,11 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
                                 key(s, True)
                 if record:
                     rec["shots"].append([round(t, 1), p["i"], 10 + g["j"], 2 if power else 1 if crit else 0, round(amount)])
+                if power and mode == "leque":  # o Leque sai em mais alvos também quando mira uma cria (a mãe primeiro)
+                    echo = ECHO_K if p.get("echo") and kit_rng.random() < p["echo"] else 1.0
+                    beside = {}
+                    fan(p, g, p["splash"] * pk * petpower.POWER_K * echo, pk, beside)
+                    mark_area(p, beside)
                 continue
             # a roda da arena, com o segundo elemento (o pacote 1, 15/12/2026; antes, só o primeiro). A roda é a dos bichinhos (1,08 e
             # 0,93), e não a dos monstrinhos da defesa: o chefão sente o elemento como um bichinho (a exceção com nome é o monstrinho)
@@ -2096,26 +2131,9 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
                         felt_b = bro_hurt(b, nearby, p)
                         area_damage += felt_b
                         beside[b["k"]] = [felt_b, 0]
-                if mode == "leque":  # o Leque: o mesmo poder (já menor) em mais alvos ao alcance, os irmãos e depois as crias
-                    others = sorted((b for b in alive() if b is not g and dist(b, p) - BOSS_R <= p["reach"] * 1.3),
-                                    key=lambda b: (dist(b, p), b["k"]))[:sk["targets"] - 1]
-                    for b in others:
-                        nearby = power_damage(b, size, petarena.edge(p, b), guard(b, p)) * gate("power", p, b)
-                        if nearby > 0:
-                            felt_b = bro_hurt(b, nearby, p)
-                            area_damage += felt_b
-                            beside[b["k"]] = [beside.get(b["k"], [0.0])[0] + felt_b, 1]
-                    brood = sorted((s_ for s_ in S if s_["down"] is None and dist(s_, p) - BROOD_R <= p["reach"] * 1.3),
-                                   key=lambda s_: (dist(s_, p), s_["j"]))[:sk["targets"] - 1 - len(others)]
-                    for s_ in brood:
-                        s_["hp"] -= p["splash"] * pk
-                        beside[10 + s_["j"]] = [p["splash"] * pk, 1]
-                        if s_["hp"] <= 0:
-                            s_["down"] = t
-                            log["crias na área"] += 1
-                    skill_log.append([round(t, 1), p["i"], "leque", 1 + len(others) + len(brood)])
-                if record:
-                    rec["area"] += [[round(t, 1), p["i"], to, round(dmg_), leque_] for to, (dmg_, leque_) in beside.items()]
+                if mode == "leque":
+                    area_damage += fan(p, g, size, pk, beside)
+                mark_area(p, beside)
             if amount <= 0:
                 log["no escuro"] += 1
                 if area_damage <= 0:
