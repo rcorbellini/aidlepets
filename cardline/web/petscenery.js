@@ -104,6 +104,57 @@ const petScenery = (() => {
     return {heat, air};
   }
 
+  // O voo usa as posições do pacote. A libélula volta ao ciclo sem saltar de pouso.
+  function woodland(props) {
+    const pool = props.find(o => o.kind === 'pond' && o.approach);
+    const stone = props.find(o => o.kind === 'rock');
+    if (!pool || !stone) return null;
+
+    function water(c, t) {
+      const age = t - pool.sippedAt;
+      if (!(age >= 0 && age < 12)) return;
+      c.save();
+      c.translate(pool.x, pool.y);
+      for (const lag of [0, 4]) {
+        const r = age - lag;
+        if (r < 0 || r >= 8) continue;
+        c.globalAlpha = (8 - r) / 9;
+        c.fillStyle = '#d4ffef';
+        for (let i = 0; i < 24; i++) {
+          const a = i * Math.PI / 12;
+          const x = Math.round((2 + r) * Math.cos(a)), y = Math.round((1 + r * .48) * Math.sin(a));
+          if (x + y >= -1) c.fillRect(x, y, 1, 1);
+        }
+      }
+      c.restore();
+    }
+    function air(c, t, moving) {
+      const tick = moving ? t : 0;
+      const phase = tick % 128;
+      const progress = Math.max(0, Math.min(1, (phase - 20) / 36, (112 - phase) / 36));
+      const u = (1 - Math.cos(progress * Math.PI)) * .5;
+      const age = moving ? (t - pool.arrivedAt) / 36 : -1;
+      const startled = age >= 0 && age < 1 ? Math.sin(Math.PI * age) * (1 - u) : 0;
+      const arc = Math.sin(Math.PI * u);
+      const x = Math.round(pool.x + (stone.x - pool.x) * u + arc * 12 + startled * 9);
+      const y = Math.round(pool.y - 4 + (stone.y - 4 - pool.y) * u - 12 * startled);
+      const wing = arc > .01 || startled > 0 ? [3, 6, 4, 2][tick % 4] : 5;
+      c.save(); c.translate(x, y);
+      c.fillStyle = '#162e38'; c.fillRect(-1, -3, 3, 4); c.fillRect(0, 1, 1, 5);
+      c.fillStyle = '#41ded0'; c.fillRect(0, -2, 1, 5);
+      c.fillStyle = '#98ffff'; c.fillRect(0, 4, 1, 1);
+      for (const side of [-1, 1]) {
+        c.save(); c.scale(side, 1);
+        c.fillStyle = '#132e47'; c.fillRect(1, -2, wing, 2); c.fillRect(2, 1, wing-1, 2);
+        c.fillStyle = '#7dd6df'; c.fillRect(1, -2, wing, 1); c.fillRect(1, 1, wing-1, 1);
+        c.fillStyle = '#edfffa'; c.fillRect(wing-1, -3, 2, 1); c.fillRect(1, -4, 1, 1);
+        c.restore();
+      }
+      c.restore();
+    }
+    return {water, air};
+  }
+
   function compile(plan, atlas, key) {
     const { rects, assets, layers, stream } = plan;
     const buffer = (w, h) => {
@@ -150,7 +201,11 @@ const petScenery = (() => {
       for (const p of obj.parts) part(mask, p, null, 0);
       return { kind: obj.role, x: x * sx, y: y * sy, r: i * 7, obj, left, top, mask: mask.canvas };
     });
-    for (const {role, point: [x, y]} of plan.contacts) props.push({kind: role, x: x * sx, y: y * sy, contact: [x * sx, y * sy]});
+    for (const {role, point: [x, y], approach} of plan.contacts) {
+      props.push({kind: role, x: x * sx, y: y * sy, contact: [x * sx, y * sy],
+        approach: approach && [approach[0] * sx, approach[1] * sy]});
+    }
+    const woods = key === 'bosque' ? woodland(props) : null;
 
     const forge = key === 'vulcao' ? volcano(floor, props) : null;
     function ground(c, t, moving) {
@@ -170,6 +225,7 @@ const petScenery = (() => {
       if (stream) put(c, stream.frames[moving ? Math.floor(t * stream.fps / 8) % stream.frames.length : 0], ...stream.at);
       for (const p of mobile) part(c, p, moving ? t : null, 0);
       c.restore();
+      if (moving) woods?.water(c, t);
     }
     function draw(c, o, t, moving) {
       const [ax, ay] = o.obj.anchor;
@@ -245,7 +301,7 @@ const petScenery = (() => {
       c.restore();
       return true;
     }
-    return {props, ground, draw, path, painted, stall, air: forge?.air};
+    return {props, ground, draw, path, painted, stall, air: forge?.air ?? woods?.air};
   }
   // A Arena também pode estar aberta fora do mapa, inclusive com a animação parada.
   function whenReady(key, redraw) {

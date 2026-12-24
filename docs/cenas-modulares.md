@@ -83,3 +83,11 @@ uv run --with playwright python scripts/qa_scene.py PASTA_DO_QA --place vulcao
 ```
 
 O ensaio do navegador verifica as três máscaras, o passeio até os alvos, os gestos e a interrupção, o voo e a imobilidade com movimento reduzido. Compare também com a [lista de materiais](checklist-arte.md) e com a [prévia do Vulcão](https://github.com/rcorbellini/asset-factory-aidlepets/blob/main/examples/vulcao.mp4).
+
+## Bosque
+
+O ponto de água ocupa (280, 480) na pintura de 376 × 600. A aproximação em (258, 490) tem piso seco. A receita da fábrica usa `shore` para liberar a margem antes de excluir a água da máscara. O pinheiro fica em (219, 421). O importador confere o apoio opcional `approach`. Os contatos sem apoio explícito preservam a aproximação anterior.
+
+A libélula alterna entre a pedra e o poço. Quando o pet chega, ela levanta se estiver perto da água. Dois goles acionam os anéis nos passos 4 e 20 do gesto. Se o passeio for interrompido antes da chegada ou a rota terminar longe da margem, o pet não bebe. Em movimento reduzido a libélula fica pousada e a corrente para. A defesa continua usando os caminhos da simulação.
+
+Com a conta de QA no Bosque, rode `uv run --with playwright python scripts/qa_scene.py PASTA_DO_QA --place bosque`. A prova confere três origens de passeio, dois goles, interrupção, ondulação, voo, máscaras de copa e retirada dos frutos. Veja a [travessia gravada](https://github.com/rcorbellini/asset-factory-aidlepets/blob/main/examples/bosque-agua.mp4).
