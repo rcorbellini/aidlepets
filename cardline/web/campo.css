@@ -243,6 +243,12 @@ details.petmore.petresourcefold > summary { width: 100%; }  /* o `max-content` d
   /* todo filho do #pet-content que ocupa espaço precisa de lugar aqui: sem ele, o chat caía em cima da ficha e empurrava a cena */
   .pettallwide:not(.pet-talent-open) #pet-chat-body { grid-column: 3; grid-row: 3; }
   .pettallwide:not(.pet-talent-open) #pet-pane { grid-column: 3; grid-row: 4; }
+  /* o chat aberto desce até o pé da cena (o dono, 24/12/2026): a linha dele fica com a altura que sobra, e o `contain`
+     impede a conversa comprida de esticar a página; quem rola é a lista */
+  #home-bichinho.petwide.pettallwide:not(.pet-talent-open):has(#pet-chat-body:not([hidden])) { grid-template-rows: auto auto 1fr auto; }
+  .pettallwide:not(.pet-talent-open) #pet-chat-body:not([hidden]) { align-self: stretch; contain: size; min-height: 480px; }
+  .pettallwide:not(.pet-talent-open) .petchatpanel { display: flex; flex-direction: column; box-sizing: border-box; height: 100%; margin-block: 0; }
+  .pettallwide:not(.pet-talent-open) #pet-chat-log { flex: 1; min-height: 0; max-height: none; }
   /* a ficha na coluna estreita: as quatro barras em duas linhas e as pílulas embaixo do lugar */
   .pettallwide #pet-side .petneeds { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pettallwide #pet-side .petsideplace { flex-direction: column; }
