@@ -11,6 +11,7 @@
   1
  ],
  "pet.START_COINS": 30,
+ "petarms.COST": 0.5,
  "petcall.HELP_LITTLE": 0.0001,
  "petcall.HELP_SOME": 0.01,
  "petcall.HELP_STRONG": 0.2,

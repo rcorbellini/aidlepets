@@ -695,7 +695,7 @@ header.top > nav.tabs { display: none !important; }
 .petqueenend .petnighthis { grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr)); }
 
 /* ---- a barra de habilidades, embaixo da cena da luta (23/12/2026) ----
-   Três encaixes: o poder do elemento, a habilidade dos talentos e a do item. A cor diz o estado: colorido com o aro âmbar,
+   Três encaixes: o poder do elemento, a habilidade dos talentos e a da arma. A cor diz o estado: colorido com o aro âmbar,
    pronto; escuro com o relógio e os segundos, recarregando; ardósia com o lilás subindo, juntando garra (o lilás é a cor da
    barra de garra em cima dele); hachurado, vazio. A cena é mídia: iguais nos dois temas. */
 .petskills { position: absolute; z-index: 2; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 15px; line-height: 1; pointer-events: none; }
@@ -703,6 +703,7 @@ header.top > nav.tabs { display: none !important; }
 .petsk { position: relative; flex: none; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 4px; overflow: visible;
   background: var(--bg); color: var(--ic); box-shadow: 0 0 0 2px #0c1f27, 0 0 0 4px #fffaf0, 0 0 0 6px #0c1f27, 0 9px 0 #0c1f27; cursor: pointer; pointer-events: auto; }
 .petsk .petico { position: relative; width: 27px; height: 27px; }
+.petsk .petgearimg { position: relative; width: 36px; height: 36px; border-radius: 0; background: none; }  /* a arma: o ícone de 12×12 em três vezes, nas cores dela */
 .petsk > i { position: absolute; inset: 0; border-radius: 4px; pointer-events: none; }
 .petsk > b { position: absolute; inset: 0; display: grid; place-items: center; font: 30px/1 var(--pixel); color: #fff;
   text-shadow: 0 2px 0 #0c1f27, 2px 0 0 #0c1f27, -2px 0 0 #0c1f27, 0 -2px 0 #0c1f27; }
@@ -711,6 +712,7 @@ header.top > nav.tabs { display: none !important; }
 .petsk[data-st="pronta"] { box-shadow: inset 0 0 0 2px #ffcf6b, 0 0 0 2px #0c1f27, 0 0 0 4px #ffb23e, 0 0 0 6px #0c1f27, 0 9px 0 #0c1f27; }
 .petsk[data-st="ativa"] { filter: brightness(1.25); box-shadow: inset 0 0 0 3px #fff, 0 0 0 2px #0c1f27, 0 0 0 4px #ffb23e, 0 0 0 6px #0c1f27, 0 9px 0 #0c1f27; }
 .petsk[data-st="recarga"] .petico { opacity: .8; }
+.petsk[data-st="garra"] .petgearimg { filter: grayscale(.7) brightness(.9); }
 .petsk[data-st="ativa"] :is(.petskcd, b) { display: none; }
 .petsk[data-st="garra"] { background: #2c3444; color: #aab4c6; }
 .petsk[data-st="garra"] .petskfill { display: block; }
@@ -732,3 +734,66 @@ header.top > nav.tabs { display: none !important; }
   .pettallwide #pet-skills { position: absolute; inset: 0; z-index: 2; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 20px; pointer-events: none; }
   .pettallwide #pet-skills .petskills { position: sticky; left: auto; bottom: 20px; transform: none; }
 }
+
+/* ---- o presente do primeiro Natal (24/12/2026): o pino e o aviso do mapa, e o diálogo embrulhado. O papel listrado é a
+   moldura, igual nos dois temas (é mídia); dentro dela, o papel do caderno. A cor da janela de cada arma é a da build ---- */
+.petxpin { z-index: 1; }
+.petxpinimg { display: block; width: 34px; height: 32px; margin-bottom: -1px; image-rendering: pixelated;
+  filter: drop-shadow(1px 0 0 #fff6d0) drop-shadow(-1px 0 0 #fff6d0) drop-shadow(0 -1px 0 #fff6d0); }
+.petxpin > b { background: #a12a32; }
+.petxpin.open > b { background: #ffb23e; color: #0c1f27; }
+.petxpin.open .petxpinimg { animation: petxhop 1.2s steps(1, end) infinite; }
+@keyframes petxhop { 0%, 24%, 48% { transform: none; } 12%, 36% { transform: translateY(-4px); } }
+.petxalertimg, .petxrowimg { flex: none; image-rendering: pixelated; }
+.petxrowimg { margin: 8px 7px; }
+
+dialog.dlg.petxmasdlg { width: min(900px, calc(100vw - 24px)); background: repeating-linear-gradient(135deg, #a12a32 0 12px, #fff4e0 12px 18px, #256a3a 18px 24px, #fff4e0 24px 30px); }
+.petxmasdlg #dlgbody { margin: 10px; background: var(--panel); box-shadow: 0 0 0 2px var(--ink); }
+#dlg.petxmasdlg .close { top: 18px; right: 18px; }
+.petxstage { height: 192px; overflow: hidden; background: #0c1534; line-height: 0; }
+.petxstage.tap { cursor: pointer; }
+.petxstage canvas { image-rendering: pixelated; }
+.petxribbon { display: flex; justify-content: center; align-items: center; gap: 12px; padding: 8px 10px; background: #a12a32; color: #fff;
+  box-shadow: inset 0 3px 0 #e8b63c, inset 0 -3px 0 #e8b63c, 0 -2px 0 var(--ink), 0 2px 0 var(--ink); }
+.petxbow { flex: none; image-rendering: pixelated; }
+.petxmasdlg .petxribbon h2 { font-size: 32px; text-align: center; }
+.petxpane { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 18px 16px; }
+.petxpane > p { margin: 0; }
+.petxpane h3 { margin: 6px 0 0; outline: none; }
+.petxlead { text-align: center; line-height: 1.45; max-width: 52ch; justify-self: center; }
+.petxnote { font-size: 13px; color: var(--muted); line-height: 1.45; }
+.petxcount { display: grid; justify-items: center; }
+.petxcount time { font: 72px/.9 var(--pixel); }
+.petxcta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.petxcta .btn, .petxfoot .btn { min-height: 44px; }
+.petxarms { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 16px 14px; padding: 3px; align-items: start; }
+.petxarm { position: relative; display: grid; background: var(--panel-2); box-shadow: var(--step); cursor: pointer; }
+.petxarm:has(input:checked) { outline: 3px solid var(--text); outline-offset: 4px; }
+.petxarm:has(input:focus-visible) { outline: 3px solid var(--fill); outline-offset: 4px; }
+/* a janela: o papel de bolinhas, a fita atrás da etiqueta e a neve na beira de cima */
+.petxwin { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 18px 12px 10px; border-bottom: 3px solid var(--ink); color: #fff;
+  background: var(--petxsnow) 0 0 / 144px 15px repeat-x, linear-gradient(90deg, transparent 34px, #e8b63c 34px 46px, transparent 46px),
+    radial-gradient(rgb(255 255 255 / .16) 0 2px, transparent 2.5px) 0 0 / 14px 14px, var(--paper); image-rendering: pixelated; }
+.petxtag { flex: none; display: grid; place-items: center; width: 56px; height: 56px; background: #fff4e0; box-shadow: var(--step2); }
+.petxtag .petgearimg { width: 48px; height: 48px; border-radius: 0; background: none; }
+.petxname { display: grid; flex: 1; min-width: 0; }
+.petxname b { font: 24px/.95 var(--pixel); overflow-wrap: break-word; }
+.petxname small { font-size: 13px; }
+.petxwin input { flex: none; appearance: none; width: 24px; height: 24px; margin: 0; padding: 0; border: 0; border-radius: 0; background: #fff4e0; box-shadow: var(--step2); outline: none; cursor: pointer; }
+.petxwin input:checked { background: linear-gradient(#0c1f27, #0c1f27) center / 12px 12px no-repeat #fff4e0; }
+.petxbody, .petxmore { display: grid; gap: 6px; }
+.petxbody { padding: 10px 12px 12px; font-size: 13px; line-height: 1.4; }
+.petxfrom { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: var(--muted); }
+.petxbuild { padding: 1px 6px; border-radius: 4px; background: var(--paper); color: #fff; font-style: normal; font-weight: 600; box-shadow: 0 0 0 1px var(--ink); }
+.petxarm:not(:has(input:checked)) .petxmore { display: none; }
+.petxmore { padding-top: 6px; border-top: 1px solid var(--line); }
+.petxmore q { font-style: italic; color: var(--muted); }
+.petxfoot { position: sticky; z-index: 2; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 -16px -18px; padding: 12px 16px; background: var(--panel); box-shadow: 0 -2px 0 var(--ink); }
+.petxfoot #petx-say { flex: 1; min-width: 0; margin: 0; font: 22px/1 var(--pixel); }
+.petxerror { margin: 0; color: var(--down); font-size: 14px; }
+.petxerror:empty { display: none; }
+.petxfoot .petxerror { flex-basis: 100%; }
+@media (min-width: 560px) { .petxstage { height: 264px; } }
+@media (max-width: 380px) { .petxmasdlg .petxribbon h2 { font-size: 25px; } .petxribbon { gap: 8px; } .petxbow { width: 26px; height: 22px; } .petxmasdlg #dlgbody { margin: 8px; } .petxpane { padding-inline: 12px; } .petxfoot { margin-inline: -12px; } }
+@media (prefers-reduced-motion: reduce) { .petxpin.open .petxpinimg { animation: none; } }
+@media (max-width: 359px) { .petxmas .petshoplist li { flex-wrap: wrap; } .petxmas .petoptname { flex: 1 1 calc(100% - 72px); } .petxmas .petshoplist .btn { margin-left: auto; } }  /* aos 320 px, o texto partia no meio da palavra ao lado do botão */

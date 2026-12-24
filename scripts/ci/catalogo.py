@@ -100,12 +100,12 @@ def _scan() -> tuple[dict[str, set], set[str]]:
 
 def resources() -> dict[str, str]:
     """Cada recurso do jogo, por "onde · chave": o nome (nos catálogos) ou o que o código faz com ele."""
-    from cardline import pet, petgear, petlook, petranch, petshop, petunique
+    from cardline import pet, petarms, petgear, petlook, petranch, petshop, petunique
 
     catalogs = {
         "sacola": pet.ITEMS, "conta": petgear.MATS, "fluxo": {**petgear.FLOW, **dict.fromkeys(petgear.FLOW_MATS, "sim")},
         "mochila": {k: label for k, label, *_ in pet.RESOURCES}, "rancho": petranch.ITEMS, "visual": petlook.LOOKS,
-        "únicos": petunique.UNIQUES, "feira: poções": petshop.POTIONS, "feira: berrantes": petshop.HORNS,
+        "únicos": petunique.UNIQUES, "armas": petarms.ARMS, "feira: poções": petshop.POTIONS, "feira: berrantes": petshop.HORNS,
         "equipamento": petgear.KINDS,
     }
     out = {f"{where} · {key}": _label(v) for where, cat in catalogs.items() for key, v in cat.items()}

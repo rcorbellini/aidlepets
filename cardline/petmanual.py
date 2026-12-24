@@ -16,7 +16,7 @@ import html
 import math
 import re
 
-from . import pet, petarena, petcall, pethora, petlive, petnoite, petreunion, petsessions, petchest, petdefense, petdex, petgear, petgoals, petlair, petlegacy, petleague, petpower
+from . import pet, petarena, petcall, pethora, petlive, petnoite, petreunion, petsessions, petchest, petdefense, petdex, petarms, petgear, petgoals, petlair, petlegacy, petleague, petpower
 from . import petbehavior, petbond, petidentity, petlean, petmind, petlook, petmoments, petnatal, petranch, petreunion, petshop, petskills, petsupport, pettalents, petversions
 
 VERSION = petversions.of("manual")  # a publicação dá a nova quando o texto muda (os programas usam para saber que precisam reler)
@@ -557,8 +557,8 @@ guaraná. De 10 em 10 níveis vem o **chefão da defesa**, que dá item.
 ### O conjunto de cada lugar
 Todo item é de um **conjunto**. O que cai na defesa, no covil ou de um chefão num lugar (o da Trombeta e os da Reunião
 também) é do conjunto de lá, e o da encomenda é do que você escolheu. O que não é de lugar nenhum sai de um conjunto sorteado:
-o lendário e as relíquias da Rainha das Doze, o lendário da Reunião, o da Hora dos Chefes, o da Grande Ruptura, o da Noite da
-Arena e as outras peças do ferreiro. A relíquia de um chefão conta no conjunto do lugar dele.
+o lendário e as relíquias da Rainha das Doze, o lendário da Reunião, o da Hora dos Chefes, o da Noite da
+Arena, as armas e as outras peças do ferreiro. A relíquia de um chefão conta no conjunto do lugar dele.
 Vestir 2, 4 e 6 peças do mesmo conjunto dá bônus. O conjunto segue o estilo do lugar, não o elemento: {sets}.
 
 ### O boletim
@@ -583,6 +583,13 @@ def _equipamento() -> str:
     born = len(petgear.QUALITY) ** 4
     assim = "; ".join(f"no {to}, {_n(c['po'])} de pó e {_n(c['coins'])} moedas" for to in petgear.ASSIM_UNITS
                       for c in [petgear.assimilate_cost(False, to)]) + f" (nas outras forças; na principal, o dobro), e sempre {petgear.ASSIM_CRYSTALS} cristais"
+    swing = "; ".join(f"{_and([petarms.SKY[w].lower() for w, v in petarms.SWING.items() if v == k])}, {_pct(k)}" for k in sorted(set(petarms.SWING.values())))
+    arms = "\n".join(f"| {a['label']} | {next(b['label'] for b in petdefense.BOSSES.values() if b['key'] == a['boss'])} | {a['skill']}: {a['text']} | "
+                     f"{petarms.value_text(k, a['v'])} | {_n(a['cd'])} s |" for k, a in petarms.ARMS.items())
+    when = "\n".join(f"- **{petarms.ARMS[k]['label']}:** na Arena, {f['arena'][0].lower() + f['arena'][1:]} Na defesa, {f['defesa'][0].lower() + f['defesa'][1:]} "
+                     f"Nos chefões, {f['chefoes'][0].lower() + f['chefoes'][1:]}" for k, f in petarms.FIELDS.items())
+    notches = "; ".join(f"**{n['label'].lower()}**: {n['text'][0].lower() + n['text'][1:].rstrip('.')}" for n in petarms.NOTCHES.values())
+    rungs = _and([f"{n} para o {q}" for q, n in petarms.RUNGS.items()])
     return f"""\
 Seis tipos, um em cada parte do corpo: {kinds}. Cinco raridades: {rar}. O item multiplica o golpe e amplia as forças
 treinadas; os seis tipos pesam igual, então suba todos e não só um. O item do mesmo elemento dele rende
@@ -594,6 +601,40 @@ chance. Ela multiplica o bônus do atributo: na principal, de {_pct(lend * lo)} 
 (o 50 é os {_pct(lend)} de sempre); nas outras, a metade. O refino soma por cima do valor com a qualidade. A qualidade
 geral é a média dos atributos, e a peça com todos no 100 é **perfeita** (nasce assim 1 vez em {born}). O lendário achado
 antes de 07/12/2026 tem 50 em todos. O épico que vira lendário no cubo também sorteia.
+
+### A arma
+O oitavo lugar do bichinho, sempre lendária. A arma não soma força nem poder: ela traz a **habilidade de um chefão**, que
+sai sozinha na hora certa e gasta {_pct(petarms.COST)} da garra de um poder. Conta como uma peça do conjunto. São doze:
+
+| Arma | Chefão | O que faz | Força no +0, qualidade 50 | Recarga |
+|---|---|---|---|---|
+{arms}
+
+O dano da arma sai no **elemento do bichinho**, com as vantagens e as resistências do poder dele. De vez em quando
+({_pct(petarms.SLIP)} das vezes, mais no teimoso e menos no disciplinado) ele se atrapalha e perde {_n(petarms.SLIP_LATE)} segundos.
+
+**Contra chefão, quem é de golpe paga mais caro:** o poder dele é grande, e a arma gasta parte da garra. As que seguram o chefão
+trocam dano por proteção. A Adaga do Breu é a que rende dano para o golpe ali, e mais conforme melhora.
+
+Cada arma sorteia:
+- **Um tempo bom e de um a quatro ruins.** Com o tempo bom no lugar, a habilidade rende mais; com um ruim, menos: {swing}.
+  O tempo que aparece menos pesa mais, e o nublado não muda nada.
+- **O entalhe:** {notches}.
+- **A qualidade:** {_and([f"{q} (×{str(k).replace('.', ',')})" for q, k in petarms.QUALITY.items()])}.
+- **O conjunto.**
+
+Como ela melhora:
+- **Refino:** as mesmas regras e custos dos outros itens, até o +{petgear.REFINE_MAX}, com a mesma chance de partir do +{petgear.REFINE_BREAK} em diante.
+  O refino, a qualidade e o entalhe multiplicam juntos, e cada passo rende um pouco menos que o anterior.
+- **Apagar um tempo ruim:** gasta outra arma, de qualquer modelo, que tenha aquele tempo como bom.
+- **Subir a qualidade:** desmancha outras armas, de qualquer modelo: {rungs}.
+- A arma **perfeita** não tem tempo ruim e está na qualidade 100.
+
+Ela não se desmonta, não sobe de nível nem troca de efeito. De onde vem: o sorteio da **Grande Ruptura** (a arma do
+chefão da última frente que cair) e o **covil**, com {_pct(petarms.COVIL_CHANCE)} de chance na primeira vitória da semana contra cada chefão.
+
+Quando cada uma sai:
+{when}
 
 ### De onde vêm
 O chefão da defesa (de 10 em 10 níveis), o covil, o chefão de evento, a Reunião, as pipelines e o ferreiro da feira. O
@@ -786,8 +827,9 @@ baú. Para se classificar, contribua em pelo
 menos três levas inteiras. Cada leva vencida com contribuição vale um ponto, e cada terço do chefão com contribuição
 vale mais um. Na vitória, cada classificado ganha 30 comidas raras ligadas ao chefão final, dez de cada outra,
 dois remédios e dois açaís. O primeiro recebe seis de cada consumível e o segundo e o terceiro recebem quatro.
-Se a Praça for a última, a rara em destaque é sorteada na prévia. Um equipamento lendário é sorteado entre todos
-os classificados. Se o tempo acabar, o baú dá dois remédios e, com pelo menos 45 levas vencidas pelo grupo, duas
+Se a Praça for a última, a rara em destaque é sorteada na prévia. Uma **arma** é sorteada entre todos os
+classificados: a do chefão da **última frente que cair**. A agenda mostra a arma de cada frente, então o grupo escolhe
+qual vem pela ordem em que purifica as outras. Se o tempo acabar, o baú dá dois remédios e, com pelo menos 45 levas vencidas pelo grupo, duas
 comidas raras. Os baús ficam na Praça.
 
 Por 24 horas, a última frente de uma vitória rende mais 10% de moedas e pó na Defesa e no Covil. As frentes que
@@ -811,6 +853,7 @@ carapaça dele.
   caminho e, se o chefão cair, paga o prêmio de cada um, como se você os tivesse vencido um a um, numa arca só. Se ele não
   cair na hora, a comida de todos os graus foi gasta.
 
+- **A arma do chefão** tem {_pct(petarms.COVIL_CHANCE)} de chance na primeira vitória da semana contra ele, em qualquer grau.
 - **O prêmio grande** (item do grau, pó, pedra, relíquia, a chance de um ovo do elemento dele, fragmentos) vem na
   primeira vitória da semana em cada grau perto do seu melhor. A repetida do seu melhor grau dá item, pó e moedas.
   O equipamento sai com {petlair.GEAR_PERCENT}% do nível de defesa do grau, até o teto do seu bichinho, em qualquer lugar.
@@ -860,7 +903,11 @@ véspera), é a **{petnatal.LABEL}**: neva em todos os lugares e no mapa, e os b
 enfeite: os prêmios são os de sempre, e o tempo de cada lugar continua valendo no humor.
 
 **O presente:** em **Lugares → Eventos**, o botão **Resgatar grátis** dá a aura **{petlook.LOOKS[petnatal.GIFT]['label']}**, uma por conta. Ela
-fica com você depois do evento, para usar ou tirar no ateliê. Quem não resgatou espera o Natal seguinte."""
+fica com você depois do evento, para usar ou tirar no ateliê. Quem não resgatou espera o Natal seguinte.
+
+**O presente do primeiro Natal ({petnatal.ARM_YEAR}):** uma **arma à sua escolha**, uma por conta. O presente fica no **mapa**, com a contagem até o
+dia 25, à meia-noite, e vai até o fim da semana. Ao abrir, você escolhe uma das doze; o tempo bom, os ruins, o entalhe, a
+qualidade e o conjunto dela saem no sorteio de toda arma e aparecem depois."""
 
 
 def _hora() -> str:
@@ -1272,10 +1319,10 @@ SECTIONS: list[dict] = [
      "A ficha atual fica em `GET /api/pet-chat/{message_id}/items/{item_id}`. "
      "As notas de publicação estão em `GET /api/pet/changelog`.",
      "sources": ("pet", "petdefense", "petgear", "petchest", "petreport", "petchat")},
-    {"key": "equipamento", "title": "O equipamento", "summary": "Os seis tipos, a qualidade do lendário, a forja, o elevar, o cubo, a assimilação, as relíquias e o baú.",
+    {"key": "equipamento", "title": "O equipamento", "summary": "Os seis tipos, a qualidade do lendário, a forja, o elevar, o cubo, a assimilação, as armas, as relíquias e o baú.",
      "body": _equipamento, "api": "`GET /api/pet/gear`. `/api/pet/act`: `vestir`/`tirar` (o id; `ID@MORADOR` no morador), "
-     "`forjar` (`ID`, `ID:pedra`, `ID:volta` do +10 em diante, ou `ID:pedra:volta`), `elevar` (`ID` ou `ID:COMBUSTIVEL`), `cubo`, `assimilar` (`RECEPTOR:DOADOR:ATRIBUTO`), `efeito`, `trocar_pedra` (`ID` ou `ID:proteger`), `estrela`, `desmontar` (`ID` ou `ID,ID,ID`), "
-     "`salvar_equipamento`, `usar_equipamento`, `apagar_equipamento`.", "sources": ("petgear", "petunique", "petlegacy", "petshop")},
+     "`forjar` (`ID`, `ID:pedra`, `ID:volta` do +10 em diante, ou `ID:pedra:volta`), `elevar` (`ID` ou `ID:COMBUSTIVEL`), `cubo`, `assimilar` (`RECEPTOR:DOADOR:ATRIBUTO`), `efeito`, `trocar_pedra` (`ID` ou `ID:proteger`), `limpar_arma` (`ARMA:DOADORA`), `polir_arma` (`ARMA:ID,ID`), `estrela`, `desmontar` (`ID` ou `ID,ID,ID`), "
+     "`salvar_equipamento`, `usar_equipamento`, `apagar_equipamento`.", "sources": ("petgear", "petarms", "petunique", "petlegacy", "petshop")},
     {"key": "feira", "title": "A feira", "summary": "As quatro barracas, o que cada nível abre e o ferreiro.", "body": _feira,
      "api": "`GET /api/pet/feira`. Com ele na feira: `comprar`, `vender`, `ferreiro` (o id do estoque), `investir` (a barraca), "
      "`encomenda` (`tipo:gema`), `aposta`, `pedra_ferreiro`, `melhorar_trombeta` (`trombeta_filhos` ou `trombeta_chefes`), `bau` (o tamanho), `berrante`, `berrante_reforco`, `berrante_comando`, `elixir`, `estilo`.",
@@ -1294,7 +1341,7 @@ SECTIONS: list[dict] = [
      "separados por vírgula (`vulcao,pico,praca`), e `sem_rota_hora` tira a rota.", "sources": ("pethora", "petdefense", "petchest")},
     {"key": "natal", "title": "A Semana do Natal", "summary": "Todo ano: a neve, os presentes e a aura de graça.",
      "body": _natal, "api": "O bloco `natal` em `GET /api/pet` e `GET /api/pet/eventos` (null fora da semana). `/api/pet/act`: `estilo` com "
-     "`resgatar:flocos_natal`.", "sources": ("petnatal", "petlook")},
+     "`resgatar:flocos_natal`; `presente_natal` com a chave da arma (`natal.arm.options`).", "sources": ("petnatal", "petlook")},
     {"key": "arena", "title": "A Arena e a liga", "summary": "Os desafios, a Arena contínua, a liga do dia e o troféu.",
      "body": _arena, "api": "`POST /api/pet/{id}/battle` desafia; `ir` `arena` luta os ciclos; `arena_morador` (`ir:ID`, "
      "`voltar:ID`) põe um morador; `escalar` (o id) e `desescalar` cuidam da Noite (a escala em `arena_board.night.lineup`). A liga em "

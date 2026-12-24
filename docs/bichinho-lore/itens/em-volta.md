@@ -42,3 +42,12 @@ chão**, nunca sobe em pontinhos soltos.
 O dono: "Pode aplicar e ir pra próxima leva". Os tentáculos, as raízes, o companheiro e o halo entram no mesmo lugar (o
 tipo `aura`, um de cada vez). O tentáculo e a raiz saem **do chão atrás dele**, nunca do corpo; o companheiro boia **ao
 lado**, sem encostar; o halo fica **acima** da cabeça, com a metade de trás atrás dela.
+
+## O baú do primeiro Natal (24/12/2026)
+
+- **O ponto inicial:** o dono pediu "uma arma a escolha do jogador", num presente no mapa. Não é uma aura: mora aqui porque é o
+  outro presente da Semana do Natal, junto dos Flocos.
+- **Quem é:** a arca que apareceu na neve entre o Pico e o Vulcão na véspera do primeiro Natal do vale. Cada chefão deixou nela
+  uma peça sua, e quem abre leva uma só. Ninguém viu quem deu o laço.
+- **As âncoras:** a tampa abaulada de baú, o papel vermelho de bolinhas, a fita verde, o fecho e o laço de ouro, e a neve em cima.
+  As doze armas são as de `armas.md`, sem mudar nada nelas.
