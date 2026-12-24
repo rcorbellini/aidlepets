@@ -2,7 +2,7 @@
 conta comprou fica com ela (`pet_looks`), como o baú do equipamento; o que cada bichinho usa fica no estado dele
 (`state.look`). Nada disso mexe nas forças: é para cada um ficar com a cara do dono.
 
-Alguns não se vendem (`price` 0): vêm das expedições e dos chefões de evento (`give`).
+Alguns não se vendem (`price` 0): vêm das expedições e dos chefões de evento (`give`), ou se resgatam num evento (`petnatal`).
 """
 
 from __future__ import annotations
@@ -29,6 +29,8 @@ LOOKS = {
     "vagalume": {"kind": "aura", "label": "Vagalume", "price": 35_000},
     "orbe": {"kind": "aura", "label": "Orbe guardião", "price": 45_000},
     "halo": {"kind": "aura", "label": "Halo de luz", "price": 55_000},
+    # o presente da Semana do Natal (24/12/2026, o dono): não se vende, resgata-se de graça no evento (`petnatal`)
+    "flocos_natal": {"kind": "aura", "label": "Flocos de Natal", "price": 0, "source": "o presente da Semana do Natal"},
     # os rastros: o desenho que fica para trás quando ele anda (a página desenha, `PET_TRAIL_FX`)
     "bolhas": {"kind": "rastro", "label": "Rastro de bolhas", "price": 140},
     "folhas": {"kind": "rastro", "label": "Rastro de folhas", "price": 140},
@@ -70,7 +72,7 @@ def give(con: sqlite3.Connection, user_id: int, key: str, now: float) -> bool:
 
 
 def act(con: sqlite3.Connection, row: sqlite3.Row, state: dict, arg: str | None, now: float) -> str:
-    """Comprar, usar ou tirar: `arg` é "comprar:chave", "usar:chave" ou "tirar:tipo". Devolve a frase."""
+    """Comprar, resgatar, usar ou tirar: `arg` é "comprar:chave", "resgatar:chave", "usar:chave" ou "tirar:tipo". Devolve a frase."""
     verb, _, key = (arg or "").partition(":")
     look = state.setdefault("look", {})
     if verb == "tirar":
@@ -86,7 +88,8 @@ def act(con: sqlite3.Connection, row: sqlite3.Row, state: dict, arg: str | None,
         if key in mine:
             raise ValueError("Você já tem esse. Use em vez de comprar de novo.")
         if not spec["price"]:
-            raise ValueError("Esse não se vende: vem das expedições e dos chefões.")
+            raise ValueError(f"Esse não se vende: é {spec['source']}." if spec.get("source") else
+                             "Esse não se vende: vem das expedições e dos chefões.")
         if state["coins"] < spec["price"]:
             raise ValueError(f"Faltam moedas: {spec['label']} custa {spec['price']}.")
         state["coins"] -= spec["price"]
@@ -94,12 +97,23 @@ def act(con: sqlite3.Connection, row: sqlite3.Row, state: dict, arg: str | None,
         give(con, row["user_id"], key, now)
         look[spec["kind"]] = key
         return f"Comprado e já em uso: {spec['label'].lower()}."
+    if verb == "resgatar":  # o presente de um evento: de graça, uma vez por conta
+        from . import petnatal
+        if key != petnatal.GIFT:
+            raise ValueError("Esse visual não é presente de evento.")
+        if key in mine:
+            raise ValueError("Você já resgatou esse presente. Use pela lista do ateliê.")
+        if petnatal.at(now) is None:
+            raise ValueError("O presente se resgata na Semana do Natal, em dezembro.")
+        give(con, row["user_id"], key, now)
+        look[spec["kind"]] = key
+        return f"Presente resgatado e já em uso: {spec['label']}."
     if verb == "usar":
         if key not in mine:
             raise ValueError("Compre antes de usar.")
         look[spec["kind"]] = key
         return f"{row['name']} agora usa: {spec['label'].lower()}."
-    raise ValueError("Escolha comprar, usar ou tirar.")
+    raise ValueError("Escolha comprar, resgatar, usar ou tirar.")
 
 
 def sprite_args(state: dict) -> dict:
@@ -139,7 +153,7 @@ def catalog(con: sqlite3.Connection, user_id: int, state: dict) -> list[dict]:
     """A vitrine da loja: tudo o que existe, o que a conta tem e o que ele usa agora."""
     mine, look = owned(con, user_id), state.get("look") or {}
     return [{"key": k, "kind": v["kind"], "kind_label": KINDS[v["kind"]], "label": v["label"], "price": v["price"], "owned": k in mine,
-             "worn": look.get(v["kind"]) == k, "hsl": v.get("hsl"), "colors": v.get("colors")} for k, v in LOOKS.items()]
+             "worn": look.get(v["kind"]) == k, "source": v.get("source"), "hsl": v.get("hsl"), "colors": v.get("colors")} for k, v in LOOKS.items()]
 
 
 def forget(con: sqlite3.Connection, user_id: int) -> None:

@@ -3796,8 +3796,9 @@ def _talent(value: float) -> str:
 def view(con: sqlite3.Connection, owner_id: int, viewer: auth.User, now: float | None = None) -> dict:
     """A tela do bichinho de `owner_id`, para quem olha. O dono vê tudo e a leitura dele absorve as pipelines novas (e
     enterra quem morreu); outra pessoa vê o bichinho, as forças e a rede, sem o diário, e a leitura dela não grava nada."""
-    from . import petrupture, petrupture_live
+    from . import petnatal, petrupture, petrupture_live
     now, mine = _ts(now), viewer.id == owner_id
+    natal = {"natal": petnatal.view(con, viewer.id, now)}  # a Semana do Natal: a neve e os presentes na página, e o presente da conta
     if mine:
         with con:
             petrupture_live.advance(con, now)
@@ -3819,7 +3820,7 @@ def view(con: sqlite3.Connection, owner_id: int, viewer: auth.User, now: float |
     if row is None:
         seed = _ranch_seed(con, owner_id)
         return {"pet": None, "mine": mine, "hall": hall, "discs": discs(con, owner_id) if mine else [], "album": album(con, owner_id) if mine else None,
-                "egg": _egg(seed, "neutro") | {"suggest": suggest(seed)}, "name_max": NAME_MAX} | gacha
+                "egg": _egg(seed, "neutro") | {"suggest": suggest(seed)}, "name_max": NAME_MAX} | natal | gacha
     if mine:
         with con, auth.idle():  # a conta do tempo (a defesa, a volta da viagem, o que ele fez sozinho) não é ação de ninguém
             if _plaza_changed(con, row):
@@ -3950,7 +3951,7 @@ def view(con: sqlite3.Connection, owner_id: int, viewer: auth.User, now: float |
                   "residents": _residents_scene(con, row["user_id"], now) if place == "rancho" else [],
                   "defense": {"level": defense["level"], "best": defense["best"]} if defense else None},
     }
-    out = {"pet": pet, "mine": mine, "hall": hall, "name_max": NAME_MAX, "powers": petpower.table()} | gacha
+    out = {"pet": pet, "mine": mine, "hall": hall, "name_max": NAME_MAX, "powers": petpower.table()} | natal | gacha
     if mine:
         out["chests"] = petchest.pending(con, owner_id)  # os baús do lugar, depois de a defesa e os chefões andarem até agora
     if mine:

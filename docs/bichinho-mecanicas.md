@@ -108,6 +108,7 @@ três campos. Sozinho, nenhuma sai. Os oito talentos (72 pontos) e as duas pedra
 **Os arcos de tempo** que dão ritmo ao ciclo:
 - **De 3 em 3 horas:** o clima de cada lugar.
 - **De 6 em 6 horas:** o chefão de evento.
+- **Todo ano, na semana do dia 25 de dezembro:** a Semana do Natal (`petnatal`, 24/12/2026, o dono): só enfeite (a neve, os baús de presente) e a aura Flocos de Natal de graça.
 - **Toda terça, das 16h às 21h** (até 08/12/2026, das 19h às 24h; a mudança é de 11/12/2026, o dono): a Reunião dos Filhos, e, só com a oferenda das doze relíquias (12/12/2026, o dono), a Rainha das Doze `PREP` (15 min) depois da queda do último filho, por 3 h (a fase 2). A janela da agenda vai das 16h até o fim mais tarde da Rainha (00h15): os eventos comuns das 16h e das 22h da terça saem (`replaces` com `next_start(full=True)`). No lugar do evento comum daquela hora (desde 02/12/2026), ou no escolhido para ela (`petreunion.HOSTS`: a avulsa de 04/12, às 21h30, e a de 08/12, as duas na Praça). A avulsa (`EXTRA`) pode começar no meio da hora (`begin` acha o começo dela pela hora guardada no banco).
 - **Todo dia:** os limites (lutas, os fragmentos dos três primeiros chamados do covil, o guaraná do boticário, os presentes).
 - **Todo dia:** a liga (diária e sem divisões desde 23/11, a sugestão #11).

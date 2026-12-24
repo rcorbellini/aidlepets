@@ -2965,7 +2965,8 @@ function petLootDots(c, cx, cy, rx, ry, seed) {  // a borda de cada moeda no mon
 }
 const petLootCoin = (c, x, y) => { petPx(c, PET_RC.gold[1], x - 1, y, 3, 1); petPx(c, PET_RC.gold[3], x - 1, y - 1, 3, 1); petPx(c, PET_RC.gold[5], x - 1, y - 1); };
 const PET_LOOT_ART = {
-  caixote(fill) {  // o caixote da defesa: as tábuas, os pés de tora, as alças de corda; vazio de tampa, a meio com as moedas, cheio transbordando
+  caixote(fill, open = false) {  // no Natal, um presente; o caixote da defesa: as tábuas, os pés de tora, as alças de corda; vazio de tampa, a meio com as moedas, cheio transbordando
+    if (petXmas()) return petGiftCrate(fill, open);
     return petRcSprite(`loot-caixote-${fill}`, 22, 22, S => {
       const fy = S.fy, R = PET_RC; S.shadow(9);
       const Wd = S.part(R.plank, { rough: .2, tex: (x, y, v) => v + ((y - (fy - 9)) % 3 === 0 ? -.2 : 0) + (petRcHash(x >> 2, y, 4) - .5) * .1 });
@@ -2990,6 +2991,7 @@ const PET_LOOT_ART = {
     });
   },
   arca(kind, open = false) {  // a arca do chefão; aberta, a tampa vai para trás (só a beira aparece) e o ouro acende o miolo
+    if (petXmas()) return petGiftChest(kind, open);
     if (kind === 'reuniao') return PET_LOOT_ART.reuniao(open);
     return petRcSprite(`loot-arca-${kind}-${open}`, 28, 26, S => {
       const fy = S.fy, R = PET_RC, gold = kind === 'covil'; S.shadow(12);
@@ -3238,7 +3240,7 @@ function petLootOpening(c, L, open, u) {  // a abertura: treme e a fresta acende
     return;
   }
   const v = u - PET_LOOT_T0;
-  if (here.defense) petRcPut(c, PET_LOOT_ART.caixote(2), L.crate.x, L.crate.y);
+  if (here.defense) petRcPut(c, PET_LOOT_ART.caixote(2, true), L.crate.x, L.crate.y);
   if (here.bosses.length) petLootPile(c, L.pile.x, L.pile.y, here.bosses, u, true, L.pile.narrow);
   for (const [, q] of spots) {
     const top = q.y - q.h + 4;
@@ -3251,7 +3253,7 @@ function petLootOpening(c, L, open, u) {  // a abertura: treme e a fresta acende
   }
   if (here.defense && v < .9) {  // a tampa do caixote voa e cai, girando
     const lx = L.crate.x - 4 - v * 22, ly = L.crate.y - 14 - v * 26 + v * v * 70, w = Math.max(1, Math.round(16 * Math.abs(Math.cos(v * 9))));
-    if (ly < L.crate.y + 4) { petPx(c, PET_RC.plank[1], lx - (w >> 1), ly, w, 3); petPx(c, PET_RC.plank[4], lx - (w >> 1), ly, w, 1); }
+    if (ly < L.crate.y + 4) { const K = petXmas() ? PET_GIFT.defesa.K : PET_RC.plank; petPx(c, K[1], lx - (w >> 1), ly, w, 3); petPx(c, K[4], lx - (w >> 1), ly, w, 1); }
   }
   let at = .35;
   const n = open.fly.length;
@@ -3285,7 +3287,7 @@ function petLootSay(sum) {  // os baús fechados de um lugar, numa frase (o pino
 }
 function petLootPinImg(sum, z = 1) {  // o baú no pino do mapa: a arca do melhor chefão ou o caixote, um pixel do desenho por pixel da tela, com o contorno na cor do brilho
   const top = sum.bosses.length ? petLootBest(sum.bosses)[0] : null, tier = petLootTop(sum);
-  const id = `loot:${top ? top.kind : sum.defense ? `c${sum.defense.fill}` : sum.prizes?.length ? `premio${sum.prizes.some(z => z.cup)}` : 'trouxa'}`;
+  const id = `${petXmas() ? 'natal' : 'loot'}:${top ? top.kind : sum.defense ? `c${sum.defense.fill}` : sum.prizes?.length ? `premio${sum.prizes.some(z => z.cup)}` : 'trouxa'}`;
   if (!petPlaceUrls.has(id)) {
     const cv = document.createElement('canvas'), k = cv.getContext('2d'), sp = petLootSprite(sum, top);
     cv.width = sp.width; cv.height = sp.height; k.drawImage(sp, 0, 0);
@@ -13132,7 +13134,7 @@ function petDraw() {  // um quadro da cena: o chão, as coisas e os bichinhos, d
   const { W } = petFit(cv, tallH || 108), c = cv.getContext('2d'), t = PET.tick, p = d.pet;
   PET.band = 0;  // a faixa de cima reservada aos chefões (o de evento e os três da Reunião): os pés dos bichinhos não sobem dela (PET_FLOOR)
   PET.walk = PET.walkNext || []; PET.walkNext = [];  // os pés de quem andou no quadro anterior: o capim da Praça dobra para o lado
-  if (trip) { petIntent.cancel(); petTripDraw(c, W, trip); return; }  // a expedição à vista: a sala dela no lugar da cena
+  if (trip) { petIntent.cancel(); petTripDraw(c, W, trip); if (petXmas() && !calmMotion()) petXmasFall(c, W, t, PET_H); return; }  // a expedição à vista: a sala dela no lugar da cena
   const key = p ? p.scene.place : 'rancho', s = PET_SCENES[key] || PET_SCENES.rancho, grave = !p && !!d.hall[0]?.dead;
   cv.parentElement.style.background = s.ground[0];
   const shake = PET.shake && performance.now() < PET.shake.until && !calmMotion() ? PET.shake.amp : 0;  // o tremor do poder
@@ -13168,7 +13170,7 @@ function petDraw() {  // um quadro da cena: o chão, as coisas e os bichinhos, d
     return { y: o.y, prop: o, draw: o.decor ? k => PET_DECOR_ART[o.kind](k, o.x, o.y, calmMotion() ? null : t)
       : PET_LIVE.has(o.kind) ? k => PET_PROPS[o.kind](k, o.x, o.y, s, o.r, t) : k => k.drawImage(petPropCanvas(o.kind, key, s, o.r), o.x - 32, o.y - 60) };
   });
-  const wk = p?.scene?.weather?.key, wdark = PET_WEATHER_DARK[wk] || 0;
+  const wk = p?.scene?.weather?.key, wdark = petXmas() ? 0 : PET_WEATHER_DARK[wk] || 0;
   const dark = (petNight() ? .34 : 0) + (s.dark || 0) + wdark, lamps = [];  // o escuro da cena (a noite, o lugar e o tempo) e a luz de cada bichinho
   const lamp = Math.min(1, (petNight() ? 1 : 0) + ((s.dark || 0) + wdark) * PET_LAMP_DAY) * petLampFloor(s);  // a força da luz dele: de noite e no lugar escuro, menos no chão claro
   const visibleActors = [];  // o seu e quem está no posto (os ajudantes também, 03/12/2026): a copa fica translúcida se passar na frente deles
@@ -13409,7 +13411,8 @@ function petDraw() {  // um quadro da cena: o chão, as coisas e os bichinhos, d
     if (visibleActors.some(a => petMaskCovers(front, 0, 0, a) > PET_SEE_THROUGH)) { c.globalAlpha = PET_SEE_ALPHA; c.drawImage(front, 0, 0); c.globalAlpha = 1; }
     else c.drawImage(front, 0, 0);
   }
-  if (wk && PET_WEATHER_FX[wk] && (!calmMotion() || ['nublado', 'calor', 'tempestade'].includes(wk))) PET_WEATHER_FX[wk](c, W, calmMotion() ? 0 : t, PET_H);
+  if (petXmas()) { if (!calmMotion()) petXmasFall(c, W, t, PET_H); }  // no Natal, a neve no lugar do tempo desenhado (o sorteado continua valendo)
+  else if (wk && PET_WEATHER_FX[wk] && (!calmMotion() || ['nublado', 'calor', 'tempestade'].includes(wk))) PET_WEATHER_FX[wk](c, W, calmMotion() ? 0 : t, PET_H);
   const qk = petQueenHere(p);
   if (qk) petQueenVeil(c, W, t, qk, moving);  // a Rainha no lugar: o vinho dela na cena e as brasas
   if (dark) petDark(c, W, dark, lamps, lamp);
@@ -17909,13 +17912,17 @@ function petMapDraw() {  // um quadro do mapa: o terreno guardado e, por cima, o
   if (cv.width !== W) cv.width = W;
   cv.style.width = `${W * zoom}px`; cv.style.height = `${PET_MAP_H * zoom}px`;
   const view = petMapView(p);
-  if (PET.map?.W !== W || PET.map.view !== view) PET.map = { W, view, cv: view === 'fronteira' ? petMap2Paint(W) : petMapPaint(W) };
+  if (PET.map?.W !== W || PET.map.view !== view || PET.map.snow !== petXmas()) {
+    PET.map = { W, view, snow: petXmas(), cv: view === 'fronteira' ? petMap2Paint(W) : petMapPaint(W) };
+    if (PET.map.snow) PET.map.cv = petSnowSheet(PET.map.cv, null, 1, .85);
+  }
   const c = cv.getContext('2d'), t = calmMotion() ? 0 : PET.tick;
   c.drawImage(PET.map.cv, 0, 0);
   petRuptureMapFx(c, W, p, t, view === 'fronteira' ? PET_MAP2 : PET_MAP);
   if (view === 'fronteira') {  // a fronteira tem o que mexe dela
     petMap2Draw(c, W, p, t);
     petMapBossRings(c, W, p, t, PET_MAP2);
+    if (petXmas() && !calmMotion()) petXmasFall(c, W, t, PET_MAP_H);
     if (petNight()) { c.globalAlpha = .22; petPx(c, '#10143a', 0, 0, W, PET_MAP_H); c.globalAlpha = 1; }
     return;
   }
@@ -17929,6 +17936,7 @@ function petMapDraw() {  // um quadro do mapa: o terreno guardado e, por cima, o
     const [lx, ly] = petMapAt(x.key, W);
     PET_MAP_SKY[x.weather.key](c, lx + 8, ly - 1, t);
   }
+  if (petXmas() && !calmMotion()) petXmasFall(c, W, t, PET_MAP_H);
   petMapBossRings(c, W, p, t, PET_MAP);  // o chefão de evento e os chamados: o anel pulsando (a miniatura vem no pino)
   for (const away of [...(p.trip ? [p.trip] : []), ...petExs(p)]) {  // a rota de cada expedição, de onde ele saiu (o morador, do rancho) até lá
     if (!PET_MAP[away.to]) continue;
@@ -18904,7 +18912,7 @@ async function loadAgenda(quiet = false) {
   }
   if (petSees('lugares', 'eventos')) renderPet();
 }
-const PET_AGENDA_ICON = { evento: 'coroa', trombeta: 'onda', covil: 'alvo', rainha: 'reliquia', reuniao: 'curandeiro', arena: 'taca', hora: 'coroa' };
+const PET_AGENDA_ICON = { evento: 'coroa', trombeta: 'onda', covil: 'alvo', rainha: 'reliquia', reuniao: 'curandeiro', arena: 'taca', hora: 'coroa', natal: 'presente' };
 // -- a Hora dos Chefes (pethora.py, 20/12/2026, o pedido do dono): todo domingo das 21h à meia-noite, todos os chefões de evento
 //    ao mesmo tempo, cada um no lugar dele. O bloco mostra quando, os chefões (com a vida, na de agora) e a rota do ativo: a
 //    ordem dos lugares em que ele vai bater (tocar num lugar põe ou tira; o número é a ordem). O rascunho fica em `PET.horaDraft`
@@ -18949,6 +18957,8 @@ function petAgendaRow(x, live) {
   if (x.kind === 'ruptura') return `<li><button type="button" class="petagendarow" data-pet-rupture-details${x.preview_at ? ' aria-haspopup="dialog"' : ''}>
     ${petIcon('frag')}<span class="petoptname"><b>A Grande Ruptura</b><small>${petHour(x.starts_at)}–${petHour(x.ends_at)}</small></span>
     <span class="chev" aria-hidden="true">›</span></button></li>`;
+  if (x.kind === 'natal') return `<li><div class="petagendarow${live ? ' live' : ''}">${petIcon('presente')}<span class="petoptname"><b>${esc(x.kind_label)}</b>
+    <small>${live ? `Todos os lugares · até ${petAgendaDay(new Date(Date.parse(x.ends_at) - 1000).toISOString()).toLowerCase()}` : 'O dia todo · Todos os lugares'}</small></span></div></li>`;
   const bosses = x.bosses || [];
   const name = x.kind === 'covil' ? `${bosses[0]?.label} · grau ${x.roman}` : x.kind === 'evento' || x.kind === 'trombeta' ? bosses[0]?.label
     : x.kind === 'rainha' ? 'Rainha das Doze' : x.kind_label;
@@ -18985,7 +18995,7 @@ function petAgendaHtml(p) {
     if (days.at(-1)?.d !== d) days.push({ d, items: [] });
     days.at(-1).items.push(x);
   }
-  return petQueenResultCard() + petRuptureAgendaHtml(rupture) + petHoraHtml(A.hora) + `<section class="panel tradegroup petpane"><div class="blockhead"><h3>Acontecendo agora</h3>${infoBtn(guide, 'Como funciona a agenda')}</div>
+  return petXmasHtml(S.pet?.natal, p) + petQueenResultCard() + petRuptureAgendaHtml(rupture) + petHoraHtml(A.hora) + `<section class="panel tradegroup petpane"><div class="blockhead"><h3>Acontecendo agora</h3>${infoBtn(guide, 'Como funciona a agenda')}</div>
     ${A.now.some(x => x.kind !== 'ruptura') ? `<ul class="petagenda">${A.now.filter(x => x.kind !== 'ruptura').map(x => petAgendaRow(x, true)).join('')}</ul>` : '<p class="kvnote">Nenhum chefão no campo agora. O próximo está logo abaixo.</p>'}
     ${exp}</section>
     <section class="panel tradegroup petpane"><div class="blockhead"><h3>Próximos 7 dias</h3></div>
@@ -21135,6 +21145,7 @@ Object.assign(PET_VEIL_FX, {
     }
   },
 });
+Object.assign(PET_VEIL_FX, PET_XMAS_VEIL);  // a aura da Semana do Natal (petnatal.js)
 function petWings(c, cx, foot, top, k, layer, P, smoke) {  // as asas atrás das costas: batem devagar; a de fumaça solta fiapos na ponta, a de luz pisca um brilho
   if (layer !== 'back') return;
   const h = foot - top, cy = top + h * .58, span = Math.max(9, h * .5), flap = Math.sin(k / 3) * .25;
@@ -21201,7 +21212,7 @@ function petShop(stall) {  // a feira: as barracas num seletor, quem atende e o 
       : x.owned ? `<button type="button" class="btn ghost small" data-look="usar:${x.key}">Usar</button>`
       : x.price ? (here ? price(x.price, `data-look="comprar:${x.key}"${looks.coins < x.price ? ' disabled' : ''}`, x.label) : cost(x.price))
       : '<small class="muted">não se vende</small>';
-    return `<li>${pic}<span class="petoptname"><b>${esc(x.label)}</b><small>${x.worn ? 'em uso' : x.owned ? 'é seu' : x.price ? x.kind_label : 'vem das expedições e dos chefões'}</small></span>${act}</li>`;
+    return `<li>${pic}<span class="petoptname"><b>${esc(x.label)}</b><small>${x.worn ? 'em uso' : x.owned ? 'é seu' : x.price ? x.kind_label : x.source || 'vem das expedições e dos chefões'}</small></span>${act}</li>`;
   };
   const level = (st, here) => {  // o nível da barraca (a feira que cresce): o de agora, o teto pelo bichinho, o próximo e o que abre
     const lv = m?.shops?.[st.key];
