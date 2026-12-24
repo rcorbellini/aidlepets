@@ -15377,6 +15377,21 @@ function petReuFreeDraw(c, W, t, things) {  // a rodada da Reunião solta na cen
       } });
       continue;
     }
+    // quem mais este poder pegou (`replay.area`): os irmãos vizinhos levam o acerto do elemento, e cada alvo do Leque, o poder
+    // dele (24/12/2026, o dono: "os poderes já pegam em área, não dão hit em um único chefe, então deveria sim ver")
+    petReuWin(rp.area, st - .01, st + .01, ([, who, g2, dmg2, fan]) => {
+      const at2 = who === i && aimAt(g2, st, sd + g2 + 1);
+      if (!at2) return;
+      const [x2, y2] = at2, fy2 = g2 >= 10 ? y2 + 6 : L[g2]?.fy + 2 + spreadL(g2, sd + g2 + 1)[1], ps2 = g2 >= 10 ? .3 : ps;
+      if (fan) {
+        if (!petLive(`rp${st}:${i}:${g2}`, st, time, dur, (c2, p2, tk2) => petVeil(c2, keep, c3 => petPowerFx(el)(c3, x2, fy2, p2, tk2, ps2, from, []))))
+          things.push({ y: fy2 + 3, draw: () => petVeil(c, keep, c3 => petPowerFx(el)(c3, x2, fy2, pp, tick, ps2, from, [])) });
+      } else {
+        const burst = (k2, p2, tk2) => petVeil(k2, keep, k3 => (PET_HIT_FX[el] || PET_HIT_FX.neutro)(k3, x2, y2, Math.min(1, p2), tk2, true));
+        if (!petLive(`ra${st}:${i}:${g2}`, st, time, .4, burst) && q < .4) things.push({ y: 998, draw: () => burst(c, q / .4, tick) });
+      }
+      if (big && pp < .6 && dmg2) things.push({ y: 998, draw: () => petText(c, `${petDamage(dmg2)}`, x2, fy2 - 30 - Math.round(pp * 10), '#ffe066') });
+    });
     if (big && !D.shook.has(`p${st}`) && pp < .15) { D.shook.add(`p${st}`); petScreen(el); }
     if (kind === 5) {  // o combo dos bichinhos
       const [e1, e2b] = [el, e2];

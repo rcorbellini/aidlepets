@@ -992,7 +992,7 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
                      acct={}, acct_e={}, sit_v={}, moves=[], trace={}, seen=collections.Counter())
     capacity = [p["every"] for p in P]
     S: list[dict] = []  # as crias (a ninhada da Gosmatriz)
-    rec = {"cracks": [], "breaths": [], "shots": [], "hits": [], "heals": [], "taunts": [], "tells": [], "fx": [], "downs": [], "ups": [], "hides": [], "eats": [],
+    rec = {"cracks": [], "breaths": [], "shots": [], "area": [], "hits": [], "heals": [], "taunts": [], "tells": [], "fx": [], "downs": [], "ups": [], "hides": [], "eats": [],
            "dashes": [], "bro_downs": [], "broods": [], "joins": [], "leaves": [], "aims": [], "moments": [], "moments_bro": [], "scares": [], "meals": []} if record else None
     charge_tracks = [[[0.0, 0.0]] for _ in P] if record else []
     powers: list[tuple] = []  # (tempo, irmão, bichinho, elemento)
@@ -1898,6 +1898,7 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
                 g["mo"]["passes"] += 1  # quem vence o elemento dele acha o irmão, no golpe ou no poder (o poder toma o lugar do golpe)
             felt_ = bro_hurt(g, amount, p) if amount > 0 else 0.0
             area_damage = 0.0
+            beside: dict[int, list] = {}  # quem mais o poder pegou, para a cena: o alvo (como nos `shots`) → [o dano, se foi um poder do Leque]
             if power:
                 # O mesmo estouro alcança os irmãos vizinhos. Cada um sente o poder pela própria defesa.
                 for b in alive():
@@ -1906,22 +1907,29 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
                     edge_b = petarena.edge(p, b)
                     nearby = power_damage(b, size, edge_b, guard(b, p)) * gate("power", p, b)
                     if nearby > 0:
-                        area_damage += bro_hurt(b, nearby, p)
+                        felt_b = bro_hurt(b, nearby, p)
+                        area_damage += felt_b
+                        beside[b["k"]] = [felt_b, 0]
                 if mode == "leque":  # o Leque: o mesmo poder (já menor) em mais alvos ao alcance, os irmãos e depois as crias
                     others = sorted((b for b in alive() if b is not g and dist(b, p) - BOSS_R <= p["reach"] * 1.3),
                                     key=lambda b: (dist(b, p), b["k"]))[:sk["targets"] - 1]
                     for b in others:
                         nearby = power_damage(b, size, petarena.edge(p, b), guard(b, p)) * gate("power", p, b)
                         if nearby > 0:
-                            area_damage += bro_hurt(b, nearby, p)
+                            felt_b = bro_hurt(b, nearby, p)
+                            area_damage += felt_b
+                            beside[b["k"]] = [beside.get(b["k"], [0.0])[0] + felt_b, 1]
                     brood = sorted((s_ for s_ in S if s_["down"] is None and dist(s_, p) - BROOD_R <= p["reach"] * 1.3),
                                    key=lambda s_: (dist(s_, p), s_["j"]))[:sk["targets"] - 1 - len(others)]
                     for s_ in brood:
                         s_["hp"] -= p["splash"] * pk
+                        beside[10 + s_["j"]] = [p["splash"] * pk, 1]
                         if s_["hp"] <= 0:
                             s_["down"] = t
                             log["crias na área"] += 1
                     skill_log.append([round(t, 1), p["i"], "leque", 1 + len(others) + len(brood)])
+                if record:
+                    rec["area"] += [[round(t, 1), p["i"], to, round(dmg_), leque_] for to, (dmg_, leque_) in beside.items()]
             if amount <= 0:
                 log["no escuro"] += 1
                 if area_damage <= 0:

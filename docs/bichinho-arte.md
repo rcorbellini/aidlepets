@@ -1537,7 +1537,10 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
   - **Leque:** os três raios que abrem em leque e as três esferas do elemento girando em volta enquanto dura.
     Cada poder do Leque tem o seu desenho no alvo dele: na defesa, a chave do `petLive` leva o número do poder na leva. Com a
     chave só da hora e de quem soltou, a camada guardava o primeiro e descartava os outros (o dono, 24/12/2026: "não vejo mais
-    que um poder das plantinha saindo").
+    que um poder das plantinha saindo"). Na Reunião, a luta grava em
+    `replay.area` quem mais o poder pegou: cada alvo do Leque ganha o poder no pé dele, e o irmão que só estava perto, o acerto
+    do elemento no corpo; nos do seu bichinho, cada um com o seu número (o dono, 24/12/2026: "não dão hit em um único chefe,
+    então deveria sim ver").
   - **Meteoro:** o anel no chão e a sombra que cresce no segundo antes (quem anda rápido sai de baixo), a pedra com o rastro
     do elemento caindo na diagonal, e a cratera, a onda, as lascas e o estouro do elemento (onde a luta já desenha o poder
     dele, como na Arena, o estouro é o do poder).
