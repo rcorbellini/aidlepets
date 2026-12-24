@@ -58,29 +58,6 @@ MAPS = {
             (24, 90),
         ],
     ),
-    "pico": (
-        "c0f6ff",
-        [(50, 96), (111, 111), (66, 188), (128, 219), (155, 131)],
-        [
-            ("cabin", 39, 114),
-            ("frozenpond", 99, 182),
-            ("snowman", 159, 213),
-            ("pine", 42, 206),
-        ],
-        [
-            (86, 46),
-            (114, 46),
-            (123, 79),
-            (157, 112),
-            (148, 189),
-            (121, 216),
-            (111, 244),
-            (70, 244),
-            (35, 194),
-            (26, 137),
-            (55, 96),
-        ],
-    ),
     "gruta": (
         "61ffff",
         [(13, 111), (17, 153), (147, 42), (165, 115), (31, 250), (138, 248)],
@@ -362,14 +339,15 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
     sys.path.insert(0, str(args.factory.resolve()))
-    # O Vulcão inclui peças com profundidade. Evite sobrescrevê-las com a pintura plana.
+    # Preserve as peças com profundidade ao reexportar as pinturas.
     from scripts.painted_scene import build as build_painted
 
-    source = build_painted(
-        args.factory / "scenes/vulcao.yaml",
-        args.output / "vulcao",
-        args.guides / "vulcao.png",
-    )
-    print(compile_scene(source, "vulcao"))
+    for place in ("vulcao", "pico"):
+        source = build_painted(
+            args.factory / f"scenes/{place}.yaml",
+            args.output / place,
+            args.guides / f"{place}.png",
+        )
+        print(compile_scene(source, place))
     for place in MAPS:
         build(args.guides, args.output, place)

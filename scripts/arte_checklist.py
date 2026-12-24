@@ -11,6 +11,10 @@ REPORT = ROOT / "docs/checklist-arte.md"
 
 # A aprovação é visual. Cinco arquivos ou vinte chaves não provam que há movimento.
 SCENES = {
+    "pico": (
+        "Dentro",
+        "[Lago do Pico](cenas-modulares.md#pico). Ponte, pinheiro e granito. Neve, fumaça, riacho e pássaro. Aquecer, beber, explorar, escalar e se esconder.",
+    ),
     "praca": (
         "Dentro",
         "[Fonte, laranjas e borboletas](cenarios-producao.md). Copa, fonte e muros com máscara.",
