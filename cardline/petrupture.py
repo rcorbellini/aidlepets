@@ -375,7 +375,7 @@ def complete(con: sqlite3.Connection, event: sqlite3.Row, state: dict, when: flo
     state["drawn"] = drawn = random.Random(f"ruptura-sorteio:{seed}").choice(sorted(ranking)) if won and ranking else None
     if drawn is not None:
         # o lendário do sorteio é a arma do chefão da última frente que caiu (24/12/2026, o dono: "o item que viria seria sempre do
-        # último lugar que caiu, ou seja eles vão ter que se coordenar"): a ordem das frentes escolhe a arma
+        # último lugar que caiu"): a ordem das frentes escolhe a arma
         state["gear"] = petarms.roll(petdefense.BOSSES[state["boss"]["place"]]["key"], random.Random(f"ruptura-item:{seed}").randrange(2 ** 31))
     con.execute("UPDATE pet_ruptures SET finished_at = ?, won = ?, state = ? WHERE id = ? AND finished_at IS NULL",
                 (when, int(won), json.dumps(state), event["id"]))

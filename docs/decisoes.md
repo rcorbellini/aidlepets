@@ -3379,3 +3379,25 @@ O dono: "Professor Apito poderia separar os danos que conseguiu com a skill do t
 - **O que conta:** o golpe inteiro dado com ela, não só o que ela acrescenta. A queima e a sangria continuam no efeito.
 - **Os campos de antes ficam:** `golpe` e `arcano` seguem com o total, para os bots; a página é que desconta.
 - **Ponto aberto:** no treino de defesa ele só se defende e a habilidade não sai, nem a do tanque.
+
+## As armas, a habilidade que cada chefão deixa (24/12/2026, pedido do dono)
+
+O dono: "agora vai ser a terceira via da habilidade" e "não pode haver um item onde ele é soberano como um todo". O desenho e as
+medidas estão em `docs/bichinho-armas.md`.
+
+- **O que é:** o oitavo lugar, só lendário, sem força e sem Poder, como a relíquia. Doze modelos, um por chefão, cada um com um golpe
+  dele em ponto pequeno. Conta para o conjunto.
+- **O freio:** meia garra de um poder e recarga própria (13 a 15 s). Ela sai sozinha, só na hora certa, com perto de 10% de chance de
+  ele se atrapalhar.
+- **Um elemento só:** todo dano da arma sai no elemento principal do bichinho. O segundo elemento, proposto antes, foi recusado
+  pelo dono.
+- **O sorteio:** um tempo bom e de um a quatro ruins, o entalhe, a qualidade e o conjunto. Prender cada arma a um tempo fixo foi
+  recusado: acabava com o gacha.
+- **A melhoria:** o refino segue as regras de todo item, até o +50 (um teto só para a arma foi recusado). Outra arma apaga um
+  tempo ruim, e armas desmanchadas sobem a qualidade. A perfeita leva perto de um ano, a conta que o dono pediu.
+- **Cada passo rende um pouco menos:** o refino, a qualidade e o entalhe multiplicam juntos, elevados a 0,7. Com um teto fixo,
+  a arma do fim batia nele, e o último + e o tempo bom não valiam nada.
+- **De onde cai:** o sorteio da Grande Ruptura vira a arma do chefão da última frente que cair (ideia do dono), e o covil dá 1%
+  na primeira vitória da semana contra cada chefão. A defesa, a feira e o cubo não dão arma.
+- **Fica para depois:** as habilidades dos talentos que quase não saem na Arena (o Avatar), numa entrega separada; e a arma
+  desenhada na mão do bichinho.
