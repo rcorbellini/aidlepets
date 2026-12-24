@@ -559,3 +559,19 @@ def test_the_avatar_burst_is_smaller_on_the_brood_too(monkeypatch):
         return H.R.fight([_double_caster(monkeypatch, skill)], [me], [False], bros, "area-avatar", event=event)["log"]["crias na área"]
 
     assert area(1.0) > 0 and area(0.0) == 0
+
+
+def _alone(build: int, skill: str, seed: int, level: int = 400) -> dict:
+    """Um bichinho sozinho contra a Gosmatriz do evento, com a habilidade escolhida."""
+    p = dict(H.pets_for("praca", level)[build])
+    p["skill"] = dict(petskills.SKILLS[skill], key=skill, garra=petskills.GARRA_TOP)
+    bros, me = H.brothers("praca", "evento")
+    event = H.R.solo_event("praca", {"keys": []}, 1, False)
+    return H.R.fight([p], [me], [False], bros, f"cria-habilidade:{seed}", record=True, event=event)
+
+
+def test_the_meteor_also_falls_on_the_brood():
+    """Quem leva o Meteoro guarda o poder para ele: com a cria na frente ele também cai (24/12/2026; antes, só o golpe comum saía)."""
+    fights = [_alone(2, "meteoro", s, 120) for s in range(3)]
+    assert min(f["log"].get("hab:meteoro", 0) for f in fights) >= 3
+    assert sum(f["log"]["crias na área"] for f in fights) > 0

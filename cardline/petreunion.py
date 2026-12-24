@@ -1922,7 +1922,9 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
             # combo não erram. O erro de sempre (a mira, a distância) e a cegueira dos outros seguem sem carregar (na arena e no
             # cerco, carregam: a diferença fica para o dono, medida em docs/bichinho-motor-unico.md, o item 24)
             gain0 = 0.0 if has_dome and support.holding(i, t) else p.get("gain", 1.0)
-            used = sk and "kit" in g and skill_use(p, g, gain0)  # a habilidade (a v2) toma o lugar do ataque, com a garra dele
+            # a habilidade (a v2) toma o lugar do ataque, com a garra dele. Na cria só o Meteoro sai: quem o leva guarda o poder para
+            # ele, e sem isso só batia de leve enquanto a ninhada estivesse de pé (24/12/2026)
+            used = sk and ("kit" in g or sk["key"] == "meteoro") and skill_use(p, g, gain0)
             if used is True:
                 continue
             if used == "modo":

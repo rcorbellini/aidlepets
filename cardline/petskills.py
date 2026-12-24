@@ -120,7 +120,7 @@ FIELDS = {
     "leque": {"defesa": "Abre com dois ou mais monstrinhos ao alcance.",
               "chefoes": "Abre com dois ou mais alvos ao alcance (os irmãos da Reunião, as crias); contra um chefão sozinho, não sai."},
     "meteoro": {"defesa": "Igual: cai no ponto do monstrinho; quem andou sai de baixo.",
-                "chefoes": "Igual: cai no ponto do chefão (e pega as crias e o irmão do lado)."},
+                "chefoes": "Igual: cai no ponto do alvo, o chefão ou uma cria, e pega quem está do lado."},
     "avatar": {"defesa": "Cada golpe vira um estouro em volta do monstrinho, do tamanho do poder, e leva um quarto da garra que ia sobrar.",
                "chefoes": "Cada golpe vira um estouro em volta do chefão, do tamanho do poder, e leva um quarto da garra que ia sobrar. Na tinta do Kraken ele não erra."},
     "investida": {"defesa": "Salta até o monstrinho (no Forte, o posto fica) e atordoa quem está em volta dele.",
