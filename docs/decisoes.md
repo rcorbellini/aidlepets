@@ -3447,3 +3447,8 @@ O dono: "tô achando o avatar fraco demais"; "ele não pode ser soberano também
 - A medida e o que fica aberto: `docs/bichinho-avatar.md`.
 - **As habilidades na fotografia dos números:** o `petskills` entrou em `tests/numeros/balanceamento.json`. Antes, mudar uma
   habilidade não pedia a aprovação do dono nem subia a versão do equilíbrio.
+
+## A Gosmatriz responde à Fúria, e o Meteoro cai na cria (24/12/2026, pedido do dono)
+
+O dono: "talvez falta mais spawn de bicho ou eles precisam puxar o agro pra eles e quebrar a furia". Mais crias para todos esmagava o
+golpe no 60 e no 120, então a cria nasce só em volta de quem abriu a Fúria. A medida: `docs/bichinho-chefoes-identidade.md`, ponto 20.

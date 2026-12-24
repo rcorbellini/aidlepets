@@ -575,3 +575,34 @@ def test_the_meteor_also_falls_on_the_brood():
     fights = [_alone(2, "meteoro", s, 120) for s in range(3)]
     assert min(f["log"].get("hab:meteoro", 0) for f in fights) >= 3
     assert sum(f["log"]["crias na área"] for f in fights) > 0
+
+
+def test_the_slime_mother_answers_the_fury_with_a_spawn_on_the_enraged_pet(monkeypatch):
+    """A Fúria aberta na Gosmatriz traz uma cria em volta de quem a abriu, e a cria puxa o golpe e encerra a Fúria."""
+    def run() -> tuple[int, float]:
+        fights = [_alone(1, "furia", s)["replay"] for s in range(4)]
+        modes = [(x[0], x[4]) for f in fights for x in f["skills"] if x[2] == "furia" and len(x) > 4]
+        single = sum(len(b[2]) == 1 for f in fights for b in f["broods"])
+        return single, sum(b - a for a, b in modes) / len(modes)
+
+    born, held = run()
+    monkeypatch.setitem(H.R.BROOD, "fury", 0)
+    born0, held0 = run()
+    assert born > born0 and held < held0
+
+
+def test_hitting_a_spawn_restarts_the_count_of_the_fury():
+    """Os acertos seguidos são no mesmo alvo: entre o último golpe numa cria e a Fúria há pelo menos quatro golpes no chefão."""
+    need, seen = petskills.SKILLS["furia"]["hits"], 0
+    for s in range(4):
+        rp = _alone(1, "furia", s)["replay"]
+        shots = [x for x in rp["shots"] if x[1] == 0]
+        for x in rp["skills"]:
+            if x[2] != "furia":
+                continue
+            before = [y for y in shots if y[0] <= x[0]]
+            last = max((i for i, y in enumerate(before) if y[2] >= 10), default=None)
+            if last is not None:
+                seen += 1
+                assert len(before) - 1 - last >= need - 1
+    assert seen

@@ -6434,6 +6434,8 @@
  "petreunion.BOSS_VEL": 60.0,
  "petreunion.BROOD": {
   "every": 1.6,
+  "fury": 1,
+  "fury_at": 4.0,
   "guard": 0.5,
   "hit": 0.03,
   "hp": 2.5,

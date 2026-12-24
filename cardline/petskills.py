@@ -111,7 +111,7 @@ MENU = {b: tuple(k for k, s in SKILLS.items() if s["build"] == b) for b in ("gol
 # sai no Automático: pronta (a garra e a recarga) e na ocasião dela, a de cada campo, escrita aqui (a página e o manual leem)
 FIELDS = {
     "furia": {"defesa": "Igual: cinco acertos seguidos no mesmo monstrinho.",
-              "chefoes": "Igual: cinco acertos seguidos no mesmo chefão (a cria não conta). O golpe que erra na tinta ou passa pelo "
+              "chefoes": "Igual: cinco acertos seguidos no mesmo chefão: bater numa cria recomeça a conta. A Gosmatriz responde à Fúria com uma cria em cima de quem a abriu. O golpe que erra na tinta ou passa pelo "
                          "chefão sumido no escuro é um erro como outro: zera a sequência."},
     "tiro": {"defesa": "Igual: o tiro não erra (nem no esquivo) e sempre crita.",
              "chefoes": "Igual: sai sempre que está pronto."},

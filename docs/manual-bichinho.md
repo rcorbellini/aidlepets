@@ -388,7 +388,8 @@ somam no atributo do ramo: o 1º (+3) abre o grau III, o 2º (+5) abre os graus 
   nos chefões.
 - **A sequência da Fúria:** 5 acertos seguidos no mesmo alvo. Qualquer erro zera a conta, de
   onde vier: a esquiva, a mira de longe, a tinta do Kraken e o golpe que passa pela Sombra sumida no escuro. A fúria já
-  aberta segue: só trocar de alvo ou acabar a garra a encerram.
+  aberta segue: só trocar de alvo ou acabar a garra a encerram. Bater numa cria da Gosmatriz é trocar de alvo, e ela responde
+  à Fúria: 4 segundos depois, uma cria nasce em volta de quem a abriu.
 - **O protegido:** a habilidade segue a regra dele: o que é golpe não o fere, o que é estouro pega os vizinhos dele. O
   bestiário da defesa diz, na leva protegida, o que a habilidade do seu bichinho faz nele.
 - **Suporte:** Golpe de Socorro cura o aliado com a menor porcentagem de vida. Bolha de Guarda divide a proteção

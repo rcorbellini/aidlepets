@@ -485,7 +485,8 @@ def _arvore_nova() -> str:
   nos chefões.
 - **A sequência da Fúria:** {petskills.SKILLS["furia"]["hits"]} acertos seguidos no mesmo alvo. Qualquer erro zera a conta, de
   onde vier: a esquiva, a mira de longe, a tinta do Kraken e o golpe que passa pela Sombra sumida no escuro. A fúria já
-  aberta segue: só trocar de alvo ou acabar a garra a encerram.
+  aberta segue: só trocar de alvo ou acabar a garra a encerram. Bater numa cria da Gosmatriz é trocar de alvo, e ela responde
+  à Fúria: {petreunion.BROOD["fury_at"]:.0f} segundos depois, uma cria nasce em volta de quem a abriu.
 - **O protegido:** a habilidade segue a regra dele: o que é golpe não o fere, o que é estouro pega os vizinhos dele. O
   bestiário da defesa diz, na leva protegida, o que a habilidade do seu bichinho faz nele."""
 

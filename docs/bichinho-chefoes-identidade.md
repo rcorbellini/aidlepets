@@ -1946,6 +1946,17 @@ mediana da mudança da beira é 0 em todos os doze, e nenhum par anda mais de um
 - **23/12/2026:** o "furioso" do Kraken no 400 entra como ponto aberto (o ponto 18): a diferença de verdade é +7,5 a +8,5, e a
   meta de +10 passava pela sorte. Nenhum número do jogo mudou.
 
+20. **A Gosmatriz, o Meteoro e a Fúria** (24/12/2026, o dono: "talvez falta mais spawn de bicho ou eles precisam puxar o agro pra
+    eles e quebrar a furia"). A medida é do bichinho sozinho no evento, em vezes o dano do arcano com o Leque
+    (`scripts/bichinho_crias.py`, 12 sementes):
+    - **O Meteoro cai na cria:** quem o leva guarda o poder para ele, e ele só saía com o chefão na mira. De 0,06 · 0,18 · 0,34
+      para 0,86 · 1,09 · 1,06 (60 · 120 · 400).
+    - **A resposta à Fúria:** quem abre a Fúria nela ganha uma cria em volta 4 s depois (`BROOD["fury"]`, `fury_at`), e bater numa
+      cria recomeça os cinco acertos. No 400, de 3,77 para 2,69; no 60 e no 120 quase nada muda. O trio tira 266 mil (era 346
+      mil; o piso é 262 mil), e os 9 alvos dela passam nos três níveis. Com 3 s, o trio fica abaixo do piso no 400.
+    - **O que não serviu:** a ninhada a cada 12 s para todos deixa o golpe em 0,08 no 120 (era 0,28).
+    - **O que segue aberto:** o golpe ainda vence o arcano nela no 400, com a Fúria ou com o Tiro certeiro (2,47).
+
 ## O que o cerco deixou (14/12/2026, para o `bichinho-chefoes`)
 
 O cerco (o chefão parado no meio do lugar, o time batendo dos postos da defesa) saiu do código em 14/12/2026: toda luta de

@@ -44,5 +44,5 @@ A arena não muda: 2.184 resultados do um contra um no 400 e 60 lutas inteiras i
 - O Dragão no 120 com o Avatar: 1,74, e o alvo é 1,80. A régua dos alvos usa o Leque, então o `--conferir` não mostra isso.
 - A Gosmatriz e a Sombra seguem do golpe no 400 com qualquer habilidade do arcano (a Fúria).
 - O arcano da maré com o Avatar vence 53 de 62 por 75% ou mais no um contra um do 220. Já era assim.
-- O Meteoro na Gosmatriz: 0,22 do arcano sem habilidade no 400.
+- (Fechado no mesmo dia) O Meteoro na Gosmatriz: 0,22 do arcano sem habilidade no 400. Veja a ficha dos chefões, ponto 20.
 - (Fechado no mesmo dia) A fotografia dos números não cobria as habilidades; desde este PR, o `petskills` entra nela.

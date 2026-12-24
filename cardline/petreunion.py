@@ -622,9 +622,11 @@ SLOW, PUSH = .4, 6.0  # a lentidão e o empurrão da onda
 DASH = (8.0, .38)  # a arrancada do Golpe: de quanto em quanto e quanto da vida do meio, em quem mais ameaça
 THREAT_FADE = .98  # a ameaça (o dano nos irmãos) de cada bichinho se apaga tanto por passo: vale o de uns 10 s para trás
 QUICK = {"grifo": .75}  # o Grifo dá arrancadas mais vezes (a lore dele)
-BROOD = {"max": 6, "hp": 2.5, "hit": .03, "every": 1.6, "reach": 5.0, "speed": 6.0, "guard": .5}  # as crias da Gosmatriz: a vida
+BROOD = {"max": 6, "hp": 2.5, "hit": .03, "every": 1.6, "reach": 5.0, "speed": 6.0, "guard": .5,
+         "fury": 1, "fury_at": 4.0}  # as crias da Gosmatriz: a vida
 # (em segundos do dano da sala inteira: na sala de 03/12, cada uma vive uns 4 s, e a sala pequena não passa a luta nelas) e o
-# golpe (da vida do meio); enquanto houver uma, a mãe sente a metade
+# golpe (da vida do meio); enquanto houver uma, a mãe sente a metade. `fury`: quem abre a Fúria nela ganha tantas crias em volta
+# dele, `fury_at` segundos depois, e elas puxam o golpe (24/12/2026, o dono: "eles precisam puxar o agro pra eles e quebrar a furia")
 SPLASH_R = 10.0  # o alcance do estouro, além da borda quando o alvo é um irmão
 EAT_R, EAT_K = 20.0, .005  # quem some come quem cai perto: até onde e quanto da vida volta (meio ponto de 100)
 # 09/12/2026: × 0,857 (era 7.820.000). Com o momento de cada irmão na Reunião (o dono: "o chefe que dá poder no covil não pode
@@ -982,6 +984,7 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
             p.update(sk_ready=0.0, sk_mode=None, sk_until=0.0, sk_hits=0, sk_tgt=None, sk_sure=False, sk_crit=False, shell=None, shell_by={},
                      surplus=0.0, tguard=(0.0, 0.0), splash0=p["splash"], stance="especial", lost=0.0)
     meteors: list[list] = []  # [hora da queda, bichinho, x, y]
+    answers: list[tuple] = []  # (a hora, a Gosmatriz, quem abriu a Fúria nela): a cria que responde à Fúria
     skill_log: list[list] = []  # [tempo, bichinho, a habilidade, quantos pegou] (a reprise, como na arena)
     open_modes: dict[int, list] = {}  # o modo aberto de cada bichinho (a linha dele): ganha a hora em que acabou, para o desenho
     for i, p in enumerate(P):  # a rede nos chefões: a base do jeito e a primeira escolha de cada um
@@ -1419,6 +1422,19 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
                     log["crias na área"] += 1
         return n
 
+    def spawn(b: dict, n: int, dice: random.Random, near: dict | None = None) -> None:
+        """A Gosmatriz solta `n` crias (até o máximo de pé): na frente dela ou em volta de um bichinho (`near`)."""
+        born = []
+        for _ in range(min(n, int(BROOD["max"]) - sum(1 for s in S if s["down"] is None))):
+            at = (near["x"], near["y"]) if near else (b["x"], b["y"] + 8)
+            s = {"j": len(S), "of": b["k"], "x": at[0] + dice.uniform(-8, 8), "y": at[1] + dice.uniform(0, 6),
+                 "hp": BROOD["hp"] * room_dps, "top": BROOD["hp"] * room_dps, "cd": 1.0, "down": None, "born": t}
+            s["keys"] = [[round(t, 1), round(s["x"], 1), round(s["y"], 1), 1.0]]
+            S.append(s)
+            born.append(s["j"])
+        log["crias"] += len(born)
+        if record and born:
+            rec["broods"].append([round(t, 1), b["k"], born])
     def mark_area(p: dict, beside: dict[int, list]) -> None:
         """Quem mais o poder pegou além do alvo, para a cena (`replay.area`)."""
         if record:
@@ -1490,6 +1506,8 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
             p["sk_mode"], p["sk_until"] = key_, t + sk["dur"]
             open_modes[p["i"]] = [round(t, 1), p["i"], key_, 0]
             skill_log.append(open_modes[p["i"]])
+            if key_ == "furia" and g["skill"] == "divide":  # a Gosmatriz responde à Fúria
+                answers.append((t + BROOD["fury_at"], g, p))
             return "modo"
         if key_ == "tiro":
             p["sk_sure"] = True
@@ -1540,6 +1558,10 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
 
     def skill_tick() -> None:
         """O que a habilidade faz com o tempo: o Meteoro que cai, a Carapaça que devolve, o modo que acaba."""
+        for a_ in [a_ for a_ in answers if t >= a_[0] - 1e-6]:
+            answers.remove(a_)
+            if a_[1]["down"] is None and a_[2]["down"] is None and not a_[2]["out"] and a_[2]["sk_mode"] == "furia":
+                spawn(a_[1], int(BROOD["fury"]), kit_rng, a_[2])
         for m_ in [m_ for m_ in meteors if t >= m_[0] - 1e-6]:
             meteors.remove(m_)
             p = P[m_[1]]
@@ -1922,6 +1944,7 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
             # combo não erram. O erro de sempre (a mira, a distância) e a cegueira dos outros seguem sem carregar (na arena e no
             # cerco, carregam: a diferença fica para o dono, medida em docs/bichinho-motor-unico.md, o item 24)
             gain0 = 0.0 if has_dome and support.holding(i, t) else p.get("gain", 1.0)
+            # na cria só sai o Meteoro, que cai no ponto dela: quem o leva guarda a garra, e sem isso não soltava nem o poder
             # a habilidade (a v2) toma o lugar do ataque, com a garra dele. Na cria só o Meteoro sai: quem o leva guarda o poder para
             # ele, e sem isso só batia de leve enquanto a ninhada estivesse de pé (24/12/2026)
             used = sk and ("kit" in g or sk["key"] == "meteoro") and skill_use(p, g, gain0)
@@ -2019,6 +2042,8 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
             luck = rng.uniform(*petarena.LUCK) if blow else 1.0  # a sorte no dano do golpe, a da arena (o pacote 1)
             splash_r = SPLASH_R * (petskills.avatar_radius(sk) if mode == "avatar" else 1.0)  # o raio do estouro, nos irmãos e nas crias
             if "kit" not in g:  # a cria: o golpe e o poder nela, e o poder pega as outras em volta
+                if sk:  # o acerto na cria é outro alvo: a sequência da Fúria recomeça
+                    p["sk_hits"] = 0
                 soak = next((b_["tune"].get("soak", 1.0) for b_ in B if b_["k"] == g["of"]), 1.0)  # o golpe afunda na gosma (`soak`)
                 mother = next((b_ for b_ in B if b_["k"] == g["of"]), None)
                 if power and mother is not None and moment_on(mother):
@@ -2328,16 +2353,7 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
                             if record and gain > 0:
                                 rec["heals"].append([round(t, 1), b["k"], b["k"], round(gain, 3)])
                 elif sk["fx"] == "brood":
-                    born = []
-                    for _ in range(min(3, BROOD["max"] - sum(1 for s in S if s["down"] is None))):
-                        s = {"j": len(S), "of": b["k"], "x": b["x"] + rng.uniform(-8, 8), "y": b["y"] + 8 + rng.uniform(0, 6),
-                             "hp": BROOD["hp"] * room_dps, "top": BROOD["hp"] * room_dps, "cd": 1.0, "down": None, "born": t}
-                        s["keys"] = [[round(t, 1), round(s["x"], 1), round(s["y"], 1), 1.0]]
-                        S.append(s)
-                        born.append(s["j"])
-                    log["crias"] += len(born)
-                    if record and born:
-                        rec["broods"].append([round(t, 1), b["k"], born])
+                    spawn(b, int(BROOD.get("born", 3)), rng)
                 elif sk["fx"] == "gelo" and live_up:  # as pontas de gelo: o primeiro atordoado, o pé de todos em volta no gelo
                     near = min(live_up, key=lambda p: (dist(p, b), p["i"]))
                     row_ = [p for p in live_up if dist(b, p) - BOSS_R <= sk["r"]] or [near]
