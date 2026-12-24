@@ -104,6 +104,134 @@ const petScenery = (() => {
     return {heat, air};
   }
 
+  // O voo usa as posições do pacote. A libélula volta ao ciclo sem saltar de pouso.
+  function woodland(props) {
+    const pool = props.find(o => o.kind === 'pond' && o.approach);
+    const stone = props.find(o => o.kind === 'rock');
+    if (!pool || !stone) return null;
+
+    function water(c, t) {
+      const age = t - pool.sippedAt;
+      if (!(age >= 0 && age < 12)) return;
+      c.save();
+      c.translate(pool.x, pool.y);
+      for (const lag of [0, 4]) {
+        const r = age - lag;
+        if (r < 0 || r >= 8) continue;
+        c.globalAlpha = (8 - r) / 9;
+        c.fillStyle = '#d4ffef';
+        for (let i = 0; i < 24; i++) {
+          const a = i * Math.PI / 12;
+          const x = Math.round((2 + r) * Math.cos(a)), y = Math.round((1 + r * .48) * Math.sin(a));
+          if (x + y >= -1) c.fillRect(x, y, 1, 1);
+        }
+      }
+      c.restore();
+    }
+    function air(c, t, moving) {
+      const tick = moving ? t : 0;
+      const phase = tick % 128;
+      const progress = Math.max(0, Math.min(1, (phase - 20) / 36, (112 - phase) / 36));
+      const u = (1 - Math.cos(progress * Math.PI)) * .5;
+      const age = moving ? (t - pool.arrivedAt) / 36 : -1;
+      const startled = age >= 0 && age < 1 ? Math.sin(Math.PI * age) * (1 - u) : 0;
+      const arc = Math.sin(Math.PI * u);
+      const x = Math.round(pool.x + (stone.x - pool.x) * u + arc * 12 + startled * 9);
+      const y = Math.round(pool.y - 4 + (stone.y - 4 - pool.y) * u - 12 * startled);
+      const wing = arc > .01 || startled > 0 ? [3, 6, 4, 2][tick % 4] : 5;
+      c.save(); c.translate(x, y);
+      c.fillStyle = '#162e38'; c.fillRect(-1, -3, 3, 4); c.fillRect(0, 1, 1, 5);
+      c.fillStyle = '#41ded0'; c.fillRect(0, -2, 1, 5);
+      c.fillStyle = '#98ffff'; c.fillRect(0, 4, 1, 1);
+      for (const side of [-1, 1]) {
+        c.save(); c.scale(side, 1);
+        c.fillStyle = '#132e47'; c.fillRect(1, -2, wing, 2); c.fillRect(2, 1, wing-1, 2);
+        c.fillStyle = '#7dd6df'; c.fillRect(1, -2, wing, 1); c.fillRect(1, 1, wing-1, 1);
+        c.fillStyle = '#edfffa'; c.fillRect(wing-1, -3, 2, 1); c.fillRect(1, -4, 1, 1);
+        c.restore();
+      }
+      c.restore();
+    }
+    return {water, air};
+  }
+
+  // A neve solta acompanha a rajada da chaminé. O lago continua firme para a defesa.
+  function peak(props) {
+    const find = kind => props.find(o => o.kind === kind);
+    const pool = find('frozenpond'), snowman = find('snowman'), lamp = find('lamp');
+    if (!pool?.approach || !snowman || !lamp) return null;
+    const wind = t => Math.max(0, Math.sin(t * Math.PI / 48)) ** 3;
+    function ground(c, t, moving) {
+      const tick = moving ? t : 0;
+      c.save();
+      c.translate(Math.round(pool.x), Math.round(pool.y));
+      // O leito é um recorte da corrente. Só a luz e os anéis se deslocam.
+      c.fillStyle = '#e4fbff';
+      for (const [x,y,w] of [[-9,-2,4],[-5,-3,3],[2,-3,3],[7,-1,2],[-8,2,3],[-4,3,6],[3,2,4]]) c.fillRect(x,y,w,1);
+      c.fillStyle = '#84d7df';
+      c.fillRect(-6 + Math.round(Math.sin(tick/5)*2), 1, 4, 1);
+      c.fillRect(4, -1, 2, 1);
+      const age = t - pool.sippedAt;
+      if (moving && age >= 0 && age < 10) {
+        c.globalAlpha = 1 - age/10; c.fillStyle = '#f4ffff';
+        const r = Math.min(6, 1+age);
+        for (let i = 0; i < 20; i++) {
+          const a = Math.PI*i/10;
+          c.fillRect(-2 + Math.round(r*Math.cos(a)), Math.round(r*.34*Math.sin(a)), 1, 1);
+        }
+      }
+      c.restore();
+      if (!moving) return;
+      c.save();
+      // A corrente corre para fora da ponte em faixas estreitas de espuma.
+      for (let i=0; i<24; i++) {
+        const v = (i*13 + t*2) % 29;
+        const x = 87 + i*7%22 + Math.round(v*.27 + Math.sin(v/5)*3);
+        c.fillStyle = v < 10 ? '#7ad9f0' : '#e7fcff';
+        c.globalAlpha = .65*Math.sin(v*Math.PI/29);
+        c.fillRect(x, 266+v, 2+i%3, 1);
+      }
+      for (let i=0; i<7; i++) {
+        const age = (t + i*6) % 42, size = 2 + Math.floor(age/7);
+        const x = 13 + Math.round(age*(.14 + .32*wind(t-age)) + 2*Math.sin((t+i)/6));
+        c.fillStyle = '#f5f1ef'; c.globalAlpha = .48*(1-age/42);
+        c.fillRect(x-size/2, 49-age, size, Math.ceil(size*.65));
+      }
+      c.restore();
+    }
+    function air(c, t, moving) {
+      c.save();
+      const tick = moving ? t : 0, gust = wind(tick);
+      if (gust > 0) {
+        c.fillStyle = '#fff'; c.globalAlpha = gust*.68;
+        for (let i=0; i<28; i++) {
+          const x = (i*31 + tick*(2+i%3))%200 - 10;
+          const y = (i*53 + tick + Math.round(3*Math.sin(i+tick/4)))%300;
+          c.fillRect(x,y,1+Math.round(gust*(i%5)),1);
+        }
+      }
+      c.globalAlpha = 1;
+      // Entre o braço do boneco e o alto do lampião, longe do miolo da luta.
+      const phase = tick % 176;
+      const trip = Math.max(0, Math.min(1, (phase-38)/42, (156-phase)/42));
+      const u = (1-Math.cos(trip*Math.PI))/2;
+      const age = moving ? (tick-snowman.arrivedAt)/32 : -1;
+      const lift = age >= 0 && age < 1 ? Math.sin(age*Math.PI)*(1-u) : 0;
+      const x = Math.round((snowman.x-11)*(1-u) + lamp.x*u + Math.sin(Math.PI*u)*9 - lift*7);
+      const y = Math.round((snowman.y-10)*(1-u) + (lamp.y-8)*u - lift*15);
+      const flap = lift > 0 || (trip > 0 && trip < 1);
+      c.translate(x,y); c.scale(phase < 100 ? 1 : -1, 1);
+      c.fillStyle = '#162641'; c.fillRect(-3,-5,4,4); c.fillRect(-2,-4,5,4); c.fillRect(3,-3,3,1);
+      c.fillStyle = '#e28344'; c.fillRect(-2,-3,3,2); c.fillRect(-4,-3,1,1);
+      c.fillStyle = '#fff8d2'; c.fillRect(-2,-4,1,1); c.fillRect(0,-1,2,1);
+      const wing = flap ? [-3,-1,1,-1][tick%4] : 0;
+      c.fillStyle = '#375b83'; c.fillRect(0,-3+wing,3,2); c.fillRect(2,-3+wing,2,1);
+      if (flap) { c.fillStyle = '#9ac1d6'; c.fillRect(1,-3+wing,3,1); }
+      c.restore();
+    }
+    return {ground, air};
+  }
+
   function compile(plan, atlas, key) {
     const { rects, assets, layers, stream } = plan;
     const buffer = (w, h) => {
@@ -136,9 +264,17 @@ const petScenery = (() => {
     const floor = buffer(...plan.size), mobile = layers.filter(p => p.amplitude);
     for (const p of layers) if (!p.amplitude) part(floor, p, null, 0);
     const lights = plan.instances.filter(([id]) => assets[id].role === 'glow');
-    const props = plan.instances.filter(([id]) => assets[id].role !== 'glow').map(([id, x, y], i) => {
+    // Neve acumulada e degelo ficam sob os pés. Só os volumes entram na fila de profundidade.
+    for (const [id,x,y] of plan.instances) {
+      const obj = assets[id];
+      if (obj.role !== 'ground') continue;
+      floor.save(); floor.translate(x-obj.anchor[0], y-obj.anchor[1]);
+      for (const p of obj.parts) part(floor, p, null, 0);
+      floor.restore();
+    }
+    const props = plan.instances.filter(([id]) => !['glow','ground'].includes(assets[id].role)).map(([id, x, y], i) => {
       const obj = assets[id], [ax, ay] = obj.anchor, [rx, ry] = obj.radius;
-      for (const [radius, alpha] of [[1.8, .18], [1, .32]]) {
+      if (obj.role !== 'railing') for (const [radius, alpha] of [[1.8, .18], [1, .32]]) {
         floor.fillStyle = 'rgba(16,26,30,' + alpha + ')';
         floor.beginPath(); floor.ellipse(x, y, rx * radius, ry * radius, 0, 0, Math.PI * 2); floor.fill();
       }
@@ -150,7 +286,12 @@ const petScenery = (() => {
       for (const p of obj.parts) part(mask, p, null, 0);
       return { kind: obj.role, x: x * sx, y: y * sy, r: i * 7, obj, left, top, mask: mask.canvas };
     });
-    for (const {role, point: [x, y]} of plan.contacts) props.push({kind: role, x: x * sx, y: y * sy, contact: [x * sx, y * sy]});
+    for (const {role, point: [x, y], approach} of plan.contacts) {
+      props.push({kind: role, x: x * sx, y: y * sy, contact: [x * sx, y * sy],
+        approach: approach && [approach[0] * sx, approach[1] * sy]});
+    }
+    const summit = key === 'pico' ? peak(props) : null;
+    const woods = key === 'bosque' ? woodland(props) : null;
 
     const forge = key === 'vulcao' ? volcano(floor, props) : null;
     function ground(c, t, moving) {
@@ -170,6 +311,8 @@ const petScenery = (() => {
       if (stream) put(c, stream.frames[moving ? Math.floor(t * stream.fps / 8) % stream.frames.length : 0], ...stream.at);
       for (const p of mobile) part(c, p, moving ? t : null, 0);
       c.restore();
+      if (moving) woods?.water(c, t);
+      summit?.ground(c, t, moving);
     }
     function draw(c, o, t, moving) {
       const [ax, ay] = o.obj.anchor;
@@ -245,7 +388,7 @@ const petScenery = (() => {
       c.restore();
       return true;
     }
-    return {props, ground, draw, path, painted, stall, air: forge?.air};
+    return {props, ground, draw, path, painted, stall, air: forge?.air ?? woods?.air ?? summit?.air};
   }
   // A Arena também pode estar aberta fora do mapa, inclusive com a animação parada.
   function whenReady(key, redraw) {

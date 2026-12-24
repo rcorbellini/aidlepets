@@ -38,7 +38,28 @@ def test_scene_bundle(place):
             for name, _, _ in plan["instances"]
             if plan["assets"][name]["role"] != "glow"
         }
-        if place == "vulcao":
+        if place == "pico":
+            assert objects == {
+                "rail",
+                "granite",
+                "frostpine",
+                "drift",
+                "floe",
+                "spring",
+            }
+            assert {c["role"] for c in plan["contacts"]} == {
+                "cabin",
+                "snowman",
+                "lamp",
+                "frozenpond",
+            }
+            assert all("approach" in c for c in plan["contacts"])
+            assert plan["assets"]["spring"]["role"] == "ground"
+            assert (
+                sum(p["role"] == "leaf" for p in plan["assets"]["frostpine"]["parts"])
+                == 5
+            )
+        elif place == "vulcao":
             assert objects == {"basalt", "spires", "firebush"}
             assert len({y for name, _, y in plan["instances"] if name in objects}) == 3
             assert (
@@ -76,6 +97,13 @@ def test_scene_bundle(place):
         assert len([p for p in plan["contacts"] if p["role"] == "pond"]) == 2
     elif place == "bosque":
         assert len(plan["assets"]) == 7
+        pond = next(c for c in plan["contacts"] if c["role"] == "pond")
+        assert pond["point"] != pond["approach"]
+        with Image.open(atlas) as sheet:
+            x, y, _, _ = plan["rects"][plan["collision"]]
+            for key, dry in [("approach", True), ("point", False)]:
+                u, v = pond[key]
+                assert (sheet.getpixel((x + u, y + v))[0] > 128) == dry
     with Image.open(atlas) as im:
         for x, y, w, h in plan["rects"].values():
             assert 0 <= x < x + w <= im.width and 0 <= y < y + h <= im.height

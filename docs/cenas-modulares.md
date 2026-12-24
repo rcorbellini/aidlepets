@@ -83,3 +83,25 @@ uv run --with playwright python scripts/qa_scene.py PASTA_DO_QA --place vulcao
 ```
 
 O ensaio do navegador verifica as três máscaras, o passeio até os alvos, os gestos e a interrupção, o voo e a imobilidade com movimento reduzido. Compare também com a [lista de materiais](checklist-arte.md) e com a [prévia do Vulcão](https://github.com/rcorbellini/asset-factory-aidlepets/blob/main/examples/vulcao.mp4).
+
+## Bosque
+
+O ponto de água ocupa (280, 480) na pintura de 376 × 600. A aproximação em (258, 490) tem piso seco. A receita da fábrica usa `shore` para liberar a margem antes de excluir a água da máscara. O pinheiro fica em (219, 421). O importador confere o apoio opcional `approach`. Os contatos sem apoio explícito preservam a aproximação anterior.
+
+A libélula alterna entre a pedra e o poço. Quando o pet chega, ela levanta se estiver perto da água. Dois goles acionam os anéis nos passos 4 e 20 do gesto. Se o passeio for interrompido antes da chegada ou a rota terminar longe da margem, o pet não bebe. Em movimento reduzido a libélula fica pousada e a corrente para. A defesa continua usando os caminhos da simulação.
+
+Com a conta de QA no Bosque, rode `uv run --with playwright python scripts/qa_scene.py PASTA_DO_QA --place bosque`. A prova confere três origens de passeio, dois goles, interrupção, ondulação, voo, máscaras de copa e retirada dos frutos. Veja a [travessia gravada](https://github.com/rcorbellini/asset-factory-aidlepets/blob/main/examples/bosque-agua.mp4).
+
+## Pico
+
+A [receita do Pico](https://github.com/rcorbellini/asset-factory-aidlepets/blob/main/scenes/pico.yaml) separa o pinheiro de cinco gomos, o granito e a frente da ponte. O parapeito tem vãos transparentes. O chão contém a neve acumulada e o degelo. As peças de papel `ground` ficam sob os atores e dispensam colisão. O lago conserva o centro livre.
+
+A lanterna, o boneco, a cabana e a abertura no gelo usam `approach` para os pés e `point` para o contato. O pássaro alterna entre a lanterna e o braço do boneco. A neve e a fumaça acompanham uma rajada comum. O riacho corre sob a ponte e os dois goles agitam a água do degelo. O modo de movimento reduzido mantém o pássaro pousado.
+
+```bash
+(cd ../asset-factory && PYTHONPATH=. uv run --frozen python scripts/painted_scene.py scenes/pico.yaml runs/pico)
+uv run python scripts/import_scene.py ../asset-factory/runs/pico/bundle --place pico
+uv run --with playwright python scripts/qa_scene.py PASTA_DO_QA --place pico
+```
+
+O ensaio verifica passagem, repouso, voo, reação, aproximação e interrupção. Compare com a [prévia do Pico](https://github.com/rcorbellini/asset-factory-aidlepets/blob/main/examples/pico.mp4).

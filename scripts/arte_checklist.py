@@ -11,6 +11,10 @@ REPORT = ROOT / "docs/checklist-arte.md"
 
 # A aprovação é visual. Cinco arquivos ou vinte chaves não provam que há movimento.
 SCENES = {
+    "pico": (
+        "Dentro",
+        "[Lago do Pico](cenas-modulares.md#pico). Ponte, pinheiro e granito. Neve, fumaça, riacho e pássaro. Aquecer, beber, explorar, escalar e se esconder.",
+    ),
     "praca": (
         "Dentro",
         "[Fonte, laranjas e borboletas](cenarios-producao.md). Copa, fonte e muros com máscara.",
@@ -20,8 +24,8 @@ SCENES = {
         "[Mina, basalto, obsidiana e moita](cenas-modulares.md#vulcão). Lava, fogo, folhagem e mariposa. Aquecer, explorar, escalar e cheirar.",
     ),
     "bosque": (
-        "Fora",
-        "Árvores e arbusto funcionam. A rota até o poço termina 20 unidades antes do destino. Corrigir a margem e repetir a prova.",
+        "Dentro",
+        "[Poço do Bosque](cenas-modulares.md#bosque). Carvalho e pinheiros, riacho, folhas e libélula. Bebida pela margem seca e coleta no arbusto.",
     ),
     "praia": (
         "Dentro",

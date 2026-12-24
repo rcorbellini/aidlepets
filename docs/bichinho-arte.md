@@ -1,5 +1,7 @@
 # A arte do bichinho (a bíblia de arte)
 
+Em 23/12/2026 o [Pico](cenas-modulares.md#pico) ganhou a travessia da ponte, um ponto para beber no degelo e o voo do passarinho da trilha.
+Em 23/12/2026 o [Bosque](cenas-modulares.md#bosque) ganhou acesso ao poço, reação da água e voo da libélula para ligar o passeio à margem.
 Antes de escolher o próximo material, confira o [checklist por espécie e lugar](checklist-arte.md). Em 23/12/2026 o Vulcão ganhou [peças com profundidade, lava e fauna](cenas-modulares.md#vulcão) para permitir a passagem e o contato com o cenário.
 
 Para o novo padrão proposto em 23/12/2026, veja [monstrinhos da defesa](monstrinhos-producao.md) e [cenários vivos](cenarios-producao.md). A Praça orienta o comportamento das peças e dos alvos.

@@ -118,6 +118,122 @@ VOLCANO = """() => {
 }"""
 
 
+# O apoio fica em terra mesmo quando a boca toca a água. A reação só começa
+# depois da chegada. Use o plano do jogo para conferir também a interrupção.
+WOODLAND = """() => {
+  const { scene, props, W } = PET.layout, tick = PET.tick;
+  const pond = props.find(o => o.kind === 'pond');
+  const berry = props.find(o => o.kind === 'berrybush');
+  const {arrivedAt, sippedAt} = pond, picked = berry.pickedUntil;
+  const sample = (t, moving, air) => {
+    const cv = document.createElement('canvas');
+    cv.width=376; cv.height=600;
+    const c=cv.getContext('2d'); c.scale(2,2);
+    if (air) scene.air(c,t,moving); else scene.ground(c,t,moving);
+    return cv.toDataURL();
+  };
+  const result = {};
+  try {
+    result.fauna = sample(0,true,true) !== sample(46,true,true)
+      && sample(0,false,true) === sample(46,false,true);
+    result.depth = props.filter(o => o.obj && ['tree','pine'].includes(o.kind)).filter(o => {
+      const actor = {x:o.x-12,y:o.y-28,rows:Array(24).fill('#'.repeat(24))};
+      return petMaskCovers(o.mask,o.left,o.top,actor) > PET_SEE_THROUGH;
+    }).length >= 2;
+    if (calmMotion()) return result;
+    const start = (act,x,y) => {
+      const a = {x,y,habits:{acts:{[act]:1}}};
+      petPlan(a,W);
+      return a;
+    };
+    const step = a => { PET.tick++; return petStep(a,W,true); };
+    const walk = a => {
+      for (let n=0;n<650 && a.plan?.phase==='go';n++) step(a);
+      return a.plan?.phase==='do';
+    };
+    const interrupted = start('agua',82,124);
+    step(interrupted); petStep(interrupted,W,false);
+    result.cancel = !interrupted.plan && pond.sippedAt===sippedAt && pond.arrivedAt===arrivedAt;
+    result.shore = [[82,124],[46,175],[112,90]].every(([x,y]) => {
+      const a = start('agua',x,y);
+      if (!walk(a) || a.x+12!==pond.approach[0] || a.y+24!==pond.approach[1]) return false;
+      const hits = [];
+      for (let i=1;i<=44;i++) {
+        const gesture = step(a);
+        if (pond.sippedAt===PET.tick && gesture?.pose==='drink' && !gesture.flip) hits.push(i);
+      }
+      return hits.join(',')==='4,20' && !a.plan;
+    });
+    pond.sippedAt = undefined;
+    const water = sample(10,true,false);
+    pond.sippedAt = 7;
+    result.ripple = sample(10,true,false)!==water && sample(10,false,false)===sample(20,false,false);
+    const a = start('forragear',82,124);
+    a.plan.found = true;
+    if (walk(a)) for (let i=1;i<=24;i++) step(a);
+    result.harvest = berry.pickedUntil === PET.tick+48;
+    return result;
+  } finally {
+    PET.tick = tick; pond.arrivedAt = arrivedAt; pond.sippedAt = sippedAt; berry.pickedUntil = picked;
+  }
+}"""
+
+
+# A ponte precisa de vãos transparentes. O apoio da lanterna e o do boneco
+# ficam do lado da trilha. Teste a aproximação inclusive ao voltar do lago.
+PEAK = """() => {
+  const {scene,props,W}=PET.layout, tick=PET.tick, random=Math.random;
+  const objects=props.filter(o=>o.obj), contacts=props.filter(o=>o.approach);
+  const before=contacts.map(o=>[o,o.arrivedAt,o.sippedAt]);
+  try {
+    const flight = (t,moving) => {
+      const cv=document.createElement('canvas');
+      cv.width=376; cv.height=600;
+      const c=cv.getContext('2d'); c.scale(2,2); scene.air(c,t,moving);
+      return cv.toDataURL();
+    };
+    const result={
+      wings:flight(0,true)!==flight(90,true) && flight(0,false)===flight(90,false),
+      depth:objects.length===3 && objects.every(o=>{
+        const a={x:o.x-12,y:o.y-26,rows:Array(24).fill('#'.repeat(24))};
+        const obscured=()=>o.y>a.y+24 && petMaskCovers(o.mask,o.left,o.top,a)>PET_SEE_THROUGH;
+        const covered=obscured(); a.y+=6;
+        return covered && !obscured();
+      })
+    };
+    if (calmMotion()) return result;
+    for (const [act,kind] of [['explorar','snowman'],['explorar','cabin'],['agua','frozenpond'],
+                              ['aquecer','lamp'],['escalar','boulder'],['esconder','pine']]) {
+      const near=props.filter(o=>PET_ACT_SPOTS[act].includes(o.kind));
+      const index=near.findIndex(o=>o.kind===kind);
+      const a={x:82,y:124,habits:{acts:{[act]:1}}};
+      const rolls=[0,.5,.5,(index+.5)/near.length];
+      Math.random=()=>rolls.shift()??0;
+      petPlan(a,W);
+      const target=a.plan.prop;
+      for (let i=0;i<650 && a.plan?.phase==='go';i++) { PET.tick++; petStep(a,W,true); }
+      const reached=a.plan?.phase==='do' && target.kind===kind &&
+        Math.hypot(a.x-a.plan.x,a.y-a.plan.y)<=(target.approach?2:4);
+      if (kind==='snowman') {
+        target.arrivedAt=undefined;
+        const perched=flight(16,true);
+        target.arrivedAt=0;
+        result.startled=perched!==flight(16,true);
+      }
+      let gesture;
+      for (let i=0;i<4;i++) { PET.tick++; gesture=petStep(a,W,true); }
+      petStep(a,W,false);
+      result[kind]=!!(reached && gesture?.pose && !a.plan &&
+        (kind!=='frozenpond' || (gesture.pose==='drink' && target.sippedAt===PET.tick)));
+    }
+    return result;
+  } finally {
+    for (const [o,arrived,sipped] of before) { o.arrivedAt=arrived; o.sippedAt=sipped; }
+    PET.tick=tick; Math.random=random;
+  }
+}"""
+
+
 def run(root: Path, place: str):
     token, url = session(root, "boss")
     out = root / "scenes" / place
@@ -142,6 +258,10 @@ def run(root: Path, place: str):
                     timeout=15000,
                 )
                 result = page.evaluate(CHECK)
+                if place == "pico":
+                    result.update(page.evaluate(PEAK))
+                if place == "bosque":
+                    result.update(page.evaluate(WOODLAND))
                 if place == "vulcao":
                     result.update(page.evaluate(VOLCANO))
                 if place == "praia" and width == 390:

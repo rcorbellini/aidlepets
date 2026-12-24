@@ -11,3 +11,7 @@ A água desce por lajes de pedra à direita até um poço. As raízes do carvalh
 ## Âncoras para a próxima pintura
 
 Mantenha o contraste entre a sombra azul-petróleo e a folhagem âmbar, a queda lateral e a clareira acessível. As frutas se destacam do ramo quando o bichinho as encontra. O vento alcança primeiro as pontas das copas. A base dos troncos permanece firme. O enquadramento da Clareira do Ent foi adotado em 18/12/2026. O pacote é descrito em [Cenários modulares](../../cenas-modulares.md).
+
+## A libélula da margem
+
+O pinheiro deixa uma passagem de musgo até o poço. A libélula turquesa descansa na pedra e paira perto da água. Ao chegar para beber, o bichinho a espanta e cada gole abre um pequeno anel na corrente.

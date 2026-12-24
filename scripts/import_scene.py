@@ -56,6 +56,13 @@ def validate(doc, images):
             and all(n < limit for n, limit in zip(contact["point"], doc["size"])),
             "Confira o ponto de contato.",
         )
+        if "approach" in contact:
+            check(
+                pair(contact["approach"])
+                and all(n < limit for n, limit in zip(contact["approach"], doc["size"]))
+                and images[doc["collision"]].getpixel(tuple(contact["approach"]))[0] > 128,
+                "Ponha o apoio do bichinho em terra firme.",
+            )
     for p in doc["layers"] + [p for o in doc["assets"].values() for p in o["parts"]]:
         im = images[p["file"]]
         check(

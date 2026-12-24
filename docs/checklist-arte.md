@@ -6,7 +6,7 @@ Comece por [Vulcão](cenas-modulares.md#vulcão), depois confira a Praia com o [
 
 | Grupo | Dentro | Fora | Conferir | Total |
 | --- | ---: | ---: | ---: | ---: |
-| Cenários | 3 | 14 | 0 | 17 |
+| Cenários | 5 | 12 | 0 | 17 |
 | Pets | 0 | 63 | 1 | 64 |
 | Monstrinhos | 0 | 73 | 0 | 73 |
 | Chefões | 0 | 0 | 13 | 13 |
@@ -27,8 +27,8 @@ Comece por [Vulcão](cenas-modulares.md#vulcão), depois confira a Praia com o [
 - [ ] **Abismo** · `abismo` · Fora — Separar dois volumes com máscara e provar ritmos e contatos.
 - [x] **Vulcão** · `vulcao` · Dentro — [Mina, basalto, obsidiana e moita](cenas-modulares.md#vulcão). Lava, fogo, folhagem e mariposa. Aquecer, explorar, escalar e cheirar.
 - [x] **Praia** · `praia` · Dentro — Barco e palmeira encobrem o ator. Maré, folhas e gaivota. Banho nas duas margens e exploração do barco, concha e estrela.
-- [ ] **Bosque** · `bosque` · Fora — Árvores e arbusto funcionam. A rota até o poço termina 20 unidades antes do destino. Corrigir a margem e repetir a prova.
-- [ ] **Pico** · `pico` · Fora — Separar dois volumes com máscara e provar ritmos e contatos.
+- [x] **Bosque** · `bosque` · Dentro — [Poço do Bosque](cenas-modulares.md#bosque). Carvalho e pinheiros, riacho, folhas e libélula. Bebida pela margem seca e coleta no arbusto.
+- [x] **Pico** · `pico` · Dentro — [Lago do Pico](cenas-modulares.md#pico). Ponte, pinheiro e granito. Neve, fumaça, riacho e pássaro. Aquecer, beber, explorar, escalar e se esconder.
 - [ ] **Gruta** · `gruta` · Fora — Separar dois volumes com máscara e provar ritmos e contatos.
 - [ ] **Pedreira** · `pedreira` · Fora — Separar dois volumes com máscara e provar ritmos e contatos.
 - [ ] **Arena** · `arena` · Fora — Separar dois volumes com máscara e provar ritmos e contatos.
