@@ -1809,6 +1809,11 @@ pelo dono antes de virar código.
     Fúria, o jeito (furioso, mais tinta no golpe) segue, e os dois deixam de ser pontos abertos (`aceito`).
     Desde 23/12/2026, o mesmo alvo no **400** é ponto aberto ("O furioso do Kraken no 400"). O dono escolhe: (a) aceitar como no 60
     e no 120, a recomendada; (b) espaçar a tinta furiosa (`fury` 0,9) e devolver a dureza por outra peça dele.
+19. **O poder numa cria ainda sai sem o `POWER_K` (1,4) e sem o Eco** (24/12/2026), que ele ganha na defesa, na arena e contra um
+    irmão. Pela regra do motor único, deveria ganhar, mas só o `POWER_K` dá ao arcano do trio +42% no 60 e +44% no 120: é uma
+    etapa própria, com a vida da cria (`BROOD["hp"]`) revista junto. **O pedido do dono para essa etapa:** "na hora que for fazer
+    isso precisa ver se o % do dano nas magia extra do leque não tá muito alto" (o `k` 0,6 do Leque em cada alvo,
+    `petskills.SKILLS`). Medir o Leque inteiro (os três alvos somam 1,8 poder) na defesa, na arena, no evento e na Reunião.
 
 ## O que mudou
 
@@ -1922,6 +1927,11 @@ pelo dono antes de virar código.
   Kraken (29,4 contra 31,8, ≈), o ferrão do Escorpião (−13,2, ○), os combos do Golem (6,5, ○; a Casca de pedra 4,6, ≈) e as
   arrancadas do Grifo na Reunião (6,1, ○). 370 de 374 (as três da terça e, fora do teste, a semana da Sombra: desvio 5,4 contra 5).
   Nenhum chefão nem a Fúria mudaram: isso espera o dono.
+- **24/12/2026, o Leque e a área nas crias (o dono: "temos um motor único, o objetivo sempre foi pra que o comportamento seja único
+  indiferente do lugar"):** o Leque que mira uma cria da Gosmatriz sai em até três inimigos, e a área do poder nas crias
+  vizinhas acompanha o tamanho do poder que saiu (e o raio do Avatar). No 400, o arcano no evento tira +12%, e a vida dela no evento
+  sobe de 1,119 para 1,17 para o tempo de queda ficar como estava (o desvio da `semana`, 0,06). 31 de 32 (a terça refeita, 77,3, já
+  falhava antes). Os outros onze não mudam.
 
 ## O pacote 3 do motor único no covil (14/12/2026)
 
