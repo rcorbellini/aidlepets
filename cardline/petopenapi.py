@@ -97,7 +97,9 @@ traz os doze em `bosses[]`, cada um com `place`. O bloco `hora` traz a de agora 
 a ação `rota_hora`) e, na de agora, as quedas e a parte da conta (`mine`).
 Na Semana do Natal (`kind` = `natal`, a semana do dia 25 de dezembro, todo ano), a agenda traz um item por dia, sem chefão: é só enfeite,
 e nenhum número muda. O bloco `natal` (também em `GET /api/pet`; null fora da semana) traz `gift`, a aura de presente: com `owned: false`,
-resgate de graça com a ação `estilo` e `resgatar:CHAVE`.
+resgate de graça com a ação `estilo` e `resgatar:CHAVE`. Só no primeiro Natal (2026), `natal.arm` é uma arma à escolha, uma por conta:
+abre em `opens_at` (`open`) e vai até `ends_at`; com `taken: false`, escolha a `key` de uma das `options` e mande a ação `presente_natal`.
+O tempo bom, os ruins, o entalhe, a qualidade e o conjunto saem no sorteio, e a resposta traz a arma em `result.gift`.
 A Reunião dos Filhos traz `queen`: `oferecida` (alguém ofereceu as doze relíquias e a Rainha das Doze desce se os três
 caírem), `aberta` (a oferenda ainda pode ser feita, `POST /api/pet/reuniao/oferenda`) ou null. Do selo ao fim,
 `POST /api/pet/reuniao/escalar` com `on: true` escala o ativo: quando ela começa, ele vai sozinho para o lugar dela
@@ -538,6 +540,8 @@ ACTIONS: dict[str, tuple[str, str, str]] = {
     "bau": ("feira", "o tamanho (80, 100, 120, 140)", "Aumenta o baú de equipamentos, uma vez por tamanho."),
     "avesso": ("cuidar", "—", "Bebe o Elixir: o par de elementos se inverte; outro gole volta."),
     "estilo": ("feira", "`comprar:CHAVE`, `usar:CHAVE`, `tirar:TIPO` (`aura` ou `rastro`) ou `resgatar:CHAVE` (`/api/pet/looks`)", "Só aparência. `resgatar` pega de graça o presente da Semana do Natal (`natal.gift`), uma vez por conta, em qualquer lugar."),
+    "presente_natal": ("equipamento", "a `key` de `natal.arm.options` (ex.: `vulto`)", "Abre o presente do primeiro Natal e fica com a arma escolhida, "
+                       "uma vez por conta, do dia 25 ao fim da Semana do Natal de 2026. Funciona em qualquer lugar; com o baú cheio, a arma entra do mesmo jeito."),
     "talento": ("crescer", "`chave:grau`, o grau que vai aprender (ex.: `brilho:3`); no grau V com duas versões, `chave:5:versao`",
                 "Gasta um ponto na árvore de golpe, tanque, arcano ou suporte. As versões disponíveis vêm na ficha. O grau III pede antes o 1º nó de atributo dele; o IV e o V, o 2º. "
                 "O grau III de um talento de outro galho pede 20 pontos no galho dele. A pedra-chave (`tier` `pedra`, ex.: `atirador:1`) tem um grau só, custa `cost` pontos e pede `need` pontos no galho."),

@@ -18581,6 +18581,7 @@ function petRuptureClocks() {
     const now = petRuptureDuration((Date.parse(clock.dateTime) - Date.now()) / 1000);
     if (clock.textContent !== now) clock.textContent = now;
   }
+  petXmasTick();
 }
 
 function petRuptureSceneHud(p) {
@@ -18878,7 +18879,7 @@ function petPinsHtml(p) {  // os lugares por cima do mapa: o nome, quantos bichi
       ...(q.boss ? [`${q.boss.called ? `chefão chamado no covil${q.boss.tier ? `, grau ${q.boss.tier}` : ''}` : 'chefão de evento'}: ${q.boss.label}${q.boss.ends_at ? ` até ${petHour(q.boss.ends_at)}` : ''}`] : []), ...(q.far ? ['expedição'] : []), ...(q.loot ? [petLootSay(q.loot)] : []), ...(q.cup ? [`o troféu da Arena está aqui, com ${petAnd(q.cup)}`] : []), ...(q.away ? [`${q.away.name} está lá`] : [])].join(', ');
     return `<button type="button" class="petpin${q.far ? ' far' : ''}${q.locked ? ' locked' : ''}${front ? ' petrupturepin' : ''}${final ? ' final' : ''}${side}" data-pet-pin="${q.key}" style="left:${(fx * 100).toFixed(2)}%;top:${(fy / PET_MAP_H * 100).toFixed(2)}%"
       aria-pressed="${q.key === pick}" aria-label="${esc(say)}">${q.boss || q.loot || reu ? '<span class="petpinfigs">' : ''}${q.here ? petImg(p.sprite, 'petpinme') : q.away ? petImg(q.away.sprite, 'petpinme') : q.ghost ? petImg(q.ghost.sprite, 'petpinme petpinghost') : ''}${q.boss ? petBossPinImg(q.boss, q.key) : ''}${reu ? petReunionPinFigs(q.reunion) : ''}${q.loot ? petLootPinImg(q.loot) : ''}${q.boss || q.loot || reu ? '</span>' : ''}<b>${q.locked ? petIcon('cadeado') : ''}${q.cup ? `<i class="petpincup">${petIcon('taca')}</i>` : ''}${esc(q.label)}${front ? `<i class="petrupturepinval${front.purified ? ' clear' : ''}">${petIcon(front.purified ? 'feito' : 'frag')}${announced || front.purified ? '' : nint(front.corruption || 0)}</i>` : ''}${q.locked ? `<small> · nível ${nint(q.min)}</small>` : ''}${q.fresh ? '<i class="petpinnew">!</i>' : ''}${q.hours ? `<small> · ${q.hours} h</small>` : ''}${q.n ? `<i class="petpinn">${nint(q.n)}</i>` : ''}${q.boss?.called && q.boss.tier ? `<i class="petpintier">${PET_ROMAN[q.boss.tier] || q.boss.tier}</i>` : ''}${reu ? `<i class="petpinreu${q.reunion.now ? ' now' : ''}${q.reunion.offering ? ' queen' : ''}">${petIcon('coroa')}${q.reunion.now ? 'agora' : esc(petReuIn(q.reunion.starts_at).replace('em ', '').replace(/ \d+(h|min)$/, ''))}</i>` : ''}${q.night ? `<i class="petpinnoite${q.night.now ? ' now' : ''}">${petIcon('taca')}${q.night.now ? 'agora' : esc(petReuIn(q.night.starts_at).replace('em ', '').replace(/ \d+(h|min)$/, ''))}</i>` : ''}</b></button>`;
-  }).join('');
+  }).join('') + (set === PET_MAP ? petXmasPin() : '');
 }
 // uma forma da Trombeta guardada (petsessions.HORN_FORMS): o que ela chama e o botão, ou por que não toca agora
 const petHornCalls = h => `Chama aqui, na hora, ${h.calls} para todos, ${h.long}. Se ${h.form === 1 ? 'ele' : 'um chefão'} cair com você batendo, o seu baú traz um épico ou melhor.`;
@@ -19871,7 +19872,7 @@ function petPlacesHtml(p, part = 'mapa') {  // os lugares: o evento e o mapa com
   return `<section class="panel tradegroup petpane"><div class="blockhead"><h3>Mapa</h3>${infoBtn(guide, 'Como usar o mapa')}<span class="kindchip">${esc(p.trip ? p.trip.label : here?.short || here?.label || '')}</span></div>
     <div class="petfilter petmapview" role="group" aria-label="Qual mapa"><button type="button" data-pet-mapview="vale" aria-pressed="${view === 'vale'}">O vale</button>
       <button type="button" data-pet-mapview="fronteira" aria-pressed="${view === 'fronteira'}">A fronteira · ${nint(open)} de ${nint(total)}</button></div>
-    ${petRuptureMapNotice(p)}
+    ${petXmasMapNotice()}${petRuptureMapNotice(p)}
     ${event ? `<button type="button" class="petmapalert" data-pet-event-map="${esc(event.place)}">${petIcon('coroa')}<span><b>${esc(event.label)}</b><small>${esc(event.place_label)} · ${event.down ? 'caiu' : `${Math.round(event.hp / event.hp_max * 100)}% · até ${petHour(event.ends_at)}`}</small></span><span class="chev" aria-hidden="true">›</span></button>` : ''}
     <div class="petmapbox"><div class="petmap"><canvas id="pet-map" width="160" height="${PET_MAP_H}" role="img"
       aria-label="O mapa dos lugares${p.trip ? `: ${esc(p.name)} está em ${esc(p.trip.label.toLowerCase())}` : here ? `: ${esc(p.name)} está ${esc(PET_TO[here.key] ? `n${PET_TO[here.key]}` : `em ${here.label}`)}` : ''}"></canvas>
@@ -25072,6 +25073,7 @@ $('#home-bichinho').addEventListener('click', ev => {
   if (hit('[data-pet-tree-jump]')) { $('#pet-tree').scrollIntoView({ block: 'start', behavior: calmMotion() ? 'auto' : 'smooth' }); return; }
   const rupture = hit('[data-pet-rupture-hold]'), ruptureReport = hit('[data-pet-rupture-report]');
   if (rupture) { petRuptureHold(rupture); return; }
+  if (hit('[data-pet-xmas-arm]')) { petXmasGift(); return; }
   if (hit('[data-pet-lineup-edit], [data-pet-lineup-pick], [data-pet-lineup-cancel], [data-pet-lineup-save], [data-pet-lineup-clear]')) {
     petRuptureLineupClick(hit);
     return;

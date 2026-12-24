@@ -968,7 +968,11 @@ enfeite: os prêmios são os de sempre, e o tempo de cada lugar continua valendo
 **O presente:** em **Lugares → Eventos**, o botão **Resgatar grátis** dá a aura **Flocos de Natal**, uma por conta. Ela
 fica com você depois do evento, para usar ou tirar no ateliê. Quem não resgatou espera o Natal seguinte.
 
-**Pelo token:** O bloco `natal` em `GET /api/pet` e `GET /api/pet/eventos` (null fora da semana). `/api/pet/act`: `estilo` com `resgatar:flocos_natal`.
+**O presente do primeiro Natal (2026):** uma **arma à sua escolha**, uma por conta. O presente fica no **mapa**, com a contagem até o
+dia 25, à meia-noite, e vai até o fim da semana. Ao abrir, você escolhe uma das doze; o tempo bom, os ruins, o entalhe, a
+qualidade e o conjunto dela saem no sorteio de toda arma e aparecem depois.
+
+**Pelo token:** O bloco `natal` em `GET /api/pet` e `GET /api/pet/eventos` (null fora da semana). `/api/pet/act`: `estilo` com `resgatar:flocos_natal`; `presente_natal` com a chave da arma (`natal.arm.options`).
 
 ## A Arena e a liga
 
