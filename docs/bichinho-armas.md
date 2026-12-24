@@ -66,31 +66,58 @@ ruim e com um tempo raro (neve ou tempestade) no céu, o melhor caso.
 As metas eram a perfeita até +7 e a do meio de +1 a +3. A Onda fica abaixo: ela é arma de defesa. Nenhuma célula com arma ganha de
 todas as outras. Uma média de três lutas por par oscila perto de 2 pontos.
 
+A Adaga de 24/12/2026 (com o crítico do escuro) mede +3,0 no meio e +4,8 perfeita.
+
 **O muro da defesa**, no Pico, no Forte e no Abismo, seis bichinhos por célula: a perfeita muda de −0,8% a +1,7%. O Catavento, que nem
 sai ali, "muda" +1,6%: é o tamanho da sorte. Nenhuma arma muda o muro.
 
-**O chefão de evento**, um bichinho sozinho, os doze lugares, 8 sementes, a arma perfeita. O dano a mais ou a menos:
+**O chefão de evento**, os doze lugares, 8 sementes, a arma perfeita, depois da revisão de 24/12/2026 (abaixo). O dano a mais ou a menos:
 
-| Arma | Golpe | Arcano | Tanque | Golpe, se custasse um quarto da garra |
+| Arma | Golpe | Arcano | Tanque | Golpe, num time de cinco com a mesma arma |
 |---|---|---|---|---|
-| Cetro do Trovão | −2,4% | +9,4% | +20,0% | +2,5% |
-| Agulha das Dunas | −1,9% | +8,2% | +18,5% | +2,6% |
-| Garfo do Abismo | −3,0% | +3,9% | +10,3% | +1,6% |
-| Frasco de Gosma | +0,1% | +3,6% | +4,9% | +1,9% |
-| Marreta do Colosso | −4,6% | +3,7% | +0,7% | +1,8% |
-| Adaga do Breu | −0,9% | +2,5% | +0,1% | +1,2% |
-| Catavento do Grifo | −2,9% | +0,6% | +0,1% | +0,5% |
-| Cajado de Raízes | −5,0% | −0,6% | +0,1% | +0,4% |
-| Sopro Engarrafado | −4,6% | −1,6% | −0,6% | +0,6% |
-| Tridente da Maré | −4,8% | −2,7% | −0,5% | −0,9% |
-| Lança de Gelo | −5,5% | −1,8% | −0,8% | −0,5% |
-| Chicote-Língua | 0 | 0 | 0 | 0 (sozinho, não há de quem puxar) |
+| Adaga do Breu | +9,9% | +4,5% | +5,8% | +7,7% |
+| Frasco de Gosma | +1,5% | +3,0% | +1,6% | +0,6% |
+| Cetro do Trovão | 0 | +5,2% | +29,1% | +0,1% |
+| Garfo do Abismo | −0,6% | +2,9% | +10,3% | +1,3% |
+| Agulha das Dunas | −1,3% | +4,4% | +22,7% | −1,7% |
+| Marreta do Colosso | −2,4% | +3,4% | −2,5% | +3,3% |
+| Catavento do Grifo | −2,4% | +1,7% | −0,8% | −1,0% |
+| Tridente da Maré | −2,6% | −2,2% | −5,2% | +1,6% |
+| Cajado de Raízes | −3,5% | −0,6% | −1,3% | −2,6% |
+| Sopro Engarrafado | −4,4% | −0,5% | −6,7% | −2,3% |
+| Lança de Gelo | −5,6% | −2,4% | −6,3% | −4,4% |
+| Chicote-Língua | 0 | 0 | 0 | −6,3% |
 
-- **O tanque tira perto de um quarentavo do dano do golpe:** os +20% dele são menos de 1% da luta.
-- **O golpe perde com quase toda arma:** meia garra é metade de um poder dele, e o poder é grande. As quedas quase não mudam (1,81 sem
-  arma; de 1,76 a 1,82 com ela). Só as gosminhas seguram de verdade: o tanque cai 0,75 vez, contra 0,92.
-- **Ponto aberto, do dono:** um quarto da garra só nos chefões zera a perda, mas é uma regra diferente por lugar. Sem isso, a
-  build de golpe tira a arma antes de um chefão.
+- **O tanque tira perto de um quarentavo do dano do golpe:** os +29% dele são menos de 1% da luta.
+- **O golpe paga meia garra, que é metade de um poder dele.** As de controle trocam dano por proteção; a Adaga é a do golpe contra chefão.
+- **A mediana da Adaga empata** (−0,6% sozinho, +0,8% no time): o ganho vem com a melhoria.
+- **O Garfo contra o Kraken** (o que mais se refaz) dá +24% sozinho e +42% com cinco.
+
+**A decisão do dono (24/12/2026): meia garra em todo lugar.** Um quarto só nos chefões tirava a perda, mas era uma regra por lugar, e a
+Adaga nova iria a +17%. O manual avisa quem é de golpe.
+
+## A Adaga e a revisão dos efeitos (24/12/2026)
+
+**A ideia do dono:** "uma arma de deixar invisível pro chefão nao mirar ele [...] e ele continua atacando invisível". Parou no
+degrau de estender: a Adaga já sumia, mas o chefão seguia mirando nela e o poder a achava (+0,1% no golpe). Invisível de verdade dá
++2,8%; com todo golpe do escuro crítico, perto de +10%. Na Arena quase nada muda (a média da perfeita fica em +4,8).
+
+**O que foi medido e recusado para o mesmo nicho:** furar a guarda (−0,9% no golpe; é do tanque), golpe duplo (−3,0%) e garra em dobro
+(−4,5% a −6,6%).
+
+**Cada arma em cada chefão** (`scripts/bichinho_armas.py efeito`: os usos por luta e o que ela fez, no evento, no covil, na Reunião, na
+fúria e na Rainha). O que estava errado e foi consertado:
+
+| Arma | O que acontecia | Agora |
+|---|---|---|
+| Puxão | contra sete chefões, um uso o prendia em quem puxou até o fim da luta | solta no fim do tempo e volta para o alvo de antes |
+| Baforada | só valia se o golpe caísse dentro da janela: 0,6 a 1,1 s por uso | o golpe de sempre e a arrancada param o tempo todo: 1,5 a 1,8 s |
+| Catavento | não saía contra o Devorador, não desviava a arrancada do Grifo nem a dose do Escorpião, e gastava garra na língua do Sapo-rei | sai e desvia nos três, e espera contra a Gosmatriz, a Sombra e o Sapo-rei |
+| Mordida | saía a qualquer hora e pegava a cura por sorte | espera a cura e corta metade (`BITE_CUT`; cortando inteira, o Kraken ficava 79% mais fácil para cinco) |
+| Ferroada | a de um bichinho apagava a do outro | o veneno de cada um corre à parte |
+
+**Sem hora em alguns chefões, de propósito:** a Onda não sai no Sapo-rei, que não anda; as Raízes, em quem não corre atrás de ninguém; as
+Gosminhas e a Onda, quando o chefão está em outro. A garra fica guardada. Na Rainha, a arma de dano do elemento imune não fere, como o poder.
 
 **Sem arma, nada muda:** as lutas da Arena, da defesa e dos chefões de antes e de agora saem iguais, tiro a tiro.
 
@@ -108,7 +135,7 @@ A conta não inclui o refino até o +50, e supõe que a conta se classifica em t
 
 ## Os riscos
 
-- **Contra chefão, a arma pesa para o golpe** (de 2% a 5% do dano; acima).
+- **Contra chefão, as armas de controle pesam para o golpe** (de 2% a 6% do dano; acima). A saída é a Adaga ou tirar a arma.
 - **A arma pode partir no refino** do +10 em diante, como todo item. É a mesma regra, mas a arma custa mais a repor.
 - **Mais gente na Ruptura alonga o ano.** Com dez classificados, um segundo sorteio traz a conta de volta. Não foi feito.
 - **O duelo entre dois do golpe é curto** (perto de 4 s): a primeira arma decide mais ali do que nos outros.

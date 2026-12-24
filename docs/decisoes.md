@@ -3412,5 +3412,10 @@ medidas estão em `docs/bichinho-armas.md`.
   a arma do fim batia nele, e o último + e o tempo bom não valiam nada.
 - **De onde cai:** o sorteio da Grande Ruptura vira a arma do chefão da última frente que cair (ideia do dono), e o covil dá 1%
   na primeira vitória da semana contra cada chefão. A defesa, a feira e o cubo não dão arma.
+- **Meia garra em todo lugar:** o golpe perde dano contra chefão com as armas de controle, e o dono manteve a regra única em vez de
+  um quarto só nos chefões.
+- **A Adaga some de verdade (ideia do dono):** nenhum chefão acha quem está no breu, e todo golpe do escuro é crítico. É a arma da
+  build de golpe contra chefão (perto de +10% a perfeita). Na mesma entrega, a revisão das doze em cada chefão consertou o Puxão, a
+  Baforada, o Catavento, a Mordida (que corta metade da cura, e não toda) e a Ferroada.
 - **Fica para depois:** as habilidades dos talentos que quase não saem na Arena (o Avatar), numa entrega separada; e a arma
   desenhada na mão do bichinho.

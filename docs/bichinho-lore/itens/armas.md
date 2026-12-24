@@ -33,6 +33,9 @@ raio do Cetro sai no elemento do bichinho, não no da Ave-trovão.
 | Frasco de Gosma | Gosmatriz | Gosminhas | Três filhotes da Gosmatriz, que ela não contou. |
 | Marreta do Colosso | Golem Colossal | Pisão | O dedo mindinho do Golem Colossal, com cabo. |
 
+**O Sumiço (24/12/2026):** a Sombra some para comer; a lâmina dela some para bater. No breu, nenhum chefão acha quem a carrega, e o
+golpe que sai de lá pega de surpresa: é sempre crítico.
+
 ## As âncoras do desenho
 
 - Doze silhuetas que se separam no ícone de 12 × 12, cada uma com a peça do chefão à vista (o tentáculo no Tridente, a língua no

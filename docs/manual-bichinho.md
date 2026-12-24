@@ -532,6 +532,9 @@ sai sozinha na hora certa e gasta 50% da garra de um poder. Conta como uma peça
 O dano da arma sai no **elemento do bichinho**, com as vantagens e as resistências do poder dele. De vez em quando
 (10% das vezes, mais no teimoso e menos no disciplinado) ele se atrapalha e perde 3 segundos.
 
+**Contra chefão, quem é de golpe paga mais caro:** o poder dele é grande, e a arma gasta parte da garra. As que seguram o chefão
+trocam dano por proteção. A Adaga do Breu é a que rende dano para o golpe ali, e mais conforme melhora.
+
 Cada arma sorteia:
 - **Um tempo bom e de um a quatro ruins.** Com o tempo bom no lugar, a habilidade rende mais; com um ruim, menos: dia e noite, 20%; sol, vento e névoa, 30%; chuva e calor, 45%; tempestade e neve, 60%.
   O tempo que aparece menos pesa mais, e o nublado não muda nada.

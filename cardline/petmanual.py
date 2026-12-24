@@ -612,6 +612,9 @@ sai sozinha na hora certa e gasta {_pct(petarms.COST)} da garra de um poder. Con
 O dano da arma sai no **elemento do bichinho**, com as vantagens e as resistências do poder dele. De vez em quando
 ({_pct(petarms.SLIP)} das vezes, mais no teimoso e menos no disciplinado) ele se atrapalha e perde {_n(petarms.SLIP_LATE)} segundos.
 
+**Contra chefão, quem é de golpe paga mais caro:** o poder dele é grande, e a arma gasta parte da garra. As que seguram o chefão
+trocam dano por proteção. A Adaga do Breu é a que rende dano para o golpe ali, e mais conforme melhora.
+
 Cada arma sorteia:
 - **Um tempo bom e de um a quatro ruins.** Com o tempo bom no lugar, a habilidade rende mais; com um ruim, menos: {swing}.
   O tempo que aparece menos pesa mais, e o nublado não muda nada.
