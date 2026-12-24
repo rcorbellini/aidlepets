@@ -12792,13 +12792,17 @@ function petDefenseDraw(c, W, t, things) {  // a rodada na cena: a entrada, a ca
   const spot = (id, at) => petDefSpot(D, road, W, id, at);
   const aim = (px, hops, at, slot = null) => petDefPowerSpot(D, road, W, [at, slot, px, null, hops]);  // onde o poder estoura (na Reunião, no irmão de quem soltou)
   D.shook = D.shook || new Set();
+  const volley = new Map();  // o Leque solta até três na mesma hora: cada um leva o seu número, senão a camada dos efeitos guarda só o primeiro
   for (const [pt, slot, px, el, hops, el2, k2] of rp.powers_log || []) {
+    if (time < pt - .35 || time >= pt + 1.3) continue;
+    const cast = `${pt}:${slot}`, nth = volley.get(cast) || 0;
+    volley.set(cast, nth + 1);
     const a = actorOf(slot), sp = petSpiceK('defesa', el2, k2);  // el2: o segundo elemento que entrou no poder (o tempero do arcano), ou null
-    if (a && time >= pt - .35 && time < pt) {  // o bichinho junta a força antes de soltar
-      things.push({ y: Math.round(a.y) + PET_S + 1, draw: () => petCharge(c, Math.round(a.x) + 12, Math.round(a.y) + PET_S - 1, el, (time - pt + .35) / .35, tick, el2, sp) });
+    if (a && time < pt) {  // o bichinho junta a força antes de soltar (uma vez só, mesmo no Leque)
+      if (!nth) things.push({ y: Math.round(a.y) + PET_S + 1, draw: () => petCharge(c, Math.round(a.x) + 12, Math.round(a.y) + PET_S - 1, el, (time - pt + .35) / .35, tick, el2, sp) });
       continue;
     }
-    if (time < pt || time >= pt + 1.3) continue;
+    if (time < pt) continue;
     const rb = d.reunion && px < 0 ? d.team[slot]?.bro : null, [gx0, gy0, gd] = rb != null ? [petReuX(W, rb), PET_REU_FOOT + 2] : aim(px, hops, pt, slot), pp = (time - pt) / 1.3;
     const tm = px >= 0 && byId.get(hops?.[0]), onBoss = px < 0 || !!(tm?.boss && PET_BOSS_ART[tm.kind]), sd = petHitSeed(pt, slot, 2);  // o chefão do lugar também é chefão
     const [ox, oy] = rb != null ? petBroSpread(W, rb, sd) : px < 0 ? petEventSpread(D, W, sd) : onBoss ? petTrackSpread(tm, gd, sd) : [0, 0], gx = gx0 + ox, gy = gy0 + oy;  // espalhado pelo corpo (`petSpread`)
@@ -12811,7 +12815,7 @@ function petDefenseDraw(c, W, t, things) {  // a rodada na cena: a entrada, a ca
     const from = el === 'raio' || !a ? null : petLayers.projectile(a.sprite, 2, fx, fy, flip)
       || [Math.round(fx) + (flip ? -5 : 5), Math.round(fy) - PET_S + 8];
     const ax = Math.round(gx), ay = Math.round(gy);
-    if (!petLive(`p${pt}:${slot}`, pt, time, 1.3, (c2, p2, tk2) => petVeil(c2, pk, c3 => petPowerFx(el, el2, sp)(c3, ax, ay, p2, tk2, ps, from, chain))))
+    if (!petLive(`p${cast}:${nth}`, pt, time, 1.3, (c2, p2, tk2) => petVeil(c2, pk, c3 => petPowerFx(el, el2, sp)(c3, ax, ay, p2, tk2, ps, from, chain))))
       things.push({ y: ay + 3, draw: () => petVeil(c, pk, c3 => petPowerFx(el, el2, sp)(c3, ax, ay, pp, tick, ps, from, chain)) });
   }
   // as habilidades da build (`petAbilityLayer`, o mesmo desenho da Arena e da Reunião): o pé de quem soltou, o alvo do tiro pelo
