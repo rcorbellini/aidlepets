@@ -155,6 +155,78 @@ const petScenery = (() => {
     return {water, air};
   }
 
+  function cavern(props) {
+    const pool = props.find(o => o.kind === 'cavepool');
+    const crystals = props.filter(o => o.kind === 'crystal');
+    function ground(c, t) {
+      c.save();
+      c.globalCompositeOperation = 'screen';
+      for (const o of crystals) {
+        const x = Math.round(o.x), y = Math.round(o.y);
+        const glow = c.createRadialGradient(x,y,1,x,y,19);
+        glow.addColorStop(0, x < 94 ? '#34fff2' : '#dc73ff');
+        glow.addColorStop(1, 'transparent');
+        c.globalAlpha = .31 + .12*Math.sin((t+o.r*5)/11);
+        c.fillStyle = glow; c.fillRect(x-19,y-19,38,38);
+      }
+      // A espuma fica nas duas soleiras. Os fios correm só dentro da queda.
+      c.fillStyle = '#bcffff';
+      for (const [x,y,h,w] of [[21,73,13,5],[14,92,21,7]]) {
+        for (let i=0; i<w; i++) {
+          c.globalAlpha = .32 + .18*Math.sin(t+i);
+          c.fillRect(x+i,y+(t*(2+i%2)+i*7)%(h-3),1,3);
+          c.fillRect(x+i-1,y+h+Math.round(Math.sin(t+i)),2,1);
+        }
+      }
+      for (let i=0; i<17; i++) {
+        c.globalAlpha = .46*Math.max(0,Math.sin(t/3+i*5));
+        c.fillRect(3+i*7%14,117+i*11%55,2+i%3,1);
+      }
+      const age = t-pool.sippedAt;
+      if (age>=0 && age<12) {
+        c.globalAlpha = 1-age/12;
+        for (let i=0;i<24;i++) {
+          const a=i*Math.PI/12;
+          c.fillRect(Math.round(pool.x-3+(2+age*.55)*Math.cos(a)),Math.round(pool.y+age*.24*Math.sin(a)),1,1);
+        }
+      }
+      c.restore();
+    }
+    const palette = {d:'#211932',v:'#574184',l:'#b499e8',g:'#ffe092',m:'#966eac'};
+    const bat = [
+      ['.......ll','..l..llvd','..d.lvvvd','.ddlvvvd','gddvvvvd','dddvvdvd','mvddvd.d','vd.d','d'],
+      ['','..l','..d...ll','.dd.llvvl','gddlvvvvvd','dddvvvdvvd','mvddvd..d','vd.d','d'],
+      ['','..l','..d','.dd','gddll','dddvvl','mvdvvvl','vddvdvvl','d.d.d.vd','.......d'],
+      ['','..l','..d','.dd','vdd','dvl','dvl','dvd','vd','d'],
+    ];
+    function air(c,t,moving) {
+      // O som dos passos antecipa o voo. O morcego volta à mesma estalactite.
+      const age = t-pool.arrivedAt;
+      const phase = moving ? (age>=0 ? age%256 : t%256) : 0;
+      const u = Math.min(1,phase/68), flight = Math.sin(Math.PI*u);
+      const x = Math.round(78-55*flight+13*Math.sin(2*Math.PI*u));
+      const y = Math.round(35+51*flight+5*Math.sin(4*Math.PI*u));
+      c.save(); c.translate(x,y);
+      if (u===0 || u===1) c.scale(1,-1);
+      for (const side of [-1,1]) {
+        c.save(); c.scale(side,1);
+        // Meia silhueta espelhada. A membrana dobra entre os dedos da asa.
+        const flying = u>0 && u<1;
+        const wing = flying ? [0,1,2,1][phase%4] : 3;
+        const rows = bat[wing];
+        for (let j=0; j<rows.length; j++) {
+          for (let i=0; i<rows[j].length; i++) {
+            const ink = palette[rows[j][i]];
+            if (ink) { c.fillStyle=ink; c.fillRect(i,j-5,1,1); }
+          }
+        }
+        c.restore();
+      }
+      c.restore();
+    }
+    return {ground,air};
+  }
+
   // A neve solta acompanha a rajada da chaminé. O lago continua firme para a defesa.
   function peak(props) {
     const find = kind => props.find(o => o.kind === kind);
@@ -290,6 +362,7 @@ const petScenery = (() => {
       props.push({kind: role, x: x * sx, y: y * sy, contact: [x * sx, y * sy],
         approach: approach && [approach[0] * sx, approach[1] * sy]});
     }
+    const cave = key === 'gruta' ? cavern(props) : null;
     const summit = key === 'pico' ? peak(props) : null;
     const woods = key === 'bosque' ? woodland(props) : null;
 
@@ -312,6 +385,7 @@ const petScenery = (() => {
       for (const p of mobile) part(c, p, moving ? t : null, 0);
       c.restore();
       if (moving) woods?.water(c, t);
+      if (moving) cave?.ground(c,t);
       summit?.ground(c, t, moving);
     }
     function draw(c, o, t, moving) {
@@ -388,7 +462,7 @@ const petScenery = (() => {
       c.restore();
       return true;
     }
-    return {props, ground, draw, path, painted, stall, air: forge?.air ?? woods?.air ?? summit?.air};
+    return {props, ground, draw, path, painted, stall, air: forge?.air ?? woods?.air ?? summit?.air ?? cave?.air};
   }
   // A Arena também pode estar aberta fora do mapa, inclusive com a animação parada.
   function whenReady(key, redraw) {

@@ -105,3 +105,15 @@ uv run --with playwright python scripts/qa_scene.py PASTA_DO_QA --place pico
 ```
 
 O ensaio verifica passagem, repouso, voo, reação, aproximação e interrupção. Compare com a [prévia do Pico](https://github.com/rcorbellini/asset-factory-aidlepets/blob/main/examples/pico.mp4).
+
+## Gruta
+
+A [receita da cascata](https://github.com/rcorbellini/asset-factory-aidlepets/blob/main/scenes/gruta.yaml) põe a água-marinha à esquerda e a ametista à direita. As duas têm máscara de oclusão, sombra e colisão só no apoio. Preserve o corredor central. Os cristais da parede continuam na pintura.
+
+A margem seca recebe os pés em (151, 754). Os anéis de cada gole surgem junto ao contato (99, 737). O morcego sai da estalactite, passa pelas quedas e volta. Com movimento reduzido fica pendurado. O ensaio verifica as duas passagens, os cinco destinos, o voo, o repouso e a interrupção dos gestos. Use uma conta de teste já na Gruta e compare com a [prévia](https://github.com/rcorbellini/asset-factory-aidlepets/blob/main/examples/gruta.mp4).
+
+```bash
+(cd ../asset-factory && PYTHONPATH=. uv run --frozen python scripts/painted_scene.py scenes/gruta.yaml runs/gruta)
+uv run python scripts/import_scene.py ../asset-factory/runs/gruta/bundle --place gruta
+uv run --with playwright python scripts/qa_scene.py PASTA_DO_QA --place gruta
+```
