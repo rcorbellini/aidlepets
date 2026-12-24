@@ -2013,6 +2013,8 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
             if st:
                 st["sk_hits"], st["sk_tgt"] = (st["sk_hits"] + 1, target["id"]) if st["sk_tgt"] == target["id"] else (1, target["id"])
             crit = (sure or st["sk_crit"] or rng.random() < f["crit"]) if st else rng.random() < f["crit"]
+            if arm_st[i] and t < arm_st[i]["hide"]:  # do breu (a Adaga), todo golpe é crítico
+                crit = True
             if st:
                 st["sk_crit"] = False
             crack = on(target, "crack")

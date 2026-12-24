@@ -806,7 +806,7 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
             casting[i] = "tiro" if sure else "cambalhota"
         elif f.get("sk_mode") == "furia" and t < f["sk_until"]:
             casting[i] = "furia"
-        crit = sure or f.get("sk_crit") or rng.random() < petpower.crit(f["crit"] + md(f, "crit"), 100 * f.get("crit_band", 0.0))
+        crit = sure or f.get("sk_crit") or on(f, "hide") or rng.random() < petpower.crit(f["crit"] + md(f, "crit"), 100 * f.get("crit_band", 0.0))
         f["sk_crit"] = False
         pierce = min(1.0, f.get("pierce", 0.0)) if crit else 0.0  # o crítico que atravessa (o lendário, a Ponta da Lança): a defesa segura menos
         base = edge(f, g) * (through(g["armor"] * (on(g, "crack") or 1.0) * (1 - pierce), False, f["dmg"]) if pierce else mitigate(g, False, f["dmg"]))

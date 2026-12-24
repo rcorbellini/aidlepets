@@ -26,6 +26,7 @@ QUALITY = {0: .8, 25: .9, 50: 1.0, 75: 1.1, 100: 1.2}  # a mesma variação dos 
 RUNGS = {25: 1, 50: 2, 75: 3, 100: 4}  # quantas armas o degrau seguinte da qualidade pede
 COST = .5  # a garra da habilidade, em vezes o preço do poder
 FIRST = 3.0  # os segundos até a primeira vez em cada vida
+BITE_CUT = .5  # a mordida do Garfo no chefão: a parte da cura dele que não entra
 GROW = .7  # o refino, a qualidade e o entalhe juntos, elevados a isto: do +0 ao +50 com a qualidade no 100, a habilidade vai a quase três vezes
 COVIL_CHANCE = .01  # a chance na primeira vitória da semana contra cada chefão do covil (o dono, 24/12/2026)
 
@@ -60,7 +61,7 @@ ARMS = {
     "vulto": {"boss": "sombra", "label": "Adaga do Breu", "skill": "Sumiço", "build": "golpe", "unit": "segundos", "v": 0.43,
               "cd": 15.0, "reach": 1.0, "colors": ("#12081f", "#3b1d5e", "#b79be0", "#c45aff"),
               "lore": "Cortada do escuro da Gruta; de dia, quase não se acha a lâmina.",
-              "text": "Some no breu: o golpe de ninguém o acha. O poder ainda acha."},
+              "text": "Some no breu, e do escuro todo golpe dele é crítico. O golpe não o acha; os chefões o perdem de vista, até no poder."},
     "onda": {"boss": "kraken", "label": "Tridente da Maré", "skill": "Onda", "build": "arcano", "unit": "parte", "v": 0.13,
              "cd": 13.0, "reach": 0.95, "push": 12.0, "secs": 3.0, "colors": ("#0b2b3f", "#1478a0", "#9be7ff", "#3ab4ff"),
              "lore": "O Kraken tinha oito. Este é o que ele deixou cair.",
@@ -110,18 +111,18 @@ FIELDS = {
     "trovao": {"arena": "Quando o alvo está parado, lento ou ao alcance do golpe.", "defesa": "Com um monstrinho ao alcance; pega os que andam juntos.",
                "chefoes": "Com o chefão ou as crias ao alcance."},
     "vulto": {"arena": "Quando alguém o alcança no golpe.", "defesa": "Quando os monstrinhos mordem nele e a vida cai. No Forte, ninguém morde ele: não sai.",
-              "chefoes": "Quando um chefão vem nele: o golpe não o acha, o poder ainda acha."},
+              "chefoes": "Quando está batendo e o chefão vem nele, ou o golpe da lore vai sair: ele some da mira, e nada o acerta."},
     "onda": {"arena": "Quando alguém o alcança.", "defesa": "Com dois ou mais ao alcance: joga todos para trás.", "chefoes": "Quando um chefão chega perto."},
     "sopro": {"arena": "Quando o alvo pode bater nele.", "defesa": "No que está mordendo ele. No Forte, não sai.",
-              "chefoes": "Quando o chefão vem nele ou num amigo perto."},
+              "chefoes": "Quando o chefão vem nele ou num amigo perto: o golpe de sempre e a arrancada param, o da lore não."},
     "raizes": {"arena": "Quando o alvo é de fugir ou de chegar.", "defesa": "Com um monstrinho que anda no chão ao alcance. Quem voa não sente.",
                "chefoes": "Quando o chefão corre atrás de alguém: ele não sai do lugar."},
     "gelo": {"arena": "Quando o alvo bate nele.", "defesa": "Com dois ou mais ao alcance: andam e mordem mais devagar. Quem voa não sente.",
              "chefoes": "Com o chefão ao alcance."},
-    "lingua": {"arena": "Quando quem mais ameaça está longe.", "defesa": "Chama para ele quem morde um amigo. No Forte, puxa de volta quem está mais perto do cristal.", "chefoes": "Quando o chefão vai num amigo: ele vem para cá."},
-    "vento": {"arena": "Quando o alvo está para soltar o poder.", "defesa": "Não sai: os monstrinhos não soltam poder.", "chefoes": "Quando o golpe da lore do chefão está para sair."},
+    "lingua": {"arena": "Quando quem mais ameaça está longe.", "defesa": "Chama para ele quem morde um amigo. No Forte, puxa de volta quem está mais perto do cristal.", "chefoes": "Quando o chefão vai num amigo: ele vem para cá, e depois volta para quem estava na mira."},
+    "vento": {"arena": "Quando o alvo está para soltar o poder.", "defesa": "Não sai: os monstrinhos não soltam poder.", "chefoes": "Quando o golpe da lore do chefão vai sair. O da Gosmatriz, o da Sombra e o do Sapo-rei o vento não desvia: não sai."},
     "veneno": {"arena": "Quando alguém chega perto.", "defesa": "Com um monstrinho perto.", "chefoes": "Com o chefão perto."},
-    "mordida": {"arena": "Com o alvo ao alcance, melhor em quem se cura.", "defesa": "Vai em quem se cura; o mordido não fecha a ferida.", "chefoes": "O chefão não se cura por alguns segundos."},
+    "mordida": {"arena": "Com o alvo ao alcance, melhor em quem se cura.", "defesa": "Vai em quem se cura; o mordido não fecha a ferida.", "chefoes": "No chefão que se cura, espera a hora da cura e corta metade dela."},
     "gosmas": {"arena": "Quando alguém bate nele.", "defesa": "Quando os monstrinhos mordem nele. No Forte, não sai.", "chefoes": "Quando o chefão vem nele."},
     "pisao": {"arena": "Quando alguém chega perto.", "defesa": "Com dois ou mais perto dele.", "chefoes": "Com o chefão perto: atordoa por pouco tempo, e cada vez menos."},
 }

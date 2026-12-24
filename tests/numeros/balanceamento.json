@@ -1564,11 +1564,12 @@
    "lore": "Cortada do escuro da Gruta; de dia, quase não se acha a lâmina.",
    "reach": 1.0,
    "skill": "Sumiço",
-   "text": "Some no breu: o golpe de ninguém o acha. O poder ainda acha.",
+   "text": "Some no breu, e do escuro todo golpe dele é crítico. O golpe não o acha; os chefões o perdem de vista, até no poder.",
    "unit": "segundos",
    "v": 0.43
   }
  },
+ "petarms.BITE_CUT": 0.5,
  "petarms.CEIL": 2.0,
  "petarms.COVIL_CHANCE": 0.01,
  "petarms.FIRST": 3.0,

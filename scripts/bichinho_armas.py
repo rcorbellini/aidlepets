@@ -2,6 +2,7 @@
 
     uv run python scripts/bichinho_armas.py duelo --lutas 6            # o um contra um da Arena no 400, as doze nos três pontos
     uv run python scripts/bichinho_armas.py defesa chefoes             # o muro e a vida tirada dos chefões
+    uv run python scripts/bichinho_armas.py efeito                     # cada arma em cada chefão: os usos e o que ela fez mesmo
     uv run python scripts/bichinho_armas.py duelo --armas trovao --mexe trovao.v=1.2
 
 Os três **pontos** são os da vida de uma arma: `nova` (+0, qualidade 0), `meio` (+15, qualidade 50) e `perfeita` (+50, qualidade
@@ -140,7 +141,57 @@ def bosses(pool, a) -> None:
                     + f" | mais em {top} {by[top]:+.0f}%, menos em {min(by, key=by.get)} {min(by.values()):+.0f}% | {falls:.2f} quedas", flush=True)
 
 
-PARTS = {"duelo": duel, "defesa": defense, "chefoes": bosses}
+# o que a régua do efeito conta de cada arma, na unidade dela (`log["arma efeito:…"]` de `petreunion.fight`): os segundos em que a
+# arma mexeu mesmo no irmão, ou o tanto do golpe que ela tirou (em vidas de quem a leva), ou o dano (em segundos do dano dele)
+EFFECT = {"vulto": ("vulto", "s sumido"), "onda": ("onda", "s de passos"), "sopro": ("sopro", "s sem bater"), "raizes": ("raizes", "s preso"),
+          "gelo": ("gelo", "s de golpe"), "lingua": ("lingua", "s chamado"), "vento": ("vento", "vidas"), "veneno": ("veneno", "s de dano"),
+          "mordida": ("mordida", "s de dano"), "gosmas": ("gosmas", "vidas"), "trovao": ("trovao", "s de dano"), "pisao": ("pisao", "s atordoado")}
+
+
+def _effect(args):
+    """Uma arma num chefão: quantas vezes saiu por luta e o que ela fez, na sala de três (tanque, golpe e arcano), com a arma num só."""
+    import bichinho_chefoes_habilidades as H
+    from cardline import petdefense, petlair
+    from cardline import petreunion as R
+    place, ctx, build, arm, seeds = args
+    team = []
+    for k, b in enumerate(E.BUILDS):
+        row, st, items = AB.make(**dict(E.cell(b, "mare", LEVEL), seed=11 + k, **({"arm": arm} if b == build else {})))
+        team.append((R.brawler(row, st, items, AB.NOW, place, False, "covil") if ctx == "covil" else R.brawler(row, st, items, AB.NOW, place, True))
+                    | {"awake": True, "auto_k": 0})
+    me = next(k for k, b in enumerate(E.BUILDS) if b == build)
+    bros, aim = H.brothers(place, ctx if ctx in ("reuniao", "furia") else "evento")
+    event = R.solo_event(place, {"keys": []}, 1, False) if ctx == "evento" else None
+    if ctx == "covil":
+        event = R.solo_event(place, {"keys": []}, 1, False, R.lair_ref(petlair.level(160)) | {"rounds": petlair.ROUNDS})
+    elif ctx == "rainha":
+        event = R.solo_event(place, {"keys": []}, 1, False, None, ["folha", petdefense.QUEEN_IMMUNE]) | {"fresh": petdefense.QUEEN_IMMUNE}
+    unit = {"vidas": team[me]["hp_max"], "s de dano": R.dps(team[me])}.get(EFFECT[arm[0]][1], 1.0)
+    uses, got, cut = 0, 0.0, 0.0
+    for s in range(seeds):
+        log = R.fight([dict(p) for p in team], [aim] * 3, [False] * 3, bros, f"efeito:{ctx}:{place}:{s}", 1.0, event=event)["log"]
+        uses += log["arma:" + arm[0]]
+        got += log["arma efeito:" + EFFECT[arm[0]][0]] / unit
+        cut += log["arma efeito:cura cortada"]
+    return uses / seeds, got / seeds, cut / seeds
+
+
+def effects(pool, a) -> None:
+    """A arma pega no chefão? Em cada um dos doze e em cada contexto: os usos por luta / o efeito por luta. O zero no efeito com uso é
+    garra jogada fora; o zero nos dois é a arma que não tem hora ali."""
+    from cardline import petdefense, petreunion
+    places = [x for x in petdefense.BOSSES if x in petreunion.ROLE_OF]
+    for ctx in a.contextos:
+        for build in a.builds:
+            print(f"== {ctx}, a arma no {build} ==\n{'':8}" + " ".join(f"{petdefense.BOSSES[x]['key'][:9]:>10}" for x in places), flush=True)
+            for key in a.armas:
+                got = list(pool.map(_effect, [(x, ctx, build, (key, a.pontos[-1]), a.sementes) for x in places]))
+                print(f"{key:8}" + " ".join(f"{u:4.1f}/{e:<5.2f}" for u, e, _ in got) + f"  {EFFECT[key][1]}", flush=True)
+                if key == "mordida":
+                    print(f"{'  cura':8}" + " ".join(f"{c:10.3f}" for *_, c in got) + "  pontos de vida que ele não fechou", flush=True)
+
+
+PARTS = {"duelo": duel, "defesa": defense, "chefoes": bosses, "efeito": effects}
 
 
 def main() -> None:
@@ -152,6 +203,8 @@ def main() -> None:
     p.add_argument("--lugares", type=lambda s: s.split(","), default=["pico", "bosque", "forte", "praca", "abismo"])
     p.add_argument("--sortes", type=int, default=6, help="os bichinhos de cada célula no muro")
     p.add_argument("--sementes", type=int, default=8, help="as sementes de cada luta de chefão")
+    p.add_argument("--contextos", type=lambda s: s.split(","), default=["evento", "covil", "reuniao", "furia", "rainha"], help="os da parte `efeito`")
+    p.add_argument("--builds", type=lambda s: s.split(","), default=["golpe", "tanque"], help="quem leva a arma na parte `efeito`")
     p.add_argument("--procs", type=int, default=14)
     p.add_argument("--mexe", action="append", default=[], help="ARMA.CAMPO=VALOR, só nesta rodada")
     a = p.parse_args()

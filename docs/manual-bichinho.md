@@ -517,7 +517,7 @@ sai sozinha na hora certa e gasta 50% da garra de um poder. Conta como uma peça
 | Arma | Chefão | O que faz | Força no +0, qualidade 50 | Recarga |
 |---|---|---|---|---|
 | Cetro do Trovão | Ave-trovão Gigante | Raio do céu: Chama um raio no ponto do alvo: cai um instante depois e pega quem estiver em volta. Quem anda rápido sai de baixo. | 0,8 segundos do dano dele em cada um | 15 s |
-| Adaga do Breu | Sombra Faminta | Sumiço: Some no breu: o golpe de ninguém o acha. O poder ainda acha. | 0,4 s sumido | 15 s |
+| Adaga do Breu | Sombra Faminta | Sumiço: Some no breu, e do escuro todo golpe dele é crítico. O golpe não o acha; os chefões o perdem de vista, até no poder. | 0,4 s sumido | 15 s |
 | Tridente da Maré | Kraken | Onda: Uma onda empurra quem está em volta e deixa todos com os passos pesados. | 13% de passos mais pesados | 13 s |
 | Sopro Engarrafado | Dragão de Brasa | Baforada: Uma baforada no rosto do alvo: por um instante, ele não consegue bater. | 0,4 s sem bater | 14 s |
 | Cajado de Raízes | Ent Ancião | Raízes: Raízes sobem do chão e prendem quem está em volta do alvo no lugar. | 0,6 s presos | 14 s |
@@ -551,15 +551,15 @@ chefão da última frente que cair) e o **covil**, com 1% de chance na primeira 
 
 Quando cada uma sai:
 - **Cetro do Trovão:** na Arena, quando o alvo está parado, lento ou ao alcance do golpe. Na defesa, com um monstrinho ao alcance; pega os que andam juntos. Nos chefões, com o chefão ou as crias ao alcance.
-- **Adaga do Breu:** na Arena, quando alguém o alcança no golpe. Na defesa, quando os monstrinhos mordem nele e a vida cai. No Forte, ninguém morde ele: não sai. Nos chefões, quando um chefão vem nele: o golpe não o acha, o poder ainda acha.
+- **Adaga do Breu:** na Arena, quando alguém o alcança no golpe. Na defesa, quando os monstrinhos mordem nele e a vida cai. No Forte, ninguém morde ele: não sai. Nos chefões, quando está batendo e o chefão vem nele, ou o golpe da lore vai sair: ele some da mira, e nada o acerta.
 - **Tridente da Maré:** na Arena, quando alguém o alcança. Na defesa, com dois ou mais ao alcance: joga todos para trás. Nos chefões, quando um chefão chega perto.
-- **Sopro Engarrafado:** na Arena, quando o alvo pode bater nele. Na defesa, no que está mordendo ele. No Forte, não sai. Nos chefões, quando o chefão vem nele ou num amigo perto.
+- **Sopro Engarrafado:** na Arena, quando o alvo pode bater nele. Na defesa, no que está mordendo ele. No Forte, não sai. Nos chefões, quando o chefão vem nele ou num amigo perto: o golpe de sempre e a arrancada param, o da lore não.
 - **Cajado de Raízes:** na Arena, quando o alvo é de fugir ou de chegar. Na defesa, com um monstrinho que anda no chão ao alcance. Quem voa não sente. Nos chefões, quando o chefão corre atrás de alguém: ele não sai do lugar.
 - **Lança de Gelo:** na Arena, quando o alvo bate nele. Na defesa, com dois ou mais ao alcance: andam e mordem mais devagar. Quem voa não sente. Nos chefões, com o chefão ao alcance.
-- **Chicote-Língua:** na Arena, quando quem mais ameaça está longe. Na defesa, chama para ele quem morde um amigo. No Forte, puxa de volta quem está mais perto do cristal. Nos chefões, quando o chefão vai num amigo: ele vem para cá.
-- **Catavento do Grifo:** na Arena, quando o alvo está para soltar o poder. Na defesa, não sai: os monstrinhos não soltam poder. Nos chefões, quando o golpe da lore do chefão está para sair.
+- **Chicote-Língua:** na Arena, quando quem mais ameaça está longe. Na defesa, chama para ele quem morde um amigo. No Forte, puxa de volta quem está mais perto do cristal. Nos chefões, quando o chefão vai num amigo: ele vem para cá, e depois volta para quem estava na mira.
+- **Catavento do Grifo:** na Arena, quando o alvo está para soltar o poder. Na defesa, não sai: os monstrinhos não soltam poder. Nos chefões, quando o golpe da lore do chefão vai sair. O da Gosmatriz, o da Sombra e o do Sapo-rei o vento não desvia: não sai.
 - **Agulha das Dunas:** na Arena, quando alguém chega perto. Na defesa, com um monstrinho perto. Nos chefões, com o chefão perto.
-- **Garfo do Abismo:** na Arena, com o alvo ao alcance, melhor em quem se cura. Na defesa, vai em quem se cura; o mordido não fecha a ferida. Nos chefões, o chefão não se cura por alguns segundos.
+- **Garfo do Abismo:** na Arena, com o alvo ao alcance, melhor em quem se cura. Na defesa, vai em quem se cura; o mordido não fecha a ferida. Nos chefões, no chefão que se cura, espera a hora da cura e corta metade dela.
 - **Frasco de Gosma:** na Arena, quando alguém bate nele. Na defesa, quando os monstrinhos mordem nele. No Forte, não sai. Nos chefões, quando o chefão vem nele.
 - **Marreta do Colosso:** na Arena, quando alguém chega perto. Na defesa, com dois ou mais perto dele. Nos chefões, com o chefão perto: atordoa por pouco tempo, e cada vez menos.
 

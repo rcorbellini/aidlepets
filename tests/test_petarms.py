@@ -246,3 +246,58 @@ def test_migration_adds_the_arm_column_to_an_old_chest(tmp_path):
     con = db.connect(path)
     assert "arm" in {r["name"] for r in con.execute("PRAGMA table_info(pet_gear)")}
     assert con.execute("PRAGMA user_version").fetchone()[0] == db.SCHEMA_VERSION
+
+
+def boss_fight(key, place, pets=1, salt="teste", **over):
+    """Uma luta no chefão de evento de `place`, todos com a arma `key` (sem se atrapalhar), a perfeita."""
+    team = []
+    for i in range(pets):
+        row, st, items = AB.make(5 + i, element="mare", level=120)
+        item = [arm(key) | {"id": 9, "pet_id": 1, "source": "t", "refine": 50}] if key else []
+        p = petreunion.brawler(row, st, items + item, AB.NOW, place) | {"awake": True, "pet": i + 1}
+        if key:
+            p["arm"] = p["arm"] | {"slip": 0.0} | over
+        team.append(p)
+    spec = petdefense.BOSSES[place]
+    bro = {"k": 0, "place": place, "key": spec["key"], "label": spec["label"], "element": spec.get("element"), "role": petreunion.ROLE_OF[place],
+           "hp": petreunion.HP, "hp_max": petreunion.HP, "alive": True}
+    return petreunion.fight(team, [0] * pets, [False] * pets, [bro], salt, event=petreunion.solo_event(place, {"keys": []}, 1, False), record=True)
+
+
+def test_nothing_finds_the_pet_in_the_dark_and_every_blow_from_there_is_critical():
+    """O dono, 24/12/2026: a Adaga tira ele da mira do chefão, e ele continua batendo."""
+    crits = blows = hidden = 0
+    for place in ("pico", "vulcao", "praia", "cidadela", "gruta"):
+        rec = boss_fight("vulto", place)["replay"]
+        spans = [(a[0], a[0] + a[6]) for a in rec.get("arms", [])]
+        dark = lambda t: any(a + .15 < t < b - .15 for a, b in spans)  # noqa: E731
+        hidden += len(spans)
+        assert not [h for h in rec["hits"] if dark(h[0]) and h[2] != "veneno" and h[3]]  # o veneno já no corpo continua
+        shots = [s[3] for s in rec["shots"] if dark(s[0]) and s[3] in (0, 1)]
+        blows, crits = blows + len(shots), crits + shots.count(1)
+    assert hidden and blows and crits == blows
+
+
+def test_every_arm_that_comes_out_against_a_boss_does_something():
+    """A revisão de 24/12/2026: a arma que saía e não mudava nada gastava a garra à toa."""
+    for key in petarms.ARMS:
+        uses = effect = 0
+        for place in ("praia", "vulcao", "pico", "gruta", "abismo", "cidadela"):
+            log = boss_fight(key, place, pets=2)["log"]
+            uses += log["arma:" + key]
+            effect += log["arma efeito:" + key]
+        assert uses and effect > 0, key
+
+
+def test_the_wind_turns_the_powers_that_hurt_and_waits_in_the_ones_that_do_not():
+    for place in ("pantano", "praca", "gruta"):  # a língua, a ninhada e o escuro da Sombra não ferem
+        assert not boss_fight("vento", place)["log"]["arma:vento"]
+    for place in ("cidadela", "abismo", "dunas"):  # a arrancada, a boca e o veneno
+        assert sum(boss_fight("vento", place, salt=str(s))["log"]["arma efeito:vento"] for s in range(4)) > 0, place
+
+
+def test_the_bite_cuts_half_of_the_heal_and_the_poison_of_each_pet_runs_apart():
+    log = boss_fight("mordida", "praia")["log"]
+    assert log["arma efeito:cura cortada"] > 0 and log["cura:cura"] > 0
+    one, two = (boss_fight("veneno", "vulcao", pets=n)["log"]["arma efeito:veneno"] for n in (1, 2))
+    assert two > 1.3 * one
