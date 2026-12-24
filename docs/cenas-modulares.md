@@ -131,3 +131,17 @@ Com a conta de QA já na Pedreira, confira os dois volumes, a aproximação ao v
 uv run python scripts/import_scene.py ../asset-factory/runs/pedreira/bundle --place pedreira
 uv run --with playwright python scripts/qa_scene.py PASTA_DO_QA --place pedreira
 ```
+
+## Pântano
+
+A [receita do brejo](https://github.com/rcorbellini/asset-factory-aidlepets/blob/main/scenes/pantano.yaml) conserva o caminho entre as pontes. O tronco e os juncos encobrem quem passa atrás. As quatro pontas dos juncos oscilam com períodos diferentes e a base fica fixa. O papel `float` mantém o barco fora da colisão do passeio. Ele balança na água e responde à chegada do pet.
+
+Na margem esquerda os pés param em (166, 365) e a água responde em (111, 359). O sapo salta para a folha acima do baú quando o pet se aproxima. Sem movimento, fica na margem. A [prévia](https://github.com/rcorbellini/asset-factory-aidlepets/blob/main/examples/pantano.mp4) mostra a bebida e a visita ao barco.
+
+Com a conta de QA no Pântano, confira também o tronco, o abrigo nos juncos, a árvore, os cogumelos e a samambaia.
+
+```bash
+(cd ../asset-factory && PYTHONPATH=. uv run --frozen python scripts/painted_scene.py scenes/pantano.yaml runs/pantano)
+uv run python scripts/import_scene.py ../asset-factory/runs/pantano/bundle --place pantano
+uv run --with playwright python scripts/qa_scene.py PASTA_DO_QA --place pantano
+```
