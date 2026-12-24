@@ -468,7 +468,9 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
                                 "segundos o poder sai batendo sem parar (a garra enche no ritmo do centro, então a velocidade "
                                 "não o acelera); `every` é o preço da garra em golpes. `skill` é a habilidade do talento (null sem ela) e, no ataque, "
                                 "`total` e `meter` trazem o dano dela em `habilidade` (já contado em `golpe` e `arcano`), a parte que veio de golpe em "
-                                "`habilidade_golpe` e quantas vezes saiu em `habilidade_usos`. Na defesa ela não sai. A reprise vem dentro de "
+                                "`habilidade_golpe` e quantas vezes saiu em `habilidade_usos`. Na defesa só sai a do "
+                                "tanque (`skill.defends`): `habilidade_usos`, o que ela segurou em `habilidade_segurado` e o dano que ela deu em "
+                                "`habilidade_dano` (`devolvido` é só dos espinhos). A reprise vem dentro de "
                                 "`result`; nela, o golpe da habilidade tem um 6º campo em `shots`, a chave dela." + CHARGE_REPLAY),
     ("POST", "/api/pet/{pet_id}/cheer"): ("Outras contas", "Torcer por um bichinho", "Uma por dia em cada um."),
     ("POST", "/api/pet/{pet_id}/play"): ("Outras contas", "Brincar junto", "No mesmo lugar, uma vez por dia em cada par."),

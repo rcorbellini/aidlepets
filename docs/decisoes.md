@@ -3378,4 +3378,17 @@ O dono: "Professor Apito poderia separar os danos que conseguiu com a skill do t
   da Noite somam por aí. A luta não muda.
 - **O que conta:** o golpe inteiro dado com ela, não só o que ela acrescenta. A queima e a sangria continuam no efeito.
 - **Os campos de antes ficam:** `golpe` e `arcano` seguem com o total, para os bots; a página é que desconta.
-- **Ponto aberto:** no treino de defesa ele só se defende e a habilidade não sai, nem a do tanque.
+- **Ponto aberto:** no treino de defesa ele só se defende e a habilidade não sai, nem a do tanque. (Fechado no dia seguinte,
+  abaixo.)
+
+## A habilidade do tanque sai no treino de defesa (24/12/2026, pedido do dono)
+
+O dono, sobre a habilidade sair também no treino de defesa: "Sim do tanque também".
+
+- **O que muda:** ele continua sem bater, mas a Investida de pedra, o Brado e a Carapaça saem, na mesma regra da luta: a rede
+  escolhe a hora, e valem a garra, a recarga e o alcance. A garra enche no ritmo dos golpes que ele daria, mas nem o golpe nem
+  o poder saem (só apanhando ela quase não enchia, e a habilidade não saía). As do golpe, do arcano e do suporte seguem fora desse treino.
+- **O que ele mede:** quantas vezes saiu, o que ela segurou (a casca ou a guarda a mais) e o dano que ela deu. O atordoamento
+  da Investida aparece no dano levado, que cai, e não no segurado.
+- **O golpe que a casca segura inteiro** conta como acerto: sem isso, a esquiva sairia maior do que é.
+- **Só no treino:** a Arena, os chefões e a defesa do lugar não mudam.
