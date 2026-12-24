@@ -179,9 +179,14 @@ WOODLAND = """() => {
 }"""
 
 
-# A ponte precisa de vãos transparentes. O apoio da lanterna e o do boneco
-# ficam do lado da trilha. Teste a aproximação inclusive ao voltar do lago.
-PEAK = """() => {
+# Na Gruta e no Pico, teste a aproximação, a reação da fauna e a volta da água.
+VISIT = """place => {
+  const cave=place==='gruta';
+  const water=cave?'cavepool':'frozenpond';
+  const visits=cave ? [['agua',water],['aquecer','torch'],['cheirar','glowshroom'],
+                        ['explorar','crystal',0],['explorar','crystal',1]] :
+    [['explorar','snowman'],['explorar','cabin'],['agua',water],
+     ['aquecer','lamp'],['escalar','boulder'],['esconder','pine']];
   const {scene,props,W}=PET.layout, tick=PET.tick, random=Math.random;
   const objects=props.filter(o=>o.obj), contacts=props.filter(o=>o.approach);
   const before=contacts.map(o=>[o,o.arrivedAt,o.sippedAt]);
@@ -193,8 +198,8 @@ PEAK = """() => {
       return cv.toDataURL();
     };
     const result={
-      wings:flight(0,true)!==flight(90,true) && flight(0,false)===flight(90,false),
-      depth:objects.length===3 && objects.every(o=>{
+      wings:flight(0,true)!==flight(cave?32:90,true) && flight(0,false)===flight(90,false),
+      depth:objects.length===(cave?2:3) && objects.every(o=>{
         const a={x:o.x-12,y:o.y-26,rows:Array(24).fill('#'.repeat(24))};
         const obscured=()=>o.y>a.y+24 && petMaskCovers(o.mask,o.left,o.top,a)>PET_SEE_THROUGH;
         const covered=obscured(); a.y+=6;
@@ -202,29 +207,28 @@ PEAK = """() => {
       })
     };
     if (calmMotion()) return result;
-    for (const [act,kind] of [['explorar','snowman'],['explorar','cabin'],['agua','frozenpond'],
-                              ['aquecer','lamp'],['escalar','boulder'],['esconder','pine']]) {
+    for (const [act,kind,offset=0] of visits) {
       const near=props.filter(o=>PET_ACT_SPOTS[act].includes(o.kind));
-      const index=near.findIndex(o=>o.kind===kind);
+      const index=near.findIndex(o=>o.kind===kind)+offset;
       const a={x:82,y:124,habits:{acts:{[act]:1}}};
       const rolls=[0,.5,.5,(index+.5)/near.length];
       Math.random=()=>rolls.shift()??0;
       petPlan(a,W);
       const target=a.plan.prop;
       for (let i=0;i<650 && a.plan?.phase==='go';i++) { PET.tick++; petStep(a,W,true); }
-      const reached=a.plan?.phase==='do' && target.kind===kind &&
+      const reached=a.plan?.phase==='do' && target===near[index] && target.kind===kind &&
         Math.hypot(a.x-a.plan.x,a.y-a.plan.y)<=(target.approach?2:4);
-      if (kind==='snowman') {
+      if (kind===(cave?water:'snowman')) {
         target.arrivedAt=undefined;
-        const perched=flight(16,true);
-        target.arrivedAt=0;
-        result.startled=perched!==flight(16,true);
+        const moment=cave?100:16, perched=flight(moment,true);
+        target.arrivedAt=moment-16;
+        result.startled=perched!==flight(moment,true);
       }
       let gesture;
       for (let i=0;i<4;i++) { PET.tick++; gesture=petStep(a,W,true); }
       petStep(a,W,false);
-      result[kind]=!!(reached && gesture?.pose && !a.plan &&
-        (kind!=='frozenpond' || (gesture.pose==='drink' && target.sippedAt===PET.tick)));
+      result[kind+offset]=!!(reached && gesture?.pose && !a.plan &&
+        (kind!==water || (gesture.pose==='drink' && target.sippedAt===PET.tick)));
     }
     return result;
   } finally {
@@ -258,8 +262,8 @@ def run(root: Path, place: str):
                     timeout=15000,
                 )
                 result = page.evaluate(CHECK)
-                if place == "pico":
-                    result.update(page.evaluate(PEAK))
+                if place in ("gruta", "pico"):
+                    result.update(page.evaluate(VISIT, place))
                 if place == "bosque":
                     result.update(page.evaluate(WOODLAND))
                 if place == "vulcao":
