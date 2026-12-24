@@ -2,7 +2,7 @@
 
 **Dunas · Estudo 2** é a referência de acabamento para todo cenário novo ou revisto. A [base sem personagens](https://github.com/rcorbellini/asset-factory-aidlepets/blob/main/art/dunas/estudo-2.png) fixa a escala do detalhe, o contraste e a leitura dos planos. A [Praça](../cenarios-producao.md) continua sendo a referência das ações. Cada bioma conserva seus marcos, materiais, clima e cores.
 
-Na rodada de 24/12/2026, uma base foi aprovada, nove cenários já interativos precisam de revisão visual e sete ainda precisam das duas etapas. O [checklist](../checklist-arte.md) mede a parte funcional. Uma base bonita não comprova passagem, movimento ou contato. Ter o tamanho correto também não garante o acabamento.
+Na rodada de 24/12/2026, Dunas e Praia têm base aprovada. Oito cenários já interativos precisam de revisão visual e sete ainda precisam das duas etapas. O [checklist](../checklist-arte.md) mede a parte funcional. Uma base bonita não comprova passagem, movimento ou contato. Ter o tamanho correto também não garante o acabamento.
 
 ## Como ler as pranchas
 
@@ -29,7 +29,6 @@ As seis pranchas registram a situação antes da troca das Dunas e o estudo esco
 | Lugar | O que ajustar na pintura | O que preservar na troca |
 | --- | --- | --- |
 | Bosque | A grade já coincide. Clarear a passagem, agrupar as sombras da copa e tirar pontilhado da relva. | Carvalho, pinheiros, frutos, correnteza, libélula e margem do poço. |
-| Praia | A grade já coincide. Limpar o grão da areia, quebrar a espuma em faixas e agrupar as folhas em leques. | Barco, cinco gomos do coqueiro, gaivota, 16 quadros de maré e dois pontos de banho. |
 | Geleira | A separação de claros e escuros já ajuda. Simplificar fraturas e fazer o arco dominar a neve ao fundo. | Placas flutuantes, rocha, cristais, cascatas e reação do pinguim. |
 
 ![Bosque, Praia e Geleira](lote-3.webp)
@@ -64,9 +63,15 @@ O terceiro quadro mostra as **Dunas anteriores**, para comparar com o último qu
 
 Nas **Dunas**, a curva da areia orienta o olhar sem disputar espaço com os pés. Os recortes mais fortes ficam no portal, na vegetação e na margem. A luz do alto à esquerda dá volume às ruínas. Levar essa relação de formas para gelo, água e relva, sem repetir a paleta do deserto. A [montagem do oásis](../cenas-modulares.md#dunas) conserva a base em repouso.
 
+## Praia aprovada em 24/12/2026
+
+![Praia no Estudo 2 com os quatro adultos](praia-estudo-2.png)
+
+Compare com o centro da terceira prancha. A areia agora tem faixas de luz e a espuma acompanha a curva da enseada. A sombra do coqueiro foi encurtada junto aos pés do Mino. Preservamos os cinco leques, o barco, a pedra, a estrela, a concha, a gaivota e os 16 quadros da maré. Os dois banhos acompanham a nova espuma. Consulte a [receita e os ensaios](../cenas-modulares.md#reproduzir-a-praia).
+
 ## Próxima rodada
 
-Começar pela **Praia**, que já usa a grade correta e permite comparar areia, espuma e folhagem. Depois revisar Praça, Pântano e Pico, onde o excesso de textura compete mais com os pets. Trabalhar um lugar por vez. A ordem sugerida pode mudar.
+Seguir pela **Praça**, depois Pântano e Pico, onde o excesso de textura compete mais com os pets. Trabalhar um lugar por vez. A ordem sugerida pode mudar.
 
 1. Guardar o quadro anterior, listar verbos, apoios e rotas. Desenhar uma nova base com o marco do lugar. Reduzir a pintura anterior em lote mantém o ruído e desloca os contatos.
 2. Comparar anterior, proposta e Dunas em tamanho real. Conferir as quatro idades. Mostrar a base com e sem elenco e esperar aprovação antes de separar peças.

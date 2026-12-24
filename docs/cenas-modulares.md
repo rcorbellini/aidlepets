@@ -60,13 +60,15 @@ uv run --with playwright python scripts/qa_scene.py PASTA_DO_QA --place dunas
 
 ## Reproduzir a Praia
 
+A [receita aprovada](https://github.com/rcorbellini/asset-factory-aidlepets/blob/main/scenes/praia-estudo-2.yaml) usa uma guia própria de 376 × 600 com 64 cores. A sombra encurtada do coqueiro fica na areia. O casco e a corda formam uma peça. O tronco, os cinco leques, a concha, a estrela e a pedra têm recortes próprios. A maré dura dois segundos, com 16 quadros a 8 Hz. O quadro inicial conserva o desenho da água em repouso.
+
 ```bash
-(cd ../asset-factory && uv run --frozen asset-bundle examples/praia --recipe scenes/praia.yaml)
-uv run python scripts/import_scene.py ../asset-factory/examples/praia/bundle --place praia
+(cd ../asset-factory && PYTHONPATH=. uv run --frozen python scripts/painted_scene.py scenes/praia-estudo-2.yaml /tmp/enseada)
+uv run python scripts/import_scene.py /tmp/enseada/bundle --place praia
 uv run --with playwright python scripts/qa_scene.py PASTA_DO_QA --place praia
 ```
 
-O cenário vem de scenes/praia.yaml com seed 813. O barco, a concha e a estrela servem à exploração, a palmeira ao cochilo e a pedra à escalada. Os dois contatos pond indicam a chegada no raso. O bichinho atravessa a última faixa de espuma só no banho. O desenho de reserva conserva a espuma antiga. Não aplique essa segunda faixa sobre a maré do pacote.
+O pacote anterior de seed 813 serve somente para reproduzir a pintura histórica. O barco, a concha e a estrela servem à exploração, a palmeira ao cochilo e a pedra à escalada. Os dois contatos de banho ficam em (140, 120) e (242, 126) na grade da arte. Deixe-os sem apoio fixo para o pet dar o último passo na água. O ensaio de Natal verifica os dois pontos e a faixa turquesa. O bichinho atravessa a última faixa de espuma só no banho. O desenho de reserva conserva a espuma antiga. Não aplique essa segunda faixa sobre a maré do pacote.
 
 ## Pinturas do vale e da fronteira
 

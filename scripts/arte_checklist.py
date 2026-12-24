@@ -49,7 +49,7 @@ SCENES = {
     ),
     "praia": (
         "Dentro",
-        "Barco e palmeira encobrem o ator. Maré, folhas e gaivota. Banho nas duas margens e exploração do barco, concha e estrela.",
+        "[Enseada do Kraken](cenas-modulares.md#reproduzir-a-praia). Estudo 2 aprovado. Barco e palmeira encobrem o ator. Maré, folhas e gaivota. Banho nas duas margens e exploração do barco, concha e estrela.",
     ),
 }
 GESTURES = {
@@ -173,7 +173,7 @@ def render():
 
 **Dentro** indica que há prova do mínimo. **Fora** indica uma lacuna conhecida. **Conferir** reserva o item sem prova suficiente ou sem régua própria. Só marque a caixa depois da revisão. A caixa mede a régua mínima, não a aprovação final de estilo.
 
-Em cenários, “Dentro” mede interação e profundidade. O acabamento tem avaliação própria na [revisão dos 17 cenários](revisao-cenarios/README.md). Só as Dunas têm a base aprovada no Estudo 2. Próxima prova sugerida na Praia. Para cada rodada registre o material, a lacuna, a prova e a revisão. Atualize a avaliação em `scripts/arte_checklist.py` e rode `uv run python scripts/arte_checklist.py`. O teste confere a lista contra os catálogos.
+Em cenários, “Dentro” mede interação e profundidade. O acabamento tem avaliação própria na [revisão dos 17 cenários](revisao-cenarios/README.md). Dunas e Praia têm a base aprovada no Estudo 2. Próxima prova sugerida na Praça. Para cada rodada registre o material, a lacuna, a prova e a revisão. Atualize a avaliação em `scripts/arte_checklist.py` e rode `uv run python scripts/arte_checklist.py`. O teste confere a lista contra os catálogos.
 
 | Grupo | Dentro | Fora | Conferir | Total |
 | --- | ---: | ---: | ---: | ---: |"""

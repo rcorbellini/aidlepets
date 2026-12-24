@@ -4,6 +4,8 @@
 
 A direção aprovada é **Dunas · Estudo 2**. Para uma base nova ou revista, siga a [revisão visual](revisao-cenarios/README.md) e o [ensaio de produção](cenarios-producao.md). Use formas amplas e luz em planos, piso calmo e detalhes nas bordas. Desenhe em 376 × 600 para o campo lógico de 188 × 300. Cada bioma conserva suas cores e seu marco. As pinturas descritas nos registros anteriores documentam as versões existentes.
 
+Na [Praia](cenas-modulares.md#reproduzir-a-praia), a Enseada do Kraken recebeu a segunda base aprovada no Estudo 2. A maré fica em uma camada protegida da neve. O barco e o coqueiro encobrem o pet conforme a altura dos pés. A faixa de areia clara mantém a tinta do Kraken visível.
+
 Na [Geleira](cenas-modulares.md#geleira), o arco de gelo enquadra as cascatas. As placas de gelo e o pinguim se movem na lateral direita, fora do centro da defesa.
 
 No [Pântano](cenas-modulares.md#pântano), a névoa e os vagalumes ficam nas margens. A clareira entre as pontes continua livre para a defesa.
