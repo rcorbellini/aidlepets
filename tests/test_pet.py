@@ -9390,6 +9390,10 @@ def test_each_skill_fires_in_the_defense_and_against_the_bosses(skills_on, key):
                                record=True)
     assert reuniao["log"]["hab:" + key] >= 1
     assert any(s[1] == 0 and s[2] == key for s in reuniao["replay"]["skills"]) or key == "meteoro" and reuniao["replay"]["skills"]
+    if key == "leque":  # a cena recebe quem mais o poder pegou: um poder do Leque por alvo, sem repetir o principal
+        shots = {(s[0], s[1]): s[2] for s in reuniao["replay"]["shots"] if s[3] in (2, 5)}
+        area = reuniao["replay"]["area"]
+        assert any(x[4] for x in area) and all(x[3] > 0 and shots.get((x[0], x[1])) != x[2] for x in area)
     evento = petreunion.fight([dict(p) for p in room], [0] * 4, [False] * 4, [_bro("praia", 0)], f"t:{key}", 1.0,
                               event=petreunion.solo_event("praia", {"keys": []}, 1, False))
     if key == "leque":
