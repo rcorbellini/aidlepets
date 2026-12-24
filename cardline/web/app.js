@@ -6425,6 +6425,14 @@ function petArmSpan(ev) {  // de quando a quando o desenho desta linha aparece
 }
 const petArmUse = ev => !!PET_ARMS[ev[2]] && ev[6] > 0;  // a linha que é um uso (a queda do raio, com `dura` 0, é a segunda parte dele)
 const petArmHid = (log, i, time) => !!log?.some(ev => ev[1] === i && ev[2] === 'vulto' && time >= ev[0] && time < ev[0] + ev[6]);  // sumido no breu agora
+function petArmDim(log, i, time) {  // a opacidade do corpo de quem usa a Adaga, nos três campos: some em 0,12 s, fica em .3 e volta em 0,15 s depois do fim, debaixo da fumaça das duas pontas (de uma vez, piscava)
+  let k = 1;
+  for (const ev of log || []) if (ev[1] === i && ev[2] === 'vulto') {
+    const u = time - ev[0], after = u - ev[6];
+    if (u >= 0 && after < .15) k = Math.min(k, 1 - .7 * Math.min(1, u / .12, 1 - after / .15));
+  }
+  return k;
+}
 function petArmBolt(c, x0, y0, x1, y1, tk, k) {  // o raio do Cetro, grosso, na rampa do elemento: o contorno, a cor, o claro e o miolo branco, com dois galhos
   const n = Math.max(3, Math.round((y1 - y0) / 9)), pts = [[x0, y0]];
   for (let i = 1; i <= n; i++) pts.push([x0 + (x1 - x0) * i / n + (i < n ? ((i * 7 + tk * 3) % 9) - 4 : 0), y0 + (y1 - y0) * i / n]);
@@ -6710,8 +6718,8 @@ function petArmRows(things, c, time, tick, o) {  // as armas da luta agora
     if (F.near) put(y + 7, F.near);
     if (F.air) put(997, F.air);
     if (!petArmUse(ev) || !at) continue;
-    const pop = time - (key === 'pisao' && !calm ? t : span[0]), z = soft ? 1 : 2;  // o ícone da arma que sobe em cima de quem usou, nas cores dela, e o nome embaixo da cena para o seu (no Pisão, só no baque: antes, a marreta no alto já é ela)
-    if (pop >= 0 && pop < 1.4) things.push({ y: 999, draw: () => petArmIcon(c, key, x - 6 * z, Math.max(2, top - 12 * z - 7 - (calm ? 0 : Math.round(Math.min(1, pop / .25) * 5))), z) });
+    const pop = time - (key === 'pisao' && !calm ? t : span[0]), z = soft ? 1 : 2;  // o ícone da arma que sobe em cima de quem usou, nas cores dela, e o nome embaixo da cena para o seu (no Pisão, só no baque: antes, a marreta no alto já é ela; no Sumiço, por baixo dos golpes: o crítico sai do escuro bem ali)
+    if (pop >= 0 && pop < 1.4) things.push({ y: key === 'vulto' ? 997 : 999, draw: () => petArmIcon(c, key, x - 6 * z, Math.max(2, top - 12 * z - 7 - (calm ? 0 : Math.round(Math.min(1, pop / .25) * 5))), z) });
     if (o.mine?.(i) && o.seen && !o.seen.has(`ar${t}:${i}`)) { o.seen.add(`ar${t}:${i}`); petBanner(`${A.skill}!`); }
   }
 }
@@ -13659,19 +13667,20 @@ function petDraw() {  // um quadro da cena: o chão, as coisas e os bichinhos, d
       // Na beira da bacia e diante do ramo, desenha o contato por cima da peça que ele toca.
       const touching = mod.intent?.role === 'giver' && ['reach', 'pause', 'enjoy'].includes(mod.intent.phase)
         && ['laranja', 'agua'].includes(mod.intent.target.kind) && (mod.intent.phase === 'reach' || !mod.intent.other);
+      const dim = rp && !fallen ? petArmDim(rp.arms, slot, now) : 1, dark = dim < 1;  // no breu (a Adaga), o corpo quase não se vê e nada em volta dele o entrega: a aura, as asas, o rastro e o brilho param
       const depth = touching ? Math.max(foot, mod.intent.target.prop.y + 1) : foot;
       if (!mod.hide && (a.me || mod.intent || (atPost && !fallen))) visibleActors.push({ x, y, foot: depth, rows: frames[fi], flip });
       things.push({ y: depth, draw: () => {
         if (lamp && !mod.hide && !fallen) petLamp(c, x + 12, ly, lamp, a.me);
         c.globalAlpha = .22; petDisc(c, '#000', Math.round(a.x) + 12, Math.round(a.y) + PET_S - 1, petShadowR(frames[fi]), 1); c.globalAlpha = 1;
         const bx = x + (name === 'attack' && !fx && !life && stride % 2 ? (flip ? -2 : 2) : 0);  // o tranco do ataque
-        const trophy = cup && !mod.hide && !fallen && petTrophyBack(c, a.sprite.modular ? null : frames[fi],
+        const trophy = cup && !mod.hide && !fallen && !dark && petTrophyBack(c, a.sprite.modular ? null : frames[fi],
           bx, y, Math.round(a.x) + 12, Math.round(a.y) + PET_S - 1, flip, ph);
         mod.back?.(c, x, y, W, top);
-        if (a.sprite.veil && !mod.hide && !fallen) petAround(c, a, bx, y, top, ph, 'back', flip);  // a aura ou as asas compradas: a parte de trás
+        if (a.sprite.veil && !mod.hide && !fallen && !dark) petAround(c, a, bx, y, top, ph, 'back', flip);  // a aura ou as asas compradas: a parte de trás
         if (mod.alpha) c.globalAlpha = mod.alpha;
         if (fallen) c.globalAlpha = .45;
-        else if (atPost && petArmHid(D?.data.replay.arms, slot, petDefTime())) c.globalAlpha = .3;  // sumido no breu (a Adaga)
+        else if (dim < 1) c.globalAlpha = dim;  // sumido no breu (a Adaga)
         if (!mod.hide) {
           const modularPose = cue?.pose || (fallen ? 'defeat' : name === 'walk' && a.plan?.act === 'correr' ? 'run' : name);
           const elapsed = cue?.elapsed ?? (gesture ? (mod.elapsed ?? mod.intent?.elapsed ?? 0) : petLayers.age(a, modularPose, ph * 125));
@@ -13690,12 +13699,12 @@ function petDraw() {  // um quadro da cena: o chão, as coisas e os bichinhos, d
         c.globalAlpha = 1;
         mod.front?.(c, x, y, W, top);
         if (mod.intent) petIntentFruit(c, W, a, mod.intent);
-        if (a.sprite.veil && !mod.hide && !fallen) petAround(c, a, bx, y, top, ph, 'front', flip);
-        if (a.sprite.shiny && (t + (a.me ? 0 : a.id * 7)) % 40 < 6) petShine(c, x, y, (t + (a.me ? 0 : a.id * 7)) % 40);
-        if (a.sprite.aura && !calmMotion()) petAura(c, x, top, a.sprite.aura, t + (a.me ? 0 : a.id * 13));
-        if (!calmMotion() && !mod.hide) PET_RARITY_FX[a.sprite.rarity]?.(c, x, y, top, ph);
-        if (cup && !mod.hide && !fallen) petTrophyFront(c, x, top, ph, a.sprite, y, flip);
-        if (a.sprite.trail && !mod.hide) petTrail(c, a, x, y, t);
+        if (a.sprite.veil && !mod.hide && !fallen && !dark) petAround(c, a, bx, y, top, ph, 'front', flip);
+        if (a.sprite.shiny && !dark && (t + (a.me ? 0 : a.id * 7)) % 40 < 6) petShine(c, x, y, (t + (a.me ? 0 : a.id * 7)) % 40);
+        if (a.sprite.aura && !dark && !calmMotion()) petAura(c, x, top, a.sprite.aura, t + (a.me ? 0 : a.id * 13));
+        if (!calmMotion() && !mod.hide && !dark) PET_RARITY_FX[a.sprite.rarity]?.(c, x, y, top, ph);
+        if (cup && !mod.hide && !fallen && !dark) petTrophyFront(c, x, top, ph, a.sprite, y, flip);
+        if (a.sprite.trail && !mod.hide && !dark) petTrail(c, a, x, y, t);
         if (wl && !mod.over && !calmMotion() && wt % 90 < 8) petGlyph(c, PET_GLYPHS[wl > 0 ? 'note' : 'sweat'], x + 20, top - 4, wl > 0 ? '#2a7de1' : '#4aa3df');  // o que ele acha do tempo
         const me = !a.me && (a.card?.bond >= 2 || a.card?.rival) && PET.actors.get('me');
         if (me && !life?.over && Math.hypot(me.x - a.x, me.y - a.y) < 64) {  // o parceiro e o rival, perto do seu
@@ -14620,6 +14629,7 @@ function petReuBros(D, W, time, tick) {  // os três neste quadro: o corpo pinta
   const z = PET_H > 108 ? 1.1 * PET_BOSS_GROW : W >= 240 ? 1.5 : 1.05 * PET_BOSS_GROW, dirs = PET.reuDir ||= {};  // na cena baixa do computador, 1,5 (não 1,25 × 1,3): a Ave-trovão e a Rainha passavam do alto
   const fury = (R?.bros || []).some(b => b.down) || (rp.bro_downs || []).some(([t]) => t <= time);
   const pets = d.team.map((f, i) => f.awake ? petReuPet(P, i, time) : null);
+  const sight = pets.map((p, i) => p && !petArmHid(rp.arms, i, time) ? p : null);  // quem está no breu (a Adaga) some da vista deles: ninguém se vira para ele
   const ev = !R && rp.bros.length === 1 ? S.pet?.pet?.scene?.boss : null;  // o chefão de evento sozinho na luta solta: o elemento, o nome e o momento dele
   // a Rainha das Doze: ela mesma no campo, com a cabeça da forma da rodada na frente (`petQueenFree`), e a imunidade pela hora
   // de verdade (o segundo da rodada mais o começo dela); a troca de cabeça na frente de quem olha acende o anel
@@ -14656,11 +14666,11 @@ function petReuBros(D, W, time, tick) {  // os três neste quadro: o corpo pinta
     }
     // para onde olha: o alvo do golpe dele (o de agora ou o que vem), ou o bichinho de pé mais perto
     let tx = null;
-    petReuWin(rp.hits, time - .5, time + .4, ([, src, kind, got]) => { if (src === k && kind !== 'veneno' && got[0] && pets[got[0][0]]) tx = pets[got[0][0]].x; });  // o pingo do veneno não vira o corpo
-    petReuWin(rp.dashes, time - .5, time + .6, ([, dk, , , x1]) => { if (dk === k) tx = x1; });
+    petReuWin(rp.hits, time - .5, time + .4, ([, src, kind, got]) => { if (src === k && kind !== 'veneno' && got[0] && sight[got[0][0]]) tx = sight[got[0][0]].x; });  // o pingo do veneno não vira o corpo
+    petReuWin(rp.dashes, time - .5, time + .6, ([, dk, , , x1, , i]) => { if (dk === k && (i == null || sight[i])) tx = x1; });
     if (B.skill === 'escuro') petReuWin(rp.hits, time - PET_DV_BITE.fed, time + PET_DV_BITE.early, ([, src, kind, got]) => { if (src === k && kind === 'escuro' && got[0] && pets[got[0][0]]) tx = pets[got[0][0]].x; });  // da isca até o pedaço chegar, ele olha para quem mordeu (o golpe de sempre em outro, no meio, virava a lanterna para o outro lado)
     if (preyAt && meal.st !== 'scare') tx = preyAt.x;  // na refeição, para quem ela come
-    if (tx == null) { let best = 1e9; pets.forEach(p => { if (p && !p.fall) { const dd = Math.hypot(p.x - s.x, p.y - s.y); if (dd < best) { best = dd; tx = p.x; } } }); }
+    if (tx == null) { let best = 1e9; sight.forEach(p => { if (p && !p.fall) { const dd = Math.hypot(p.x - s.x, p.y - s.y); if (dd < best) { best = dd; tx = p.x; } } }); }
     const dir = dirs[k] = petFaceDir(s.x, tx, dirs[k] ?? (k < 1 ? 1 : -1));
     const left = s.hp / 100, ph = left > 2 / 3 && !fury ? 1 : left > 1 / 3 ? 2 : 3;
     const sunk = ['some', 'escuro'].includes(B.skill) ? petSombraSunk((rp.hides || []).filter(h => h[1] === k).map(h => [h[0], h[2]]), time) : 0;
@@ -15504,7 +15514,7 @@ function petReuFreeDraw(c, W, t, things) {  // a rodada da Reunião solta na cen
       continue;
     }
     let near = null, best = 1e9;
-    d.team.forEach((f, i) => { const p = foot(i); if (p && !D.fallen.has(i)) { const dd = Math.hypot(p[0] - x, p[1] - y); if (dd < best) { best = dd; near = p; } } });
+    d.team.forEach((f, i) => { const p = foot(i); if (p && !D.fallen.has(i) && !petArmHid(rp.arms, i, time)) { const dd = Math.hypot(p[0] - x, p[1] - y); if (dd < best) { best = dd; near = p; } } });
     const f0 = calm ? 0 : (tick + s.j * 3) % 8, cv = petMonster('gosma', null, null, f0, 'gosma', dens), dir = near && near[0] < x ? -1 : 1;
     const kj = petReuKey(s.track, time), left = kj < 0 ? 1 : s.track[kj][3], born = time - s.born;
     let hitAt = null, hitK = 0;  // o golpe do bichinho chega nela 0,25 s depois de sair
@@ -15649,7 +15659,7 @@ function petReuFreeDraw(c, W, t, things) {  // a rodada da Reunião solta na cen
     if (q < 0 || q > (soak ? .7 : .45)) return;
     const hit = aimAt(g, Math.min(time, st + .25), petHitSeed(st, i, 0));
     if (!hit) return;
-    const sk = g < 10 ? PET_ON_BOSS.shot : 1;  // no irmão, o golpe no véu; na cria, como no monstrinho
+    const sk = g < 10 && !petArmHid(rp.arms, i, st) ? PET_ON_BOSS.shot : 1;  // no irmão, o golpe no véu; na cria, como no monstrinho; o que sai do breu (a Adaga), cheio: o corpo sumiu, e o golpe é o que se lê
     const [tx, ty] = hit, flip = petFaceDir(fx, tx, a.flip ? -1 : 1) < 0;
     const [sx, sy] = petLayers.projectile(a.sprite, kind === 1 ? 1 : 0, fx, fy, flip) || [fx + (flip ? -5 : 5), fy - PET_S + 11];
     if (soak) {  // voa como sempre; no toque, em vez do estouro do elemento, a ponta afunda, a pele ondula e o ar sobe (`petGosmaSoak`), andando com ela
@@ -15888,7 +15898,7 @@ function petReuFreeDraw(c, W, t, things) {  // a rodada da Reunião solta na cen
     if (q < 0) return;
     for (const i of who) {
       const m = mid(i), a = actorOf(i);
-      if (!m || !a || D.fallen.has(a.id)) continue;
+      if (!m || !a || D.fallen.has(a.id) || petArmHid(rp.arms, i, time)) continue;
       things.push({ y: q < .6 ? 996 : Math.min(l.fy, m[1] + 9) - .3, draw: () => petReuLink(c, l.mx, l.my, m[0], m[1], ink, tick >> 1, q < .6) });
     }
   });
@@ -15933,7 +15943,7 @@ function petReuFreeDraw(c, W, t, things) {  // a rodada da Reunião solta na cen
     const l = L[k], q = time - dt;
     if (!l || l.gone || l.s.down != null) return;
     const a = actorOf(i);
-    if (q < -.2 && a && !D.fallen.has(a.id) && l.B.key !== 'avetrovao') { const [ax, fy] = foot(i), tp = top(i); things.push({ y: 997, draw: () => petReuAim(c, ax, fy, tp, (q + .65) / .45, tick) }); }  // a mira do pulo que bate; o mergulho da Ave-trovão não bate (10/12/2026): só o deslocamento
+    if (q < -.2 && a && !D.fallen.has(a.id) && !petArmHid(rp.arms, i, time) && l.B.key !== 'avetrovao') { const [ax, fy] = foot(i), tp = top(i); things.push({ y: 997, draw: () => petReuAim(c, ax, fy, tp, (q + .65) / .45, tick) }); }  // a mira do pulo que bate; o mergulho da Ave-trovão não bate (10/12/2026): só o deslocamento
     if (q >= -.2 && q < .15) {  // o salto: a Ave-trovão deixa o raio no caminho, o Grifo as linhas de vento e as penas; os outros, as cópias do corpo na cor deles
       const [sx, sy] = pt(x0, y0).map(Math.round), [ex, ey] = pt(x1, y1).map(Math.round), u = Math.min(1, (q + .2) / .2), key = l.B.key;
       if (key === 'avetrovao' || key === 'grifo') { const ghost = l.Q ? petQueenCv(l.Q.front, l.Q.back, l.z, 0, l.Q.phase, l.dir, true, 2) : petBossCv(key, l.z, 0, l.ph, l.dir, key === 'avetrovao' ? 4 : true, true, tick, l.v.el ?? null); things.push({ y: 995, draw: () => (key === 'grifo' ? petGrifoDash : petAveDash)(c, ghost, sx, sy, ex, ey, u, tick) }); }
@@ -24255,7 +24265,7 @@ function openArena(f, opt = {}) {  // a luta da arena: a reprise em tempo real (
       const hop = won && !calmMotion() ? -((tick >> 1) % 2) * 2 : 0, sx = fx - 12, sy = fy - PET_S + hop, top = figure ? fy - figure.top + hop : sy + petTopRow(x.sprite);
       things.push({ y: fy, draw: () => {
         c.globalAlpha = down ? .25 : .6; petDisc(c, team.colors[i], fx, fy, 8, 2); c.globalAlpha = .22; petDisc(c, '#000', fx, fy - 1, figure ? figure.shadow : petShadowR(frame), 1);
-        c.globalAlpha = down && !over ? .45 : !over && petArmHid(R.arms, i, time) ? .3 : 1;  // sumido no breu (a Adaga), quase não se vê
+        c.globalAlpha = down && !over ? .45 : over ? 1 : petArmDim(R.arms, i, time);  // sumido no breu (a Adaga), quase não se vê
         const cup = x.trophy && !figure && !(down && !over);  // o campeão da Arena: a aura de ouro também na luta
         const trophy = cup && petTrophyBack(c, x.sprite.modular ? null : frame, sx, sy, fx, fy - 1, flip, tick);
         if (figure) figure.draw(c, fx, fy + hop, pose, tick, flip, opt.mode, time - hurtAt[i]);

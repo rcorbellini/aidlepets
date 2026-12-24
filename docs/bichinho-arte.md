@@ -1561,6 +1561,10 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
   arma; **onde há dano (o raio, o veneno e a mordida), é a do elemento do bichinho**. A forma de cada uma:
   - **Raio do céu:** a nuvem junta em cima do ponto, a sombra cresce e o anel fecha até a hora; o raio grosso cai com o clarão
     e deixa o chão chamuscado. **Sumiço:** o breu fecha em bolos, ele quase some e ficam os dois olhos roxos.
+    O corpo apaga em 0,12 s e volta em 0,15 s debaixo da fumaça das duas pontas (`petArmDim`, o mesmo nos três campos; de uma vez,
+    piscava). Na luta dos chefões (24/12/2026, a Adaga o tira da mira), sumido: o chefão e as crias não se viram para ele, o laço do
+    chamado e a mira do pulo o largam, e a aura, as asas, o rastro e o brilho dele param. **O golpe que sai do breu é o que se lê:**
+    sem o véu de `PET_ON_BOSS.shot` e por cima do ícone da Adaga, com o número amarelo do crítico de sempre, sem efeito novo.
   - **Onda:** o anel de água com altura e crista de espuma, a poça no pé e a água escorrendo. **Baforada:** a puxada de ar, o
     cone de fogo em quatro camadas e as chamas em quem levou. **Raízes:** quatro arcos grossos com broto que cruzam o corpo.
   - **Chão gelado:** a placa com a beira de cristais, as pontas que furam no começo e o gelo no pé. **Puxão:** a língua
