@@ -206,6 +206,9 @@ está (o dono: "a landing page tá boa, não mexe nela").
   - **A ficha e a cena nunca mudam de lugar** (o dono, 24/12/2026: "a coluna dos menus ali não pode fica mudando de lugar"). A
     árvore dos talentos abre embaixo, na largura toda (`#pet-tree`), e a coluna da Ficha mostra os pontos, o "Ver a árvore",
     o poder e os combos. Com ela aberta, as colunas param no pé da cena e rolam por dentro. Vale a partir de 960 px.
+    **Com a árvore aberta, a ficha e a cena rolam com a página:** presas no alto, elas cobriam os talentos (o dono, 24/12/2026:
+    "quando da scroll em cima dos talentos fica tudo errado"). O que fica preso (`sticky`) na grade segue até o fim dela, por
+    cima das linhas de baixo. Ao pôr algo embaixo da cena, confira a tela rolada, e não só o topo.
   - **Todo filho do `#pet-content` precisa de lugar na grade:** no computador ele é `display: contents`, e quem fica sem lugar
     cai na primeira vaga. Foi assim que o Chat subiu para cima da ficha e empurrou a cena (23/12/2026). Tela nova entra numa
     `.petcol`. Confira em 1600, 1920 e 2560 px, com as sub-abas de Mais e a de Talentos.

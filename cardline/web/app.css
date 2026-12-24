@@ -2497,6 +2497,8 @@ dialog.dlg.petcalldlg { width: min(540px, calc(100vw - 24px)); }
   .pettallwide.pet-talent-open .petcolpane { flex: 1; min-height: 0; overflow-y: auto; margin: -3px -6px 12px; padding: 3px 6px 6px; scrollbar-width: thin; }
   .pettallwide.pet-talent-open .petcolpane:empty { display: none; }
   .pettallwide #pet-top { position: sticky; top: 12px; }
+  /* a árvore abre embaixo das duas: presas no alto, a ficha e a cena cobriam os talentos na rolagem (o dono, 24/12/2026) */
+  .pettallwide.pet-talent-open #pet-top, .pettallwide.pet-talent-open #pet-side { position: static; }
   .pettallwide .petcard.pettall { background: none; border: 0; box-shadow: none; }
   .pettallwide .pettall .petscene { border-radius: 22px; box-shadow: 0 18px 40px rgb(0 0 0 / .35); }
   .pettallwide .pettall #pet-under:empty, .pettallwide .pettall #pet-head:empty { display: none; }
