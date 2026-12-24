@@ -2015,6 +2015,7 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
             if sk and blow:
                 p["sk_crit"] = False
             luck = rng.uniform(*petarena.LUCK) if blow else 1.0  # a sorte no dano do golpe, a da arena (o pacote 1)
+            splash_r = SPLASH_R * (petskills.avatar_radius(sk) if mode == "avatar" else 1.0)  # o raio do estouro, nos irmãos e nas crias
             if "kit" not in g:  # a cria: o golpe e o poder nela, e o poder pega as outras em volta
                 soak = next((b_["tune"].get("soak", 1.0) for b_ in B if b_["k"] == g["of"]), 1.0)  # o golpe afunda na gosma (`soak`)
                 mother = next((b_ for b_ in B if b_["k"] == g["of"]), None)
@@ -2025,8 +2026,8 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
                     basic = support.hit(i, ("cria", g["j"]), t, basic, partners(i))
                 amount = basic + (p["splash"] * pk if power else 0.0)
                 for s in S:
-                    if s["down"] is None and (s is g or (power and dist(s, g) <= SPLASH_R)):
-                        s["hp"] -= amount if s is g else p["splash"]
+                    if s["down"] is None and (s is g or (power and dist(s, g) <= splash_r)):
+                        s["hp"] -= amount if s is g else p["splash"] * pk  # a vizinha leva o tamanho do poder que saiu, como na arena e na defesa
                         if s["hp"] <= 0:
                             s["down"] = t
                             log["crias no golpe" if s is g else "crias na área"] += 1
@@ -2102,8 +2103,8 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
                         rec["meals"].append([round(g["meal"]["start"], 1), g["k"], round(t, 1), "espantada"])
                     g["meal"] = None
                 for s in S:  # o poder em área limpa a ninhada em volta do alvo
-                    if s["down"] is None and dist(s, g) <= SPLASH_R + BOSS_R:
-                        s["hp"] -= p["splash"]
+                    if s["down"] is None and dist(s, g) <= splash_r + BOSS_R:
+                        s["hp"] -= p["splash"] * pk
                         if s["hp"] <= 0:
                             s["down"] = t
                             log["crias na área"] += 1
@@ -2124,7 +2125,7 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
             if power:
                 # O mesmo estouro alcança os irmãos vizinhos. Cada um sente o poder pela própria defesa.
                 for b in alive():
-                    if b is g or dist(b, g) > SPLASH_R * (petskills.avatar_radius(sk) if mode == "avatar" else 1.0) + BOSS_R:
+                    if b is g or dist(b, g) > splash_r + BOSS_R:
                         continue
                     edge_b = petarena.edge(p, b)
                     nearby = power_damage(b, size, edge_b, guard(b, p)) * gate("power", p, b)

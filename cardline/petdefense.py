@@ -2190,8 +2190,10 @@ BOSS_HP = 195.8  # pontos por aparição, calibrados em scripts/bichinho_evento_
 # cannons, que se vencem pelo golpe, caem mais devagar (o Grifo 1,030, era 1,068 e fica 1,037); a Lança atravessa a guarda, e os de
 # guarda alta caem mais depressa (o Kraken 0,967: 1,070 → 1,106; a Sombra 0,976: 1,102 → 1,129). Com esta vida, a queda volta à de
 # antes do pacote (o dono, 11/12: "o mesmo vale pra todo lugar")
+# 24/12/2026: a área do poder nas crias acompanha o tamanho do poder (a garra cheia do 400 solta dois), e as salas de verdade
+# derrubavam a Gosmatriz 4,6% mais depressa: 1,119 → 1,17 devolve o tempo de queda (o dono aprovou). Os outros onze não mudam
 EVENT_HP_K = {
-    "reigosma": 1.119, "dragao": 1.056, "kraken": 1.106, "ent": 1.083, "avetrovao": 1.059, "sombra": 1.129,
+    "reigosma": 1.17, "dragao": 1.056, "kraken": 1.106, "ent": 1.083, "avetrovao": 1.059, "sombra": 1.129,
     "saporei": 1.084, "mamute": 1.084, "escorpiao": 1.083, "grifo": 1.037, "devoradorrei": 1.050, "golem": 1.095,
 }
 
