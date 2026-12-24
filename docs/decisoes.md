@@ -3419,3 +3419,16 @@ medidas estão em `docs/bichinho-armas.md`.
   Baforada, o Catavento, a Mordida (que corta metade da cura, e não toda) e a Ferroada.
 - **Fica para depois:** as habilidades dos talentos que quase não saem na Arena (o Avatar), numa entrega separada; e a arma
   desenhada na mão do bichinho.
+
+## A Semana do Natal (24/12/2026, pedido do dono)
+
+O dono: "vamos criar essa semana o evento natalino [...] nos baús que eles abrem vão ficar com visual de presente e todo mapa vai
+ficar com clima de neve", registrado nos eventos em cada dia da semana, todo ano, e "uma aura do ateliê versão natalina" com o
+botão de resgatar gratuito.
+
+- **Quando:** a semana do 25 de dezembro, de segunda a domingo (`petnatal.week`). Com o 25 na segunda, abre na véspera.
+- **Só enfeite:** a neve é desenho. O tempo sorteado de cada lugar continua valendo no humor e no descanso, e os baús pagam o
+  mesmo. Trocar o tempo de verdade por neve pioraria a semana de quem é de brasa ou de folha.
+- **Uma arte só:** a neve se pinta por cima da arte de cada lugar (`petSnowOver`), então lugar novo já ganha a dele. A água e a
+  lava ficam à vista.
+- **O presente:** a aura Flocos de Natal, uma por conta, só na semana. Não se vende.

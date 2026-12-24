@@ -957,6 +957,19 @@ juntos), ele sai lendário.
 
 **Pelo token:** A Hora em `GET /api/pet/eventos` (`hora`: quando, os chefões e os lugares, a vida de cada um na de agora, `mine` com as quedas e a parte da conta, e a rota do ativo em `route`). `/api/pet/act`: `rota_hora` com os lugares na ordem, separados por vírgula (`vulcao,pico,praca`), e `sem_rota_hora` tira a rota.
 
+## A Semana do Natal
+
+_Todo ano: a neve, os presentes e a aura de graça._
+
+Todo ano, na semana do dia 25 de dezembro (de segunda a domingo, no horário de Brasília; se o 25 cai na segunda, começa na
+véspera), é a **Semana do Natal**: neva em todos os lugares e no mapa, e os baús da defesa e dos chefões viram presentes. É só
+enfeite: os prêmios são os de sempre, e o tempo de cada lugar continua valendo no humor.
+
+**O presente:** em **Lugares → Eventos**, o botão **Resgatar grátis** dá a aura **Flocos de Natal**, uma por conta. Ela
+fica com você depois do evento, para usar ou tirar no ateliê. Quem não resgatou espera o Natal seguinte.
+
+**Pelo token:** O bloco `natal` em `GET /api/pet` e `GET /api/pet/eventos` (null fora da semana). `/api/pet/act`: `estilo` com `resgatar:flocos_natal`.
+
 ## A Arena e a liga
 
 _Os desafios, a Arena contínua, a liga do dia e o troféu._

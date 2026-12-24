@@ -1197,6 +1197,12 @@
    "label": "Rastro de fagulhas",
    "price": 180
   },
+  "flocos_natal": {
+   "kind": "aura",
+   "label": "Flocos de Natal",
+   "price": 0,
+   "source": "o presente da Semana do Natal"
+  },
   "folhas": {
    "kind": "rastro",
    "label": "Rastro de folhas",
