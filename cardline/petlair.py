@@ -83,6 +83,12 @@ WEEK_BASE = .2
 # bateu, o mesmo que o Golem 141 pagou com 100%. Agora a parte fixa vale estar lá e o resto vem de bater (`cut`): as
 # quantidades e todas as chances (o item e o bônus da semana) vezes ela
 SHARE_FIXED = .5
+# o consolo de fuga (24/12/2026, a sugestão #84 da caixa): o grau novo que escapa depois da hora inteira pagava zero,
+# mesmo com 93% da vida tirada, enquanto o grau anterior caído instantâneo com 0% de participação pagava metade.
+# Quem chamou leva pó proporcional à vida tirada e à participação (`cut`), até esta parte do pó da vitória, uma vez
+# por grau por semana (a fuga repetida no mesmo grau não vira farm); sem item, pedra, relíquia, ovo, fragmentos ou
+# XP, e o grau seguinte continua fechado: subir exige a queda.
+ESCAPE_PART = .5
 X_LEVEL = FIRST + BASE_STEP * (TIERS - 1)  # o nível do X de antes (1.050): o objetivo da vida
 ROUNDS = 18  # a vida do grau: tantas rodadas (meia hora) do dano de quem segura o muro no nível dele, sozinho
 SIEGE_K = 16.0  # o dano de uma rodada no chefão, em vidas de monstrinho do nível do muro de quem bate (a mediana dos bichinhos ativos, 23/11/2026)
@@ -775,6 +781,32 @@ def queen_view(con: sqlite3.Connection, user_id: int, here: str, now: float) -> 
             "legend": [{"key": k, "label": petgear.RELICS[k]["label"], "build": petgear.RELICS[k]["build"], "text": petgear.RELICS[k]["text"]}
                        for k in petgear.LEGEND_RELICS],
             "up": up is not None and up["tier"] == 0}
+
+
+def escape_po(tier: int, removed: float, share: float) -> int:
+    """O pó do consolo de fuga de um grau novo (`ESCAPE_PART`): a parte da vitória (`NEW_PART`) vezes o teto da fuga,
+    a fração da vida tirada (`removed`, de 0 a 1) e a parte de quem chamou (`cut`)."""
+    return round(po(tier) * NEW_PART * ESCAPE_PART * min(1.0, max(0.0, removed)) * cut(share))
+
+
+def settle_escape(con: sqlite3.Connection, row: sqlite3.Row, place: str, tier: int, removed: float, share: float,
+                  ends_at: str) -> int:
+    """O chefão chamado foi embora sem cair: o consolo de fuga de quem chamou (`escape_po`), só no grau ainda não
+    vencido e uma vez por grau por semana. Devolve o pó pago (0 quando não há consolo)."""
+    spec = bosses()[place]
+    user_id = row["user_id"]
+    if tier <= _row(con, user_id, spec["key"])["best"]:
+        return 0
+    end = datetime.fromisoformat(ends_at)
+    monday = (end - timedelta(days=end.weekday())).replace(hour=0, minute=0, second=0, microsecond=0)
+    prior = con.execute("SELECT ends_at FROM pet_bosses WHERE owner = ? AND place = ? AND tier = ? AND done IS NULL"
+                        " AND ends_at < ?", (user_id, place, tier, ends_at)).fetchall()
+    if any(datetime.fromisoformat(p["ends_at"]) >= monday for p in prior):
+        return 0
+    dust = escape_po(tier, removed, share)
+    if dust:
+        petgear.give(con, user_id, "po", dust, "covil:fuga")
+    return dust
 
 
 def help_po(tier: int, share: float) -> int:

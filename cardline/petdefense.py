@@ -2613,8 +2613,12 @@ def collect_boss(con: sqlite3.Connection, row: sqlite3.Row, state: dict, now: fl
                 pet._event(con, row, "boss", f"A Rainha das Doze voltou a dormir {there}, com {left}% da vida: o time não a derrubou nas três horas.", now)
             elif hit["owner"] is not None:
                 from . import petlair
+                dust = (petlair.settle_escape(con, row, hit["place"], hit["tier"], 1 - hit["hp"] / hit["hp_max"],
+                                              boss_share(con, hit["slot"], hit["dmg"]), hit["ends_at"])
+                        if hit["owner"] == row["user_id"] else 0)  # o consolo de fuga, de quem chamou (a sugestão #84)
                 pet._event(con, row, "boss", f"{boss_the(BOSSES[hit['place']], cap=True)} foi embora {there} com {left}% da vida, no grau "
-                           f"{petlair.roman(hit['tier'])}: o time não derrubou na hora dele.", now)
+                           f"{petlair.roman(hit['tier'])}: o time não derrubou na hora dele."
+                           + (f" {row['name']} ganhou {dust} de pó de forja de consolo, pela vida tirada." if dust else ""), now)
             else:
                 pet._event(con, row, "boss", f"O {label} foi embora {there} com {left}% da vida: faltaram combos.", now)
         else:
