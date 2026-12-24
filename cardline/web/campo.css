@@ -678,3 +678,42 @@ header.top > nav.tabs { display: none !important; }
 .petqueenend .petnightchip.gold { color: var(--text); background: color-mix(in srgb, var(--rar-lendario) 34%, var(--panel)); box-shadow: inset 0 0 0 1.5px var(--ink); border-radius: 4px; }
 .petqueenend .petnightprize { align-items: flex-start; }
 .petqueenend .petnighthis { grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr)); }
+
+/* ---- a barra de habilidades, embaixo da cena da luta (23/12/2026) ----
+   Três encaixes: o poder do elemento, a habilidade dos talentos e a do item. A cor diz o estado: colorido com o aro âmbar,
+   pronto; escuro com o relógio e os segundos, recarregando; ardósia com o lilás subindo, juntando garra (o lilás é a cor da
+   barra de garra em cima dele); hachurado, vazio. A cena é mídia: iguais nos dois temas. */
+.petskills { position: absolute; z-index: 2; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 15px; line-height: 1; pointer-events: none; }
+#pet-arenaview .petarenabox { position: relative; }
+.petsk { position: relative; flex: none; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 4px; overflow: visible;
+  background: var(--bg); color: var(--ic); box-shadow: 0 0 0 2px #0c1f27, 0 0 0 4px #fffaf0, 0 0 0 6px #0c1f27, 0 9px 0 #0c1f27; cursor: pointer; pointer-events: auto; }
+.petsk .petico { position: relative; width: 27px; height: 27px; }
+.petsk > i { position: absolute; inset: 0; border-radius: 4px; pointer-events: none; }
+.petsk > b { position: absolute; inset: 0; display: grid; place-items: center; font: 30px/1 var(--pixel); color: #fff;
+  text-shadow: 0 2px 0 #0c1f27, 2px 0 0 #0c1f27, -2px 0 0 #0c1f27, 0 -2px 0 #0c1f27; }
+.petskfill { display: none; top: auto !important; height: var(--fill, 0%); background: #6b4fa8; box-shadow: inset 0 2px 0 #bb9af0; }
+.petskcd { background: conic-gradient(transparent calc(360deg - var(--cd, 0deg)), rgb(6 14 20 / .66) 0); }
+.petsk[data-st="pronta"] { box-shadow: inset 0 0 0 2px #ffcf6b, 0 0 0 2px #0c1f27, 0 0 0 4px #ffb23e, 0 0 0 6px #0c1f27, 0 9px 0 #0c1f27; }
+.petsk[data-st="ativa"] { filter: brightness(1.25); box-shadow: inset 0 0 0 3px #fff, 0 0 0 2px #0c1f27, 0 0 0 4px #ffb23e, 0 0 0 6px #0c1f27, 0 9px 0 #0c1f27; }
+.petsk[data-st="recarga"] .petico { opacity: .8; }
+.petsk[data-st="ativa"] :is(.petskcd, b) { display: none; }
+.petsk[data-st="garra"] { background: #2c3444; color: #aab4c6; }
+.petsk[data-st="garra"] .petskfill { display: block; }
+.petsk[data-st="caido"] { filter: grayscale(1) brightness(.6); }
+.petsk[data-st="vazia"] { background: repeating-linear-gradient(45deg, #1b2c34 0 4px, #263a43 4px 8px); color: #6d828a; }
+.petsk:focus-visible { outline: 3px solid #fff; outline-offset: 7px; }
+.petsktip { position: absolute; left: 50%; bottom: calc(100% + 16px); transform: translateX(-50%); z-index: 3; display: grid; gap: 4px; width: 236px; padding: 10px 12px;
+  border: 2px solid #0c1f27; border-radius: 6px; background: #fffaf0; color: #0c1f27; box-shadow: 0 3px 0 #0c1f27; font: 500 13px/1.35 var(--body); }
+.petsktip[hidden] { display: none; }
+.petsktip b { font: 22px/1 var(--pixel); }
+.petsktip small { font-size: 12px; color: #5b6b70; }
+.petsktip .petsksay { font-weight: 650; font-variant-numeric: tabular-nums; }
+@media (min-width: 561px) {  /* no tablet, o menu redondo fica embaixo da cena: a barra e o balão sobem */
+  .petscene:has(.pettallover .petdock) .petskills { bottom: 96px; }
+  .petscene:has(.pettallover .petdock):has(.petsk) .pettallsay { bottom: 164px; }
+}
+@media (min-width: 960px) {  /* a janela baixa corta o pé da cena: a barra gruda no pé da janela (o `clip` corta igual ao `hidden` e deixa grudar) */
+  .pettallwide .petcard.pettall, .pettallwide .pettall .petscene { overflow: clip; }
+  .pettallwide #pet-skills { position: absolute; inset: 0; z-index: 2; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 20px; pointer-events: none; }
+  .pettallwide #pet-skills .petskills { position: sticky; left: auto; bottom: 20px; transform: none; }
+}

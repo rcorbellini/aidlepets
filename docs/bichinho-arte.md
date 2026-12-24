@@ -1111,6 +1111,12 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
   âmbar. No celular, desde 22/12/2026, os cinco moram na barra flutuante de baixo, e a cena em pé fica livre (`docs/design.md`,
   "No celular, os cinco botões moram na barra flutuante"). As barras das necessidades são quadradinhos com contorno (`--meter`, coral quando baixa). A cena em si não
   mudou de tamanho nem de moldura.
+- **A barra de habilidades** (23/12/2026, o dono: "na parte de baixo da cena tivesse os ícones das skills (...) semelhante a um
+  World of Warcraft, que mostra o cooldown, se tá sem garra, talvez fique com uma cor diferente"). Três encaixes de 46 px no pé da
+  cena: o poder do elemento (`PET_POWER_ICONS`, 9×9, pelo que ele faz), a habilidade dos talentos (`PET_ABILITY_ICONS`) e a do
+  item, vazia até existir. O estado se lê pela cor: o aro âmbar é pronto; o relógio escuro com os segundos é a recarga; a ardósia
+  com o lilás subindo é a falta de garra (o lilás é só da garra, o mesmo da barra em cima dele); o aro branco e mais luz é em uso;
+  hachurado é vazio. Encaixe novo entra em `petSkillSlots`; a barra lê a reprise e não tem regra dela.
 - **A raridade nas listas é um cartão sólido** (22/12/2026, o dono, sobre a grade de comida: "só uma bordinha do lado e
   uma borda não sólida no restante não tá combinando em nada com estilo atual"). O item raro (`.prar`: a comida, a
   feira, o baú, a ficha, o rancho) é o mesmo cartão de papel do comum, com o contorno de tinta inteiro. O papel puxa a

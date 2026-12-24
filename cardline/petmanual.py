@@ -105,6 +105,10 @@ quem treinou pouca enche mais a cada golpe. Quem já solta um poder por golpe tr
 mostra de quantos em quantos segundos o poder sai. Na luta, a barra lilás abaixo da vida mostra a garra do bichinho. Ela
 enche conforme ele ganha carga e baixa quando solta o poder ou participa de um combo.
 
+Embaixo da cena da luta fica a **barra de habilidades** do seu bichinho: o poder do elemento, a habilidade dos talentos e um
+encaixe para a habilidade de item, que ainda não existe. Com o aro âmbar, está pronta; escura, com os segundos, está recarregando; cinza, com
+o lilás subindo, falta garra. Ela só mostra: quem decide a hora é ele. Toque num encaixe para ver o que ele faz.
+
 A comida rara de cada elemento: {_and([f"{rare[e]} ({EL[e]})" for e in pet.WHEEL])}."""
 
 

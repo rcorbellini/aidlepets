@@ -1566,3 +1566,16 @@ fica ao lado. As quatro bancas da Feira ocupam duas fileiras com corredor centra
 54 × 58 unidades por banca e acompanha a ampliação da cena. O baú, a chocadeira e os seis itens
 do Rancho têm posições próprias no gramado. As telas de viagem e dos minijogos mantêm suas proporções.
 Veja [Cenários modulares](cenas-modulares.md) para reproduzir os pacotes.
+
+### A barra de habilidades na cena, 23/12/2026
+
+Três encaixes no pé da cena da luta (`petSkillBar`, `.petskills`), na defesa, nos chefões, na Reunião e no ciclo ao vivo da
+Arena. No rancho e com ele dormindo, somem. As cores de cada estado estão em `docs/bichinho-arte.md`.
+
+- **É mostrador, não botão de ataque:** ele decide a hora. O toque abre uma etiqueta com o nome, de onde vem, o custo e o estado
+  de agora; tocar de novo, ou fora, fecha.
+- **O HTML só muda quando muda a habilidade.** O estado vai em `data-st` e em variáveis do CSS a cada quadro, para o toque e o
+  foco não se perderem.
+- **No computador, a barra gruda no pé da janela** quando ela é mais baixa que a cena: a cena usa `overflow: clip`, porque o
+  `hidden` prenderia o `sticky` dentro dela. No tablet, ela sobe para cima do menu redondo.
+- **A garra da reprise vai até um poder.** O Meteoro pede dois: o encaixe enche até a metade e só acende quando ele sai.

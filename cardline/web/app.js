@@ -6372,6 +6372,81 @@ function petAbilityLayer(things, c, log, time, tick, o) {
     if (o.mine?.(i) && o.seen && !o.seen.has(`an${t0}:${i}`)) { o.seen.add(`an${t0}:${i}`); petBanner(`${A.label}!`); }
   }
 }
+// -- a barra de habilidades (23/12/2026, o dono: "na parte de baixo da cena tivesse os ícones das skills que o personagem tá
+//    usando atualmente (...) semelhante a um World of Warcraft, que mostra o cooldown, se tá sem garra, talvez fique com uma
+//    cor diferente"). Três encaixes: o poder do elemento, a habilidade dos talentos e a do item, que ainda não existe e fica
+//    vazia. Só lê a reprise da luta (`charge` e `skills`), nada de regra aqui. Encaixe novo entra em `petSkillSlots`.
+const PET_POWER_ICONS = {  // 9×9, o poder de cada elemento pelo que ele faz (petpower.POWERS)
+  brasa: ['....#....', '...##....', '...###.#.', '.#.#####.', '.#######.', '####.####', '###...###', '.##...##.', '..#####..'],  // a Labareda: a chama com o miolo
+  mare: ['...####..', '..######.', '.###..##.', '.##....#.', '###......', '###......', '####...##', '#########', '#########'],  // a Onda que quebra
+  folha: ['.##...##.', '####.##..', '.##.##...', '...##.##.', '..##.####', '..##..##.', '...##....', '....##...', '.#######.'],  // o Cipó que sobe do chão, com as folhas
+  raio: ['....###..', '...###...', '..###....', '.######..', '...###...', '..###....', '..##.....', '.##......', '.#.......'],  // a Corrente
+  sombra: ['.#######.', '#########', '#..###..#', '#..###..#', '####.####', '.#######.', '..#.#.#..', '..#.#.#..', '.........'],  // a Maldição: a caveira
+  rocha: ['...###...', '..#####..', '.###.###.', '.##.####.', '.###.###.', '..##.##..', '.........', '##.#.#.##', '#.#...#.#'],  // o Tremor: a pedra rachada e o chão que salta
+  neutro: ['....#....', '....#....', '...###...', '#########', '.#######.', '..#####..', '..#####..', '.##...##.', '.#.....#.'],  // a Estrela
+};
+const petGarraCost = n => `${Number.isInteger(n) ? nint(n) : n === .5 ? 'meio' : petDec(n)} ${n > 1 ? 'poderes' : 'poder'} de garra`;
+function petSkillSlots(p) {  // o que ele leva para a luta: a chave do encaixe, o nome, o desenho, a cor e o texto do toque
+  const A = p.talents?.ability, o = A && (A.options.find(q => q.key === A.active) || A.options.find(q => q.chosen)), el = PET_POWER_ICONS[p.element] ? p.element : 'neutro';
+  return [
+    { slot: 'poder', on: true, label: p.power?.label || 'Poder', from: 'Poder do elemento', icon: PET_POWER_ICONS[el], bg: el === 'neutro' ? '#6b7280' : PET_EL[el][1], ink: '#ffffff', cost: 1, text: p.power?.text || '' },
+    A?.active && o ? { slot: 'habilidade', on: true, key: o.key, label: o.label, from: 'Habilidade dos talentos', icon: PET_ABILITY_ICONS[o.key], bg: '#14343f', ink: PET_ABILITY_INK[A.build], cost: o.garra, cd: o.cooldown,
+      text: `Recarga de ${Number.isInteger(o.cooldown) ? nint(o.cooldown) : petDec(o.cooldown)} s. ${o.garra ? `Gasta ${petGarraCost(o.garra)}.` : 'Abre sem gastar garra.'}` }
+      : { slot: 'habilidade', label: o?.label || 'Sem habilidade', from: 'Habilidade dos talentos', icon: o ? PET_ABILITY_ICONS[o.key] : PET_ICONS.cadeado, text: A?.reason || 'Invista num galho da árvore de talentos para destravar.' },
+    { slot: 'item', label: 'Encaixe vazio', from: 'Habilidade do item', icon: PET_ICONS.item, text: 'Nenhum item traz habilidade por enquanto.' },
+  ];
+}
+function petSkillCast(log, i, key, time) {  // o último uso dela até agora: [quando saiu, até quando o efeito dura]
+  for (let n = (log?.length || 0) - 1; n >= 0; n--) {
+    const ev = log[n], span = ev[1] === i && ev[2] === key && petAbilitySpan(log, n), A = PET_ABILITY[key];
+    if (!span || span[0] > time) continue;
+    const [t] = ev;
+    return [span[0], key === 'carapaca' ? span[2] : A.friend ? ev[5] ?? t + A.dur : A.dur ? ev[4] ?? t + A.dur : t + (A.guard || A.taunt || 0)];
+  }
+  return null;
+}
+function petSkillState(s, charge, log, i, time, down) {  // o estado de um encaixe agora: `st` (o visual), a garra (0 a 1), a recarga que falta e a frase
+  if (!s.on) return { st: 'vazia', fill: 0, left: 0, say: '' };
+  if (down) return { st: 'caido', fill: 0, left: 0, say: 'Ele caiu: volta a usar quando levantar.' };
+  const [at, garra, before] = charge, cast = s.key && petSkillCast(log, i, s.key, time);
+  const fill = s.cost ? Math.min(1, garra / s.cost) : 1, pct = `${Math.round(garra * 100)}%`;
+  if (s.slot === 'poder') {
+    // a garra gasta sem habilidade começando junto é o poder que saiu
+    const spent = before != null && time - at < .5 && !petAbilityStarts(log, at - .15, at + .15).some(([, who]) => who === i);
+    return { st: spent ? 'ativa' : fill >= .999 ? 'pronta' : 'garra', fill, left: 0, say: spent ? 'Saiu agora!' : fill >= .999 ? 'Pronto: sai no próximo golpe.' : `Juntando garra: ${pct}.` };
+  }
+  const left = cast ? Math.max(0, cast[0] + s.cd - time) : 0;
+  if (cast && time < Math.max(cast[1], cast[0] + .5)) return { st: 'ativa', fill, left, say: 'Em uso.' };
+  if (left > 0) return { st: 'recarga', fill, left, say: `Recarregando: ${Math.ceil(left)} s.` };
+  // a reprise guarda a garra até um poder. A habilidade que pede mais (o Meteoro) sai assim que junta: se não saiu, ainda falta
+  if (s.cost > 1 || fill < .999) return { st: 'garra', fill, left: 0, say: 'Sem garra: ainda juntando.' };
+  return { st: 'pronta', fill, left: 0, say: 'Pronta: ele solta na hora certa.' };
+}
+function petSkillBar(box, p, charge, log, i, time, down) {  // a barra na cena: o HTML só muda com as habilidades; o resto são classes e números, para o toque não se perder
+  if (!box) return;
+  if (!p || !charge) { patch(box, ''); return; }
+  const slots = petSkillSlots(p);
+  patch(box, `<div class="petskills" role="group" aria-label="${esc(`Habilidades de ${p.name}`)}"><div class="petsktip" role="status" hidden></div>${slots.map(s =>
+    `<button type="button" class="petsk" data-pet-skill="${s.slot}" aria-expanded="false" aria-label="${esc(`${s.from}: ${s.label}`)}" style="--bg:${s.bg || '#14343f'};--ic:${s.ink || '#8fa3a8'}"><i class="petskfill"></i>${petIcon(null, s.icon)}<i class="petskcd"></i><b class="num" aria-hidden="true"></b></button>`).join('')}</div>`);
+  const tip = box.querySelector('.petsktip');
+  let said = '';
+  slots.forEach((s, n) => {
+    const el = box.querySelectorAll('.petsk')[n], v = petSkillState(s, charge, log, i, time, down), open = PET.skillTip === s.slot;
+    if (el.dataset.st !== v.st) el.dataset.st = v.st;
+    el.style.setProperty('--fill', `${Math.round(v.fill * 100)}%`);
+    el.style.setProperty('--cd', `${s.cd ? Math.round(v.left / s.cd * 360) : 0}deg`);
+    const num = v.left > 0 ? String(Math.ceil(v.left)) : '', b = el.lastElementChild;
+    if (b.textContent !== num) b.textContent = num;
+    if (el.getAttribute('aria-expanded') !== String(open)) el.setAttribute('aria-expanded', open);
+    if (open) said = `<b>${esc(s.label)}</b><small>${esc(s.from)}</small><span>${esc(s.text)}</span>${v.say ? `<span class="petsksay">${esc(v.say)}</span>` : ''}`;
+  });
+  tip.hidden = !said;
+  patch(tip, said);
+}
+document.addEventListener('click', ev => {  // tocar num encaixe diz o que ele é; tocar de novo, ou fora, fecha
+  const b = ev.target.closest?.('[data-pet-skill]');
+  PET.skillTip = b && PET.skillTip !== b.dataset.petSkill ? b.dataset.petSkill : null;
+});
 const PET_COMBO_ORDER = ['neutro', 'brasa', 'folha', 'rocha', 'raio', 'mare', 'sombra'];
 function petComboKey(a, b) {  // o mesmo nome curto do servidor (`petpower.key`): "brasa+mare"
   const fix = e => PET_COMBO_ORDER.includes(e) ? e : 'neutro';
@@ -13126,7 +13201,10 @@ function petDraw() {  // um quadro da cena: o chão, as coisas e os bichinhos, d
         return a && [a.x + 12, a.y + PET_S - 1];
       }, i => D.data.team[i]?.element);
     }
-    else petHud2(petBannerText() || '');  // no rancho, só o nome do combo (sem a linha da defesa)
+    const mineAt = D ? D.data.team.findIndex(f => f.mine) : -1, sec = D ? petDefTime() : 0, self = D?.data.team[mineAt];
+    const inFight = self && sec >= (self.join ?? 0) && sec < (self.leave ?? Infinity);
+    petSkillBar($('#pet-skills'), p, inFight ? petChargeAt(D.data.replay.charge?.[mineAt], sec) : null, D?.data.replay.skills, mineAt, sec, !!D?.fallen?.has('me'));
+    if (!D) petHud2(petBannerText() || '');  // no rancho, só o nome do combo (sem a linha da defesa)
     things.push(...petLootThings(c, d, key, W, t));  // os baús do lugar: o caixote da defesa e a pilha das arcas dos chefões
     for (const a of PET.actors.values()) {
       const post = posts.get(a.id);
@@ -20309,7 +20387,7 @@ function petHatchHtml(d) {  // sem bichinho no rancho: derivar de uma pipeline, 
     ${d.hall.length || d.hall_eggs || d.legacy?.crystals ? petBichosHtml(d, { derive: false }) : ''}`;
 }
 const PET_CARD = `<section class="panel petcard"><div id="pet-head"></div>
-  <div class="petscene"><canvas id="pet-scene" width="96" height="${PET_H}" role="img"></canvas><canvas id="pet-fxl" class="petfxl" aria-hidden="true"></canvas><div class="petstalls" id="pet-stalls"></div><div class="pethud" id="pet-hud"></div><div id="pet-bossbar"></div><div id="pet-posts"></div>
+  <div class="petscene"><canvas id="pet-scene" width="96" height="${PET_H}" role="img"></canvas><canvas id="pet-fxl" class="petfxl" aria-hidden="true"></canvas><div class="petstalls" id="pet-stalls"></div><div class="pethud" id="pet-hud"></div><div id="pet-bossbar"></div><div id="pet-posts"></div><div id="pet-skills"></div>
     <div class="pethud pethudlow"><span class="pethudchip num" id="pet-hud2" role="status"></span></div><div class="pettallover" id="pet-over"></div></div>
   <div id="pet-arenaview" hidden></div><div id="pet-chat-extra"></div><div id="pet-under"></div></section>`;
 function petXpWatch(d) {  // compara a experiência com a última vista: o "+N XP" na cena e o "Nível N!" quando sobe
@@ -23623,7 +23701,7 @@ function openArena(f, opt = {}) {  // a luta da arena: a reprise em tempo real (
     <h2>${opt.title ? esc(opt.title) : opt.host ? `O ciclo de agora <small class="muted">${n} na areia</small>` : f.round ? `Rodada da arena <small class="muted">${n} na areia</small>` : `Arena: ${esc(names([0, 1]).replace(' e ', ' × '))}${n > 2 ? ` <small class="muted">e mais ${n - 2}</small>` : ''}`}</h2>
     ${opt.hps === false ? '' : `<div class="pethps petarenahps">${F.map((x, i) => x.endless ? '' : `<div class="pethp" data-i="${i}"><span><b><i class="petside" style="--c:${teams[0].colors[i]}"></i> ${esc(x.name)}</b><small class="num"></small></span>
       <span class="petstatbar"><i></i></span>${R.charge?.[i]?.length ? `<span class="petstatbar petchargebar" role="meter" aria-label="Garra de ${esc(x.name)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></span>` : ''}<small class="muted">${esc([petElement(x), x.power_label, ...(x.owner ? [`de ${petOwner(x.owner)}`] : [])].filter(Boolean).join(' · '))}</small></div>`).join('')}</div>`}
-    <div class="petlcd petarenabox" style="background:${PET_SCENES[place].ground[0]}"><canvas id="pet-arena" class="petarenacv" role="img" aria-label="${esc(opt.label || `A luta na arena entre ${names(F.map((_, i) => i))}`)}"></canvas></div>
+    <div class="petlcd petarenabox" style="background:${PET_SCENES[place].ground[0]}"><canvas id="pet-arena" class="petarenacv" role="img" aria-label="${esc(opt.label || `A luta na arena entre ${names(F.map((_, i) => i))}`)}"></canvas>${opt.host ? '<div class="petskillhost"></div>' : ''}</div>
     <p class="petsay" id="pet-fightline" role="status"></p>
     ${opt.meter ? '<div class="petmeter" id="pet-meter"></div>' : ''}
     ${opt.host ? '' : opt.note != null ? opt.note : `<p class="kvnote petwhere">A rede de cada um escolhe o jeito o tempo todo: avançar, guardar (segura metade do golpe; o poder passa), cercar (o poder sai um golpe antes) ou recuar. A cor embaixo de cada um é o lado: a aliança sai da personalidade e muda a cada luta, e quando só sobram aliados ela se desfaz${f.cycle ? ' (no ciclo da Arena, os times se refazem)' : ''}. Vence o último em pé.${f.revenge ? ' Foi uma revanche: não gastou o desafio do dia, e a vitória vale o dobro na liga.' : ''}</p>`}
@@ -23854,6 +23932,10 @@ function openArena(f, opt = {}) {  // a luta da arena: a reprise em tempo real (
       const dot = el.querySelector('.petside');
       if (dot.style.getPropertyValue('--c') !== team.colors[i]) dot.style.setProperty('--c', team.colors[i]);
     });
+    if (opt.host) {  // a barra de habilidades, só do ativo (a ficha de um morador não vem aberta)
+      const i = f.mine ?? -1, own = S.pet?.pet && F[i]?.pet === S.pet.pet.id && !over && !absent(i, time);
+      petSkillBar($r('.petskillhost'), S.pet?.pet, own ? charge?.[i] : null, R.skills, i, time, downSince(i, time) <= time);
+    }
     const say = line(time, team);
     if (say !== A.said) { A.said = say; $r('#pet-fightline').textContent = say; }
     if ($r('#pet-fightskip')) $r('#pet-fightskip').textContent = over ? 'Ver de novo' : 'Pular';
