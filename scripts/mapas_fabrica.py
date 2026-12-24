@@ -58,25 +58,6 @@ MAPS = {
             (24, 90),
         ],
     ),
-    "geleira": (
-        "b3fcff",
-        [(75, 46), (121, 61), (165, 129), (31, 179), (91, 230)],
-        [("frozenpond", 56, 143), ("icecrystal", 148, 95), ("pine", 131, 228)],
-        [
-            (85, 45),
-            (114, 45),
-            (159, 76),
-            (159, 117),
-            (146, 153),
-            (166, 187),
-            (114, 234),
-            (89, 261),
-            (44, 217),
-            (25, 161),
-            (44, 138),
-            (19, 102),
-        ],
-    ),
     "abismo": (
         "bb78ff",
         [(16, 88), (129, 52), (153, 65), (167, 191), (16, 221), (72, 27)],
@@ -270,7 +251,7 @@ if __name__ == "__main__":
     # Preserve as peças com profundidade ao reexportar as pinturas.
     from scripts.painted_scene import build as build_painted
 
-    for place in ("vulcao", "pico", "gruta", "pedreira", "pantano"):
+    for place in ("vulcao", "pico", "gruta", "pedreira", "pantano", "geleira"):
         source = build_painted(
             args.factory / f"scenes/{place}.yaml",
             args.output / place,
