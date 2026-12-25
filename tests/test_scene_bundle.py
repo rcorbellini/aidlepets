@@ -9,6 +9,7 @@ from functools import lru_cache
 from itertools import combinations
 from pathlib import Path
 
+import numpy as np
 import pytest
 from PIL import Image, ImageDraw
 
@@ -289,6 +290,11 @@ def test_every_expedition_room_is_painted_and_playable():
             assert how in ("", "folha", "oco", "ripas") and (name == "rochedo" or foot > trail), f"{name}: a peça passa na frente dele"
         assert all(kind in spots and 0 < x < 480 and trail - 32 <= y <= trail + 18 for kind, x, y in room["things"]), f"{name}: a coisa fica ao alcance dele"
         assert all(0 <= x < 480 and 0 <= y < 216 for x, y in room["lights"]), name
+        folder = ROOT / "docs/cenas/expedicao" / name
+        loose = [n for piece in json.loads((folder / "receita.json").read_text()).get("front", []) if piece.get("loose") for n in piece["layers"]]
+        if loose:  # a peça que se mexe deixa ver o que há atrás dela: o chão pintado, nunca um buraco
+            with Image.open(folder / "camadas.png") as layers, Image.open(folder / "atras.png") as behind:
+                assert (np.array(behind.convert("RGBA"))[..., 3][np.isin(np.array(layers), loose)] == 255).all(), name
     assert {name for name, room in pack["rooms"].items() if room["water"]} >= {*TRIP_ROOMS["ilha"]["sea"], "chegada", "pier"}  # o mar anda
     assert pack["rooms"]["riacho"]["streams"] and pack["rooms"]["fogueira"]["streams"]  # o riacho corre e o fogo queima
     ways = [how for *_, how in pack["rooms"]["ponte"]["front"]]

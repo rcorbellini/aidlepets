@@ -103,7 +103,8 @@ só é pedido quando alguém olha aquele desenho.
 **As salas são mais largas que a cena.** A pintura tem 240 unidades de largura e a cena do celular mostra umas 180. A variante da sala
 (0 a 2) só desloca o enquadramento, e a peça continua inteira. Uma peça da frente tem um papel (`as`): `folha` balança com o vento,
 `oco` esconde quem entra e nunca fica translúcida, e `ripas` são as tábuas que cedem onde ele pisa. Com `loose`, a peça sai também da
-pintura de baixo, para não ficar em dobro quando se mexe.
+pintura de baixo, e quem aparece atrás dela é o `atras.png` da sala: só os pixels do chão, copiados de um trecho limpo da mesma
+pintura. Espalhar a cor da beirada deixava blocos escuros à vista quando a folha ficava translúcida.
 
 **A tabela dos nomes manda no mapa.** O chão de cada lugar é um ponto em pixels da pintura (`PET_MAP` e `PET_MAP2`, no `petmap.js`):
 quem está lá fica de pé nele, o anel do chefão abre em volta e a placa vem logo embaixo. Mudou a pintura do mapa, confira os pontos.

@@ -254,14 +254,13 @@ def rooms(web=WEB):
         art, layer, plan = painting(path.parent)
         images, at = {}, {}
         moving = streams(art, layer, plan.get("moves", []), images, "m")
-        base = art.copy()
         for kind in ("water", "front"):
             for i, piece in enumerate(plan.get(kind, [])):
                 zone = np.isin(layer, piece["layers"])
                 images[f"{kind}-{i}"], at[f"{kind}-{i}"] = cutout(art, zone)
-                if piece.get("loose"):  # ela sai do lugar: atrás dela, a pintura continua
-                    base = pintada.spread(base, zone)
-        images["base"] = Image.fromarray(base).convert("RGBA")
+        images["base"] = Image.fromarray(art).convert("RGBA")
+        if any(piece.get("loose") for piece in plan.get("front", [])):  # a peça que se mexe sai de baixo, e o chão de trás dela aparece
+            images["base"].alpha_composite(open_rgba(path.parent / "atras.png"))
         sheet, rects = shelf(images, 1024)
         road, soil = (np.median(art[y0:y1].reshape(-1, 3), 0) for y0, y1 in ((138, 154), (170, 200)))
         out[name] = {"atlas": save(sheet, "salas", name, web), "base": rects["base"], "ground": [hexa(soil), hexa(road)],
