@@ -1,235 +1,231 @@
-"""Os lugares mantêm peças fixas e móveis depois de empacotados."""
+"""Cada lugar é a pintura e, por cima dela, o que se usa: as peças, os contatos e as camadas que ninguém vê."""
 
 import hashlib
 import importlib.util
 import json
+import math
+from functools import lru_cache
 from pathlib import Path
 
 import pytest
-from PIL import Image
+from PIL import Image, ImageDraw
 
 from cardline.pet import PLACES
+from cardline.petdefense import FORTS, LANES, SURV_LANES, SURVIVAL
 
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "cardline/web"
+CENTER = (188, 300)
+
+# O que os bichinhos usavam em cada lugar antes da pintura nova (25/12/2026). O dono: "precisa respeitar os objetos e
+# interações, pra continuar existindo, não pode ser uma imagem de background apenas".
+KEEP = {
+    "abismo": {"crystal", "glowshroom", "rock", "ribs"},
+    "arena": {"rack", "dummy", "barrel"},
+    "bosque": {"tree", "boulder", "rock", "berrybush", "pond", "fallenlog", "lamp", "bush", "fern"},
+    "campo": {"smash", "dummy", "fruittree", "tiles", "shieldwall", "hurdle", "pond"},
+    "cidadela": {"pillar", "statue", "flower"},
+    "dunas": {"sign", "boulder", "palm", "pond", "statue", "flower"},
+    "feira": {"flower", "crate", "tree"},
+    "forte": {"rack", "shieldwall", "dummy", "bench"},
+    "geleira": {"icecrystal", "boulder", "float", "frozenpond", "pine"},
+    "gruta": {"crystal", "cavepool", "glowshroom", "torch"},
+    "pantano": {"log", "bush", "float", "pond", "boat", "mushroom", "tree", "fern"},
+    "pedreira": {"blocks", "pile", "hoist", "tool", "minecart", "pickaxe"},
+    "pico": {"pine", "boulder", "railing", "cabin", "frozenpond", "snowman", "lamp"},
+    "praca": {"kiosk", "tree", "pond", "fountain", "flower", "statue", "bench", "rock", "fruittree"},
+    "praia": {"palm", "boat", "rock", "star", "shell", "pond"},
+    "rancho": {"hut", "well", "pethouse", "haystack", "garden", "pond", "tree"},
+    "vulcao": {"boulder", "obsidian", "bush", "minecart", "torch", "lava"},
+}
+# A pedra, a madeira e o ferro não balançam com o vento.
+FIRM = {"rock", "boulder", "obsidian", "crystal", "icecrystal", "statue", "pillar", "fountain", "well", "hut", "cabin", "kiosk", "bench",
+        "crate", "barrel", "rack", "dummy", "smash", "hurdle", "shieldwall", "blocks", "pile", "boat", "sign", "ribs", "fallenlog", "log"}
+every_place = pytest.mark.parametrize("place", sorted(PLACES))
 
 
-@pytest.mark.parametrize("place", sorted(set(PLACES) - {"praca"}))
-def test_scene_bundle(place):
+def script(name):
+    spec = importlib.util.spec_from_file_location(name, ROOT / f"scripts/{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def catalog():
+    return json.loads((WEB / "petbundles.js").read_text().split(" = ")[1].strip(";\n"))
+
+
+@lru_cache(None)
+def scene(place):
     folder = WEB / "scenes" / place
-    registry = json.loads(
-        (WEB / "petbundles.js").read_text().split(" = ")[1].strip(";\n")
-    )
-    manifest = folder / registry[place]
-    plan = json.loads(manifest.read_text())
-    atlas = folder / plan["atlas"]
-    for path in (atlas, manifest):
-        assert hashlib.sha256(path.read_bytes()).hexdigest()[:16] in path.name
-    assert "praca" not in registry
-    if place in {"praia", "bosque"}:
-        assert plan["size"] == [376, 600]
-        assert len(plan["stream"]["frames"]) == 16
-    else:
-        assert plan["instances"]
-        assert plan["size"] == ([376, 600] if place == "dunas" else [1024, 1536])
-        assert plan["rects"]["terrain"][2:] == plan["size"]
-        objects = {
-            name
-            for name, _, _ in plan["instances"]
-            if plan["assets"][name]["role"] != "glow"
-        }
-        if place == "dunas":
-            assert objects == {"column", "obelisk", "palm"}
-            assert {plan["assets"][key]["role"] for key in objects} == {"sign", "palm", "boulder"}
-            assert {c["role"] for c in plan["contacts"]} == {"pond", "statue", "flower"}
-            assert [p["role"] for p in plan["assets"]["palm"]["parts"]] == ["fixed"] + ["leaf"] * 5
-        elif place == "pico":
-            assert objects == {
-                "rail",
-                "granite",
-                "frostpine",
-                "drift",
-                "floe",
-                "spring",
-            }
-            assert {c["role"] for c in plan["contacts"]} == {
-                "cabin",
-                "snowman",
-                "lamp",
-                "frozenpond",
-            }
-            assert all("approach" in c for c in plan["contacts"])
-            assert plan["assets"]["spring"]["role"] == "ground"
-            assert (
-                sum(p["role"] == "leaf" for p in plan["assets"]["frostpine"]["parts"])
-                == 5
-            )
-        elif place == "geleira":
-            assert objects == {"granite", "prism", "northfloe", "southfloe"}
-            assert plan["assets"]["prism"]["role"] == "icecrystal"
-            assert plan["assets"]["granite"]["role"] == "boulder"
-            for name in ("northfloe", "southfloe"):
-                assert plan["assets"][name]["role"] == "float"
-            assert {c["role"] for c in plan["contacts"]} == {"pine", "frozenpond"}
-            assert all("approach" in c for c in plan["contacts"])
-        elif place == "pantano":
-            assert objects == {"root", "reeds", "skiff"}
-            assert plan["assets"]["skiff"]["role"] == "float"
-            assert plan["assets"]["root"]["role"] == "log"
-            assert [p["role"] for p in plan["assets"]["reeds"]["parts"]] == [
-                "fixed",
-            ] + ["leaf"] * 4
-            assert {c["role"] for c in plan["contacts"]} == {
-                "pond", "tree", "fern", "mushroom", "boat",
-            }
-            assert all("approach" in c for c in plan["contacts"])
-        elif place == "pedreira":
-            assert objects == {"benchstone", "cargo", "sling", "iron"}
-            assert {plan["assets"][key]["role"] for key in objects} == {
-                "blocks", "pile", "hoist", "tool",
-            }
-            assert {c["role"] for c in plan["contacts"]} == {"minecart", "pickaxe"}
-            assert all("approach" in c for c in plan["contacts"])
-        elif place == "gruta":
-            assert objects == {"amethyst", "aquamarine"}
-            assert all(plan["assets"][key]["role"] == "crystal" for key in objects)
-            assert {c["role"] for c in plan["contacts"]} == {
-                "cavepool", "torch", "glowshroom",
-            }
-            assert all("approach" in c for c in plan["contacts"])
-        elif place == "vulcao":
-            assert objects == {"basalt", "spires", "firebush"}
-            assert len({y for name, _, y in plan["instances"] if name in objects}) == 3
-            assert (
-                sum(p["amplitude"] > 0 for p in plan["assets"]["firebush"]["parts"])
-                == 5
-            )
-            assert {p["role"] for p in plan["contacts"]} == {
-                "torch",
-                "lava",
-                "minecart",
-            }
-        else:
-            assert not objects
-        roles = {c["role"] for c in plan["contacts"]}
-        assert roles
-        if place == "feira":
-            assert {"quitanda", "boticario", "atelie", "ferreiro"} <= set(
-                plan["assets"]
-            )
-            for key in ("quitanda", "boticario", "atelie", "ferreiro"):
-                assert plan["assets"][key]["parts"][0]["file"] in plan["rects"]
-        if place == "campo":
-            assert {
-                "smash",
-                "fruittree",
-                "tiles",
-                "shieldwall",
-                "hurdle",
-                "pond",
-            } <= roles
-        if place == "rancho":
-            assert {"hut", "well", "garden", "pond"} <= roles
-    if place == "praia":
-        assert set(plan["assets"]) == {"palm", "boat", "shell", "star", "rock"}
-        ponds = [p["point"] for p in plan["contacts"] if p["role"] == "pond"]
-        assert ponds == [[140, 120], [242, 126]]
-        assert plan["stream"]["fps"] == 8
-        assert len(plan["assets"]["palm"]["parts"]) == 6
-        with Image.open(atlas) as sheet:
-            u, v, _, _ = plan["rects"][plan["collision"]]
-            x, y, _, _ = plan["rects"][plan["stream"]["frames"][0]]
-            for px, py in ponds:
-                assert sheet.getpixel((x + px, y + py))[:3] == (243, 223, 163)
-                assert sheet.getpixel((u + px, v + py))[0] == 0
-                assert sheet.getpixel((u + px, v + py + 10))[0] == 255
-    elif place == "bosque":
-        assert plan["shaded"]  # a sombra e a luz já estão na pintura
-        kinds = [plan["assets"][name]["role"] for name, _, _ in plan["instances"]]
-        assert kinds.count("lamp") == 2 and kinds.count("glow") == 2 and kinds.count("tree") == 2
-        assert {"fallenlog", "berrybush", "boulder", "rock", "bush", "fern"} <= set(kinds)
-        for asset in plan["assets"].values():
-            if "approach" in asset:
-                with Image.open(atlas) as sheet:
-                    x, y, _, _ = plan["rects"][plan["collision"]]
-                    u, v = asset["approach"]
-                    assert sheet.getpixel((x + u, y + v))[0] > 128
-        pond = next(c for c in plan["contacts"] if c["role"] == "pond")
-        assert pond["point"] != pond["approach"]
-        with Image.open(atlas) as sheet:
-            x, y, _, _ = plan["rects"][plan["collision"]]
-            for key, dry in [("approach", True), ("point", False)]:
-                u, v = pond[key]
-                assert (sheet.getpixel((x + u, y + v))[0] > 128) == dry
-    with Image.open(atlas) as im:
-        for x, y, w, h in plan["rects"].values():
-            assert 0 <= x < x + w <= im.width and 0 <= y < y + h <= im.height
-        for name, _, _ in plan["instances"]:
-            obj = plan["assets"][name]
-            assert all(p["file"] in plan["rects"] for p in obj["parts"])
-            roles = [p["role"] for p in obj["parts"]]
-            if obj["role"] in ("tree", "pine", "palm"):
-                assert roles.count("leaf") >= 3 and "fixed" in roles
-            if obj["role"] == "berrybush":
-                assert roles.count("fruit") == 4
-        if place == "bosque":
-            assert sum(p["role"] == "grass" for p in plan["layers"]) >= 4
-        x, y, w, h = plan["rects"][plan["collision"]]
-        assert im.getpixel((x + w // 2, y + h // 2))[0] == 255
+    plan = json.loads((folder / catalog()[place]).read_text())
+    with Image.open(folder / plan["atlas"]) as im:
+        return plan, im.convert("RGBA")
+
+
+def cut(place, name):
+    plan, atlas = scene(place)
+    x, y, w, h = plan["rects"][name]
+    return atlas.crop((x, y, x + w, y + h))
+
+
+def seen(im):  # o WebP não guarda a cor do que é transparente
+    return Image.alpha_composite(Image.new("RGBA", im.size, (0, 0, 0, 255)), im).tobytes(), im.getchannel("A").tobytes()
+
+
+def roles(plan):
+    return {plan["assets"][name]["role"] for name, _, _ in plan["instances"]} | {c["role"] for c in plan["contacts"]}
+
+
+def points(plan):
+    """Onde um bichinho para: o apoio de cada peça e de cada contato, onde ele aparece, o caixote e as arcas."""
+    for name, asset in plan["assets"].items():
+        for key in ("approach", "hide"):
+            if key in asset:
+                yield f"{name}.{key}", asset[key]
+    for contact in plan["contacts"]:
+        yield contact["role"], contact["approach"]
+    for spot in plan["spawns"]["pets"]:
+        yield "bichinho", spot
+    for key in ("crate", "pile"):
+        if key in plan.get("loot", {}):
+            yield key, plan["loot"][key]
+
+
+def test_every_place_has_a_painted_scene():
+    assert set(catalog()) == set(PLACES) == set(KEEP)
+    for place, manifest in catalog().items():
+        folder = WEB / "scenes" / place
+        assert sorted(p.name for p in folder.iterdir()) == sorted([manifest, scene(place)[0]["atlas"]]), place
+        for path in folder.iterdir():
+            assert hashlib.sha256(path.read_bytes()).hexdigest()[:16] in path.name
+
+
+@every_place
+def test_scene_bundle(place):
+    plan, atlas = scene(place)
+    assert plan["size"] == [376, 600] and plan["rects"]["terrain"][2:] == plan["size"]
+    assert 0 < plan["light"] < 1  # a neve do Natal começa na luz do chão
+    for x, y, w, h in plan["rects"].values():
+        assert 0 <= x < x + w <= atlas.width and 0 <= y < y + h <= atlas.height
+    for stream in plan["streams"]:
+        assert len(stream["frames"]) == 16 and len({cut(place, f).tobytes() for f in stream["frames"]}) > 4
+    for name, asset in plan["assets"].items():
+        kinds = [p["role"] for p in asset["parts"]]
+        assert all(p["file"] in plan["rects"] for p in asset["parts"])
+        if asset["role"] in ("tree", "pine", "palm", "fruittree"):
+            assert kinds.count("leaf") >= 3 and "fixed" in kinds, f"{name}: a copa mexe em cachos"
+        if asset["role"] == "berrybush" or place == "praca" and asset["role"] == "fruittree":
+            assert kinds.count("fruit") >= 3, name
+        if asset["role"] in FIRM:
+            assert not any(p["amplitude"] for p in asset["parts"] if p["role"] == "fixed"), name
+
+
+@every_place
+def test_the_interactions_of_the_place_are_still_there(place):
+    plan, _ = scene(place)
+    assert KEEP[place] <= roles(plan)
+    # O bichinho anda do meio do campo até cada um deles, sem atravessar pedra, água nem mato.
+    ground = cut(place, plan["collision"]).convert("L")
+    pen = ImageDraw.Draw(ground)
+    for name, x, y in plan["instances"]:
+        if plan["assets"][name]["role"] not in ("glow", "ground", "hoist", "tool", "float"):
+            rx, ry = plan["assets"][name]["radius"]
+            pen.ellipse((x - rx, y - ry, x + rx, y + ry), fill=0)
+    ImageDraw.floodfill(ground, CENTER, 128)
+    for name, spot in points(plan):
+        near = ground.crop((spot[0] - 4, spot[1] - 4, spot[0] + 5, spot[1] + 5))
+        assert near.getextrema()[0] <= 128 and 128 in near.tobytes(), f"{name}: ninguém chega em {spot}"
+
+
+@every_place
+def test_the_invisible_layers_agree_with_the_defense(place):
+    """As rotas e os nascimentos são desenho: o lado de cada monstro continua sendo o que o servidor sorteou."""
+    plan, _ = scene(place)
+    lanes = SURV_LANES if place in SURVIVAL else LANES if place in FORTS else ()
+    ground = cut(place, plan["collision"]).convert("L")
+    monsters, ways = plan["spawns"]["monsters"], plan["routes"]
+    assert len(monsters) == len(ways) == len(lanes)
+    for (dx, dy), spot, way in zip(lanes, monsters, ways):
+        assert way[0] == spot["at"] and tuple(way[-1]) == CENTER
+        x, y = (way[0][0] - CENTER[0]) / 170, (way[0][1] - CENTER[1]) / 250
+        assert (x * dx + y * dy) / math.hypot(x, y) / math.hypot(dx, dy) > 0.8, f"{spot}: nasce do lado errado"
+        assert math.dist(way[0], CENTER) > 90
+        for (x0, y0), (x1, y1) in zip(way[1:], way[2:]):  # só a primeira perna sai de trás da moldura
+            steps = int(math.dist((x0, y0), (x1, y1)) / 4) + 1
+            for k in range(1, steps + 1):
+                at = round(x0 + (x1 - x0) * k / steps), round(y0 + (y1 - y0) * k / steps)
+                assert ground.crop((at[0] - 3, at[1] - 3, at[0] + 4, at[1] + 4)).getextrema()[1] > 128, f"a rota atravessa em {at}"
+    pets = plan["spawns"]["pets"]
+    assert len(pets) >= 6 and len({tuple(p) for p in pets}) == len(pets)
+    assert ("loot" in plan) == (place in SURVIVAL or place in FORTS)
+
+
+@every_place
+def test_at_rest_the_scene_is_the_painting(place):
+    """O recorte não muda a arte: com tudo parado, a cena montada é a pintura aprovada, fora a água e as frutas que se mexem."""
+    plan, _ = scene(place)
+    rest = cut(place, "terrain")
+    for part in plan["layers"][1:]:
+        rest.alpha_composite(cut(place, part["file"]), tuple(part["at"]))
+    loose = Image.new("L", rest.size)
+    for stream in plan["streams"]:
+        loose.paste(255, tuple(stream["at"]), cut(place, stream["frames"][0]).getchannel("A"))
+    stands = [(name, *asset["foot"]) for name, asset in plan["assets"].items() if "counter" in asset]
+    for name, x, y in plan["instances"] + stands:
+        asset = plan["assets"][name]
+        if asset["role"] == "glow":
+            continue
+        for part in asset["parts"]:
+            at, piece = tuple(a - b + c for a, b, c in zip((x, y), asset["anchor"], part["at"])), cut(place, part["file"])
+            if part["file"] == "berry" or "frames" in part:
+                loose.paste(255, at, piece.getchannel("A"))
+            else:
+                rest.alpha_composite(piece, at)
+    with Image.open(ROOT / f"docs/cenas/{place}/pintura.png") as im:
+        painting = im.convert("RGB")
+    rest = rest.convert("RGB")
+    for im in (rest, painting):
+        im.paste((0, 0, 0), (0, 0), loose)
+    assert rest.tobytes() == painting.tobytes()
+
+
+@every_place
+def test_the_pack_comes_from_the_recipe(place, tmp_path):
+    """Mudou a pintura, a camada ou a receita? Monte o pacote de novo (docs/cenas-modulares.md)."""
+    script("cena_pintada").build(place, tmp_path)
+    made, plan = json.loads((tmp_path / "bundle.json").read_text()), scene(place)[0]
+    for name in made.pop("files"):
+        with Image.open(tmp_path / f"{name}.png") as im:
+            assert seen(im.convert("RGBA")) == seen(cut(place, name)), name
+    assert made == {key: plan[key] for key in made}
+
+
+def test_the_fair_keeps_its_four_stands():
+    assets = scene("feira")[0]["assets"]
+    assert {name for name, asset in assets.items() if "counter" in asset} == {"quitanda", "boticario", "atelie", "ferreiro"}
 
 
 @pytest.mark.parametrize("key", ["../fora", "terrain"])
 def test_bad_bundle_does_not_touch_registry(tmp_path, key):
-    spec = importlib.util.spec_from_file_location(
-        "bundle", ROOT / "scripts/import_scene.py"
-    )
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
     (tmp_path / "bundle.json").write_text(json.dumps({"files": {key: "errado"}}))
     (tmp_path / "terrain.png").write_bytes(b"incompleto")
     with pytest.raises(ValueError):
-        module.compile_scene(tmp_path, "bosque", tmp_path)
+        script("import_scene").compile_scene(tmp_path, "bosque", tmp_path)
     assert not (tmp_path / "petbundles.js").exists()
 
 
+def test_a_route_through_the_wall_is_refused(tmp_path):
+    script("cena_pintada").build("bosque", tmp_path)
+    doc = json.loads((tmp_path / "bundle.json").read_text())
+    doc["routes"][0].insert(2, [10, 10])
+    (tmp_path / "bundle.json").write_text(json.dumps(doc))
+    with pytest.raises(ValueError, match="A rota atravessa"):
+        script("import_scene").compile_scene(tmp_path, "bosque", tmp_path)
+
+
 def test_art_checklist_matches_catalog():
-    spec = importlib.util.spec_from_file_location(
-        "checklist", ROOT / "scripts/arte_checklist.py"
-    )
-    report = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(report)
+    report = script("arte_checklist")
     items = list(report.rows())
     assert len({(group, key) for group, key, *_ in items}) == len(items)
     assert report.REPORT.read_text() == report.render()
-
-
-def test_bosque_rest_matches_the_approved_painting(tmp_path):
-    """O pacote sai da pintura aprovada, sem GPU. Parado, ele tem de ser a própria pintura, fora as quatro frutas
-    e o brilho da água."""
-    spec = importlib.util.spec_from_file_location("bosque", ROOT / "scripts/cena_bosque.py")
-    scene = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(scene)
-    scene.build(tmp_path)
-    doc = json.loads((tmp_path / "bundle.json").read_text())
-
-    def piece(name):
-        return Image.open(tmp_path / f"{name}.png").convert("RGBA")
-
-    rest = piece("terrain")
-    rest.alpha_composite(piece("stream-00"), tuple(doc["stream"]["at"]))
-    for part in doc["layers"][1:]:
-        rest.alpha_composite(piece(part["file"]), tuple(part["at"]))
-    for name, x, y in doc["instances"]:
-        asset = doc["assets"][name]
-        if asset["role"] == "glow":
-            continue
-        for part in asset["parts"]:
-            if part["role"] != "fruit":
-                rest.alpha_composite(piece(part["file"]), tuple(a - b + c for a, b, c in zip((x, y), asset["anchor"], part["at"])))
-    painting = Image.open(scene.ART).convert("RGB")
-    rest = rest.convert("RGB")
-    for im in (rest, painting):
-        im.paste((0, 0, 0), tuple(doc["stream"]["at"]), piece("stream-00").getchannel("A"))
-    assert rest.tobytes() == painting.tobytes()
-    frames = {(tmp_path / f"{name}.png").read_bytes() for name in doc["stream"]["frames"]}
-    assert len(frames) == 16

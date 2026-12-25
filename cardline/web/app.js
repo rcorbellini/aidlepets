@@ -1233,12 +1233,12 @@ function petStall(c, x, y, key, t, lv = petStallLv(key)) {  // a barraca a parti
   petStallLive(c, x, y, key, lv, t);
 }
 function petStallScene(c, x, y, key, t) {  // a barraca na cena: no nível dela, ou a obra, quando acabou de subir (com o diálogo aberto, ela espera no nível de antes)
-  const b = petStallBuildAt(key);
-  if (b) petStallBuild(c, x, y, key, t, b);
-  else {
-    const level = PET.build?.key === key && PET.build.t0 == null ? PET.build.from : petStallLv(key);
-    if (!PET.layout?.scene?.stall(c, key, x, y, level, k => petStallVendor(k, 0, 0, key, t))) petStall(c, x, y, key, t, level);
-  }
+  const b = petStallBuildAt(key), scene = PET.layout?.scene;
+  const level = b ? (b.k < 12 ? b.from : b.to) : PET.build?.key === key && PET.build.t0 == null ? PET.build.from : petStallLv(key);
+  const pose = !b ? null : b.k >= 23 ? 'cheer' : b.k >= 18 ? 'reach' : null;
+  if (scene?.stall(c, key, level, PET_STALLS[key].cloth, k => petStallVendor(k, 0, 0, key, t, pose), t)) { if (b) petStallWork(c, x, y, key, b); }  // na cena pintada, a obra corre por cima da banca
+  else if (b) petStallBuild(c, x, y, key, t, b);
+  else petStall(c, x, y, key, t, level);
 }
 const petStallCvs = new Map();
 function petStallLayer(key, lv, part) {  // a parte parada, pintada uma vez por barraca e nível (64×60, o pé em 32, 56): o fundo, a frente e a placa
@@ -1631,7 +1631,7 @@ function petStallBuildAt(key) {  // o quadro da obra na cena, ou nada
   return { from: b.from, to: b.to, k };
 }
 function petStallBuild(c, x, y, key, t, b) {
-  const { from, to, k } = b, line = k < 6 ? 60 : k < 18 ? 60 - (k - 5) * 5 : 0, W = PET_WOOD;  // a linha da obra: embaixo dela, a barraca nova
+  const { from, to, k } = b, line = k < 6 ? 60 : k < 18 ? 60 - (k - 5) * 5 : 0;  // a linha da obra: embaixo dela, a barraca nova
   const part = (name, i0, i1, lv) => { if (i1 > i0) c.drawImage(petStallLayer(key, lv, name), 0, i0, 64, i1 - i0, x - 32, y - 56 + i0, 64, i1 - i0); };
   const both = name => { part(name, 0, line, from); part(name, line, 60, to); };
   both('back');
@@ -1639,6 +1639,10 @@ function petStallBuild(c, x, y, key, t, b) {
   both('front');
   if (k < 6) { part('sign', 0, 60, from); petStallLive(c, x, y, key, from, t); }  // a placa velha sai para a obra
   if (k >= 18) { c.drawImage(petStallLayer(key, to, 'sign'), x - 32, y - 56 + ([-9, -6, -3, -1][k - 18] || 0)); petStallLive(c, x, y, key, to, t); }  // e a nova desce
+  petStallWork(c, x, y, key, b);
+}
+function petStallWork(c, x, y, key, { k }) {  // a obra: o andaime, a martelada, a poeira e a festa
+  const line = k < 6 ? 60 : k < 18 ? 60 - (k - 5) * 5 : 0, W = PET_WOOD;
   if (k < 20) {  // o andaime: os dois mastros e as tábuas, que sobem no começo e descem antes da placa
     const h = k < 6 ? Math.round(46 * (k + 1) / 6) : k < 18 ? 46 : Math.round(46 * (20 - k) / 3);
     for (const px of [x - 21, x + 20]) { petPx(c, W[0], px, y - h, 2, h); petPx(c, W[5], px, y - h, 1, h); }
@@ -2089,21 +2093,21 @@ function petFront(key, W) {  // a moldura da frente: as beiradas mais escuras, o
 }
 function petGlow(c, W, t, key, boost) {  // a luz das coisas que brilham: o halo em volta, que tremula (mais forte à noite e nos lugares escuros)
   const props = PET.layout?.props || [], P = petPlatformAt(key, W), s = PET_SCENES[key] || {};
-  const lights = props.filter(o => !o.square && !o.contact && PET_LIGHTS[o.kind]).map(o => PET.layout.scene?.shaded && o.obj && o.kind === 'lamp' ? [o.x, o.y - 6, '#ffb45a', 22, o.r] : [o.x, o.y - (o.kind === 'torch' ? 14 : o.kind === 'brasero' ? 17 : o.kind === 'lamp' ? 16 : 3), ...PET_LIGHTS[o.kind], o.r]);
-  if (!PET.layout?.scene?.painted && P && (s.platform === 'runa' || s.platform === 'cristal')) lights.push([P.x, P.y, s.platform === 'runa' ? '#ff7a2a' : '#8be8e0', P.rx + 4, .3]);
-  if (key === 'praca' && PET.layout?.square) lights.push(...petSquare.lights(W));
-  else if (key === 'praca' && PET_TALL[key]) {  // a Praça em pé: os lampiões, os dos pilares dos dois portões e o brilho da fonte (por cima do escuro, como o resto)
+  const lights = PET.layout?.scene?.lights?.slice() || props.filter(o => !o.contact && PET_LIGHTS[o.kind]).map(o => [o.x, o.y - (o.kind === 'torch' ? 14 : o.kind === 'brasero' ? 17 : o.kind === 'lamp' ? 16 : 3), ...PET_LIGHTS[o.kind], o.r]);
+  if (!PET.layout?.scene && P && (s.platform === 'runa' || s.platform === 'cristal')) lights.push([P.x, P.y, s.platform === 'runa' ? '#ff7a2a' : '#8be8e0', P.rx + 4, .3]);
+  if (key === 'praca' && PET_TALL[key] && !PET.layout?.scene) {  // a Praça em pé: os lampiões, os dos pilares dos dois portões e o brilho da fonte (por cima do escuro, como o resto)
     for (const o of props) if (o.kind === 'p5lampiao') lights.push([o.x - 1, o.y - 29, '#ffe9a0', 13, o.x * .01]); else if (o.kind === 'p5lampband') lights.push([o.x - 4, o.y - 32, '#ffe9a0', 13, o.x * .01]); else if (o.kind === 'p5fonte') lights.push([o.x, o.y - 14, '#bfe8ff', 9, .2]);
     for (const [fx, wy] of [[PET_PRACA_ROAD[0][0], PET_PRACA_WALL.top], [PET_PRACA_ROAD.at(-1)[0], PET_PRACA_WALL.low]]) {
       const gx = Math.round(fx * W) - 7; for (const px of [gx - 7, gx + 14]) lights.push([px + 3, wy - 13, '#ffe9a0', 10, px * .01]);
     }
   }
-  if (key === 'feira' && !PET.layout?.scene?.painted) for (const o of props) {  // as barracas: o fogo do ferreiro e as lanternas (do nível 6 em diante)
+  if (key === 'feira' && !PET.layout?.scene) for (const o of props) {  // as barracas: o fogo do ferreiro e as lanternas (do nível 6 em diante)
     const sk = o.kind.startsWith('banca_') ? o.kind.slice(6) : null, lv = sk ? petStallLv(sk) : 0;
     if (sk === 'ferreiro') lights.push([o.x + 18, o.y - 12, '#ff8a2a', lv >= 3 ? 11 : 8, .4]);
     if (lv >= 6) for (const lx of [o.x - petStallGeo(lv).hw1, o.x + petStallGeo(lv).hw1]) lights.push([lx, o.y - 25, lv >= 10 ? '#ffe08a' : '#ffb24a', 6, lx * .01]);
   }
   if (!lights.length) return;
+  if (PET.layout?.scene?.lights) boost = Math.max(.35, boost - .6);  // de dia, a pintura já traz a luz dela
   c.save();
   c.globalCompositeOperation = 'lighter';
   for (const [x, y, col, r, seed] of lights) {
@@ -3189,8 +3193,15 @@ const PET_LOOT_SIZE = { crate: [20, 14], pile: [46, 38], torre: [28, 37] };  // 
 const petLootSpotMemo = new Map();
 function petLootSpots(key, W) {  // onde ficam o caixote e a pilha: no chão, longe do caminho, da plataforma e da faixa de baixo (o letreiro); o caixote à esquerda, a pilha à direita
   if (!PET_OF[key]) return null;
-  const id = `${key}:${W}`;
+  const loot = PET.layout?.key === key && PET.layout.scene?.loot;  // a cena pintada diz onde o chão espera por eles
+  const id = `${key}:${W}${loot ? ':cena' : ''}`;
   if (petLootSpotMemo.has(id)) return petLootSpotMemo.get(id);
+  if (loot) {
+    const put = ([x, y], [w, h]) => ({ x: Math.round(x), y: Math.round(y), w, h });
+    const out = { W, crate: put(loot.crate, PET_LOOT_SIZE.crate), pile: loot.narrow ? { ...put(loot.pile, PET_LOOT_SIZE.torre), narrow: true } : put(loot.pile, PET_LOOT_SIZE.pile) };
+    petLootSpotMemo.set(id, out);
+    return out;
+  }
   const road = PET_ROADS[key] ? petRoad(W, key) : null, P = petPlatformAt(key, W), pts = road?.samples || [];
   const clear = (x, y, [w, h], other, mx, my) => {  // a folga (1 ou mais: livre) do retângulo do pé (x, y) até o que não pode cobrir; `mx`, `my`: a margem até o meio do caminho
     const cy = y - h / 2;
@@ -4099,6 +4110,7 @@ function petPropCanvas(kind, key, s, r) {  // a coisa parada, pintada uma vez (6
   return petPropUrls.get(id);
 }
 function petLayout(key, W, grave = false, decor = [], painted = false) {  // as coisas do lugar, do fundo para a frente (no rancho, os itens postos nos lugares deles)
+  if (key === 'praca' && painted) return [];  // na Praça pintada, tudo já é peça da cena
   if (key === 'praca' && PET_TALL[key]) PET_PRACA_ALL.forEach(petPracaArt);  // as figuras do zip começam a chegar
   if (key === 'praca' && PET_TALL[key]) return PET_PRACA_SPOTS.map(([kind, fx, y, v], i) => ({ kind, x: Math.round(fx * W), y, r: v / 3 + .05, spot: i }));  // a Praça em pé: cada peça no lugar dela
   const s = PET_SCENES[key] || PET_SCENES.rancho, rnd = petRng(petHash(key) + W), props = [], P = petPlatformAt(key, W), ring = PET_H > 108 && s.ring ? petArenaRingAt(W) : null;
@@ -5218,15 +5230,29 @@ function petCast(d, W) {  // quem aparece: o seu (ou o do perfil) e os que estã
     ...(PET.def?.place === p.scene.place ? PET.def.data.team || [] : []).filter(f => f.anon && f.look && !p.scene.others.some(o => o.id === f.pet))
       .map(f => ({ id: f.pet, sprite: f.look.sprite, asleep: false, anon: true, habits: f.look.habits, element: f.look.element }))];  // a luta ao vivo: quem luta sem nome
   for (const a of list) {
-    const old = PET.actors.get(a.id) || { x: 14 + rnd() * (W - 52), y: PET_FLOOR.top + rnd() * (PET_FLOOR.bottom - PET_FLOOR.top), plan: null, wait: Math.floor(rnd() * 20), flip: rnd() < .5 };
+    const old = PET.actors.get(a.id) || { x: 14 + rnd() * (W - 52), y: PET_FLOOR.top + rnd() * (PET_FLOOR.bottom - PET_FLOOR.top), plan: null, wait: Math.floor(rnd() * 20), flip: rnd() < .5, lost: true };
     cast.set(a.id, Object.assign(old, a));
   }
+  PET.actors = cast;
+  petHomes();
   petShownCast(cast, W);
   if (PET.enter && cast.has('me')) {  // chegou de viagem: entra pela borda
     const me = cast.get('me');
     me.x = PET.enter < 0 ? -PET_S : W; me.plan = { act: 'passear', phase: 'go', x: W * .4, y: me.y, dur: 0 }; PET.enter = 0;
   }
   PET.actors = cast;
+}
+// Quem acabou de aparecer vai para um dos pontos livres do lugar. A pintura chega depois do primeiro quadro, então quem
+// ainda estava num canto sorteado é posto no ponto assim que ela carrega.
+function petHomes() {
+  const homes = PET.layout?.scene?.homes;
+  if (!homes?.length) return;
+  let i = 0;
+  for (const a of PET.actors.values()) {
+    const [x, y] = homes[i++ % homes.length], turn = Math.floor(i / homes.length);
+    if (a.lost && !a.plan) Object.assign(a, { x: x - PET_S / 2 + turn * 7, y: y - PET_S + turn * 3 });
+    a.lost = false;
+  }
 }
 // o que o bichinho de outra conta acabou de fazer (11/12/2026, o dono: "a ideia é todos verem o mais próximo possível do que
 // o outro está vendo"): a mesma animação que o dono vê (`PET_FX`), começada do quadro em que ela está na tela dele (`ago`,
@@ -5312,19 +5338,6 @@ function petPlan(a, W) {  // escolhe o que fazer agora
       if (approach) {
         x = approach[0] - PET_S / 2;
         y = approach[1] - PET_S;
-      }
-      if (PET.layout.key === 'vulcao' && PET.layout.scene) {
-        // Aquece do lado da trilha. O carrinho é observado do alto da escada.
-        if (act === 'aquecer') {
-          x = o.x + (o.x < W / 2 ? 16 : -16) - 12;
-          y = o.y - 24;
-          if (o.kind === 'torch') {
-            x = (o.x < W / 2 ? 66 : 121) - 12;
-            y = 220 - 24;
-          }
-        }
-        if (o.kind === 'minecart') { x = 49; y = 24; }
-        if (o.kind === 'bush' && act === 'cheirar') { x = o.x - 26; y = o.y - 24; }
       }
       plan.prop = o;
       plan.height = o.climbHeight || PET_HEIGHT[o.kind] || 4;
@@ -7409,6 +7422,7 @@ function petAtStation(stat, W, id = 'me') {  // no campo, ele aparece no canto d
   const me = PET.actors.get(id), o = (PET.layout?.props || []).find(q => q.kind === PET_STATIONS[stat]);
   if (!me || !o) return;
   const [dx, dy] = { smash: [-32, -24], hurdle: [-34, -24], fruittree: [-24, -24], tiles: [-12, -30], shieldwall: [-32, -24], pond: [-12, -28] }[o.kind] || [-12, -24];
+  if (o.approach) { Object.assign(me, { x: o.approach[0] - PET_S / 2, y: o.approach[1] - PET_S, plan: null, flip: o.x < o.approach[0], wait: 40 }); return; }  // a pintura diz onde os pés param
   const right = o.x + dx < 4;  // o canto encostado na borda esquerda: ele fica do outro lado, olhando para trás
   Object.assign(me, { x: petClampX(right ? o.x + 8 : o.x + dx, W), y: Math.max(PET_FLOOR.top - 6, Math.min(o.y + dy, PET_FLOOR.bottom)), plan: null, flip: right, wait: 40 });
 }
@@ -7578,7 +7592,9 @@ const PET_PATHS = {
 const PET_HW = 5.5;  // a meia largura do caminho
 const petRoads = new Map();
 function petRoad(W, key) {  // o caminho em pixels, com o comprimento acumulado (u de 0 a 100 vira um ponto); no Forte, `lanes` são os quatro
-  const fort = PET_FORTS.has(key), id = `${fort ? 'forte' : key}:${W}:${PET_H}`;
+  // A cena pintada traz a rota de cada lado, do ponto de nascimento ao meio. Sem ela carregada, vale a linha reta.
+  const fort = PET_FORTS.has(key), ways = PET.layout?.key === key && PET.layout.scene?.routes?.length ? PET.layout.scene.routes : null;
+  const id = `${fort ? 'forte' : key}:${W}:${PET_H}${ways ? ':rota' : ''}`;
   if (petRoads.has(id)) return petRoads.get(id);
   const line = (list, curve, round) => {
     let pts = list.map(([x, y]) => [x * W, y * PET_H]);
@@ -7598,13 +7614,13 @@ function petRoad(W, key) {  // o caminho em pixels, com o comprimento acumulado 
   };
   if (PET_SURVIVAL.has(key)) {  // a sobrevivência: dezesseis caminhos retos, das beiradas até o time no meio (o chão não pinta caminho)
     const cx = Math.round(W / 2), cy = petMidY(), rx = W / 2 - 4, ry = petMidRy();
-    const road = { W, survival: true, pts: [], center: [cx, cy], samples: [], mat: null,
-      lanes: Array.from({ length: 16 }, (_, k) => line([[(cx + Math.cos(k * Math.PI / 8) * rx) / W, (cy + Math.sin(k * Math.PI / 8) * ry) / PET_H], [cx / W, cy / PET_H]])) };
+    const road = { W, survival: true, pts: [], center: [cx, cy], samples: [], mat: null, bent: !!ways,
+      lanes: ways ? ways.map(w => ({ ...line(w.pts.map(([x, y]) => [x / W, y / PET_H])), mouth: w.kind })) : Array.from({ length: 16 }, (_, k) => line([[(cx + Math.cos(k * Math.PI / 8) * rx) / W, (cy + Math.sin(k * Math.PI / 8) * ry) / PET_H], [cx / W, cy / PET_H]])) };
     petRoads.set(id, road);
     return road;
   }
   const path = PET_PATHS[key] || PET_PATHS.praca;
-  const road = fort ? { W, fort, lanes: petFortLanes().map(l => line(l)), pts: [], center: [Math.round(petFortC()[0] * W), Math.round(petFortC()[1] * PET_H)], mat: 'calcada' }
+  const road = fort ? { W, fort, lanes: ways ? ways.map(w => ({ ...line(w.pts.map(([x, y]) => [x / W, y / PET_H])), mouth: w.kind })) : petFortLanes().map(l => line(l)), pts: [], center: [Math.round(petFortC()[0] * W), Math.round(petFortC()[1] * PET_H)], mat: 'calcada' }
     : { W, fort, mat: path.mat, ...line((PET_H > 108 && path.tall) || path.pts, path.curve, path.round) };  // a cena em pé tem o traçado dela
   road.samples = [];  // os pontos do meio do caminho, de meio em meio pixel (para a pintura e para saber o que está perto)
   for (const ln of petLines(road)) for (let d = 0; d <= ln.len; d += .5) {
@@ -12578,12 +12594,41 @@ function petDefActor(D, slot) {
   const f = D.data.team[slot];
   return f && PET.actors.get(f.mine ? 'me' : f.pet);
 }
+// A luta corre num campo redondo e plano. Na cena, cada lado tem a rota dele: o ponto entre duas rotas é a média das
+// duas na mesma distância do meio. Assim quem caça e quem vem se encontram no mesmo lugar da tela.
+function petBent(road, x, y, path) {
+  const near = 100 - Math.min(100, Math.hypot(x, y) / path * 100), n = road.lanes.length;
+  const turn = (Math.atan2(y, x) / (2 * Math.PI) * n + n) % n, k = Math.floor(turn), f = turn - k;
+  const a = petAlong(road.lanes[k % n], near), b = petAlong(road.lanes[(k + 1) % n], near);
+  return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+}
+// De onde o monstro sai: o que salta quando ele aparece, na cor do material.
+const PET_MOUTHS = {
+  mato: ['#4d7a4a', '#7f9c52', '#b5b868'], agua: ['#d8f0ff', '#93c6e2', '#ffffff'], pedra: ['#8d8798', '#b7b0bd', '#62596e'],
+  lava: ['#ffb347', '#ff7a35', '#ffe58a'], neve: ['#ffffff', '#d5e4f5', '#b4c6e6'], areia: ['#ecd7a2', '#caa973', '#f8ebc8'],
+  nuvem: ['#ffffff', '#dcdcf2', '#bcbce2'], sombra: ['#8f70d6', '#cbaaff', '#4c3a80'], portao: ['#a89c94', '#cfc4b6', '#776c72'],
+};
+const PET_BORN = .6;  // quantos segundos ele leva para aparecer inteiro
+function petBornFx(c, kind, x, y, k, id) {
+  const ink = PET_MOUTHS[kind];
+  if (!ink) return;
+  for (let i = 0; i < 9; i++) {
+    const a = petH2(id, i) * Math.PI * 2, far = 3 + petH2(i, id + 5) * 9, up = kind === 'agua' || kind === 'lava' ? 15 : 9;
+    c.globalAlpha = Math.max(0, 1 - k * k);
+    petPx(c, ink[i % 3], Math.round(x + Math.cos(a) * far * (.35 + k)), Math.round(y - 3 + Math.sin(a) * far * .4 * k - up * Math.sin(k * Math.PI) * (.45 + .55 * petH2(id + 9, i))), i % 4 ? 1 : 2, 1);
+  }
+  c.globalAlpha = 1;
+}
 function petDefHunterAt(D, road, W, slot, time) {
   const track = D.data.replay.hunter_paths?.[slot];
   if (!track?.length || !road.center) return null;
   const [x, y] = petArenaAt(track, time);
   // Separa os bichinhos que chegam juntos ao alvo.
   const angle = slot * 2.4, spread = Math.min(21, 8 * Math.sqrt(slot));
+  if (road.bent) {
+    const [fx, fy] = petBent(road, x, y, D.data.path);
+    return [Math.max(0, Math.min(W - PET_S, fx - 12 + Math.cos(angle) * spread)), fy - PET_S + 1 + Math.sin(angle) * spread * .65];
+  }
   return [Math.max(0, Math.min(W - PET_S, road.center[0] + x * (W / 2 - 4) / D.data.path - 12 + Math.cos(angle) * spread)),
     road.center[1] + y * petMidRy() / D.data.path - PET_S + 1 + Math.sin(angle) * spread * .65];
 }
@@ -12986,6 +13031,8 @@ function petDefenseDraw(c, W, t, things) {  // a rodada na cena: a entrada, a ca
     if (rise < 0 && time <= m.end) continue;
     const u = Math.min(petTrack(m, time), 100), [x, y, dir] = petAlong(way(m), u), dead = time > m.end;
     if (!dead) PET.walkNext?.push([x, y]);
+    const inn = way(m).mouth && !born && !calmMotion() ? (time - m.keys[0][0]) / PET_BORN : 1;  // sai do mato, da água ou da toca daquele lado
+    if (inn < 1) { const [bx, by] = way(m).pts[0]; things.push({ y: by + 3, draw: () => petBornFx(c, way(m).mouth, bx, by, inn, m.id) }); }
     const left = Math.max(0, Math.min(1, 1 - (D.hp.get(m.id) || 0) / m.hp)), flash = petHitFlash(D, m.id, time, .12);
     things.push({ y: Math.round(y) + 2, draw: () => {
       if (dead) {  // quem caiu: as faíscas na cor do elemento voando e a nuvenzinha (o chefão, maior, com o tremor)
@@ -13017,7 +13064,8 @@ function petDefenseDraw(c, W, t, things) {  // a rodada na cena: a entrada, a ca
       }
       const hidden = (m.hide || []).some(([a0, a1]) => time >= a0 && time < a1), sunk = m.kind === 'sombra' && hidden, dune = m.kind === 'devoradorrei' && hidden;  // a Sombra Faminta afunda na própria sombra e o Devorador apaga a lanterna, em vez de ficar transparentes
       if (hidden && !sunk && !dune) c.globalAlpha = .28; else if (m.mod === 'esquivo' && tick % 4 < 2) c.globalAlpha = .6;
-      c.globalAlpha *= 1; petDisc(c, '#00000033', Math.round(x), Math.round(y), boss ? Math.round(10 * PET_TRACK_Z) : 5, 1);
+      if (inn < 1) c.globalAlpha *= Math.min(1, .15 + inn * 1.1);
+      petDisc(c, '#00000033', Math.round(x), Math.round(y), boss ? Math.round(10 * PET_TRACK_Z) : 5, 1);
       const br = !boss && rise >= 1 ? petBreath(m, rp, time) : null;  // o fôlego da entrada
       if (br) petBreathDraw(c, br, x, y, tick, m, 'chao');
       if (boss) {  // o chefão do lugar: maior, com a fase pela vida e o ataque
@@ -13276,7 +13324,7 @@ function petDefenseDraw(c, W, t, things) {  // a rodada na cena: a entrada, a ca
   if (road.survival || rp.post_out) petSurvivalDraw(c, D, rp, time, tick, things, actorOf);  // na sobrevivência e no chefão que derruba: as mordidas, a vida de cada um e quem caiu
   if (road.survival) lives = rp.lives_max - (rp.post_out ? rp.post_out.filter(([t0, , t1]) => t0 <= time && (t1 == null || time < t1)) : (rp.post_downs || []).filter(x => x != null && x <= time)).length;  // (no chefão que derruba, quem cai volta)
   const bitten = (rp.core_log || []).some(([bt]) => time >= bt && time < bt + .4);
-  if (road.lanes && !road.survival) things.push({ y: hy - 2, draw: () => { for (const { pts } of road.lanes) { const [x0, y0] = pts[0]; petDisc(c, '#0a0a10', Math.max(4, Math.min(W - 4, x0)), Math.max(3, Math.min(PET_H - 3, y0)), 6, 4); } } });  // as quatro tocas, nas beiradas
+  if (road.lanes && !road.survival && !road.lanes[0].mouth) things.push({ y: hy - 2, draw: () => { for (const { pts } of road.lanes) { const [x0, y0] = pts[0]; petDisc(c, '#0a0a10', Math.max(4, Math.min(W - 4, x0)), Math.max(3, Math.min(PET_H - 3, y0)), 6, 4); } } });  // as quatro tocas, nas beiradas
   // a casa que eles defendem: o relicário do Primeiro Ovo, que pisca quando um monstrinho chega (no Forte, quando morde). Na
   // sobrevivência (todo lugar menos o Forte desde 09/12/2026), ele fica no meio, onde as levas querem chegar, e o time o
   // cerca: a casca racha com quem cai (as "vidas" são os de pé) e pisca a cada queda (o dono, 11/12/2026: "perdemos a casca
@@ -13442,6 +13490,56 @@ function petMonImg(kind, element) {  // o monstrinho parado, para a lista do que
   return `<img class="petmini" src="${petMonUrls.get(key)}" alt="" width="48" height="48">`;
 }
 
+function petPuff(c, x, y, r, k = .3) {  // uma nuvem baixa e larga: quatro bolas num só contorno, para a tinta não dobrar onde se cruzam
+  c.beginPath();
+  for (const [dx, dy, s] of [[-.62, .18, .5], [-.2, -.1, .72], [.3, 0, .6], [.74, .22, .4]]) { c.moveTo(x + dx * r + s * r, y + dy * r * k); c.ellipse(x + dx * r, y + dy * r * k, s * r, s * r * k, 0, 0, Math.PI * 2); }
+  c.fill();
+}
+const PET_WEATHER_SOFT = {  // o mesmo tempo nas cenas pintadas: a névoa em bancos, a sombra das nuvens e o ar quente que sobe, sem faixas retas
+  nevoa(c, W, t, H) {
+    c.fillStyle = '#e4e9f4';
+    for (let i = 0; i < 9; i++) {
+      const r = 26 + i * 7 % 17, x = (t * (.14 + i % 3 * .05) + i * 47) % (W + 2 * r + 20) - r - 10, y = 34 + i * 31 + 3 * Math.sin(t / 31 + i);
+      c.globalAlpha = .075; petPuff(c, x, y, r); c.globalAlpha = .085; petPuff(c, x + 2, y + 1, r * .68);
+    }
+    c.globalAlpha = 1;
+  },
+  nublado(c, W, t, H) {
+    c.globalAlpha = .06; petPx(c, '#30364a', 0, 0, W, H); c.fillStyle = '#20263a';
+    for (let i = 0; i < 4; i++) { const r = 34 + i * 11 % 18; petPuff(c, (t * .22 + i * W / 2.3) % (W + 3 * r) - 1.5 * r, 50 + i * 66, r, .42); }
+    c.globalAlpha = 1;
+  },
+  vento(c, W, t, H) {  // riscos finos que correm e se dobram no fim, uns mais longe que os outros
+    c.fillStyle = '#ffffff';
+    for (let i = 0; i < 16; i++) {
+      const far = i % 3, x = (i * 67 + t * (9 - far * 2)) % (W + 50) - 40, y = 20 + i * 53 % (H - 30), n = 7 + i * 5 % 9;
+      c.globalAlpha = .5 - far * .13; c.fillRect(x, y, n, .5); c.fillRect(x + n, y - .5, 2, .5); c.fillRect(x + n + 2, y - 1, 1, .5);
+    }
+    c.globalAlpha = 1;
+  },
+  chuva(c, W, t, H) {  // a chuva cai inclinada, e no chão cada gota abre um respingo
+    c.fillStyle = '#bcd8f4';
+    for (let i = 0; i < 90; i++) {
+      const x = (i * 37 + t * 3) % (W + 20) - 10, y = (i * 53 + t * (7 + i % 3)) % (H + 10) - 5;
+      c.globalAlpha = .5; c.fillRect(x, y, .5, 2.5); c.fillRect(x + .5, y + 2, .5, 1.5);
+    }
+    for (let i = 0; i < 26; i++) {
+      const age = (t + i * 5) % 11; if (age > 3) continue;
+      const k = Math.floor((t + i * 5) / 11), x = (i * 61 + k * 29) % W, y = 60 + (i * 47 + k * 71) % (H - 70);
+      c.globalAlpha = .55 - age * .13; c.fillRect(x - age * .5 - .5, y - (age < 2 ? .5 : 0), .5, .5); c.fillRect(x + age * .5 + .5, y - (age < 2 ? .5 : 0), .5, .5); if (!age) c.fillRect(x, y - 1, .5, 1);
+    }
+    c.globalAlpha = 1;
+  },
+  calor(c, W, t, H) {
+    c.globalAlpha = .05; petPx(c, '#ff8a3a', 0, 0, W, H); c.fillStyle = '#ffe6bc';
+    for (let i = 0; i < 16; i++) {  // cada fio nasce no chão, ondula e some mais acima
+      const span = 46 + i * 7 % 21, age = (t + i * 13) % span, u = age / span, x = 10 + i * 61 % (W - 20), y = 78 + i * 47 % (H - 120) - 20 * u;
+      c.globalAlpha = .3 * Math.sin(Math.PI * u);
+      for (let n = 0; n < 9; n++) c.fillRect(Math.round(2 * (x + 1.6 * Math.sin(n / 1.7 + t / 4 + i))) / 2, y + n, .5, 1);
+    }
+    c.globalAlpha = 1;
+  },
+};
 const PET_WEATHER_FX = {  // o tempo do lugar, por cima da cena (igual para todo mundo; muda a cada três horas)
   chuva(c, W, t, H) { c.globalAlpha = .55; for (let i = 0; i < Math.round(46 * H / 108); i++) petPx(c, '#9fc8f0', (i * 37 + t * 3) % (W + 20) - 10, (i * 53 + t * 7) % (H + 10) - 5, 1, 3); c.globalAlpha = 1; },
   tempestade(c, W, t, H) {
@@ -13526,7 +13624,7 @@ function petMaskCovers(cv, ox, oy, hero) {  // a parte do seu que a tela `cv`, p
 function petCovers(o, key, s, hero) {  // a parte do seu que esta coisa do cenário cobre (de 0 a 1)
   let cv = !o.decor && !PET_LIVE.has(o.kind) ? petPropCanvas(o.kind, key, s, o.r) : null;
   if (!cv) {  // a que mexe (ou o item do rancho) é pintada parada uma vez, só para a máscara
-    const level = o.kind.startsWith('banca_') && PET.layout?.scene?.painted ? petStallLv(o.kind.slice(6)) : 0;
+    const level = o.kind.startsWith('banca_') && PET.layout?.scene ? petStallLv(o.kind.slice(6)) : 0;
     const id = `${o.decor ? 'd' : 'p'}:${key}:${o.kind}:${o.r}:${level}`;
     cv = PET_ALPHAS.get(id);
     if (!cv) {
@@ -13552,17 +13650,16 @@ function petDraw() {  // um quadro da cena: o chão, as coisas e os bichinhos, d
   const shake = PET.shake && performance.now() < PET.shake.until && !calmMotion() ? PET.shake.amp : 0;  // o tremor do poder
   if (shake) { c.fillStyle = s.ground[0]; c.fillRect(0, 0, W, PET_H); c.save(); c.translate(Math.round((Math.random() * 2 - 1) * shake), Math.round((Math.random() * 2 - 1) * shake)); }
   const decor = key === 'rancho' ? p?.scene?.decor || [] : [], decorKey = decor.map(x => `${x.slot}:${x.key}`).join();
-  const square = !!tallH && key === 'praca' && petSquare.ready();
-  const scene = tallH && !square ? petScenery.get(key) : null;
+  const scene = tallH ? petScenery.get(key) : null, square = !!scene && key === 'praca';
   if (!square) petIntent.cancel();
   if (PET.layout?.key !== key || PET.layout.W !== W || PET.layout.grave !== grave || PET.layout.decor !== decorKey || PET.layout.square !== square || PET.layout.scene !== scene) {
-    PET.layout = { key, W, grave, decor: decorKey, square, scene, props: scene?.painted
-      ? [...scene.props, ...petLayout(key, W, grave, decor, true)]
-      : scene ? scene.props : square ? petSquare.layout(W) : petLayout(key, W, grave, decor) };
+    PET.layout = { key, W, grave, decor: decorKey, square, scene, props: scene
+      ? [...scene.props, ...petLayout(key, W, grave, decor, true)]  // o baú, a chocadeira, os itens e as bancas entram por cima da pintura
+      : petLayout(key, W, grave, decor) };
+    petHomes();
   }
   const moving = !calmMotion();
   if (scene) scene.ground(c, t, moving);
-  else if (square) petSquare.ground(c, W, t, moving);
   else c.drawImage(petGround(key, W), 0, 0);
   if (tallH && !square && key === 'praca') { petPracaWallRow(c, W, PET_PRACA_WALL.top, 10, [Math.round(PET_PRACA_ROAD[0][0] * W) - 7, 14], [Math.round(W * .2), Math.round(PET_PRACA_ROAD[0][0] * W) - 19, Math.round(PET_PRACA_ROAD[0][0] * W) + 13, Math.round(W * .86)], t); petPracaGrassLive(c, W, t); }  // o muro de cima, com os estandartes, e o capim que balança
   if (!scene && s.water) {  // a espuma que vai e volta na beira, com os respingos correndo
@@ -13576,9 +13673,8 @@ function petDraw() {  // um quadro da cena: o chão, as coisas e os bichinhos, d
   petRuptureClocks();
   if (p?.reunion && !p.reunion.now && p.reunion.place === key) petReunionOmen(c, W, t, p.reunion);  // o presságio da Reunião dos Filhos, no céu do lugar
   // as coisas do lugar pintam na tela que receberem (`k`): a que passa na frente do seu é pintada à parte, translúcida
-  const things = PET.layout.props.filter(o => square || !o.contact).map(o => {
+  const things = PET.layout.props.filter(o => !o.contact).map(o => {
     if (o.obj) return { y: o.y, prop: o, draw: k => scene.draw(k, o, t, moving) };
-    if (square) return { y: o.square.foot ? o.y : 0, prop: o, draw: k => petSquare.draw(k, o, W, t, moving) };
     return { y: o.y, prop: o, draw: o.decor ? k => PET_DECOR_ART[o.kind](k, o.x, o.y, calmMotion() ? null : t)
       : PET_LIVE.has(o.kind) ? k => PET_PROPS[o.kind](k, o.x, o.y, s, o.r, t) : k => k.drawImage(petPropCanvas(o.kind, key, s, o.r), o.x - 32, o.y - 60) };
   });
@@ -13797,7 +13893,7 @@ function petDraw() {  // um quadro da cena: o chão, as coisas e os bichinhos, d
     }
   }
   for (const o of things) if (o.prop && visibleActors.some(a => o.y > a.foot &&
-    (o.prop.obj ? petMaskCovers(o.prop.mask, o.prop.left, o.prop.top, a) : o.prop.square ? petSquare.covers(o.prop, W, a) : petCovers(o.prop, key, s, a)) > PET_SEE_THROUGH)) o.fade = true;
+    (o.prop.obj ? petMaskCovers(o.prop.mask, o.prop.left, o.prop.top, a) : petCovers(o.prop, key, s, a)) > PET_SEE_THROUGH)) o.fade = true;
   if (scene) for (const item of things) {
     const prop = item.prop;
     if (!prop) continue;
@@ -13809,28 +13905,27 @@ function petDraw() {  // um quadro da cena: o chão, as coisas e os bichinhos, d
   }
   things.sort((a, b) => a.y - b.y).forEach(o => {
     if (!o.fade) { o.draw(c); return; }
-    if (o.prop.obj || o.prop.square) {
+    if (o.prop.obj) {
       c.save(); c.globalAlpha = PET_SEE_ALPHA; o.draw(c); c.restore(); return;
     }
     const k = petScratch(W);  // a coisa na frente do bichinho fica translúcida para ele continuar à vista
     o.draw(k);
     c.globalAlpha = PET_SEE_ALPHA; c.drawImage(k.canvas, 0, 0); c.globalAlpha = 1;
   });
-  if (!square && s.life && moving) PET_LIFE[s.life](c, W, t, petRng(petHash(key)));
+  if (!scene?.air && s.life && moving) PET_LIFE[s.life](c, W, t, petRng(petHash(key)));  // a cena pintada com vida própria dispensa a de sempre
   scene?.air?.(c, t, moving);
-  if (square) petSquare.air(c, W, t, petNight(), moving);
-  else if (tallH && !square && key === 'praca') petPracaPetals(c, W, t);  // as pétalas da cerejeira, por cima de tudo
+  if (tallH && !scene && key === 'praca') petPracaPetals(c, W, t);  // as pétalas da cerejeira, por cima de tudo
   if (!square && !scene) {
     const front = petFront(key, W);  // a moldura da frente (v2): translúcida quando cobre o seu (o pé na lava, na água rasa)
     if (visibleActors.some(a => petMaskCovers(front, 0, 0, a) > PET_SEE_THROUGH)) { c.globalAlpha = PET_SEE_ALPHA; c.drawImage(front, 0, 0); c.globalAlpha = 1; }
     else c.drawImage(front, 0, 0);
   }
   if (petXmas()) { if (!calmMotion()) petXmasFall(c, W, t, PET_H); }  // no Natal, a neve no lugar do tempo desenhado (o sorteado continua valendo)
-  else if (wk && PET_WEATHER_FX[wk] && (!calmMotion() || ['nublado', 'calor', 'tempestade'].includes(wk))) PET_WEATHER_FX[wk](c, W, calmMotion() ? 0 : t, PET_H);
+  else if (wk && PET_WEATHER_FX[wk] && (!calmMotion() || ['nublado', 'calor', 'tempestade'].includes(wk))) (PET.layout?.scene && PET_WEATHER_SOFT[wk] || PET_WEATHER_FX[wk])(c, W, calmMotion() ? 0 : t, PET_H);
   const qk = petQueenHere(p);
   if (qk) petQueenVeil(c, W, t, qk, moving);  // a Rainha no lugar: o vinho dela na cena e as brasas
-  if (scene?.shaded) for (const o of PET.layout.props) if (o.obj && o.kind === 'lamp') lamps.push([o.x, o.y - 5, true]);  // o lampião da pintura abre o escuro em volta dele
-  if (dark) petDark(c, W, dark, lamps, lamp, scene?.shaded);
+  for (const [x, y] of scene?.lights || []) lamps.push([x, y + 1, true]);  // as luzes da pintura abrem o escuro em volta delas
+  if (dark) petDark(c, W, dark, lamps, lamp, !!scene);
   petGlow(c, W, t, key, 1 + dark * 2.5);  // a luz das tochas, da lava e dos cristais, por cima do escuro
   if (s.storm && !wk && !calmMotion() && t % 90 === 3) { c.globalAlpha = .5; petPx(c, '#fff', 0, 0, W, PET_H); c.globalAlpha = 1; }  // um raio, de vez em quando
   if (shake) c.restore();
@@ -19101,7 +19196,7 @@ function petArenaStill(force = false) {  // sem ciclo para ver: a areia vazia, c
   const c = cv.getContext('2d'), s = PET_SCENES.arena;
   c.fillStyle = s.ground[0]; c.fillRect(0, 0, W, PET_H);
   const field = petScenery.get('arena');
-  if (field) { field.ground(c, 0, false); return; }
+  if (field) { field.still(c); return; }
   c.drawImage(petGround('arena', W), 0, 0);
   for (const o of [...petLayout('arena', W)].sort((a, b) => a.y - b.y)) {
     if (PET_LIVE.has(o.kind)) PET_PROPS[o.kind](c, o.x, o.y, s, o.r, 0);
@@ -24292,7 +24387,8 @@ function openArena(f, opt = {}) {  // a luta da arena: a reprise em tempo real (
   // reprise mostrou no mapa antigo da arena"); o treino e o desafio continuam na cena baixa
   const tallH = (opt.host || (f.cycle && !opt.place)) && PET_TALL[place] || 0;
   const cv = $r('#pet-arena'), c = cv.getContext('2d'), H = tallH || 108, s = PET_SCENES[place];
-  if (tallH && !opt.host) cv.parentElement.classList.add('petarenatall');  // em pé no diálogo: a largura do celular, também no computador
+  if (!opt.host) cv.parentElement.classList.add('petarenatall');  // no diálogo: a largura do celular, também no computador
+  const low = tallH ? 0 : 85;  // a cena baixa é um recorte do meio da mesma pintura, a partir desta altura
   const copy = src => { const k = document.createElement('canvas'); k.width = src.width; k.height = src.height; k.getContext('2d').drawImage(src, 0, 0); return k; };
   let W, ground, front, props;
   const fit = () => {
@@ -24362,10 +24458,10 @@ function openArena(f, opt = {}) {  // a luta da arena: a reprise em tempo real (
     c.fillStyle = s.ground[0]; c.fillRect(0, 0, W, H);
     c.save();
     if (shake) c.translate(Math.round((Math.random() * 2 - 1) * shake), Math.round((Math.random() * 2 - 1) * shake));
-    const field = tallH && place === 'arena' && petScenery.get(place);
-    if (field) field.ground(c, tick, !calmMotion());
+    const field = petScenery.get(place), cut = paint => { c.save(); c.translate((W - 188) / 2, -low); paint(); c.restore(); };
+    if (field) cut(() => field.ground(c, tick, !calmMotion()));
     else c.drawImage(ground, 0, 0);
-    const things = field ? [] : props.map(o => ({ y: o.y, draw: PET_LIVE.has(o.kind) ? () => PET_PROPS[o.kind](c, o.x, o.y, s, o.r, calmMotion() ? 0 : tick) : () => c.drawImage(petPropCanvas(o.kind, place, s, o.r), o.x - 32, o.y - 60) }));
+    const things = field ? field.props.filter(o => o.obj).map(o => ({ y: o.y - low, draw: () => cut(() => field.draw(c, o, tick, !calmMotion())) })) : props.map(o => ({ y: o.y, draw: PET_LIVE.has(o.kind) ? () => PET_PROPS[o.kind](c, o.x, o.y, s, o.r, calmMotion() ? 0 : tick) : () => c.drawImage(petPropCanvas(o.kind, place, s, o.r), o.x - 32, o.y - 60) }));
     const spot = F.map((_, i) => R.tracks[i].length ? at(i, time) : [-99, -99]);
     if (!over) petSupportFx(c, R, time, things, i => spot[i], i => F[i]?.element);
     F.forEach((x, i) => {  // cada um: o anel do lado, a sombra, a pose, a vida em cima e o que o efeito deixou nele
@@ -24528,7 +24624,7 @@ function openArena(f, opt = {}) {  // a luta da arena: a reprise em tempo real (
     else if (opt.onEnd && !A.ended) { A.ended = true; opt.onEnd(); }  // o ciclo acabou: o lugar busca o próximo
   };
   const play = from => { cancelAnimationFrame(A.raf); A.base = performance.now() - from * 1000 / A.speed; A.seen.clear(); loop(); };
-  if (tallH && place === 'arena') petScenery.whenReady(place, () => { if (cv.isConnected && (opt.host || $('#dlg').open)) draw(); });
+  petScenery.whenReady(place, () => { if (cv.isConnected && (opt.host || $('#dlg').open)) draw(); });
   if (opt.host) {  // a luta continua no mesmo instante quando o palco muda de largura
     const observer = new ResizeObserver(() => {
       if (!cv.isConnected) observer.disconnect();
@@ -24761,11 +24857,12 @@ function petGroundAt(key, W, H) {  // o chão de um lugar noutra altura, sem mex
 }
 const PET_QUEEN_END = { H: 104, stand: 12, fall: 34, relic: 18 };  // a altura da cena e os tempos, em quadros: ela em pé, a queda e a relíquia que voa
 function petQueenStage(cv, R) {  // a cena do desfecho; devolve como pular para o fim
-  const E = PET_QUEEN_END, H = E.H, box = cv.parentElement.clientWidth, zoom = box >= 560 ? 3 : 2, W = Math.floor(box / zoom), c = cv.getContext('2d');
+  const E = PET_QUEEN_END, H = E.H, box = cv.parentElement.clientWidth, zoom = box >= 560 ? 3 : 2, W = Math.min(188, Math.floor(box / zoom)), c = cv.getContext('2d');
   Object.assign(cv, { width: W * 2, height: H * 2 });
   Object.assign(cv.style, { width: `${W * zoom}px`, height: `${H * zoom}px` });
   c.setTransform(2, 0, 0, 2, 0, 0); c.imageSmoothingEnabled = false;
-  const ground = petGroundAt(R.place, W, H), Q = PET_QUEEN, heads = R.heads.map(h => h.key), [front, back] = petQueenHeads({ heads, phase: 3 }, heads[2] || 'dragao');
+  let ground = petGroundAt(R.place, W, H);
+  const Q = PET_QUEEN, heads = R.heads.map(h => h.key), [front, back] = petQueenHeads({ heads, phase: 3 }, heads[2] || 'dragao');
   const mid = Math.round(W / 2), l = { Q: { front, back }, z: 1.5, dir: 1, fx: mid, fy: 66 };
   // quem lutou, dos dois lados do ovo e virado para ele: o 1º à esquerda, na frente, o 2º à direita, e assim até a beira
   const per = Math.min(5, Math.floor((mid - 38) / 18) + 1), fit = R.players.filter(p => p.sprite && p.fought), shown = fit.slice(0, per * 2), mine = fit.find(p => p.me);
@@ -24782,7 +24879,7 @@ function petQueenStage(cv, R) {  // a cena do desfecho; devolve como pular para 
   const draw = () => {
     const calm = calmMotion(), u = R.fell ? Math.max(0, Math.min(1, (t - E.stand) / E.fall)) : 0, k = 1 - .8 * Math.max(0, (u - .45) / .55), after = u >= 1;
     c.clearRect(0, 0, W, H);
-    c.drawImage(ground, 0, 0);
+    c.drawImage(ground, 0, 0, W, H);
     c.save(); c.globalCompositeOperation = 'multiply'; c.globalAlpha = .8 * k; c.fillStyle = Q.Q[4]; c.fillRect(0, 0, W, H); c.restore();  // o vinho dela: some com a queda, e a cor do lugar volta
     if (u <= 0) {
       const body = petQueenCv(front, back, l.z, calm ? 0 : (t >> 2) % 2, 3, l.dir, false);
@@ -24815,7 +24912,13 @@ function petQueenStage(cv, R) {  // a cena do desfecho; devolve como pular para 
       c.drawImage(art, x - 6, y - 6);
     }
   };
-  draw();
+  const paint = () => {  // o meio da pintura do lugar onde ela lutou
+    const field = petScenery.get(R.place), cut = field && petTripCanvas(W * 2, H * 2), k = cut?.getContext('2d');
+    if (field) { k.scale(2, 2); k.translate((W - 188) / 2, -72); field.still(k); ground = cut; }
+    draw();
+  };
+  paint();
+  petScenery.whenReady(R.place, () => { if (cv.isConnected && $('#dlg').open) paint(); });
   timer = setInterval(() => {
     if (!cv.isConnected || !$('#dlg').open) { clearInterval(timer); return; }
     if (document.hidden || calmMotion()) return;
