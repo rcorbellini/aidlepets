@@ -8,7 +8,8 @@ Em cada quadro, à esquerda o lugar antes e à direita agora, em 376 × 600. A p
 usa: onde se anda, a rota e o nascimento de cada monstrinho, onde os bichinhos aparecem, onde param para usar uma peça e onde ficam
 o caixote e as arcas.
 
-Depois dos 17 lugares vêm as bancas da Feira, o mapa, as salas da expedição e o fundo do relógio.
+Depois dos 17 lugares vêm as bancas da Feira, o mapa, as salas da expedição, a primeira tela, o carregamento, o esconde-esconde, a luz
+da noite e o fundo do relógio.
 
 ## Praça, Rancho e Feira
 
@@ -71,6 +72,32 @@ o riacho que ele salta, a toca) continua no mesmo ponto da estrada.
 ![As salas das Ruínas antigas, antes e agora](expedicao-ruinas.webp)
 
 ![As salas da Ilha distante, antes e agora](expedicao-ilha.webp)
+
+## A primeira tela
+
+Quem ainda não tem bichinho vê o ovo no rancho novo. Quem perdeu um vê também a lápide, com a patinha gravada.
+
+![O ovo no rancho, antes e agora, e a lápide](primeira-tela.webp)
+
+## Enquanto o lugar carrega
+
+A pintura demora um instante para chegar. Antes, o desenho antigo aparecia e sumia. Agora, até ela chegar, o lugar é uma mancha com as
+cores dele, e o jogo já anda por cima.
+
+![O Vulcão e a Praça carregando, antes e agora](carregando.webp)
+
+## O esconde-esconde
+
+A moita tem a cor do lugar e cobre o bichinho inteiro. Ela brota do chão, ele some, espia por cima e pula para a frente.
+
+![O esconde-esconde, antes e agora, nas quatro moitas](esconde-esconde.webp)
+
+## A luz da noite
+
+De noite cada bichinho tem uma luz no chão, para não sumir no escuro. A força dela agora vem do tom do chão pintado: diminuiu onde o
+chão é claro e aumentou no Campo.
+
+![A luz de cada bichinho de noite, antes e agora, em quatro lugares](luz-da-noite.webp)
 
 ## O relógio
 
