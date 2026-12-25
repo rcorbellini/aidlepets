@@ -8,7 +8,7 @@ dela.
 
 ## Antes de cada commit
 
-- [ ] `uv run -q pytest -q` passou inteiro.
+- [ ] Os testes do que mudou passaram aqui; a suíte inteira roda no PR.
 - [ ] Mudou o `app.js`? A sintaxe confere
       (`node -e "new Function(require('fs').readFileSync('cardline/web/app.js','utf8'))"`) e a tela foi vista
       no navegador, no celular (390 px) e no computador, sem rolagem lateral.

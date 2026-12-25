@@ -10,7 +10,7 @@ na produção"). O que é específico deste PC (endereços, contas) fica em `CLA
    perceber, uma por linha, com `Novo:`, `Mudou:` ou `Consertado:`; ou `nada`. O check "Changelog" confere, e a publicação
    junta os campos. O [bichinho-changelog.json](../cardline/web/bichinho-changelog.json) do git é o histórico até
    23/12/2026: não o edite mais.
-2. **Testes passando e o código no git:** `uv run -q pytest -q`, depois o commit no branch, o `git push` e o PR. A
+2. **Testes passando e o código no git:** os do que mudou aqui, depois o commit no branch, o `git push` e o PR, que roda a suíte inteira. A
    publicação é sempre de um commit que já está na `origin/main` (o merge do PR): confira com
    `git merge-base --is-ancestor <commit> origin/main` antes de preparar a cópia. Branch, commit local e `main` local à
    frente da do GitHub não se publicam (21/12/2026, o dono: o projeto caminha para inner source). Na instalação com

@@ -203,5 +203,5 @@ Os números dessa noite estão na ficha ("A Reunião de 08/12/2026, com os dados
   ficou igual entre irmãos e o veredito (passa, passa com ajuste, não passa), com a medida.
 - **Proposta:** o ponto de melhoria que ela fecha, a escada, as opções (no máximo três), a recomendação, a medida de antes e
   o que o dono decide.
-- **Implementação** (quando o dono aprovar): os testes (`uv run -q pytest -q`), a ficha e a lore no mesmo commit, o manual e
+- **Implementação** (quando o dono aprovar): os testes do que mudou (a suíte inteira roda no PR), a ficha e a lore no mesmo commit, o manual e
   o contrato revisados (`CLAUDE.md`, passo 5), um commit por mudança, em PT-BR.

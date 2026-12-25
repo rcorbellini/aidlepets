@@ -38,8 +38,10 @@ Cardline. O resto deste arquivo é o roteiro de sempre, que veio de lá: onde el
    confere no navegador, no celular e no computador (`docs/qa.md`, `scripts/qa_shots.py`).
    Toda função do Bichinho disponível a quem joga pela página também precisa funcionar pelo token do escopo
    `bichinho`. Teste pelo token e documente no OpenAPI junto com a entrega.
-3. Rode `uv run -q pytest -q`: todos passando (são ~780, levam ~6 min; `--bateria arena` roda uma bateria só, e
-   `--bateria todas` lista as 13 de `tests/baterias.py`).
+3. Rode aqui só os testes do que mudou (o arquivo, ou `--bateria arena` para uma bateria; `--bateria todas` lista as 13 de
+   `tests/baterias.py`) e a bateria `numeros`. **A suíte inteira roda no PR**, uma bateria por check, e o merge só sai com ela
+   verde: não rode tudo aqui antes, é repetir a esteira (25/12/2026, combinado com o dono). O teste novo entra sozinho na
+   bateria pelo nome. Falhou um check? Rode aqui a bateria dele, conserte e faça o push.
    Mudou um número ou uma fórmula do bichinho (o balanceamento, a economia de qualquer recurso, o que um prêmio paga ou
    o que um item faz no bichinho)? Criou um recurso ou um evento (pedido do dono, 20/12/2026: só com a autorização dele)?
    O teste `tests/numeros/` quebra e diz o que mudou. Se foi de propósito, grave a fotografia nova
