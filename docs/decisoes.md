@@ -3393,6 +3393,33 @@ O dono, sobre a habilidade sair também no treino de defesa: "Sim do tanque tamb
 - **O golpe que a casca segura inteiro** conta como acerto: sem isso, a esquiva sairia maior do que é.
 - **Só no treino:** a Arena, os chefões e a defesa do lugar não mudam.
 
+## As armas, a habilidade que cada chefão deixa (24/12/2026, pedido do dono)
+
+O dono: "agora vai ser a terceira via da habilidade" e "não pode haver um item onde ele é soberano como um todo". O desenho e as
+medidas estão em `docs/bichinho-armas.md`.
+
+- **O que é:** o oitavo lugar, só lendário, sem força e sem Poder, como a relíquia. Doze modelos, um por chefão, cada um com um golpe
+  dele em ponto pequeno. Conta para o conjunto.
+- **O freio:** meia garra de um poder e recarga própria (13 a 15 s). Ela sai sozinha, só na hora certa, com perto de 10% de chance de
+  ele se atrapalhar.
+- **Um elemento só:** todo dano da arma sai no elemento principal do bichinho. O segundo elemento, proposto antes, foi recusado
+  pelo dono.
+- **O sorteio:** um tempo bom e de um a quatro ruins, o entalhe, a qualidade e o conjunto. Prender cada arma a um tempo fixo foi
+  recusado: acabava com o gacha.
+- **A melhoria:** o refino segue as regras de todo item, até o +50 (um teto só para a arma foi recusado). Outra arma apaga um
+  tempo ruim, e armas desmanchadas sobem a qualidade. A perfeita leva perto de um ano, a conta que o dono pediu.
+- **Cada passo rende um pouco menos:** o refino, a qualidade e o entalhe multiplicam juntos, elevados a 0,7. Com um teto fixo,
+  a arma do fim batia nele, e o último + e o tempo bom não valiam nada.
+- **De onde cai:** o sorteio da Grande Ruptura vira a arma do chefão da última frente que cair (ideia do dono), e o covil dá 1%
+  na primeira vitória da semana contra cada chefão. A defesa, a feira e o cubo não dão arma.
+- **Meia garra em todo lugar:** o golpe perde dano contra chefão com as armas de controle, e o dono manteve a regra única em vez de
+  um quarto só nos chefões.
+- **A Adaga some de verdade (ideia do dono):** nenhum chefão acha quem está no breu, e todo golpe do escuro é crítico. É a arma da
+  build de golpe contra chefão (perto de +10% a perfeita). Na mesma entrega, a revisão das doze em cada chefão consertou o Puxão, a
+  Baforada, o Catavento, a Mordida (que corta metade da cura, e não toda) e a Ferroada.
+- **Fica para depois:** as habilidades dos talentos que quase não saem na Arena (o Avatar), numa entrega separada; e a arma
+  desenhada na mão do bichinho.
+
 ## A Semana do Natal (24/12/2026, pedido do dono)
 
 O dono: "vamos criar essa semana o evento natalino [...] nos baús que eles abrem vão ficar com visual de presente e todo mapa vai
@@ -3404,4 +3431,26 @@ botão de resgatar gratuito.
   mesmo. Trocar o tempo de verdade por neve pioraria a semana de quem é de brasa ou de folha.
 - **Uma arte só:** a neve se pinta por cima da arte de cada lugar (`petSnowOver`), então lugar novo já ganha a dele. A água e a
   lava ficam à vista.
+- **O saco da expedição** (o dono, no mesmo dia: "o sacos de recompensa da expedição podiam ser saco de presente de natal"): a
+  trouxinha vira o saco do Papai Noel na semana, com o mesmo prêmio.
 - **O presente:** a aura Flocos de Natal, uma por conta, só na semana. Não se vende.
+- **A arma do primeiro Natal (só em 2026):** o dono: "como presente do primeiro evento de natal do jogo vamos dá uma arma a escolha
+  do jogador", com o presente no mapa, a contagem até o dia 25 e as opções "sem mostrar os bônus/ou debuff do clima". Uma por
+  conta, do dia 25 ao domingo. A pessoa escolhe o modelo; o resto é o sorteio de toda arma, então a perfeita continua longe. O
+  registro fica na conta (`pet_mats`): gastar a arma não devolve o presente.
+
+## O Avatar mais forte na defesa e nos chefões (24/12/2026, pedido do dono)
+
+O dono: "tô achando o avatar fraco demais"; "ele não pode ser soberano também".
+
+- **O que muda:** fora da arena, o estouro tem o raio do poder, leva um quarto da garra que ia sobrar e não erra na tinta do Kraken.
+- **Por que não mais:** com metade da sobra ou toda, ele cumpre menos alvos dos chefões no 400.
+- **A arena não muda:** ali o arcano com o Avatar já é forte no um contra um.
+- A medida e o que fica aberto: `docs/bichinho-avatar.md`.
+- **As habilidades na fotografia dos números:** o `petskills` entrou em `tests/numeros/balanceamento.json`. Antes, mudar uma
+  habilidade não pedia a aprovação do dono nem subia a versão do equilíbrio.
+
+## A Gosmatriz responde à Fúria, e o Meteoro cai na cria (24/12/2026, pedido do dono)
+
+O dono: "talvez falta mais spawn de bicho ou eles precisam puxar o agro pra eles e quebrar a furia". Mais crias para todos esmagava o
+golpe no 60 e no 120, então a cria nasce só em volta de quem abriu a Fúria. A medida: `docs/bichinho-chefoes-identidade.md`, ponto 20.

@@ -6,8 +6,8 @@
 O pedido do dono (19/12/2026): mexer no balanceamento ou na economia de qualquer recurso desencadeia a aprovação dele.
 O código fica livre; quem pede a aprovação é o teste. As fotografias ficam em `tests/numeros/` (do dono, no CODEOWNERS):
 
-- `balanceamento.json`: as constantes de número dos módulos da luta e da progressão (a força, os talentos, o lutador, a
-  rede, a arena, a defesa, o covil, a Reunião e a Rainha, a luta ao vivo, a Noite, os únicos, o suporte, as sessões, a
+- `balanceamento.json`: as constantes de número dos módulos da luta e da progressão (a força, os talentos, as habilidades, o
+  lutador, a rede, a arena, a defesa, o covil, a Reunião e a Rainha, a luta ao vivo, a Noite, os únicos, o suporte, as sessões, a
   Grande Ruptura e as regras do `pet.py`);
 - `economia.json`: as constantes do que entra e sai (o equipamento e o baú, a feira, os baús do lugar, o rancho, o legado,
   o berrante, as metas, a liga, o Monstrodex, o visual) e, nos outros módulos, as que têm nome de preço, custo ou prêmio;
@@ -43,13 +43,14 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-BALANCE_MODULES = ("pet", "petpower", "pettalents", "petfighter", "petbrain", "petarena", "petdefense", "petlair",
-                   "petreunion", "petlive", "petnoite", "petunique", "petsupport", "petsessions", "petrupture",
+BALANCE_MODULES = ("pet", "petpower", "petskills", "pettalents", "petfighter", "petbrain", "petarena", "petdefense", "petlair",
+                   "petreunion", "petlive", "petnoite", "petunique", "petarms", "petsupport", "petsessions", "petrupture",
                    "petrupture_live", "petidentity", "petbirth", "petlean", "petmoments", "petmind", "petbond")  # a ficha (o PR #1):
 # o jeito muda a decisão, nunca o dano, mas os pesos dele são números de equilíbrio que o dono aprova
 ECONOMY_MODULES = ("petgear", "petshop", "petchest", "petranch", "petlegacy", "petcall", "petgoals", "petleague", "petdex",
                    "petlook")
-# nos módulos da luta, a constante com nome de dinheiro é da economia (o preço do remédio no `pet.py`, o prêmio do covil)
+# nos módulos da luta, a constante com nome de dinheiro é da economia (o preço do remédio no `pet.py`, o prêmio do covil). O
+# `petskills` fica de fora: lá, `STONES` são as pedras-chave dos talentos e `FEED`, os graus das habilidades
 ECONOMY_NAME = re.compile(r"PRICE|COST|COIN|DUST|PRIZE|REWARD|PAY|LOOT|DROP|SELL|SHOP|CHEST|BOUNTY|FEE|GIFT|CRYSTAL|NECTAR"
                           r"|STONE|MONEY|SCRAP|POCKET|FRAGMENT|EGG")
 
@@ -69,7 +70,7 @@ def constants() -> tuple[dict, dict]:
                 value = norm(value)
             except TypeError:  # um objeto (uma classe, uma função num dicionário): não é número de equilíbrio
                 continue
-            target = economy if name in ECONOMY_MODULES or ECONOMY_NAME.search(key) else balance
+            target = economy if name in ECONOMY_MODULES or name != "petskills" and ECONOMY_NAME.search(key) else balance
             target[f"{name}.{key}"] = value
     return balance, economy
 

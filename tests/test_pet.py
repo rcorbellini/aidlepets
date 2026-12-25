@@ -2319,7 +2319,7 @@ def test_the_equipment_shows_on_the_pet_adds_to_its_forces_and_stays_in_the_ches
     assert len(chest["items"]) == 1 and chest["worn"] == [gift["id"]] and (gift["rarity"], gift["level"], gift["element"]) == ("comum", 1, None)
     assert "primeiro equipamento" in diary(con, pet_id, "gear")[0]
     view = pet.view(con, boss.id, boss, now=T0)["pet"]
-    assert [g["id"] for g in view["gear"]] == [gift["id"]] and view["chest"] == 0 and len(view["loadout"]["slots"]) == 7  # os seis e a relíquia  # o vestido não ocupa lugar no baú
+    assert [g["id"] for g in view["gear"]] == [gift["id"]] and view["chest"] == 0 and len(view["loadout"]["slots"]) == 8  # os seis, a relíquia e a arma  # o vestido não ocupa lugar no baú
     # o item mostra a porcentagem (o comum, 10%), e a ficha, o que ela soma nas forças treinadas dele
     own = next(s for s in view["stats"] if s["key"] == gift["stat"])
     assert gift["bonus"][0]["value"] == 10 and own["bonus"] == round(own["value"] * .10) > 0
@@ -9333,6 +9333,36 @@ def test_the_garra_over_the_top_feeds_the_next_burst_instead_of_vanishing(skills
     g = {"charge": 35.0, "hits": 35.0}
     assert skills_on.overflow(g, 20.0, 10) == pytest.approx(1.5) and not g.get("surplus")
     assert skills_on.overflow(g, 20.0, 10, "hits") == pytest.approx(1.5) and g["hits"] == 20.0  # a defesa e os chefões guardam em `hits`
+
+
+def test_the_avatar_keeps_a_quarter_of_the_surplus_only_outside_the_arena(skills_on):
+    """O Avatar (24/12/2026): na defesa e nos chefões (a garra em `hits`), um quarto do que passa do teto vai para o próximo estouro;
+    na arena (`charge`) tudo se perde, como antes. O raio de fora da arena é o do poder."""
+    sk = dict(skills_on.SKILLS["avatar"], key="avatar")
+    f = {"hits": 40.0, "charge": 40.0, "skill": sk}
+    assert skills_on.overflow(f, 20.0, 10) == pytest.approx(2.0) and not f.get("surplus")  # a arena
+    assert skills_on.overflow(f, 20.0, 10, "hits") == pytest.approx(1.5) and f["surplus"] == pytest.approx(.5)
+    assert skills_on.take_surplus(f, True) == pytest.approx(.5) and f["surplus"] == 0.0
+    assert skills_on.avatar_radius(sk) == 1.0 and sk["radius"] == .6
+    meteor = {"surplus": 1.0, "skill": {"key": "meteoro"}}
+    assert skills_on.take_surplus(meteor, True) == 0.0 and meteor["surplus"] == 1.0  # o poder comum não gasta a sobra do Meteoro
+
+
+@pytest.mark.parametrize("lever,old", [("avatar_tinta", 0.0), ("avatar_sobra", 0.0)])
+def test_the_avatar_hits_the_kraken_harder_with_each_piece(skills_on, lever, old):
+    """No Kraken, o estouro do Avatar não erra na tinta e leva a sobra da garra: sem cada peça, ele tira menos."""
+    def dealt() -> float:
+        total = 0.0
+        for seed in range(6):
+            room = _boss_room("arcano", "avatar")[:1]
+            room[0]["gain"] = 2.0 * room[0]["every"]
+            res = petreunion.fight(room, [0], [False], [_bro("praia", 0)], f"t{seed}", 1.0, record=True,
+                                   event=petreunion.solo_event("praia", {"keys": []}, 1, False))
+            total += sum(res["pets"][0]["dealt"])
+        return total
+    now = dealt()
+    skills_on.petpower.V2[lever] = old
+    assert now > dealt()
 
 
 def test_the_arena_spends_the_surplus_on_the_power(skills_on):

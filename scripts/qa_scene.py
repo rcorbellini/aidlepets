@@ -34,6 +34,29 @@ BATH = """() => {
   const tick = PET.tick, random = Math.random;
   const ponds = PET.layout.props.filter(p => p.kind === 'pond');
   try {
+    const {props,W}=PET.layout;
+    for (const [act,kind] of [['explorar','boat'],['explorar','shell'],['explorar','star'],
+      ['cochilar','palm'],['escalar','rock'],['treinar','rock']]) {
+      const near=props.filter(o=>PET_ACT_SPOTS[act].includes(o.kind));
+      const target=near.find(o=>o.kind===kind);
+      const a={x:82,y:124,habits:{acts:{[act]:1}}};
+      const rolls=[0,.5,.5,(near.indexOf(target)+.5)/near.length];
+      Math.random=()=>rolls.shift()??.5;
+      petPlan(a,W);
+      if (!target || a.plan.prop!==target) throw Error('Alvo incorreto em '+act+' '+kind);
+      const arrived=target.arrivedAt;
+      try {
+        for (let i=0;i<650 && a.plan?.phase==='go';i++) { PET.tick++; petStep(a,W,true); }
+        if (a.plan?.phase!=='do' || Math.hypot(a.x-a.plan.x,a.y-a.plan.y)>2)
+          throw Error('Aproximação interrompida em '+act+' '+kind);
+        petStep(a,W,false);
+        if (a.plan) return false;
+      } finally { target.arrivedAt=arrived; }
+    }
+    for (const o of props.filter(o=>['palm','boat'].includes(o.kind))) {
+      const a={x:o.x-12,y:o.y-26,rows:Array(24).fill('#'.repeat(24))};
+      if (petMaskCovers(o.mask,o.left,o.top,a)<=PET_SEE_THROUGH) throw Error('Cobertura de '+o.kind);
+    }
     return ponds.length === 2 && ponds.every((o, i) => {
       const a = {x: 85, y: 140, habits: {acts: {agua: 1}}};
       // Força a escolha da margem e o banho só neste quadro de QA.
@@ -183,6 +206,9 @@ WOODLAND = """() => {
 VISIT = """place => {
   const yard=place==='pedreira', swamp=place==='pantano';
   const {water,trigger,visits,frame=90,moment=100,volumes=2} = {
+    dunas: {water:'pond',trigger:'pond',volumes:3,frame:12,visits:[
+      ['agua','pond'],['explorar','sign'],['explorar','statue'],['cheirar','flower'],
+      ['cochilar','palm'],['escalar','boulder'],['esconder','boulder'],['treinar','boulder']]},
     geleira: {water:'frozenpond',trigger:'frozenpond',frame:12,visits:[
       ['agua','frozenpond'],['explorar','icecrystal'],['escalar','boulder'],['esconder','boulder'],['treinar','boulder'],['cochilar','pine']]},
     pantano: {water:'pond',trigger:'pond',visits:[
@@ -234,8 +260,8 @@ VISIT = """place => {
         target.arrivedAt=moment-16;
         result.startled=perched!==flight(moment,true);
       }
-      if (place==='geleira' && act==='esconder') result.behind=reached && a.y+24<target.y;
-      if (place==='geleira' && act==='escalar') result.front=reached && a.y+24>target.y;
+      if (['geleira','dunas'].includes(place) && act==='esconder') result.behind=reached && a.y+24<target.y;
+      if (['geleira','dunas'].includes(place) && act==='escalar') result.front=reached && a.y+24>target.y;
       if (swamp && kind==='boat') {
         const moment=PET.tick+3, rocked=flight(moment,true,scene.ground);
         target.arrivedAt=undefined;
@@ -249,7 +275,7 @@ VISIT = """place => {
       let gesture;
       const frames=act==='escalar'?8:4;
       for (let i=0;i<frames;i++) { PET.tick++; gesture=petStep(a,W,true); }
-      if (kind===water && (swamp || place==='geleira')) {
+      if (kind===water && (swamp || ['geleira','dunas'].includes(place))) {
         const ripple=flight(PET.tick,true,scene.ground);
         const sip=target.sippedAt; target.sippedAt=undefined;
         result.ripple=ripple!==flight(PET.tick,true,scene.ground);
@@ -292,7 +318,7 @@ def run(root: Path, place: str):
                     timeout=15000,
                 )
                 result = page.evaluate(CHECK)
-                if place in ("gruta", "pico", "pedreira", "pantano", "geleira"):
+                if place in ("gruta", "pico", "pedreira", "pantano", "geleira", "dunas"):
                     result.update(page.evaluate(VISIT, place))
                 if place == "bosque":
                     result.update(page.evaluate(WOODLAND))

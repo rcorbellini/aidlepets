@@ -30,7 +30,7 @@ import random
 import sqlite3
 from datetime import datetime
 
-from . import petunique
+from . import petarms, petunique
 
 STATS = ("vida", "forca", "inteligencia", "destreza", "velocidade", "defesa")
 STAT_LABELS = {"vida": "vida", "forca": "força", "inteligencia": "inteligência", "destreza": "destreza",
@@ -91,6 +91,8 @@ EFFECTS["muralha"]["build"] = "tanque"
 # as relíquias (16/11/2026): o sétimo lugar no corpo, só dos chefões (petlair). Cada chefão tem a dele, com o efeito da mecânica
 # dele; sobe de estrela (1 a 5, `refine`) com os fragmentos do mesmo chefão. Não se vende, não se forja, não soma força
 RELIC = "reliquia"
+ARM = "arma"  # a arma (24/12/2026, petarms): o oitavo lugar, só lendária, com uma habilidade no lugar da força
+BARE = (RELIC, ARM)  # o que se veste sem somar força nem Poder
 STARS_MAX, STAR_K = 5, .25
 # os fragmentos da próxima estrela: tantos vezes as estrelas que ela já tem (300, 600, 900, 1.200: 3.000 de 1 a 5). Era 50 (500 ao
 # todo): na primeira semana do covil a conta mais ativa pôs nove relíquias na 5ª estrela e guardou 1.245 fragmentos sem uso
@@ -156,6 +158,8 @@ def set_of(item) -> str | None:
     Doze, o lendário da Reunião, a Hora, a Ruptura, a Noite, o ferreiro, o presente), um sorteado pela semente da peça. Origem
     nova já nasce com o sorteio."""
     src = _col(item, "source")
+    if item["kind"] == ARM:  # a arma conta como uma peça do conjunto que ela sorteou, de onde quer que tenha caído
+        return petarms.of(item)["set"]
     if item["kind"] == RELIC:  # a relíquia conta como uma peça do conjunto do lugar do chefão dela (sugestão #9, 23/11/2026)
         place = SET_BOSS.get(_col(item, "effect"))
         if place:
@@ -177,7 +181,7 @@ def set_of(item) -> str | None:
 def sets_worn(item) -> dict[str, int]:
     """Quantas peças de cada conjunto ele veste."""
     out: dict[str, int] = {}
-    for i in _many(item) + relics(item):
+    for i in _many(item) + relics(item) + arms(item):
         k = set_of(i)
         if k:
             out[k] = out.get(k, 0) + 1
@@ -416,7 +420,7 @@ def _col(item, key):
 
 def unique_of(item) -> str | None:
     """O único que o item é (17/11/2026: o épico e o lendário que caem desde então), ou None."""
-    key = effect(item) if item["kind"] != RELIC else None
+    key = effect(item) if item["kind"] not in BARE else None
     return key if key in petunique.UNIQUES else None
 
 
@@ -435,7 +439,7 @@ def _many(item) -> list:
     if not item:
         return []
     items = list(item) if isinstance(item, (list, tuple)) else [item]
-    return [i for i in items if i["kind"] != RELIC]  # a relíquia não é equipamento: não soma força nem poder, só o efeito dela
+    return [i for i in items if i["kind"] not in BARE]  # a relíquia e a arma não somam força nem poder: só o efeito delas
 
 
 def relics(item) -> list:
@@ -444,6 +448,20 @@ def relics(item) -> list:
         return []
     items = list(item) if isinstance(item, (list, tuple)) else [item]
     return [i for i in items if i["kind"] == RELIC]
+
+
+def slots() -> list[dict]:
+    """Os oito lugares de vestir, para a página: os seis tipos, a relíquia e a arma."""
+    return ([{"kind": k, "label": g["label"], "part": g["part"]} for k, g in KINDS.items()]
+            + [{"kind": RELIC, "label": "Relíquia", "part": "Relíquia"}, {"kind": ARM, "label": "Arma", "part": "Arma"}])
+
+
+def arms(item) -> list:
+    """As armas vestidas (uma no máximo: o oitavo lugar)."""
+    if not item:
+        return []
+    items = list(item) if isinstance(item, (list, tuple)) else [item]
+    return [i for i in items if i["kind"] == ARM]
 
 
 def relic_mod(item) -> dict:
@@ -492,6 +510,9 @@ def name(item) -> str:
     if not isinstance(item, (list, tuple)) and item["kind"] == RELIC:
         stars = max(1, refine_of(item))
         return f"{RELICS.get(_col(item, 'effect'), {}).get('label', 'Relíquia')} {'★' * stars}"
+    if not isinstance(item, (list, tuple)) and item["kind"] == ARM:
+        plus = f" +{refine_of(item)}" if refine_of(item) else ""
+        return f"{petarms.ARMS[item['effect']]['label']}{plus}"
     if isinstance(item, (list, tuple)):
         top = best(item)
         return name(top) + (f" e mais {len(item) - 1}" if len(item) > 1 else "") if top else ""
@@ -508,6 +529,8 @@ def colors(item) -> list[str]:
     """As quatro cores do equipamento no desenho (petart.palette): a escura, a cor, a clara e a pedra."""
     if item["kind"] == RELIC:
         return list(RELIC_COLORS)
+    if item["kind"] == ARM:
+        return list(petarms.ARMS[item["effect"]]["colors"])
     key = unique_of(item)
     if key:  # o único tem as cores dele; a pedra é a do engaste (05/12/2026: ela se troca na forja)
         own = petunique.UNIQUES[key]["colors"]
@@ -557,7 +580,7 @@ def stats_of(item) -> list[tuple[str, float]]:
 
 def has_quality(item) -> bool:
     """Só o lendário de equipamento tem qualidade (a relíquia não tem atributos)."""
-    return item["kind"] != RELIC and item["rarity"] == "lendario"
+    return item["kind"] not in BARE and item["rarity"] == "lendario"
 
 
 def roll_quality(item) -> dict[str, int]:
@@ -597,7 +620,7 @@ def pct(item) -> dict[str, float]:
     """A porcentagem que o item soma em cada força (0,25 = 25%): a principal do tipo e, do incomum em diante, as outras
     sorteadas, com a metade. No lendário, cada uma vezes a qualidade dela (`QUALITY`). O refino soma 5% disso a cada +.
     Com a lista dos vestidos, a soma de todos."""
-    if isinstance(item, (list, tuple)) or item["kind"] == RELIC:
+    if isinstance(item, (list, tuple)) or item["kind"] in BARE:
         total: dict[str, float] = {}
         for one in _many(item):
             for stat, v in pct(one).items():
@@ -833,7 +856,7 @@ GEM_FOOD, GEM_CRYSTALS, GEM_GUARD = 20, 2, 10
 
 def gem_info(item) -> dict | None:
     """Trocar a pedra deste item: o que pede e o risco (só o lendário único; None no resto)."""
-    if item["kind"] == RELIC or item["rarity"] != "lendario" or not unique_of(item):
+    if item["kind"] in BARE or item["rarity"] != "lendario" or not unique_of(item):
         return None
     now = item["element"] or petunique.UNIQUES[unique_of(item)]["element"]  # a pedra de agora (o único sem pedra: a da lore)
     return {"food": GEM_FOOD, "food_of": now, "crystals": GEM_CRYSTALS, "guard": GEM_GUARD, "chance": REFINE_CHANCE[REFINE_BREAK], "break": BREAK,
@@ -857,7 +880,7 @@ def fuel(con: sqlite3.Connection, user_id: int, item) -> sqlite3.Row | None:
     """O combustível para elevar o item: o comum, incomum ou raro do mesmo tipo e de nível mais alto que ele, fora de uso
     (o de raridade mais baixa primeiro). O épico e o lendário nunca viram combustível sozinhos (`fuel_picks`). Até 18/11/2026 servia
     qualquer tipo, e um lugar só dava o nível das seis peças: agora as botas pedem botas, e o lugar que as puxa."""
-    if item["kind"] == RELIC:
+    if item["kind"] in BARE:
         return None
     return con.execute(f"SELECT * FROM pet_gear WHERE user_id = ? AND id != ? AND pet_id IS NULL AND kind = ? AND level > ?"
                        f" AND rarity IN ({','.join('?' * len(FUEL))}) ORDER BY level DESC,"
@@ -869,7 +892,7 @@ def fuel_picks(con: sqlite3.Connection, user_id: int, item) -> list[sqlite3.Row]
     """O combustível que a pessoa pode escolher além do automático (`FUEL_PICK`): do mesmo tipo, de nível mais alto e fora de
     uso. O de nível mais alto vem primeiro e, no mesmo nível, o de menos refino."""
     allowed = FUEL_PICK.get(item["rarity"], ())
-    if item["kind"] == RELIC or not allowed:
+    if item["kind"] in BARE or not allowed:
         return []
     return con.execute(f"SELECT * FROM pet_gear WHERE user_id = ? AND id != ? AND pet_id IS NULL AND kind = ? AND level > ?"
                        f" AND rarity IN ({','.join('?' * len(allowed))}) ORDER BY level DESC, COALESCE(refine, 0), id",
@@ -896,7 +919,7 @@ CUBE_COST = {"comum": 1, "incomum": 2, "raro": 6, "epico": 12}  # os cristais, p
 
 def cube_mates(con: sqlite3.Connection, user_id: int, item) -> list[sqlite3.Row]:
     """Os dois que o cubo junta com o item: do mesmo tipo e da mesma raridade, fora de uso (os de nível mais alto)."""
-    if item["kind"] == RELIC or item["rarity"] not in CUBE_COST:
+    if item["kind"] in BARE or item["rarity"] not in CUBE_COST:
         return []
     return con.execute("SELECT * FROM pet_gear WHERE user_id = ? AND id != ? AND pet_id IS NULL AND kind = ? AND rarity = ?"
                        " ORDER BY level DESC, COALESCE(refine, 0), id LIMIT 2", (user_id, item["id"], item["kind"], item["rarity"])).fetchall()
@@ -904,7 +927,7 @@ def cube_mates(con: sqlite3.Connection, user_id: int, item) -> list[sqlite3.Row]
 
 def cube_info(con: sqlite3.Connection, user_id: int, item) -> dict | None:
     """O cubo para o item: a raridade de destino, os cristais, o nível e se o baú já tem os dois que ele pede."""
-    if item["kind"] == RELIC or item["rarity"] not in CUBE_COST:
+    if item["kind"] in BARE or item["rarity"] not in CUBE_COST:
         return None
     mates = cube_mates(con, user_id, item)
     return {"to": ORDER[ORDER.index(item["rarity"]) + 1], "to_label": RARITIES[ORDER[ORDER.index(item["rarity"]) + 1]]["label"],
@@ -998,6 +1021,18 @@ def describe(item, element: str | None = None) -> dict:
                 "stars": stars, "stars_max": STARS_MAX, "star_cost": STAR_FRAG * stars if stars < STARS_MAX else None, "frag": relic_frag(item["effect"]), "next": None, "scrap": 0, "scrap_po": 0, "source": item["source"],
                 "set": {"key": set_of(item), "label": f"Conjunto {SETS[set_of(item)]['label']}", "build": SETS[set_of(item)]["build"],
                         "bonus": [{"need": need, "text": mod_text(b)} for need, b in SETS[set_of(item)]["bonus"].items()]} if set_of(item) else None}
+    if item["kind"] == ARM:  # a arma: a habilidade, os tempos, o entalhe, a qualidade e o refino, com as regras dos outros itens
+        arm, key = petarms.describe(item), set_of(item)
+        up = refine_info(item)
+        after = petarms.strength(dict(item) | {"refine": refine_of(item) + 1}) if up else None
+        return {"id": item["id"], "kind": ARM, "kind_label": "Arma", "part": "Arma", "shape": 0, "arm": arm,
+                "effect": {"key": item["effect"], "label": arm["skill"], "text": arm["text"], "build": petarms.ARMS[item["effect"]]["build"]},
+                "name": name(item), "rarity": "lendario", "rarity_label": "Arma lendária", "level": item["level"], "element": None, "stat": None,
+                "bonus": [], "power": 1.0, "rating": 0, "match": False, "colors": colors(item), "pet_id": item["pet_id"],
+                "refine": refine_of(item), "next": up | {"value_text": petarms.value_text(item["effect"], after)} if up else None,
+                "scrap": 0, "scrap_po": 0, "source": item["source"],
+                "set": {"key": key, "label": f"Conjunto {SETS[key]['label']}", "build": SETS[key]["build"],
+                        "bonus": [{"need": need, "text": mod_text(b)} for need, b in SETS[key]["bonus"].items()]} if key else None}
     add = pct(item)
     q = quality_of(item)
     fx = effect(item)
@@ -1033,7 +1068,7 @@ def worn(con: sqlite3.Connection, pet_id: int) -> list[sqlite3.Row]:
     """Os itens que o bichinho está usando, na ordem do corpo (um de cada tipo). As outras funções daqui (`bonus`,
     `power`, `name`, `effects`) aceitam a lista."""
     rows = con.execute("SELECT * FROM pet_gear WHERE pet_id = ? ORDER BY id", (pet_id,)).fetchall()
-    order = list(KINDS) + [RELIC]
+    order = list(KINDS) + [RELIC, ARM]
     return sorted(rows, key=lambda r: order.index(r["kind"]) if r["kind"] in order else 99)
 
 
@@ -1126,10 +1161,11 @@ def add(con: sqlite3.Connection, user_id: int, item: dict, source: str, now: flo
             scrap(source, item, True)
             return None
     q = quality_of(item)  # o lendário nasce com a qualidade de cada atributo (o sorteio da semente), gravada
-    cur = con.execute("INSERT INTO pet_gear(user_id, kind, shape, rarity, level, element, seed, found_at, source, effect, quality)"
-                      " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+    arm = petarms.dumps(petarms.of(item)) if item["kind"] == ARM else None
+    cur = con.execute("INSERT INTO pet_gear(user_id, kind, shape, rarity, level, element, seed, found_at, source, effect, quality, arm)"
+                      " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                       (user_id, item["kind"], item["shape"], item["rarity"], item["level"], item["element"], item["seed"],
-                       _iso(now), source, effect(item), quality_json(q) if q else None))  # o efeito fica gravado: a lista pode crescer sem mudar o de ninguém
+                       _iso(now), source, item["effect"] if arm else effect(item), quality_json(q) if q else None, arm))  # o efeito fica gravado: a lista pode crescer sem mudar o de ninguém
     return cur.lastrowid
 
 

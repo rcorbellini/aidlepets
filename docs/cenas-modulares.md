@@ -1,10 +1,10 @@
 # Cenários modulares no Bichinho
 
-Antes de recortar a pintura, faça o [ensaio de interação da Praça](cenarios-producao.md).
+Antes de recortar, aprove a base pelo [Estudo 2](revisao-cenarios/README.md) e planeje o [ensaio de interação da Praça](cenarios-producao.md).
 
 ## Importar
 
-Rode na raiz do CardLine. Para conferir a entrega aprovada sem ligar a GPU, use o primeiro comando. Para outro lote, pule a exportação e passe a pasta runs/ID/bundle gerada pelo Asset Factory ao segundo comando.
+Rode na raiz do AIdlePets. Para conferir a entrega aprovada sem ligar a GPU, use o primeiro comando. Para outro lote, pule a exportação e passe a pasta runs/ID/bundle gerada pelo Asset Factory ao segundo comando.
 
 ```bash
 (cd ../asset-factory && uv run --frozen asset-bundle examples/bosque --recipe scenes/bosque.yaml)
@@ -14,11 +14,11 @@ node --check cardline/web/petscenery.js
 node --check cardline/web/app.js
 ```
 
-O exportador vive no outro projeto. A receita, o recorte das partes e os parâmetros para regenerar uma única peça estão no guia docs/cenas.md de lá. A entrada para o CardLine é um pacote local de produção, com bundle.json no formato 1 e as imagens PNG que ele lista. O importador valida nomes, limites, hashes e pivôs antes de atualizar cardline/web/petbundles.js e cardline/web/scenes/LUGAR. Revise e versione esses arquivos juntos. O nome de cada atlas WebP e do respectivo manifesto inclui um hash do conteúdo. A troca de lote remove apenas a versão anteriormente registrada para o lugar. O servidor não precisa de pesos, ComfyUI, Python da fábrica ou pastas compartilhadas.
+O exportador vive no outro projeto. A receita, o recorte das partes e os parâmetros para regenerar uma única peça estão no guia docs/cenas.md de lá. A entrada para o AIdlePets é um pacote local de produção, com bundle.json no formato 1 e as imagens PNG que ele lista. O importador valida nomes, limites, hashes e pivôs antes de atualizar cardline/web/petbundles.js e cardline/web/scenes/LUGAR. Revise e versione esses arquivos juntos. O nome de cada atlas WebP e do respectivo manifesto inclui um hash do conteúdo. A troca de lote remove apenas a versão anteriormente registrada para o lugar. O servidor não precisa de pesos, ComfyUI, Python da fábrica ou pastas compartilhadas.
 
 ## Desenhar
 
-O formato atual serve aos campos em pé de 188 × 300 unidades. No Bosque e na Praia, cada unidade corresponde a dois pixels da pintura. Nos outros pacotes, a tela inteira de 1024 × 1536 ocupa a mesma grade lógica. A Praça tem um desenhista próprio com pontos de intenção e continua reservada. Para outro bioma, reveja o papel dos pontos de interesse e os efeitos específicos antes de cadastrá-lo. O cadastro no registro é automático ao importar.
+O formato atual serve aos campos em pé de 188 × 300 unidades. No Bosque, na Praia e nas Dunas, cada unidade corresponde a dois pixels da pintura. Nos outros pacotes, a tela inteira de 1024 × 1536 ocupa a mesma grade lógica. A Praça tem um desenhista próprio com pontos de intenção e continua reservada. Para outro bioma, reveja o papel dos pontos de interesse e os efeitos específicos antes de cadastrá-lo. O cadastro no registro é automático ao importar.
 
 petscenery.js carrega por demanda. Até o atlas decodificar, ou se faltar um arquivo, o lugar usa o desenho anterior. A conclusão solicita um quadro inclusive com movimento reduzido. O terreno e as sombras ficam em memória. Os quadros de água, os grupos de flores e os gomos se movem pelo relógio de oito quadros por segundo. O pivô prende a base de cada parte. A posição da instância menos a âncora define a origem da peça. A profundidade é o y dos pés. Os recortes da máscara usam a grade lógica.
 
@@ -30,20 +30,50 @@ Verifique o conjunto sobre fundos claros e escuros. Compare uma peça parada com
 
 Com o bichinho de teste do dono no lugar e o servidor de QA no ar, rode `uv run --with playwright python scripts/qa_scene.py PASTA_DO_QA --place bosque`. O script confere que os quadros com vento mudam, que os estáticos coincidem e que existe percurso, além de gravar seis capturas em scenes/bosque dentro do QA. Para outra porta defina CARDLINE_QA_PORT.
 
-## Reproduzir a Praia
+## Virada da Semana do Natal
+
+Antes de publicar uma cena ou trocar os efeitos sazonais, simule a entrada e o fim do evento sem recarregar a página. Use o servidor de QA com um pet do dono em um lugar comum, fora de expedição. O ensaio troca o cenário e o horário de fim somente na resposta em memória da página. Use Chrome e rode na raiz do AIdlePets.
 
 ```bash
-(cd ../asset-factory && uv run --frozen asset-bundle examples/praia --recipe scenes/praia.yaml)
-uv run python scripts/import_scene.py ../asset-factory/examples/praia/bundle --place praia
+for width in 320 390 1200; do
+  for theme in light dark; do
+    uv run --with playwright python scripts/qa_natal_cenas.py PASTA_DO_QA "/tmp/natal/$width-$theme" --width "$width" --theme "$theme" || exit 1
+  done
+done
+```
+
+O ensaio guarda os quadros parados antes, durante e depois da neve. Compara a volta pixel a pixel, as posições, os contatos e, nos pacotes, as máscaras de cobertura e uma rota de passeio. Exercita as visitas disponíveis nos mapas vivos e verifica os alvos da Praça. A largura de 320 usa movimento reduzido. Confira também os PNGs para encontrar um riacho ou sinal de perigo coberto de branco.
+
+Quando a Praça troca a folha de arte, a sombra interna de cada copa acompanha o identificador da peça. Isso mantém os alvos já escolhidos pelo pet. Nas Dunas, as cores verdes da queda e do lago ficam protegidas na região do oásis do terreno. Se a água mudar de posição, atualize o recorte em `petnatal.js` e os pontos de prova no ensaio.
+
+## Dunas
+
+A [receita do oásis](https://github.com/rcorbellini/asset-factory-aidlepets/blob/main/scenes/dunas.yaml) separa a coluna, o obelisco e a palmeira de cinco gomos da base de 376 × 600. As sombras já estão no chão. A fábrica recompõe só a área oculta e testa a união dos PNGs contra a imagem aprovada. A montagem em repouso com os quatro pets também deve coincidir com a prova da base.
+
+Na página, o pet explora o obelisco e a estátua, cheira flores, cochila sob a palmeira e bebe na margem seca. Ao chegar, afasta o escaravelho. Ao beber, cria uma onda. O pet sobe pela frente da coluna, esconde-se atrás dela e treina ao lado. O movimento reduzido conserva o repouso. O ensaio de visitas roda nas larguras com movimento normal.
+
+```bash
+(cd ../asset-factory && PYTHONPATH=. uv run --frozen python scripts/painted_scene.py scenes/dunas.yaml /tmp/oasis)
+uv run python scripts/import_scene.py /tmp/oasis/bundle --place dunas
+uv run --with playwright python scripts/qa_scene.py PASTA_DO_QA --place dunas
+```
+
+## Reproduzir a Praia
+
+A [receita aprovada](https://github.com/rcorbellini/asset-factory-aidlepets/blob/main/scenes/praia-estudo-2.yaml) usa uma guia própria de 376 × 600 com 64 cores. A sombra encurtada do coqueiro fica na areia. O casco e a corda formam uma peça. O tronco, os cinco leques, a concha, a estrela e a pedra têm recortes próprios. A maré dura dois segundos, com 16 quadros a 8 Hz. O quadro inicial conserva o desenho da água em repouso.
+
+```bash
+(cd ../asset-factory && PYTHONPATH=. uv run --frozen python scripts/painted_scene.py scenes/praia-estudo-2.yaml /tmp/enseada)
+uv run python scripts/import_scene.py /tmp/enseada/bundle --place praia
 uv run --with playwright python scripts/qa_scene.py PASTA_DO_QA --place praia
 ```
 
-O cenário vem de scenes/praia.yaml com seed 813. O barco, a concha e a estrela servem à exploração, a palmeira ao cochilo e a pedra à escalada. Os dois contatos pond indicam a chegada no raso. O bichinho atravessa a última faixa de espuma só no banho. O desenho de reserva conserva a espuma antiga. Não aplique essa segunda faixa sobre a maré do pacote.
+O pacote anterior de seed 813 serve somente para reproduzir a pintura histórica. O barco, a concha e a estrela servem à exploração, a palmeira ao cochilo e a pedra à escalada. Os dois contatos de banho ficam em (140, 120) e (242, 126) na grade da arte. Deixe-os sem apoio fixo para o pet dar o último passo na água. O ensaio de Natal verifica os dois pontos e a faixa turquesa. O bichinho atravessa a última faixa de espuma só no banho. O desenho de reserva conserva a espuma antiga. Não aplique essa segunda faixa sobre a maré do pacote.
 
 ## Pinturas do vale e da fronteira
 
 Os 17 lugares usam a tela em pé. A Praça continua em `petSquare`. Bosque e Praia mantêm as peças
-de 376 × 600, as copas, as frutas e a água. Os outros 14 lugares têm pinturas próprias de 1024 × 1536,
+de 376 × 600, as copas, as frutas e a água. As Dunas também usam essa grade. Os outros 13 lugares têm pinturas próprias de 1024 × 1536,
 com o mesmo enquadramento em pé no celular e no computador. O ciclo da Arena, a espera e a reprise
 do ciclo usam a pintura da Arena. Os minijogos, o desafio e a expedição têm telas independentes.
 

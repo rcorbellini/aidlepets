@@ -57,6 +57,7 @@ A lore se escreve quando a coisa for trabalhada, não toda de uma vez: um arquiv
   `docs/bichinho-chefoes-identidade.md`, guardado pelo agente `bichinho-chefoes`.
 - `chefoes/reuniao-dos-filhos.md`: a Reunião dos Filhos, três chefões juntos uma vez por semana (o evento do sonho da Rainha).
 - `itens/primeiro-ovo.md`: o Primeiro Ovo, o que a defesa guarda (o relicário com as vidas, o que a Rainha quer de volta).
+- `itens/armas.md`: as doze armas, o que cada chefão deixa (a habilidade emprestada e a frase de cada uma).
 - `itens/unicos.md`: os únicos, os lendários com nome (de onde vem cada um e a regra que ele traz).
 - `itens/berrantes.md`: os três berrantes (cada um com a sua cor e o seu enfeite) e o bilhete da encomenda do ferreiro.
 - `itens/elixires.md`: os três elixires do boticário (o do avesso, o do molde e o do esquecimento), cada um com o seu frasco.

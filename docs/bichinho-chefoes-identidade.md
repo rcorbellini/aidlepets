@@ -1496,7 +1496,7 @@ as arrancadas do Grifo na Reunião (sem a Fúria, 10,3 → 5,6: passou de ≈ a 
 | Kraken | o arcano vale mais que o golpe (≤ 0,80) | 400 | 1,66 → 0,93 (sem a v2, 0,90): o arcano e o golpe empatam, e a Fúria põe o golpe na frente. Na escala do nível ele segue o mais longe do golpe dos doze (`razao_n` 0,31). Desde que o erro na tinta quebra a sequência, 1,21 (`razao_n` 0,23). **Aceito pelo dono** (21/12/2026): o golpe é focado em chefe |
 | Sombra | o arcano vale mais que o golpe (≤ 0,80) | 400 | 3,01 → 1,63 (desde que o golpe no escuro quebra a sequência, 2,72); sem a v2, 0,76. Metade é a Fúria, metade a árvore da v2 no 400: sem as habilidades, o arcano sozinho nela cai de 83.554 para 39.730, e nenhuma peça sozinha o devolve. Na escala, 0,56. **Aceito pelo dono** (21/12/2026): o golpe é focado em chefe |
 | Sombra | na Reunião, o arcano segue à frente | 120 | 1,06 → 0,74 (desde que o golpe no escuro quebra a sequência, 0,87) |
-| Gosmatriz | furiosa, as crias seguram mais o golpe | 60 | na beira (78,7 contra 78,2; sem a Fúria, 79,7 contra 77,7) |
+| Gosmatriz | furiosa, as crias seguram mais o golpe | 60 | na beira (78,7 contra 78,2; sem a Fúria, 79,7 contra 77,7). Com o Leque também nas crias (24/12/2026), 76,4 contra 76,9 |
 | Grifo | o vento tira do arcano 8 pontos a mais | 60 | −7,9 → −14,7 (na Fúria o poder do golpe não sai: o vento não tem o que bloquear nele) |
 | Grifo | as arrancadas derrubam na Reunião (≥ 10) | 60 · 120 | 7,9 → 10,5 · 8,0 → 9,4 (no 400, aberto desde o ganho por fase: 6,1 → 5,6) |
 | Dragão | o fogo triplo em quem não provoca | 400 | 69,8 → 78,8 (o limite, 87,3 e 76,0) |
@@ -1507,7 +1507,7 @@ as arrancadas do Grifo na Reunião (sem a Fúria, 10,3 → 5,6: passou de ≈ a 
 
 | Causa | Chefão: o alvo (nível) | A medida |
 |---|---|---|
-| **A razão da Reunião com o Leque.** O Leque do arcano abre com os três irmãos ao alcance e põe 60% do poder em cada um: o irmão medido leva menos, os outros dois mais. O mecanismo segue (a tinta, o escuro e a ninhada contra o golpe na Reunião, +18 a +33) | Kraken (60, 120, 400), Sombra (60, 400), Gosmatriz (60, 120, 400): o arcano à frente na Reunião | o Kraken 1,43 · 1,15 · 2,19 (sem o Leque, 0,88 no 60); a Sombra 1,03 · 3,04 (sem o Leque, 0,70); a Gosmatriz 2,95 · 2,18 · 4,16, e sem a v2, com a árvore, já 1,67 · 2,42 · 1,79 |
+| **A razão da Reunião com o Leque.** O Leque do arcano abre com os três irmãos ao alcance e põe 60% do poder em cada um: o irmão medido leva menos, os outros dois mais. O mecanismo segue (a tinta, o escuro e a ninhada contra o golpe na Reunião, +18 a +33) | Kraken (60, 120, 400), Sombra (60, 400), Gosmatriz (60, 120, 400): o arcano à frente na Reunião | o Kraken 1,43 · 1,15 · 2,19 (sem o Leque, 0,88 no 60); a Sombra 1,03 · 3,04 (sem o Leque, 0,70); a Gosmatriz 2,46 · 1,79 · 3,83 (desde que o Leque mirando uma cria sai em mais alvos, 24/12/2026; antes, 2,95 · 2,18 · 4,16), e sem a v2, com a árvore, já 1,67 · 2,42 · 1,79 |
 | **A escala do 400 na razão.** No 400 o golpe vence os doze, com a Fúria e sem ela (o meio, 5,37; sem a Fúria, 2,91) | Gosmatriz, a área vale mais (400); Sapo-rei e Ent, o golpe não dispara (400) | a Gosmatriz 4,05 (sem a v2, 1,88; na escala, 0,76); o Sapo-rei 5,14 e o Ent 5,26 (na escala, 0,98 os dois) |
 | **No 400 quem mais ameaça é o golpe** | Grifo: a arrancada pega mais o arcano (400) | +14,0 (sem a Fúria, +9,1): a arrancada vai no golpe, que tira 3,6 vezes o arcano dele. O jeito (contra quem mais bate) segue; o sinal da medida inverte, como já acontecia na Reunião (o ponto 7 do "O que pede atenção") |
 | **O golpe do 400 bate de longe** (a Águia e o Atirador da árvore) | Escorpião: o ferrão no que cola (400); o ferrão não pede o tanque (400, na beira com 8 sementes) | −13,2 desde o ganho por fase (era −1,9; sem a Fúria, −7,1; o alvo, 5 ou mais); 27,0 contra 23,5 (com 16 sementes, passa) |
@@ -1809,6 +1809,11 @@ pelo dono antes de virar código.
     Fúria, o jeito (furioso, mais tinta no golpe) segue, e os dois deixam de ser pontos abertos (`aceito`).
     Desde 23/12/2026, o mesmo alvo no **400** é ponto aberto ("O furioso do Kraken no 400"). O dono escolhe: (a) aceitar como no 60
     e no 120, a recomendada; (b) espaçar a tinta furiosa (`fury` 0,9) e devolver a dureza por outra peça dele.
+19. **O poder numa cria ainda sai sem o `POWER_K` (1,4) e sem o Eco** (24/12/2026), que ele ganha na defesa, na arena e contra um
+    irmão. Pela regra do motor único, deveria ganhar, mas só o `POWER_K` dá ao arcano do trio +42% no 60 e +44% no 120: é uma
+    etapa própria, com a vida da cria (`BROOD["hp"]`) revista junto. **O pedido do dono para essa etapa:** "na hora que for fazer
+    isso precisa ver se o % do dano nas magia extra do leque não tá muito alto" (o `k` 0,6 do Leque em cada alvo,
+    `petskills.SKILLS`). Medir o Leque inteiro (os três alvos somam 1,8 poder) na defesa, na arena, no evento e na Reunião.
 
 ## O que mudou
 
@@ -1922,6 +1927,11 @@ pelo dono antes de virar código.
   Kraken (29,4 contra 31,8, ≈), o ferrão do Escorpião (−13,2, ○), os combos do Golem (6,5, ○; a Casca de pedra 4,6, ≈) e as
   arrancadas do Grifo na Reunião (6,1, ○). 370 de 374 (as três da terça e, fora do teste, a semana da Sombra: desvio 5,4 contra 5).
   Nenhum chefão nem a Fúria mudaram: isso espera o dono.
+- **24/12/2026, o Leque e a área nas crias (o dono: "temos um motor único, o objetivo sempre foi pra que o comportamento seja único
+  indiferente do lugar"):** o Leque que mira uma cria da Gosmatriz sai em até três inimigos, e a área do poder nas crias
+  vizinhas acompanha o tamanho do poder que saiu (e o raio do Avatar). No 400, o arcano no evento tira +12%, e a vida dela no evento
+  sobe de 1,119 para 1,17 para o tempo de queda ficar como estava (o desvio da `semana`, 0,06). 31 de 32 (a terça refeita, 77,3, já
+  falhava antes). Os outros onze não mudam.
 
 ## O pacote 3 do motor único no covil (14/12/2026)
 
@@ -1935,6 +1945,17 @@ mediana da mudança da beira é 0 em todos os doze, e nenhum par anda mais de um
 `docs/bichinho-motor-unico.md`, seção 16.
 - **23/12/2026:** o "furioso" do Kraken no 400 entra como ponto aberto (o ponto 18): a diferença de verdade é +7,5 a +8,5, e a
   meta de +10 passava pela sorte. Nenhum número do jogo mudou.
+
+20. **A Gosmatriz, o Meteoro e a Fúria** (24/12/2026, o dono: "talvez falta mais spawn de bicho ou eles precisam puxar o agro pra
+    eles e quebrar a furia"). A medida é do bichinho sozinho no evento, em vezes o dano do arcano com o Leque
+    (`scripts/bichinho_crias.py`, 12 sementes):
+    - **O Meteoro cai na cria:** quem o leva guarda o poder para ele, e ele só saía com o chefão na mira. De 0,06 · 0,18 · 0,34
+      para 0,86 · 1,09 · 1,06 (60 · 120 · 400).
+    - **A resposta à Fúria:** quem abre a Fúria nela ganha uma cria em volta 4 s depois (`BROOD["fury"]`, `fury_at`), e bater numa
+      cria recomeça os cinco acertos. No 400, de 3,77 para 2,69; no 60 e no 120 quase nada muda. O trio tira 266 mil (era 346
+      mil; o piso é 262 mil), e os 9 alvos dela passam nos três níveis. Com 3 s, o trio fica abaixo do piso no 400.
+    - **O que não serviu:** a ninhada a cada 12 s para todos deixa o golpe em 0,08 no 120 (era 0,28).
+    - **O que segue aberto:** o golpe ainda vence o arcano nela no 400, com a Fúria ou com o Tiro certeiro (2,47).
 
 ## O que o cerco deixou (14/12/2026, para o `bichinho-chefoes`)
 

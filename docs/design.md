@@ -206,6 +206,9 @@ está (o dono: "a landing page tá boa, não mexe nela").
   - **A ficha e a cena nunca mudam de lugar** (o dono, 24/12/2026: "a coluna dos menus ali não pode fica mudando de lugar"). A
     árvore dos talentos abre embaixo, na largura toda (`#pet-tree`), e a coluna da Ficha mostra os pontos, o "Ver a árvore",
     o poder e os combos. Com ela aberta, as colunas param no pé da cena e rolam por dentro. Vale a partir de 960 px.
+    **Com a árvore aberta, a ficha e a cena rolam com a página:** presas no alto, elas cobriam os talentos (o dono, 24/12/2026:
+    "quando da scroll em cima dos talentos fica tudo errado"). O que fica preso (`sticky`) na grade segue até o fim dela, por
+    cima das linhas de baixo. Ao pôr algo embaixo da cena, confira a tela rolada, e não só o topo.
   - **Todo filho do `#pet-content` precisa de lugar na grade:** no computador ele é `display: contents`, e quem fica sem lugar
     cai na primeira vaga. Foi assim que o Chat subiu para cima da ficha e empurrou a cena (23/12/2026). Tela nova entra numa
     `.petcol`. Confira em 1600, 1920 e 2560 px, com as sub-abas de Mais e a de Talentos.
@@ -760,6 +763,23 @@ restante que o time tira. O texto diz quanto cada amigo ajuda. Se a ajuda for pe
 botão. Enquanto a seleção recalcula a prévia, o botão fica desabilitado. Se a luta mudou, o servidor devolve 409 com a
 prévia nova e a mensagem aparece no rodapé. **A faixa do amigo chamado** fica no cartão do encontro (`.petcalled`),
 com **Tirar de lá** como `.linkbtn`.
+
+### O presente do primeiro Natal (24/12/2026, pedido do dono)
+
+O dono: "coloque um ícone no mapa, com contagem de tempo até o natal, semelhante a preparação dos evento de chefe [...] Precisa
+ser um baú e interface toda decorada do natal". O código fica em `petnatal.js` (`petXmasGift`) e no fim do `campo.css`.
+
+- **Onde aparece:** o pino no mapa do vale, na mata vazia entre o Pico e o Vulcão; a linha `petmapalert` em cima dos dois mapas
+  (na fronteira não há pino); e a linha na Semana do Natal, em Eventos. Depois de pego, some do mapa e fica só em Eventos.
+- **Os estados:** a espera (a contagem grande e as doze para espiar), o baú fechado, a abertura de 2 s (com "reduzir movimento",
+  vai direto), a escolha e o resultado. Na virada da hora a tela muda sozinha (`petXmasTick`, pelo `opens_at`).
+- **O clima não aparece antes de escolher** (pedido do dono). Uma linha diz que o clima, o entalhe, a qualidade e o conjunto são
+  surpresa. No resultado, o cartão do item do baú mostra tudo.
+- **Escolher é um grupo de rádios:** o cartão inteiro é o `label`, as setas andam entre as doze, e o detalhe abre no próprio
+  cartão por CSS, sem redesenhar a lista. O botão fica preso no pé e pergunta antes, porque a escolha não volta.
+- **A decoração:** a moldura é o papel listrado, igual nos dois temas porque é mídia; dentro dela, o papel do caderno.
+- **Contagem em tela que se redesenha:** use `petXmasTimer`, que põe o número logo depois do desenho. Com o número dentro do
+  HTML, o `patch` refaz o painel a cada volta e tira o foco de quem usa o teclado.
 
 ### Os berrantes de reforço e de comando
 
@@ -1593,3 +1613,7 @@ Arena. No rancho e com ele dormindo, somem. As cores de cada estado estão em `d
 - **No computador, a barra gruda no pé da janela** quando ela é mais baixa que a cena: a cena usa `overflow: clip`, porque o
   `hidden` prenderia o `sticky` dentro dela. No tablet, ela sobe para cima do menu redondo.
 - **A garra da reprise vai até um poder.** O Meteoro pede dois: o encaixe enche até a metade e só acende quando ele sai.
+- **O terceiro encaixe é o da arma** (24/12/2026): o ícone dela, colorido, com a recarga, a garra que falta em % e os 3 s do
+  começo da luta ("Preparando"). Pronta não quer dizer que sai já: a etiqueta diz "sai sozinha na hora certa". Sem arma, o
+  encaixe fica hachurado e diz de onde ela vem.
+- **A arma no covil** (`.petlairarm`): o ícone em 36 px e a chance embaixo do nome. Ao lado, no celular, uma cobria a outra.
