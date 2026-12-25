@@ -329,7 +329,9 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
                                          "ciclos de espera por frente, dentro do mesmo prazo geral. Devolve `message` e `rupture`."),
     ("POST", "/api/pet/lair"): ("Chefões", "Chamar o chefão do lugar num grau",
                                 "Custa comida (a comum do lugar e a rara do elemento do chefão); ele fica uma hora no campo. Chame o grau que o boletim do chefão "
-                                "mostra que o time consegue derrubar. `use_cake` é opcional (padrão `false`). Com `true`, o Bolo de festa completa "
+                                "mostra que o time consegue derrubar. `use_cake` é opcional (padrão `false`). `only_new` também (padrão `false`): com `true`, se o grau já foi vencido "
+                                "quando o chamado chega, ele é recusado sem gastar comida — a rechamada pensada como grau novo não vira "
+                                "repetição de custo cheio se o grau cair entre a leitura e o chamado. Com `true` no `use_cake`, o Bolo de festa completa "
                                 "todas as raras que faltarem no custo total, mesmo em salto: cada bolo cobre `cake.rares` raras (3), e a conta arredonda para cima. Sem bolos "
                                 "para completar, nada sai da sacola. A comum é obrigatória. `result.spent` "
                                 "informa o que saiu da sacola, incluindo `bolo` se foi gasto. "

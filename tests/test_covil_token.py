@@ -90,3 +90,25 @@ def test_cake_only_covers_the_missing_rare_food(common, rares, cakes, use_cake, 
     cost = {"common": "biscoito", "n": 1, "rare": "amora_noite", "rare_n": 4}
     assert petlair._pay(state, cost, use_cake) == paid
     assert state["items"] == {key: n - (paid or {}).get(key, 0) for key, n in bag.items()}
+
+
+def test_only_new_refuses_a_repeat_tier_without_spending_food(world):
+    # a sugestão #86: a rechamada pensada como grau novo não vira repetição cara se o grau cair no meio do caminho
+    client, con, user = world
+    token, _ = auth.new_token(con, user.id, "Meu agente", "bichinho", 30)
+    headers = {"Authorization": f"Bearer {token}"}
+    pid = pet.hatch(con, user.id, None, "Musgo")
+    assert client.post("/api/pet/act", json={"action": "ir", "arg": "praca"}, headers=headers).status_code == 200
+    with con:
+        con.execute("INSERT INTO pet_lairs(user_id, boss, best, week, won, day, tries) VALUES (?, 'reigosma', 12, NULL, '[]', NULL, 0)",
+                    (user.id,))
+    bag = {"biscoito": 8, "amora_noite": 14}  # a comida inteira da repetição do grau 12: sem a guarda, ela sairia
+    with con:
+        con.execute("UPDATE pets SET state = json_set(state, '$.items', json(?)) WHERE id = ?", (json.dumps(bag), pid))
+    r = client.post("/api/pet/lair", json={"place": "praca", "tier": 12, "only_new": True}, headers=headers)
+    assert r.status_code == 429 and "já foi vencido" in r.text and "13" in r.text
+    after = json.loads(con.execute("SELECT state FROM pets WHERE id = ?", (pid,)).fetchone()[0])
+    assert after["items"] == bag  # nada saiu da sacola
+    # sem a guarda, repetir o grau vencido continua valendo (o farm da beira não muda)
+    r = client.post("/api/pet/lair", json={"place": "praca", "tier": 12}, headers=headers)
+    assert r.status_code == 200, r.text
