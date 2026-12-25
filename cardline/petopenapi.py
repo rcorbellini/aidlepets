@@ -95,9 +95,9 @@ covil, com o grau, a vida em %, até que horas ficam e quem chamou, em `by`); em
 Na Hora dos Chefes (`kind` = `hora`, todo domingo das 21h à meia-noite), há um chefão de evento em cada lugar ao mesmo tempo: o item
 traz os doze em `bosses[]`, cada um com `place`. O bloco `hora` traz a de agora ou a próxima, a rota do ativo (`route`, montada com
 a ação `rota_hora`) e, na de agora, as quedas e a parte da conta (`mine`).
-Na Semana do Natal (`kind` = `natal`, a semana do dia 25 de dezembro, todo ano), a agenda traz um item por dia, sem chefão. O Grinch aparece
-numa rodada sorteada da defesa de cada lugar a cada `natal.grinch.every_min` minutos: em `GET /api/pet/defense`, ele é o item de `replay.tracks` com `kind` = `grinch`
-(`safe`: o segundo até quando nada pega nele; `fate`: `caiu` ou `fugiu`), e `replay.grinch` traz o desfecho. Pego, a conta recebe uma comida rara e um açaí ou um
+Na Semana do Natal (`kind` = `natal`, a semana do dia 25 de dezembro, todo ano), a agenda traz um item por dia, sem chefão. O Ladrão de Presentes aparece
+numa rodada sorteada da defesa de cada lugar a cada `natal.thief.every_min` minutos: em `GET /api/pet/defense`, ele é o item de `replay.tracks` com `kind` = `ladrao`
+(`safe`: o segundo até quando nada pega nele; `fate`: `caiu` ou `fugiu`), e `replay.thief` traz o desfecho. Pego, a conta recebe três comidas raras e um açaí ou um
 remédio quando a rodada fecha, sem ação nenhuma, com uma linha no diário. O bloco `natal` (também em `GET /api/pet`; null fora da semana) traz `gift`, a aura de presente: com `owned: false`,
 resgate de graça com a ação `estilo` e `resgatar:CHAVE`. Só no primeiro Natal (2026), `natal.arm` é uma arma à escolha, uma por conta:
 abre em `opens_at` (`open`) e vai até `ends_at`; com `taken: false`, escolha a `key` de uma das `options` e mande a ação `presente_natal`.

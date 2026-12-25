@@ -3439,7 +3439,7 @@ botão de resgatar gratuito.
   conta, do dia 25 ao domingo. A pessoa escolhe o modelo; o resto é o sorteio de toda arma, então a perfeita continua longe. O
   registro fica na conta (`pet_mats`): gastar a arma não devolve o presente.
 
-### O Grinch entre as ondas (25/12/2026, a sugestão #85 da caixa, issue #138)
+### O Ladrão de Presentes entre as ondas (25/12/2026, a sugestão #85 da caixa, issue #138)
 
 A sugestão pedia um monstro especial entre as ondas, com presente. O dono: "deixa ele uns segundos invulnerável pra conseguir
 ver ele, dá um destaque visual e as recompensas ser as coisas limitadas tipo açaí, remédio e comida rara, não se preocupe tanto em
@@ -3453,7 +3453,9 @@ balancear a recompensa, é evento de Natal curto, pode ser generoso".
   26% das rodadas. Vindo antes da leva, todo bichinho que bate o pega.
 - **A luta não muda:** medido com os bichinhos de verdade em volta do muro, sozinho e na sala (489 rodadas), o time passou em 189
   com ele e em 191 sem ele (viraram 8: 3 a favor e 5 contra).
-- **O prêmio:** uma comida rara e, meio a meio, um açaí ou um remédio, para cada conta da sala, também com ela fora. O diário conta.
+- **O prêmio:** três comidas raras (era uma; o dono, no mesmo dia: "pode fazer ele dar mais comida rara") e, meio a meio, um açaí ou um remédio, para cada conta da sala, também com ela fora. O diário conta.
+- **O nome:** saiu como Grinch e virou Ladrão de Presentes no mesmo dia (o dono: "podemos mudar o nome"), porque Grinch é
+  personagem registrado. O desenho sempre foi nosso. Ele é uma das ações da Semana do Natal e volta com ela todo ano, do primeiro dia.
 - **Ficou de fora:** o "Adeus ano velho", a outra metade da sugestão.
 
 ## O Avatar mais forte na defesa e nos chefões (24/12/2026, pedido do dono)

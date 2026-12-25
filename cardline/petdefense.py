@@ -501,7 +501,7 @@ def moment_end(key: str) -> str | None:
 
 def _num_pt(n: int) -> str:
     return ("um", "dois", "três", "quatro", "cinco", "seis", "sete", "oito", "nove", "dez")[n - 1] if 1 <= n <= 10 else str(n)
-_GRINCH_ID = 9999  # o número dele na reprise, longe do dos monstrinhos
+_THIEF_ID = 9999  # o número dele na reprise, longe do dos monstrinhos
 SPROUT = {"label": "Cogumelinho", "hp": .3, "speed": 9.0}
 MODS = {  # os jeitos das levas de nível alto: a partir de que nível e o que mudam
     "veloz": {"label": "veloz", "from": 50, "speed": 1.3},
@@ -837,7 +837,7 @@ def hunt_limit(defense: float, wave_size: int) -> int:
 
 def simulate(place: str, level: int, fighters: list[dict], record: bool = False, seed: str | None = None, inputs: tuple | list = (),
              shared: bool = False, *, corruption: tuple | list = (), reaction: str | None = None,
-             reinforcements: float = 0.0, grinch: dict | None = None) -> dict:
+             reinforcements: float = 0.0, thief: dict | None = None) -> dict:
     """Uma rodada: os monstrinhos andam, cada posto bate no mais adiantado que está no alcance dele, e quem chega na casa
     tira vidas. De tantos em tantos golpes sai o poder do elemento (`petpower`), e quem do time está com o poder pela
     metade e alcança o mesmo ponto às vezes solta junto (`petpower.COMBO_CHANCE`): o combo. O chefão do lugar ataca os
@@ -849,7 +849,7 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
     # dele (`by_post`), e o laço do combo é o maior entre quem soltou junto. `seed` fixa o sorteio da rodada (sem ele, o time),
     # e `inputs` traz quem entra (`(t, "entra", i)`, o posto que começou dormindo) e quem sai (`(t, "sai", i)`) no segundo
     # dele: até lá, a luta sai igual à de sem ele
-    # `grinch` (`petnatal.grinch`): o Grinch entra no segundo `t` pelo lado `lane`. Sem ele, a luta é a mesma de sempre
+    # `thief` (`petnatal.thief`): o Ladrão de Presentes entra no segundo `t` pelo lado `lane`. Sem ele, a luta é a mesma de sempre
     if shared:
         fighters = [dict(f) for f in fighters]  # a entrada e a saída mexem no acordado: a sala de quem chamou fica como estava
     queue = roster(place, level)
@@ -942,7 +942,7 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
     shut_out: Counter = Counter()  # os protegidos que passaram, pelo elemento que eles não sentem (o porquê do muro, 15/12/2026)
     tallies: list[petmetrics.BossTally] = []  # a conta de cada chefão da rodada (o do lugar, o de evento)
 
-    prank, late = None, 0.0  # o Grinch, depois que entrou, e quanto a leva esperou por ele
+    prank, late = None, 0.0  # o Ladrão de Presentes, depois que entrou, e quanto a leva esperou por ele
     breath = ENTRY_K * ENTRY_SECS * sum(f["dmg"] * f["rate"] for _, f in posts if f["awake"] and f["dmg"] > 0)
     enter = 0.0 if surv or place == "praca" else ENTER["forte" if fort else "caminho"]
 
@@ -968,25 +968,25 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
             m["breath"]["hits"].append([round(t, 1), m["over"]])
         return dmg - take
 
-    def grinch_in(at: float) -> dict:
-        """O Grinch entra na cena, fora da conta da leva: nada pega nele (`seen` e `hide`) até o fim do intocável. Não gasta
+    def thief_in(at: float) -> dict:
+        """O Ladrão de Presentes entra na cena, fora da conta da leva: nada pega nele (`seen` e `hide`) até o fim do intocável. Não gasta
         sorteio nem número de monstrinho: os outros entram pelos lados de sempre."""
         one = _monster("gosma", MONSTERS["gosma"], 1.0, at, pet.PLACES.get(place, {}).get("element") or "rocha", None)
-        safe = at + petnatal.GRINCH_SAFE
-        one.update(kind="grinch", species="grinch", hp=float(petnatal.GRINCH_HITS), max=float(petnatal.GRINCH_HITS), lives=0, grinch=True,
-                   lane=grinch["lane"] % len(lanes) if ring else 0, id=_GRINCH_ID, x=0.0, f=None, keys=[[round(at, 1), 0.0]], t0=round(at, 1), st={},
+        safe = at + petnatal.THIEF_SAFE
+        one.update(kind="ladrao", species="ladrao", hp=float(petnatal.THIEF_HITS), max=float(petnatal.THIEF_HITS), lives=0, thief=True,
+                   lane=thief["lane"] % len(lanes) if ring else 0, id=_THIEF_ID, x=0.0, f=None, keys=[[round(at, 1), 0.0]], t0=round(at, 1), st={},
                    fx=[], burned=0.0, healed=0.0, shield_initial=0, seen=False, hide=safe, safe=safe, next_hit=0.0, pace=0.0)
         active.append(one)
         if record:
             tracks.append(one)
         return one
 
-    def grinch_walk(m: dict) -> None:
+    def thief_walk(m: dict) -> None:
         """Ele corre até o meio do caminho, provoca parado, pula de um lado para o outro depois que dá para bater nele e, se
         ninguém o derruba, foge por onde veio."""
         loose = t - m["safe"]
         m["seen"] = loose >= 0
-        if loose >= petnatal.GRINCH_STAY:
+        if loose >= petnatal.THIEF_STAY:
             pace = -24.0
         elif loose >= 0:
             pace = -7.0 if int(loose / 1.2) % 2 else 7.0
@@ -1141,7 +1141,7 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
 
     def mend(m: dict, amount: float) -> None:
         """A vida que volta (a ferida que fecha, a curandeira, a sombra comendo, o ent no evento): conta para a reprise."""
-        if m.get("grinch") or on(m, "starve"):  # o mordido pelo Garfo não fecha a ferida
+        if m.get("thief") or on(m, "starve"):  # o mordido pelo Garfo não fecha a ferida
             return
         before = m["hp"]
         m["hp"] = min(m["max"], m["hp"] + amount)
@@ -1205,7 +1205,7 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
 
     def mark(m: dict, kind: str, until: float, value: float = 0.0, src: int = 0) -> None:
         """Um efeito num monstrinho: vale o mais longo e o mais forte."""
-        if m.get("grinch"):  # nele só o acerto conta
+        if m.get("thief"):  # nele só o acerto conta
             return
         old = m["st"].get(kind)
         if kind in ("root", "stun"):
@@ -1227,7 +1227,7 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
         if not hunt:  # quem está sem fôlego primeiro
             return max(near, key=lambda m: (over_left(m) <= 0, m["x"], -m["id"]))
         f = posts[i][1]
-        if prank is not None and any(m is prank for m in near):  # o Grinch ao alcance: todos nele
+        if prank is not None and any(m is prank for m in near):  # o Ladrão de Presentes ao alcance: todos nele
             return prank
         # Tirar um inimigo ferido da leva reduz as próximas mordidas, mesmo que outro esteja mais perto.
         return min(near, key=lambda m: (over_left(m) > 0, not m.get("regen_break"),
@@ -1259,10 +1259,10 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
     def hurt(m: dict, dmg: float, i: int, kind: int, through: bool = False) -> float:
         if not m["seen"]:  # ainda fora da cena: o estouro e o raio não pegam
             return 0.0
-        if m.get("grinch"):  # um acerto de qualquer força tira um dos `GRINCH_HITS`
+        if m.get("thief"):  # um acerto de qualquer força tira um dos `THIEF_HITS`
             if dmg > 0 and m["hp"] > 0 and t >= m["next_hit"] - 1e-6:
                 m["hp"] -= 1
-                m["next_hit"] = t + petnatal.GRINCH_GAP
+                m["next_hit"] = t + petnatal.THIEF_GAP
                 if record:
                     shots.append([round(t, 1), i, m["id"], 1, kind])
             return 0.0
@@ -1312,7 +1312,7 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
 
     def jump(m: dict, x: float) -> None:
         """O empurrão e o puxão: o caminho guarda o salto (a página mostra num décimo de segundo)."""
-        if m.get("grinch"):
+        if m.get("thief"):
             return
         if record:
             m["keys"].append([round(t, 1), round(m["x"], 1)])
@@ -1721,7 +1721,7 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
             posts[e[2]][1]["awake"] = e[1] == "entra"
             if e[1] == "entra":
                 php[e[2]], pdown[e[2]] = php_max[e[2]], None
-        if grinch and (prank is None or prank in active):  # a leva espera o Grinch sair de cena
+        if thief and (prank is None or prank in active):  # a leva espera o Ladrão de Presentes sair de cena
             late = t + DT
         while nxt < len(queue) and queue[nxt]["t"] + late <= t + 1e-9:
             spawn(dict(queue[nxt], fresh=True), queue[nxt].get("x0", 0.0), t)
@@ -1733,13 +1733,13 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
                 m = next((m for m in active if m["id"] == mid and m["hp"] > 0), None)
                 if m is not None and pdown[i] is None:
                     hurt(m, back, i, 9)
-        if grinch and prank is None and t >= grinch["t"] - 1e-9:
-            prank = grinch_in(t)
-        if nxt >= len(queue) and not active and (not grinch or prank is not None):
+        if thief and prank is None and t >= thief["t"] - 1e-9:
+            prank = thief_in(t)
+        if nxt >= len(queue) and not active and (not thief or prank is not None):
             break
         for m in active:
-            if m.get("grinch"):
-                grinch_walk(m)
+            if m.get("thief"):
+                thief_walk(m)
                 continue
             # andar (parado de atordoado ou preso; mais devagar molhado ou na lentidão em volta de um posto)
             if on(m, "stun") or (not m["fly"] and on(m, "root")):
@@ -1825,7 +1825,7 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
                     def chase_score(m: dict) -> tuple[float, int]:
                         # Divide alvos próximos que caem rápido. Os mais resistentes ainda pedem ajuda do time.
                         crowd = 1.5 * min(2, claims[m["id"]]) if not f.get("taunt") and m["hp"] <= 2 * f["dmg"] else 0
-                        return pdist(i, m) + crowd - (m["id"] == previous) - (PATH if m.get("grinch") else 0), m["id"]
+                        return pdist(i, m) + crowd - (m["id"] == previous) - (PATH if m.get("thief") else 0), m["id"]
 
                     target = min(quarry, key=chase_score)
                     quarry_ids[i] = target["id"]
@@ -1864,7 +1864,7 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
                         path.append([round(t, 1), *(round(v, 2) for v in spots[i])])
         if surv:
             for m in active:
-                if m["hp"] <= 0 or m.get("grinch"):
+                if m["hp"] <= 0 or m.get("thief"):
                     continue
                 close = [i for i in standing() if pdist(i, m) <= SURV_STOP + 1e-6] if hunt else None
                 if m["x"] >= PATH - stop or close:
@@ -2164,8 +2164,8 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
            "falls_by": falls_by,
            "time": round(t, 1), "monsters": len(queue), "powers": fired, "combos": dict(made), "combo_pets": first, "shut_out": dict(shut_out),
            "mates": dict(mates), "fort": fort, "survival": surv, "bosses": [b.summary(t) for b in tallies]}
-    if grinch:
-        out["grinch"] = prank["fate"] if prank is not None else "fugiu"
+    if thief:
+        out["thief"] = prank["fate"] if prank is not None else "fugiu"
     if skilled or model:  # as habilidades e a garra da v2: os usos de cada posto, a garra perdida no teto e a sobra que virou estouro (a régua)
         out["skill_uses"] = [dict(st["uses"]) if st else {} for st in sks]
         out["garra_lost"] = [round(st["lost"], 2) if st else 0.0 for st in sks]
@@ -2197,7 +2197,7 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
                           "hp": round(m["max"], 1), "immune": m.get("immune"), "shield_hits": m.get("shield_hits") if m.get("shield_initial") else None,
                           "fly": m["fly"], "keys": m["keys"], "end": m.get("end"), "fate": m.get("fate"), "fx": m["fx"],
                           "lives": m["lives"], "boss": bool(m.get("boss")), "hide": m.get("hides", []), "breath": m.get("breath"),
-                          "lane": m["lane"]} | ({"safe": round(m["safe"], 1)} if m.get("grinch") else {})
+                          "lane": m["lane"]} | ({"safe": round(m["safe"], 1)} if m.get("thief") else {})
                          for m in tracks]
         out["boss_log"] = boss_log
         out["bites"] = bites
