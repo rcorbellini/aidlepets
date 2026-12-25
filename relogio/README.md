@@ -48,7 +48,7 @@ o relógio é mais um programa que joga pelo token. Sem o celular por perto, ele
 
 **Lugar, chefão ou espécie ilustrada nova, ou desenho mudado:** rode `scripts/relogio_arte.py` (o cabeçalho diz como). **Golpe
 novo ou redesenhado:** `scripts/relogio_golpes.py`; os tempos dele ficam em `lib/strikes.js`.
-`tests/test_pet_relogio.py` reclama quando falta algum. **Tela mexida:** `scripts/relogio_tela.py` fotografa todas num servidor de teste.
+`tests/test_pet_relogio.py` reclama quando falta algum ou quando o cenário da página mudou e o mapa daqui não. **Tela mexida:** `scripts/relogio_tela.py` fotografa todas num servidor de teste.
 
 ```sh
 npm test                                        # as contas

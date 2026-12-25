@@ -302,3 +302,12 @@ def test_the_watch_has_the_map_of_every_place_and_the_sprite_art_of_every_specie
     bosses = json.loads(re.search(r"BOSSES = (\{.*?\})", data).group(1))
     known = {b["key"] for b in petdefense.BOSSES.values()} | {f"rainha-{petdefense.BOSSES[p]['key']}" for p in petdefense.QUEEN_FORMS}
     assert known <= set(bosses) and all((art / "bosses" / f"{b}{s}.png").exists() for b in bosses for s in ("", "-l", "-a", "-a-l"))
+
+
+def test_the_watch_maps_come_from_the_scenes_the_page_draws_today():
+    """O Bosque novo entrou na página e o relógio ficou com o antigo (25/12/2026). Mudou um cenário: rode `scripts/relogio_arte.py`."""
+    def scenes(path: Path, name: str) -> dict:
+        return json.loads(re.search(rf"{name} = (\{{.*?\}})", path.read_text(encoding="utf-8")).group(1))
+    page = scenes(ROOT.parent / "cardline" / "web" / "petbundles.js", "PET_BUNDLES")
+    watch = scenes(ROOT / "lib" / "maps.js", "SCENES")
+    assert watch == page, f"mapas velhos no relógio: {sorted(k for k in watch.keys() | page.keys() if watch.get(k) != page.get(k))}"
