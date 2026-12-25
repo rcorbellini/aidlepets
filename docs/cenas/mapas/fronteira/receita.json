@@ -1,0 +1,28 @@
+{
+ "moves": [
+  {"move": "calm", "layers": [2]},
+  {"move": "calm", "layers": [3]},
+  {"move": "swirl", "layers": [4]},
+  {"move": "shine", "layers": [5]}
+ ],
+ "lights": [
+  [162, 144, "portal"],
+  [144, 146, "tocha"],
+  [181, 146, "tocha"],
+  [238, 152, "tocha"],
+  [264, 146, "sol"],
+  [130, 270, "roxo"],
+  [210, 264, "roxo"],
+  [170, 280, "roxo"]
+ ],
+ "glows": {
+  "portal": ["#5ae8ff", 20],
+  "tocha": ["#ffa04a", 10],
+  "sol": ["#ffd76a", 10],
+  "roxo": ["#b050ff", 14]
+ },
+ "marks": {
+  "smoke": [],
+  "stars": [[41, 6], [112, 11], [186, 9], [210, 12], [303, 20], [265, 8]]
+ }
+}

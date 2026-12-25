@@ -4,14 +4,17 @@ import hashlib
 import importlib.util
 import json
 import math
+import re
 from functools import lru_cache
+from itertools import combinations
 from pathlib import Path
 
 import pytest
 from PIL import Image, ImageDraw
 
-from cardline.pet import PLACES
+from cardline.pet import PLACES, STALLS, TRIPS
 from cardline.petdefense import FORTS, LANES, SURV_LANES, SURVIVAL
+from cardline.petshop import TOP
 
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "cardline/web"
@@ -171,8 +174,7 @@ def test_at_rest_the_scene_is_the_painting(place):
     loose = Image.new("L", rest.size)
     for stream in plan["streams"]:
         loose.paste(255, tuple(stream["at"]), cut(place, stream["frames"][0]).getchannel("A"))
-    stands = [(name, *asset["foot"]) for name, asset in plan["assets"].items() if "counter" in asset]
-    for name, x, y in plan["instances"] + stands:
+    for name, x, y in plan["instances"]:
         asset = plan["assets"][name]
         if asset["role"] == "glow":
             continue
@@ -201,9 +203,89 @@ def test_the_pack_comes_from_the_recipe(place, tmp_path):
     assert made == {key: plan[key] for key in made}
 
 
-def test_the_fair_keeps_its_four_stands():
-    assets = scene("feira")[0]["assets"]
-    assert {name for name, asset in assets.items() if "counter" in asset} == {"quitanda", "boticario", "atelie", "ferreiro"}
+# -- as bancas da Feira. O dono (25/12/2026): "na feira cada lvl dos feirante tinha um visual diferente, menos lvl mais
+#    simples, mais lvl mais composto, e tinha animação de construção quando estava mudando de lvl, precisa retomar"
+
+
+def packs(web=WEB):
+    return json.loads((web / "petpacks.js").read_text().split(" = ", 1)[1].rstrip(";\n"))
+
+
+@lru_cache(None)
+def pack_sheet(path):
+    with Image.open(WEB / path.lstrip("/")) as im:
+        return im.convert("RGBA")
+
+
+def stall(name):
+    pack = packs()["bancas"]
+    x, y, w, h, *_ = pack["rects"][name]
+    return pack_sheet(pack["atlas"]).crop((x, y, x + w, y + h))
+
+
+def test_each_stall_has_a_look_per_level():
+    pack = packs()["bancas"]
+    for key in STALLS:
+        looks = [stall(f"{key}-{level}") for level in range(1, TOP + 1)]
+        assert len({im.tobytes() for im in looks}) == TOP, key
+        painted = [sum(a > 0 for a in im.getchannel("A").tobytes()) for im in looks]
+        assert painted[0] == min(painted) and painted[-1] > 1.6 * painted[0], f"{key}: o nível 1 é o mais simples"
+        assert all(f"{key}-{level}-f" in pack["rects"] for level in range(1, TOP + 1)), f"{key}: falta o balcão"
+        assert len({stall(f"{key}-{pose}").tobytes() for pose in ("parado", "pisca", "braco", "festa")}) == 4, key
+        assert any(first == 6 for first, *_ in pack["luzes"][key]), f"{key}: as lanternas chegam no nível 6"
+    for name in ("andaime", "cavalete", "martelo-0", "martelo-1"):  # a obra
+        assert stall(name).getbbox(), name
+    for name, frames in pack["fogo"].items():
+        assert name.startswith("ferreiro") and all(len({stall(f).tobytes() for f in fire}) > 2 for fire in frames)
+
+
+def test_the_stalls_stand_on_blocked_ground():
+    """O pé da maior banca barra a passagem, e a praça entre elas fica livre."""
+    ground = cut("feira", scene("feira")[0]["collision"]).convert("L")
+    code = (WEB / "petstalls.js").read_text()
+    spots = {key: (float(x) * 2, float(y) * 2) for key, x, y in re.findall(r"(\w+): \[([\d.]+), ([\d.]+)\]", code.split("PET_STALL_AT = ")[1].split("}")[0])}
+    assert set(spots) == set(STALLS)
+    for x, y in spots.values():
+        assert ground.crop((int(x) - 50, int(y) - 20, int(x) + 50, int(y))).getextrema() == (0, 0)
+    assert ground.crop((166, 120, 214, 460)).getextrema() == (255, 255)
+
+
+def test_each_place_has_a_thumbnail_of_its_own():
+    shots = packs()["miniaturas"]
+    assert set(PLACES) <= set(shots)
+    assert len({pack_sheet(path).tobytes() for path in shots.values()}) == len(shots)
+    assert all(im.width == im.height >= 96 for im in map(pack_sheet, shots.values()))
+
+
+def test_every_place_stands_on_the_painted_map():
+    """Cada lugar e cada expedição tem o chão dele numa das duas pinturas, sem um pino em cima do outro."""
+    code, pack = (WEB / "petmap.js").read_text(), packs()["mapas"]
+    spots = [{key: (int(x), int(y)) for key, x, y in re.findall(r"(\w+): \[(\d+), (\d+)\]", code.split(f"const {name} = petMapSpots({{")[1].split("});")[0])} for name in ("PET_MAP", "PET_MAP2")]
+    assert set(spots[0]) == {key for key in PLACES if not PLACES[key].get("region")} | set(TRIPS)
+    assert set(spots[1]) == {key for key in PLACES if PLACES[key].get("region")}
+    for places, view in zip(spots, ("vale", "fronteira"), strict=True):
+        assert pack[view]["size"] == [324, 288] and pack[view]["streams"], view
+        assert all(20 <= x <= 304 and 40 <= y <= 270 for x, y in places.values())
+        for a, b in combinations(places.values(), 2):  # a placa tem uns 60 x 20 pixels: ou um lugar fica ao lado do outro, ou embaixo
+            assert abs(a[0] - b[0]) > 44 or abs(a[1] - b[1]) > 24, (view, a, b)
+    fog = re.findall(r"(\w+): \[\d+, \d+, \d+, \d+\]", code.split("const PET_MAP_FOG = {")[1].split("};")[0])
+    assert set(fog) == set(spots[1])  # só a fronteira abre com o nível
+
+
+def test_the_packs_come_from_the_recipes(tmp_path):
+    """Mudou uma folha, uma camada ou uma receita dos pacotes? Rode scripts/pacotes_pintados.py."""
+    made = script("pacotes_pintados")
+    made.build(list(made.PACKS), tmp_path)
+
+    def art(value, web):  # no lugar do endereço, o desenho: o WebP muda de bytes de uma versão da biblioteca para outra
+        if isinstance(value, dict):
+            return {key: art(x, web) for key, x in value.items()}
+        if isinstance(value, str) and value.startswith("/scenes/"):
+            with Image.open(web / value.lstrip("/")) as im:
+                return hashlib.sha256(b"".join(seen(im.convert("RGBA")))).hexdigest()
+        return value
+
+    assert art(packs(tmp_path), tmp_path) == art(packs(), WEB)
 
 
 @pytest.mark.parametrize("key", ["../fora", "terrain"])

@@ -183,7 +183,7 @@ const PET_XMAS_VEIL = { flocos_natal(c, cx, foot, top, k, layer, r = 1) {
 //    de presente, o pino e o aviso do mapa, o cartão de Eventos e o diálogo. A virada da hora sai de `opens_at` (`petXmasTick`)
 const PET_XMAS_ARM = { view: null, pick: null, busy: false, seen: false, was: null, gift: null, t0: 0, timer: null };
 const PET_XMAS_PAPER = { arcano: '#2b5599', golpe: '#a12a32', tanque: '#256a3a' };  // o papel de cada build na janela da arma
-const PET_XMAS_AT = [.645, 27];  // no mapa do vale, na mata vazia entre o Pico e o Vulcão
+const PET_XMAS_AT = [.62, 39];  // no mapa do vale, na serra entre o Pico e o Vulcão
 function petXmasArm() {  // o presente que esta conta ainda vê: só no próprio bichinho, e até o fim da semana
   const A = S.pet?.mine && S.pet.pet && !RO() && S.pet.natal?.arm;
   return A && Date.now() < Date.parse(A.ends_at) ? A : null;
@@ -236,8 +236,8 @@ const petXmasArmImg = key => petGearImg({ kind: 'arma', shape: 0, arm: { key }, 
 function petXmasPin() {
   const A = petXmasArm();
   if (!A || A.taken) return '';
-  const open = petXmasArmOpen(A), [x, y] = PET_XMAS_AT;
-  return `<button type="button" class="petpin petxpin${open ? ' open' : ''}" data-pet-xmas-arm style="left:${(x * 100).toFixed(2)}%;top:${(y / PET_MAP_H * 100).toFixed(2)}%"
+  const open = petXmasArmOpen(A);
+  return `<button type="button" class="petpin petxpin${open ? ' open' : ''}" data-pet-xmas-arm style="${petPinAt(PET_XMAS_AT)}"
     aria-label="${esc(open ? 'Presente de Natal: abra e escolha uma arma' : `Presente de Natal, abre ${petRuptureDate(A.opens_at)}`)}">${petXmasTrunkImg('petxpinimg')}<b>${open ? 'Abra!' : petXmasTimer(A.opens_at)}</b></button>`;
 }
 function petXmasMapNotice() {
