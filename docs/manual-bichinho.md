@@ -971,10 +971,10 @@ Todo ano, na semana do dia 25 de dezembro (de segunda a domingo, no horário de 
 véspera), é a **Semana do Natal**: neva em todos os lugares e no mapa, os baús da defesa e dos chefões viram presentes, e a
 trouxinha da expedição vira o saco do Papai Noel. Isso é só enfeite: os prêmios são os de sempre, e o tempo de cada lugar continua valendo no humor.
 
-**O Grinch:** nessa semana ele aparece **entre as ondas da defesa**, uma vez a cada 30 minutos em cada lugar, numa
+**O Ladrão de Presentes:** nessa semana ele aparece **entre as ondas da defesa**, uma vez a cada 30 minutos em cada lugar, numa
 rodada sorteada. Nos primeiros 6 segundos nada pega nele. Depois ele cai em 5 acertos, de qualquer força, então todo
 nível consegue. Ele não morde, e a leva espera ele sair de cena. Se ninguém o derruba em 14 segundos, ele foge. Pego, cada conta com
-bichinho acordado no lugar ganha o saco dele: **uma comida rara e, meio a meio, um açaí ou um remédio**. Vale também com
+bichinho acordado no lugar ganha o saco dele: **3 comidas raras e, meio a meio, um açaí ou um remédio**. Vale também com
 você fora, e o diário conta. Com um chefão no lugar, as levas param e ele não vem.
 
 **O presente:** em **Lugares → Eventos**, o botão **Resgatar grátis** dá a aura **Flocos de Natal**, uma por conta. Ela

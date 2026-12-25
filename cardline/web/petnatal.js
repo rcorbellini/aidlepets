@@ -1,5 +1,5 @@
 // A Semana do Natal (24/12/2026, o pedido do dono; as datas e o presente estão em petnatal.py): a neve em todos os lugares, os
-// baús com cara de presente, o Grinch e o cartão do evento. É só desenho: o tempo sorteado de cada lugar e os prêmios são os de sempre.
+// baús com cara de presente, o Ladrão de Presentes e o cartão do evento. É só desenho: o tempo sorteado de cada lugar e os prêmios são os de sempre.
 // A neve assentada se pinta uma vez, por cima da arte de cada lugar; só os flocos mexem a cada quadro.
 const petXmas = () => !!S.pet?.natal && Date.now() < Date.parse(S.pet.natal.ends_at);
 
@@ -140,15 +140,15 @@ function petGiftSack() {  // o da expedição: o saco vermelho do Papai Noel no 
   });
 }
 
-// -- o Grinch (25/12/2026, a sugestão #85 da caixa; o dono: "deixa ele uns segundos invulnerável pra conseguir ver ele, dá um
+// -- o Ladrão de Presentes (25/12/2026, a sugestão #85 da caixa; o dono: "deixa ele uns segundos invulnerável pra conseguir ver ele, dá um
 //    destaque visual"): o ladrão de presentes que aparece entre as ondas da defesa. O servidor diz tudo no caminho dele
-//    (`kind` 'grinch', `safe`: até quando nada pega nele). O destaque: o escuro em volta, o facho de luz e a bolha de ouro enquanto
+//    (`kind` 'ladrao', `safe`: até quando nada pega nele). O destaque: o escuro em volta, o facho de luz e a bolha de ouro enquanto
 //    ele está intocável; depois a bolha estoura, os cinco corações de vida aparecem e os bichinhos vão nele
-const PET_GRINCH = { W: 40, H: 40, fur: ['#0e2410', '#23501c', '#3f7f26', '#62a834', '#92cc4c', '#cdee86'] };
-function petGrinchArt(f, flash) {  // f: 0 e 1 o passo, 2 e 3 a provocação (os braços para cima, a língua)
-  return petRcSprite(`grinch-${f}-${flash}`, PET_GRINCH.W, PET_GRINCH.H, S => {
+const PET_THIEF = { W: 40, H: 40, fur: ['#0e2410', '#23501c', '#3f7f26', '#62a834', '#92cc4c', '#cdee86'] };
+function petThiefArt(f, flash) {  // f: 0 e 1 o passo, 2 e 3 a provocação (os braços para cima, a língua)
+  return petRcSprite(`thief-${f}-${flash}`, PET_THIEF.W, PET_THIEF.H, S => {
     const c = S.c, fy = S.fy, ink = '#0e2410', step = f === 1 ? 1 : 0, up = f > 1, hop = f === 3 ? 1 : 0;
-    const Fur = S.part(PET_GRINCH.fur, { rough: .28 }), Red = S.part(PET_RC.red, { rough: .08 }), Fluff = S.part(PET_RC.cloud, { rough: .2 }), Sack = S.part(PET_RC.burlap, { rough: .12 });
+    const Fur = S.part(PET_THIEF.fur, { rough: .28 }), Red = S.part(PET_RC.red, { rough: .08 }), Fluff = S.part(PET_RC.cloud, { rough: .2 }), Sack = S.part(PET_RC.burlap, { rough: .12 });
     if (!up) { S.ball(10, fy - 14, 8, 8.5, Sack, { cut: fy }); S.tube([[14, fy - 21, 2], [18, fy - 19, 2]], Sack); }  // o saco nas costas; na provocação ele está no chão
     else S.ball(8, fy - 6, 7, 6.5, Sack, { cut: fy });
     S.tube([[18, fy - 8, 2.6], [17 - step, fy - 1.6 - step, 2.4]], Fur); S.tube([[24, fy - 8, 2.6], [25 + step, fy - 1.6 - (1 - step), 2.4]], Fur);  // as pernas finas
@@ -170,19 +170,19 @@ function petGrinchArt(f, flash) {  // f: 0 e 1 o passo, 2 e 3 a provocação (os
     petPx(c, ink, 18, y + 4); petPx(c, ink, 19, y + 5, 9); petPx(c, ink, 28, y + 4); petPx(c, ink, 29, y + 3);  // o sorriso torto
     for (const x of [20, 22, 24, 26]) petPx(c, '#fffbe0', x, y + 5);
     if (up) { petPx(c, '#e86a7a', 23, y + 6, 3, 2); petPx(c, '#b03a4a', 24, y + 6, 1, 1); }
-    if (flash) { c.globalCompositeOperation = 'source-atop'; c.fillStyle = '#ffffff'; c.fillRect(0, 0, PET_GRINCH.W, PET_GRINCH.H); c.globalCompositeOperation = 'source-over'; }
+    if (flash) { c.globalCompositeOperation = 'source-atop'; c.fillStyle = '#ffffff'; c.fillRect(0, 0, PET_THIEF.W, PET_THIEF.H); c.globalCompositeOperation = 'source-over'; }
   });
 }
-function petGrinchScene(c, W, D, m, road, time, tick, things) {
+function petThiefScene(c, W, D, m, road, time, tick, things) {
   if (time < m.keys[0][0]) return;
-  const calm = calmMotion(), fell = m.fate === 'caiu', gone = time - m.end, safe = time < m.safe, H = PET_GRINCH.H;
-  const said = D.grinch = D.grinch || {};
+  const calm = calmMotion(), fell = m.fate === 'caiu', gone = time - m.end, safe = time < m.safe, H = PET_THIEF.H;
+  const said = D.thief = D.thief || {};
   const say = (key, text) => { if (!said[key]) { said[key] = true; petBanner(text); } };
   if (gone > (fell ? 1.8 : 0)) return;
   const u = Math.min(petTrack(m, time), 100), [x0, y0, dir] = petAlong(road, u);
   const x = Math.round(Math.max(18, Math.min(W - 18, x0))), y = Math.round(Math.max(H + 6, y0));
   if (gone > 0) {  // pego: o saco estoura e os presentes voam
-    say('fell', 'O Grinch foi pego! O saco é de vocês');
+    say('fell', 'O ladrão foi pego! O saco é de vocês');
     things.push({ y: 997, draw: () => {
       const k = calm ? .6 : gone / 1.8;
       c.globalAlpha = Math.max(0, 1 - k * 1.6); petDisc(c, '#ffffff', x, y - 12, 6 + Math.round(k * 16), 4 + Math.round(k * 11)); c.globalAlpha = Math.min(1, 2.4 - k * 2.4);
@@ -196,9 +196,9 @@ function petGrinchScene(c, W, D, m, road, time, tick, things) {
     } });
     return;
   }
-  if (safe) say('in', 'O Grinch apareceu! Intocável por uns segundos'); else say('loose', 'Agora! Peguem o Grinch');
+  if (safe) say('in', 'O Ladrão de Presentes apareceu!'); else say('loose', 'Agora! Peguem o ladrão');
   const left = m.safe - time, blink = safe && left < 1.5 && !calm && tick % 2, taunt = safe && u >= 50;
-  const cv = petGrinchArt(taunt ? 2 + (calm ? 0 : (tick >> 1) % 2) : calm ? 0 : (tick >> 1) % 2, petHitFlash(D, m.id, time, .12));
+  const cv = petThiefArt(taunt ? 2 + (calm ? 0 : (tick >> 1) % 2) : calm ? 0 : (tick >> 1) % 2, petHitFlash(D, m.id, time, .12));
   if (safe) things.push({ y: -1, draw: () => {  // o escuro em volta, que deixa só ele aceso
     c.globalAlpha = .38 * Math.min(1, (time - m.keys[0][0]) / .5, left / .5); c.fillStyle = '#0a0c24'; c.fillRect(0, 0, W, PET_H); c.globalAlpha = 1;
   } });
@@ -462,7 +462,7 @@ function petXmasHtml(N, p) {
   const act = !g.owned ? `<button type="button" class="btn${main ? ' ghost' : ''}" data-pet-act="estilo" data-arg="resgatar:${esc(g.key)}" data-write>Resgatar grátis</button>`
     : worn ? '<button type="button" class="btn ghost" data-pet-act="estilo" data-arg="tirar:aura" data-write>Tirar</button>'
     : `<button type="button" class="btn ghost" data-pet-act="estilo" data-arg="usar:${esc(g.key)}" data-write>Usar</button>`;
-  return `<section class="panel tradegroup petpane petxmas"><div class="blockhead"><h3>${esc(N.label)}</h3>${infoBtn(`Na semana do dia 25 de dezembro, todo ano, neva em todos os lugares e os baús viram presentes. O tempo de cada lugar e os prêmios de sempre não mudam. O Grinch aparece entre as ondas da defesa, uma vez a cada ${N.grinch.every_min} minutos em cada lugar, em hora sorteada: ninguém o acerta nos primeiros ${N.grinch.safe} segundos, e depois ele cai em ${N.grinch.hits} acertos, de qualquer força. Quem está no lugar ganha o saco: uma comida rara e um açaí ou um remédio. A aura fica com a sua conta depois do evento.`, 'Como funciona a Semana do Natal')}</div>
-    <p class="kvnote">Até ${esc(last)}, neva em todos os lugares e os baús viram presentes. O Grinch anda solto na defesa: pegue o saco dele e ganhe comida rara, açaí ou remédio.</p>
+  return `<section class="panel tradegroup petpane petxmas"><div class="blockhead"><h3>${esc(N.label)}</h3>${infoBtn(`Na semana do dia 25 de dezembro, todo ano, neva em todos os lugares e os baús viram presentes. O tempo de cada lugar e os prêmios de sempre não mudam. O Ladrão de Presentes aparece entre as ondas da defesa, uma vez a cada ${N.thief.every_min} minutos em cada lugar, em hora sorteada: ninguém o acerta nos primeiros ${N.thief.safe} segundos, e depois ele cai em ${N.thief.hits} acertos, de qualquer força. Quem está no lugar ganha o saco: três comidas raras e um açaí ou um remédio. A aura fica com a sua conta depois do evento.`, 'Como funciona a Semana do Natal')}</div>
+    <p class="kvnote">Até ${esc(last)}, neva em todos os lugares e os baús viram presentes. O Ladrão de Presentes anda solto na defesa: pegue o saco dele e ganhe comida rara, açaí ou remédio.</p>
     <ul class="petshoplist">${petXmasArmRow()}<li>${petVeilImg(g.key)}<span class="petoptname"><b>${esc(g.label)}</b><small>${g.owned ? worn ? 'em uso' : 'é seu' : 'aura do ateliê, um presente por conta'}</small></span>${act}</li></ul></section>`;
 }

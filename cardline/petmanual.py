@@ -907,10 +907,10 @@ def _natal() -> str:
 véspera), é a **{petnatal.LABEL}**: neva em todos os lugares e no mapa, os baús da defesa e dos chefões viram presentes, e a
 trouxinha da expedição vira o saco do Papai Noel. Isso é só enfeite: os prêmios são os de sempre, e o tempo de cada lugar continua valendo no humor.
 
-**O {petnatal.GRINCH}:** nessa semana ele aparece **entre as ondas da defesa**, uma vez a cada {round(petnatal.GRINCH_EVERY * petdefense.LEVEL_TIME / 60)} minutos em cada lugar, numa
-rodada sorteada. Nos primeiros {petnatal.GRINCH_SAFE:.0f} segundos nada pega nele. Depois ele cai em {petnatal.GRINCH_HITS} acertos, de qualquer força, então todo
-nível consegue. Ele não morde, e a leva espera ele sair de cena. Se ninguém o derruba em {petnatal.GRINCH_STAY:.0f} segundos, ele foge. Pego, cada conta com
-bichinho acordado no lugar ganha o saco dele: **uma comida rara e, meio a meio, um açaí ou um remédio**. Vale também com
+**O {petnatal.THIEF}:** nessa semana ele aparece **entre as ondas da defesa**, uma vez a cada {round(petnatal.THIEF_EVERY * petdefense.LEVEL_TIME / 60)} minutos em cada lugar, numa
+rodada sorteada. Nos primeiros {petnatal.THIEF_SAFE:.0f} segundos nada pega nele. Depois ele cai em {petnatal.THIEF_HITS} acertos, de qualquer força, então todo
+nível consegue. Ele não morde, e a leva espera ele sair de cena. Se ninguém o derruba em {petnatal.THIEF_STAY:.0f} segundos, ele foge. Pego, cada conta com
+bichinho acordado no lugar ganha o saco dele: **{petnatal.THIEF_RARE} comidas raras e, meio a meio, um açaí ou um remédio**. Vale também com
 você fora, e o diário conta. Com um chefão no lugar, as levas param e ele não vem.
 
 **O presente:** em **Lugares → Eventos**, o botão **Resgatar grátis** dá a aura **{petlook.LOOKS[petnatal.GIFT]['label']}**, uma por conta. Ela
