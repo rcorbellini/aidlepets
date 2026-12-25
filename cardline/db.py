@@ -824,6 +824,7 @@ CREATE TABLE IF NOT EXISTS pet_trio_teams (  -- o time de cada conta
     slots   TEXT NOT NULL,  -- JSON: as três vagas (o número do bichinho, a build do robô ou null)
     snap    TEXT,           -- JSON: a foto da ficha e dos itens de cada um, quando a inscrição fecha
     power   REAL,           -- o Poder somado do time (o desempate e os confrontos da primeira rodada)
+    prize   TEXT,           -- JSON: o que o baú paga, fixado quando o torneio acaba (o resultado mostra o de cada conta)
     paid    REAL,           -- quando o baú saiu
     PRIMARY KEY (start, user_id)
 );

@@ -3490,5 +3490,8 @@ pra quem quiser usar eles no lugar dos seus [...] ou até mesmo pra quando não 
 - **Perder não custa nada:** o duelo é gravado como rodada da Arena, fora da liga. Como desafio, gastaria os do dia e as cinco derrotas
   seguidas deixariam a Marca do Traumatizado.
 - **O campeão é quem vence a final** das 21h, entre o 1º e o 2º, mesmo que outro time some mais pontos. Os pontos decidem o baú.
+- **O pós-evento é igual para todos** (25/12, o dono: "Pode completar [...] todo evento precisa desses passo de preparação e pós"): o
+  pódio pela final, o prêmio de cada conta, os destaques e todos os confrontos com a reprise. Só abre no fim: durante as rodadas, o time dos
+  outros só aparece para quem vai enfrentá-los. O prêmio é fixado quando o torneio acaba, para ser o mesmo que o resultado mostra.
 - **A semente dos sorteios fica no banco** e não aparece em lugar nenhum: o código é público, e a ordem sorteada não pode ser adivinhada.
 - **Fica em aberto:** com todos bem vestidos, só um terço a metade dos confrontos fica disputado. Conferir depois das duas primeiras quintas.

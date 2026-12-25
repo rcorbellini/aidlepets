@@ -2660,6 +2660,15 @@ dialog.dlg.petcalldlg { width: min(540px, calc(100vw - 24px)); }
 .pettriosmatches { gap: 14px; }
 .pettriosmatches ul li { display: flex; align-items: center; gap: 8px; }
 .pettriosmatches .petoptname { flex: 1; min-width: 0; }
+.pettrios .petnightstep { grid-template-columns: minmax(0, 1fr); }
+.pettriosmini { display: flex; justify-content: center; min-height: 32px; min-width: 0; width: 100%; }
+.pettriosmini .petmini { flex: 0 1 32px; width: 0; min-width: 0; height: 32px; background: none; border-radius: 0; object-fit: contain; }
+.pettriosmini .petico { width: 24px; opacity: .4; }
+.pettriosprize { flex-wrap: wrap; }
+.pettriosprize > span { flex: 1 1 180px; }
+.pettrios .petnighthi { cursor: default; }
+.pettriostable .petoptname small { white-space: normal; }
+.pettriosall > .petnighth { margin-top: 12px; }
 .pettriosmatches ul small { color: var(--muted); font-size: 12px; }
 .petruptureline { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 3px 10px; }
 .petruptureline small { color: var(--muted); }

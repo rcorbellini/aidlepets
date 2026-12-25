@@ -187,9 +187,58 @@ def test_a_whole_thursday_counts_points_teaches_and_pays_without_taking_anything
         want = petnoite.prize(mine["points"] / top, 1)
         assert chests[0]["coins"] == want["coins"] >= 1000 and chests[0]["mats"]["pedra"] == 1
         assert pettrios.titles(con, u.id) == (u.id == pettrios.champion(con, START))
-    assert petchest.open_place(con, ana.id, "arena", end + 60)
+    before_open = pettrios.view(con, ana.id, end)
+    assert before_open["chest"] == "fechado" and petchest.open_place(con, ana.id, "arena", end + 60) and pettrios.view(con, ana.id, end + 90)["chest"] == "aberto"
     late = pettrios.brief(con, ana.id, ts("2027-01-09T12:00"))
     assert late["phase"] == "fechado" and late["last"]["day"] == "07/01" and late["last"]["of"] == 3
+
+
+def test_after_the_final_everyone_sees_the_podium_the_prizes_and_every_match(world):
+    """O pós-evento (o dono, 25/12/2026: todo evento tem preparação e pós): o pódio pela final, o prêmio de cada conta, todos os
+    confrontos com a reprise, também para quem não lutou, e os destaques. A conta privada aparece sem nome, sem bichinho e sem reprise."""
+    _, con = world
+    people = [account(con, n, level, 2) for n, level in (("Ana", 60), ("Bia", 55), ("Caio", 50), ("Duda", 45))]
+    out, _ = account(con, "Elis")
+    pettrios.advance(con, OPEN + 1)
+    for u, ids in people:
+        pettrios.enroll(con, u.id, ids, OPEN + 60)
+    pettrios.advance(con, START + 1)
+    during = pettrios.view(con, out.id, START + 60)
+    assert "games" not in during and "podium" not in during and all("prize" not in t for t in during["table"])  # durante, ninguém vê o time dos outros antes da hora
+    early = json.loads(con.execute("SELECT duels FROM pet_trio_matches WHERE round = 1").fetchone()[0])[0]["battle"]
+    with pytest.raises(LookupError):
+        pet.battle_json(con, early, out)
+    end = START + pettrios.STAY + 60
+    pettrios.advance(con, end)
+    seen, table = pettrios.view(con, out.id, end), pettrios.standing(con, START)
+    champ = pettrios.champion(con, START)
+    final = next(g for g in seen["games"] if g["final"])
+    ends = [s["owner"]["id"] for s in final["sides"]]
+    assert [p["owner"]["id"] for p in seen["podium"]] == [champ, *(u for u in ends if u != champ), next(t["user"] for t in table if t["user"] not in ends)]
+    assert all(len(p["team"]) == 3 for p in seen["podium"]) and len(seen["games"]) == 10 and "matches" not in seen and "chest" not in seen
+    assert [t["prize"] for t in seen["table"]] == [petnoite.prize(t["points"] / table[0]["points"], 1) for t in table]
+    assert pet.battle_json(con, final["duels"][0]["battle"], out)["trios"] and pet.battle_json(con, early, out)
+    duels = [d for r in con.execute("SELECT duels FROM pet_trio_matches") for d in json.loads(r["duels"])]
+    tops = {h["key"]: h for h in seen["highlights"]}
+    assert set(tops) == {"vitorias", "dano", "rapido"} and tops["rapido"]["value"] == min(d["s"] for d in duels if d["winner"] is not None)
+    assert tops["vitorias"]["value"] == max(Counter(d["ab"[d["winner"]]]["pet"] for d in duels if d["winner"] is not None).values())
+    with con:  # o recorde da defesa que sobe depois não muda o que já foi mostrado
+        con.execute("INSERT INTO pet_defense(user_id, place, best, updated_at) VALUES (?, 'bosque', 900, '2027-01-08')", (champ,))
+        con.execute("UPDATE users SET public = 0 WHERE id = ?", (champ,))
+    hidden = pettrios.view(con, out.id, end)
+    row = next(t for t in hidden["table"] if t["champion"])
+    assert hidden["podium"][0]["owner"] is None and hidden["podium"][0]["team"] == [] and row["owner"] is None and row["prize"] is None
+    closed = next(g for g in hidden["games"] if g["final"])
+    k = ends.index(champ)
+    assert closed["sides"][k]["owner"] is None and all(d["names"][k] == "" and d["names"][1 - k] and d["battle"] is None for d in closed["duels"])
+    assert all(h["name"] is None and h["owner"] is None for h in hidden["highlights"] if tops[h["key"]]["owner"]["id"] == champ)
+    with pytest.raises(LookupError):
+        pet.battle_json(con, final["duels"][0]["battle"], out)
+    u = auth.get_user(con, champ)
+    pet.view(con, champ, u, now=end)
+    chest = next(d for r in con.execute("SELECT data FROM pet_chests WHERE user_id = ?", (champ,)) if "trios" in (d := json.loads(r["data"])))
+    want = next(t["prize"] for t in seen["table"] if t["champion"])
+    assert (chest["coins"], chest["mats"]["po"]) == (want["coins"], want["po"])
 
 
 def test_a_lone_account_plays_the_robots_and_nobody_is_champion(world):
@@ -201,6 +250,7 @@ def test_a_lone_account_plays_the_robots_and_nobody_is_champion(world):
     seen = pettrios.view(con, u.id, START + pettrios.STAY + 2)
     assert [m["robots"] for m in seen["matches"]] == [True] * 5 and pettrios.champion(con, START) is None
     duels = [d for m in seen["matches"] for d in m["duels"]]
+    assert seen["podium"] == [] and len(seen["games"]) == 5 and all(g["sides"][1]["robots"] for g in seen["games"])
     assert sum(d["mine"] is None for d in duels) == 10 and all(d["won"] is False and d["battle"] is None for d in duels if d["mine"] is None)
     st = json.loads(con.execute("SELECT state FROM pets WHERE id = ?", (ids[0],)).fetchone()[0])
     pet.view(con, u.id, u, now=START + pettrios.STAY + 60)

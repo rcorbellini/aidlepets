@@ -436,7 +436,9 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
                                "confrontos, e `table[]` a tabela (`points`, `wins`, `duels`, `champion`; quem a conta não vê vem com `owner` null). No confronto que falta, `foes` são "
                                "os três do outro time, sem a ordem dele, `order` a sua (null: será sorteada) e `at` a hora. No que já saiu, `duels[]` traz `mine`, `foe`, `won`, "
                                "`point` (o duelo que o robô vence não dá ponto) e `battle` (a reprise, em `/api/pet/battles/{id}`); `robots: true` é o time só de robôs. Fora do dia, vem o último torneio, por até 8 dias, "
-                               "com o resumo em `last`."),
+                               "com o resumo em `last`. Quando o torneio acaba, vem o pós-evento, igual para todos: `podium[]` (o campeão é quem venceu a final; `team`), `games[]` (todos os "
+                               "confrontos: `round`, `final`, `sides`, `winner` 0 ou 1 e `duels[]` com `names`, `winner` e `battle`, a reprise aberta a todos), `highlights[]` (`vitorias`, `dano` e `rapido`, em "
+                               "segundos), o `prize` de cada conta em `table[]` e, se você lutou, `chest` (`ao_abrir`, `fechado` ou `aberto`). A conta que você não vê vem sem nome, sem bichinho e sem reprise."),
     ("POST", "/api/pet/trios/time"): ("Lutar", "Inscrever o time no Torneio dos Trios", "`slots` com três vagas: o número de um bichinho (o ativo ou um morador), a build de um robô "
                                       "(`tanque`, `golpe`, `arcano`, `suporte`) ou null. Pelo menos um é da conta, e ninguém se repete. Mandar de novo troca o time; `[]` tira a inscrição. Vale de terça às 11h a "
                                       "quinta às 11h, no horário de Brasília. Quem luta é a ficha e os itens dessa hora: ninguém sai da defesa nem da expedição. Todo time inscrito leva o baú. Devolve `message` e `trios`."),

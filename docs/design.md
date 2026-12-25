@@ -1383,6 +1383,9 @@ aqui fica a história de cada tela.
   colunas também em 320 px, a vazia hachurada) e a lista de quem pode ir; nas rodadas, os três do outro time e os seus, que se tocam na
   ordem da luta (o número no canto, `petlineupn`); depois, os confrontos e a tabela. Tocar põe ou tira, e uma frase curta diz o que
   falta. A reprise abre no mesmo diálogo, com **Voltar**, que devolve o rascunho e a rolagem (quem rola é o `#dlgbody`, não o `#dlg`).
+  O resultado segue o da Noite: o pódio (`.petnightpodium`, com os três desenhos de cada time em `.pettriosmini`; tocar num degrau mostra o
+  time), **Seu prêmio**, a final, os destaques, os confrontos, a tabela com o prêmio de cada conta e, recolhidos, todos os confrontos.
+  Abre sozinho uma vez, com o baú esperando (`pettriosseen`).
   O selo do mapa é o da Noite: o que está acontecendo vem antes do que ainda falta.
 - **O selo da Noite no mapa** (09/12/2026, o dono: "ele avisa que horas vai ser e quanto tempo falta? Semelhante a batalha
   dos 3 chefes?"): o mesmo selo da Reunião (`.petpinnoite`, a pílula ao lado do nome do ponto), com a taça e o roxo da

@@ -933,6 +933,9 @@ conta sem par, ela enfrenta um time só de robôs, que não entra na tabela.
 **O prêmio:** todo time inscrito leva um baú na Arena, até o que perde tudo: de {_n(petreunion.COINS[0])} a {_n(sum(petreunion.COINS))} moedas pela parte
 dos pontos do 1º, pó de forja e uma pedra de proteção. O campeão ganha o título, contado no cartão da Arena.
 
+**O resultado:** por {int(pettrios.BACK // 86400)} dias, o cartão da Arena mostra o pódio, o prêmio de cada conta, os destaques e todos os confrontos. A reprise da
+final e a dos outros duelos abre para todos, também para quem não se inscreveu.
+
 Perder não custa nada: não muda a alegria nem a saúde, não gasta os desafios do dia e não deixa Marca. Cada bichinho aprende um pouco com
 o duelo, como numa rodada da Arena. O torneio não conta na liga nem no placar do dia.
 """

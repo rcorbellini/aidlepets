@@ -384,7 +384,7 @@ def _store(con: sqlite3.Connection, ed: sqlite3.Row, m: sqlite3.Row, duels: list
     from . import pet, petarena, petfighter
     log = []
     for d in duels:
-        battle = None
+        battle, hurt, lasted = None, None, None
         if d["fight"]:
             fs, replay, sides = d["fight"]["fighters"], d["fight"]["replay"], [0, 1]
             people = [(x["row"], x["state"], False) for x in d["pair"]]
@@ -399,10 +399,11 @@ def _store(con: sqlite3.Connection, ed: sqlite3.Row, m: sqlite3.Row, duels: list
                             "users": sorted(u for u in (m["a_user"], m["b_user"]) if u), "round": 1, "trios": ed["start"],
                             "sheets": pet._round_sheets(fs, people, sides), "combat": petarena.combat(replay, 2),
                             "pace": pet.arena_pace(replay, 2), "motor": petfighter.stage()}))).lastrowid
+            hurt, lasted = [round(sum(c["dealt"].values())) for c in petarena.combat(replay, 2)], round(replay["time"], 1)
             for i, x in enumerate(d["pair"]):
                 if not x.get("robot"):
                     _learn(con, x, fs, i, d, now)
-        log.append({"winner": d["winner"], "robot": d["robot"], "battle": battle, "a": _side(d["pair"][0]), "b": _side(d["pair"][1])})
+        log.append({"winner": d["winner"], "robot": d["robot"], "battle": battle, "dano": hurt, "s": lasted, "a": _side(d["pair"][0]), "b": _side(d["pair"][1])})
     won = [sum(d["winner"] == side for d in log) for side in (0, 1)]
     winner = None if won[0] == won[1] else int(won[1] > won[0])
     con.execute("UPDATE pet_trio_matches SET duels = ?, winner = ?, done = ? WHERE start = ? AND round = ? AND idx = ?",
@@ -550,6 +551,7 @@ def _round(con: sqlite3.Connection, ed: sqlite3.Row, n: int, now: float) -> int 
             con.execute("UPDATE pet_trios SET finished = ? WHERE start = ?", (now, ed["start"]))
             table = [t["user"] for t in standing(con, ed["start"])]
             champ = champion(con, ed["start"])
+            _fix_prizes(con, ed["start"])
             for i, uid in enumerate(table):
                 end = "Sua conta é a campeã!" if uid == champ else f"A conta terminou em {i + 1}º de {len(table)}."
                 results[uid] = f"{results.get(uid, '')} {end} O baú está na Arena.".strip()
@@ -586,6 +588,16 @@ def prize(share: float, grade: int) -> dict:
     return petnoite.prize(share, grade)
 
 
+def _fix_prizes(con: sqlite3.Connection, start: float) -> None:
+    """O baú de cada conta, fixado no fim: o que o resultado mostra é o que ela recebe, abra quando abrir."""
+    from . import petlair
+    table = standing(con, start)
+    for t in table:
+        best = con.execute("SELECT MAX(best) FROM pet_defense WHERE user_id = ?", (t["user"],)).fetchone()[0] or 1
+        con.execute("UPDATE pet_trio_teams SET prize = ? WHERE start = ? AND user_id = ?",
+                    (json.dumps(prize(t["points"] / (table[0]["points"] or 1), petlair.tier_at(best))), int(start), t["user"]))
+
+
 def titles(con: sqlite3.Connection, user_id: int) -> int:
     from . import petnoite
     return petnoite._mat(con, user_id, CHAMP_KEY)
@@ -594,16 +606,15 @@ def titles(con: sqlite3.Connection, user_id: int) -> int:
 def settle(con: sqlite3.Connection, row: sqlite3.Row, state: dict, now: float) -> bool:
     """O baú dos torneios que acabaram e ainda não pagaram esta conta (até `BACK` para trás), no bichinho vivo dela, quando a
     pessoa o abre: uma vez por torneio."""
-    from . import pet, petchest, petgear, petlair, petnoite
+    from . import pet, petchest, petgear, petnoite
     uid, paid = row["user_id"], False
-    for t in con.execute("SELECT t.start FROM pet_trio_teams t JOIN pet_trios e ON e.start = t.start WHERE t.user_id = ? AND t.paid IS NULL"
+    for t in con.execute("SELECT t.start, t.prize FROM pet_trio_teams t JOIN pet_trios e ON e.start = t.start WHERE t.user_id = ? AND t.paid IS NULL"
                          " AND t.snap IS NOT NULL AND e.finished IS NOT NULL AND e.finished > ? ORDER BY t.start", (uid, now - BACK)).fetchall():
         if not con.execute("UPDATE pet_trio_teams SET paid = ? WHERE start = ? AND user_id = ? AND paid IS NULL", (now, t["start"], uid)).rowcount:
             continue
         table = standing(con, t["start"])
         mine = next(x for x in table if x["user"] == uid)
-        best = con.execute("SELECT MAX(best) FROM pet_defense WHERE user_id = ?", (uid,)).fetchone()[0] or 1
-        p = prize(mine["points"] / (table[0]["points"] or 1), petlair.tier_at(best))
+        p = json.loads(t["prize"])
         state["coins"] += p["coins"]
         petgear.flow(con, uid, "moedas", p["coins"], SRC)
         petgear.give(con, uid, "po", p["po"], SRC)
@@ -688,6 +699,69 @@ def _cards(slots: list, robots: dict) -> list:
     return [_card(s, i, robots) for i, s in enumerate(slots)]
 
 
+def _result(con: sqlite3.Connection, ed: sqlite3.Row, user_id: int, seen: set, people: dict) -> dict:
+    """O pós-evento, igual para todos: o pódio com os times, todos os confrontos com a reprise (a final também para quem não chegou
+    nela) e os destaques. De quem a conta não vê não sai nome, bichinho nem reprise, como na Noite da Arena."""
+    from . import feed
+    table, champ, robots = [t["user"] for t in standing(con, ed["start"])], champion(con, ed["start"]), json.loads(ed["robots"])
+    person = lambda uid: feed._person(con, uid, people) if uid in seen else None
+    games, tally, fast, finalists = [], {}, None, []
+    for m in con.execute("SELECT * FROM pet_trio_matches WHERE start = ? AND done IS NOT NULL ORDER BY round, idx", (ed["start"],)):
+        users, house = (m["a_user"], m["b_user"]), m["house"] is not None
+        shown = [u in seen or not u and house for u in users]  # o time de robôs não esconde nada; a conta excluída, sim
+        final = _is_final(con, ed, m["round"], m["a_user"])
+        if final:
+            finalists = list(users)
+        duels = []
+        for d in json.loads(m["duels"]):
+            duels.append({"winner": d["winner"], "names": [None if s is None else s["name"] if ok else "" for s, ok in zip((d["a"], d["b"]), shown)],
+                          "battle": d["battle"] if all(shown) or user_id in users else None})
+            if not d["battle"]:
+                continue
+            for i, s in enumerate((d["a"], d["b"])):
+                if d["robot"][i] or not users[i]:
+                    continue
+                who = tally.setdefault((users[i], s["pet"]), {"name": s["name"], "vitorias": 0, "dano": 0})
+                who["dano"] += d["dano"][i]
+                if d["winner"] == i:
+                    who["vitorias"] += 1
+                    if fast is None or d["s"] < fast[0]:
+                        fast = (d["s"], (users[i], s["pet"]))
+        games.append({"round": m["round"], "final": final, "winner": m["winner"], "duels": duels,
+                      "sides": [{"owner": person(u) if u else None, "me": u == user_id, "robots": not u and house} for u in users]})
+    tops = []
+    for key in ("vitorias", "dano"):
+        best = max(tally, key=lambda k: (tally[k][key], -table.index(k[0]) if k[0] in table else -len(table)), default=None)
+        if best and tally[best][key]:
+            tops.append((key, tally[best][key], best))
+    if fast:
+        tops.append(("rapido", fast[0], fast[1]))
+    podium = []
+    if champ is not None:  # o título é da final: o vice é quem a perdeu, e o 3º, o melhor dos outros na tabela
+        for i, uid in enumerate([champ, *(u for u in finalists if u != champ), *(u for u in table if u not in finalists)][:3]):
+            row = team(con, ed["start"], uid)
+            podium.append({"rank": i + 1, "owner": person(uid), "me": uid == user_id, "champion": not i,
+                           "team": _cards(json.loads(row["snap"]), robots) if uid in seen and row is not None else []})
+    return {"podium": podium, "games": games,
+            "highlights": [{"key": k, "value": v, "name": tally[w]["name"] if w[0] in seen else None, "owner": person(w[0]), "me": w[0] == user_id} for k, v, w in tops]}
+
+
+def watch(con: sqlite3.Connection, log: dict, user) -> bool:
+    """Se quem não lutou pode ver a reprise: o torneio acabou, e a conta vê os dois lados (`feed.visible`)."""
+    from . import feed
+    ed = edition(con, log["trios"]) if log.get("trios") else None
+    return ed is not None and ed["finished"] is not None and set(log.get("users", [])) <= feed.visible(con, user)
+
+
+def _chest(con: sqlite3.Connection, ed: sqlite3.Row, user_id: int) -> str:
+    """O baú da conta: `ao_abrir` (entra quando ela abrir o bichinho), `fechado` ou `aberto`."""
+    if team(con, ed["start"], user_id)["paid"] is None:
+        return "ao_abrir"
+    shut = con.execute("SELECT 1 FROM pet_chests WHERE user_id = ? AND kind = 'liga' AND opened IS NULL AND json_extract(data, '$.trios.day') = ?",
+                       (user_id, _date(ed["start"]))).fetchone()
+    return "fechado" if shut else "aberto"
+
+
 def view(con: sqlite3.Connection, user_id: int, now: float) -> dict:
     """O torneio inteiro para quem olha: a inscrição (com quem pode ir e os robôs), o próximo confronto (os três do outro time, sem a
     ordem dele), os confrontos da conta com a reprise de cada duelo e a tabela. Fora do dia, o último resultado."""
@@ -714,10 +788,18 @@ def view(con: sqlite3.Connection, user_id: int, now: float) -> dict:
     out["table"] = [{"rank": i + 1, "owner": feed._person(con, t["user"], people) if t["user"] in seen else None, "me": t["user"] == user_id,
                      "points": t["points"], "wins": t["wins"], "duels": t["duels"], "played": t["played"], "champion": t["user"] == champ}
                     for i, t in enumerate(standing(con, shown["start"]))]
+    if shown["finished"] is not None:
+        out |= _result(con, shown, user_id, seen, people)
+        prizes = {r["user_id"]: json.loads(r["prize"]) for r in con.execute(
+            "SELECT user_id, prize FROM pet_trio_teams WHERE start = ? AND prize IS NOT NULL", (shown["start"],))}
+        for t, row in zip(standing(con, shown["start"]), out["table"]):
+            row["prize"] = prizes.get(t["user"]) if t["user"] in seen else None
     mine = team(con, shown["start"], user_id)
     if mine is None or mine["snap"] is None:
         return out
     out["team"] = _cards(json.loads(mine["snap"]), robots)
+    if shown["finished"] is not None:
+        out["chest"] = _chest(con, shown, user_id)
     out["matches"] = []
     for m in con.execute("SELECT * FROM pet_trio_matches WHERE start = ? AND ? IN (a_user, b_user) ORDER BY round", (shown["start"], user_id)):
         side = 0 if m["a_user"] == user_id else 1

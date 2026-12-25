@@ -7021,10 +7021,10 @@ def _rivalry(winner: sqlite3.Row, won_state: dict, loser: sqlite3.Row, lost_stat
 
 
 def battle_json(con: sqlite3.Connection, battle_id: int, user: auth.User) -> dict:
-    """A luta para a reprise: só as duas contas dela veem."""
+    """A luta para a reprise: só as duas contas dela veem. A do Torneio dos Trios que acabou abre para quem vê as duas (`pettrios.watch`)."""
     row = con.execute("SELECT * FROM pet_battles WHERE id = ?", (battle_id,)).fetchone()
     data = json.loads(row["log"]) if row else {}
-    if row is None or user.id not in {row["a_user"], row["b_user"], *data.get("users", [])}:
+    if row is None or user.id not in {row["a_user"], row["b_user"], *data.get("users", [])} and not pettrios.watch(con, data, user):
         raise LookupError("Essa luta não existe.")
     if data.get("cycle") and "fighters" not in data:
         raise LookupError("A reprise desse ciclo da Arena já saiu: só os dois mais novos ficam guardados.")
