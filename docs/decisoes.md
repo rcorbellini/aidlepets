@@ -1008,6 +1008,7 @@ acesso, nada adianta".
   - **Bem** (70 ou mais): nada.
   - **Abatido** (30 a 69): 25% menos experiência e 10% menos força na luta e na defesa.
   - **Doente** (abaixo de 30): metade da experiência, a defesa pela metade e não luta.
+  - Desde 25/12/2026, nada disso vale num evento ("Num evento, ele luta inteiro", no fim deste arquivo).
 
   A experiência é contada em `_grow`, junto da volta rápida. A página mostra a faixa embaixo das barras.
 - **A mochila:** a Ficha (Itens) mostra os recursos (moedas, pó, pedras, cristais, néctar, fragmentos, cápsulas), cada
@@ -2768,7 +2769,8 @@ experiência das três contas que chamam (35 mil a 103 mil na semana), contra 80
   o escalado lutando entra nos ciclos com qualquer saúde (o morto continua fora) e a força dele é contada com a saúde cheia
   (`pet._arena_fit`: a faixa da saúde e o "doente" da condição; a fome, ×0,6, e a tristeza, ×0,8, continuam valendo: juntas
   deixam 0,48 da força, e ele ainda luta). A saúde guardada não muda: nem cura de graça, nem apagar o que as 2 h fazem.
-  Fora da Noite, nada muda.
+  Fora da Noite, nada muda. **Desde 25/12/2026** a regra é a mesma em todo evento e vale para as quatro barras: a fome e a
+  tristeza também não pesam mais na Noite ("Num evento, ele luta inteiro", no fim deste arquivo).
 
 ## A defesa ao vivo, a caça em todo lugar e as métricas do equilíbrio (09/12/2026, pedido e decisões do dono)
 
@@ -3502,7 +3504,8 @@ Eastward, recusou a primeira rodada desenhada por código ("ficou bem inferior")
 
 O dono: "procure por algo que é pra ser de uma forma e é informado que funciona dessa forma mas isso só funciona em determinada
 situação ficando inconsistente". A lista inteira está na issue 130. Aqui ficam só os pontos que mudaram o código, no menor conserto
-de cada um. Nenhum deles mexe em número de equilíbrio: quatro acertam o texto, e os dois últimos completam uma regra já combinada.
+de cada um: uns acertam o texto, e outros completam uma regra já combinada. O único que mexe na força é a regra do evento, um pedido
+do dono de 25/12/2026.
 
 - **O lugar que tira a saúde passa a avisar.** A regra é a de 11/11/2026 e não mudou: no lugar do elemento que vence o de quem
   lidera, a saúde acaba em oito dias, e lá ele não sara. O que faltava era contar: nenhum texto dizia, e quem morria disso com a
@@ -3511,7 +3514,30 @@ de cada um. Nenhum deles mexe em número de equilíbrio: quatro acertam o texto,
   dela.
 - **O doente luta, e o texto agora diz onde.** A Ficha dizia "a defesa pela metade e não luta". A regra: ele defende e vai ao chefão com
   metade da força, e só não entra na Arena nem em desafio. O aviso e a fala dele usam o nome da faixa da Ficha: "abatido" de 30 a 69,
-  "doente" abaixo de 30 (o sino chamava de doente desde os 50). Tirar o doente da luta dos chefões fica para o dono.
+  "doente" abaixo de 30 (o sino chamava de doente desde os 50).
+- **Num evento, ele luta inteiro** (25/12/2026, o dono: "em eventos em geral ele deveria entrar no evento como se tivesse 100% em tudo
+  pra não ser prejudicado e depois volta a ficar como estava porque no restante deveria valer"). O degrau é o 3, recontextualizar: a
+  Noite da Arena já fazia isso com a saúde desde 09/12, e a mesma cópia do estado (`pet.event_fit`, agora com as quatro barras) entra
+  em todo evento: o chefão de evento (o do relógio, o da Trombeta e os da Hora), a Reunião, a Rainha, a Grande Ruptura (as levas e o
+  chefe) e a Noite. O covil, a defesa, a Arena de todo dia, os desafios, as expedições e o treino leem o estado dele, como antes.
+  - **A força** (a média de três bichinhos reais, em % da força inteira):
+
+    | Contexto | Abatido, antes → agora | Doente, com fome e triste, antes → agora |
+    |---|---|---|
+    | Chefão de evento, Reunião, Rainha | 90% → 100% | 24% → 100% |
+    | Levas da Grande Ruptura | 90% → 100% | 22% → 100% |
+    | Noite da Arena | 100% → 100% | 48% → 100% |
+    | Covil, defesa e Arena de todo dia | 90%, não muda | 22% a 24%, não muda (na Arena, o doente nem entra) |
+
+  - **O tamanho:** de 23 a 25/12, 152 das 1.141 participações em chefão de evento (13%) lutavam com 10% menos força, todas de
+    abatidos: a sala ganha perto de 1,3% de dano. No covil, que não muda, eram 85 de 1.891.
+  - **O resto da regra:** a rede dele também sente as barras cheias (a fome e a dor mudavam as jogadas); no meio do evento ele não
+    cochila de cansaço nem volta para casa triste (na Noite já era assim); os dois Berrantes levam o doente a um evento, e só o covil e o
+    reforço da defesa o recusam; e a experiência do prêmio entra inteira (`pet.event_xp`): o baú dizia "+60 de experiência" e entravam
+    45 para o abatido. No cartão da Arena, com a escalação da Noite aberta, a ficha de cada um já é a de lá, e diz "na Noite, luta
+    inteiro" quando hoje ele renderia menos: a escolha de quem vai saía de um número que não valia na Noite.
+  - **O que não muda:** as barras guardadas. Ninguém ganha energia, comida ou saúde (a trava da energia continua): elas andam com o
+    tempo durante o evento, e com a saúde no zero ele morre do mesmo jeito.
 - **As vidas a mais dizem onde valem.** "Vidas a mais no Primeiro Ovo" (Guarda, Colosso, Titã, Montanha, Muralha viva) e "vidas do
   cristal" (o conjunto do Forte e quatro únicos, com o nome antigo) só são do Ovo no Forte, o único lugar em que ele tem vidas. Na
   Arena e contra os chefões cada uma já virava 1,5% de vida do bichinho, sem o texto contar, e nos doze lugares de caça não faz

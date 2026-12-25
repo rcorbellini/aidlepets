@@ -568,9 +568,10 @@ def test_the_arena_night_lineup_by_token_and_the_floor_and_the_legendary_minimum
 
 
 def test_the_sick_lineup_fights_the_night_at_full_health_and_keeps_his_own(settings, monkeypatch):
-    """O escalado doente luta a Noite com a saúde cheia (09/12/2026, o dono: "Pode deixar eles Full antes de enviar e ao voltar
-    volta como estavam?"): entra nos ciclos com 20 de saúde e a doença não tira força dele, mas a saúde guardada continua a
-    dele, com o tempo. Fora da Noite, o doente continua fora dos ciclos."""
+    """O escalado doente luta a Noite inteiro (09/12/2026, o dono: "Pode deixar eles Full antes de enviar e ao voltar volta como
+    estavam?"; desde 25/12/2026 são as quatro barras, como em todo evento): entra nos ciclos com 20 de saúde, e nem a doença, nem a
+    fome, nem a tristeza tiram força dele, mas o que ele tem guardado continua dele, com o tempo. Fora da Noite, o doente
+    continua fora dos ciclos."""
     from cardline import petarena, petgear, petnoite
     monkeypatch.setattr(petnoite, "PRESENCE", 2)
     con = db.connect(settings.db_path)
@@ -580,6 +581,14 @@ def test_the_sick_lineup_fights_the_night_at_full_health_and_keeps_his_own(setti
     with con:
         st = state_of(con, a) | {"health": 20.0}
         con.execute("UPDATE pets SET state = ? WHERE id = ?", (json.dumps(st), a))
+
+    def card(health: float, ts: float) -> dict:  # a ficha dele no cartão da Arena, onde se escolhe quem vai
+        return pet._arena_sheets(con, row_of(con, a), state_of(con, a) | {"health": health}, ana.id, ts)[str(a)]
+
+    # com a escalação aberta, a ficha já é a da Noite, e diz que hoje ele renderia menos; antes dela, é a do dia
+    early = night["start"] - petnoite.TEASE - HOUR
+    assert card(20.0, t1)["dps"] == card(100.0, t1)["dps"] and card(20.0, t1)["whole"] and not card(100.0, t1)["whole"]
+    assert card(20.0, early)["dps"] < card(100.0, early)["dps"] and not card(20.0, early)["whole"]
     for u, pid in ((ana, a), (bia, b)):
         pet.act(con, u.id, "escalar", str(pid), now=t1)
     t = night["start"] + 2
@@ -590,6 +599,10 @@ def test_the_sick_lineup_fights_the_night_at_full_health_and_keeps_his_own(setti
     worn = petgear.worn(con, a)
     full, own = petarena.fighter(row_of(con, a), pet._arena_fit(sick, t + 1), worn, t + 1), petarena.fighter(row_of(con, a), sick, worn, t + 1)
     assert full["dmg"] > own["dmg"]  # na Noite, a doença não tira força
+    down = sick | {"food": 0.0, "joy": 5.0, "energy": 3.0}  # e a fome, a tristeza e o cansaço também não
+    fighter = pet._arena_fighter(con, row_of(con, a), down, t + 1)
+    assert fighter["dmg"] == full["dmg"]
+    assert fighter["state"] is down and pet.senses(fighter["feel"], t + 1)["fome"] == 0 < pet.senses(down, t + 1)["fome"]  # guarda o dele, sente o cheio
     for _ in range(3):
         t += pet.ROUND_EVERY + 30
         pet.arena_round(con, t)

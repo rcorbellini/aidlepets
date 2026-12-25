@@ -18,7 +18,7 @@ EPS = 1e-6
 def fighter(con, F, row, state, now):
     if F["kind"] == BOSS:
         return petlive._member(con, F | {"kind": "chefao"}, row, state, now)
-    state, items = petfighter.leveled(state, petgear.worn(con, row["id"]))
+    state, items = petfighter.leveled(pet.event_fit(state), petgear.worn(con, row["id"]))  # um evento: ele entra inteiro
     return petdefense.fighter(row, state, items, now, False, F["place"])
 
 

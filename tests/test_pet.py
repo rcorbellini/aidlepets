@@ -5643,14 +5643,93 @@ def test_low_health_takes_experience_and_strength(settings, people):
     strong = petdefense.fighter(row, state_of(con, pid) | {"health": 100.0, "place": "praca"}, None, T0, True, "praca")
     tired = petdefense.fighter(row, state_of(con, pid) | {"health": 50.0, "place": "praca"}, None, T0, True, "praca")
     assert tired["dmg"] == pytest.approx(strong["dmg"] * .9, rel=.01)
-    # o doente luta, com metade da força, na defesa e contra os chefões; só não entra na Arena nem em desafio (o texto dizia
-    # "não luta", a issue 130)
+    # o doente luta, com metade da força, na defesa e no covil; só não entra na Arena nem em desafio (o texto dizia "não luta", a
+    # issue 130). Num evento ele luta inteiro (o teste de baixo)
     ill = state_of(con, pid) | {"health": 20.0, "place": "praca"}
     assert petlive._in_waves(ill, "praca", T0 + 2) and petlive._here(ill, "praca", T0 + 2) and not pet._round_ready(ill, T0 + 2)
     well = ill | {"health": 100.0}
     assert petreunion.brawler(row, ill, [], T0, "praca")["dmg"] == pytest.approx(petreunion.brawler(row, well, [], T0, "praca")["dmg"] * .5, rel=.01)
     assert petdefense.kit(row, ill, None, T0, "praca")["cond"] == petdefense.kit(row, well, None, T0, "praca")["cond"] * .5  # e o humor da dor pesa por cima
     assert "não luta" not in pet.HEALTH_BANDS[-1][4] and "Arena" in pet.HEALTH_BANDS[-1][4]
+    assert all("Num evento, ele luta inteiro" in b[4] for b in pet.HEALTH_BANDS if b[4])
+
+
+def test_an_event_takes_him_whole_and_everything_else_takes_him_as_he_is(settings, people):
+    """Num evento ele entra como se tivesse 100% em tudo (25/12/2026, o dono: "pra não ser prejudicado e depois volta a ficar como estava
+    porque no restante deveria valer"): a fome, a tristeza, o cansaço e a doença não pesam na ficha nem no que a rede sente. A
+    defesa e o covil continuam lendo o estado dele, e o que ele tem guardado não muda."""
+    from cardline import petlive, petrupture_live
+    con, boss, *_ = people
+    pid = pet.hatch(con, boss.id, None, "Gota", now=T0)
+    patch_state(con, pid, **WELL, place="praca")
+    row = row_of(con, pid)
+    whole = state_of(con, pid) | pet.EVENT_BARS
+    worn_out = whole | {"food": 0.0, "joy": 5.0, "energy": 3.0, "health": 20.0}
+    fight = {"kind": "chefao", "place": "praca", "lair": False, "queen": False}
+    events = {"o chefão de evento": fight, "a Reunião": fight | {"kind": "reuniao"}, "a Rainha": fight | {"queen": True},
+              "as levas da Ruptura": fight | {"kind": petrupture_live.WAVE}, "o chefe da Ruptura": fight | {"kind": petrupture_live.BOSS}}
+    for name, F in events.items():
+        assert petlive._member(con, F, row, worn_out, T0) == petlive._member(con, F, row, whole, T0), name
+    for name, F in {"o covil": fight | {"lair": True}, "a defesa": fight | {"kind": "levas"}}.items():
+        assert petlive._member(con, F, row, worn_out, T0)["dmg"] < petlive._member(con, F, row, whole, T0)["dmg"] * .3, name
+    assert (worn_out["food"], worn_out["joy"], worn_out["energy"], worn_out["health"]) == (0.0, 5.0, 3.0, 20.0)
+    # o que é covil: alguém chamou, num grau. O chefão do relógio, a Rainha chamada (o grau 0) e a da Reunião (sem dono) são eventos
+    assert petdefense.lair({"owner": 1, "tier": 3})
+    assert not any(petdefense.lair(b) for b in ({"slot": 7}, {"owner": 1, "tier": 0}, {"owner": None, "tier": 0}))
+
+
+def test_the_event_prize_gives_all_its_experience_even_to_a_run_down_pet(settings, people, monkeypatch):
+    """O prêmio de um evento diz "+N de experiência" e entra N: a saúde baixa não tira um pedaço dele (25/12/2026, a regra do evento).
+    O resto do que ele aprendeu no mesmo dia continua com o corte, e a volta rápida continua dobrando os dois."""
+    con, boss_user, _, third = people
+    mine, theirs = pet.hatch(con, boss_user.id, None, "Fogo", now=T0), pet.hatch(con, third.id, None, "Raio", now=T0)
+    fixed = {"slot": 7, "place": "praca", "start": T0, "end": T0 + 3 * HOUR, **petdefense.BOSSES["praca"]}
+    monkeypatch.setattr(petdefense, "boss_at", lambda ts: fixed if T0 <= ts < T0 + 3 * HOUR else None)
+    con.execute("INSERT INTO pet_bosses(slot, place, hp, hp_max, starts_at, ends_at) VALUES (?, ?, 1000, 1000, ?, ?)",
+                (fixed["slot"], fixed["place"], petdefense._iso(fixed["start"]), petdefense._iso(fixed["end"])))
+    with con:
+        boss_hit(con, row_of(con, mine), "praca", 500.0, 2, T0 + 60)
+        boss_hit(con, row_of(con, theirs), "praca", 500.0, 9, T0 + 120)
+    prize = petdefense.event_prize(0, .5, 120, 2)["xp"]
+    for catchup, twice in ((0, 1), (50, 2)):
+        with con:
+            con.execute("UPDATE pet_boss_hits SET paid = 0")
+        row, st = row_of(con, mine), state_of(con, mine) | {"health": 50.0, "catchup": catchup}  # abatido: 25% menos experiência
+        st["xp_seen"] = xp = st["xp"]
+        before = pet.stage_of(xp)[0]
+        with con:
+            st["xp"] += 40  # o que veio de fora do evento
+            assert petdefense.collect_boss(con, row, st, T0 + 121)
+            pet._grow(con, row, st, before, T0 + 121)
+        assert st["xp"] == xp + prize * twice + round(40 * .75 * twice) == st["xp_seen"]
+
+
+def test_tiredness_and_sadness_do_not_take_him_out_of_an_event(settings, people, monkeypatch):
+    """No meio de um evento ele não cochila de cansaço nem volta para casa triste (a Noite da Arena já era assim); fora dele, e no
+    covil, o dorminhoco cansado cochila e o sensível triste volta, como sempre."""
+    con, boss, *_ = people
+    pid = pet.hatch(con, boss.id, None, "Gota", now=T0)
+    monkeypatch.setattr(pet, "personality", lambda seed, state=None: dict.fromkeys(pet.PERSONAS, 0.0) | {"dorminhoco": 1.0, "sensivel": 1.0})
+    monkeypatch.setattr(petlean, "night_roam", lambda st, ts: 0.0)  # sem passear à toa: o que se mede é o cansaço e a tristeza
+    long = {"slot": 7, "place": "praca", "start": T0, "end": T0 + 13 * HOUR, **petdefense.BOSSES["praca"]}  # as doze horas da conta
+
+    def day(what: str | None, **bars) -> dict:
+        monkeypatch.setattr(petdefense, "boss_at", lambda ts: long if what == "evento" else None)
+        with con:
+            con.execute("DELETE FROM pet_bosses")
+            if what == "covil":  # o chefão chamado, num grau: não é um evento
+                con.execute("INSERT INTO pet_bosses(slot, place, hp, hp_max, starts_at, ends_at, owner, tier, t0, t1) VALUES (-5, 'praca', 1e9, 1e9, '', '', ?, 1, ?, ?)",
+                            (boss.id, T0, T0 + 13 * HOUR))
+        assert petlive.event_at(con, "praca", T0 + HOUR) == (what == "evento")
+        st = state_of(con, pid) | {"place": "praca", "xp": 10 ** 6, "food": 90.0, "sleep_until": 0, "will_at": T0, "birth": {}} | bars
+        with con:
+            pet.autonomy(con, row_of(con, pid), st, T0 + 12 * HOUR)
+        return st
+
+    tired, sad = {"joy": 90.0, "energy": 5.0}, {"joy": 5.0, "energy": 90.0}
+    assert day("evento", **tired)["sleep_until"] == 0 and day("evento", **sad)["place"] == "praca"
+    for elsewhere in (None, "covil"):
+        assert day(elsewhere, **tired)["sleep_until"] > 0 and day(elsewhere, **sad)["place"] == "rancho", elsewhere
 
 
 def test_the_market_grows_with_levels_capped_by_the_pet_and_the_smith_gamble(settings, people):

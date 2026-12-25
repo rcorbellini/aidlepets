@@ -2755,7 +2755,7 @@ def _pay(con: sqlite3.Connection, row: sqlite3.Row, state: dict, rv: dict, k: in
     state["coins"] += coins
     petgear.flow(con, row["user_id"], "moedas", coins, SRC)
     petgear.give(con, row["user_id"], "po", po, SRC)
-    state["xp"] += xp
+    pet.event_xp(state, xp)
     state["items"]["bolo"] = state["items"].get("bolo", 0) + 1
     state["items"][food] = state["items"].get(food, 0) + meal
     state["capsules"] = state.get("capsules", 0) + 1

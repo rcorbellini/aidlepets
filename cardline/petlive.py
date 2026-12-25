@@ -81,10 +81,16 @@ def at(con: sqlite3.Connection, place: str, ts: float) -> dict | None:
     if ev is None:
         return None
     boss = petdefense.present(con, place, ts)
-    lair = boss.get("owner") is not None and (boss.get("tier") or 0) > 0
     queen = bool(boss.get("queen"))  # a chamada com as doze relíquias, a do painel e a da Reunião (a fase 2, sem dono)
     return {"key": f"chefao:{boss['slot']}", "kind": "chefao", "place": place, "start": boss["start"], "end": boss["end"],
-            "boss": boss, "synced": bool(ev["synced"]), "lair": lair, "queen": queen}
+            "boss": boss, "synced": bool(ev["synced"]), "lair": petdefense.lair(boss), "queen": queen}
+
+
+def event_at(con: sqlite3.Connection, place: str, ts: float) -> bool:
+    """Se há um evento neste lugar em `ts` (o chefão de evento, a Reunião, a Rainha ou a Grande Ruptura; o covil não é evento)."""
+    from . import petrupture_live
+    F = petrupture_live.at(con, place, ts) or at(con, place, ts)
+    return F is not None and not F.get("lair")
 
 
 def waves(place: str) -> dict | None:
@@ -157,7 +163,8 @@ def _member(con: sqlite3.Connection, F: dict, row: sqlite3.Row, state: dict, now
     # o evento nivelado; a Reunião e a Rainha de verdade, na escala da Arena (08/12/2026); o covil de verdade, na escala do
     # muro, contra o chefão do grau (o pacote 3 do motor único, 14/12/2026)
     real = F["kind"] == "reuniao" or bool(F.get("queen")) or bool(F.get("lair"))
-    m = petreunion.brawler(row, state, items, now, F["place"], level=not real, profile="covil" if F.get("lair") else "chefoes")
+    fit = state if F.get("lair") else pet.event_fit(state)  # num evento ele entra inteiro; no covil, o estado dele conta
+    m = petreunion.brawler(row, fit, items, now, F["place"], level=not real, profile="covil" if F.get("lair") else "chefoes")
     if F["kind"] == "reuniao":  # e o dano entra pela conta côncava, dentro da luta
         m["tame"] = petreunion.tame(m)
     m |= {"awake": True, "auto_k": petreunion.ORDER.index(petreunion.auto_role(row["seed"], state, row["id"]))}
