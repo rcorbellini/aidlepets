@@ -19,6 +19,8 @@
   elemento esticam um efeito que não existe contra chefão.
 - **Ligar as duas primeiras causas corrige uma distância, e não cria outra.** No nível 400, com itens iguais, o Golpe tira 5,2 vezes o
   dano do Arcano no evento (a mediana). Com elas ligadas, 2,9 vezes.
+- **O preço está na Reunião.** Com os bichinhos de hoje, o trio cairia em cerca de metade do tempo. A vida dele teria de subir junto. No evento
+  e no covil a mudança é pequena.
 
 | Build | Pontos em graus e pedras | Valem | Valem em parte | Só pela habilidade certa | Não fazem nada | Só cobram |
 |---|---|---|---|---|---|---|
@@ -135,7 +137,8 @@ Ligar a causa 1 e a 2 acende também a parte desses itens que usa os mesmos camp
 ## 5. O que acontece se ligar
 
 **O protótipo.** Uma cópia do jogo (`06f630b7`) com um interruptor por regra, cada um com a conta que a Arena já usa. Com tudo desligado,
-a luta sai idêntica à do jogo nas nove combinações testadas (três builds, três lugares). Ele não entrou no código.
+a luta sai idêntica à do jogo nas nove combinações testadas (três builds, três lugares). Ele não entrou no código: ficou no branch local
+`prototipo/talentos-nos-chefoes`, com as medidas.
 
 **Na régua oficial dos chefões** (`scripts/bichinho_chefoes_habilidades.py --conferir`, nível 400), com as causas 1 e 2 ligadas:
 
@@ -161,18 +164,26 @@ a luta sai idêntica à do jogo nas nove combinações testadas (três builds, t
 - **Nove alvos passam a falhar.** Quatro são só a vida do chefão (Kraken, Sombra, Escorpião, Grifo). Cinco pedem o agente
   `bichinho-chefoes`: o sopro do Dragão na Reunião, o Ent e o Sapo-rei na escala, a arrancada do Grifo e o gelo furioso do Mamute.
 
-**Nos nove bichinhos de verdade** com talentos que lutaram contra chefão desde 22/12 (a árvore e os itens deles, cada um sozinho):
+**Com os bichinhos de verdade.** São os nove com talentos que lutaram contra chefão desde 22/12, com a árvore e os itens deles:
 
-| Build | Evento | Covil |
+| Onde | O dano do Arcano, sozinho | O que acontece com o chefão |
 |---|---|---|
-| Arcano (4) | ×1,41 na mediana, de ×1,29 a ×2,25 | ×1,75 na mediana, de ×1,55 a ×3,84 |
-| As outras três (5) | de ×0,98 a ×1,02 | de ×1,00 a ×1,05 |
+| Evento | ×1,41 na mediana, de ×1,29 a ×2,25 | com a sala toda, cai uns ×1,15 mais depressa (de ×1,06 a ×1,20) |
+| Covil | ×1,75 na mediana, de ×1,55 a ×3,84 | o Arcano sobe uns 8 níveis, menos de um grau. O maior salto são quase 2 |
+| Reunião | — | **o trio cai em cerca de metade do tempo:** ×0,55 no trio de 22/12, ×0,44 no de 29/12 |
 
+- **As outras três builds** ficam onde estão: de ×0,98 a ×1,05 do dano.
+- **No evento, o jogo já segura quem bate mais.** O dano entra pela conta côncava (`petdefense.free_points`): ×1,41 de dano vale ×1,12 de vida.
+- **Na Reunião, o freio não veria as regras novas.** Ele sai da ficha (`petreunion.tame`), como a garra não entrava até 11/12. Os números da tabela
+  já são com ele corrigido. Sem corrigir, o trio cai em um terço do tempo (×0,38 e ×0,31).
+- **A parte das outras builds no dano encolhe:** no evento, de 26% para 23%. Na Reunião, de uns 23% para uns 13%.
 - **Quem paga hoje é o Arcano:** 41% dos pontos desses quatro (de 29% a 49%) estão em talento sem efeito próprio contra chefão, e a Sobrecarga
   é comum entre eles. Ninguém tem a Muralha nem o Atirador.
-- **No covil, cabe:** ×1,75 de dano são uns 8 níveis, menos de um grau. O maior salto, ×3,84, são quase 2 graus.
 - **O salto grande é uma soma.** A Sobrecarga (50%) e as Luvas do Tremor (até 45%) juntas levam ao poder quase toda a chance de crítico do
-  golpe. Só isso vale até ×2,25.
+  golpe. Só isso vale até ×2,25 do dano, no covil.
+
+Na Reunião vale a comparação, e não o minuto: a régua põe os nove na luta o tempo todo, e na noite de verdade eles entram e saem. Três sorteios por
+número, com um erro de uns 3%.
 
 **O efeito do elemento (a causa 3), à parte.** No Arcano, no evento, com a conta da Arena:
 
@@ -205,7 +216,7 @@ usam contra chefão (`petreunion.ail`).
 | O que muda | o texto (PR #131) | o texto agora. Depois, os talentos valem contra chefão com a regra da Arena | B, mais o efeito do elemento |
 | Golpe ÷ Arcano no evento, no 400 | 5,2 | 2,9 | conforme o elemento |
 | Tanque na Reunião | igual | leva 37% menos | igual a B |
-| Vida dos chefões | igual | refazer: ×1,11 na mediana do trio, e ×1,4 onde só há Arcano | refazer por elemento |
+| Vida dos chefões | igual | Reunião, de ×1,8 a ×2,3. Evento, uns ×1,15. Covil, igual | refazer por elemento |
 | Alvos dos chefões a rever | 0 | 9 (4 só de vida) | os 9, e os do efeito (6 na medida de 15/12) |
 | O que resta apagado | tudo | os seis do elemento e o Eco do elemento. A Muralha e o Transbordo ligam e não pesam | a Muralha e o Transbordo, que não pesam |
 
@@ -217,15 +228,17 @@ mantém uma exceção de lugar que o dono já pediu para não criar.
 
 ## 8. Os pontos sensíveis (da opção B)
 
-- **A economia:** o chefão que cai antes paga antes. Com a vida refeita, o ritmo do prêmio fica o de hoje. A medir junto.
+- **A economia:** cada chefão paga uma vez, quando cai. Cair antes não paga mais. O que muda é cair quem hoje escapa. A medir junto.
 - **O começo e o meio:** nada até o 120. A partir do 200, o Arcano sobe.
 - **O fim:** no covil, menos de um grau na mediana.
 - **A defesa e a Arena:** nada muda.
 - **Os chefões:** o agente `bichinho-chefoes` refaz a vida e os cinco alvos de jeito.
-- **As builds:** o Arcano se aproxima do Golpe, e ninguém passa. O Tanque ganha função na Reunião.
-- **A Reunião é o maior risco.** O dano do time sobe até ×1,39 com um Arcano na sala. **Falta medir a terça:** as fichas gravadas de 08/12 não têm
-  os campos novos.
-- **Quem já joga:** ninguém perde. Quem gastou pontos nesses talentos passa a receber por eles.
+- **As builds:** com itens iguais, o Arcano se aproxima do Golpe e só passa no Kraken, o anti-golpe. O Tanque ganha função na Reunião.
+- **A Reunião é o maior risco.** A trava do dono é "a tensão de não passar". A vida sobe, e o freio (`petreunion.tame`) passa a ver as regras
+  novas. Mesmo assim, a noite fica mais presa a ter um Arcano forte na sala.
+- **Quem já joga:** ninguém fica mais fraco. Quem gastou pontos nesses talentos passa a receber por eles. A parte das outras builds no prêmio da
+  Reunião encolhe.
+- **O crítico do poder:** a Sobrecarga e as Luvas do Tremor somam, como na Arena. Contra chefão isso só pesa no covil. Eu manteria a regra igual.
 - **A complexidade:** cai. Vinte exceções viram cinco: as três do elemento, o revide do Colar de Lascas e o poder de longe do Cachecol de Musgo.
 
 **O que esta medida não cobre:** o Mamute sem a razão entre as builds; o laço, que também não conta contra chefão (issue #130); a Rainha e a
@@ -246,14 +259,12 @@ Hora dos Chefes, que usam a mesma luta e não foram medidas à parte; e o Suport
 1. O texto, no PR #131. A lista dele (`petpower.BOSS_MUTE`) e o teste impedem que ela envelheça: ligar um efeito é tirá-lo da lista.
 2. As regras do Arcano: Sobrecarga, Fresta, Selo, Poder concentrado e Vastidão. Um commit por regra, com teste.
 3. As do Tanque (Pele gelada, Guarda Arcana, Vigor) e as do Golpe (Duplo, Sangria, Atirador).
-4. A vida dos chefões, os cinco alvos de jeito e a terça, com o agente `bichinho-chefoes`.
+4. A vida da Reunião e do evento, o freio da Reunião e os cinco alvos de jeito, com o agente `bichinho-chefoes`.
 5. A fotografia dos números, o `BALANCE` e a aprovação do dono. Conferir uma semana depois.
 
-As etapas 2 a 4 vão ao ar juntas: sem a 4, o evento cai mais depressa. A Muralha vai ao agente `bichinho-design`, porque ligar não a conserta.
+As etapas 2 a 4 vão ao ar juntas: sem a 4, a Reunião cai em metade do tempo. A Muralha vai ao agente `bichinho-design`, porque ligar não a conserta.
 
 ## 11. O que o dono decide
 
 1. **A, B ou C?** Recomendo a B.
-2. **O crítico do poder soma?** A Sobrecarga e as Luvas do Tremor somam na Arena. Contra chefão, recomendo valer só o maior, como já é na Ponta da
-   Lança com o lendário. Se for assim, vale para todo lugar, para a regra continuar uma só, e a Arena entra na medida.
-3. **A Muralha:** ganha outro trabalho? Recomendo que sim. Hoje ela não paga os 4 pontos em lugar nenhum que medi.
+2. **A Muralha:** ganha outro trabalho? Recomendo que sim. Hoje ela não paga os 4 pontos em lugar nenhum que medi.
