@@ -102,7 +102,7 @@ três campos. Sozinho, nenhuma sai. Os oito talentos (72 pontos) e as duas pedra
    **A troca do ativo** (07/12/2026, a sugestão #44): Trocar põe um da reserva ou do rancho como o ativo, e o ativo fica no
    lugar dele (a reserva, a vaga do rancho ou o posto da Arena; `pet.swap`). A primeira troca de cada bichinho no dia é
    grátis; depois, `SWAP_BASE` (2.500 moedas) dobrando, um ralo de moedas (`pet_flow`, origem `troca`). As cotas do dia
-   (`DAY_QUOTAS` e os objetivos) andam com o ativo (`pet.carry_quotas`). A ficha de quem não é o ativo se lê sem trocar
+   (`DAY_QUOTAS` e os objetivos) andam com o ativo (`pet.carry_quotas`) e, sem um ativo para passar, com o bolso (`pet.purse_take`, desde 24/12/2026). A ficha de quem não é o ativo se lê sem trocar
    (`pet.glance`, `mine: true`).
 
 **Os arcos de tempo** que dão ritmo ao ciclo:

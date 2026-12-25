@@ -78,7 +78,7 @@ a vaga do rancho ou a Arena: `swap_to`). A primeira troca de cada bichinho no di
 moedas, dobrando (`swap_cost`, em `reserve[]`, em `pet.residents.list[]` e na ficha). Mande sempre `cost` igual ao
 `swap_cost` que você leu: se o preço mudou, a resposta é **409** com o preço novo, e nada é cobrado. As cotas do dia
 (os energéticos e os remédios do boticário, a feira com limite e os objetivos do dia e da semana) são da conta: trocar
-não as renova.
+não as renova, nem a despedida, nem a morte.
 
 ## Chat e publicações
 O token lê o mesmo chat que aparece em **Mais → Chat**. Para escrever, a conta precisa de um bichinho ativo.

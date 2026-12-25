@@ -3502,7 +3502,7 @@ Eastward, recusou a primeira rodada desenhada por código ("ficou bem inferior")
 
 O dono: "procure por algo que é pra ser de uma forma e é informado que funciona dessa forma mas isso só funciona em determinada
 situação ficando inconsistente". A lista inteira está na issue 130. Aqui ficam só os pontos que mudaram o código, no menor conserto
-de cada um. Nenhum deles mexe em número de equilíbrio.
+de cada um. Nenhum deles mexe em número de equilíbrio: quatro acertam o texto, e os dois últimos completam uma regra já combinada.
 
 - **O lugar que tira a saúde passa a avisar.** A regra é a de 11/11/2026 e não mudou: no lugar do elemento que vence o de quem
   lidera, a saúde acaba em oito dias, e lá ele não sara. O que faltava era contar: nenhum texto dizia, e quem morria disso com a
@@ -3521,3 +3521,7 @@ de cada um. Nenhum deles mexe em número de equilíbrio.
   desafios. Agora ele lê o maior dos dois contadores. Ninguém ganha o marco na virada, mas quem domina a Arena passa a fazê-lo em
   menos de um dia (os três primeiros somaram de 2.500 a 2.900 vitórias em dezessete dias); ele vale 2 cristais, uma vez por
   bichinho, na despedida. O objetivo do dia "Lutar 2 vezes na arena" só conta o desafio, e agora diz "Desafiar 2 vezes na arena".
+- **As cotas do dia são da conta também na despedida e na morte.** A decisão de 07/12/2026 (a sugestão 44) pôs os energéticos, os
+  remédios, a feira e os objetivos na conta, mas elas só passavam na troca de um ativo por outro. Quem se despedia, ou perdia o
+  bichinho, comprava mais três guaranás no mesmo dia e podia fechar de novo os objetivos. Agora o próximo ativo as recebe junto com o
+  bolso (`pet.purse_take`), nos três caminhos: o ovo, a troca e a fusão. Ninguém tinha usado isso desde 07/12.

@@ -82,15 +82,16 @@ def leaves(state: dict, released: bool = False) -> dict:
     return {"crystals": crystals_of(state) + marks, "lineage": lineage_of(state), "goals": goals, "marks": marks}
 
 
-def farewell(con: sqlite3.Connection, row: sqlite3.Row, state: dict, released: bool = False) -> str:
+def farewell(con: sqlite3.Connection, row: sqlite3.Row, state: dict, released: bool = False, now: float | None = None) -> str:
     """O que o bichinho deixa ao ir para o salão: os cristais (para a conta) e os pontos de linhagem (guardados nele).
     Uma vez só. Devolve a frase para o diário ("" se não deixou nada)."""
     if state.get("legacy"):
         return ""
     from . import petmoments
-    petmoments.lapse(state, pet._ts(None) if state.get("dead") is None else state["dead"]["at"], "salão")  # ninguém escolhe por ele
+    at = pet._ts(now) if state.get("dead") is None else state["dead"]["at"]
+    petmoments.lapse(state, at, "salão")  # ninguém escolhe por ele
     # os marcos da vida que saíram até o último dia contam, também para quem sai da reserva (o dono, 23/11/2026)
-    petgoals.check(con, row, state, pet._ts(None) if state.get("dead") is None else state["dead"]["at"])
+    petgoals.check(con, row, state, at)
     left = leaves(state, released)
     n, points = left["crystals"], left["lineage"]
     state["legacy"] = {"crystals": n, "lineage": points, "goals": left["goals"], "released": released}
@@ -267,7 +268,7 @@ def fuse(con: sqlite3.Connection, user_id: int, a_id: int, b_id: int, name: str,
                 break
         state["coins"], state["items"] = 0, {}  # o bolso é da conta: o filho recebe o dela, se for o ativo
         if not living:
-            pet.purse_take(con, user_id, state)
+            pet.purse_take(con, user_id, state, now)
         cur = con.execute("INSERT INTO pets(user_id, name, game, run_id, element, seed, born_at, state, updated_at, place, stash)"
                           " VALUES (?, ?, NULL, NULL, ?, ?, ?, ?, ?, 'rancho', ?)",
                           (user_id, name, element, seed, pet._iso(now), json.dumps(state), pet._iso(now), pet._iso(now) if living else None))

@@ -8506,6 +8506,51 @@ def test_the_day_quotas_go_with_the_active_on_the_swap(settings, people, monkeyp
     assert state["coins"] == coins  # o de hoje já foi pago com o outro
 
 
+@pytest.mark.parametrize("gone", ["despedida", "morte"])
+@pytest.mark.parametrize("comes", ["ovo", "troca", "fusao"])
+def test_the_day_quotas_survive_the_farewell_and_the_death(settings, people, monkeypatch, gone, comes):
+    """As cotas são da conta também quando o ativo vai para o salão (a issue 130): elas só passavam na troca, e o próximo comprava
+    mais energéticos no mesmo dia e fechava de novo os objetivos. No dia seguinte, começam do zero, como sempre."""
+    con, boss, *_ = people
+    monkeypatch.setattr(petgoals, "picks", lambda user_id, now, travel=True: (["treino", "cuidado", "luta"], ["treino", "cuidado", "pipeline"]))
+    main = pet.hatch(con, boss.id, None, "Chefe", now=T0)
+    patch_state(con, main, **WELL, xp=pet.xp_for(40), level=40, items={"biscoito": 50}, coins=1_000_000)
+    others = [_resident(con, boss.id, main, name, "raio", T0 + 1, seed) for seed, name in ((1, "Faísca"), (2, "Trovão"))] if comes != "ovo" else []
+    patch_state(con, main, place="feira")
+    for i in range(pet.BOOST_DAY):
+        pet.act(con, boss.id, "comprar", "guarana", now=T0 + 2 + i)
+    row, state = row_of(con, main), state_of(con, main)
+    with con:
+        for _ in range(3):
+            petgoals.tick(con, row, state, "treino", T0 + 5)
+        pet._save(con, row, state, T0 + 5)
+    if gone == "despedida":
+        pet.retire(con, boss.id, now=T0 + 6)
+    else:
+        patch_state(con, main, health=0.0, dead={"at": T0 + 6, "cause": "tristeza"})
+    if comes == "ovo":
+        new = pet.hatch(con, boss.id, None, "Novo", now=T0 + 10)
+    elif comes == "troca":
+        new = others[0]
+        pet.swap(con, boss.id, new, now=T0 + 10)
+    else:
+        with con:
+            petgear.give(con, boss.id, "frag:kraken", 5_000)
+        new = petlegacy.fuse(con, boss.id, *others, "Filho", now=T0 + 10)["pet"]
+    assert row_of(con, main)["retired_at"] and row_of(con, new)["stash"] is None  # ele é o ativo agora
+    patch_state(con, new, place="feira", coins=1_000_000)
+    with pytest.raises(pet.Limit):
+        pet.act(con, boss.id, "comprar", "guarana", now=T0 + 11)
+    row, state = row_of(con, new), state_of(con, new)
+    coins = state["coins"]
+    with con:
+        for _ in range(3):
+            petgoals.tick(con, row, state, "treino", T0 + 12)
+    assert state["coins"] == coins  # o de hoje já foi pago com o outro
+    patch_state(con, new, **WELL, place="feira", coins=1_000_000, at=T0 + DAY)
+    pet.act(con, boss.id, "comprar", "guarana", now=T0 + DAY + 20)  # no outro dia, a cota é nova
+
+
 def test_the_own_pet_sheet_reads_the_resident_and_the_reserve_without_swapping(settings, people):
     """A etapa 0 da #44: tocar no morador ou num da reserva abre a ficha dele (a energia, o XP, as forças), só para ler, pela
     página e pelo token, e o ativo não sai do lugar. O de outra conta continua com as ações; o de outra conta fora do

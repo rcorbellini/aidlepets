@@ -1206,7 +1206,7 @@ ofício do elemento dele) ou na Arena, lutando pela conta. Quem está numa exped
   dobra a cada troca do mesmo bichinho ({_n(pet.SWAP_BASE)}, {_n(2 * pet.SWAP_BASE)}, {_n(4 * pet.SWAP_BASE)}…). À
   meia-noite, volta a ser grátis. Pôr para morar, tirar, mandar para a Arena e ler a ficha não custam nada.
 - **As cotas do dia são da conta:** os energéticos e os remédios do boticário, as compras com limite da feira e os
-  objetivos do dia e da semana passam para quem entra. Trocar não as renova.
+  objetivos do dia e da semana passam para quem entra. Trocar não as renova, nem a despedida, nem a morte.
 
 ### A vida e a despedida
 Ele vive de {pet.SPAN_DAYS[0]} a {pet.SPAN_DAYS[1]} dias (mais com a raridade e o néctar). Vai embora de velhice, de doença

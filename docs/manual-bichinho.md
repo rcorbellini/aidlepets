@@ -1152,7 +1152,7 @@ ofício do elemento dele) ou na Arena, lutando pela conta. Quem está numa exped
   dobra a cada troca do mesmo bichinho (2.500, 5.000, 10.000…). À
   meia-noite, volta a ser grátis. Pôr para morar, tirar, mandar para a Arena e ler a ficha não custam nada.
 - **As cotas do dia são da conta:** os energéticos e os remédios do boticário, as compras com limite da feira e os
-  objetivos do dia e da semana passam para quem entra. Trocar não as renova.
+  objetivos do dia e da semana passam para quem entra. Trocar não as renova, nem a despedida, nem a morte.
 
 ### A vida e a despedida
 Ele vive de 45 a 80 dias (mais com a raridade e o néctar). Vai embora de velhice, de doença
