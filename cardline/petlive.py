@@ -39,7 +39,7 @@ import sqlite3
 import threading
 import zlib
 
-from . import auth, feed, notify, pet, petchronicle, petdefense, petgear, petlair, petmetrics, petreunion
+from . import auth, feed, notify, pet, petchest, petchronicle, petdefense, petgear, petlair, petmetrics, petnatal, petreunion
 
 L = petdefense.LEVEL_TIME  # o tempo de uma rodada
 STEP = petdefense.DT  # o passo das duas lutas: a ação entra no começo de um passo
@@ -256,7 +256,10 @@ def _room_waves(con: sqlite3.Connection, F: dict, t0: float, now: float, extra: 
     for u in users.values():
         u["walled"] = walled(u)
         u.pop("fail")
-    return {"fighters": fighters, "level": level, "show": show, "host": host, "users": users, "sig": sig, "key": key}
+    out = {"fighters": fighters, "level": level, "show": show, "host": host, "users": users, "sig": sig, "key": key}
+    if prank := petnatal.grinch(place, t0):  # a Semana do Natal: o Grinch desta rodada
+        out["grinch"] = prank
+    return out
 
 
 def _room(con: sqlite3.Connection, F: dict, t0: float, now: float) -> dict:
@@ -341,7 +344,7 @@ def _args(F: dict, row: sqlite3.Row) -> dict:
                 if i is not None:
                     moves.append((e[0], "sai", i))
         out = {"fighters": fighters, "level": room["level"], "show": room.get("show", room["level"]), "users": room["users"],
-               "sig": room["sig"], "inputs": moves, "members": fighters, "waves": True}
+               "sig": room["sig"], "inputs": moves, "members": fighters, "waves": True, "grinch": room.get("grinch")}
         if F["kind"] == "ruptura":
             out.update(held=room.get("held"), reaction=room["reaction"], reinforcements=room.get("reinforcements", 0.0),
                        corruption=[(0, room["corruption"])] + [(e[0], e[2]) for e in inputs if e[1] == "corrupcao"])
@@ -394,8 +397,10 @@ def _run(F: dict, row: sqlite3.Row, record: bool = False) -> dict:
         if a.get("paused") or a.get("held") or not a["fighters"]:  # o chefão no lugar, ou ninguém: sem luta
             return {"held": True}
         if a["level"] is None:  # todos no muro: a sala segura sem lutar; a cena (só ela) repete a luta do muro mais alto
-            if record and a.get("show") is not None:
-                return petdefense.simulate(F["place"], a["show"], a["fighters"], True, seed=a["sig"], inputs=a["inputs"], shared=True) | {"held": True}
+            if (record or a["grinch"]) and a.get("show") is not None:  # com o Grinch, a mesma luta diz se ela o pegou
+                res = petdefense.simulate(F["place"], a["show"], a["fighters"], record, seed=a["sig"], inputs=a["inputs"], shared=True,
+                                          grinch=a["grinch"])
+                return res | {"held": True} if record else {"held": True, "grinch": res["grinch"]}
             return {"held": True}
         # o sorteio é o da sala (o nível e quem estava quando ela abriu): a mesma sala no mesmo nível dá sempre a mesma luta, e
         # a falha guardada vale até a sala mudar
@@ -403,7 +408,7 @@ def _run(F: dict, row: sqlite3.Row, record: bool = False) -> dict:
             return petdefense.simulate(F["place"], a["level"], a["fighters"], record, seed=_salt(F, row["idx"]),
                                        inputs=a["inputs"], shared=True, corruption=a["corruption"], reaction=a["reaction"],
                                        reinforcements=a["reinforcements"])
-        return petdefense.simulate(F["place"], a["level"], a["fighters"], record, seed=a["sig"], inputs=a["inputs"], shared=True)
+        return petdefense.simulate(F["place"], a["level"], a["fighters"], record, seed=a["sig"], inputs=a["inputs"], shared=True, grinch=a["grinch"])
     salt = _salt(F, row["idx"])
     if F["kind"] == "reuniao":
         return petreunion.fight(a["pets"], a["aim"], a["auto"], a["bros"], salt, a["crowd"], row["length"], record, a["inputs"], a["command"])
@@ -840,7 +845,22 @@ def _close_waves(con: sqlite3.Connection, F: dict, row: sqlite3.Row, a: dict, re
             if first is not None:
                 petdefense._measure(con, first, place, level, members, res, end)
     return {"waves": True, "level": level, "passed": passed, "held": held, "users": outcome, "pets": pets,
-            "names": {str(f["pet"]): f["name"] for f in members}, "team": team}
+            "names": {str(f["pet"]): f["name"] for f in members}, "team": team} | ({"grinch": res["grinch"]} if res.get("grinch") else {})
+
+
+def _grinch(con: sqlite3.Connection, row: sqlite3.Row, state: dict, d: dict, place: str, ts: float, caught: bool) -> None:
+    """O Grinch passou na rodada: pego, o saco dele entra no bolso e no caixote do lugar. O diário conta os dois casos."""
+    where = petdefense.IN[place]
+    if not caught:
+        pet._event(con, row, "gear", f"O {petnatal.GRINCH} apareceu {where} e fugiu com o saco. Ele volta.", ts)
+        return
+    gift = petnatal.grinch_gift(row["user_id"], place, ts)
+    away = petdefense._away(d)
+    for key, n in gift.items():
+        state["items"][key] = state["items"].get(key, 0) + n
+        away["items"][key] = away["items"].get(key, 0) + n
+    petchest.defense(con, row["user_id"], place, ts, items=gift)
+    pet._event(con, row, "gear", f"O {petnatal.GRINCH} apareceu {where} e foi pego! O saco dele tinha {pet._names([pet.ITEMS[k]['label'].lower() for k in gift])}.", ts)
 
 
 def credit_waves(con: sqlite3.Connection, row: sqlite3.Row, state: dict, d: dict, F: dict, result: dict, ts: float,
@@ -869,6 +889,8 @@ def credit_waves(con: sqlite3.Connection, row: sqlite3.Row, state: dict, d: dict
             petdefense._reward(con, row, state, dict(d, level=mine["from"] + 1, best=max(mine["best"], mine["from"])), team_, ts, lost)
     else:
         petdefense._farm(con, row, state, d, 1, ts, lost)
+    if result.get("grinch"):
+        _grinch(con, row, state, d, place, ts, result["grinch"] == "caiu")
     if me and me.get("combos"):
         petdefense._combos(con, row, state, names, {"combos": me["kinds"], "mates": {int(k): v for k, v in me["mates"].items()},
                                                     "combo_pets": {}}, place, ts)

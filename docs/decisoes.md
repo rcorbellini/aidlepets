@@ -3439,6 +3439,23 @@ botão de resgatar gratuito.
   conta, do dia 25 ao domingo. A pessoa escolhe o modelo; o resto é o sorteio de toda arma, então a perfeita continua longe. O
   registro fica na conta (`pet_mats`): gastar a arma não devolve o presente.
 
+### O Grinch entre as ondas (25/12/2026, a sugestão #85 da caixa, issue #138)
+
+A sugestão pedia um monstro especial entre as ondas, com presente. O dono: "deixa ele uns segundos invulnerável pra conseguir
+ver ele, dá um destaque visual e as recompensas ser as coisas limitadas tipo açaí, remédio e comida rara, não se preocupe tanto em
+balancear a recompensa, é evento de Natal curto, pode ser generoso".
+
+- **Quando:** só na Semana do Natal, todo ano: uma rodada sorteada em cada meia hora, em cada lugar da defesa. O teto é o próprio
+  ritmo (até 48 por dia), sem conta por pessoa. Com um chefão no lugar, as levas param e ele não vem.
+- **Ele cai por acertos, não por vida:** 6 s intocável e depois 5 acertos de qualquer força, com 0,4 s entre dois que valem. Com
+  vida, um golpe de nível alto o apagaria antes de alguém ver, e quem está no muro não o pegaria.
+- **A leva espera ele sair:** na primeira versão ele vinha no meio dela, e quem jogava sozinho perto do muro caía antes: pegava em
+  26% das rodadas. Vindo antes da leva, todo bichinho que bate o pega.
+- **A luta não muda:** medido com os bichinhos de verdade em volta do muro, sozinho e na sala (489 rodadas), o time passou em 189
+  com ele e em 191 sem ele (viraram 8: 3 a favor e 5 contra).
+- **O prêmio:** uma comida rara e, meio a meio, um açaí ou um remédio, para cada conta da sala, também com ela fora. O diário conta.
+- **Ficou de fora:** o "Adeus ano velho", a outra metade da sugestão.
+
 ## O Avatar mais forte na defesa e nos chefões (24/12/2026, pedido do dono)
 
 O dono: "tô achando o avatar fraco demais"; "ele não pode ser soberano também".
