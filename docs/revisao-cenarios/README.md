@@ -28,7 +28,7 @@ As seis pranchas registram a situação antes da troca das Dunas e o estudo esco
 
 | Lugar | O que ajustar na pintura | O que preservar na troca |
 | --- | --- | --- |
-| Bosque | A grade já coincide. Clarear a passagem, agrupar as sombras da copa e tirar pontilhado da relva. | Carvalho, pinheiros, frutos, correnteza, libélula e margem do poço. |
+| Bosque | Refeito em 25/12/2026 no [tom de Eastward](../bichinho-arte.md), como piloto. A base é [bosque-nevoa.png](bosque-nevoa.png). | Carvalho, tronco caído, frutos, queda, libélula e margem do poço. |
 | Geleira | A separação de claros e escuros já ajuda. Simplificar fraturas e fazer o arco dominar a neve ao fundo. | Placas flutuantes, rocha, cristais, cascatas e reação do pinguim. |
 
 ![Bosque, Praia e Geleira](lote-3.webp)

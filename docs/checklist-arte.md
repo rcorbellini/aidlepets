@@ -27,7 +27,7 @@ Em cenários, “Dentro” mede interação e profundidade. O acabamento tem ava
 - [ ] **Abismo** · `abismo` · Fora — Separar dois volumes com máscara e provar ritmos e contatos.
 - [x] **Vulcão** · `vulcao` · Dentro — [Mina, basalto, obsidiana e moita](cenas-modulares.md#vulcão). Lava, fogo, folhagem e mariposa. Aquecer, explorar, escalar e cheirar.
 - [x] **Praia** · `praia` · Dentro — [Enseada do Kraken](cenas-modulares.md#reproduzir-a-praia). Estudo 2 aprovado. Barco e palmeira encobrem o ator. Maré, folhas e gaivota. Banho nas duas margens e exploração do barco, concha e estrela.
-- [x] **Bosque** · `bosque` · Dentro — [Poço do Bosque](cenas-modulares.md#bosque). Carvalho e pinheiros, riacho, folhas e libélula. Bebida pela margem seca e coleta no arbusto.
+- [x] **Bosque** · `bosque` · Dentro — [Poço do Bosque](cenas-modulares.md#bosque). Bosque na névoa: carvalho, queda, lampiões, libélula e vagalumes. Bebida pela margem seca e coleta no arbusto.
 - [x] **Pico** · `pico` · Dentro — [Lago do Pico](cenas-modulares.md#pico). Ponte, pinheiro e granito. Neve, fumaça, riacho e pássaro. Aquecer, beber, explorar, escalar e se esconder.
 - [x] **Gruta** · `gruta` · Dentro — [Cascata da Gruta](cenas-modulares.md#gruta). Ametista e água-marinha com máscara. Quedas, reflexos e morcego. Beber, explorar, cheirar e se aquecer.
 - [x] **Pedreira** · `pedreira` · Dentro — [Grua da Pedreira](cenas-modulares.md#pedreira). Bloco e carga com máscara. Pó, grua, picareta e lagartixa. Explorar, escalar e vasculhar.

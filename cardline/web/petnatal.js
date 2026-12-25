@@ -7,7 +7,7 @@ const petXmas = () => !!S.pet?.natal && Date.now() < Date.parse(S.pet.natal.ends
 //    sombra fica, e a água, a lava e o fogo continuam à vista. As manchas saem de um ruído largo, para o chão não virar uma
 //    folha branca. `cell` é quantos pixels da arte cabem num pixel da cena; `amount`, o quanto cobre;
 //    `hot`, o lugar de lava, onde todo laranja fica como está (nos outros, laranja é areia e telhado, que a neve cobre)
-function petSnowOver(c, x0, y0, w, h, cell = 1, amount = 1, hot = false, oasis = false) {
+function petSnowOver(c, x0, y0, w, h, cell = 1, amount = 1, hot = false, oasis = false, soft = false) {
   const img = c.getImageData(x0, y0, w, h), d = img.data, step = 13 * cell, cols = Math.ceil(w / step) + 2, rows = Math.ceil(h / step) + 2;
   const grid = Float32Array.from({ length: cols * rows }, (_, i) => petRcHash(i % cols, Math.floor(i / cols), 25));
   const ease = u => u * u * (3 - 2 * u);
@@ -21,6 +21,12 @@ function petSnowOver(c, x0, y0, w, h, cell = 1, amount = 1, hot = false, oasis =
       if (oasis && x >= 236 && y >= 488 && g > r && b > r) continue;
       if (b > r + 14 && b > g - 10 && g > r) continue;  // a água e o gelo
       if (hot ? r > 140 && r - b > 80 : r > 235 && b < 80) continue;  // a lava, o fogo e a brasa
+      if (soft) {  // a pintura que já traz a luz dela (o Bosque na névoa): a neve cobre por igual e a sombra pintada vira lilás, sem manchas novas
+        if (r > 190 && r - b > 70) continue;  // a chama do lampião
+        const k = Math.max(0, Math.min(1, (light - .5) / .19)), a = .8 * amount * Math.max(0, Math.min(1, (light - .4) / .12));
+        d[i] += (142 + 92 * k - r) * a; d[i + 1] += (152 + 82 * k - g) * a; d[i + 2] += (198 + 42 * k - b) * a;
+        continue;
+      }
       const px = Math.floor(x / cell) * cell, gx = Math.floor(px / step), fx = ease(px / step - gx), k = gy * cols + gx;
       const drift = (grid[k] * (1 - fx) + grid[k + 1] * fx) * (1 - fy) + (grid[k + cols] * (1 - fx) + grid[k + cols + 1] * fx) * fy;
       const lit = Math.max(0, Math.min(1, (light - .16) / .3)), a = amount * lit * (drift > .47 ? .94 : drift > .37 ? .8 : .58);
@@ -32,19 +38,19 @@ function petSnowOver(c, x0, y0, w, h, cell = 1, amount = 1, hot = false, oasis =
   }
   c.putImageData(img, x0, y0);
 }
-function petSnowSheet(source, rects, cell, amount, hot, oasis) {  // uma cópia da folha de arte com a neve nos recortes pedidos (sem `rects`, nela toda)
+function petSnowSheet(source, rects, cell, amount, hot, oasis, soft) {  // uma cópia da folha de arte com a neve nos recortes pedidos (sem `rects`, nela toda)
   const cv = document.createElement('canvas'), c = cv.getContext('2d', { willReadFrequently: true });
   cv.width = source.width; cv.height = source.height; c.drawImage(source, 0, 0);
   for (const rect of rects || [[0, 0, cv.width, cv.height]]) {
-    petSnowOver(c, ...rect, cell, amount, hot, rect === oasis);
+    petSnowOver(c, ...rect, cell, amount, hot, rect === oasis, soft);
   }
   return cv;
 }
 function petSnowBundle(plan, atlas, key) {  // o pacote de um lugar: o terreno, as copas e as coisas. A luz, a correnteza e a máscara do chão ficam de fora
   const ids = new Set(plan.layers.map(p => p.file));
-  for (const a of Object.values(plan.assets)) if (a.role !== 'glow') for (const p of a.parts) ids.add(p.file);
+  for (const a of Object.values(plan.assets)) if (a.role !== 'glow' && !(plan.shaded && a.role === 'lamp')) for (const p of a.parts) if (!(plan.shaded && p.role === 'fruit')) ids.add(p.file);
   return petSnowSheet(atlas, [...ids].map(id => plan.rects[id]), plan.size[0] / 188, 1, key === 'vulcao',
-    key === 'dunas' ? plan.rects.terrain : null);
+    key === 'dunas' ? plan.rects.terrain : null, plan.shaded);
 }
 
 // -- os flocos: três camadas, a de longe miúda e lenta, a de perto maior; cada um balança na vez dele. Muda só o que se vê

@@ -191,7 +191,12 @@ WOODLAND = """() => {
     const water = sample(10,true,false);
     pond.sippedAt = 7;
     result.ripple = sample(10,true,false)!==water && sample(10,false,false)===sample(20,false,false);
+    // As samambaias também servem para forragear: a prova escolhe o arbusto das frutas.
+    const near = props.filter(o => PET_ACT_SPOTS.forragear.includes(o.kind)), random = Math.random;
+    const rolls = [0,.5,.5,(near.indexOf(berry)+.5)/near.length];
+    Math.random = () => rolls.shift() ?? .5;
     const a = start('forragear',82,124);
+    Math.random = random;
     a.plan.found = true;
     if (walk(a)) for (let i=1;i<=24;i++) step(a);
     result.harvest = berry.pickedUntil === PET.tick+48;

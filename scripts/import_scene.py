@@ -41,6 +41,13 @@ def validate(doc, images):
             and obj["parts"],
             "Confira o objeto e seu apoio.",
         )
+        if "approach" in obj:
+            check(
+                pair(obj["approach"])
+                and all(n < limit for n, limit in zip(obj["approach"], doc["size"]))
+                and images[doc["collision"]].getpixel(tuple(obj["approach"]))[0] > 128,
+                "Ponha o apoio do bichinho em terra firme.",
+            )
     for name, x, y in doc["instances"]:
         check(
             name in doc["assets"]

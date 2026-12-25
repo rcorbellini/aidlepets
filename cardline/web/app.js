@@ -2089,7 +2089,7 @@ function petFront(key, W) {  // a moldura da frente: as beiradas mais escuras, o
 }
 function petGlow(c, W, t, key, boost) {  // a luz das coisas que brilham: o halo em volta, que tremula (mais forte à noite e nos lugares escuros)
   const props = PET.layout?.props || [], P = petPlatformAt(key, W), s = PET_SCENES[key] || {};
-  const lights = props.filter(o => !o.square && !o.contact && PET_LIGHTS[o.kind]).map(o => [o.x, o.y - (o.kind === 'torch' ? 14 : o.kind === 'brasero' ? 17 : o.kind === 'lamp' ? 16 : 3), ...PET_LIGHTS[o.kind], o.r]);
+  const lights = props.filter(o => !o.square && !o.contact && PET_LIGHTS[o.kind]).map(o => PET.layout.scene?.shaded && o.obj && o.kind === 'lamp' ? [o.x, o.y - 6, '#ffb45a', 22, o.r] : [o.x, o.y - (o.kind === 'torch' ? 14 : o.kind === 'brasero' ? 17 : o.kind === 'lamp' ? 16 : 3), ...PET_LIGHTS[o.kind], o.r]);
   if (!PET.layout?.scene?.painted && P && (s.platform === 'runa' || s.platform === 'cristal')) lights.push([P.x, P.y, s.platform === 'runa' ? '#ff7a2a' : '#8be8e0', P.rx + 4, .3]);
   if (key === 'praca' && PET.layout?.square) lights.push(...petSquare.lights(W));
   else if (key === 'praca' && PET_TALL[key]) {  // a Praça em pé: os lampiões, os dos pilares dos dois portões e o brilho da fonte (por cima do escuro, como o resto)
@@ -13491,12 +13491,13 @@ function petScratch(W) {  // uma tela à parte, do tamanho da cena, limpa (para 
   k.globalAlpha = 1; k.globalCompositeOperation = 'source-over'; k.clearRect(0, 0, W, PET_H);
   return k;
 }
-function petDark(c, W, dark, lamps, lamp) {  // o escuro da cena (a noite e o lugar), com um furo em volta de cada bichinho: a luz dele
+function petDark(c, W, dark, lamps, lamp, tint) {  // o escuro da cena (a noite e o lugar), com um furo em volta de cada bichinho: a luz dele
   const k = petScratch(W);
-  k.fillStyle = '#10143a'; k.fillRect(0, 0, W, PET_H);
+  k.fillStyle = tint ? '#6474c8' : '#10143a'; k.fillRect(0, 0, W, PET_H);
   k.globalCompositeOperation = 'destination-out';
   for (const [x, y, me] of lamps) for (const [rx, ry, a] of PET_LAMP_HOLE) { k.globalAlpha = a * lamp * (me ? 1 : .6); petDisc(k, '#000', x, y, rx, ry); }
   k.globalAlpha = 1; k.globalCompositeOperation = 'source-over';
+  if (tint) { c.save(); c.globalCompositeOperation = 'multiply'; c.globalAlpha = Math.min(1, dark * 2.1); c.drawImage(k.canvas, 0, 0); c.restore(); return; }  // a pintura com luz própria anoitece para o azul, sem o véu cinza
   c.globalAlpha = dark; c.drawImage(k.canvas, 0, 0); c.globalAlpha = 1;
 }
 const PET_ALPHAS = new Map(), PET_MASKS = new WeakMap();  // as máscaras: onde cada desenho pinta forte (a sombra fica de fora)
@@ -13828,7 +13829,8 @@ function petDraw() {  // um quadro da cena: o chão, as coisas e os bichinhos, d
   else if (wk && PET_WEATHER_FX[wk] && (!calmMotion() || ['nublado', 'calor', 'tempestade'].includes(wk))) PET_WEATHER_FX[wk](c, W, calmMotion() ? 0 : t, PET_H);
   const qk = petQueenHere(p);
   if (qk) petQueenVeil(c, W, t, qk, moving);  // a Rainha no lugar: o vinho dela na cena e as brasas
-  if (dark) petDark(c, W, dark, lamps, lamp);
+  if (scene?.shaded) for (const o of PET.layout.props) if (o.obj && o.kind === 'lamp') lamps.push([o.x, o.y - 5, true]);  // o lampião da pintura abre o escuro em volta dele
+  if (dark) petDark(c, W, dark, lamps, lamp, scene?.shaded);
   petGlow(c, W, t, key, 1 + dark * 2.5);  // a luz das tochas, da lava e dos cristais, por cima do escuro
   if (s.storm && !wk && !calmMotion() && t % 90 === 3) { c.globalAlpha = .5; petPx(c, '#fff', 0, 0, W, PET_H); c.globalAlpha = 1; }  // um raio, de vez em quando
   if (shake) c.restore();

@@ -144,7 +144,16 @@ def test_scene_bundle(place):
                 assert sheet.getpixel((u + px, v + py))[0] == 0
                 assert sheet.getpixel((u + px, v + py + 10))[0] == 255
     elif place == "bosque":
-        assert len(plan["assets"]) == 7
+        assert plan["shaded"]  # a sombra e a luz já estão na pintura
+        kinds = [plan["assets"][name]["role"] for name, _, _ in plan["instances"]]
+        assert kinds.count("lamp") == 2 and kinds.count("glow") == 2 and kinds.count("tree") == 2
+        assert {"fallenlog", "berrybush", "boulder", "rock", "bush", "fern"} <= set(kinds)
+        for asset in plan["assets"].values():
+            if "approach" in asset:
+                with Image.open(atlas) as sheet:
+                    x, y, _, _ = plan["rects"][plan["collision"]]
+                    u, v = asset["approach"]
+                    assert sheet.getpixel((x + u, y + v))[0] > 128
         pond = next(c for c in plan["contacts"] if c["role"] == "pond")
         assert pond["point"] != pond["approach"]
         with Image.open(atlas) as sheet:
@@ -192,3 +201,35 @@ def test_art_checklist_matches_catalog():
     items = list(report.rows())
     assert len({(group, key) for group, key, *_ in items}) == len(items)
     assert report.REPORT.read_text() == report.render()
+
+
+def test_bosque_rest_matches_the_approved_painting(tmp_path):
+    """O pacote sai da pintura aprovada, sem GPU. Parado, ele tem de ser a própria pintura, fora as quatro frutas
+    e o brilho da água."""
+    spec = importlib.util.spec_from_file_location("bosque", ROOT / "scripts/cena_bosque.py")
+    scene = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(scene)
+    scene.build(tmp_path)
+    doc = json.loads((tmp_path / "bundle.json").read_text())
+
+    def piece(name):
+        return Image.open(tmp_path / f"{name}.png").convert("RGBA")
+
+    rest = piece("terrain")
+    rest.alpha_composite(piece("stream-00"), tuple(doc["stream"]["at"]))
+    for part in doc["layers"][1:]:
+        rest.alpha_composite(piece(part["file"]), tuple(part["at"]))
+    for name, x, y in doc["instances"]:
+        asset = doc["assets"][name]
+        if asset["role"] == "glow":
+            continue
+        for part in asset["parts"]:
+            if part["role"] != "fruit":
+                rest.alpha_composite(piece(part["file"]), tuple(a - b + c for a, b, c in zip((x, y), asset["anchor"], part["at"])))
+    painting = Image.open(scene.ART).convert("RGB")
+    rest = rest.convert("RGB")
+    for im in (rest, painting):
+        im.paste((0, 0, 0), tuple(doc["stream"]["at"]), piece("stream-00").getchannel("A"))
+    assert rest.tobytes() == painting.tobytes()
+    frames = {(tmp_path / f"{name}.png").read_bytes() for name in doc["stream"]["frames"]}
+    assert len(frames) == 16

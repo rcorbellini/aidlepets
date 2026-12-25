@@ -45,7 +45,7 @@ SCENES = {
     ),
     "bosque": (
         "Dentro",
-        "[Poço do Bosque](cenas-modulares.md#bosque). Carvalho e pinheiros, riacho, folhas e libélula. Bebida pela margem seca e coleta no arbusto.",
+        "[Poço do Bosque](cenas-modulares.md#bosque). Bosque na névoa: carvalho, queda, lampiões, libélula e vagalumes. Bebida pela margem seca e coleta no arbusto.",
     ),
     "praia": (
         "Dentro",

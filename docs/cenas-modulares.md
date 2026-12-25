@@ -7,8 +7,8 @@ Antes de recortar, aprove a base pelo [Estudo 2](revisao-cenarios/README.md) e p
 Rode na raiz do AIdlePets. Para conferir a entrega aprovada sem ligar a GPU, use o primeiro comando. Para outro lote, pule a exportação e passe a pasta runs/ID/bundle gerada pelo Asset Factory ao segundo comando.
 
 ```bash
-(cd ../asset-factory && uv run --frozen asset-bundle examples/bosque --recipe scenes/bosque.yaml)
-uv run python scripts/import_scene.py ../asset-factory/examples/bosque/bundle --place bosque
+uv run python scripts/cena_bosque.py /tmp/bosque
+uv run python scripts/import_scene.py /tmp/bosque --place bosque
 uv run -q pytest -q tests/test_scene_bundle.py
 node --check cardline/web/petscenery.js
 node --check cardline/web/app.js
@@ -116,11 +116,26 @@ O ensaio do navegador verifica as três máscaras, o passeio até os alvos, os g
 
 ## Bosque
 
-O ponto de água ocupa (280, 480) na pintura de 376 × 600. A aproximação em (258, 490) tem piso seco. A receita da fábrica usa `shore` para liberar a margem antes de excluir a água da máscara. O pinheiro fica em (219, 421). O importador confere o apoio opcional `approach`. Os contatos sem apoio explícito preservam a aproximação anterior.
+O Bosque na névoa entrou em 25/12/2026 como piloto do [tom de Eastward](bichinho-arte.md#cenários-no-tom-de-eastward-piloto-de-25122026). Ele não usa a fábrica. A pintura aprovada está em [bosque-nevoa.png](revisao-cenarios/bosque-nevoa.png), em 376 × 600, e o recorte é código deste repositório, sem GPU:
 
-A libélula alterna entre a pedra e o poço. Quando o pet chega, ela levanta se estiver perto da água. Dois goles acionam os anéis nos passos 4 e 20 do gesto. Se o passeio for interrompido antes da chegada ou a rota terminar longe da margem, o pet não bebe. Em movimento reduzido a libélula fica pousada e a corrente para. A defesa continua usando os caminhos da simulação.
+```bash
+uv run python scripts/cena_bosque.py /tmp/bosque
+uv run python scripts/import_scene.py /tmp/bosque --place bosque
+```
 
-Com a conta de QA no Bosque, rode `uv run --with playwright python scripts/qa_scene.py PASTA_DO_QA --place bosque`. A prova confere três origens de passeio, dois goles, interrupção, ondulação, voo, máscaras de copa e retirada dos frutos. Veja a [travessia gravada](https://github.com/rcorbellini/asset-factory-aidlepets/blob/main/examples/bosque-agua.mp4).
+O recorte separa o chão, a água e o que é firme pela cor. Cada copa se divide em cachos pelas frestas escuras da folhagem, para a emenda não aparecer quando ela balança. Embaixo dos cachos fica a mesma folhagem, mais escura. Parada, a cena é igual à pintura, fora as quatro frutas e o brilho da água (`test_bosque_rest_matches_the_approved_painting`). A queda desce em fios de luz, cada coluna no seu tempo, num laço de 16 quadros. Rolar a queda inteira mostrava uma faixa escura na emenda.
+
+O ponto de água ocupa (280, 206). A aproximação em (254, 226) tem piso seco. Os passeios param em pontos ímpares da cena, então a coordenada do apoio na pintura é 2 mais um múltiplo de 4. Cada peça pode levar o próprio `approach`, que o importador exige em terra firme, e `climb`, a altura da subida.
+
+A libélula alterna entre a pedra e o poço. Quando o pet chega, ela levanta se estiver perto da água. Dois goles acionam os anéis nos passos 4 e 20 do gesto. Se o passeio for interrompido antes da chegada ou a rota terminar longe da margem, o pet não bebe. A névoa passa na mata do fundo e os vagalumes rondam os lampiões e a beira. Em movimento reduzido tudo isso para. A defesa continua usando os caminhos da simulação.
+
+Com a conta de QA no Bosque, rode `uv run --with playwright python scripts/qa_scene.py PASTA_DO_QA --place bosque`. A prova confere três origens de passeio, dois goles, interrupção, ondulação, voo, máscaras de copa e retirada dos frutos.
+
+### A pintura
+
+A base saiu do FLUX.2 klein 4B (licença Apache 2.0) no PC do dono, em 1120 × 1792, 6 passos, semente 52, só com texto. Ela foi reduzida para 376 × 600 pelo ponto do meio de cada célula (mediana de 3 × 3) e para 240 cores. O pedido:
+
+> Hand-pixeled 16-bit era pixel art game environment, crisp visible square pixels, limited palette, no blur. High three-quarter top-down RPG camera, orthographic, vertical composition, the painting bleeds past all four edges with no border. Very wide establishing shot from high above: the oak is only one quarter of the image width, rocks and bushes are tiny, and the open walkable ground covers about two thirds of the whole image, reaching close to the left and right edges. A thin border of small bushes, ferns and stones only at the margins. A quiet old-growth forest clearing. An ancient oak with exposed roots at the upper left, a small waterfall over mossy rocks into a dark still pool at the upper right, a mossy fallen log at the right edge. Hazy muted sage-green and mustard palette, soft olive ground with faint dappled leaf shadows and large soft patches with ragged clustered edges, purple-blue shadows inside the bushes, pale misty light between distant trunks, two tiny warm glowing paper lanterns, nostalgic mood. Low dark blue bushes along the bottom edge only. Foliage is chunky clusters of leaves in three tones, yellow-green in light to deep teal blue in shadow. Rocks are natural weathered boulders. No characters, no people, no animals, no text, no user interface.
 
 ## Pico
 
