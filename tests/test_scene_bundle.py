@@ -271,6 +271,20 @@ def test_while_the_painting_loads_the_place_is_a_stain_of_its_colors():
         assert abs(middle - art[304:320, 192:208].mean((0, 1))).max() < 24, place  # a mancha está no lugar certo
 
 
+def test_the_hiding_bush_covers_him_and_matches_the_place():
+    """No esconde-esconde, a moita cobre o bichinho inteiro (24 x 24 unidades, 48 pixels da pintura) e tem a cor do lugar."""
+    pack, code = packs()["moitas"], (WEB / "petscenery.js").read_text()
+    (w, h), kinds = pack["tela"], pack["tipos"]
+    chosen = dict(re.findall(r"(\w+): '(\w+)'", code.split("const BUSH = {")[1].split("}")[0]))
+    assert set(chosen) <= set(PLACES) and set(chosen.values()) | {"verde"} == set(kinds)
+    with Image.open(WEB / pack["atlas"].lstrip("/")) as im:
+        assert im.size == (w * len(kinds), h)
+        for i, kind in enumerate(kinds):
+            x0, y0, x1, y1 = im.crop((i * w, 0, (i + 1) * w, h)).getbbox()
+            assert x1 - x0 >= 48 and y1 - y0 >= 44 and y1 >= h - 2, kind
+            assert abs((x0 + x1) / 2 - w / 2) <= 2, kind  # o pé fica no meio da célula
+
+
 def test_every_place_stands_on_the_painted_map():
     """Cada lugar e cada expedição tem o chão dele numa das duas pinturas, sem um pino em cima do outro."""
     code, pack = (WEB / "petmap.js").read_text(), packs()["mapas"]

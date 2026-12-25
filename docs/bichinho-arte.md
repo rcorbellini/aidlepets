@@ -191,6 +191,7 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
 | Chefão | 56×40 vezes `z` | embaixo, no meio | `PET_BOSS_ART`, `petBossCv`. Na luta, 1,3 vez maior (`PET_BOSS_GROW`, 10/12/2026): no caminho da defesa `z` 1,3 (`PET_TRACK_Z`; a barra de vida a 43 px do pé, 2 acima da cabeça da Ave-trovão, que tem 41), na luta solta 1,43 em pé e 1,365 na cena baixa do celular (1,5 na do computador, com o campo começando em 48: com 1,625 a Ave e a Rainha passavam do alto). As quedas (`pet*Fall`) recebem o `z` de quem cai. O retrato, o pino e o cartão não mudam |
 | A Rainha das Doze | 68×33 vezes `z` (o desenho tem 52×33) | embaixo, 5 unidades atrás do meio | `petQueen`, `petQueenCv` (na luta solta, o `z` dos filhos, 1,1 × 1,3 desde 10/12/2026: uns 78 a 90 px de caixa, contra 68 do Devorador) |
 | Coisa do cenário | 64×64 | (32, 60) | `PET_PROPS`, `petPropCanvas` |
+| Moita do esconde-esconde | 64×48 px da pintura (32×24 unidades) | (32, 46) | `docs/cenas/moitas.png`, `petScenery.bush` |
 | Banca da Feira | célula de 132×128 px da pintura por nível: a banca cresce de uns 60 para uns 100 px de largura | (66, 114) | `petStalls` (`petstalls.js`), `docs/cenas/bancas/` |
 | Item do rancho | comum de 12 a 16 px de largura, incomum até 18, raro até 22, épico até 24 e lendário até 27 (±15 e até 31 de altura) | (16, 31) numa tela de 32, mostrada em 2 vezes (64 px) | `PET_DECOR_ART`, `petDecorImg` |
 | Comida | 12×12 (2 vezes na lista) | | `PET_FOODS` |
@@ -643,6 +644,9 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
   antes do desenho → a moldura da frente (`petFront`) → o tempo (`PET_WEATHER_FX`) → o escuro (a noite, o lugar e o
   tempo que escurece, `PET_WEATHER_DARK`), com o furo da luz de cada bichinho (`petDark`) → a luz do que brilha
   (`petGlow`).
+- **O esconde-esconde tem moita pintada** (25/12/2026): a verde, a com neve (o Pico, a Geleira e o Natal), a de fogo (o Vulcão, a Gruta e
+  o Abismo) e a seca (as Dunas e a Pedreira). Ela brota do chão, ele some e a copa treme, ele espia por cima e pula para a frente dela. A
+  moita cobre o bichinho inteiro: a que mostra um pedaço dele não esconde ninguém.
 - **Cada lugar tem o seu:** a pintura, as peças com frente e fundo, os contatos, as rotas, as luzes (`docs/cenas/<lugar>/`) e a vida
   dele (`LIFE`, no `petscenery.js`: o pinguim, a lagartixa, a libélula, as pombas).
 - **O jogo vem antes do enfeite:** o caminho da defesa fica livre (`petNearRoad`), a plataforma do meio também, e o

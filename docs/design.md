@@ -870,7 +870,8 @@ aqui fica a história de cada tela.
   detalhe e a vida de cada lugar (borboletas, folhas, neve, brasas).
 - **Cada cuidado tem a cena dele** (`PET_FX`): a comida aparece na boca e some a cada mordida, com o farelo (o que se
   toma inteiro, o guaraná e o açaí, tem `sip`: some de uma vez, as faíscas amarelas sobem e o balão é o raio); a bola quica
-  e ele corre atrás; o cabo de guerra treme; ele some na moita e volta com um susto; os três potes trocam de lugar; o
+  e ele corre atrás; o cabo de guerra treme; no esconde-esconde, uma moita da cor do lugar brota na frente dele (`petScenery.bush`), ele
+  some, espia por cima e pula para fora com um susto; os três potes trocam de lugar; o
   chão acende na dança; as almofadas voam; a mão faz cafuné; as estrelas do elogio; a pena das cócegas; os braços do
   abraço; o olho do olhar sério, as ondas da voz e a nuvem de chuva do castigo. No fim, o balão diz o que ele achou (o
   coração, a nota, a gota, a veia). O que vem do servidor é o `fx` da resposta: o tipo e o resultado (o gosto, se a

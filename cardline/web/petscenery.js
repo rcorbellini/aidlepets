@@ -55,6 +55,21 @@ const petScenery = (() => {
     c.restore();
   }
 
+  // A moita do esconde-esconde combina com o lugar: a de neve no frio e no Natal, a de fogo no chão escuro e a seca na areia.
+  const BUSH = {pico: 'neve', geleira: 'neve', vulcao: 'fogo', gruta: 'fogo', abismo: 'fogo', dunas: 'seca', pedreira: 'seca'};
+  let bushes;
+  function bush(c, key, x, y, up = 1, sway = 0) {  // o pé dela em (x, y); `up`, de 0 a 1, é quanto já brotou do chão
+    const {atlas, tela: [w, h], tipos} = PET_PACKS.moitas;
+    if (!bushes) { bushes = new Image(); bushes.src = atlas; }
+    if (!c || !bushes.naturalWidth) return;
+    const left = w * tipos.indexOf(petXmas() ? 'neve' : BUSH[key] || 'verde'), tall = Math.round(h * up / 2) * 2;
+    c.save(); c.globalAlpha = .28; petDisc(c, '#1d2450', x + 1, y, Math.round(14 * up), 2); c.restore();
+    for (let row = 0; row < tall; row += 8) {  // a copa balança em fatias, com o pé parado
+      const cut = Math.min(8, tall - row), lean = Math.round(sway * (1 - row / h) * 2) / 2;
+      c.drawImage(bushes, left, row, w, cut, x - w / 4 + lean, y + 1 - (tall - row) / 2, w / 2, cut / 2);
+    }
+  }
+
   // As fagulhas sobem da lava, do fogo e da fenda do Abismo. Cada uma nasce num dos pontos, esfria e some antes de cruzar o campo.
   function embers(c, t, points, inks = ['#ffe79a', '#ff9a48', '#d8553c']) {
     c.save();
@@ -760,5 +775,5 @@ const petScenery = (() => {
   function whenReady(key, redraw) {
     if (!get(key)) cache.get(key)?.ready.then(() => { if (cache.get(key)?.scene) redraw(); });
   }
-  return {get, stain, whenReady};
+  return {get, stain, bush, whenReady};
 })();

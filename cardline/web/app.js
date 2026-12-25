@@ -6982,10 +6982,12 @@ const PET_FX = {  // cada um recebe o efeito, o quadro (k) e o bichinho; back/fr
                front: (c, x, y) => { if (k % 4 < 2) { petPx(c, '#e8dcc0', x + 10 - dir * 8, y + 23, 2, 1); petPx(c, '#e8dcc0', x + 12 - dir * 11, y + 22); } } };
     }
     if (fx.arg === 'esconde') {  // some atrás da moita e reaparece com um susto
-      const s = PET_SCENES[S.pet?.pet?.scene.place] || PET_SCENES.rancho;
-      return { pose: k >= 22 ? fun : 'idle', dy: k >= 22 && k < 28 ? petArc(k - 22, 6, 4) : 0, hide: k > 8 && k < 20,
-               front: (c, x, y) => { if (k >= 3 && k < 24) { PET_PROPS.bush(c, x + 7, y + 24, s, .1); PET_PROPS.bush(c, x + 17, y + 24, s, .1); } },
-               over: (c, x, y, W2, top) => { if (k > 9 && k < 21) petBalloon(c, 'q', x + 12, y + 12, W2); else if (k >= 22) petBalloon(c, 'bang', x + 12, top, W2, '#e0344d'); } };
+      const peek = k > 12 && k < 17, out = k >= 22, up = [.3, .7, 1][k - 2] ?? [1, .6, .25][k - 29] ?? (k > 4 && k < 29 ? 1 : 0);  // a moita brota, ele espia por cima e, no fim, ela some no chão
+      const bush = (c, x, y) => { if (up) petScenery.bush(c, S.pet?.pet?.scene.place, x + 12, y + 24 - (out ? hop : peek ? -16 : 0), up, k > 6 && k < 24 && !peek ? Math.sin(k * 2.4) * .8 : 0); };
+      const hop = k >= 22 && k < 28 ? petArc(k - 22, 6, 5) : 0;
+      if (k === 0) petScenery.bush();  // pede a figura antes de precisar dela
+      return { pose: out ? fun : peek ? 'watch' : 'idle', dy: out ? hop : peek ? -16 : 0, hide: k > 5 && k < 22 && !peek, back: out ? bush : null, front: out ? null : bush,
+               over: (c, x, y, W2, top) => { if (k > 7 && k < 21) petBalloon(c, 'q', x + 12, top - 2, W2); else if (out) petBalloon(c, 'bang', x + 12, top, W2, '#e0344d'); } };
     }
     if (fx.arg === 'enigma') {  // três potes: ele pensa, os potes trocam de lugar e ele acha o petisco
       const pos = [[-13, 0, 13], [0, -13, 13], [0, 13, -13], [13, 0, -13]][Math.min(3, Math.floor(k / 5))];

@@ -6,6 +6,7 @@ salas da expedição. Os lugares seguem em scripts/cena_pintada.py e scripts/imp
     docs/cenas/mapas/        o vale e a fronteira, 324 × 288, com as camadas do que se mexe e a receita das luzes
     docs/cenas/miniaturas.json   o canto de cada pintura que vira a miniatura do lugar
     docs/cenas/<lugar>/pintura.png   a mancha que a página mostra enquanto a pintura do lugar não chega
+    docs/cenas/moitas.png    as moitas do esconde-esconde, de 64 × 48: a verde, a com neve, a de fogo e a seca
     docs/cenas/expedicao/    as salas de cada viagem, 480 × 216: a pintura, as camadas do que passa na frente dele e do que se
                              mexe, e a receita. Mais as peças soltas (o barco, a ilha no horizonte, a carta do guardião)
 
@@ -251,6 +252,11 @@ def stains(web=WEB):
     return out
 
 
+def bushes(web=WEB):
+    """As moitas do esconde-esconde, lado a lado, com o pé no meio da última fileira. A página escolhe a que combina com o lugar."""
+    return {"atlas": save(open_rgba(CENAS / "moitas.png"), "moitas", "moitas", web), "tela": [64, 48], "tipos": ["verde", "neve", "fogo", "seca"]}
+
+
 # -- as salas da expedição ---------------------------------------------------------------------------------------------
 
 
@@ -293,7 +299,7 @@ def hexa(rgb):
     return "#" + "".join(f"{int(v):02x}" for v in rgb)
 
 
-PACKS = {"bancas": stalls, "manchas": stains, "mapas": maps, "miniaturas": thumbs, "salas": rooms}
+PACKS = {"bancas": stalls, "manchas": stains, "mapas": maps, "miniaturas": thumbs, "moitas": bushes, "salas": rooms}
 
 
 def catalog(web=WEB):

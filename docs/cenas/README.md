@@ -23,6 +23,7 @@ aprovada, que dá o traço.
 | O vale e a fronteira | duas sementes do mesmo desenho, juntadas à mão: a 72, com pedaços da 73. O toldo de cada banca no mapa tem a cor da banca de verdade |
 | As salas | 960 × 432, reduzidas para 480 × 216. A trilha de terra é a mesma nas salas da mata. A ponte, a figueira, a toca e a grota foram pintadas mais de uma vez, até a peça ficar inteira e no lugar |
 | O barco e a ilha no horizonte | peças soltas, recortadas de duas folhas. A carta do guardião saiu da sala dele |
+| As moitas do esconde-esconde | quatro moitas na mesma folha, reduzidas para 60 px de largura e passadas para as cores das folhas já pintadas (as do Bosque, a do Vulcão). A verde usa o desenho das folhas da vermelha |
 
 ## Bosque · semente 52
 

@@ -85,7 +85,7 @@ A página carrega por demanda. Até o atlas chegar, ou se ele faltar, o lugar é
 ## Os pacotes que não são um lugar
 
 ```bash
-uv run python scripts/pacotes_pintados.py                      # todos: bancas, manchas, mapas, miniaturas e salas
+uv run python scripts/pacotes_pintados.py                      # todos: bancas, manchas, mapas, miniaturas, moitas e salas
 uv run python scripts/pacotes_pintados.py salas miniaturas     # só alguns
 uv run -q pytest -q tests/test_scene_bundle.py                 # cobra que o pacote seja igual à receita
 ```
@@ -99,6 +99,7 @@ só é pedido quando alguém olha aquele desenho.
 | **O mapa** | `docs/cenas/mapas/vale` e `fronteira`: 324 × 288, com as camadas do que se mexe | a água, a lava, o portal e os cristais (`moves`), as luzes (`lights`) e as marcas da fauna e da fumaça (`marks`) | `petmap.js` |
 | **As miniaturas** | `docs/cenas/miniaturas.json`: o canto de cada pintura que mostra o lugar | `de` (a pintura), `canto` (x, y, lado) e `com` (uma peça por cima) | o cartão do mapa e o relógio |
 | **As manchas** | a `pintura.png` de cada lugar, em 24 × 38 quadros de 16 cores | nada | `petScenery.stain`, enquanto a pintura não chega |
+| **As moitas** | `docs/cenas/moitas.png`: quatro moitas de 64 × 48, lado a lado | nada | `petScenery.bush`, no esconde-esconde |
 | **As salas da expedição** | `docs/cenas/expedicao/<sala>/`: 480 × 216, com a pintura, as camadas e a receita. As peças soltas (o barco, a ilha no horizonte, a carta do guardião) ficam em `pecas.png` | a água que corre em fileiras (`water`), o que tem quadros (`moves`), o que passa na frente dele, com a linha do pé (`front`), as luzes da noite (`lights`) e o que ele visita à toa (`things`) | `petrooms.js` |
 
 **As salas são mais largas que a cena.** A pintura tem 240 unidades de largura e a cena do celular mostra umas 180. A variante da sala
