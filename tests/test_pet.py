@@ -12,7 +12,7 @@ import sqlite3
 import pytest
 from fastapi.testclient import TestClient
 
-from cardline import accounts, auth, db, follows, pet, petarena, petchest, petart, petbrain, petdefense, petfighter, petgear, petgoals, petlair, petlean, petlegacy, petpower, petreunion, petshop, petskills, pettalents, petunique
+from cardline import accounts, auth, db, follows, pet, petarena, petchest, petart, petbrain, petdefense, petfighter, petgear, petgoals, petlair, petlean, petlegacy, petlive, petpower, petreunion, petshop, petskills, pettalents, petunique
 from cardline.config import Settings
 from cardline.server import create_app
 from tests.runs import add_cards, add_run
@@ -335,7 +335,7 @@ def test_without_care_the_pet_gets_sick_and_dies_and_the_next_one_inherits(setti
     # a comida chega a zero, e aí a saúde cai; quem olha de fora vê, mas não enterra ninguém
     sick = pet.view(con, boss.id, boss, now=T0 + 3 * DAY)["pet"]
     assert (sick["needs"]["food"], sick["needs"]["joy"]) == (0, 0) and 40 < sick["needs"]["health"] < 70
-    assert "doente" in sick["mood"]["text"] or "faminto" in sick["mood"]["text"]
+    assert "abatido" in sick["mood"]["text"] or "faminto" in sick["mood"]["text"]  # de 30 a 69, o mesmo nome da Ficha
     gone = pet.view(con, boss.id, third, now=T0 + 6 * DAY)
     assert gone["pet"] is None and row_of(con, pet_id)["retired_at"] is None
     # o dono abre: o bichinho morreu de fome, foi para o salão e o dono é avisado
@@ -867,7 +867,7 @@ def test_the_bars_ask_for_care_and_the_coins_are_worth_more(settings, people):
     places = {x["key"]: x["wears"] for x in pet.view(con, boss.id, boss, now=T0 + 12 * HOUR)["pet"]["places"]}
     assert places["vulcao"] == pet.WORN / pet.DAY and places["praca"] is None and places["bosque"] is None
     patch_state(con, pid, food=100.0, joy=100.0, health=pet.WARN_HEALTH + 1, place="vulcao", at=T0, warn={})
-    assert pet.sweep(con, T0 + 12 * HOUR) == 1 and "no Vulcão ele não sara" in notes(con, boss.id)[-1]
+    assert pet.sweep(con, T0 + 12 * HOUR) == 1 and "está abatido, e no Vulcão ele não sara" in notes(con, boss.id)[-1]  # o nome da Ficha
     assert "Leve-o para outro lugar" in pet.view(con, boss.id, boss, now=T0 + 12 * HOUR)["pet"]["mood"]["text"]
     worn = pet.advance(state_of(con, pid) | {"food": 100.0, "joy": 100.0, "health": 1.0, "at": T0}, T0 + 6 * HOUR, "folha")
     assert worn["dead"]["cause"] == "desgaste"  # com comida e alegria, foi o lugar
@@ -5626,6 +5626,14 @@ def test_low_health_takes_experience_and_strength(settings, people):
     strong = petdefense.fighter(row, state_of(con, pid) | {"health": 100.0, "place": "praca"}, None, T0, True, "praca")
     tired = petdefense.fighter(row, state_of(con, pid) | {"health": 50.0, "place": "praca"}, None, T0, True, "praca")
     assert tired["dmg"] == pytest.approx(strong["dmg"] * .9, rel=.01)
+    # o doente luta, com metade da força, na defesa e contra os chefões; só não entra na Arena nem em desafio (o texto dizia
+    # "não luta", a issue 130)
+    ill = state_of(con, pid) | {"health": 20.0, "place": "praca"}
+    assert petlive._in_waves(ill, "praca", T0 + 2) and petlive._here(ill, "praca", T0 + 2) and not pet._round_ready(ill, T0 + 2)
+    well = ill | {"health": 100.0}
+    assert petreunion.brawler(row, ill, [], T0, "praca")["dmg"] == pytest.approx(petreunion.brawler(row, well, [], T0, "praca")["dmg"] * .5, rel=.01)
+    assert petdefense.kit(row, ill, None, T0, "praca")["cond"] == petdefense.kit(row, well, None, T0, "praca")["cond"] * .5  # e o humor da dor pesa por cima
+    assert "não luta" not in pet.HEALTH_BANDS[-1][4] and "Arena" in pet.HEALTH_BANDS[-1][4]
 
 
 def test_the_market_grows_with_levels_capped_by_the_pet_and_the_smith_gamble(settings, people):

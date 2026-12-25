@@ -3509,3 +3509,6 @@ de cada um. Nenhum deles mexe em número de equilíbrio.
   comida e a alegria cheias aparecia como morto "de tristeza". Agora o cartão do lugar traz a etiqueta **Tira saúde**, a fala dele e o
   aviso mandam sair de lá, e a causa é "de desgaste". A conta é uma só (`pet.wears`): o tempo, a página, o aviso e o contrato leem
   dela.
+- **O doente luta, e o texto agora diz onde.** A Ficha dizia "a defesa pela metade e não luta". A regra: ele defende e vai ao chefão com
+  metade da força, e só não entra na Arena nem em desafio. O aviso e a fala dele usam o nome da faixa da Ficha: "abatido" de 30 a 69,
+  "doente" abaixo de 30 (o sino chamava de doente desde os 50). Tirar o doente da luta dos chefões fica para o dono.

@@ -359,7 +359,8 @@ BOOST_DAY = 3  # quantos guaranás o boticário vende por dia, cada um o dobro d
 # (`petshop.med_day`, `petshop.med_k`)
 MED_DAY = 2
 HEALTH_BANDS = ((70, 1.0, 1.0, "Bem", ""), (30, .75, .9, "Abatido", "25% menos experiência e 10% menos força na luta"),
-                (0, .5, 1.0, "Doente", "metade da experiência, a defesa pela metade e não luta"))  # (a partir de, experiência, força)
+                (0, .5, 1.0, "Doente", "metade da experiência e da força (na defesa e contra os chefões), e não entra na Arena nem em desafio"))
+# (a partir de, experiência, força; a metade da força do doente mora no `petdefense.kit`, com a fome e a tristeza)
 
 
 def health_band(state: dict) -> tuple:
@@ -2320,7 +2321,7 @@ def _sweep(con: sqlite3.Connection, now: float | None = None) -> int:
         if not state["dead"]:
             old = (now - state["born"]) > WARN_AGE * state["span"]
             checks = (("fome", state["food"] < WARN_FOOD, f"{name} está com fome. Sem comida ele adoece."),
-                      ("doente", state["health"] < WARN_HEALTH, ill_text(row, state).format(n=name)),
+                      ("doente", state["health"] < WARN_HEALTH, ill_text(row, state).format(n=name, band=health_band(state)[3].lower())),
                       ("velho", old, f"{name} está velhinho: restam poucos dias com ele."))
             warn = dict(state["warn"])
             for key, on, text in checks:
@@ -3238,7 +3239,7 @@ SAY = {  # o que a linha de baixo da tela diz: por expressão e pelo sentido mai
     ("passeia", None): "{n} está sem o que fazer e saiu passeando.", ("pede", None): "{n} está com fome.",
     ("cochila", None): "{n} está caindo de sono.", ("emburra", "falha"): "{n} ficou emburrado: algo deu errado.",
     ("emburra", "bronca"): "{n} ficou emburrado com a bronca.", ("emburra", None): "{n} está emburrado.",
-    ("murcha", "bronca"): "{n} murchou com a bronca.", ("murcha", "dor"): "{n} está doente.", ("murcha", None): "{n} está tristinho.",
+    ("murcha", "bronca"): "{n} murchou com a bronca.", ("murcha", "dor"): "{n} está {band}.", ("murcha", None): "{n} está tristinho.",
     (None, None): "{n} está tranquilo.",
 }
 
@@ -3335,11 +3336,11 @@ def mind(row: sqlite3.Row, state: dict, now: float) -> dict:
 
 
 def ill_text(row: sqlite3.Row, state: dict) -> str:
-    """A saúde baixa em palavras (o aviso e a fala dele): o que fazer. No lugar que tira a saúde dele, comida e carinho não
-    bastam: lá ele não sara, e o conselho é sair."""
+    """A saúde baixa em palavras (o aviso e a fala dele): o nome da faixa, o mesmo da Ficha, e o que fazer. No lugar que tira a
+    saúde dele, comida e carinho não bastam: lá ele não sara, e o conselho é sair."""
     if wears(state["place"], lead(row, state)[0]):
-        return f"{{n}} está doente, e {petdefense.IN[state['place']]} ele não sara: o elemento de lá vence o dele. Leve-o para outro lugar."
-    return "{n} está doente: precisa de comida, de carinho e de um remédio."
+        return f"{{n}} está {{band}}, e {petdefense.IN[state['place']]} ele não sara: o elemento de lá vence o dele. Leve-o para outro lugar."
+    return "{n} está {band}: precisa de comida, de carinho e de um remédio."
 
 
 def mood(con: sqlite3.Connection, row: sqlite3.Row, state: dict, now: float) -> dict:
@@ -3363,11 +3364,12 @@ def mood(con: sqlite3.Connection, row: sqlite3.Row, state: dict, now: float) -> 
     if cause is None and like and express in ("passeia", "festeja", "murcha", None):  # nada mais forte: o que ele acha do tempo
         art = "a" if w in ("chuva", "tempestade", "neve", "nevoa") else "o"
         text = f"{{n}} adora {art} {WEATHERS[w].lower()}." if like > 0 else f"{{n}} não gosta d{art} {WEATHERS[w].lower()}."
-    if state["health"] < WARN_HEALTH and (express != "murcha" or wears(state["place"], lead(row, state)[0])):  # murcho, a frase já diz que ele está doente
+    if state["health"] < WARN_HEALTH and (express != "murcha" or wears(state["place"], lead(row, state)[0])):  # murcho, a frase já diz como ele está
         text = ill_text(row, state)
     elif state["food"] <= 0:
         text = "{n} está faminto: sem comida ele adoece."
-    return {"express": express, "pose": POSE[express], "text": text.format(n=row["name"], run=working[0] if working else ""),
+    return {"express": express, "pose": POSE[express],
+            "text": text.format(n=row["name"], run=working[0] if working else "", band=health_band(state)[3].lower()),
             "activity": activity, "watching": working[0] if working and express == "observa" else None}
 
 
