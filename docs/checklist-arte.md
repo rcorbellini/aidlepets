@@ -22,11 +22,11 @@ Em cenários, “Dentro” mede interação e profundidade. O acabamento tem ava
 - [ ] **Feira** · `feira` · Fora — Separar dois volumes com máscara e provar ritmos e contatos.
 - [x] **Pântano** · `pantano` · Dentro — [Brejo do Pântano](cenas-modulares.md#pântano). Tronco e juncos com máscara. Sapo, vagalumes, névoa e barco. Beber, explorar, subir e se esconder.
 - [x] **Geleira** · `geleira` · Dentro — [Arco da Geleira](cenas-modulares.md#geleira). Rocha e cristais com máscara. Placas, cascatas, neve e pinguim. Beber, explorar, subir e se esconder.
-- [x] **Dunas** · `dunas` · Dentro — [Oásis das Dunas](cenas-modulares.md#dunas). Estudo 2 aprovado. Obelisco, coluna e palmeira com máscara. Queda, folhas e escaravelho. Beber, explorar, cochilar e escalar.
+- [x] **Dunas** · `dunas` · Dentro — [Oásis das Dunas](cenas-modulares.md#dunas). Obelisco, coluna e palmeira com máscara. Queda, folhas e escaravelho. Beber, explorar, cochilar e escalar.
 - [ ] **Cidadela do céu** · `cidadela` · Fora — Separar dois volumes com máscara e provar ritmos e contatos.
 - [ ] **Abismo** · `abismo` · Fora — Separar dois volumes com máscara e provar ritmos e contatos.
 - [x] **Vulcão** · `vulcao` · Dentro — [Mina, basalto, obsidiana e moita](cenas-modulares.md#vulcão). Lava, fogo, folhagem e mariposa. Aquecer, explorar, escalar e cheirar.
-- [x] **Praia** · `praia` · Dentro — [Enseada do Kraken](cenas-modulares.md#reproduzir-a-praia). Estudo 2 aprovado. Barco e palmeira encobrem o ator. Maré, folhas e gaivota. Banho nas duas margens e exploração do barco, concha e estrela.
+- [x] **Praia** · `praia` · Dentro — [Enseada do Kraken](cenas-modulares.md#praia). Barco e palmeira encobrem o ator. Maré, folhas e gaivota. Banho nas duas margens e exploração do barco, concha e estrela.
 - [x] **Bosque** · `bosque` · Dentro — [Poço do Bosque](cenas-modulares.md#bosque). Bosque na névoa: carvalho, queda, lampiões, libélula e vagalumes. Bebida pela margem seca e coleta no arbusto.
 - [x] **Pico** · `pico` · Dentro — [Lago do Pico](cenas-modulares.md#pico). Ponte, pinheiro e granito. Neve, fumaça, riacho e pássaro. Aquecer, beber, explorar, escalar e se esconder.
 - [x] **Gruta** · `gruta` · Dentro — [Cascata da Gruta](cenas-modulares.md#gruta). Ametista e água-marinha com máscara. Quedas, reflexos e morcego. Beber, explorar, cheirar e se aquecer.

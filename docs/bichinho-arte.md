@@ -1,13 +1,16 @@
 # A arte do bichinho (a bíblia de arte)
 
-## Cenários no tom de Eastward, piloto de 25/12/2026
+## Cenários no tom de Eastward, 25/12/2026
 
 O dono pediu referências novas sem levar o estilo atual em conta ("já fiz uns 5 refactory e nenhum eu gosto") e escolheu a
 pegada de Sea of Stars e Eastward. Entre as amostras, ficou com a segunda: "Gostei mais da versão puxada pro Eastward, sim o
 bosque pode ir até fim como piloto, ficou ótimo". O [Bosque na névoa](cenas-modulares.md#bosque) é esse piloto. Levar a
-direção aos outros lugares é **proposta** até ele ver o piloto no jogo. O estudo do Vulcão dessa rodada foi recusado ("ainda
-tava ruim") e recomeça do zero.
+direção a todos os lugares foi pedido dele em 25/12/2026: "1 e 2 sim pra todos já pode ir fazendo um a um [...] Mas precisa
+respeitar os objetos e interações, pra continuar existindo, não pode ser uma imagem de background apenas". Os outros 16 estão
+pintados e esperam o aval dele no PR ([antes e agora](revisao-cenarios/README.md)).
 
+- **O lugar é feito de peças.** A pintura se reparte no que tem frente e fundo, no que se mexe e no que se usa, com as rotas e os
+  nascimentos em [camadas invisíveis](cenas-modulares.md#as-camadas-invisíveis).
 - **A câmera fica longe.** O dono: "parece que ficou muito próximo diminuindo o tamanho do cenário". A qualidade não depende
   do enquadramento. O chão livre ocupa perto de dois terços da tela, o marco do lugar cabe em um quarto da largura no tronco,
   e um arbusto tem no máximo o tamanho de um bichinho e meio.
@@ -24,23 +27,10 @@ As capturas dos dois jogos serviram para estudar cor, luz e altura. Nenhuma entr
 [Eastward no Steam](https://store.steampowered.com/app/977880/Eastward/) e
 [Sea of Stars no Steam](https://store.steampowered.com/app/851850/Sea_of_Stars/).
 
-## Cenários a partir de 24/12/2026
+## Antes de mexer num cenário
 
-A direção aprovada é **Dunas · Estudo 2**. Para uma base nova ou revista, siga a [revisão visual](revisao-cenarios/README.md) e o [ensaio de produção](cenarios-producao.md). Use formas amplas e luz em planos, piso calmo e detalhes nas bordas. Desenhe em 376 × 600 para o campo lógico de 188 × 300. Cada bioma conserva suas cores e seu marco. As pinturas descritas nos registros anteriores documentam as versões existentes.
-
-Na [Praia](cenas-modulares.md#reproduzir-a-praia), a Enseada do Kraken recebeu a segunda base aprovada no Estudo 2. A maré fica em uma camada protegida da neve. O barco e o coqueiro encobrem o pet conforme a altura dos pés. A faixa de areia clara mantém a tinta do Kraken visível.
-
-Na [Geleira](cenas-modulares.md#geleira), o arco de gelo enquadra as cascatas. As placas de gelo e o pinguim se movem na lateral direita, fora do centro da defesa.
-
-No [Pântano](cenas-modulares.md#pântano), a névoa e os vagalumes ficam nas margens. A clareira entre as pontes continua livre para a defesa.
-
-Na [Pedreira](cenas-modulares.md#pedreira), a carga balança na grua. A lagartixa azul-petróleo contrasta com a pedra ocre e sai do caminho quando o bichinho sobe.
-
-A [Gruta](cenas-modulares.md#gruta) mantém o centro em penumbra. Os cristais laterais refletem no chão e o morcego acorda quando o bichinho se aproxima da água.
-
-Em 23/12/2026 o [Pico](cenas-modulares.md#pico) ganhou a travessia da ponte, um ponto para beber no degelo e o voo do passarinho da trilha.
-Em 23/12/2026 o [Bosque](cenas-modulares.md#bosque) ganhou acesso ao poço, reação da água e voo da libélula para ligar o passeio à margem.
-Antes de escolher o próximo material, confira o [checklist por espécie e lugar](checklist-arte.md). Em 23/12/2026 o Vulcão ganhou [peças com profundidade, lava e fauna](cenas-modulares.md#vulcão) para permitir a passagem e o contato com o cenário.
+O tom de Eastward substitui o Estudo 2 das Dunas, de 24/12/2026. A planta, as peças e a vida de cada lugar estão em
+[Lugar por lugar](cenas-modulares.md#lugar-por-lugar), e a lista do que falta provar, no [checklist](checklist-arte.md).
 
 Para o novo padrão proposto em 23/12/2026, veja [monstrinhos da defesa](monstrinhos-producao.md) e [cenários vivos](cenarios-producao.md). A Praça orienta o comportamento das peças e dos alvos.
 

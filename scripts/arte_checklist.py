@@ -13,7 +13,7 @@ REPORT = ROOT / "docs/checklist-arte.md"
 SCENES = {
     "dunas": (
         "Dentro",
-        "[Oásis das Dunas](cenas-modulares.md#dunas). Estudo 2 aprovado. Obelisco, coluna e palmeira com máscara. Queda, folhas e escaravelho. Beber, explorar, cochilar e escalar.",
+        "[Oásis das Dunas](cenas-modulares.md#dunas). Obelisco, coluna e palmeira com máscara. Queda, folhas e escaravelho. Beber, explorar, cochilar e escalar.",
     ),
     "geleira": (
         "Dentro",
@@ -49,7 +49,7 @@ SCENES = {
     ),
     "praia": (
         "Dentro",
-        "[Enseada do Kraken](cenas-modulares.md#reproduzir-a-praia). Estudo 2 aprovado. Barco e palmeira encobrem o ator. Maré, folhas e gaivota. Banho nas duas margens e exploração do barco, concha e estrela.",
+        "[Enseada do Kraken](cenas-modulares.md#praia). Barco e palmeira encobrem o ator. Maré, folhas e gaivota. Banho nas duas margens e exploração do barco, concha e estrela.",
     ),
 }
 GESTURES = {
