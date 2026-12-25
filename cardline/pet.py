@@ -49,7 +49,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 from . import auth, feed, games, notify, petart, petbrain, petcall, petchest, petdefense, petgear, petarena, petarms, petdex, petgoals, petlair, petleague, petlegacy, petlook, petmetrics, petshop, petunique, petpower, petranch, petreunion
-from . import petbehavior, petbirth, petbond, petfighter, pethora, petidentity, petlean, petmind, petmoments, petnoite, petreport, petsignature, petskills, pettalents
+from . import petbehavior, petbirth, petbond, petfighter, pethora, petidentity, petlean, petmind, petmoments, petnoite, petreport, petrobo, petsignature, petskills, pettalents, pettrios
 
 STATS = ("vida", "forca", "inteligencia", "destreza", "velocidade", "defesa")
 STAT_LABELS = {"vida": "Vida", "forca": "Força", "inteligencia": "Inteligência", "destreza": "Destreza",
@@ -3865,6 +3865,7 @@ def view(con: sqlite3.Connection, owner_id: int, viewer: auth.User, now: float |
             helped |= petdefense.collect_boss(con, row, state, now)  # o prêmio do chefão de evento
             helped |= petleague.settle(con, row, state, now)  # o prêmio da liga dos dias que passaram
             helped |= petnoite.settle(con, row, state, now)  # o baú da Noite da Arena que acabou
+            helped |= pettrios.settle(con, row, state, now)  # o do Torneio dos Trios
             helped |= pethora.settle(con, row, state, now)  # e o da Hora dos Chefes
             moved |= _grow(con, row, state, before, now)  # o nível que a defesa, a ajuda ou o treino sozinho no campo trouxeram
             if moved or fought or helped or _element(row, state) != row["element"] or fresh or gift:
@@ -6932,6 +6933,7 @@ def arena_board(con: sqlite3.Connection, user_id: int, now: float) -> dict:
             "leader": feed._person(con, first, people) if first is not None else None,
             "holders": [feed._person(con, uid, people) for uid in held if uid in seen],
             "night": petnoite.view(con, user_id, now),  # a Noite da Arena de agora ou a próxima
+            "trios": pettrios.brief(con, user_id, now),  # o Torneio dos Trios: em que pé está (inteiro em GET /api/pet/trios)
             "rules": {"points": petarena.POINTS, "respawn": RESPAWN, "close": petarena.CLOSE, "every": ROUND_EVERY, "hour": ARENA_HOUR,
                       "per_point": ARENA_PER_POINT, "cycle_cap": ARENA_CYCLE_CAP, "presence": ARENA_PRESENCE, "league_max": ARENA_LEAGUE_MAX,
                       "pay": ARENA_PAY, "trophy_round": round(petdefense.LEVEL_TIME * petdefense.TROPHY_ROUND), "trophy_pause": round(petdefense.TROPHY_PAUSE),
@@ -7032,16 +7034,18 @@ def battle_json(con: sqlite3.Connection, battle_id: int, user: auth.User) -> dic
         holders = arena_holders(con, datetime.fromisoformat(row["at"]).timestamp())  # quem tinha o troféu no dia da luta: a aura de ouro na reprise também
         for f in data["fighters"]:
             f["trophy"] = f["user"] in holders
-            f["owner"] = feed._person(con, f.pop("user"), people)
+            uid = f.pop("user")
+            f["owner"] = feed._person(con, uid, people) if uid else None  # 0: o time de robôs do Torneio dos Trios
             f["element_label"] = ELEMENTS[f["element"]]["label"]
             f["power_label"] = petpower.power(f["element"])["label"]
-            f["sprite"] = petart.sprite(f.pop("seed"), f["element"], f["stage"], f["form"], poses, f.get("style"), f.get("form2"),
-                                        f.get("element2"), f.get("body"), f.get("shiny", False), f.pop("gear", None), f.get("rarity", "comum"),
-                                        f.pop("quirks", None), f.pop("marks", None), f.pop("origin", None))
+            look = [f.pop(k, None) for k in ("seed", "gear", "quirks", "marks", "origin")]
+            f["sprite"] = petrobo.sprite(f["robot"]) if f.get("robot") else petart.sprite(
+                look[0], f["element"], f["stage"], f["form"], poses, f.get("style"), f.get("form2"), f.get("element2"), f.get("body"),
+                f.get("shiny", False), look[1], f.get("rarity", "comum"), *look[2:])
         mine = next((i for i, f in enumerate(data["fighters"]) if f["owner"] and f["owner"].get("id") == user.id), 0)
         out = {"id": row["id"], "at": row["at"], "arena": True, "mine": mine, "winner": row["winner"], "place": ARENA, "place_label": PLACES[ARENA]["label"],
                "fighters": data["fighters"], "winners": data["winners"], "why": data.get("why"), "revenge": bool(data.get("revenge")),
-               "round": bool(data.get("round")), "cycle": bool(data.get("cycle")), "scores": data.get("scores"),
+               "round": bool(data.get("round")), "trios": bool(data.get("trios")), "cycle": bool(data.get("cycle")), "scores": data.get("scores"),
                "live": {"start": row["at"], "every": ROUND_EVERY} if data.get("cycle") else None}
         if "replay" in data:  # a luta em tempo real (desde 16/11/2026)
             return out | {"replay": data["replay"]}
@@ -7065,6 +7069,7 @@ def forget(con: sqlite3.Connection, user_id: int) -> None:
     from . import petrupture
 
     petrupture.forget(con, user_id)
+    pettrios.forget(con, user_id)
     petgear.forget(con, user_id)
     petlair.forget(con, user_id)
     petdefense.forget(con, user_id)

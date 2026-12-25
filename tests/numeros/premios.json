@@ -152,6 +152,51 @@
    "po": 84
   }
  },
+ "Torneio dos Trios · grau 1 · 0%": {
+  "coins": 1000,
+  "pedra": 1,
+  "po": 60
+ },
+ "Torneio dos Trios · grau 1 · 100%": {
+  "coins": 3000,
+  "pedra": 1,
+  "po": 120
+ },
+ "Torneio dos Trios · grau 1 · 40%": {
+  "coins": 1800,
+  "pedra": 1,
+  "po": 84
+ },
+ "Torneio dos Trios · grau 141 · 0%": {
+  "coins": 1000,
+  "pedra": 1,
+  "po": 166
+ },
+ "Torneio dos Trios · grau 141 · 100%": {
+  "coins": 3000,
+  "pedra": 1,
+  "po": 496
+ },
+ "Torneio dos Trios · grau 141 · 40%": {
+  "coins": 1800,
+  "pedra": 1,
+  "po": 298
+ },
+ "Torneio dos Trios · grau 60 · 0%": {
+  "coins": 1000,
+  "pedra": 1,
+  "po": 110
+ },
+ "Torneio dos Trios · grau 60 · 100%": {
+  "coins": 3000,
+  "pedra": 1,
+  "po": 328
+ },
+ "Torneio dos Trios · grau 60 · 40%": {
+  "coins": 1800,
+  "pedra": 1,
+  "po": 197
+ },
  "chefão de evento · recorde 0 · 0% do dano": {
   "coins": 60,
   "cut": 0.5,

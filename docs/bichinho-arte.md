@@ -636,6 +636,10 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
   frase fica embaixo da cena.
 - **Os personagens do mundo** (os barraqueiros da feira, a curandeira) seguem a mesma luz, o mesmo contorno e o mesmo
   tamanho de pixel dos bichinhos. A roupa e o cabelo se separam da pele pela cor.
+- **Os Tampinhas, os robôs do Torneio dos Trios** (25/12/2026, `petrobo`; a lore em `docs/bichinho-lore/personagens/tampinhas.md`):
+  quatro robôs de lata na grade nativa de 48×48, feitos em código, no formato dos personagens novos: o servidor manda o sprite, e a
+  página não tem desenho só deles. O chassi é um só, e a build se lê pela silhueta da ferramenta: a tampa de panela, a luva na mola,
+  a Estrela na antena e a sombrinha. O uniforme não muda de lado: quem diz o lado é o anel no chão.
 - **O treinador do campo, o Professor Apito** (19/11/2026, `petCoach`, `PET_COACH`, `PET_FIGURES`; a lore em
   `docs/bichinho-lore/personagens/professor-apito.md`): de pé, uns 13×26 a partir do pé, no
   tamanho do bichinho adulto; o boné vermelho com a aba, o agasalho azul com a faixa branca na cintura, o apito amarelo

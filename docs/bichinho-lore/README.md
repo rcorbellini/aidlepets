@@ -63,6 +63,7 @@ A lore se escreve quando a coisa for trabalhada, não toda de uma vez: um arquiv
 - `itens/elixires.md`: os três elixires do boticário (o do avesso, o do molde e o do esquecimento), cada um com o seu frasco.
 - `personagens/mestra-agulha.md`: a Mestra Agulha, do ateliê da feira (a barraca que cresce do 1 ao 10).
 - `personagens/professor-apito.md`: o Professor Apito, o treinador do campo (o Validar ataque e o Validar defesa).
+- `personagens/tampinhas.md`: os Tampinhas, os quatro robôs reservas do Torneio dos Trios.
 - `lugares/trilha-da-mata.md`: a Trilha da mata, a expedição de perto.
 - `lugares/ruinas-antigas.md`: as Ruínas antigas, a expedição do platô (as cartas entalhadas na pedra).
 - `lugares/ilha-distante.md`: a Ilha distante e o mar até ela, a expedição da noite.

@@ -162,7 +162,7 @@ def pending(con: sqlite3.Connection, user_id: int) -> dict:
         data = json.loads(r["data"])
         here = out.setdefault(r["place"], {"defense": None, "bosses": [], "bags": [], "prizes": []})
         if r["kind"] == "liga":
-            here["prizes"].append({"tier": _tier(con, user_id, data), "cup": bool(data.get("trophies"))})
+            here["prizes"].append({"tier": _tier(con, user_id, data), "cup": bool(data.get("trophies")), **({"trios": True} if "trios" in data else {})})
         elif r["kind"] == "trouxa":
             here["bags"].append({"tier": _tier(con, user_id, data)})
         elif r["kind"] == "defesa":
@@ -226,7 +226,7 @@ def open_place(con: sqlite3.Connection, user_id: int, place: str, now: float, ch
         found = {"kind": r["kind"], "at": r["at"], "until": r["updated"], "tier": tier, **_things(con, user_id, data, now),
                     **{k: data[k] for k in ("from", "to", "levels", "bosses", "best0", "boss", "label", "grade", "share", "place_rank",
                                             "of", "combos", "helper", "repeat", "queen", "trip", "pet", "lines", "guard", "days", "trophies",
-                                            "streak", "bros", "present", "egg_chance", "egg_rarity", "legend", "night", "heads", "fell", "reunion_queen", "offering",
+                                            "streak", "bros", "present", "egg_chance", "egg_rarity", "legend", "night", "trios", "heads", "fell", "reunion_queen", "offering",
                                             "egg_warm", "egg_hatched", "ruptura") if k in data}}
         if r["kind"] == "reuniao" and "rslot" in data:
             from . import petreunion

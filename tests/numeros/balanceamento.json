@@ -7424,6 +7424,44 @@
   1.9,
   2.2
  ],
+ "pettrios.ACTIVE_DAYS": 7,
+ "pettrios.BACK": 691200.0,
+ "pettrios.BOT_EVEN": 0.35,
+ "pettrios.BOT_GEAR": [
+  25,
+  6000
+ ],
+ "pettrios.BOT_START": {
+  "gear": 100,
+  "level": 20
+ },
+ "pettrios.BOT_TRAIN": {
+  "arcano": {
+   "inteligencia": 2.0
+  },
+  "golpe": {
+   "forca": 2.0
+  },
+  "suporte": null,
+  "tanque": {
+   "defesa": 1.0,
+   "vida": 1.0
+  }
+ },
+ "pettrios.CLOSE": 7200.0,
+ "pettrios.DAY": 3,
+ "pettrios.DUEL_POINTS": 1,
+ "pettrios.EVERY": 7200.0,
+ "pettrios.FROM": 1799340000.0,
+ "pettrios.HOUR": 13,
+ "pettrios.OPEN": 172800.0,
+ "pettrios.ROUNDS": 5,
+ "pettrios.SLOTS": 3,
+ "pettrios.STAY": 28800.0,
+ "pettrios.TZ": -3,
+ "pettrios.WARN": 3600.0,
+ "pettrios.WEEK": 604800.0,
+ "pettrios.WIN_POINTS": 1,
  "petunique.STRENGTH": 1.5,
  "petunique.UNIQUES": {
   "botas_carapaca": {
