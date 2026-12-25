@@ -70,7 +70,7 @@ def mix(pic, hit, colour, k):
 def tones(art, zone):
     """O escuro, o meio e o claro que a própria pintura usou naquela água."""
     cells = art[zone].astype(int)
-    order = np.argsort(cells.sum(1))
+    order = np.argsort(cells.sum(1), kind="stable")
     return [cells[order[int(len(order) * at)]] for at in (0.06, 0.6, 0.97)]
 
 
