@@ -16,3 +16,4 @@ Cardline.
 - **A produção, a virada e o ensaio:** `docs/operacao.md`, seção "O aidlepets na produção".
 - **Os bots:** jogam pelo token do escopo `bichinho`, no aidlepets.com ou no endereço de antes do Cardline (o túnel traz as
   rotas do bichinho para cá). O contrato está em `GET /api/pet/openapi` e no `docs/openapi-bichinho.json`.
+- **O relógio:** o app do Amazfit GTR Mini, em [`relogio/`](relogio/README.md).
