@@ -137,7 +137,10 @@ bom e a bronca logo depois de uma teima (até {_h(pet.JUDGE)} depois) são o que
 ### A saúde
 {bands}
 
-Ele adoece com fome e com tristeza (alegria abaixo de {_n(pet.SAD)}). **Doente e com fome, ele morre.** O remédio
+Ele adoece com fome, com tristeza (alegria abaixo de {_n(pet.SAD)}) e **no lugar do elemento que vence o dele**: a Brasa na Gruta,
+a Folha no Vulcão. Lá a saúde cheia acaba em {_n(pet.WORN / pet.DAY)} dias, mesmo com a comida e a alegria cheias, e ele não sara: leve-o
+para outro lugar. O cartão do lugar no mapa avisa (**Tira saúde**). Em casa e no lugar do elemento dele, ele sara mais
+depressa. **Com a saúde no zero, ele morre.** O remédio
 comum devolve {_n(pet.REMEDY)} de saúde. O Boticário vende até {_n(pet.MED_DAY)} comuns por dia e tem uma cota
 separada de {_n(pet.MED_DAY)} compras para o remédio forte e o tônico juntos. A segunda compra de cada cota custa o dobro.
 No nível {_n(petshop.MED_EXTRA_LEVEL)} do Boticário, cada cota ganha uma terceira compra, pelo triplo da segunda

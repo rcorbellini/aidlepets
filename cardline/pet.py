@@ -524,7 +524,7 @@ def weather_feel(state: dict, element: str | None, w: str) -> int:
     birth = state.get("birth") or {}
     own = 1 if birth.get("likes") == w else -1 if birth.get("hates") == w else 0
     return max(-1, min(1, weather_like(element, w) + own))
-CAUSES = {"fome": "de fome", "tristeza": "de tristeza", "velhice": "de velhice"}
+CAUSES = {"fome": "de fome", "tristeza": "de tristeza", "desgaste": "de desgaste", "velhice": "de velhice"}  # o desgaste é o do lugar (`wears`)
 
 
 LIVE = "retired_at IS NULL AND stash IS NULL"  # o bichinho ativo: nem no salão, nem na reserva
@@ -624,6 +624,13 @@ def edge(mine: str | None, theirs: str | None) -> int:
         return 0
     gap = (WHEEL.index(theirs) - WHEEL.index(mine)) % len(WHEEL)
     return 1 if gap in (1, 2) else -1 if gap in (4, 5) else 0
+
+
+def wears(place: str, element: str | None) -> bool:
+    """O lugar tira a saúde dele: o elemento de lá vence o que lidera nele (o Vulcão desgasta quem é da Folha). A regra é de
+    11/11/2026; a página, o aviso e o contrato leem daqui, para contar a quem joga (a issue 130)."""
+    el = PLACES.get(place, {}).get("element")
+    return bool(el) and edge(el, element) > 0
 
 
 def taste(seed: int, element: str, item: str) -> float:
@@ -1021,7 +1028,7 @@ def advance(state: dict, now: float, element: str = "neutro") -> dict:
     joy_k = (.6 if state["place"] == "praca" else 1.0) * (.8 if element == "sombra" else 1.0) * (1.2 if state.get("style") == "mimado" else 1.0) * fx["joy"] / JOY_SPAN
     rest_k = (1.25 if home else 1.0) * (1.3 if element == "raio" else 1.0) * fx["rest"]
     ill_k = .8 if element == "rocha" else 1.0
-    hostile = bool(place.get("element")) and edge(place["element"], element) > 0  # o Vulcão desgasta quem é da Folha
+    hostile = wears(state["place"], element)  # o Vulcão desgasta quem é da Folha
     kin = place.get("element") == element  # no lugar do elemento dele, ele sara mais depressa
     t, end = state["at"], now
     start = t
@@ -1060,7 +1067,7 @@ def advance(state: dict, now: float, element: str = "neutro") -> dict:
             state["span"] += dt * fx["age"]
         t += dt
         if state["health"] <= 0:
-            state["dead"] = {"at": t, "cause": "fome" if state["food"] <= 0 else "tristeza"}
+            state["dead"] = {"at": t, "cause": "fome" if state["food"] <= 0 else "desgaste" if hostile and not sad else "tristeza"}
         elif t >= state["born"] + state["span"]:
             state["dead"] = {"at": t, "cause": "velhice"}
     stay = state["stay"]
@@ -2313,7 +2320,7 @@ def _sweep(con: sqlite3.Connection, now: float | None = None) -> int:
         if not state["dead"]:
             old = (now - state["born"]) > WARN_AGE * state["span"]
             checks = (("fome", state["food"] < WARN_FOOD, f"{name} está com fome. Sem comida ele adoece."),
-                      ("doente", state["health"] < WARN_HEALTH, f"{name} está doente. Comida, carinho e um remédio o salvam."),
+                      ("doente", state["health"] < WARN_HEALTH, ill_text(row, state).format(n=name)),
                       ("velho", old, f"{name} está velhinho: restam poucos dias com ele."))
             warn = dict(state["warn"])
             for key, on, text in checks:
@@ -3327,6 +3334,14 @@ def mind(row: sqlite3.Row, state: dict, now: float) -> dict:
     return out
 
 
+def ill_text(row: sqlite3.Row, state: dict) -> str:
+    """A saúde baixa em palavras (o aviso e a fala dele): o que fazer. No lugar que tira a saúde dele, comida e carinho não
+    bastam: lá ele não sara, e o conselho é sair."""
+    if wears(state["place"], lead(row, state)[0]):
+        return f"{{n}} está doente, e {petdefense.IN[state['place']]} ele não sara: o elemento de lá vence o dele. Leve-o para outro lugar."
+    return "{n} está doente: precisa de comida, de carinho e de um remédio."
+
+
 def mood(con: sqlite3.Connection, row: sqlite3.Row, state: dict, now: float) -> dict:
     """O que ele está fazendo agora (a pose e a frase) e a atividade da rede que deu nisso."""
     working = _working(con, row["user_id"])
@@ -3348,8 +3363,8 @@ def mood(con: sqlite3.Connection, row: sqlite3.Row, state: dict, now: float) -> 
     if cause is None and like and express in ("passeia", "festeja", "murcha", None):  # nada mais forte: o que ele acha do tempo
         art = "a" if w in ("chuva", "tempestade", "neve", "nevoa") else "o"
         text = f"{{n}} adora {art} {WEATHERS[w].lower()}." if like > 0 else f"{{n}} não gosta d{art} {WEATHERS[w].lower()}."
-    if state["health"] < WARN_HEALTH and express not in ("murcha",):
-        text = "{n} está doente: precisa de comida, de carinho e de um remédio."
+    if state["health"] < WARN_HEALTH and (express != "murcha" or wears(state["place"], lead(row, state)[0])):  # murcho, a frase já diz que ele está doente
+        text = ill_text(row, state)
     elif state["food"] <= 0:
         text = "{n} está faminto: sem comida ele adoece."
     return {"express": express, "pose": POSE[express], "text": text.format(n=row["name"], run=working[0] if working else ""),
@@ -4053,6 +4068,8 @@ def view(con: sqlite3.Connection, owner_id: int, viewer: auth.User, now: float |
         pet["places"] = [{"key": k, "label": p["label"], "short": p.get("short", p["label"]), "text": p["text"], "here": k == place,
                           "min": p.get("min"), "locked": locked_for(state, k) and not (visit := petdefense.event_open(con, k, now)),
                           "visit": locked_for(state, k) and visit, "region": bool(p.get("region")), "found": k in state.get("found", []),
+                          # em quantos dias a saúde cheia acaba ali, se o lugar o desgasta (a Rocha adoece mais devagar)
+                          "wears": round(WORN / DAY / (.8 if first == "rocha" else 1.0)) if wears(k, first) else None,
                           "monsters": [m["label"] for m in petdefense.MONSTERS.values() if m.get("region") == k],
                           "boss": petdefense.BOSSES[k]["label"] if p.get("region") and k in petdefense.BOSSES else None,
                           "live_boss": live.get(k), "reunion": reunion if reunion and reunion["place"] == k else None,

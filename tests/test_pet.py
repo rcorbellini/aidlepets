@@ -863,6 +863,14 @@ def test_the_bars_ask_for_care_and_the_coins_are_worth_more(settings, people):
             con.execute("UPDATE pets SET element = 'folha' WHERE id = ?", (pid,))
         health[place] = pet.view(con, boss.id, boss, now=T0 + 12 * HOUR)["pet"]["needs"]["health"]
     assert health["vulcao"] < 80 < health["praca"] < health["bosque"]
+    # e quem joga fica sabendo (a issue 130): o cartão do lugar, a fala dele e o aviso dizem que é o lugar, não a tristeza
+    places = {x["key"]: x["wears"] for x in pet.view(con, boss.id, boss, now=T0 + 12 * HOUR)["pet"]["places"]}
+    assert places["vulcao"] == pet.WORN / pet.DAY and places["praca"] is None and places["bosque"] is None
+    patch_state(con, pid, food=100.0, joy=100.0, health=pet.WARN_HEALTH + 1, place="vulcao", at=T0, warn={})
+    assert pet.sweep(con, T0 + 12 * HOUR) == 1 and "no Vulcão ele não sara" in notes(con, boss.id)[-1]
+    assert "Leve-o para outro lugar" in pet.view(con, boss.id, boss, now=T0 + 12 * HOUR)["pet"]["mood"]["text"]
+    worn = pet.advance(state_of(con, pid) | {"food": 100.0, "joy": 100.0, "health": 1.0, "at": T0}, T0 + 6 * HOUR, "folha")
+    assert worn["dead"]["cause"] == "desgaste"  # com comida e alegria, foi o lugar
     # o mesmo carinho repetido enjoa por um tempo
     patch_state(con, pid, joy=40.0, place="rancho", at=T0, habit={})
     pet.act(con, boss.id, "carinho", "cafune", now=T0)

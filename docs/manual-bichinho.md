@@ -75,7 +75,10 @@ bom e a bronca logo depois de uma teima (até 10 minutos depois) são o que mais
 - **Abatido** (saúde a partir de 30): 25% menos experiência e 10% menos força na luta.
 - **Doente** (saúde a partir de 0): metade da experiência, a defesa pela metade e não luta.
 
-Ele adoece com fome e com tristeza (alegria abaixo de 20). **Doente e com fome, ele morre.** O remédio
+Ele adoece com fome, com tristeza (alegria abaixo de 20) e **no lugar do elemento que vence o dele**: a Brasa na Gruta,
+a Folha no Vulcão. Lá a saúde cheia acaba em 8 dias, mesmo com a comida e a alegria cheias, e ele não sara: leve-o
+para outro lugar. O cartão do lugar no mapa avisa (**Tira saúde**). Em casa e no lugar do elemento dele, ele sara mais
+depressa. **Com a saúde no zero, ele morre.** O remédio
 comum devolve 40 de saúde. O Boticário vende até 2 comuns por dia e tem uma cota
 separada de 2 compras para o remédio forte e o tônico juntos. A segunda compra de cada cota custa o dobro.
 No nível 8 do Boticário, cada cota ganha uma terceira compra, pelo triplo da segunda

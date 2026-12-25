@@ -1347,7 +1347,7 @@
         "description": "onde está"
        },
        "places": {
-        "description": "os lugares, abertos ou não, com a defesa de cada um; `horn`, se a Trombeta do Desafiante toca ali (a ação `trombeta`, com o ativo no lugar)"
+        "description": "os lugares, abertos ou não, com a defesa de cada um; `wears`, em quantos dias a saúde cheia dele acaba ali, quando o elemento do lugar vence o dele (lá ele não sara; nulo, o lugar não tira saúde); `horn`, se a Trombeta do Desafiante toca ali (a ação `trombeta`, com o ativo no lugar)"
        },
        "raising": {
         "description": "a criação (só para o dono): o mimo (`spoil`) e o respeito (`respect`), de 0 a 100; o jeito que saiu ou, até o nível `at`, o que sairia hoje (`style`, `label`, `locked`) e o vizinho quando faltam poucos pontos (`near`); os cortes (`wild`: o vínculo abaixo do qual sai Arisco; `gap`: a diferença que dá Dengoso ou Disciplinado)"

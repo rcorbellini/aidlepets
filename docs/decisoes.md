@@ -3497,3 +3497,15 @@ Eastward, recusou a primeira rodada desenhada por código ("ficou bem inferior")
   ainda não tem desenho; e a capa do site ainda é o Bosque antigo. O dono (25/12/2026): "deixa anotado, vamos pegar depois esses pontos".
   Estão na bíblia, em "Para depois dos cenários pintados".
 - **As peças do zip da Praça** (30 imagens, de 30/11/2026) saíram do repositório: a Praça pintada não as usa. O dono: "sim".
+
+## O que o jogo diz e o que ele faz (24/12/2026, a auditoria pedida pelo dono)
+
+O dono: "procure por algo que é pra ser de uma forma e é informado que funciona dessa forma mas isso só funciona em determinada
+situação ficando inconsistente". A lista inteira está na issue 130. Aqui ficam só os pontos que mudaram o código, no menor conserto
+de cada um. Nenhum deles mexe em número de equilíbrio.
+
+- **O lugar que tira a saúde passa a avisar.** A regra é a de 11/11/2026 e não mudou: no lugar do elemento que vence o de quem
+  lidera, a saúde acaba em oito dias, e lá ele não sara. O que faltava era contar: nenhum texto dizia, e quem morria disso com a
+  comida e a alegria cheias aparecia como morto "de tristeza". Agora o cartão do lugar traz a etiqueta **Tira saúde**, a fala dele e o
+  aviso mandam sair de lá, e a causa é "de desgaste". A conta é uma só (`pet.wears`): o tempo, a página, o aviso e o contrato leem
+  dela.

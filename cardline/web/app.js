@@ -14221,6 +14221,11 @@ $('#home-bichinho').addEventListener('click', async ev => {
   }
 });
 
+function petHealthNote(p, cls, tip = '') {  // a faixa da saúde em palavras; no lugar que tira a saúde dele (`places[].wears`), o conselho é sair, e não a comida
+  if (!p.health_band?.text) return '';
+  const worn = !p.trip && (p.places || []).some(x => x.here && x.wears);
+  return `<p class="${cls}"><b>${esc(p.health_band.label)}:</b> ${esc(p.health_band.text)}.${worn ? ' Este lugar tira a saúde dele: leve-o para outro.' : tip}</p>`;
+}
 function petUnderHtml(d) {  // embaixo da cena: a frase, as barras e o menu
   const p = d.pet, pick = p.scene.others.find(o => o.id === PET.pick);
   const picked = pick ? `<div class="petpick"><span class="petpickname"><b>${esc(pick.name)}</b><small>${petSpans([`de ${petOwner(pick.owner)}`, ...petLine(pick)])}</small></span>
@@ -14233,7 +14238,7 @@ function petUnderHtml(d) {  // embaixo da cena: a frase, as barras e o menu
     ${p.fight_block ? `<p class="kvnote">${esc(p.fight_block)}</p>` : ''}` : '';
   return `${petChatActive() && !PET.say ? petChatLine() : `<p class="petsay${PET.say ? ' response' : ''}" role="status">${esc(PET.say || p.mood.text)}</p>`}${picked}
     <div class="petneeds">${petMeter('Comida', p.needs.food)}${petMeter('Alegria', p.needs.joy)}${petMeter('Energia', p.needs.energy)}${petMeter('Saúde', p.needs.health)}</div>
-    ${p.health_band?.text ? `<p class="kvnote petcommon"><b>${esc(p.health_band.label)}:</b> ${esc(p.health_band.text)}. O energético tira saúde; comida, alegria e remédio devolvem.</p>` : ''}
+    ${petHealthNote(p, 'kvnote petcommon', ' O energético tira saúde; comida, alegria e remédio devolvem.')}
     ${petXpHtml(p, d.mine)}
     ${visit}${d.mine ? petDockHtml(p) : ''}`;
 }
@@ -14253,7 +14258,7 @@ function petTallUnderHtml(d) {  // o painel preso embaixo da cena em pé (celula
       <span class="petstatbar" role="meter" aria-label="Experiência: ${nint(done)} de ${nint(span)}" aria-valuemin="0" aria-valuemax="${span}" aria-valuenow="${done}"><i style="width:${(done / span * 100).toFixed(1)}%"></i></span>` : ''}${learn}
       ${infoBtn(`${petSpans([p.stage_label, ...(p.kind ? [p.kind] : []), petElement(p)]).replace(/<[^>]+>/g, '')} · ${p.rarity_label}. Cuide, treine e explore com o seu bichinho.`, 'Sobre o Bichinho')}</div>
     <div class="petneeds">${petMeter('Comida', p.needs.food)}${petMeter('Alegria', p.needs.joy)}${petMeter('Energia', p.needs.energy)}${petMeter('Saúde', p.needs.health)}</div>
-    ${p.health_band?.text ? `<p class="pettallnote"><b>${esc(p.health_band.label)}:</b> ${esc(p.health_band.text)}.</p>` : ''}</div>`;
+    ${petHealthNote(p, 'pettallnote')}</div>`;
 }
 function petTallSideHtml(d) {  // o cartão do lado da cena em pé (computador): o lugar e a defesa, a hora e as moedas, o bichinho e os botões
   const p = d.pet;
@@ -16025,6 +16030,8 @@ function petMapCardHtml(p) {  // o lugar escolhido: o que tem lá, o tempo, a de
   if (x.text) chip('sobre', 'lugares', 'Sobre', x.text);
   if (w) chip('tempo', '', `${w.label}${w.like > 0 ? ' ♥' : w.like < 0 ? ' ✕' : ''}`,
     `Agora: ${w.label.toLowerCase()}${w.like > 0 ? `, que ${p.name} adora` : w.like < 0 ? `, de que ${p.name} não gosta` : ''}.`);
+  if (x.wears) chip('desgaste', 'bronca', 'Tira saúde',  // o elemento do lugar vence o dele (`pet.wears`): sem o aviso, parecia tristeza (a issue 130)
+    `O elemento daqui vence o de ${p.name}: a saúde dele cai neste lugar, mesmo com comida e alegria, e não volta sozinha. Cheia, ela acaba em ${nint(x.wears)} dias.`);
   if (PET_OF[key]) chip('defesa', 'alvo', x.best ? `Nível ${nint(x.best)}` : 'Sem recorde',
     `${x.map_type ? `${PET_MAP_TYPES[x.map_type][0]}: ${PET_MAP_TYPES[x.map_type][1]} ` : ''}${x.best ? `Defesa: recorde no nível ${nint(x.best)}.` : 'Defesa: nenhum nível ainda.'}`);
   const live = x.live_boss;
