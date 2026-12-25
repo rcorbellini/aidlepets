@@ -1562,6 +1562,14 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
 - **Onde:** no pino, no cartão do destino e na ficha, só na Semana do Natal (`PET_LOOT_ART.trouxa` escolhe). O brilho continua o
   do melhor que tem dentro. O ícone `trouxa` das listas não muda: ele quer dizer "expedição", não o prêmio.
 
+### O Grinch (25/12/2026)
+
+- **O desenho** (`petGrinchArt`, em `petnatal.js`): esculpido em 40×40, maior que todo monstrinho: o pelo verde, o gorro torto, o
+  casaco vermelho, os olhos amarelos e o saco nas costas. Dois quadros de passo e dois de provocação, com o saco no chão.
+- **O destaque enquanto nada pega nele:** o escuro em volta, o facho de luz e a bolha de ouro, que pisca no último segundo e meio.
+  Depois, os cinco quadrados vermelhos em cima dele são os acertos que faltam. Pego, os presentes voam.
+- Com "reduzir movimento", ele e a bolha ficam parados.
+
 ### O presente do primeiro Natal (24/12/2026)
 
 - **O baú de presente** (`petXmasTrunk`, 34×32): a arca de tampa abaulada, e não a caixa dos outros presentes. O papel é vermelho

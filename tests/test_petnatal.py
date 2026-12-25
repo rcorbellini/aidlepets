@@ -1,13 +1,14 @@
 """A Semana do Natal (`petnatal`): quando ela é, o registro de cada dia na agenda, o presente de graça e a página."""
 import re
 from collections import Counter
+import json
 from datetime import datetime
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
-from cardline import auth, db, pet, petagenda, petarms, petgear, petlook, petnatal, petsessions
+from cardline import auth, db, pet, petagenda, petarms, petdefense, petgear, petlive, petlook, petnatal, petsessions
 from cardline.config import Settings
 from cardline.server import create_app
 
@@ -143,3 +144,113 @@ def test_no_page_script_redeclares_a_function_of_another():
     names = Counter(n for f in WEB.glob("*.js") if f.name != "sw.js"
                     for n in set(re.findall(r"^(?:async )?(?:function|const|let) (\w+)", f.read_text(), re.M)))
     assert not [n for n, k in names.items() if k > 1]
+
+
+# --- o Grinch (25/12/2026, a sugestão #85) ---------------------------------------------------------
+
+def fighter_of(con, uid: int, place: str, now: float) -> dict:
+    row, state = pet._living(con, uid, now)
+    return petdefense.fighter(row, state, None, now, True, place) | {"awake": True}
+
+
+def defender(con, now: float, place: str = "praca", name: str = "Ana"):
+    """Uma conta com um bichinho acordado e bem cuidado na defesa do lugar."""
+    u = auth.upsert_user(con, f"{name.lower()}@teste.dev", name)
+    pid = pet.hatch(con, u.id, None, f"Bicho de {name}", now=now)
+    state = json.loads(con.execute("SELECT state FROM pets WHERE id = ?", (pid,)).fetchone()[0])
+    state |= dict(food=90.0, energy=100.0, joy=90.0, spoil=80.0, respect=80.0, place=place)
+    with con:
+        con.execute("UPDATE pets SET state = ?, place = ? WHERE id = ?", (json.dumps(state), place, pid))
+        petdefense.arrive(con, u.id, place, now)
+    return u, pid
+
+
+def test_the_grinch_comes_once_in_each_defense_window_of_the_christmas_week():
+    L, start = petdefense.LEVEL_TIME, petnatal.week(2026)[0]
+    first = (int(start // L) // petnatal.GRINCH_EVERY + 1) * petnatal.GRINCH_EVERY
+    for place in ("praca", "forte"):
+        for w in range(20):
+            window = [petnatal.grinch(place, (first + w * petnatal.GRINCH_EVERY + i) * L) for i in range(petnatal.GRINCH_EVERY)]
+            assert sum(g is not None for g in window) == 1
+    after = petnatal.week(2026)[1]
+    assert not any(petnatal.grinch("praca", after + i * L) for i in range(100))
+
+
+@pytest.mark.parametrize("place", ["praca", "forte"])
+@pytest.mark.parametrize("level", [1, 400])
+def test_the_grinch_is_untouchable_then_falls_in_a_few_hits_at_any_defense_level(world, place, level):
+    _, con = world
+    now = ts("2026-12-25T12:00")
+    u, _ = defender(con, now, place)
+    f = fighter_of(con, u.id, place, now)
+    plain = petdefense.simulate(place, level, [f], True, seed="x", shared=True)
+    res = petdefense.simulate(place, level, [f], True, seed="x", shared=True, grinch={"t": 1.0, "lane": 3})
+    assert "grinch" not in plain and not [m for m in plain["tracks"] if m["kind"] == "grinch"]
+    who, = [m for m in res["tracks"] if m["kind"] == "grinch"]
+    hits = [s for s in res["shots"] if s[2] == who["id"]]
+    assert res["grinch"] == who["fate"] == "caiu" and len(hits) == petnatal.GRINCH_HITS
+    assert who["safe"] == 1.0 + petnatal.GRINCH_SAFE and min(s[0] for s in hits) >= who["safe"]
+    others = [m for m in res["tracks"] if m["kind"] != "grinch"]
+    assert min(m["keys"][0][0] for m in others) >= who["end"] - petdefense.DT  # a leva espera ele sair de cena
+    assert res["monsters"] == plain["monsters"] and not [b for b in res["bites"] if b[1] == who["id"]]  # fora da conta, e não morde
+    assert petdefense.simulate(place, level, [f], False, seed="x", shared=True, grinch={"t": 1.0, "lane": 3})["grinch"] == "caiu"
+
+
+def test_the_grinch_nobody_hits_runs_away_and_the_defense_does_not_count_it(world):
+    _, con = world
+    now = ts("2026-12-25T12:00")
+    u, _ = defender(con, now)
+    f = fighter_of(con, u.id, "praca", now) | {"dmg": 0.0}
+    res = petdefense.simulate("praca", 1, [f], True, seed="x", shared=True, grinch={"t": 1.0, "lane": 3})
+    assert res["grinch"] == "fugiu" and res["kills"] + res["leaks"] <= res["monsters"]
+
+
+@pytest.mark.parametrize("walled", [False, True])
+def test_the_grinch_sack_goes_to_every_account_of_the_defense_room(world, monkeypatch, walled):
+    """O fio inteiro: a rodada sorteada, a sala, o fechamento e o bolso; também na sala parada no muro."""
+    _, con = world
+    L = petdefense.LEVEL_TIME
+    now = (int(ts("2026-12-25T12:00") // L) + 1) * L
+    monkeypatch.setattr(petnatal, "grinch", lambda place, t0: {"t": 1.0, "lane": 3} if t0 == now + L else None)
+    people = [defender(con, now, name=n)[0] for n in ("Ana", "Bia")]
+    petdefense.view(con, people[0], now + 1)
+    if walled:  # todos no muro: a sala segura sem lutar
+        key = ",".join(str(r[0]) for r in con.execute("SELECT id FROM pets ORDER BY id"))
+        with con:
+            for u in people:
+                d = petdefense.load(con, u.id, "praca", now)
+                d["level"], d["best"] = 300, 299
+                d["state"]["fail"] = [300, key, int((now + L) // L)]
+                petdefense.store(con, d, now)
+        monkeypatch.setattr(petlive, "_close_waves", keep_wall(petlive._close_waves, key))
+    seen = petdefense.view(con, people[0], now + L + 5)["defense"]["replay"]
+    assert [m["kind"] for m in seen["tracks"]].count("grinch") == 1 and seen["grinch"] == "caiu" and bool(seen.get("held")) == walled
+    for u in people:
+        before = pet._living(con, u.id, now)[1]["items"]
+        out = petdefense.view(con, u, now + 2 * L + 1)["defense"]
+        after = pet._living(con, u.id, now + 2 * L + 1)[1]["items"]
+        gift = petnatal.grinch_gift(u.id, "praca", now + 2 * L)
+        assert len(gift) == 2 and set(gift) & set(pet.RARE_OF.values()) and set(gift) & {"acai", "remedio"}
+        assert all(after.get(k, 0) >= before.get(k, 0) + n for k, n in gift.items())
+        assert set(gift) <= {i["key"] for i in out["away"]["items"]}
+        lines = [r[0] for r in con.execute("SELECT text FROM pet_events WHERE user_id = ? AND text LIKE '%Grinch%'", (u.id,))]
+        assert len(lines) == 1 and "foi pego" in lines[0]
+        petdefense.view(con, u, now + 2 * L + 2)  # olhar de novo não paga de novo
+        assert pet._living(con, u.id, now + 2 * L + 2)[1]["items"] == after
+
+
+def keep_wall(real, key):
+    """A primeira rodada do teste foi aberta antes do muro: o fechamento dela não o derruba."""
+    def close(con, F, row, a, res):
+        out = real(con, F, row, a, res)
+        for r in con.execute("SELECT user_id FROM pet_defense WHERE place = 'praca'").fetchall():
+            d = petdefense.load(con, r[0], "praca", row["t0"])
+            d["level"], d["state"]["fail"] = 300, [300, key, petlive.index(F, row["t0"]) + 1]
+            petdefense.store(con, d, row["t0"])
+        return out
+    return close
+
+
+def test_the_grinch_page_draws_him_out_of_the_wave_count():
+    app, art = (WEB / "app.js").read_text(), (WEB / "petnatal.js").read_text()
+    assert "if (m.kind === 'grinch') { petGrinchScene(" in app and "function petGrinchScene(" in art
