@@ -533,6 +533,8 @@ guaraná. De 10 em 10 níveis vem o **chefão da defesa**, que dá item.
   O limite começa em {petdefense.HUNT_LIMIT} e usa a maior Defesa equipada entre os bichinhos de pé. Cada vaga a mais custa
   mais Defesa. Com 10 mil, o limite é {petdefense.hunt_limit(10_000, 100)}. Nas levas menores, vale no máximo metade da leva
   prevista. No Forte, cada monstrinho que chega tira vida do Ovo, e passa se sobrar vida.
+- **As vidas a mais** de algumas escolhas únicas e itens de tanque são do Ovo, e só no Forte. Na Arena e contra os chefões,
+  cada uma vira {_pct(petarena.LIFE_K)} de vida do bichinho. Nos lugares de caça, elas não contam.
 - **O muro:** quando a sala não passa do seu nível, você **segura o recorde** e continua rendendo um pouco, e a sala desce
   para o próximo nível. Ela tenta o seu de novo quando muda quem está nela e, com a mesma sala, a cada
   {petdefense.WALL_RETRY} rodadas, para o treino e o item novo valerem.

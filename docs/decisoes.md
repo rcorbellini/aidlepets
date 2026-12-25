@@ -3512,3 +3512,7 @@ de cada um. Nenhum deles mexe em número de equilíbrio.
 - **O doente luta, e o texto agora diz onde.** A Ficha dizia "a defesa pela metade e não luta". A regra: ele defende e vai ao chefão com
   metade da força, e só não entra na Arena nem em desafio. O aviso e a fala dele usam o nome da faixa da Ficha: "abatido" de 30 a 69,
   "doente" abaixo de 30 (o sino chamava de doente desde os 50). Tirar o doente da luta dos chefões fica para o dono.
+- **As vidas a mais dizem onde valem.** "Vidas a mais no Primeiro Ovo" (Guarda, Colosso, Titã, Montanha, Muralha viva) e "vidas do
+  cristal" (o conjunto do Forte e quatro únicos, com o nome antigo) só são do Ovo no Forte, o único lugar em que ele tem vidas. Na
+  Arena e contra os chefões cada uma já virava 1,5% de vida do bichinho, sem o texto contar, e nos doze lugares de caça não faz
+  nada. Só o texto mudou; dar a elas um efeito na caça fica para o dono.

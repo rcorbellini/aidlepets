@@ -2847,6 +2847,23 @@ def test_the_reach_never_covers_the_screen_but_the_talent_still_counts():
         assert f(plain | {"talents": ["aguia"]})["reach"] > f(plain)["reach"] * 1.1
 
 
+def test_the_extra_lives_say_where_they_count():
+    """A issue 130: "vidas a mais no Primeiro Ovo" só são do Ovo no Forte; na Arena e contra os chefões viram vida dele, e na caça
+    não fazem nada. O texto de cada escolha e item diz isso, e a ficha confere."""
+    row = {"id": 1, "user_id": 1, "name": "A", "element": "rocha", "seed": 7}
+    st = pet._fresh(dict.fromkeys(pet.STATS, 300), T0, 60) | WELL
+    item = [{"id": 1, "kind": "elmo", "shape": 0, "rarity": "lendario", "level": 40, "element": None, "seed": 3, "pet_id": 1, "effect": "muralha"}]
+    bare = [item[0] | {"effect": None}]
+    k = 1 + petarena.LIFE_K * petgear.EFFECTS["muralha"]["mod"]["lives"]
+    for sheet in (lambda i: petarena.fighter(row, st, i, T0), lambda i: petreunion.brawler(row, st, i, T0, "praca", False)):
+        assert sheet(item)["hp_max"] == pytest.approx(sheet(bare)["hp_max"] * k, rel=.01)
+    for place in petdefense.SURVIVAL:
+        assert petdefense.fighter(row, st, item, T0, True, place)["hp"] == petdefense.fighter(row, st, bare, T0, True, place)["hp"]
+    told = [o["text"] for m in petpower.PATHS.values() for o in m["options"].values() if o["mod"].get("lives")]
+    assert len(told) == 4 and all(petpower.LIVES_WHERE in t for t in told + [petgear.EFFECTS["muralha"]["text"], petgear.mod_text({"lives": 2})])
+    assert petgear.mod_text({"lives": 2}, "pve") == "+2 vidas do Ovo (só no Forte)"
+
+
 def test_the_single_fighter_is_the_only_motor_and_the_contexts_differ_only_by_named_profile_fields(tmp_path):
     """O motor único (10 a 14/12/2026, docs/bichinho-motor-unico.md): a defesa, a arena e os chefões montam o bichinho pelo
     lutador (`petfighter`), e os motores de antes saíram (o dono: "quanto mais tempo ficar motor divergente, mais chance de

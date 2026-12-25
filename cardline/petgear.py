@@ -30,7 +30,7 @@ import random
 import sqlite3
 from datetime import datetime
 
-from . import petarms, petunique
+from . import petarms, petpower, petunique
 
 STATS = ("vida", "forca", "inteligencia", "destreza", "velocidade", "defesa")
 STAT_LABELS = {"vida": "vida", "forca": "força", "inteligencia": "inteligência", "destreza": "destreza",
@@ -63,7 +63,7 @@ EFFECTS = {
                "mod": {"dmg": 1.25, "splash": 1.25}},
     "tormenta": {"label": "Olho da tormenta", "rarity": "lendario", "text": "Bate 20% mais rápido e o poder sai um golpe antes.",
                  "mod": {"rate": 1.2, "every": -1}},
-    "muralha": {"label": "Muralha viva", "rarity": "lendario", "text": "Quatro vidas a mais no Primeiro Ovo, e a lentidão em volta dele dobra (na defesa, só no movimento; na arena, no movimento e no ataque).",
+    "muralha": {"label": "Muralha viva", "rarity": "lendario", "text": "Quatro vidas a mais " + petpower.LIVES_WHERE + ", e a lentidão em volta dele dobra (na defesa, só no movimento; na arena, no movimento e no ataque).",
                 "mod": {"lives": 4, "slow": 2.0}},
     "gemeo": {"label": "Golpe gêmeo", "rarity": "lendario", "text": "Um golpe em cada quatro sai dobrado, e dez pontos a mais de crítico.",
               "mod": {"double": .25, "crit": .1}},
@@ -212,7 +212,7 @@ def mod_text(mod: dict, ctx: str | None = None) -> str:
     out = []
     for k, v in mod.items():
         if k == "lives":
-            out.append(f"+{v} vidas do cristal")
+            out.append(f"+{v} vidas " + ("do Ovo (só no Forte)" if ctx == "pve" else petpower.LIVES_WHERE if ctx is None else "(vida do bichinho)"))
         elif k == "every":
             out.append(f"o poder vem {-v} golpe{'s' if v < -1 else ''} antes" if v < 0 else f"o poder vem {v} golpe depois")
         elif k == "taunt":
