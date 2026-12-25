@@ -123,7 +123,7 @@ entra em `docs/decisoes.md` com a data, citando "a sugestão #N da caixa".
 ### 5. A entrega
 
 - O caminho normal do `CLAUDE.md`: cada etapa num commit, os testes em `tests/test_pet.py` (o comportamento, não o
-  número exato), `uv run -q pytest -q` inteiro e a publicação com a fila vazia.
+  número exato), os testes do que mudou (a suíte inteira roda no PR) e a publicação com a fila vazia.
 - O mapa (`docs/bichinho-mecanicas.md`) muda no mesmo commit da mecânica.
 - A arte vai ao agente `bichinho-arte`, com o que ele precisa mostrar e por quê.
 - Publicado, o status vai para `feita`, com o que mudou e onde ver.

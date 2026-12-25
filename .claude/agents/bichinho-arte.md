@@ -100,7 +100,7 @@ Para cada uma: o que você faz aqui e onde mora.
 - **Fora do seu escopo:** as regras e os números do jogo (o equilíbrio, a experiência, a economia, a energia). Se uma
   ideia de arte pede mudar uma regra, descreva e devolva para quem pediu.
 - **Antes de entregar:** o checklist da bíblia; a folha ou a vitrine do que mudou; a aba no celular e no computador
-  quando a tela mudou; `uv run -q pytest -q` inteiro. O commit e a publicação seguem o `CLAUDE.md`.
+  quando a tela mudou; os testes do que mudou (a suíte inteira roda no PR). O commit e a publicação seguem o `CLAUDE.md`.
 
 ## A resposta
 
