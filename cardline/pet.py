@@ -3728,7 +3728,9 @@ def _avesso_view(con: sqlite3.Connection, row: sqlite3.Row, state: dict) -> dict
     first, then = lead(row, state)
     return {"on": bool(state.get("swap")), "lead": ELEMENTS[first]["label"], "second": ELEMENTS[then]["label"],
             "nature": ELEMENTS[nature]["label"], "have": petgear.mats(con, row["user_id"]).get(petshop.ELIXIR, 0),
-            "level": petshop.ELIXIR_LEVEL, "price": petshop.ELIXIR_PRICE}
+            "level": petshop.ELIXIR_LEVEL, "price": petshop.ELIXIR_PRICE,
+            "next": {"element": then, "label": ELEMENTS[then]["label"],  # o poder que passa a valer com o próximo gole
+                     "power": {k: petpower.power(then)[k] for k in ("label", "text")}}}
 
 
 def _avesso(con: sqlite3.Connection, row: sqlite3.Row, state: dict, now: float, out: dict) -> None:
@@ -3989,6 +3991,7 @@ def view(con: sqlite3.Connection, owner_id: int, viewer: auth.User, now: float |
         pet["chest"] = petgear.stored(con, owner_id)
         pet["chest_cap"] = petgear.chest(con, owner_id)  # os lugares do baú da conta: o botão de abrir mostra o desenho dele
         names = {i["id"]: i for i in petgear.items(con, owner_id)}
+        pet["arm_swap"] = [petgear.describe(i, row["element"]) for i in petarms.swaps(names.values(), row["id"])]  # a troca rápida da barra de habilidades
         now_worn = sorted(i["id"] for i in item)
         pet["loadouts"] = [{"name": x["name"], "items": [petgear.name(names[i]) for i in x["items"] if i in names],
                             "gone": sum(i not in names for i in x["items"]), "on": sorted(i for i in x["items"] if i in names) == now_worn}

@@ -717,13 +717,27 @@ header.top > nav.tabs { display: none !important; }
 .petsk[data-st="garra"] { background: #2c3444; color: #aab4c6; }
 .petsk[data-st="garra"] .petskfill { display: block; }
 .petsk[data-st="caido"] { filter: grayscale(1) brightness(.6); }
+.petsk[data-st="espera"] { filter: saturate(.35) brightness(.75); }  /* trocada no meio da luta: entra na próxima */
 .petsk[data-st="vazia"] { background: repeating-linear-gradient(45deg, #1b2c34 0 4px, #263a43 4px 8px); color: #6d828a; }
 .petsk:focus-visible { outline: 3px solid #fff; outline-offset: 7px; }
-.petsktip { position: absolute; left: 50%; bottom: calc(100% + 16px); transform: translateX(-50%); z-index: 3; display: grid; gap: 4px; width: 236px; padding: 10px 12px;
+.petsktip { position: absolute; left: 50%; bottom: calc(100% + 16px); transform: translateX(-50%); z-index: 3; display: grid; gap: 4px; width: 264px; pointer-events: auto; padding: 10px 12px;
   border: 2px solid #0c1f27; border-radius: 6px; background: #fffaf0; color: #0c1f27; box-shadow: 0 3px 0 #0c1f27; font: 500 13px/1.35 var(--body); }
 .petsktip[hidden] { display: none; }
 .petsktip b { font: 22px/1 var(--pixel); }
 .petsktip small { font-size: 12px; color: #5b6b70; }
+.petsktip > div { display: grid; gap: 4px; }
+.petsktip :is(.petsksay, .petskswap):empty { display: none; }
+.petskswap { margin-top: 4px; padding-top: 8px; border-top: 2px solid #0c1f27; }
+.petskopts { display: grid; gap: 4px; max-height: 188px; margin: 0; padding: 0; overflow-y: auto; overscroll-behavior: contain; list-style: none; }
+.petskopt { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 3px 6px; border: 2px solid transparent; border-radius: 4px; background: #efe6d2; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.petskopt:disabled { border-color: #0c1f27; background: #fffaf0; opacity: 1; cursor: default; }
+.petskopt:focus-visible { outline: 3px solid #0c1f27; outline-offset: -5px; }
+.petskopt > span, .petskelixir > span { display: grid; gap: 2px; min-width: 0; }
+.petsktip :is(.petskopt, .petskelixir) b { font: 650 14px/1.15 var(--body); }
+.petskopt .petgearimg, .petskelixir .petgearimg { flex: none; width: 36px; height: 36px; border-radius: 0; background: none; }
+.petskic { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 4px; background: #14343f; color: var(--ic); }
+.petskic .petico { width: 27px; height: 27px; }
+.petskelixir { display: flex; align-items: center; gap: 8px; }
 .petsktip .petsksay { font-weight: 650; font-variant-numeric: tabular-nums; }
 @media (min-width: 561px) {  /* no tablet, o menu redondo fica embaixo da cena: a barra e o balão sobem */
   .petscene:has(.pettallover .petdock) .petskills { bottom: 96px; }

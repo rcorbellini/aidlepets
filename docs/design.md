@@ -1616,4 +1616,10 @@ Arena. No rancho e com ele dormindo, somem. As cores de cada estado estão em `d
 - **O terceiro encaixe é o da arma** (24/12/2026): o ícone dela, colorido, com a recarga, a garra que falta em % e os 3 s do
   começo da luta ("Preparando"). Pronta não quer dizer que sai já: a etiqueta diz "sai sozinha na hora certa". Sem arma, o
   encaixe fica hachurado e diz de onde ela vem.
+- **A troca rápida** (24/12/2026, o dono: "quando clicar nelas ter uma forma de mudar rápido pra outra skill"): a etiqueta traz
+  as opções do encaixe (`petSkillSwapHtml`). A habilidade e a arma trocam num toque, porque são de graça; o Elixir se gasta, então
+  tem botão próprio, e a etiqueta fecha depois do gole. A arma mostra uma linha por habilidade, a mais melhorada (`pet.arm_swap`).
+- **A troca vale na próxima luta:** o encaixe trocado no meio dela fica apagado (`data-st="espera"`) e diz isso. Sem esse estado,
+  ele pareceria pronto numa luta que ainda usa o de antes.
+- **Na etiqueta, só a frase do estado muda a cada segundo.** A lista fica num elemento à parte, para o toque e a rolagem não se perderem.
 - **A arma no covil** (`.petlairarm`): o ícone em 36 px e a chance embaixo do nome. Ao lado, no celular, uma cobria a outra.

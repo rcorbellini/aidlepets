@@ -1298,8 +1298,14 @@
        "arena_board": {
         "description": "o placar da Arena do dia; `alert`, o aviso quando o morador escalado saiu da Arena sem o dono mandar voltar e os ciclos pararam (null sem alerta); `fighter`, quem luta pela conta; `night`, a Noite da Arena de agora ou a próxima (`starts_at`, `ends_at`, `live`, `cycles`, `presence`; durante ela, `mine` com os pontos, os ciclos e a parte, e `fighting`; `last`, os campeões da última com a contagem de cada um; `titles`, as vitórias da conta; `horns`, as Trombetas do Desafiante guardadas; `points`, durante ela, a soma dos pontos de todas as contas, e `legend_min`, a soma que garante o lendário (abaixo, o item sorteado sai com as chances normais); `lineup`, a escalação: `open` (desde `opens_at`, 48 h antes), `locked` (o escalado está preso na Arena), `pick` (quem a conta escalou: `pet`, `name`, `role` ativo ou morador, `status` escalado, a_caminho, lutando, voltou ou nao_foi, `why` quando não pôde ir, `from`, `back_to` e os rótulos, `at`, `went_at`, `back_at`) e `candidates` (o ativo e os moradores, com `can`, `why_not` e `picked`)"
        },
+       "arm_swap": {
+        "description": "de cada habilidade de arma que a conta tem, a arma mais melhorada (refino e qualidade) para `vestir`, sem as que os moradores usam"
+       },
        "asleep": {
         "description": "se está dormindo"
+       },
+       "avesso": {
+        "description": "o par de elementos (null sem o segundo): quem lidera, quantos elixires a conta tem (`have`) e, em `next`, o elemento e o poder que passam a valer com um gole"
        },
        "coins": {
         "description": "as moedas"

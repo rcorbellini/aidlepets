@@ -7111,6 +7111,7 @@ def test_the_elixir_of_avesso_swaps_the_pair_and_the_nature_never_leaves_it(sett
     view = pet.view(con, boss.id, boss, now=T0 + 10 + 2)["pet"]
     assert view["element"] == "raio" and view["avesso"]["on"] and view["avesso"]["lead"] == pet.ELEMENTS["mare"]["label"]
     assert view["element_info"]["key"] == "mare" and view["power"]["label"] == petpower.power("mare")["label"]
+    assert view["avesso"]["next"]["element"] == "raio" and view["avesso"]["next"]["power"]["label"] == petpower.power("raio")["label"]
     # outra afinidade que passa a de agora (com a folga) entra no lugar dela; o raio nunca sai do par
     patch_state(con, pid, aff={"raio": 10.0, "mare": 20.0, "brasa": 15.0})
     pet.view(con, boss.id, boss, now=T0 + 10 + 3)

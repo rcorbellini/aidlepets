@@ -1135,6 +1135,8 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
   habilidade para o contorno escuro da arma não sumir; sem garra, o ícone perde a cor. O estado se lê pela cor: o aro âmbar é pronto; o relógio escuro com os segundos é a recarga; a ardósia
   com o lilás subindo é a falta de garra (o lilás é só da garra, o mesmo da barra em cima dele); o aro branco e mais luz é em uso;
   hachurado é vazio. Encaixe novo entra em `petSkillSlots`; a barra lê a reprise e não tem regra dela.
+  Trocado no meio da luta (24/12/2026), o encaixe perde a cor e escurece (`espera`) até a próxima. O ícone do poder é o de quem
+  lidera o par: com o Elixir do avesso, a afinidade, e não o elemento de nascimento.
 - **A raridade nas listas é um cartão sólido** (22/12/2026, o dono, sobre a grade de comida: "só uma bordinha do lado e
   uma borda não sólida no restante não tá combinando em nada com estilo atual"). O item raro (`.prar`: a comida, a
   feira, o baú, a ficha, o rancho) é o mesmo cartão de papel do comum, com o contorno de tinta inteiro. O papel puxa a

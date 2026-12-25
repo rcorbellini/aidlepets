@@ -6791,16 +6791,39 @@ const PET_POWER_ICONS = {  // 9×9, o poder de cada elemento pelo que ele faz (p
 };
 const petGarraCost = n => `${Number.isInteger(n) ? nint(n) : n === .5 ? 'meio' : petDec(n)} ${n > 1 ? 'poderes' : 'poder'} de garra`;
 function petSkillSlots(p) {  // o que ele leva para a luta: a chave do encaixe, o nome, o desenho, a cor e o texto do toque
-  const A = p.talents?.ability, o = A && (A.options.find(q => q.key === A.active) || A.options.find(q => q.chosen)), arm = (p.gear || []).find(g => g.arm), el = PET_POWER_ICONS[p.element] ? p.element : 'neutro';
+  const A = p.talents?.ability, o = A && (A.options.find(q => q.key === A.active) || A.options.find(q => q.chosen)), arm = (p.gear || []).find(g => g.arm), lead = p.element_info?.key || p.element, el = PET_POWER_ICONS[lead] ? lead : 'neutro';  // quem lidera o par: com o Elixir do avesso, a afinidade
   return [
-    { slot: 'poder', on: true, label: p.power?.label || 'Poder', from: 'Poder do elemento', icon: PET_POWER_ICONS[el], bg: el === 'neutro' ? '#6b7280' : PET_EL[el][1], ink: '#ffffff', cost: 1, text: p.power?.text || '' },
-    A?.active && o ? { slot: 'habilidade', on: true, key: o.key, label: o.label, from: 'Habilidade dos talentos', icon: PET_ABILITY_ICONS[o.key], bg: '#14343f', ink: PET_ABILITY_INK[A.build], cost: o.garra, cd: o.cooldown,
+    { slot: 'poder', on: true, id: el, label: p.power?.label || 'Poder', from: 'Poder do elemento', icon: PET_POWER_ICONS[el], bg: el === 'neutro' ? '#6b7280' : PET_EL[el][1], ink: '#ffffff', cost: 1, text: p.power?.text || '' },
+    A?.active && o ? { slot: 'habilidade', on: true, id: o.key, key: o.key, label: o.label, from: 'Habilidade dos talentos', icon: PET_ABILITY_ICONS[o.key], bg: '#14343f', ink: PET_ABILITY_INK[A.build], cost: o.garra, cd: o.cooldown,
       text: `Recarga de ${Number.isInteger(o.cooldown) ? nint(o.cooldown) : petDec(o.cooldown)} s. ${o.garra ? `Gasta ${petGarraCost(o.garra)}.` : 'Abre sem gastar garra.'}` }
       : { slot: 'habilidade', label: o?.label || 'Sem habilidade', from: 'Habilidade dos talentos', icon: o ? PET_ABILITY_ICONS[o.key] : PET_ICONS.cadeado, text: A?.reason || 'Invista num galho da árvore de talentos para destravar.' },
-    arm ? { slot: 'arma', on: true, arm: arm.arm.key, label: arm.arm.skill, from: arm.name, img: petGearImg(arm), bg: '#2f6672', cost: arm.arm.garra / 100, cd: arm.arm.cd,
+    arm ? { slot: 'arma', on: true, id: arm.id, arm: arm.arm.key, label: arm.arm.skill, from: arm.name, img: petGearImg(arm), bg: '#2f6672', cost: arm.arm.garra / 100, cd: arm.arm.cd,
       text: `Recarga de ${petNum1(arm.arm.cd)} s. Gasta ${nint(arm.arm.garra)}% da garra de um poder.` }
       : { slot: 'arma', label: 'Sem arma', from: 'Habilidade da arma', icon: PET_ICONS.item, text: 'As armas vêm dos chefões. Equipe uma na ficha dele.' },
   ];
+}
+// a troca rápida na etiqueta (24/12/2026, o dono: "quando clicar nelas ter uma forma de mudar rápido pra outra skill"). A habilidade
+// e a arma trocam num toque, de graça; o poder gasta o Elixir do avesso, então pede o botão com o nome do que ele faz
+function petSkillSwapHtml(slot, p) {
+  const row = (act, arg, on, img, name, sub) => `<li><button type="button" class="petskopt" data-pet-act="${act}" data-arg="${esc(arg)}" aria-pressed="${on}"${on ? ' disabled' : ''}>
+    ${img}<span><b>${esc(name)}</b><small>${esc(sub)}</small></span></button></li>`;
+  const list = (label, rows) => `<ul class="petskopts" aria-label="${label}">${rows.join('')}</ul>`;
+  if (slot === 'poder') {
+    const A = p.avesso;
+    if (!A) return '<small>Quando ele tiver um segundo elemento, o Elixir do avesso troca este poder.</small>';
+    return `<div class="petskelixir">${petFoodImg('elixir', 48, 'petmini petgearimg')}<span><b>Elixir do avesso</b><small>você tem ${nint(A.have)}</small></span></div>
+      <span>Troca para <strong>${esc(A.next.power.label)}</strong>, de ${esc(A.next.label)}. ${esc(A.next.power.text)}</span>
+      ${A.have ? `<button type="button" class="btn small" data-pet-act="avesso">Beber: ${esc(A.next.label)} na frente</button>` : `<small>O boticário da feira vende um por semana, a partir do nível ${nint(A.level)}.</small>`}`;
+  }
+  if (slot === 'habilidade') {
+    const A = p.talents?.ability;
+    return !A?.active ? '' : list('Trocar a habilidade', A.options.map(o => row('habilidade', o.key, o.key === A.active,
+      `<i class="petskic" style="--ic:${PET_ABILITY_INK[A.build]}">${petIcon(null, PET_ABILITY_ICONS[o.key])}</i>`, o.label, o.key === A.active ? 'Em uso' : `Recarga de ${petNum1(o.cooldown)} s`)));
+  }
+  const worn = (p.gear || []).find(g => g.arm)?.id, arms = p.arm_swap || [];
+  return arms.some(g => g.id !== worn) ? list('Trocar a arma', arms.map(g => row('vestir', g.id, g.id === worn,
+    petGearImg(g), g.arm.skill, `${g.id === worn ? 'Em uso · ' : ''}+${nint(g.refine)} · qualidade ${nint(g.arm.quality)}`)))
+    : worn ? '<small>Você ainda não tem outra arma para trocar.</small>' : '';
 }
 function petSkillCast(log, i, key, time) {  // o último uso dela até agora: [quando saiu, até quando o efeito dura]
   for (let n = (log?.length || 0) - 1; n >= 0; n--) {
@@ -6838,28 +6861,38 @@ function petSkillState(s, charge, log, i, time, down, arms, slips) {  // o estad
   if (s.cost > 1 || fill < .999) return { st: 'garra', fill, left: 0, say: 'Sem garra: ainda juntando.' };
   return { st: 'pronta', fill, left: 0, say: 'Pronta: ele solta na hora certa.' };
 }
-function petSkillBar(box, p, charge, log, i, time, down, arms, slips) {  // a barra na cena: o HTML só muda com as habilidades; o resto são classes e números, para o toque não se perder
+function petSkillWaits(slots, round) {  // os encaixes trocados no meio da luta: ela já começou com os de antes, e a troca entra na próxima
+  if (PET.skillHeld?.round !== round) PET.skillHeld = { round, ids: Object.fromEntries(slots.map(s => [s.slot, s.id])) };
+  return slots.map(s => !!s.on && s.id !== PET.skillHeld.ids[s.slot]);
+}
+function petSkillBar(box, p, charge, log, i, time, down, arms, slips, round) {  // a barra na cena: o HTML só muda com as habilidades; o resto são classes e números, para o toque não se perder
   if (!box) return;
   if (!p || !charge) { patch(box, ''); return; }
-  const slots = petSkillSlots(p);
-  patch(box, `<div class="petskills" role="group" aria-label="${esc(`Habilidades de ${p.name}`)}"><div class="petsktip" role="status" hidden></div>${slots.map(s =>
+  const slots = petSkillSlots(p), waits = petSkillWaits(slots, `${p.id}:${round}`);
+  patch(box, `<div class="petskills" role="group" aria-label="${esc(`Habilidades de ${p.name}`)}"><div class="petsktip" role="group" aria-label="A habilidade" hidden><div></div><span class="petsksay" role="status"></span><div class="petskswap"></div></div>${slots.map(s =>
     `<button type="button" class="petsk" data-pet-skill="${s.slot}" aria-expanded="false" aria-label="${esc(`${s.from}: ${s.label}`)}" style="--bg:${s.bg || '#14343f'};--ic:${s.ink || '#8fa3a8'}"><i class="petskfill"></i>${s.img || petIcon(null, s.icon)}<i class="petskcd"></i><b class="num" aria-hidden="true"></b></button>`).join('')}</div>`);
   const tip = box.querySelector('.petsktip');
-  let said = '';
+  let shown = null;
   slots.forEach((s, n) => {
-    const el = box.querySelectorAll('.petsk')[n], v = petSkillState(s, charge, log, i, time, down, arms, slips), open = PET.skillTip === s.slot;
+    const el = box.querySelectorAll('.petsk')[n], v = waits[n] ? { st: 'espera', fill: 0, left: 0, say: 'Entra na próxima luta.' } : petSkillState(s, charge, log, i, time, down, arms, slips), open = PET.skillTip === s.slot;
     if (el.dataset.st !== v.st) el.dataset.st = v.st;
     el.style.setProperty('--fill', `${Math.round(v.fill * 100)}%`);
     el.style.setProperty('--cd', `${s.cd ? Math.round(v.left / s.cd * 360) : 0}deg`);
     const num = v.left > 0 ? String(Math.ceil(v.left)) : '', b = el.lastElementChild;
     if (b.textContent !== num) b.textContent = num;
     if (el.getAttribute('aria-expanded') !== String(open)) el.setAttribute('aria-expanded', open);
-    if (open) said = `<b>${esc(s.label)}</b><small>${esc(s.from)}</small><span>${esc(s.text)}</span>${v.say ? `<span class="petsksay">${esc(v.say)}</span>` : ''}`;
+    if (open) shown = [s, v.say];
   });
-  tip.hidden = !said;
-  patch(tip, said);
+  tip.hidden = !shown;
+  if (!shown) return;
+  const [head, say, swap] = tip.children, [s, text] = shown;  // a frase muda a cada segundo; a lista fica parada, para o toque e a rolagem não se perderem
+  patch(head, `<b>${esc(s.label)}</b><small>${esc(s.from)}</small><span>${esc(s.text)}</span>`);
+  if (say.textContent !== text) say.textContent = text;
+  const at = swap.querySelector('ul')?.scrollTop || 0;
+  if (patch(swap, S.pet?.mine && !RO() ? petSkillSwapHtml(s.slot, p) : '') && at) swap.querySelector('ul')?.scrollTo(0, at);
 }
 document.addEventListener('click', ev => {  // tocar num encaixe diz o que ele é; tocar de novo, ou fora, fecha
+  if (ev.target.closest?.('.petsktip') && !ev.target.closest('[data-pet-act="avesso"]')) return;  // a troca deixa a etiqueta aberta; o gole fecha, para um toque a mais não gastar outro elixir
   const b = ev.target.closest?.('[data-pet-skill]');
   PET.skillTip = b && PET.skillTip !== b.dataset.petSkill ? b.dataset.petSkill : null;
 });
@@ -13629,7 +13662,7 @@ function petDraw() {  // um quadro da cena: o chão, as coisas e os bichinhos, d
     }
     const mineAt = D ? D.data.team.findIndex(f => f.mine) : -1, sec = D ? petDefTime() : 0, self = D?.data.team[mineAt];
     const inFight = self && sec >= (self.join ?? 0) && sec < (self.leave ?? Infinity);
-    petSkillBar($('#pet-skills'), p, inFight ? petChargeAt(D.data.replay.charge?.[mineAt], sec) : null, D?.data.replay.skills, mineAt, sec, !!D?.fallen?.has('me'), D?.data.replay.arms);
+    petSkillBar($('#pet-skills'), p, inFight ? petChargeAt(D.data.replay.charge?.[mineAt], sec) : null, D?.data.replay.skills, mineAt, sec, !!D?.fallen?.has('me'), D?.data.replay.arms, null, D?.data.replay_since);
     if (!D) petHud2(petBannerText() || '');  // no rancho, só o nome do combo (sem a linha da defesa)
     things.push(...petLootThings(c, d, key, W, t));  // os baús do lugar: o caixote da defesa e a pilha das arcas dos chefões
     for (const a of PET.actors.values()) {
@@ -24479,7 +24512,7 @@ function openArena(f, opt = {}) {  // a luta da arena: a reprise em tempo real (
     });
     if (opt.host) {  // a barra de habilidades, só do ativo (a ficha de um morador não vem aberta)
       const i = f.mine ?? -1, own = S.pet?.pet && F[i]?.pet === S.pet.pet.id && !over && !absent(i, time);
-      petSkillBar($r('.petskillhost'), S.pet?.pet, own ? charge?.[i] : null, R.skills, i, time, downSince(i, time) <= time, R.arms, R.fx);
+      petSkillBar($r('.petskillhost'), S.pet?.pet, own ? charge?.[i] : null, R.skills, i, time, downSince(i, time) <= time, R.arms, R.fx, `arena${f.id}`);
     }
     const say = line(time, team);
     if (say !== A.said) { A.said = say; $r('#pet-fightline').textContent = say; }
