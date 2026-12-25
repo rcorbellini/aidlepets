@@ -6616,7 +6616,7 @@ const PET_ARM_FX = {  // u: os segundos desde a regra (antes dela, negativo); o.
       if (!f) return;
       const [fx, fy, ftop, w] = f, ty = Math.round((fy + ftop) / 2), sx = x + o.dir * 6, sy = top + 11, end = Math.max(o.D, .4);
       const p = o.calm ? 1 : u < 0 ? petOut(1 + u / .2) : u > end ? Math.max(0, 1 - (u - end) / .2) : 1, ex = Math.round(sx + (fx - o.dir * Math.min(w, 7) - sx) * p), ey = Math.round(sy + (ty - sy) * p);
-      petTongue(c, sx, sy, ex, ey, u < 0 ? 0 : Math.round(3 * (1 - p)) + (o.calm ? 0 : (o.tk >> 1) % 2));
+      petSapoTongue(c, sx, sy, ex, ey, u < 0 ? 0 : Math.round(3 * (1 - p)) + (o.calm ? 0 : (o.tk >> 1) % 2));
       if (u < 0 || u > end) return;
       for (const [d, col, lit] of [[2, '#6a1c34', null], [0, '#e05a80', '#ff9ab8'], [1, '#e05a80', '#ff9ab8']]) petRing(c, fx, ty + d, Math.min(w, 14) + 2, .35, col, lit, 1);  // o laço em volta dele
       if (!o.calm && u < .35) petSparks(c, ex, ey, u, 5, o.seed, ['#ffffff', '#ffc2d4', '#ff9ab8', '#e05a80'], { v: 18, g: 26, spread: 2 });
@@ -11296,7 +11296,7 @@ function petStrikeTongue(c, src, tgt, q, tk, lead) {  // a língua do Sapo-rei: 
   const out = q < -lead ? 0 : q < 0 ? petOut((q + lead) / lead) : q < .1 ? 1 : q < .36 ? 1 - petSeg(q, .1, .36) ** 2 : 0;
   if (out <= 0) return;
   const ex = Math.round(mx + (tx - mx) * out), ey = Math.round(my + (ty - my) * out);
-  petTongue(c, mx, my, ex, ey, Math.round(Math.sin(out * Math.PI) * 3));
+  petSapoTongue(c, mx, my, ex, ey, Math.round(Math.sin(out * Math.PI) * 3));
   if (q >= 0 && q < .3) petSparks(c, ex, ey, q, 4, tx, PET_SAPO_BABA, { v: 16, g: 50, spread: 1.6 });  // a baba que espirra no estalo
 }
 // -- a língua que engole (08/12/2026; a regra: `petreunion.SKILLS["lingua"]`, a cada 12 s, e o momento "A língua"): na luta
@@ -11309,7 +11309,7 @@ const PET_SAPO_BABA = ['#ffffff', '#ffc2d4', '#a0e090', '#4ab05a'];  // a baba q
 // ela segura grudada, quando volta com ele na boca e quando ele termina de entrar; no fim, o cuspe sai `spit` antes da regra
 // soltar e o pouso dura `land`
 const PET_GULP = { charge: .45, lead: .22, hold: .12, back: .36, slurp: .46, spit: .32, land: .35 };
-function petTongue(c, mx, my, ex, ey, sag) {  // a língua do Sapo-rei, da boca (mx, my) à ponta (ex, ey), caindo `sag` no meio: três tons (a luz em cima) e a ponta redonda
+function petSapoTongue(c, mx, my, ex, ey, sag) {  // a língua do Sapo-rei, da boca (mx, my) à ponta (ex, ey), caindo `sag` no meio: três tons (a luz em cima) e a ponta redonda
   const mid = [Math.round((mx + ex) / 2), Math.round((my + ey) / 2) + sag];
   for (const [a, b] of [[[mx, my], mid], [mid, [ex, ey]]]) { petRay(c, a[0], a[1] + 1, b[0], b[1] + 1, '#6a1c34'); petRay(c, a[0], a[1], b[0], b[1], '#e05a80'); petRay(c, a[0], a[1] - 1, b[0], b[1] - 1, '#ff9ab8'); }
   petDisc(c, '#6a1c34', ex, ey + 1, 3, 2); petDisc(c, '#e05a80', ex, ey, 2, 2); petPx(c, '#ffc2d4', ex - 1, ey - 1);
@@ -11339,14 +11339,14 @@ function petSapoGrab(c, M, P0, q, tk, a) {  // a língua pega (q de -charge a sl
   if (q < -G.lead) { const j = (tk >> 1) % 2; petDisc(c, '#6a1c34', mx + j, my, 2, 2); petDisc(c, '#e05a80', mx + j, my - 1, 2, 1); petPx(c, '#ffc2d4', mx + j - 1, my - 2); return; }  // a carga: a ponta da língua tremendo na boca aberta
   if (q < 0) {  // a língua sai, rápida e assentando
     const out = petOut((q + G.lead) / G.lead), ex = Math.round(mx + (tx - mx) * out), ey = Math.round(my + (ty - my) * out);
-    petTongue(c, mx, my, ex, ey, Math.round(Math.sin(out * Math.PI) * 3));
+    petSapoTongue(c, mx, my, ex, ey, Math.round(Math.sin(out * Math.PI) * 3));
     return;
   }
   const back = q < G.hold ? 0 : petSeg(q, G.hold, G.back) ** 2, tug = q < G.hold && q >= .05 ? 1 : 0;  // volta acelerando; no meio da pega, o puxão de 1 px
   const ux = mx - tx, uy = my - ty, L0 = Math.hypot(ux, uy) || 1, cx = tx + ux * back + ux / L0 * tug, cy = ty + uy * back + uy / L0 * tug;
   if (q < G.back) {
     const ex = Math.round(cx), ey = Math.round(cy);
-    petTongue(c, mx, my, ex, ey, Math.round(3 * (1 - back)));
+    petSapoTongue(c, mx, my, ex, ey, Math.round(3 * (1 - back)));
     petGulpBlit(c, a, cx, cy, back > .55 ? M : null, P0);
     petDisc(c, '#6a1c34', ex, ey + 1, 3, 2); petDisc(c, '#e05a80', ex, ey, 2, 2); petPx(c, '#ffc2d4', ex - 1, ey - 1);  // a ponta grudada por cima dele
     if (q < .2) petSparks(c, tx, ty, q, 5, tx, PET_SAPO_BABA, { v: 16, g: 50, spread: 1.6 });  // a baba que espirra no estalo
