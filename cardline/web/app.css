@@ -1537,11 +1537,11 @@ a.petround { text-decoration: none; }
 @media (prefers-reduced-motion: reduce) { .petpinme { animation: none; } }
 .petpin small { font-size: inherit; font-weight: 400; }
 @media (max-width: 400px) { .petpin > b { padding: 1px 5px; font-size: 10px; } .petpin small, .petpintier { display: none; } }  /* no celular estreito, as horas e o grau do chefão ficam no cartão (o contorno dourado já diz que foi chamado) */
-/* a feira: cada barraca é um botão do tamanho do desenho dela (`--petz` é a ampliação da cena), com o nome numa pílula no balcão */
+/* a feira: cada barraca é um botão do tamanho do desenho dela (`--petz` é a ampliação da cena), com o nome numa pílula no chão, na frente do balcão */
 .petstalls { position: absolute; top: 0; bottom: 0; left: 50%; width: var(--petw, 100%); transform: translateX(-50%); pointer-events: none; line-height: 1; }
-.petstall { position: absolute; width: calc(var(--petz, 2) * 54px); height: calc(var(--petz, 2) * 58px); transform: translateX(-50%); padding: 0;
+.petstall { position: absolute; width: calc(var(--petz, 2) * 66px); height: calc(var(--petz, 2) * 69px); transform: translateX(-50%); padding: 0;
   border: 0; background: none; color: #fff; cursor: pointer; pointer-events: auto; display: flex; align-items: flex-end; justify-content: center;
-  padding-bottom: calc(var(--petz, 2) * 2px); -webkit-tap-highlight-color: transparent; }
+  padding-bottom: 0; -webkit-tap-highlight-color: transparent; }
 .petstall > b { padding: 3px 8px; border-radius: 999px; background: rgb(12 14 24 / .72); font: 650 11px/1.1 system-ui, sans-serif; white-space: nowrap;
   box-shadow: 0 1px 2px rgb(0 0 0 / .35); }
 @media (hover: hover) { .petstall:hover > b { background: #fff; color: #14161c; } }
@@ -1551,7 +1551,7 @@ a.petround { text-decoration: none; }
 .petstallseg button { flex: 1 1 auto; min-width: 0; padding-inline: 5px; font-size: 13px; }
 .petstallhead { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
 .petstallhead .petoptname { flex: 1; min-width: 0; }
-.petstallimg { width: 112px; height: 100px; flex: none; image-rendering: pixelated; border-radius: 12px; background: #cdb68a; }  /* a barraca em 2 vezes (56×50), no nível dela */
+.petstallimg { width: 136px; height: 122px; flex: none; image-rendering: pixelated; border-radius: 12px; background: #b3b0bb; }  /* a barraca do nível dela, na grade da pintura */
 .petshopaway { display: grid; gap: 10px; justify-items: start; margin: 0 0 8px; padding: 12px; border-radius: 14px;
   background: color-mix(in srgb, var(--text) 7%, transparent); font-size: 14px; }
 .petshopaway p { margin: 0; }
@@ -1797,6 +1797,7 @@ a.petround { text-decoration: none; }
 .petlearned b { font-size: 12px; white-space: nowrap; }
 /* as linhas com o bichinho pequeno (o rancho, o salão, os ovos): 2 vezes o desenho, sobre a cor da tela */
 .petmini { width: 48px; height: 48px; padding: 0; border-radius: 12px; background: var(--lcd-bg); image-rendering: pixelated; }  /* o desenho de 24 em 2 vezes */
+.petplaceimg { image-rendering: auto; }  /* o canto da pintura do lugar, mais fino que os desenhos de 24 */
 .petfood { display: block; flex: none; width: 24px; height: 24px; image-rendering: pixelated; }
 /* o equipamento: o ícone de 12×12 em 4 vezes, no quadradinho da miniatura */
 .petgearimg { flex: none; }

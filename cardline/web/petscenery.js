@@ -1,4 +1,4 @@
-// Asset Factory. A pintura e os contatos compartilham o campo lógico de 188 × 300.
+// A pintura de cada lugar e os contatos dela, no campo lógico de 188 × 300 (docs/cenas-modulares.md).
 // Só a vida à toa consulta o piso. Na luta os pés vêm da simulação do servidor.
 const petScenery = (() => {
   const cache = new Map();
@@ -734,38 +734,7 @@ const petScenery = (() => {
       if (origin !== start) steps.push([start % 94 * 2 - 11, Math.floor(start / 94) * 2 - 23]);
       return steps;
     }
-    // A banca já está na pintura. Aqui ela volta por cima de quem passa atrás, com quem atende no vão.
-    // Cada nível pendura uma bandeirinha no toldo. Do 6 em diante, as lampadinhas; no 10, a estrela de ouro.
-    function stall(c, key, level, inks, vendor, t) {
-      const obj = assets[key];
-      if (!obj?.counter) return false;
-      const {parts, anchor: [ax, ay], foot: [fx, fy], counter: [bx, by]} = obj;
-      c.save(); c.scale(sx, sy); c.translate(fx - ax, fy - ay);
-      for (const p of parts) part(c, p, t, 0);
-      c.restore();
-      const x = Math.round(bx * sx), y = Math.round(by * sy);
-      c.save(); c.beginPath(); c.rect(x - 14, y - 30, 28, 30); c.clip(); c.translate(x, y + 7); vendor(c); c.restore();
-      const [w] = parts.map(p => rects[p.file].slice(2)).sort((a, b) => b[0] - a[0])[0], span = w * .78, left = fx - ax + (w - span) / 2, top = fy - ay + 12;
-      const rope = u => [left + span * u, top + 22 * u * (1 - u)];
-      c.save(); c.scale(sx, sy);
-      c.fillStyle = '#2b2440';
-      for (let i = 0; i <= span; i++) { const [px, py] = rope(i / span); c.fillRect(Math.round(px), Math.round(py), 1, 1); }
-      for (let i = 0; i < level; i++) {
-        const [px, py] = rope((i + .5) / level).map(Math.round), sway = t == null ? 0 : Math.round(.6 * Math.sin(t / 7 + i));
-        for (let j = 0; j < 5; j++) { const half = Math.ceil((5 - j) / 2); c.fillStyle = '#2b2440'; c.fillRect(px - half + (j > 2 ? sway : 0), py + 1 + j, 2 * half + 1, 1); }
-        c.fillStyle = level === 10 ? ['#f6c654', '#ffe9a0'][i % 2] : inks[i % inks.length];
-        c.fillRect(px - 2, py + 1, 5, 1); c.fillRect(px - 1, py + 2, 3, 2); c.fillRect(px + (sway || 0), py + 4, 1, 1);
-        if (level < 6 || !i) continue;
-        const [bx2, by2] = rope(i / level).map(Math.round), lit = t == null || (t + i * 5) % 24 > 5;
-        c.fillStyle = '#2b2440'; c.fillRect(bx2 - 1, by2 + 1, 3, 4); c.fillStyle = lit ? '#ffe08a' : '#c98a3c'; c.fillRect(bx2, by2 + 2, 1, 2);
-      }
-      if (level === 10) for (const [dx, dy, n] of [[0, -9, 1], [-1, -8, 3], [-4, -7, 9], [-3, -6, 7], [-2, -5, 5], [-3, -4, 7], [-3, -3, 2], [2, -3, 2]]) {
-        const [px, py] = rope(.5).map(Math.round); c.fillStyle = dy > -5 ? '#e0a030' : '#ffdb71'; c.fillRect(px + dx, py + dy - 3, n, 1);
-      }
-      c.restore();
-      return true;
-    }
-    return {props, ground, draw, still, path, routes, homes, loot, lights: lit, stall, air: life?.air};
+    return {props, ground, draw, still, path, routes, homes, loot, lights: lit, air: life?.air};
   }
   // A Arena também pode estar aberta fora do mapa, inclusive com a animação parada.
   function whenReady(key, redraw) {

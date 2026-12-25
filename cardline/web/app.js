@@ -1203,486 +1203,6 @@ function petTrunk(c, x, y, w, h, wood) {  // um tronco: o lado da luz claro, o o
   petPx(c, wood[1], x - (w >> 1) + w - 1, y - h, 1, h);
   for (let k = 2; k < h - 1; k += 3) petPx(c, wood[1], x - (w >> 1) + 1, y - h + k, 1, 1);  // a casca
 }
-// -- a feira: cada barraca é uma coisa do cenário que se toca (`PET_STALLS`) e cresce com o nível dela (`petshop`, de 1 a 10;
-//    o servidor manda em `scene.stalls`; o ateliê tem nível desde 23/11/2026, o do baú maior, e o desenho dele cresce desde 24/11/2026). Cada nível acrescenta uma coisa que se vê,
-//    e o que o nível abre aparece na barraca (a bíblia, `docs/bichinho-arte.md`, "A feira que cresce"). O que fica parado é
-//    pintado uma vez por barraca e nível, em três camadas (`petStallLayer`: o fundo, atrás de quem atende, a frente e a
-//    placa); quem atende, o fogo, a fumaça e os brilhos andam a cada quadro (`petStallLive`), e a obra de quando sobe vai
-//    por cima (`petStallBuild`).
-const PET_STALLS = {  // a lona (as duas cores e as duas na sombra), a rampa da cor da barraca (do escuro ao claro) e quem atende
-  quitanda: { cloth: ['#2f8a43', '#f4f1e6'], dim: ['#22693a', '#cfc8b4'], ramp: ['#14361e', '#22693a', '#2f8a43', '#4fae5c', '#8ad47e'],
-              skin: '#e8b48a', hair: '#5a3a20', top: '#3f9a55', apron: '#f4f1e6' },
-  boticario: { cloth: ['#6a3fa0', '#f2c14e'], dim: ['#4e2d7a', '#c8902e'], ramp: ['#24143e', '#45276f', '#6a3fa0', '#8d63c6', '#b99ae6'],
-               skin: '#d8a070', hair: '#f4f1e6', top: '#5a2f88', hat: '#3a1f5a', beard: true },
-  atelie: { cloth: ['#e0587a', '#f4f1e6'], dim: ['#b83a5e', '#cfc8b4'], ramp: ['#4a1426', '#b83a5e', '#e0587a', '#f088a0', '#fbc0cc'],
-            skin: '#f0c8a0', hair: '#2a1a12', top: '#3a7ae0', hat: '#e0587a' },
-  ferreiro: { cloth: ['#4a4f5a', '#c0453d'], dim: ['#363a44', '#8e2e28'], ramp: ['#14161c', '#2e323b', '#4a4f5a', '#6c7380', '#9aa2b0'],
-              skin: '#b87a50', hair: null, top: '#6b4a2c', apron: '#3a2414' },
-};
-const PET_STALL_AT = { quitanda: [.25, 112], boticario: [.75, 112], ferreiro: [.25, 200], atelie: [.75, 200] };  // onde fica cada barraca (x em fração da cena, y o pé):
-// A passagem do meio fica aberta mesmo com a fornalha do ferreiro no nível máximo.
-const PET_STALL_INK = '#1d1f27', PET_WOOD = ['#2a1a10', '#5c3a1f', '#6b4a2c', '#8a5f3a', '#a97c50', '#c89a64'];  // o contorno e a madeira, do escuro ao claro
-const PET_GOLD = ['#4a2e0c', '#9a6a1a', '#d8a030', '#ffe08a'];
-const PET_ELEM_DOTS = ['#e0563a', '#4a8ee0', '#4ab05a', '#f0c820', '#8a50c0', '#8a98a4'];  // os seis elementos (a cor de `PET_EL`), na vitrine e na bandeja
-const petStallLv = key => Math.max(1, Math.min(10, S.pet?.pet?.scene?.stalls?.[key] || 1));
-function petStall(c, x, y, key, t, lv = petStallLv(key)) {  // a barraca a partir do pé do balcão (x no meio, y embaixo); `t` anima quem atende
-  c.drawImage(petStallLayer(key, lv, 'back'), x - 32, y - 56);
-  petStallVendor(c, x, y, key, t);
-  c.drawImage(petStallLayer(key, lv, 'front'), x - 32, y - 56);
-  c.drawImage(petStallLayer(key, lv, 'sign'), x - 32, y - 56);
-  petStallLive(c, x, y, key, lv, t);
-}
-function petStallScene(c, x, y, key, t) {  // a barraca na cena: no nível dela, ou a obra, quando acabou de subir (com o diálogo aberto, ela espera no nível de antes)
-  const b = petStallBuildAt(key), scene = PET.layout?.scene;
-  const level = b ? (b.k < 12 ? b.from : b.to) : PET.build?.key === key && PET.build.t0 == null ? PET.build.from : petStallLv(key);
-  const pose = !b ? null : b.k >= 23 ? 'cheer' : b.k >= 18 ? 'reach' : null;
-  if (scene?.stall(c, key, level, PET_STALLS[key].cloth, k => petStallVendor(k, 0, 0, key, t, pose), t)) { if (b) petStallWork(c, x, y, key, b); }  // na cena pintada, a obra corre por cima da banca
-  else if (b) petStallBuild(c, x, y, key, t, b);
-  else petStall(c, x, y, key, t, level);
-}
-const petStallCvs = new Map();
-function petStallLayer(key, lv, part) {  // a parte parada, pintada uma vez por barraca e nível (64×60, o pé em 32, 56): o fundo, a frente e a placa
-  const id = `${key}:${lv}:${part}`;
-  if (!petStallCvs.has(id)) {
-    const cv = document.createElement('canvas');
-    cv.width = 64; cv.height = 60;
-    ({ back: petStallBack, front: petStallFront, sign: petStallSign })[part](cv.getContext('2d'), 32, 56, key, lv);
-    petStallCvs.set(id, cv);
-  }
-  return petStallCvs.get(id);
-}
-function petStallVendor(c, x, y, key, t, pose = null) {  // quem atende, atrás do balcão: pisca e respira; na obra, pendura a placa (`reach`) e comemora (`cheer`)
-  const k = PET_STALLS[key], blink = t != null && !pose && (t + key.length * 7) % 30 < 2;
-  const bob = pose === 'cheer' ? -2 * ((t >> 1) % 2) : t != null && (t >> 2) % 2 ? 1 : 0, hy = y - 21 + bob;
-  if (pose) {  // os braços para cima: os dois na festa, um só para pendurar a placa
-    for (const side of pose === 'cheer' ? [-1, 1] : [1]) {
-      const ax = side < 0 ? x - 6 : x + 5, top = pose === 'reach' ? hy - 3 : hy + 1;
-      petPx(c, PET_STALL_INK, ax - (side < 0 ? 1 : 0), top - 1, 2, hy + 8 - top + 1); petPx(c, k.skin, ax, top, 1, 2); petPx(c, k.top, ax, top + 2, 1, hy + 8 - top - 2);
-    }
-  }
-  petPx(c, PET_STALL_INK, x - 5, hy + 6, 10, 7); petPx(c, k.top, x - 4, hy + 7, 8, 6);
-  if (k.apron) petPx(c, k.apron, x - 2, hy + 8, 4, 5);
-  petPx(c, PET_STALL_INK, x - 4, hy - 1, 8, 8); petPx(c, k.skin, x - 3, hy, 6, 6);
-  if (k.hair) { petPx(c, k.hair, x - 3, hy, 6, 2); petPx(c, k.hair, x - 4, hy + 1, 1, 3); petPx(c, k.hair, x + 3, hy + 1, 1, 3); }
-  if (key === 'quitanda') { petPx(c, k.hair, x - 2, hy - 3, 4, 2); petPx(c, PET_STALL_INK, x - 2, hy - 3, 4, 1); }  // o coque
-  if (k.hat) { petPx(c, PET_STALL_INK, x - 5, hy - 2, 10, 2); petPx(c, k.hat, x - 4, hy - 2, 8, 2); petPx(c, k.hat, x - 2, hy - 4, 4, 2); }
-  if (k.beard) { petPx(c, k.hair, x - 3, hy + 4, 6, 3); petPx(c, k.hair, x - 2, hy + 7, 4, 1); }
-  if (key === 'ferreiro') { petPx(c, '#8a5a3a', x - 3, hy, 6, 1); petPx(c, '#2a1a10', x - 3, hy + 4, 6, 1); }  // careca e o bigode
-  const eye = pose === 'cheer' ? hy + 2 : blink ? hy + 3 : hy + 2;
-  if (pose === 'cheer') { petPx(c, PET_STALL_INK, x - 3, eye, 2, 1); petPx(c, PET_STALL_INK, x + 1, eye, 2, 1); petPx(c, '#c0453d', x - 1, hy + 4 + (k.beard ? 2 : 0), 2, 1); }  // os olhos fechados de rir e a boca aberta
-  else { petPx(c, PET_STALL_INK, x - 2, eye, 1, 1); petPx(c, PET_STALL_INK, x + 1, eye, 1, 1); }
-}
-// as medidas de cada nível: o toldo maior (3), o fundo com as prateleiras (4), a placa nova (5), os postes grossos e as
-// lanternas (6), os postes pintados com o ouro (7), o tapete e os vasos (8), o telhado (9) e o ouro todo (10)
-function petStallGeo(lv) {
-  const big = lv >= 3, roof = lv >= 9;
-  return { big, roof, post: big ? 29 : 27, awnTop: roof ? -40 : big ? -37 : -34, hw0: roof ? 13 : 15, hw1: roof ? 19 : big ? 18 : 15,
-           rows: roof ? 9 : 6, wall: lv >= 4, shelves: lv >= 9 ? 3 : lv >= 7 ? 2 : lv >= 4 ? 1 : 0, sign: lv >= 5, thick: lv >= 6, paint: lv >= 7, rug: lv >= 8, gold: lv >= 10 };
-}
-function petStallBack(c, x, y, key, lv) {  // atrás de quem atende: os postes, o fundo de tábuas e as prateleiras
-  const k = PET_STALLS[key], g = petStallGeo(lv), W = PET_WOOD;
-  c.globalAlpha = .22; petDisc(c, '#000', x, y, 15 + (g.big ? 3 : 0), 2); c.globalAlpha = 1;
-  if (g.wall) {  // o fundo de tábuas entre os postes, na sombra do toldo em cima
-    petPx(c, W[1], x - 11, y - g.post, 22, g.post - 9);
-    for (let i = 0; i < 22; i += 4) petPx(c, '#4a2e18', x - 11 + i, y - g.post, 1, g.post - 9);
-    petPx(c, '#3a2414', x - 11, y - g.post, 22, 2);
-    for (let s = 0; s < g.shelves; s++) {  // as prateleiras dos lados de quem atende, de baixo para cima
-      const sy = y - 15 - s * 5;
-      for (const sx of [x - 11, x + 5]) { petPx(c, W[0], sx, sy + 1, 6, 1); petPx(c, W[4], sx, sy, 6, 1); petStallShelf(c, sx, sy, key, s, sx > x); }
-    }
-  }
-  const pw = g.thick ? 3 : 2;  // os postes: o lado da luz claro, o outro escuro; pintados e com o ouro no 7
-  for (const px of [x - 13 - (g.thick ? 1 : 0), x + 11]) {
-    if (!g.thick) { petPx(c, W[0], px, y - g.post, 2, g.post); petPx(c, W[2], px, y - g.post, 1, g.post); continue; }
-    const r = g.paint ? [k.ramp[0], k.ramp[2], k.ramp[3]] : [W[0], W[3], W[4]];
-    petPx(c, r[0], px, y - g.post, pw, g.post); petPx(c, r[1], px, y - g.post, 2, g.post); petPx(c, r[2], px, y - g.post, 1, g.post);
-    if (g.paint) {
-      const G = PET_GOLD;
-      petPx(c, G[0], px - 1, y - 3, pw + 2, 3); petPx(c, G[2], px - 1, y - 3, pw + 1, 1); petPx(c, G[1], px, y - 2, pw, 1);  // o pé
-      petPx(c, G[0], px, y - g.post + 6, pw, 1); petPx(c, G[2], px, y - g.post + 5, pw, 1);  // o anel
-    }
-  }
-}
-function petStallShelf(c, sx, sy, key, s, right) {  // o que fica em cada prateleira (6 de largura, em cima da tábua)
-  if (key === 'quitanda') {  // os potes de geleia e de mel, e as cenouras
-    if (!right) for (const [dx, col] of [[0, '#e0344d'], [2, '#f2c14e'], [4, s % 2 ? '#b06ad8' : '#e0344d']]) { petPx(c, col, sx + dx, sy - 2, 2, 2); petPx(c, '#f4f1e6', sx + dx, sy - 3, 2, 1); }
-    else for (let i = 0; i < 3; i++) { petPx(c, '#f08a2c', sx + i * 2, sy - 2, 2, 2); petPx(c, '#4ab05a', sx + i * 2, sy - 3, 1, 1); }
-  }
-  if (key === 'boticario') for (let i = 0; i < 3; i++) {  // os vidros de cada cor, com a rolha
-    const col = ['#e0344d', '#3a8ee6', '#4ab05a', '#f2c14e', '#b06ad8'][(i + s * 2 + (right ? 3 : 0)) % 5];
-    petPx(c, PET_STALL_INK, sx + i * 2, sy - 3, 2, 3); petPx(c, col, sx + i * 2, sy - 2, 1, 2); petPx(c, '#f4e8c8', sx + i * 2, sy - 4, 1, 1);
-  }
-  if (key === 'atelie') {  // à esquerda os carretéis de linha, à direita os potes de tinta
-    const cols = ['#e0587a', '#3a7ae0', '#f2c14e', '#4ab05a', '#b06ad8'];
-    if (!right) for (let i = 0; i < 3; i++) { petPx(c, PET_STALL_INK, sx + i * 2, sy - 3, 2, 3); petPx(c, cols[(i + s * 2) % 5], sx + i * 2, sy - 2, 1, 2); petPx(c, '#f4e8c8', sx + i * 2, sy - 3, 1, 1); }
-    else for (let i = 0; i < 2; i++) { petPx(c, PET_STALL_INK, sx + i * 3, sy - 3, 3, 3); petPx(c, cols[(i * 2 + s + 1) % 5], sx + i * 3, sy - 3, 2, 2); petPx(c, '#fff9', sx + i * 3, sy - 3, 1, 1); }
-  }
-  if (key === 'ferreiro') {
-    if (!right) for (let i = 0; i < 2; i++) { petPx(c, PET_STALL_INK, sx + i * 3, sy - 3, 3, 3); petPx(c, '#9aa2b0', sx + i * 3, sy - 3, 2, 2); petPx(c, '#c4cbd6', sx + i * 3, sy - 3, 1, 1); }  // os elmos
-    else for (let i = 0; i < 2; i++) { petPx(c, PET_STALL_INK, sx + i * 3, sy - 3, 3, 3); petPx(c, '#c0453d', sx + i * 3, sy - 3, 2, 2); petPx(c, PET_GOLD[2], sx + i * 3, sy - 2, 1, 1); }  // os escudinhos
-  }
-}
-function petStallFront(c, x, y, key, lv) {  // na frente de quem atende: o balcão, o que fica nele e do lado, o toldo (ou o telhado) e a placa
-  const k = PET_STALLS[key], g = petStallGeo(lv), W = PET_WOOD, G = PET_GOLD, top = y - 11;
-  if (g.rug) {  // o tapete na frente do balcão, com a franja
-    petPx(c, k.ramp[1], x - 11, y, 22, 2); petPx(c, k.ramp[2], x - 10, y, 20, 1);
-    for (let i = 0; i < 22; i += 2) petPx(c, k.cloth[1], x - 11 + i, y + 2, 1, 1);
-  }
-  // o balcão: as tábuas e o tampo claro (no 7, de madeira clara, com os cantos de ouro)
-  petPx(c, W[0], x - 13, y - 10, 26, 10); petPx(c, W[3], x - 12, y - 9, 24, 8); petPx(c, g.paint ? W[5] : W[4], x - 12, y - 9, 24, 1);
-  for (let i = 0; i < 4; i++) petPx(c, W[2], x - 12, y - 6 + i * 2, 24, 1);
-  petPx(c, k.cloth[0], x - 12, y - 7, 24, 2);  // a faixa de pano na frente do balcão
-  if (g.paint) { petPx(c, G[2], x - 13, y - 10, 2, 1); petPx(c, G[2], x + 11, y - 10, 2, 1); petPx(c, G[1], x - 13, y - 9, 1, 2); petPx(c, G[1], x + 12, y - 9, 1, 2); }
-  PET_STALL_GOODS[key]?.(c, x, y, top, lv);
-  if (g.rug && key !== 'ferreiro') for (const vx of [x - 13, x + 10]) {  // 8: os vasos nos cantos do balcão (as flores na quitanda, as ervas no boticário, as rosas no ateliê)
-    const bloom = key === 'quitanda' ? ['#e0344d', '#f2c14e'] : key === 'atelie' ? ['#e8798c', '#f4f1e6'] : ['#4ab05a', '#7ac25a'];
-    petPx(c, PET_STALL_INK, vx, top - 2, 3, 3); petPx(c, '#c0603a', vx, top - 1, 3, 2); petPx(c, '#e08a5a', vx, top - 1, 1, 1);
-    petPx(c, '#2e7a3a', vx + 1, top - 3, 1, 1); petPx(c, bloom[0], vx, top - 5, 3, 2); petPx(c, bloom[1], vx + 1, top - 5, 1, 1);
-  }
-  petStallAwning(c, x, y, key, g);
-}
-function petStallAwning(c, x, y, key, g) {  // a lona listrada (ou o telhado): do 3 em diante, um trapézio que abre para a frente (vista de cima), com as listras em pé e o terço da direita na sombra
-  const k = PET_STALLS[key], G = PET_GOLD, W = PET_WOOD;
-  if (!g.big) {  // a lona do começo, reta
-    for (let i = 0; i < 14; i++) petPx(c, k.cloth[i % 2], x - 15 + i * 2, y - 33, 2, 6);
-    petPx(c, PET_STALL_INK, x - 16, y - 34, 31, 1);
-    for (let i = 0; i < 7; i++) { petPx(c, k.cloth[0], x - 15 + i * 4, y - 27, 3, 1); petPx(c, k.cloth[0], x - 14 + i * 4, y - 26, 1, 1); }
-    return;
-  }
-  const top = y + g.awnTop, R = k.ramp;
-  for (let r = 0; r < g.rows; r++) {
-    const hw = Math.round(g.hw0 + (g.hw1 - g.hw0) * r / (g.rows - 1));
-    petPx(c, PET_STALL_INK, x - hw - 1, top + r, 1, 1); petPx(c, PET_STALL_INK, x + hw, top + r, 1, 1);
-    for (let i = -hw; i < hw; i++) {
-      const u = (i + .5) / hw, shade = u > .45;
-      if (g.roof) {  // as telhas: fileiras de três linhas (a luz em cima, o meio e a sombra embaixo), com a junta a cada 4, desencontrada
-        const row = Math.floor(r / 3), line = r % 3, joint = (i + 60 + (row % 2) * 2) % 4 === 3, d = shade ? 1 : 0;
-        petPx(c, line === 2 ? R[1 - d] : joint ? R[1] : line === 0 ? R[3 - d] : R[2 - d], x + i, top + r);
-      } else petPx(c, (shade ? k.dim : k.cloth)[Math.floor((i + 60) / 3) % 2], x + i, top + r);
-    }
-  }
-  petPx(c, PET_STALL_INK, x - g.hw0 - 1, top - 1, 2 * g.hw0 + 2, 1);
-  if (g.roof) {  // a cumeeira, de madeira (de ouro no 10), com as pontas
-    const ridge = g.gold ? G : [W[0], W[2], W[3], W[5]];
-    petPx(c, PET_STALL_INK, x - g.hw0 - 2, top - 2, 2 * g.hw0 + 4, 2); petPx(c, ridge[2], x - g.hw0 - 1, top - 2, 2 * g.hw0 + 2, 1); petPx(c, ridge[3], x - g.hw0 - 1, top - 2, g.hw0, 1);
-    for (const ex of [x - g.hw0 - 3, x + g.hw0 + 1]) { petPx(c, PET_STALL_INK, ex, top - 4, 2, 3); petPx(c, ridge[2], ex, top - 4, 2, 2); petPx(c, ridge[3], ex, top - 4, 1, 1); }
-  }
-  // a sanefa: a barra da frente na segunda cor, com as pontas recortadas na primeira
-  const vy = top + g.rows, hw = g.hw1, vc = g.roof ? k.cloth : [k.cloth[1], k.cloth[0]], vd = g.roof ? k.dim : [k.dim[1], k.dim[0]];
-  petPx(c, PET_STALL_INK, x - hw - 1, vy, 2 * hw + 2, 1);
-  for (let i = -hw; i < hw; i++) {
-    const shade = (i + .5) / hw > .45, stripe = g.roof ? Math.floor((i + hw) / 3) % 2 : 0;
-    petPx(c, (shade ? vd : vc)[stripe], x + i, vy + 1, 1, 2);
-    const s = (i + hw) % 4;
-    if (s < 3) petPx(c, (shade ? vd : vc)[g.roof ? 0 : 1], x + i, vy + 3);
-    if (s === 1) petPx(c, (shade ? vd : vc)[g.roof ? 0 : 1], x + i, vy + 4);
-  }
-  if (g.thick) for (const lx of [x - hw - 1, x + hw - 1]) {  // as lanternas penduradas nos cantos (acesas de ouro no 10)
-    const ly = vy + 4, body = g.gold ? [G[1], G[2], G[3]] : ['#a8301e', '#e0563a', '#ffa070'];
-    petPx(c, PET_STALL_INK, lx + 1, vy + 2, 1, 2);
-    petPx(c, PET_STALL_INK, lx, ly, 3, 5); petPx(c, body[1], lx, ly + 1, 3, 3); petPx(c, body[2], lx, ly + 1, 1, 3); petPx(c, body[0], lx + 2, ly + 1, 1, 3);
-    petPx(c, body[2], lx + 1, ly + 2, 1, 1); petPx(c, k.ramp[1], lx, ly, 3, 1); petPx(c, k.ramp[1], lx, ly + 4, 3, 1);
-  }
-}
-function petStallSign(c, x, y, key, lv) {  // a placa com o desenho do que vende: a pequena em cima (1 a 4) e a nova, maior e com moldura, na frente do toldo
-  const k = PET_STALLS[key], G = PET_GOLD, g = petStallGeo(lv);
-  if (!g.sign) {
-    const sy = y - 42;
-    petPx(c, PET_STALL_INK, x - 5, sy, 11, 8); petPx(c, '#f4e8c8', x - 4, sy + 1, 9, 6);
-    PET_STALL_ICON[key](c, x, sy + 2);
-    return;
-  }
-  const sy = g.roof ? y - 39 : y - 43, frame = g.gold ? G : [k.ramp[0], k.ramp[1], k.ramp[2], k.ramp[3]];
-  petPx(c, PET_STALL_INK, x - 8, sy, 16, 10);
-  petPx(c, frame[2], x - 7, sy + 1, 14, 8); petPx(c, frame[3], x - 7, sy + 1, 14, 1); petPx(c, frame[3], x - 7, sy + 1, 1, 8); petPx(c, frame[1], x + 6, sy + 2, 1, 7); petPx(c, frame[1], x - 6, sy + 8, 13, 1);
-  petPx(c, '#f4e8c8', x - 5, sy + 2, 10, 6); petPx(c, '#d8c8a0', x - 5, sy + 7, 10, 1);
-  PET_STALL_ICON[key](c, x, sy + 3);
-  if (g.gold) { petPx(c, PET_STALL_INK, x - 2, sy - 3, 4, 3); petPx(c, G[2], x - 1, sy - 3, 2, 3); petPx(c, G[3], x - 1, sy - 3, 1, 1); }  // a joia em cima da placa de ouro
-  else { petPx(c, PET_STALL_INK, x - 6, sy - 1, 1, 1); petPx(c, PET_STALL_INK, x + 5, sy - 1, 1, 1); }  // os ganchos
-}
-const PET_STALL_ICON = {  // o desenho da placa (no miolo de 9×6, a partir de x e do alto do miolo)
-  quitanda(c, x, y) { petPx(c, '#e0344d', x - 2, y, 5, 4); petPx(c, '#f08a8a', x - 2, y, 1, 1); petPx(c, '#4ab05a', x, y - 1, 2, 1); },
-  boticario(c, x, y) { petPx(c, '#3a8ee6', x - 1, y + 1, 3, 3); petPx(c, PET_STALL_INK, x, y - 1, 1, 2); petPx(c, '#e0344d', x - 3, y + 1, 1, 3); petPx(c, '#e0344d', x - 4, y + 2, 3, 1); },
-  atelie(c, x, y) { petPx(c, PET_STALL_INK, x - 3, y, 2, 2); petPx(c, PET_STALL_INK, x + 2, y, 2, 2); petPx(c, '#9aa2b0', x - 1, y + 1, 3, 1); petPx(c, '#9aa2b0', x, y + 2, 1, 2); },
-  ferreiro(c, x, y) { petPx(c, '#3a3e48', x - 3, y, 7, 2); petPx(c, '#3a3e48', x - 1, y + 2, 3, 2); petPx(c, '#8a5f3a', x + 2, y - 1, 1, 3); },
-};
-const PET_STALL_GOODS = {  // o que fica em cima do balcão (`top`, a linha do tampo) e do lado, pelo nível
-  quitanda(c, x, y, top, lv) {
-    const fruit = (dx, col) => { petPx(c, col, x + dx - 1, top - 1, 3, 2); petPx(c, '#fff8', x + dx - 1, top - 1); };
-    if (lv < 5) for (const [dx, col] of [[-10, '#e0344d'], [-7, '#f2c14e'], [-4, '#4ab05a'], [4, '#b06ad8'], [7, '#f08a2c'], [10, '#8a5f3a']]) fruit(dx, col);
-    else {  // 5: a vitrine das comidas raras, uma de cada elemento, debaixo do vidro
-      petPx(c, PET_STALL_INK, x - 12, top - 4, 9, 5); petPx(c, '#bfe6f6', x - 11, top - 3, 7, 3); petPx(c, '#fff', x - 11, top - 3, 2, 1);
-      PET_ELEM_DOTS.forEach((col, i) => petPx(c, col, x - 11 + (i % 3) * 2 + (i > 2 ? 1 : 0), top - 2 + (i > 2 ? 1 : 0), 1, 1));
-      for (const [dx, col] of lv >= 8 ? [[3, '#f2c14e']] : [[4, '#b06ad8'], [7, '#f08a2c'], [10, '#e0344d']]) fruit(dx, col);
-    }
-    if (lv >= 8) {  // 8: o bolo de festa no prato alto, com a vela
-      petPx(c, PET_STALL_INK, x + 5, top - 7, 8, 7); petPx(c, '#f4f1e6', x + 5, top - 1, 8, 1); petPx(c, '#cfc8b4', x + 8, top, 2, 1);
-      petPx(c, '#e8798c', x + 6, top - 5, 6, 4); petPx(c, '#f4f1e6', x + 6, top - 6, 6, 2); petPx(c, '#f4f1e6', x + 7, top - 4, 1, 1); petPx(c, '#f4f1e6', x + 10, top - 4, 1, 1);
-      petPx(c, '#f6a8b8', x + 6, top - 5, 1, 3); petPx(c, '#3a7ae0', x + 9, top - 9, 1, 3);
-    }
-    if (lv >= 2) petStallCrate(c, x - 21, y, ['#e0344d', '#c0283a', '#f08a8a']);  // 2: o caixote de maçãs do lado
-    if (lv >= 3) petStallCrate(c, x + 15, y, ['#f2c14e', '#c8902e', '#fff0a0']);  // 3: e o de laranjas
-    if (lv >= 4) petStallCrate(c, x - 21, y - 5, ['#4ab05a', '#2e7a3a', '#a0e090']);  // 4: a pilha cresce
-    if (lv >= 6) petStallCrate(c, x + 15, y - 5, ['#e0344d', '#a8241e', '#ff9a8a']);  // 6: os tomates em cima das laranjas
-    if (lv >= 10) {  // 10: a Cornucópia (o dobro de comida rara): o corno de ouro em cima da pilha, derramando uma comida de cada elemento
-      const I = PET_STALL_INK, G = PET_GOLD;
-      for (const [dx, dy, w] of [[-22, -27, 2], [-22, -26, 3], [-21, -25, 4], [-20, -24, 5], [-19, -23, 6], [-18, -22, 7]]) petPx(c, I, x + dx - 1, y + dy - 1, w + 2, 3);
-      for (const [dx, dy, w] of [[-22, -27, 2], [-22, -26, 3], [-21, -25, 4], [-20, -24, 5], [-19, -23, 6], [-18, -22, 7]]) { petPx(c, G[2], x + dx, y + dy, w, 1); petPx(c, G[1], x + dx + w - 1, y + dy, 1, 1); petPx(c, G[3], x + dx, y + dy, 1, 1); }
-      petPx(c, G[0], x - 18, y - 21, 7, 1);
-      PET_ELEM_DOTS.forEach((col, i) => { const [dx, dy] = [[-11, -22], [-10, -19], [-13, -20], [-12, -17], [-9, -16], [-14, -16]][i]; petPx(c, I, x + dx - 1, y + dy - 1, 4, 4); petPx(c, col, x + dx, y + dy, 2, 2); petPx(c, '#fff8', x + dx, y + dy, 1, 1); });
-    }
-    if (lv >= 9) {  // 9: a abóbora no alto da pilha
-      petPx(c, PET_STALL_INK, x + 15, y - 15, 7, 6); petPx(c, '#e07a1a', x + 16, y - 14, 5, 4); petPx(c, '#f2a03a', x + 16, y - 14, 2, 2); petPx(c, '#a8501a', x + 18, y - 14, 1, 4);
-      petPx(c, '#2e7a3a', x + 18, y - 16, 1, 2); petPx(c, PET_STALL_INK, x + 17, y - 16, 1, 1);
-    }
-  },
-  boticario(c, x, y, top, lv) {
-    const bottle = (dx, col, h) => { petPx(c, PET_STALL_INK, x + dx - 1, top - h, 3, h + 1); petPx(c, col, x + dx, top - h + 1, 1, h); petPx(c, '#f4f1e6', x + dx, top - h - 1, 1, 1); };
-    for (const [dx, col, h] of [[-10, '#e0344d', 4], [-7, '#3a8ee6', 3], [5, '#4ab05a', 4], [8, '#f2c14e', 3], [11, '#b06ad8', 2]]) if (!(lv >= 3 && dx === -10) && !(lv >= 5 && dx === 11)) bottle(dx, col, h);
-    if (lv >= 3) {  // 3: o remédio forte, o vidro grande com a cruz
-      petPx(c, PET_STALL_INK, x - 13, top - 7, 5, 8); petPx(c, '#c0283a', x - 12, top - 5, 3, 5); petPx(c, '#e0563a', x - 12, top - 5, 1, 5);
-      petPx(c, '#f4f1e6', x - 11, top - 4, 1, 3); petPx(c, '#f4f1e6', x - 12, top - 3, 3, 1); petPx(c, PET_STALL_INK, x - 12, top - 7, 3, 1); petPx(c, '#8a5f3a', x - 11, top - 8, 1, 1);
-    }
-    if (lv >= 5) {  // 5: o tônico, o frasco redondo (as bolhas sobem em `petStallLive`)
-      petPx(c, PET_STALL_INK, x + 9, top - 5, 5, 6); petPx(c, '#e8798c', x + 10, top - 3, 3, 3); petPx(c, '#f6a8b8', x + 10, top - 3, 1, 1); petPx(c, PET_STALL_INK, x + 10, top - 6, 3, 1); petPx(c, '#bfe6f6', x + 11, top - 5, 1, 2);
-    }
-    for (const [need, dx] of [[6, -4], [9, 1]]) if (lv >= need) {  // 6: o açaí na tigela (9: dois)
-      petPx(c, PET_STALL_INK, x + dx - 1, top - 4, 6, 5); petPx(c, '#4a1a5a', x + dx, top - 4, 4, 2); petPx(c, '#7a3a90', x + dx, top - 4, 2, 1); petPx(c, '#f2e2c4', x + dx + 2, top - 4, 1, 1);
-      petPx(c, '#e0344d', x + dx + 3, top - 4, 1, 1); petPx(c, '#f4f1e6', x + dx, top - 2, 4, 2); petPx(c, '#cfc8b4', x + dx + 3, top - 2, 1, 2);
-    }
-    if (lv >= 2) {  // 2: o cesto de ervas do lado
-      petPx(c, '#3a2414', x - 21, y - 5, 7, 5); petPx(c, '#b8864a', x - 20, y - 4, 5, 3); petPx(c, '#8a5f3a', x - 20, y - 2, 5, 1);
-      petPx(c, '#2e7a3a', x - 20, y - 7, 5, 2); petPx(c, '#4ab05a', x - 20, y - 8, 2, 2); petPx(c, '#7ac25a', x - 17, y - 8, 1, 1);
-    }
-    if (lv >= 10) {  // 10: o Leito de Ervas (a vaga a mais de morador): a rede de ervas pendurada, de corda dourada, com o travesseiro e uma mudinha dormindo
-      const I = PET_STALL_INK, G = PET_GOLD;
-      petPx(c, I, x - 23, y - 24, 2, 11); petPx(c, PET_WOOD[3], x - 22, y - 24, 1, 10); petPx(c, I, x - 11, y - 24, 2, 11); petPx(c, PET_WOOD[3], x - 11, y - 24, 1, 10);  // os dois postes
-      for (const [dx, dy, w] of [[-21, -17, 3], [-18, -16, 3], [-15, -16, 3], [-13, -17, 2]]) { petPx(c, I, x + dx, y + dy, w, 3); petPx(c, '#2e7a3a', x + dx, y + dy + 1, w, 1); petPx(c, '#4ab05a', x + dx, y + dy + 1, w, 1); petPx(c, '#7ac25a', x + dx, y + dy, w, 1); }
-      petPx(c, G[2], x - 21, y - 17, 2, 1); petPx(c, G[3], x - 21, y - 17, 1, 1); petPx(c, G[2], x - 13, y - 17, 2, 1);  // a corda de ouro nas pontas
-      petPx(c, '#f4f1e6', x - 20, y - 19, 3, 2); petPx(c, '#cfc8b4', x - 20, y - 18, 3, 1);  // o travesseiro
-      petPx(c, '#4ab05a', x - 16, y - 19, 1, 2); petPx(c, '#7ac25a', x - 17, y - 20, 1, 1); petPx(c, '#7ac25a', x - 15, y - 20, 1, 1);  // a mudinha
-    }
-    if (lv >= 7) {  // 7: o alambique de cobre do lado, com a serpentina e o vidro que pinga
-      const Cu = ['#4a1e10', '#8a3e1e', '#c8663a', '#f0a070'];
-      petPx(c, Cu[0], x + 14, y - 9, 7, 9); petPx(c, Cu[2], x + 15, y - 8, 5, 7); petPx(c, Cu[3], x + 15, y - 8, 1, 6); petPx(c, Cu[1], x + 19, y - 7, 1, 6);
-      petPx(c, Cu[0], x + 16, y - 12, 3, 3); petPx(c, Cu[2], x + 17, y - 11, 1, 2); petPx(c, Cu[0], x + 18, y - 13, 4, 1); petPx(c, Cu[2], x + 19, y - 13, 2, 1);
-      petPx(c, Cu[0], x + 21, y - 13, 1, 7); petPx(c, PET_STALL_INK, x + 20, y - 5, 3, 5); petPx(c, '#bfe6f6', x + 21, y - 4, 1, 3);
-      petPx(c, '#2a1a10', x + 15, y - 1, 5, 1); petPx(c, '#f08a2c', x + 16, y - 1, 3, 1);
-    }
-  },
-  atelie(c, x, y, top, lv) {
-    const I = PET_STALL_INK, W = PET_WOOD, G = PET_GOLD;
-    for (const [dx, col] of [[-10, '#3a7ae0'], [-7, '#e0587a'], [-4, '#f2c14e']]) { petPx(c, col, x + dx, top - 3, 2, 4); petPx(c, '#fff6', x + dx, top - 3, 1, 4); }  // os rolos de tecido
-    if (lv < 5) { petPx(c, I, x + 4, top - 2, 7, 2); petPx(c, '#2a2a3a', x + 5, top - 5, 5, 3); petPx(c, '#e0344d', x + 5, top - 3, 5, 1); }  // a cartola na vitrine
-    else {  // 5: a cartola debaixo da redoma de vidro (a vitrine dos chapéus): o vidro sobra em cima e dos lados, para ler como vidro
-      petPx(c, I, x + 2, top - 9, 9, 10); petPx(c, '#cdeaf6', x + 3, top - 8, 7, 8); petPx(c, '#e8f6fc', x + 3, top - 8, 7, 1);
-      petPx(c, '#2a2a3a', x + 5, top - 6, 3, 5); petPx(c, '#4a4a5e', x + 5, top - 6, 1, 5); petPx(c, '#e0344d', x + 5, top - 3, 3, 1); petPx(c, '#2a2a3a', x + 4, top - 1, 5, 1);
-      petPx(c, '#fff', x + 3, top - 7, 1, 3); petPx(c, '#fff', x + 4, top - 8, 2, 1);
-    }
-    if (lv >= 2) {  // 2: o cesto de novelos de lã do lado, com a pirâmide de bolas (rosa, azul e amarelo)
-      petPx(c, '#3a2414', x - 19, y - 5, 6, 5); petPx(c, '#b8864a', x - 18, y - 4, 4, 3); petPx(c, W[3], x - 18, y - 2, 4, 1);
-      for (const [bx, by, col] of [[-18, -7, '#e0587a'], [-16, -7, '#3a7ae0'], [-17, -9, '#f2c14e']]) { petPx(c, col, x + bx, y + by, 2, 2); petPx(c, '#fff6', x + bx, y + by, 1, 1); }
-      petPx(c, '#f4f1e6', x - 14, y - 8, 1, 1);  // a ponta do fio
-    }
-    if (lv >= 4) {  // 4: as caixas de chapéu empilhadas em cima do cesto (rosa, com a tampa creme e a fita azul)
-      petPx(c, I, x - 19, y - 17, 6, 8); petPx(c, '#e0587a', x - 18, y - 15, 4, 5); petPx(c, '#f088a0', x - 18, y - 15, 1, 5);
-      petPx(c, '#f4f1e6', x - 18, y - 16, 4, 1); petPx(c, '#cfc8b4', x - 15, y - 16, 1, 1); petPx(c, '#3a7ae0', x - 17, y - 15, 1, 5);
-      petPx(c, '#3a7ae0', x - 18, y - 18, 3, 1); petPx(c, '#3a7ae0', x - 17, y - 17, 1, 1);
-    }
-    if (lv >= 3) petStallChest(c, x + 13, y, lv >= 9 ? 140 : lv >= 7 ? 120 : lv >= 5 ? 100 : 80, lv >= 10);  // 3, 5, 7 e 9: o maior baú que o ateliê já vende (`petshop.CHESTS`)
-    if (lv >= 10) petStallChest(c, x + 3, y, 140, true);  // 10: o Baú Dobrado, o segundo baú de ouro lado a lado com o primeiro (o espaço dobra)
-    if (lv >= 6) petStallMannequin(c, x - 22, y, lv);  // 6: o manequim (8: de chapéu e renda; 10: com o ouro)
-    if (lv >= 7) {  // 7: o espelho de moldura dourada, pendurado no poste (o brilho passa em `petStallLive`)
-      petPx(c, I, x + 12, y - 17, 3, 1);
-      petPx(c, I, x + 15, y - 22, 4, 1); petPx(c, I, x + 14, y - 21, 6, 10); petPx(c, I, x + 15, y - 11, 4, 1);
-      petPx(c, G[2], x + 15, y - 21, 4, 1); petPx(c, G[1], x + 15, y - 12, 4, 1); petPx(c, G[2], x + 14, y - 20, 1, 8); petPx(c, G[1], x + 19, y - 20, 1, 8); petPx(c, G[3], x + 15, y - 21, 2, 1);
-      petPx(c, '#cdeaf6', x + 15, y - 20, 4, 8); petPx(c, '#8ec8e8', x + 17, y - 19, 2, 7); petPx(c, '#fff', x + 15, y - 19, 1, 2); petPx(c, '#fff', x + 16, y - 17, 1, 2);
-    }
-  },
-  ferreiro(c, x, y, top, lv) {
-    if (lv < 8) { petPx(c, PET_STALL_INK, x - 11, top - 2, 6, 3); petPx(c, '#9aa2b0', x - 10, top - 1, 4, 1); }  // o elmo (no 8, vai para a prateleira)
-    if (lv < 7) { petPx(c, '#c4cbd6', x + 5, top - 7, 1, 7); petPx(c, '#6b4a2c', x + 3, top - 1, 5, 1); }  // a espada em pé (no 7, dá lugar à pedra)
-    if (lv >= 2) {  // 2: o escudo encostado no balcão
-      petPx(c, PET_STALL_INK, x - 20, y - 9, 7, 9); petPx(c, '#8e2e28', x - 19, y - 8, 5, 6); petPx(c, '#c0453d', x - 19, y - 8, 2, 5); petPx(c, '#8e2e28', x - 18, y - 2, 3, 1);
-      petPx(c, '#c8902e', x - 17, y - 7, 1, 5); petPx(c, '#c8902e', x - 19, y - 5, 5, 1); petPx(c, '#f2d27a', x - 17, y - 5, 1, 1);
-    }
-    for (const [need, sy, dir] of [[4, y - 24, 1], [6, y - 26, -1]]) if (lv >= need) {  // 4 e 6: mais épicos, as espadas de lâmina roxa na parede, em cima de quem atende
-      const hilt = dir > 0 ? x + 3 : x - 6;
-      petPx(c, '#5a2e8a', dir > 0 ? x - 5 : x - 3, sy, 8, 1); petPx(c, '#d0a0ff', dir > 0 ? x - 5 : x + 4, sy, 1, 1);
-      petPx(c, PET_GOLD[2], dir > 0 ? hilt : hilt + 2, sy - 1, 1, 3); petPx(c, '#6b4a2c', hilt + (dir > 0 ? 1 : 0), sy, 2, 1);
-    }
-    if (lv >= 5) {  // 5: a bandeja das pedras, uma de cada elemento, para a encomenda
-      petPx(c, PET_STALL_INK, x - 4, top - 2, 9, 3); petPx(c, '#5a1a16', x - 3, top - 1, 7, 1);
-      PET_ELEM_DOTS.forEach((col, i) => petPx(c, col, x - 3 + i + (i > 2 ? 1 : 0), top - 2 + (i % 2), 1, 1));
-    }
-    if (lv >= 7) {  // 7: a pedra de proteção na almofada (o brilho dela pisca em `petStallLive`)
-      petPx(c, '#5a1a16', x + 4, top - 1, 7, 2); petPx(c, '#c0453d', x + 4, top - 1, 7, 1); petPx(c, '#f2c14e', x + 4, top - 1, 1, 1); petPx(c, '#f2c14e', x + 10, top - 1, 1, 1);
-      for (const [dy, w] of [[-7, 1], [-6, 3], [-5, 5], [-4, 3], [-3, 1]]) petPx(c, '#0e2440', x + 7 - (w >> 1) - 1, top + dy, w + 2, 1);
-      petPx(c, '#0e2440', x + 7, top - 8, 1, 1); petPx(c, '#0e2440', x + 7, top - 2, 1, 1);
-      petPx(c, '#4a8ee0', x + 6, top - 6, 3, 3); petPx(c, '#4a8ee0', x + 5, top - 5, 5, 1); petPx(c, '#a0d0ff', x + 7, top - 7, 1, 2); petPx(c, '#a0d0ff', x + 6, top - 6, 1, 2);
-      petPx(c, '#2a5ea8', x + 8, top - 5, 2, 1); petPx(c, '#2a5ea8', x + 7, top - 4, 2, 1); petPx(c, '#2a5ea8', x + 7, top - 3, 1, 1);
-    }
-    if (lv >= 8) {  // 8: a mesa da aposta, o pano verde e o baú fechado com o "?" de ouro (no 10, o brilho em volta, em `petStallLive`)
-      const lid = lv >= 9 ? [PET_GOLD[1], PET_GOLD[2], PET_GOLD[3]] : ['#5c3a1f', '#8a5f3a', '#a97c50'];
-      petPx(c, '#1e5a2c', x - 13, top, 11, 1); petPx(c, '#2f8a43', x - 13, top, 10, 1);  // o pano verde
-      petPx(c, PET_STALL_INK, x - 13, top - 8, 9, 8); petPx(c, '#3a2414', x - 12, top - 5, 7, 5); petPx(c, '#5c3a1f', x - 12, top - 5, 1, 5);
-      petPx(c, lid[1], x - 12, top - 7, 7, 2); petPx(c, lid[2], x - 12, top - 7, 4, 1); petPx(c, lid[0], x - 12, top - 5, 7, 1);
-      petGlyph(c, ['###', '..#', '.##', '...', '.#.'], x - 10, top - 5, PET_GOLD[lv >= 10 ? 3 : 2]);
-    }
-    if (lv >= 10) {  // 10: a Prateleira de Mestre (o lugar a mais de item no rancho): a tábua de ouro na parede, com o elmo dourado, o martelo e a pinça
-      const I = PET_STALL_INK, G = PET_GOLD;
-      petPx(c, I, x - 22, y - 15, 11, 3); petPx(c, G[2], x - 21, y - 15, 9, 1); petPx(c, G[1], x - 21, y - 14, 9, 1); petPx(c, G[3], x - 21, y - 15, 3, 1);
-      petPx(c, I, x - 21, y - 12, 1, 2); petPx(c, I, x - 13, y - 12, 1, 2);
-      petPx(c, I, x - 21, y - 21, 5, 6); petPx(c, G[2], x - 20, y - 20, 3, 5); petPx(c, G[3], x - 20, y - 20, 1, 3); petPx(c, G[1], x - 18, y - 20, 1, 5); petPx(c, I, x - 19, y - 17, 2, 1);  // o elmo
-      petPx(c, '#6b4a2c', x - 14, y - 22, 1, 7); petPx(c, I, x - 16, y - 23, 5, 3); petPx(c, '#9aa2b0', x - 15, y - 22, 3, 1); petPx(c, '#6c7580', x - 15, y - 21, 3, 1);  // o martelo
-      petPx(c, '#c0453d', x - 17, y - 19, 1, 1);  // a joia da prateleira
-    }
-    // a forja do lado: no começo, a bigorna pequena e o fogo; no 3 (a encomenda), a fornalha de pedra com a chaminé e a bigorna de verdade no toco
-    if (lv < 3) { petPx(c, PET_STALL_INK, x + 14, y - 7, 9, 3); petPx(c, '#6c7580', x + 15, y - 6, 7, 1); petPx(c, '#3a3e48', x + 17, y - 4, 3, 4); petPx(c, '#2a2020', x + 15, y - 12, 7, 3); return; }
-    const S = ['#1a181c', '#3f3a3f', '#5d565d', '#7a727a', '#9a929a'];
-    petPx(c, S[0], x + 14, y - 22, 9, 15); petPx(c, S[2], x + 15, y - 21, 7, 13);
-    for (let r = 0; r < 13; r += 3) for (let i = (r / 3) % 2 ? 0 : 2; i < 7; i += 4) { petPx(c, S[1], x + 15 + i, y - 21 + r + 2, 3, 1); petPx(c, S[3], x + 15 + i, y - 21 + r, 2, 1); }  // as pedras
-    petPx(c, S[4], x + 15, y - 21, 1, 12);
-    petPx(c, S[0], x + 16, y - 15, 5, 5); petPx(c, '#2a1010', x + 17, y - 14, 3, 4);  // a boca, acesa em `petStallLive`
-    petPx(c, S[0], x + 17, y - 34, 4, 13); petPx(c, S[2], x + 18, y - 33, 2, 12); petPx(c, S[3], x + 18, y - 33, 1, 12); petPx(c, S[0], x + 16, y - 35, 6, 2); petPx(c, S[3], x + 17, y - 35, 4, 1);  // a chaminé
-    if (lv >= 6) { petPx(c, '#3a2414', x + 21, y - 12, 3, 4); petPx(c, '#8a5f3a', x + 22, y - 11, 2, 2); petPx(c, '#5c3a1f', x + 21, y - 9, 1, 1); }  // 6: o fole
-    petPx(c, '#3a2414', x + 15, y - 4, 6, 4); petPx(c, '#8a5f3a', x + 16, y - 3, 4, 3); petPx(c, '#a97c50', x + 16, y - 3, 1, 3);  // o toco
-    petPx(c, PET_STALL_INK, x + 13, y - 8, 10, 4); petPx(c, '#6c7580', x + 14, y - 7, 8, 1); petPx(c, '#9aa2b0', x + 14, y - 7, 4, 1); petPx(c, '#3a3e48', x + 16, y - 6, 4, 2); petPx(c, '#3a3e48', x + 13, y - 7, 1, 1);  // a bigorna, com o bico
-  },
-};
-function petStallChest(c, x, y, size, gold) {  // o maior baú que o ateliê vende, do pé (x no canto esquerdo), nas cores do ícone dele (`PET_CHEST_ART`):
-  // o de 80, pequeno e de cintas de ferro; o de 100, de tampa redonda e fechadura de ouro; o de 120, de vinho e prata; o de 140, de veludo e ouro
-  const I = PET_STALL_INK, G = PET_GOLD, A = PET_CHEST_ART[size], D = A.wood, M = A.metal;
-  if (size === 80) {
-    petPx(c, I, x, y - 8, 8, 8); petPx(c, D[2], x + 1, y - 6, 6, 5); petPx(c, D[3], x + 1, y - 7, 6, 2); petPx(c, D[4], x + 1, y - 7, 3, 1); petPx(c, D[1], x + 6, y - 6, 1, 5);
-    petPx(c, M[2], x + 2, y - 7, 1, 6); petPx(c, M[2], x + 5, y - 7, 1, 6); petPx(c, '#e0587a', x + 1, y - 4, 6, 1); petPx(c, G[2], x + 3, y - 5, 2, 2); petPx(c, I, x + 4, y - 4, 1, 1);
-    return;
-  }
-  const band = gold ? G[3] : M[2], trim = A.ribbon || [M[1], M[2]];
-  petPx(c, I, x + 1, y - 11, 7, 1); petPx(c, I, x, y - 10, 9, 10);
-  petPx(c, D[3], x + 1, y - 10, 7, 3); petPx(c, D[4], x + 2, y - 10, 3, 1); petPx(c, D[2], x + 1, y - 7, 7, 6); petPx(c, D[1], x + 7, y - 7, 1, 6); petPx(c, I, x + 1, y - 7, 7, 1);
-  petPx(c, band, x + 2, y - 10, 1, 9); petPx(c, band, x + 6, y - 10, 1, 9); petPx(c, gold ? G[3] : M[3], x + 2, y - 10, 1, 2);
-  petPx(c, trim[1], x + 1, y - 4, 7, 1); petPx(c, trim[0], x + 1, y - 3, 7, 1);
-  if (size === 120) { petPx(c, M[3], x + 1, y - 2, 1, 1); petPx(c, M[2], x + 7, y - 2, 1, 1); }  // as cantoneiras de prata
-  const lock = size === 100 ? [G[2], G[3], G[1]] : [M[2], M[3], M[1]];
-  petPx(c, lock[0], x + 3, y - 8, 3, 3); petPx(c, lock[1], x + 3, y - 8, 1, 1); petPx(c, lock[2], x + 5, y - 6, 1, 1);
-  if (A.gem) petPx(c, A.gem[1], x + 4, y - 7, 1, 1); else petPx(c, I, x + 4, y - 7, 1, 1);
-}
-function petStallMannequin(c, cx, y, lv) {  // o manequim de costura (cx o meio): o vestido na cor da barraca; no 8, de chapéu e com a renda na barra; no 10, com os botões e a barra de ouro
-  const I = PET_STALL_INK, R = PET_STALLS.atelie.ramp, G = PET_GOLD, gold = lv >= 10;
-  const rows = [[-21, 4], [-20, 6], [-19, 6], [-18, 5], [-17, 4], [-16, 4], [-15, 5], [-14, 5], [-13, 6], [-12, 6], [-11, 7], [-10, 7]];  // [a linha, a largura]: ombros, cintura e saia
-  petPx(c, I, cx, y - 9, 1, 7); petPx(c, PET_WOOD[4], cx, y - 9, 1, 7);  // o pé: o poste e o tripé
-  petPx(c, I, cx - 2, y - 2, 5, 2); petPx(c, PET_WOOD[3], cx - 1, y - 2, 3, 1);
-  for (const [r, w] of rows) petPx(c, I, cx - (w >> 1) - 1, y + r, w + 2, 1);
-  petPx(c, I, cx - 2, y - 22, 4, 1);
-  for (const [r, w] of rows) { const l = cx - (w >> 1); petPx(c, R[2], l, y + r, w, 1); petPx(c, R[3], l, y + r, 1, 1); petPx(c, R[1], l + w - 1, y + r, 1, 1); }
-  petPx(c, R[3], cx - 1, y - 21, 1, 1);
-  petPx(c, '#3a7ae0', cx - 2, y - 15, 5, 1);  // o cinto azul
-  petPx(c, I, cx - 4, y - 9, 8, 1);
-  petPx(c, lv >= 8 ? '#f4f1e6' : R[1], cx - 3, y - 10, 6, 1);  // a barra (a renda, do 8)
-  if (lv >= 8) { for (let i = 0; i < 3; i++) petPx(c, '#f4f1e6', cx - 3 + i * 2, y - 9, 1, 1); petPx(c, I, cx - 2, y - 25, 4, 3); petPx(c, '#2a2a3a', cx - 1, y - 24, 2, 2); petPx(c, '#e0344d', cx - 1, y - 22, 2, 1); }
-  if (gold) { petPx(c, G[2], cx - 3, y - 10, 6, 1); petPx(c, G[3], cx - 3, y - 10, 1, 1); for (const dy of [-19, -17]) petPx(c, G[3], cx, y + dy, 1, 1); }
-}
-function petStallCrate(c, x, y, fruit) {  // o caixote de frutas no chão, do lado da barraca (x no canto esquerdo, y o pé)
-  petPx(c, '#3a2414', x, y - 5, 7, 5); petPx(c, '#a97c50', x + 1, y - 4, 5, 3); petPx(c, '#8a5f3a', x + 1, y - 2, 5, 1); petPx(c, '#6b4a2c', x + 3, y - 4, 1, 3);
-  petPx(c, fruit[1], x + 1, y - 6, 5, 1); petPx(c, fruit[0], x + 1, y - 7, 2, 2); petPx(c, fruit[0], x + 4, y - 7, 2, 2); petPx(c, fruit[2], x + 1, y - 7, 1, 1); petPx(c, fruit[0], x + 3, y - 8, 1, 1);
-}
-function petStallLive(c, x, y, key, lv, t) {  // o que anda na barraca: o fogo e a fumaça da forja, as bolhas do tônico, o brilho da pedra e o "?" da aposta
-  const tp = y - 11;
-  if (key === 'ferreiro') {
-    const glow = t == null ? 0 : (t >> 1) % 3, fire = ['#f08a2c', '#ffd24a', '#e0501a'];
-    if (lv < 3) { petPx(c, fire[glow], x + 16, y - 13, 5, 2); petPx(c, '#fff4b0', x + 17 + (glow % 2), y - 14, 1, 1); }
-    else {
-      petPx(c, fire[glow], x + 17, y - 12, 3, 2); petPx(c, fire[(glow + 1) % 3], x + 18, y - 13, 1, 1); petPx(c, '#fff4b0', x + 17 + (glow % 2), y - 11, 1, 1);
-      if (t != null && !calmMotion()) for (let i = 0; i < 3; i++) {  // a fumaça da chaminé, que sobe e se desfaz
-        const k = (t + i * 8) % 24; c.globalAlpha = Math.max(0, 1 - k / 24) * .55;
-        petDisc(c, '#d8d4dc', x + 19 + Math.round(Math.sin((t + i * 9) / 6) * 1.5) + (k >> 3), y - 37 - k, 1 + (k >> 3), 1); c.globalAlpha = 1;
-      }
-    }
-    if (lv >= 7 && t != null && !calmMotion() && t % 24 < 3) { petPx(c, '#fff', x + 7, tp - 8, 1, 3); petPx(c, '#fff', x + 6, tp - 7, 3, 1); }  // o brilho da pedra
-    if (lv >= 10 && t != null && !calmMotion() && t % 40 < 6) { const [sx, sy] = [[-19, -22], [-15, -16], [-21, -17]][(t / 40 | 0) % 3]; petGlyph(c, PET_GLYPHS.plus, x + sx, y + sy, t % 40 < 3 ? '#fff4b0' : '#f2c14e'); }  // 10: o brilho da Prateleira de Mestre
-    if (lv >= 10 && t != null && !calmMotion()) { const k = t % 32; if (k < 6) { const [sx, sy] = [[-15, -9], [-6, -10], [-15, -3]][(t >> 5) % 3]; petGlyph(c, PET_GLYPHS.plus, x + sx, tp + sy, k < 3 ? '#fff4b0' : '#f2c14e'); } }  // 10: a chance de lendário brilha no baú
-  }
-  if (key === 'atelie' && t != null && !calmMotion()) {
-    if (lv >= 7) { const k = t % 40; if (k < 6) { petPx(c, '#fff', x + 15 + (k >> 1), y - 20 + (k >> 1) * 2, 1, 1); if (k < 3) petPx(c, '#fff', x + 15, y - 20, 1, 1); } }  // o brilho que passa no espelho
-    if (lv >= 9) { const k = t % 36; if (k < 6) { const [sx, sy] = [[-22, -26], [18, -29], [-8, -33]][(t / 36 | 0) % 3]; petGlyph(c, PET_GLYPHS.plus, x + sx, y + sy, k < 3 ? '#fff4c4' : lv >= 10 ? '#f2c14e' : '#f088a0'); } }  // 9: o pó de estrela do rastro (de ouro no 10)
-  }
-  if (key === 'boticario' && lv >= 10 && t != null && !calmMotion()) { const k = t % 28; if (k < 12) petPx(c, k < 6 ? '#b8f0a0' : '#7ac25a', x - 16 + ((k >> 2) % 2), y - 22 - (k >> 1), 1, 1); }  // 10: a folhinha que sobe da rede
-  if (key === 'quitanda' && lv >= 10 && t != null && !calmMotion()) { const k = t % 34; if (k < 6) { const [sx, sy] = [[-12, -24], [-8, -19], [-15, -18]][(t / 34 | 0) % 3]; petGlyph(c, PET_GLYPHS.plus, x + sx, y + sy, k < 3 ? '#fff4b0' : '#f2c14e'); } }  // 10: o brilho da cornucópia
-  if (key === 'boticario' && lv >= 5 && t != null && !calmMotion()) { const k = t % 16; if (k < 8) petPx(c, '#f6d0dc', x + 11, tp - 3 - (k >> 1), 1, 1); }  // a bolha do tônico
-  if (key === 'quitanda' && lv >= 8) { const f = t == null || calmMotion() ? 0 : (t >> 1) % 2; petPx(c, f ? '#ffd24a' : '#f08a2c', x + 9, tp - 10 - f, 1, 1 + f); }  // a chama da vela do bolo
-}
-function petStallImg(key, lv = petStallLv(key)) {  // a barraca parada, para o diálogo da feira (como a miniatura do lugar): em 2 vezes, sem quebrar o pixel
-  const cv = document.createElement('canvas');
-  cv.width = 56; cv.height = 50;
-  petStall(cv.getContext('2d'), 28, 46, key, null, lv);
-  return `<img class="petstallimg" src="${cv.toDataURL()}" alt="" width="112" height="100">`;
-}
-// a obra: quando a barraca sobe de nível, o andaime sobe em volta, as marteladas levantam a barraca nova de baixo para
-// cima, quem atende pendura a placa nova e comemora, e quem está na feira olha (`petStallLook`). Toca no alto do diálogo
-// logo depois de investir (`petStallHead`) e na cena quando o diálogo fecha. Com "reduzir movimento", a barraca nova
-// aparece direto.
-const PET_BUILD_LEN = 30;  // em quadros de 8 por segundo: o andaime (0–5), as marteladas (6–17), a placa (18–22) e a festa (23–29)
-function petStallBuildAt(key) {  // o quadro da obra na cena, ou nada
-  const b = PET.build;
-  if (!b || b.key !== key || b.t0 == null) return null;
-  const k = Math.floor((performance.now() - b.t0) / 125);
-  if (k >= PET_BUILD_LEN || calmMotion()) { PET.build = null; return null; }
-  return { from: b.from, to: b.to, k };
-}
-function petStallBuild(c, x, y, key, t, b) {
-  const { from, to, k } = b, line = k < 6 ? 60 : k < 18 ? 60 - (k - 5) * 5 : 0;  // a linha da obra: embaixo dela, a barraca nova
-  const part = (name, i0, i1, lv) => { if (i1 > i0) c.drawImage(petStallLayer(key, lv, name), 0, i0, 64, i1 - i0, x - 32, y - 56 + i0, 64, i1 - i0); };
-  const both = name => { part(name, 0, line, from); part(name, line, 60, to); };
-  both('back');
-  petStallVendor(c, x, y, key, t, k >= 23 ? 'cheer' : k >= 18 ? 'reach' : null);
-  both('front');
-  if (k < 6) { part('sign', 0, 60, from); petStallLive(c, x, y, key, from, t); }  // a placa velha sai para a obra
-  if (k >= 18) { c.drawImage(petStallLayer(key, to, 'sign'), x - 32, y - 56 + ([-9, -6, -3, -1][k - 18] || 0)); petStallLive(c, x, y, key, to, t); }  // e a nova desce
-  petStallWork(c, x, y, key, b);
-}
-function petStallWork(c, x, y, key, { k }) {  // a obra: o andaime, a martelada, a poeira e a festa
-  const line = k < 6 ? 60 : k < 18 ? 60 - (k - 5) * 5 : 0, W = PET_WOOD;
-  if (k < 20) {  // o andaime: os dois mastros e as tábuas, que sobem no começo e descem antes da placa
-    const h = k < 6 ? Math.round(46 * (k + 1) / 6) : k < 18 ? 46 : Math.round(46 * (20 - k) / 3);
-    for (const px of [x - 21, x + 20]) { petPx(c, W[0], px, y - h, 2, h); petPx(c, W[5], px, y - h, 1, h); }
-    for (const hh of [15, 31, 45]) if (h >= hh) { petPx(c, W[0], x - 22, y - hh, 44, 2); petPx(c, W[5], x - 21, y - hh, 42, 1); petPx(c, W[3], x - 21, y - hh + 1, 42, 1); }
-  }
-  if (k >= 6 && k < 18) {  // a martelada: o martelo levantado e, no quadro seguinte, batendo na linha da obra, com a faísca
-    const hy = Math.max(y - 44, Math.min(y - 3, y - 56 + line)), hx = x + ((k >> 1) % 2 ? 9 : -10);
-    if (k % 2) { petPx(c, '#6b4a2c', hx + 1, hy - 5, 1, 4); petPx(c, PET_STALL_INK, hx - 1, hy - 2, 4, 2); petPx(c, '#c4cbd6', hx - 1, hy - 2, 3, 1); petGlyph(c, PET_GLYPHS.plus, hx - 4, hy - 2, '#fff4b0'); petPx(c, '#ffd24a', hx + 3, hy - 3, 1, 1); }
-    else { petPx(c, '#6b4a2c', hx + 3, hy - 9, 1, 4); petPx(c, PET_STALL_INK, hx + 1, hy - 11, 4, 2); petPx(c, '#c4cbd6', hx + 1, hy - 11, 3, 1); }
-  }
-  if (k < 6 || (k >= 18 && k < 22)) {  // a poeira no pé, quando o andaime sobe e desce
-    const d = k < 6 ? k : k - 18;
-    c.globalAlpha = .75 - d * .1;
-    for (const [dx, s] of [[-17, 1], [-6, 0], [8, 1], [17, 0]]) petDisc(c, '#e8d8b8', x + dx + (dx < 0 ? -d : d), y - 1 - d, 2 + s, 1 + (d >> 2));
-    c.globalAlpha = 1;
-  }
-  if (k >= 23) {  // a festa: os confetes nas cores da barraca e do ouro, e as estrelas em volta de quem atende
-    const cols = [...PET_STALLS[key].cloth, PET_GOLD[3], '#e0344d', '#3a7ae0'], d = k - 23;
-    for (let i = 0; i < 12; i++) petPx(c, cols[i % cols.length], x - 18 + (i * 13) % 37 + ((d + i) % 3 === 0 ? 1 : 0), y - 46 + d * 4 + (i * 7) % 11, (d + i) % 2 ? 2 : 1, 1);
-    if (d % 3 < 2) for (const [sx, sy] of [[-12, -28], [8, -30]]) petGlyph(c, PET_GLYPHS.star, x + sx + (d % 2), y + sy - (d >> 1), d % 2 ? '#fff4c4' : '#f2b632');
-  }
-}
-function petStallLook(key, a, W, mod) {  // durante a obra, quem está parado na feira vira para a barraca e, na festa, comemora junto
-  const b = key === 'feira' && PET.build?.t0 != null ? petStallBuildAt(PET.build.key) : null;
-  if (!b || a.moving || a.asleep || mod.pose || mod.hide) return null;
-  return { flip: PET_STALL_AT[PET.build.key][0] * W < a.x + 12, pose: b.k >= 23 ? 'happy' : null };
-}
-function petStallHead() {  // a obra no desenho do alto do diálogo, logo depois de investir (8 quadros por segundo, até acabar)
-  clearInterval(PET.buildTimer);
-  const paint = () => {
-    const cv = $('[data-stall-build]'), b = PET.build;
-    if (!cv || !b || cv.dataset.stallBuild !== b.key) { clearInterval(PET.buildTimer); return; }
-    const k = Math.floor((performance.now() - b.head) / 125), c = cv.getContext('2d');
-    c.clearRect(0, 0, cv.width, cv.height);
-    if (k >= PET_BUILD_LEN) { petStall(c, 28, 46, b.key, null, b.to); clearInterval(PET.buildTimer); return; }
-    petStallBuild(c, 28, 46, b.key, k, { from: b.from, to: b.to, k });
-  };
-  paint();
-  PET.buildTimer = setInterval(paint, 125);
-}
 const PET_SCENES = {  // o chão, as rampas (da sombra ao claro), o fundo (backdrop), as coisas de cada fileira e a vida do lugar
   rancho: { ground: ['#6aad4c', '#5b9a40', '#7dc25a'], leaf: ['#1d3b22', '#2f6b38', '#3f8f4a', '#5cb05a', '#8ad46c'], wood: ['#3a2414', '#5c3a1f', '#7a5230', '#9c6e43'],
             stone: ['#3c4048', '#70757d', '#9aa0a8', '#c3c8ce', '#e2e6ea'], bloom: ['#f4f1e6', '#f2c14e', '#e8798c', '#a98be8'],
@@ -1696,7 +1216,7 @@ const PET_SCENES = {  // o chão, as rampas (da sombra ao claro), o fundo (backd
   feira: { ground: ['#cdb68a', '#bca47a', '#ddc89e'], leaf: ['#1f4127', '#34743f', '#4b9a55', '#72c067', '#9fdc84'], wood: ['#3e2716', '#6b4a2c', '#8a5f3a', '#a97c50'],
            stone: ['#4a463f', '#8b867b', '#b9b3a6', '#dcd7cb', '#f1ede4'], bloom: ['#e0344d', '#f2c14e', '#3a7ae0', '#4ab05a', '#b06ad8'],
            back: ['tree', 'flag', 'bush', 'flag'], side: ['crate', 'barrel', 'basket'], decor: ['tuft', 'basket', 'flower', 'tuft', 'crate'],
-           features: Object.entries(PET_STALL_AT).map(([k, [fx, y]]) => [`banca_${k}`, fx, y]),
+           features: Object.entries(PET_STALL_AT).map(([k, [x, y]]) => [`banca_${k}`, x / 188, y]),
            life: 'butterfly', backdrop: 'tendas' },
   campo: { ground: ['#c9a66c', '#b8945c', '#dcbb86'], leaf: ['#1f4127', '#34743f', '#4b9a55', '#72c067', '#9fdc84'], wood: ['#3e2716', '#6b4a2c', '#8a5f3a', '#a97c50'],
            stone: ['#4a463f', '#8b867b', '#b9b3a6', '#dcd7cb', '#f1ede4'], bloom: ['#e0344d', '#f2c14e', '#3a7ae0', '#4ab05a'],
@@ -2101,11 +1621,7 @@ function petGlow(c, W, t, key, boost) {  // a luz das coisas que brilham: o halo
       const gx = Math.round(fx * W) - 7; for (const px of [gx - 7, gx + 14]) lights.push([px + 3, wy - 13, '#ffe9a0', 10, px * .01]);
     }
   }
-  if (key === 'feira' && !PET.layout?.scene) for (const o of props) {  // as barracas: o fogo do ferreiro e as lanternas (do nível 6 em diante)
-    const sk = o.kind.startsWith('banca_') ? o.kind.slice(6) : null, lv = sk ? petStallLv(sk) : 0;
-    if (sk === 'ferreiro') lights.push([o.x + 18, o.y - 12, '#ff8a2a', lv >= 3 ? 11 : 8, .4]);
-    if (lv >= 6) for (const lx of [o.x - petStallGeo(lv).hw1, o.x + petStallGeo(lv).hw1]) lights.push([lx, o.y - 25, lv >= 10 ? '#ffe08a' : '#ffb24a', 6, lx * .01]);
-  }
+  if (key === 'feira') for (const [stall, [x, y]] of Object.entries(PET_STALL_AT)) lights.push(...petStalls.lights(x, y, stall, petStallShown(stall)));  // o fogo do ferreiro e as lanternas
   if (!lights.length) return;
   if (PET.layout?.scene?.lights) boost = Math.max(.35, boost - .6);  // de dia, a pintura já traz a luz dela
   c.save();
@@ -4116,7 +3632,7 @@ function petLayout(key, W, grave = false, decor = [], painted = false) {  // as 
   const s = PET_SCENES[key] || PET_SCENES.rancho, rnd = petRng(petHash(key) + W), props = [], P = petPlatformAt(key, W), ring = PET_H > 108 && s.ring ? petArenaRingAt(W) : null;
   const pick = list => list[Math.floor(rnd() * list.length)];
   const slots = key === 'rancho' ? PET_DECOR_SLOTS.map(([fx, y]) => [fx * W, y]) : [];
-  const stalls = key === 'feira' ? Object.values(PET_STALL_AT).map(([fx, y]) => [fx * W, y]) : [];  // a frente das barracas fica livre
+  const stalls = key === 'feira' ? Object.values(PET_STALL_AT) : [];  // a frente das bancas fica livre
   const add = (kind, x, y, feat = false) => {
     const r = rnd();
     if (key === 'rancho' && !feat && Math.abs(x - W * PET_HATCH_AT[0]) < 14 && y > PET_HATCH_AT[1] - 26 && y < PET_HATCH_AT[1] + 10) return;  // o chão da chocadeira fica livre
@@ -4137,8 +3653,7 @@ function petLayout(key, W, grave = false, decor = [], painted = false) {  // as 
     for (const [kind, fx, y] of (PET_H > 108 && s.tall) || s.features || []) add(kind, fx * W, y, true);  // a cena em pé tem as peças dela (o chão é quase o triplo)
     if (s.fence) for (let x = W * .5; x < W - 14; x += 12) add('fence', x, 44);
   } else if (key === 'feira') {
-    // As quatro bancas mantêm o nível, a obra e quem atende em cada balcão.
-    for (const [kind, fx, y] of s.features) props.push({kind, x: Math.round(fx * W), y, r: 0});
+    for (const [stall, [x, y]] of Object.entries(PET_STALL_AT)) props.push({ kind: `banca_${stall}`, x, y, r: 0 });  // o nível, a obra e quem atende vêm de `petStalls`
   }
   if (grave) add('grave', W * .5 - 22, 70);
   if (key === 'rancho' && !grave) props.push({ kind: 'bau', x: Math.round(W * PET_CHEST_AT[0]), y: PET_CHEST_AT[1], r: 0, decor: true });  // o baú, no canto
@@ -13622,10 +13137,10 @@ function petMaskCovers(cv, ox, oy, hero) {  // a parte do seu que a tela `cv`, p
   return all ? hid / all : 0;
 }
 function petCovers(o, key, s, hero) {  // a parte do seu que esta coisa do cenário cobre (de 0 a 1)
+  if (o.kind.startsWith('banca_')) return petStalls.covers(o, o.kind.slice(6), petStallShown(o.kind.slice(6)), hero);
   let cv = !o.decor && !PET_LIVE.has(o.kind) ? petPropCanvas(o.kind, key, s, o.r) : null;
   if (!cv) {  // a que mexe (ou o item do rancho) é pintada parada uma vez, só para a máscara
-    const level = o.kind.startsWith('banca_') && PET.layout?.scene ? petStallLv(o.kind.slice(6)) : 0;
-    const id = `${o.decor ? 'd' : 'p'}:${key}:${o.kind}:${o.r}:${level}`;
+    const id = `${o.decor ? 'd' : 'p'}:${key}:${o.kind}:${o.r}`;
     cv = PET_ALPHAS.get(id);
     if (!cv) {
       cv = document.createElement('canvas'); cv.width = cv.height = 64;
@@ -13808,7 +13323,7 @@ function petDraw() {  // um quadro da cena: o chão, as coisas e os bichinhos, d
       const fallen = !!D?.fallen?.has(a.id);  // caiu na sobrevivência: fica deitado até a próxima rodada
       const cup = !!D?.data.team.some(m => m.trophy && (m.mine ? 'me' : m.pet) === a.id)  // o campeão da Arena de ontem: o contorno e o anel de ouro,
         || !!(a.me ? p.arena?.holder : a.card?.arena?.holder);  // em qualquer cena onde ele estiver (25/11/2026, o dono: "sempre onde ele estiver")
-      const look = petStallLook(key, a, W, mod);  // a obra de uma barraca: vira para ela e, na festa, comemora
+      const look = petStallLook(key, a, mod);  // a obra de uma banca: vira para ela e, na festa, comemora
       const f = a.sprite.frames, name = fallen ? 'sad' : mod.pose || look?.pose || (kick?.[3] === 'hurt' || (free && atPost && D.hurt?.has(a.id)) ? 'hurt' : cue || spell || combo ? 'attack' : a.moving ? 'walk' : a.me ? (roam ? (blink ? 'blink' : 'idle') : pose) : a.asleep ? 'sleep' : blink ? 'blink' : 'idle');
       const stride = hunting && atPost ? (calmMotion() ? 0 : Math.floor(ph * (rh.pace || 1) / 2)) : kick ? t >> 2 : t >> 1;  // enroscado, o passo na metade
       const hop = a.moving && rh.hop && !mod.dy ? -(stride % 2) * rh.hop : 0;
@@ -16487,21 +16002,8 @@ function petAnimate() {  // oito quadros por segundo, só com a cena à vista; c
   }, calmMotion() ? 500 : 125);
 }
 const petPlaceUrls = new Map();
-function petPlaceImg(key) {  // um pedaço do lugar como imagem, para a lista de lugares
-  if (!petPlaceUrls.has(key)) {
-    const s = PET_SCENES[key] || PET_SCENES.rancho, cv = document.createElement('canvas'), rnd = petRng(petHash(key));
-    cv.width = cv.height = 24;
-    const c = cv.getContext('2d');
-    petPx(c, s.ground[0], 0, 0, 24, 24);
-    for (let i = 0; i < 30; i++) petPx(c, s.ground[i % 2 ? 1 : 2], Math.floor(rnd() * 24), Math.floor(rnd() * 24));
-    if (s.water) { petPx(c, '#4aa3df', 0, 0, 24, 7); petPx(c, '#f6ecc8', 0, 7, 24, 1); }
-    const main = (s.features || [])[0]?.[0] || s.back[0];
-    c.drawImage(petPropCanvas(main, key, s, .1), 12 - 32, 23 - 60);
-    c.drawImage(petPropCanvas(s.decor[0], key, s, .6), 4 - 32, 24 - 60);
-    petPlaceUrls.set(key, cv.toDataURL());
-  }
-  return `<img class="petmini petplaceimg" src="${petPlaceUrls.get(key)}" alt="" width="48" height="48">`;
-}
+// o canto de cada pintura que vira a miniatura do lugar (docs/cenas/miniaturas.json)
+const petPlaceImg = key => `<img class="petmini petplaceimg" src="${PET_PACKS.miniaturas[key] || PET_PACKS.miniaturas.rancho}" alt="" width="48" height="48">`;
 
 async function petCompleteIntent(round) {
   const owner = S.me?.user?.id ?? S.me?.user?.handle, pet = S.pet?.pet?.id;
@@ -21755,11 +21257,11 @@ function petTrailImg(key) {  // o ícone do rastro na loja: três marcas dele, d
   }
   return `<img class="petmini petgearimg" src="${petTrailUrls.get(key)}" alt="" width="48" height="48">`;
 }
-function petStallsHtml(d) {  // na feira, cada barraca é um botão por cima do desenho dela (o nome fica no balcão); tocar abre o que ela vende
+function petStallsHtml(d) {  // na feira, cada barraca é um botão por cima do desenho dela (o nome fica no chão, na frente do balcão); tocar abre o que ela vende
   const p = d.pet;
   if (!p || !d.mine || p.scene.place !== 'feira' || !p.market) return '';
-  return p.market.stalls.map(st => { const [fx, y] = PET_STALL_AT[st.key] || [.5, 60];
-    return `<button type="button" class="petstall" data-pet-stall="${st.key}" style="left:${(fx * 100).toFixed(2)}%;top:${((y - 52) / PET_TALL.feira * 100).toFixed(2)}%"
+  return p.market.stalls.map(st => { const [x, y] = PET_STALL_AT[st.key] || [94, 60];
+    return `<button type="button" class="petstall" data-pet-stall="${st.key}" style="left:${(x / 1.88).toFixed(2)}%;top:${((y - 57) / PET_TALL.feira * 100).toFixed(2)}%"
       aria-label="${esc(`${st.label}${p.scene.stalls?.[st.key] ? `, nível ${p.scene.stalls[st.key]}` : ''}: ver o que vende`)}"><b>${esc(st.label)}</b></button>`; }).join('');
 }
 function petShop(stall) {  // a feira: as barracas num seletor, quem atende e o que cada uma vende. Longe da feira, dá para ver, mas comprar pede ir até lá
@@ -21899,14 +21401,13 @@ ${level(st, here)}`;
       <button class="iconbtn close" type="button" data-close aria-label="Fechar">✕</button>
       <h2 class="petshoptitle">Feira ${petCoinAmount(m ? m.coins : p.coins)}</h2>
       <div class="seg petstallseg" role="group" aria-label="As barracas">${keys.map(k => `<button type="button" data-stall="${k}" aria-pressed="${k === PET.stall}">${esc(m?.stalls.find(x => x.key === k)?.label || PET_STALL_NAME[k])}</button>`).join('')}</div>
-      <div class="petstallhead">${PET.build?.head && PET.build.key === PET.stall && performance.now() - PET.build.head < PET_BUILD_LEN * 125
-        ? `<canvas class="petstallimg" data-stall-build="${PET.stall}" width="56" height="50" aria-hidden="true"></canvas>` : petStallImg(PET.stall, m?.shops?.[PET.stall]?.level || petStallLv(PET.stall))}<span class="petoptname"><b>${esc(st.who || PET_STALL_NAME[PET.stall])}</b><small>${esc(st.text || '')}</small></span></div>
+      <div class="petstallhead">${petStallImg(PET.stall, m?.shops?.[PET.stall]?.level || petStallLv(PET.stall))}<span class="petoptname"><b>${esc(st.who || PET_STALL_NAME[PET.stall])}</b><small>${esc(st.text || '')}</small></span></div>
       ${here ? ''
         : `<div class="petshopaway"><p>${esc(where)}. Para comprar, leve-o até a feira: ir não gasta energia.</p>${p.trip ? '' : `<button type="button" class="btn" data-go${p.asleep ? ' disabled' : ''}>Ir para a feira</button>`}</div>
           ${p.asleep && !p.trip ? `<p class="kvnote">${esc(p.name)} está dormindo: acorde-o para ir.</p>` : ''}`}
       ${body(st, here)}
       <p class="error" role="alert"${error ? '' : ' hidden'}>${esc(error)}</p></div>`;
-    if ($('[data-stall-build]')) petStallHead();
+    petStallHead();
   };
   const load = async () => {
     try { m = await api('/api/pet/feira'); if (PET.stall === 'atelie' && !looks) looks = await api('/api/pet/looks'); }
@@ -21988,12 +21489,6 @@ ${level(st, here)}`;
     if (gamble && gambleItem) $('[data-gamble-result]')?.scrollIntoView({ block: 'nearest' });
     renderPet();
   };
-}
-const PET_STALL_NAME = { quitanda: 'Quitanda', boticario: 'Boticário', atelie: 'Ateliê', ferreiro: 'Ferreiro' };
-function petStallClosed() {  // o diálogo da feira fechou: a obra que esperava toca na cena (se ele ainda está na feira)
-  const b = PET.build;
-  if (!b || b.t0 != null) return;
-  if (S.pet?.pet?.scene?.place === 'feira' && performance.now() - b.head < 120000) b.t0 = performance.now(); else PET.build = null;
 }
 function petLoadSave() {  // salvar o que ele veste agora, com um nome
   $('#dlgbody').innerHTML = `<form class="editcard" id="pet-form">

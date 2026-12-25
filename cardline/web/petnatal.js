@@ -42,6 +42,23 @@ function petSnowSheet(source, rects, cell, amount, hot, soft) {  // uma cópia d
   for (const rect of rects || [[0, 0, cv.width, cv.height]]) petSnowOver(c, ...rect, cell, amount, hot, soft);
   return cv;
 }
+function petSnowCaps(c, [x0, y0, w, h], roof = null) {  // a capa de neve no alto de uma peça solta: cada coluna, a partir da primeira fileira pintada. Devolve o alto de cada uma
+  const img = c.getImageData(x0, y0, w, h), d = img.data, tops = new Int16Array(w).fill(-1);
+  for (let x = 0; x < w; x++) for (let y = 0; y < h; y++) if (d[(y * w + x) * 4 + 3] > 200) { tops[x] = y; break; }
+  for (let x = 0; x < w; x++) {
+    if (tops[x] < 0 || (roof && roof(x, tops[x]))) continue;  // o que está debaixo do telhado fica seco
+    const edge = [1, 2, 3].findIndex(k => [x - k, x + k].some(i => !(tops[i] >= 0) || Math.abs(tops[i] - tops[x]) > 6));  // na beira de cada coisa a capa afina
+    const thick = Math.min(edge < 0 ? 9 : edge + 1, 3 + Math.round(1.6 * Math.sin(x * .55) + 1.1 * Math.sin(x * .23 + 2)));
+    for (let k = 0; k < Math.max(1, thick); k++) {
+      const i = ((tops[x] + k) * w + x) * 4;
+      if (tops[x] + k >= h || d[i + 3] < 200) break;
+      const ink = k === 0 ? [255, 255, 255] : k < thick - 1 ? [233, 238, 253] : [176, 186, 224];
+      for (let n = 0; n < 3; n++) d[i + n] = ink[n];
+    }
+  }
+  c.putImageData(img, x0, y0);
+  return tops;
+}
 function petSnowBundle(plan, atlas, key) {  // o pacote de um lugar: o terreno, as copas e as coisas. A luz, a correnteza e a máscara do chão ficam de fora
   const ids = new Set(plan.layers.map(p => p.file)), soft = Math.min(.56, plan.light);  // no chão escuro a neve começa mais cedo e cobre menos
   for (const a of Object.values(plan.assets)) if (a.role !== 'glow' && a.role !== 'lamp') for (const p of a.parts) if (p.role !== 'fruit') ids.add(p.file);

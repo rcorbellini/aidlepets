@@ -66,9 +66,6 @@ def validate(doc, images):
             check(all(firm(p) for p in way[2:]), "A rota atravessa o que não é chão.")
     if loot := doc.get("loot"):
         check(firm(loot["crate"]) and firm(loot["pile"]), "Ponha o caixote e as arcas em terra firme.")
-    for obj in doc["assets"].values():
-        if "counter" in obj:
-            check(pair(obj["counter"]) and pair(obj["foot"]), "Confira o pé e o balcão da banca.")
     for points in doc.get("marks", {}).values():
         check(all(pair(p) for p in points), "Confira as marcas do lugar.")
     for name, x, y in doc["instances"]:

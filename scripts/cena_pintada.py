@@ -79,6 +79,7 @@ def tones(art, zone):
 
 def fall(art, zone, f, spec):
     """A queda desce em fios de luz, cada coluna no seu tempo. Rolar a queda inteira deixava uma emenda escura descendo."""
+    H, W = zone.shape
     dark, middle, light = tones(art, zone)
     yy, xx = np.mgrid[0:H, 0:W]
     dx, dy = spec.get("flow", [0, 1])
@@ -92,6 +93,7 @@ def fall(art, zone, f, spec):
 
 def calm(art, zone, f, spec):
     """A água parada oscila um pixel, e a claridade vai e vem em riscos curtos."""
+    H, W = zone.shape
     yy, xx = np.mgrid[0:H, 0:W]
     turn = 2 * np.pi * f / FRAMES
     shift = np.rint(1.4 * (np.sin(turn + yy * 0.55) - np.sin(yy * 0.55))).astype(int)
@@ -113,6 +115,7 @@ def calm(art, zone, f, spec):
 
 def foam(art, zone, f, spec):
     """A espuma pulsa: cada gota some e volta na vez dela, sobre a água vizinha."""
+    H, W = zone.shape
     yy, xx = np.mgrid[0:H, 0:W]
     pic = art.copy()
     away = zone & (((xx * 7 + yy * 13) % 16 - f) % 16 < 5)
@@ -122,6 +125,7 @@ def foam(art, zone, f, spec):
 
 def lava(art, zone, f, spec):
     """A lava é grossa: a crosta oscila devagar, uma onda de calor corre por ela e uma bolha estoura de vez em quando."""
+    H, W = zone.shape
     yy, xx = np.mgrid[0:H, 0:W]
     turn = 2 * np.pi * f / FRAMES
     dx, dy = spec.get("flow", [0.3, 1])
@@ -151,6 +155,7 @@ def lava(art, zone, f, spec):
 
 def flame(art, zone, f, spec):
     """A chama dança a partir do pé: o alto anda de lado e encolhe, com as cores da pintura."""
+    H, W = zone.shape
     x0, y0, x1, y1 = bounds(zone)
     pic = spread(art, zone)
     out = pic.copy()
@@ -181,6 +186,7 @@ def shine(art, zone, f, spec):
 
 def flag(art, zone, f, spec):
     """O pano preso na vara: a onda corre da vara para a ponta."""
+    H, W = zone.shape
     x0, y0, x1, y1 = bounds(zone)
     left = spec.get("pole", "left") == "left"
     pic = spread(art, zone)
@@ -197,6 +203,7 @@ def flag(art, zone, f, spec):
 
 def cloth(art, zone, f, spec):
     """O pano pendurado: a barra vai e volta um pixel, e o alto fica preso."""
+    H, W = zone.shape
     x0, y0, x1, y1 = bounds(zone)
     pic = spread(art, zone)
     out = pic.copy()
@@ -212,6 +219,7 @@ def cloth(art, zone, f, spec):
 
 def sea(art, zone, f, spec):
     """A onda sobe na areia e volta. A faixa da espuma estica e encolhe, e cada trecho da praia tem a sua vez."""
+    H, W = zone.shape
     pic = calm(art, zone, f, spec)
     out, band = pic.copy(), 14
     turn = 2 * np.pi * f / FRAMES
@@ -395,9 +403,6 @@ def build(place, out):
                 assets[name][key] = piece[key]
         if "climb" in piece:  # a receita mede em pixels da pintura; a página sobe em unidades do campo, que valem dois
             assets[name]["climb"] = piece["climb"] / 2
-        if "counter" in piece:  # a banca da Feira: a página a põe na fila junto com quem atende no balcão
-            assets[name].update(foot=foot, counter=piece["counter"])
-            continue
         instances.append([name, *foot])
 
     sizes = {}
