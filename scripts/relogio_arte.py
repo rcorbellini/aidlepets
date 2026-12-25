@@ -43,15 +43,14 @@ CREAM, INK, LOW, FILL = (255, 250, 240), (12, 31, 39), (236, 220, 182), (255, 17
 DRAW_PLACE = """([key, fine]) => {
   const [W, H] = [188, 300], scene = petScenery.get(key);
   if (!scene || (key === 'feira' && !petStalls.ready())) return null;  // a pintura ainda não chegou
-  const s = PET_SCENES[key], cv = document.createElement('canvas');
+  const cv = document.createElement('canvas');
   cv.width = W * fine; cv.height = H * fine;
   const c = cv.getContext('2d');
   c.scale(fine, fine); c.imageSmoothingEnabled = false;
   scene.ground(c, 0, false);
   const things = [...scene.props, ...petLayout(key, W)].filter(o => !o.contact).map(o => ({ y: o.y,
     draw: o.obj ? () => scene.draw(c, o, 0, false) : o.decor ? () => PET_DECOR_ART[o.kind](c, o.x, o.y, null)
-      : PET_LIVE.has(o.kind) ? () => PET_PROPS[o.kind](c, o.x, o.y, s, o.r, 0)
-      : () => c.drawImage(petPropCanvas(o.kind, key, s, o.r), o.x - 32, o.y - 60) }));
+      : () => PET_PROPS[o.kind](c, o.x, o.y, 0) }));
   things.sort((a, b) => a.y - b.y).forEach(o => o.draw());
   // o passeio: uma volta curta em torno do meio, só por onde o chão deixa. Os pontos são os do pé dele
   const stops = [[94, 172], [126, 160], [104, 200], [66, 176]], walk = [];

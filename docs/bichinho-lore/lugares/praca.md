@@ -2,8 +2,8 @@
 
 A lore e a identidade da Praça, para quem for mexer no desenho, no texto ou na regra. O modelo está em
 `docs/bichinho-lore/README.md`. No código: `pet.PLACES['praca']` (o nome e a regra), a pintura com as camadas em `docs/cenas/praca/`,
-as interações finas em `cardline/web/petsquare.js` e o chefão (`chefoes/gosmatriz.md`). O desenho de antes, em código e com as peças do
-zip (`PET_PRACA_*`), só aparece enquanto a pintura não chega.
+as interações finas em `cardline/web/petsquare.js` e o chefão (`chefoes/gosmatriz.md`). As peças do zip do dono, da
+Praça de 30/11 a 25/12/2026, ficaram guardadas em `cardline/web/praca/`, sem uso.
 
 ## O ponto inicial (30/11/2026)
 
@@ -49,7 +49,7 @@ os monstrinhos vêm buscar (`itens/primeiro-ovo.md`).
 | o herói que trouxe o ovo | a estátua de bronze de espada erguida, com o azinhavre, no pedestal com a placa de ouro e o estandarte |
 | a festa da primavera | as duas cerejeiras nos cantos e as pétalas caindo e no chão |
 | a sombra e o frescor | as árvores em blocos que balançam, as manchas de sol e de sombra no gramado, o capim alto que ondula com o vento |
-| a rua atrás | as casinhas coloridas no alto (o fundo de antes, `PET_BACKDROPS.casas`) |
+| a rua atrás | as casinhas coloridas no alto |
 | quem cuida dos bichinhos | os estandartes roxos com o símbolo dourado do aidlepets, desde 22/12/2026 (antes, a carta; no lugar da pata da referência, que é genérica) |
 
 ## As âncoras (o que não muda sem o dono)

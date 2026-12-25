@@ -285,6 +285,18 @@ def test_the_hiding_bush_covers_him_and_matches_the_place():
             assert abs((x0 + x1) / 2 - w / 2) <= 2, kind  # o pé fica no meio da célula
 
 
+def test_the_floor_tone_is_the_one_he_steps_on():
+    """A força da luz dele de noite e a cor atrás da cena saem da pintura: o tom é o do chão de andar, e não o da mata em volta."""
+    tones, code = packs()["chao"], (WEB / "app.js").read_text()
+    assert set(tones) == set(PLACES)
+    light = {place: [sum(k * int(c[i:i + 2], 16) for k, i in ((.299, 1), (.587, 3), (.114, 5))) for c in three] for place, three in tones.items()}
+    assert all(dark <= mid <= bright for mid, dark, bright in light.values())
+    assert light["vulcao"][0] < light["abismo"][0] < light["forte"][0] < light["bosque"][0] < light["praia"][0]
+    table = code.split("const PET_SCENES = ")[1].split("}]));")[0]
+    named = set(re.findall(r"(\w+): \.\d+", table)) | set(re.findall(r"'(\w+)'", table))
+    assert named <= set(PLACES)  # o escuro, o raio e a água são de lugares que existem
+
+
 def test_every_place_stands_on_the_painted_map():
     """Cada lugar e cada expedição tem o chão dele numa das duas pinturas, sem um pino em cima do outro."""
     code, pack = (WEB / "petmap.js").read_text(), packs()["mapas"]

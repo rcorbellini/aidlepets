@@ -57,8 +57,8 @@ marcada como **proposta**.
 - **O estilo:** pixel art de 16 bits, com luz e volume. Os corpos são lidos de longe, e os detalhes ficam para perto.
   A primeira versão era de 8 bits e foi trocada (11/11/2026, o dono: "tudo visualmente tá muito igual… pode puxar o
   visual pra 16bit").
-- **A câmera:** vista de cima e um pouco de frente (três quartos). O fundo de cada lugar (`PET_BACKDROPS`) é uma faixa
-  no alto que dá profundidade. Nada tem ponto de fuga: a perspectiva é ortográfica.
+- **A câmera:** vista de cima e um pouco de frente (três quartos). O fundo de cada lugar é uma faixa no alto da pintura, que dá
+  profundidade. Nada tem ponto de fuga: a perspectiva é ortográfica.
 - **Os bichos em três quartos, virados para o lado em que andam** (decidido pela direção de arte em 19/11/2026, a
   pedido do dono, que mandou como referência uma página de lendários de um jogo famoso de criaturas: "talvez essa ideia
   de ser sempre de frente costa é algo que precise ser trabalhado junto com um isométrico ou não"). De frente e
@@ -190,7 +190,7 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
 | Monstrinho gigante | o mesmo, ×1,3 | | `petMonster(…, 'gigante')` |
 | Chefão | 56×40 vezes `z` | embaixo, no meio | `PET_BOSS_ART`, `petBossCv`. Na luta, 1,3 vez maior (`PET_BOSS_GROW`, 10/12/2026): no caminho da defesa `z` 1,3 (`PET_TRACK_Z`; a barra de vida a 43 px do pé, 2 acima da cabeça da Ave-trovão, que tem 41), na luta solta 1,43 em pé e 1,365 na cena baixa do celular (1,5 na do computador, com o campo começando em 48: com 1,625 a Ave e a Rainha passavam do alto). As quedas (`pet*Fall`) recebem o `z` de quem cai. O retrato, o pino e o cartão não mudam |
 | A Rainha das Doze | 68×33 vezes `z` (o desenho tem 52×33) | embaixo, 5 unidades atrás do meio | `petQueen`, `petQueenCv` (na luta solta, o `z` dos filhos, 1,1 × 1,3 desde 10/12/2026: uns 78 a 90 px de caixa, contra 68 do Devorador) |
-| Coisa do cenário | 64×64 | (32, 60) | `PET_PROPS`, `petPropCanvas` |
+| Peça do cenário | dois pixels da pintura por unidade | o `foot` da receita | `docs/cenas/<lugar>/`, `petScenery` |
 | Moita do esconde-esconde | 64×48 px da pintura (32×24 unidades) | (32, 46) | `docs/cenas/moitas.png`, `petScenery.bush` |
 | Banca da Feira | célula de 132×128 px da pintura por nível: a banca cresce de uns 60 para uns 100 px de largura | (66, 114) | `petStalls` (`petstalls.js`), `docs/cenas/bancas/` |
 | Item do rancho | comum de 12 a 16 px de largura, incomum até 18, raro até 22, épico até 24 e lendário até 27 (±15 e até 31 de altura) | (16, 31) numa tela de 32, mostrada em 2 vezes (64 px) | `PET_DECOR_ART`, `petDecorImg` |
@@ -221,8 +221,8 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
   `COLORS` e o `PET_IDX` da página (que hoje vai até `z`: a 36ª cor pede mudar a página), e o teste confere.
 - **O tom de cada elemento** fica em `petart.TONES`, o do enfeite em `ACCENTS`, e o dos monstrinhos em `PET_EL` (o
   contorno, a sombra, a cor e o claro). O brilhante gira o tom do corpo e ganha o enfeite dourado.
-- **As pedras e o chão** usam `PET_RAMPS`, de 7 tons, do contorno ao mais claro (basalto, pedra, praia, gruta, areia,
-  musgo, gelo), e a lava, `PET_LAVA`.
+- **As pedras desenhadas em código** (as placas e as pedrinhas dos monstrinhos) usam `PET_RAMPS`, de 7 tons, do contorno ao mais
+  claro (basalto, pedra, praia, gruta, areia, musgo, gelo). O chão e as pedras dos lugares têm as cores da pintura.
 - **A raridade** tem uma cor só, a mesma em toda parte: comum cinza-claro, incomum verde, raro azul, épico roxo e
   lendário dourado (`PET_RARITY_GLOW`, e `petart.GLOWS` no corpo). É a única cor que sai da cena para a página (a
   janela da carta, a pílula `petRarChip`, o medalhão do talento). Na página, o item é uma **carta** (23/12/2026, a opção C
@@ -641,19 +641,21 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
 ## 4. Os lugares (o ambiente)
 
 - **A ordem de pintar a cena** (`petDraw`): o chão (a pintura do lugar, `petScenery`, com a água e o que corre nela) → as coisas e os bichinhos, do fundo para a frente, pelo pé (y), cada bichinho com a luz dele no chão
-  antes do desenho → a moldura da frente (`petFront`) → o tempo (`PET_WEATHER_FX`) → o escuro (a noite, o lugar e o
-  tempo que escurece, `PET_WEATHER_DARK`), com o furo da luz de cada bichinho (`petDark`) → a luz do que brilha
-  (`petGlow`).
+  antes do desenho → o tempo (`PET_WEATHER_FX`) → o escuro (a noite, o lugar e o tempo que escurece, `PET_WEATHER_DARK`), com o furo
+  da luz de cada bichinho (`petDark`) → a luz do que brilha (`petGlow`).
+- **A luz de cada bichinho de noite sai do chão pintado** (25/12/2026). Somada num chão claro, ela vira uma mancha branca em anéis; num
+  escuro, ela é o que o separa do fundo. A força vem do tom do chão medido na pintura, só onde os pés pisam (o pacote `chao` de
+  `scripts/pacotes_pintados.py`, `petLampFloor`). Com a cor do desenho antigo, o Bosque e o Pântano ganhavam mais que o dobro do que pediam.
 - **O esconde-esconde tem moita pintada** (25/12/2026): a verde, a com neve (o Pico, a Geleira e o Natal), a de fogo (o Vulcão, a Gruta e
   o Abismo) e a seca (as Dunas e a Pedreira). Ela brota do chão, ele some e a copa treme, ele espia por cima e pula para a frente dela. A
   moita cobre o bichinho inteiro: a que mostra um pedaço dele não esconde ninguém.
 - **Cada lugar tem o seu:** a pintura, as peças com frente e fundo, os contatos, as rotas, as luzes (`docs/cenas/<lugar>/`) e a vida
   dele (`LIFE`, no `petscenery.js`: o pinguim, a lagartixa, a libélula, as pombas).
-- **O jogo vem antes do enfeite:** o caminho da defesa fica livre (`petNearRoad`), a plataforma do meio também, e o
+- **O jogo vem antes do enfeite:** o miolo e as rotas da defesa ficam livres, e o
   fundo fica atrás das pílulas do topo, que são escuras para continuar legíveis. O fundo dá profundidade sem roubar a
   leitura da frente: menos contraste e menos saturação atrás.
 - **O que mexe tem os quadros prontos no atlas**, e o parado é copiado uma vez. O que é desenhado por código segue a mesma regra:
-  pintado numa tela pequena (`petPropCanvas`) e depois só copiado. A cena roda a 8 quadros por segundo.
+  pintado numa tela pequena (`petBlit`, `petMonster`) e depois só copiado. A cena roda a 8 quadros por segundo.
 - **O sistema mora no mundo** (o dono, 18/11/2026: derivar numa incubadora do rancho, com a reação de quem está lá, e
   a barraca do ferreiro que cresce com o nível, porque hoje "só a Hud tem mais itens mas não reflete visualmente").
   Cada sistema novo do bichinho ganha um lugar e um objeto no mapa, e não só um painel:
@@ -664,7 +666,7 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
   - **Quem está lá reage:** o bichinho, os moradores e os vizinhos olham, chegam perto ou comemoram, numa pose de um ou
     dois quadros.
   - **O progresso muda o desenho:** cada nível ou marco acrescenta algo que se vê. Com 10 níveis, um degrau visível a
-    cada dois ou três basta. O desenho de cada degrau é pintado uma vez (`petPropCanvas`, com o nível na chave).
+    cada dois ou três basta. As bancas da Feira têm os dez níveis pintados (`docs/cenas/bancas/`).
   - **Ele substitui um enfeite, não soma:** o objeto entra no lugar de uma coisa do cenário, e o caminho e a
     plataforma ficam livres.
 - **O rancho, a casa** (20/11/2026; o dono: "Dá uma repaginada no rancho, olha item a item e o cenário"). A lore, o
@@ -1104,10 +1106,8 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
     estrelinha; épico, os feixes roxos subindo da fresta, a luz em volta e duas estrelinhas; lendário (e a relíquia), os
     feixes dourados, quatro estrelinhas e o pulinho a cada 2 s. Cada arca da pilha brilha pelo dela: a pilha diz de longe
     se tem coisa boa e onde.
-  - **O lugar no chão** (`petLootSpots`): o caixote à esquerda e a pilha à direita, escolhidos pela conta, nesta ordem: o
-    chão todo livre; depois o que só pega a beira do caminho (o meio, onde os monstrinhos andam, nunca); e sempre fora
-    das pílulas de cima (o lugar, a hora, as moedas e os objetivos), contando o brilho. O cenário não nasce nesse chão
-    (`petLootKeepOff`, em `petLayout`).
+  - **O lugar no chão** (`petLootSpots`): o caixote de um lado e a pilha do outro, no ponto que a receita de cada lugar guarda para
+    eles (`loot`): fora das rotas, dos contatos e das pílulas de cima (o lugar, a hora, as moedas e os objetivos), contando o brilho.
   - **A abertura** (`petLootOpening`, uns 3 s; um toque pula): os três tempos dos efeitos. A antecipação (0,5 s: treme e
     a fresta acende); o impacto (o clarão branco e a estrela, a tampa do caixote voando e girando, as arcas abrindo para
     trás com o ouro aceso); e a dissipação, com as moedas em leque e as coisas saindo uma a uma em arco, a comida antes,
@@ -2332,7 +2332,7 @@ item 8 é o que mais muda a cara do jogo. O que entra na cena com os itens 8 e 9
 
 ### O desfecho da Rainha (22/12/2026)
 
-A cena do resultado (`petQueenStage`, 104 de altura, 2 ou 3 vezes) usa o que já existia: o chão do lugar (`petGroundAt`), ela
+A cena do resultado (`petQueenStage`, 104 de altura, 2 ou 3 vezes) usa o que já existia: o chão do lugar (`petScenery`), ela
 (`petQueenCv`), a queda com o ovo (`petQueenFall`) e os bichinhos com o desenho deles. Três tempos: 1,5 s em pé sob o vinho, 4 s
 de queda, em que o vinho sai e a cor do lugar volta, e o ovo com o halo de ouro. Se a relíquia saiu, ela voa 2 s até quem ganhou.
 Os bichinhos ficam dos dois lados do ovo, virados para ele, com quem olha sempre na cena; o 1º leva a coroa. Consertado junto: no
@@ -2603,8 +2603,13 @@ Lidas em 18/11/2026, para montar esta bíblia e o agente.
 - **As paletas:** [Slynyrd, Pixelblog 1](https://www.slynyrd.com/blog/2018/1/10/pixelblog-1-color-palettes) (a rampa
   com até 20° de giro por passo, a saturação no meio, nunca 0% nem 100%) e a
   [lista de paletas da Lospec](https://lospec.com/palette-list).
-- **Os lugares:** [Slynyrd, Pixelblog 43 (tiles de cima)](https://slynyrd.com/blog/2023/3/26/pixelblog-43-top-down-tiles-part-2)
-  e [28 (o fundo dá profundidade sem roubar a leitura da frente)](https://slynyrd.com/blog/2020/5/21/pixelblog-28-side-view-tiles).
+- **Os lugares:** [Slynyrd, Pixelblog 43 (tiles de cima)](https://slynyrd.com/blog/2023/3/26/pixelblog-43-top-down-tiles-part-2),
+  [28 (o fundo dá profundidade sem roubar a leitura da frente)](https://slynyrd.com/blog/2020/5/21/pixelblog-28-side-view-tiles),
+  [13 (a pedra em faces)](https://slynyrd.com/blog/2019/1/22/pixelblog-13-rocks),
+  [21 (os objetos vistos de cima)](https://www.slynyrd.com/blog/2019/9/18/pixelblog-21-top-down-objects),
+  [44 (a copa em tufos, sombreada como esfera)](https://www.slynyrd.com/blog/2023/5/22/pixelblog-44-top-down-trees),
+  [51 (a casa do telhado para baixo, com a sombra do beiral)](https://slynyrd.com/blog/2024/7/25/pixelblog-51-city-builder) e
+  [62 (o fundo em planos: o de perto mais saturado, cada um para trás mais claro)](https://www.slynyrd.com/blog/2026/5/27/pixelblog-62-landscape-backgrounds).
 - **A animação:** Slynyrd, os Pixelblogs [22](https://www.slynyrd.com/blog/2019/10/21/pixelblog-22-top-down-character-sprites),
   [55](https://slynyrd.com/blog/2025/3/24/pixelblog-55-top-down-character-animation) e
   [56](https://www.slynyrd.com/blog/2025/5/23/pixelblog-56-top-down-character-attack-animation) (o boneco de partes

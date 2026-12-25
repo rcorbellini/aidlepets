@@ -20,8 +20,8 @@ Os testes não rodam o JavaScript da página.
 - **A entrada** (`#login`) é a landing: `landing.css` e `landing.js` (`docs/design.md`, "A página de entrada"). O aviso de
   página inteira (perfil privado, conta excluída) é o `#notice`.
 - **As rotas ficam no hash**, e `currentView()` decide a tela. Só há duas, e qualquer outra rota volta para a primeira:
-  - `#/inicio/bichinho` (a view `resumo`): o bichinho (`loadPet` e `renderPet`; a cena é um canvas, `petDraw`, com o
-    cenário de cada lugar em `PET_SCENES`, a animação de cada cuidado em `PET_FX`, o desenho de cada comida em
+  - `#/inicio/bichinho` (a view `resumo`): o bichinho (`loadPet` e `renderPet`; a cena é um canvas, `petDraw`, com a
+    pintura de cada lugar em `petscenery.js`, a animação de cada cuidado em `PET_FX`, o desenho de cada comida em
     `PET_FOODS`, o do equipamento em `PET_GEAR_ART` (o baú é o `petChest`), a defesa dos lugares em `petDefenseDraw` (a
     rodada vem de `loadDefense`, e os monstrinhos são `PET_MON`) e a vida à toa em `petStep` (as atividades em
     `PET_ACTS`, os encontros em `PET_PAIRS`, pelos `habits` de cada bichinho); os mini jogos do treino são `PET_GAMES`,

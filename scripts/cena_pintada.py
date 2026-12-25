@@ -331,12 +331,18 @@ def load(place):
     return art, layer, json.loads((folder / "receita.json").read_text())
 
 
+def walkable(layer, plan):
+    """Onde os pés pisam. Eles não encostam na folhagem: há três pixels de folga em volta do que é firme."""
+    ground = layer == 1
+    walk = ground & ~grow(~ground, plan.get("gap", 3))
+    walk[: plan.get("walk_from", 0)] = False
+    return walk
+
+
 def build(place, out):
     art, layer, plan = load(place)
     ground = layer == 1
-    # Os pés não encostam na folhagem: há três pixels de folga em volta do que é firme.
-    walk = ground & ~grow(~ground, plan.get("gap", 3))
-    walk[: plan.get("walk_from", 0)] = False
+    walk = walkable(layer, plan)
     terrain = art.copy()
     images, assets, instances = {}, {}, []
 

@@ -108,7 +108,7 @@ async ([part, W, fundo, uniq]) => {
     petScenery.get(key);
     await ready(() => petScenery.get(key) && (key !== 'feira' || petStalls.ready()));
     add(key, () => {
-      const scene = petScenery.get(key), s = PET_SCENES[key], w = 188, c = mk(2 * w, 600), x = c.getContext('2d'), was = [PET_H, PET.layout];
+      const scene = petScenery.get(key), w = 188, c = mk(2 * w, 600), x = c.getContext('2d'), was = [PET_H, PET.layout];
       if (!scene) throw new Error('a pintura não carregou');
       PET_H = 300; PET.layout = { key };
       x.scale(2, 2); x.imageSmoothingEnabled = false;
@@ -116,8 +116,7 @@ async ([part, W, fundo, uniq]) => {
       for (const o of [...scene.props, ...petLayout(key, w)].filter(o => !o.contact).sort((a, b) => a.y - b.y)) {
         if (o.obj) scene.draw(x, o, 0, false);
         else if (o.decor) PET_DECOR_ART[o.kind](x, o.x, o.y, null);
-        else if (PET_LIVE.has(o.kind)) PET_PROPS[o.kind](x, o.x, o.y, s, o.r, 0);
-        else x.drawImage(petPropCanvas(o.kind, key, s, o.r), o.x - 32, o.y - 60);
+        else PET_PROPS[o.kind](x, o.x, o.y, 0);
       }
       [PET_H, PET.layout] = was;
       return c;
@@ -135,7 +134,7 @@ async ([part, W, fundo, uniq]) => {
     for (const ph of [1, 2, 3]) add(`${key} ${ph}`, () => petQueenCv(key, next.map((k, j) => [k, j < ph - 1 ? 1 : 0]), 2, 0, ph, 1, false));
   });
   if (part === 'coisas') for (const kind of Object.keys(PET_PROPS)) add(kind, () => {
-    const c = mk(64, 64); PET_PROPS[kind](c.getContext('2d'), 32, 60, PET_SCENES.rancho, .35, 0); return c; });
+    const c = mk(64, 64); PET_PROPS[kind](c.getContext('2d'), 32, 60, 0); return c; });
   if (part === 'rancho') for (const key of Object.keys(PET_DECOR_ART)) add(key, () => {
     const c = mk(40, 40); PET_DECOR_ART[key](c.getContext('2d'), 20, 37, null); return c; });
   if (part === 'comidas') for (const key of Object.keys(PET_FOODS)) add(key, () => petFoodCanvas(key));

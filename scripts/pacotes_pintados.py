@@ -252,6 +252,22 @@ def stains(web=WEB):
     return out
 
 
+def floors(web=WEB):
+    """O tom do chão de cada lugar, medido onde os pés pisam: o meio, a sombra e a luz. A força da luz de cada bichinho de noite
+    sai dele, e também a cor atrás da cena."""
+    out = {}
+    for path in sorted(CENAS.glob("*/pintura.png")):
+        art, layer, plan = pintada.load(path.parent.name)
+        soil = art[pintada.walkable(layer, plan)].astype(int)
+        light = soil @ np.array([299, 587, 114])
+        tones = []
+        for lo, hi in ((35, 65), (8, 25), (78, 95)):
+            a, b = np.percentile(light, [lo, hi], method="nearest")
+            tones.append(hexa(np.median(soil[(light >= a) & (light <= b)], 0)))
+        out[path.parent.name] = tones
+    return out
+
+
 def bushes(web=WEB):
     """As moitas do esconde-esconde, lado a lado, com o pé no meio da última fileira. A página escolhe a que combina com o lugar."""
     return {"atlas": save(open_rgba(CENAS / "moitas.png"), "moitas", "moitas", web), "tela": [64, 48], "tipos": ["verde", "neve", "fogo", "seca"]}
@@ -299,7 +315,7 @@ def hexa(rgb):
     return "#" + "".join(f"{int(v):02x}" for v in rgb)
 
 
-PACKS = {"bancas": stalls, "manchas": stains, "mapas": maps, "miniaturas": thumbs, "moitas": bushes, "salas": rooms}
+PACKS = {"bancas": stalls, "chao": floors, "manchas": stains, "mapas": maps, "miniaturas": thumbs, "moitas": bushes, "salas": rooms}
 
 
 def catalog(web=WEB):
