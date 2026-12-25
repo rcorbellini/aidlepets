@@ -10,7 +10,7 @@ A lore se escreve quando a coisa for trabalhada, não toda de uma vez: um arquiv
 | Pasta | O quê | Onde fica o ponto inicial no código |
 |---|---|---|
 | `bichinhos/` | os corpos, os elementos, as formas raras, as fases e os jeitos | `petart.BODIES` e os `_bolota` a `_anfibio`, `pet.ELEMENTS`, `pet.RARE_FORMS`, `pet.STAGES`, `pet.STYLES` |
-| `lugares/` | os lugares do vale e da fronteira (as áreas do mapa), o rancho e o campo | `pet.PLACES` (o nome e o texto), `PET_SCENES`, `PET_BACKDROPS`, `PET_PATHS` e o mapa (`PET_MAP`, `PET_MAP2`) no `app.js` |
+| `lugares/` | os lugares do vale e da fronteira (as áreas do mapa), o rancho e o campo | `pet.PLACES` (o nome e o texto), a pintura em `docs/cenas/<lugar>/` e o mapa (`PET_MAP`, `PET_MAP2`, no `petmap.js`) |
 | `chefoes/` | o chefão de cada lugar (o da defesa, o do evento e o do covil são o mesmo) | `petdefense.BOSSES`, `petgear.RELICS`, `PET_BOSS_ART` |
 | `monstrinhos/` | os tipos e as espécies de cada lugar | `petdefense.MONSTERS`, `petdefense.SPECIES`, `PET_MON`, `PET_SKINS` |
 | `itens/` | os itens com nome: os únicos (os lendários), os berrantes e os elixires | `petunique.UNIQUES`, `petshop.HORNS`, `petshop.POTIONS` |

@@ -1,0 +1,5 @@
+{
+ "front": [{"layers": [1], "foot": 200}],
+ "lights": [[38, 98]],
+ "things": [["mushroom", 367, 121], ["mushroom", 398, 119]]
+}

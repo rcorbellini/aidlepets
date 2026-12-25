@@ -1,0 +1,79 @@
+{
+ "gap": 3,
+ "pieces": {
+  "basalt": {"role": "boulder", "foot": [76, 294], "radius": [26, 7], "body": [2], "climb": 46, "approach": [94, 306], "hide": [94, 282]},
+  "spires": {"role": "obsidian", "foot": [280, 212], "radius": [16, 5], "body": [3], "approach": [262, 222]},
+  "firebush": {"role": "bush", "foot": [285, 361], "radius": [20, 6], "body": [4], "leaves": [5, 6, 7, 8, 9], "sway": 1, "approach": [258, 370], "hide": [306, 330]},
+  "brazier_west": {"role": "torch", "foot": [98, 506], "radius": [10, 4], "body": [10], "approach": [118, 466]},
+  "brazier_east": {"role": "torch", "foot": [277, 506], "radius": [10, 4], "body": [12], "approach": [246, 438]}
+ },
+ "edges": [32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69],
+ "moves": [
+  {"move": "flame", "layers": [11], "piece": "brazier_west"},
+  {"move": "flame", "layers": [13], "piece": "brazier_east"},
+  {"move": "flame", "layers": [14]},
+  {"move": "flame", "layers": [15]},
+  {"move": "flame", "layers": [16]},
+  {"move": "lava", "layers": [17], "fps": 4},
+  {"move": "lava", "layers": [18], "fps": 4},
+  {"move": "lava", "layers": [19], "fps": 4},
+  {"move": "lava", "layers": [20], "fps": 4},
+  {"move": "lava", "layers": [21], "fps": 4},
+  {"move": "lava", "layers": [22], "fps": 4},
+  {"move": "lava", "layers": [23], "fps": 4},
+  {"move": "lava", "layers": [24], "fps": 4},
+  {"move": "lava", "layers": [25], "fps": 4},
+  {"move": "lava", "layers": [26], "fps": 4},
+  {"move": "lava", "layers": [27], "fps": 4},
+  {"move": "lava", "layers": [28], "fps": 4},
+  {"move": "lava", "layers": [29], "fps": 4},
+  {"move": "lava", "layers": [30], "fps": 4},
+  {"move": "lava", "layers": [31], "fps": 4}
+ ],
+ "lights": [
+  [56, 70, "fire"],
+  [129, 53, "fire"],
+  [206, 48, "fire"],
+  [98, 464, "fire"],
+  [277, 464, "fire"],
+  [284, 34, "lava"],
+  [188, 572, "lava"]
+ ],
+ "glows": {
+  "fire": {"size": [76, 56], "color": [255, 176, 84], "light": ["#ff9a3c", 20]},
+  "lava": {"size": [150, 84], "color": [255, 118, 58], "light": ["#ff6a2a", 30]}
+ },
+ "contacts": [
+  {"role": "minecart", "point": [163, 64], "approach": [98, 94]},
+  {"role": "lava", "point": [346, 352], "approach": [318, 338]}
+ ],
+ "marks": {
+  "moth": [[283, 322], [252, 440]],
+  "embers": [[56, 66], [129, 49], [206, 44], [98, 458], [277, 458], [284, 30], [188, 560], [352, 170], [14, 330]]
+ },
+ "spawns": {
+  "monsters": [
+   {"at": [346, 288], "kind": "lava"},
+   {"at": [340, 352], "kind": "lava"},
+   {"at": [286, 422], "kind": "pedra"},
+   {"at": [242, 463], "kind": "pedra"},
+   {"at": [188, 494], "kind": "portao"},
+   {"at": [126, 487], "kind": "pedra"},
+   {"at": [83, 431], "kind": "pedra"},
+   {"at": [48, 372], "kind": "pedra"},
+   {"at": [7, 300], "kind": "pedra"},
+   {"at": [30, 246], "kind": "lava"},
+   {"at": [40, 212], "kind": "lava"},
+   {"at": [92, 82], "kind": "portao"},
+   {"at": [188, 118], "kind": "pedra"},
+   {"at": [242, 139], "kind": "pedra"},
+   {"at": [282, 183], "kind": "pedra"},
+   {"at": [344, 220], "kind": "pedra"}
+  ],
+  "pets": [[130, 234], [246, 230], [98, 330], [250, 318], [150, 402], [226, 402], [186, 190], [186, 438]]
+ },
+ "loot": {
+  "crate": [94, 378],
+  "pile": [298, 294]
+ }
+}

@@ -1,0 +1,344 @@
+"""Monta os pacotes pintados que não são um lugar inteiro, sem GPU: as bancas da Feira, os dois mapas, as miniaturas e as
+salas da expedição. Os lugares seguem em scripts/cena_pintada.py e scripts/import_scene.py.
+
+    docs/cenas/bancas/       uma folha por feirante, com os dez níveis lado a lado: em cima a banca inteira, embaixo o que
+                             fica na frente de quem atende. Mais quem atende (quatro poses), a obra e a receita
+    docs/cenas/mapas/        o vale e a fronteira, 324 × 288, com as camadas do que se mexe e a receita das luzes
+    docs/cenas/miniaturas.json   o canto de cada pintura que vira a miniatura do lugar
+    docs/cenas/<lugar>/pintura.png   a mancha que a página mostra enquanto a pintura do lugar não chega
+    docs/cenas/moitas.png    as moitas do esconde-esconde, de 64 × 48: a verde, a com neve, a de fogo e a seca
+    docs/cenas/expedicao/    as salas de cada viagem, 480 × 216: a pintura, as camadas do que passa na frente dele e do que se
+                             mexe, e a receita. Mais as peças soltas (o barco, a ilha no horizonte, a carta do guardião)
+
+    uv run python scripts/pacotes_pintados.py            # todos
+    uv run python scripts/pacotes_pintados.py bancas     # só um
+
+O script grava os atlas em cardline/web/scenes/ e o catálogo em cardline/web/petpacks.js.
+"""
+
+import argparse
+import hashlib
+import io
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import cena_pintada as pintada
+
+ROOT = Path(__file__).resolve().parents[1]
+CENAS = ROOT / "docs/cenas"
+WEB = ROOT / "cardline/web"
+FRAMES = 8  # metade dos quadros das cenas: o laço é o mesmo, com um quadro sim e outro não
+
+
+def open_rgba(path):
+    with Image.open(path) as im:
+        return im.convert("RGBA")
+
+
+def shelf(images, width=1024):
+    """As peças em prateleiras, da mais alta para a mais baixa. Devolve o atlas e o canto de cada uma."""
+    rects, x, y, height = {}, 0, 0, 0
+    for name, im in sorted(images.items(), key=lambda item: (-item[1].height, item[0])):
+        if x + im.width > width:
+            x, y, height = 0, y + height + 1, 0
+        rects[name] = [x, y, im.width, im.height]
+        x += im.width + 1
+        height = max(height, im.height)
+    sheet = Image.new("RGBA", (width, y + height))
+    for name, im in images.items():
+        sheet.paste(im, tuple(rects[name][:2]))
+    return sheet, rects
+
+
+def save(im, folder, name, web):
+    """Grava em WebP sem perda. O nome leva o começo do hash: mudou o desenho, mudou o endereço."""
+    buf = io.BytesIO()
+    im.save(buf, "WEBP", lossless=True, quality=91, method=4)
+    raw = buf.getvalue()
+    file = f"{name}-{hashlib.sha256(raw).hexdigest()[:16]}.webp"
+    dest = web / "scenes" / folder
+    dest.mkdir(parents=True, exist_ok=True)
+    (dest / file).write_bytes(raw)
+    return f"/scenes/{folder}/{file}"
+
+
+# -- as bancas da Feira ------------------------------------------------------------------------------------------------
+
+
+def embers(cell, box, foot):
+    """O fogo pintado dentro da caixa: o miolo claro e quente, sem o clarão da parede."""
+    x0, u0, x1, u1 = box
+    zone = np.zeros(cell.shape[:2], bool)
+    zone[foot[1] - u1:foot[1] - u0 + 1, foot[0] + x0:foot[0] + x1 + 1] = True
+    r, g, b, a = (cell[..., i].astype(int) for i in range(4))
+    return zone & (a > 0) & (r > 150) & (r - b > 55) & (g > 70)
+
+
+def coals(cell, zone, f):
+    """A brasa miúda da fornalha não tem para onde dançar: ela acende e apaga, com uma língua de fogo no alto da vez."""
+    out = np.zeros_like(cell)
+    heat = (0.0, 0.3, 0.55, 0.9, 1.0, 0.65, 0.35, 0.15)[f]
+    out[zone] = cell[zone]
+    out[zone, :3] = (cell[zone][:, :3] * (1 - 0.6 * heat) + np.array([255, 226, 130]) * 0.6 * heat).astype("uint8")
+    x0, y0, x1, _ = pintada.bounds(zone)
+    for x in range(x0, x1):
+        tall = round(3 * heat - (x + f) % 2)
+        for k in range(1, max(0, tall) + 1):
+            out[y0 - k, x] = [255, 150, 60, 255] if k < tall else [214, 84, 44, 255]
+    return out
+
+
+def flicker(cell, zone, f):
+    """Um quadro da chama, só ela: o alto anda de lado e encolhe, com o pé parado, como o fogo das cenas."""
+    x0, y0, x1, y1 = pintada.bounds(zone)
+    if zone.sum() < 16:
+        return coals(cell, zone, f)
+    turn, seed = 2 * np.pi * f / FRAMES, x0 * 0.7
+    squash = 1 + 0.2 * (np.sin(2 * turn + seed) - np.sin(seed)) / 2
+    out = np.zeros_like(cell)
+    for y in range(max(0, y0 - 3), y1):
+        up, row = (y1 - 1 - y) / max(1, y1 - y0), y1 - 1 - int(round((y1 - 1 - y) / squash))
+        if not y0 <= row < y1:
+            continue
+        lean = int(round(1.5 * up * (np.sin(3 * turn + up * 4 + seed) - np.sin(up * 4 + seed))))
+        for x in np.nonzero(zone[row])[0]:
+            if 0 <= x + lean < cell.shape[1]:
+                out[y, x + lean] = cell[row, x]
+    return out
+
+
+def stalls(web=WEB):
+    folder = CENAS / "bancas"
+    plan = json.loads((folder / "receita.json").read_text())
+    (w, h), (fx, fy) = plan["celula"], plan["pe"]
+    images, at = {}, {}
+
+    def put(name, cell, foot=(fx, fy)):  # a peça aparada, e o canto dela a partir do pé
+        im = Image.fromarray(cell) if isinstance(cell, np.ndarray) else cell
+        box = im.getbbox()
+        images[name] = im.crop(box)
+        at[name] = [box[0] - foot[0], box[1] - foot[1]]
+
+    fires = {}
+    for key in plan["vida"]:
+        sheet = np.array(open_rgba(folder / f"{key}.png"))
+        if sheet.shape != (2 * h, 10 * w, 4):
+            raise ValueError(f"A folha de {key} tem dez níveis de {w} × {h}, em duas fileiras.")
+        for level in range(1, 11):
+            cut = slice((level - 1) * w, level * w)
+            back, front = sheet[:h, cut].copy(), sheet[h:, cut].copy()
+            for i, (first, last, box) in enumerate(plan["fogo"].get(key, [])):
+                if not first <= level <= last:
+                    continue
+                zone = embers(back, box, (fx, fy))
+                frames = [flicker(back, zone, f) for f in range(FRAMES)]
+                x0, y0, x1, y1 = pintada.bounds(np.logical_or.reduce([f[..., 3] > 0 for f in frames]))
+                names = [f"fogo-{key}-{level}-{i}-{f}" for f in range(FRAMES)]
+                for name, frame in zip(names, frames):
+                    images[name] = Image.fromarray(frame[y0:y1, x0:x1])
+                    at[name] = [x0 - fx, y0 - fy]
+                fires.setdefault(f"{key}-{level}", []).append(names)
+                back = pintada.spread(back, zone)  # sem a chama: os quadros a trazem
+                front[zone] = 0
+            put(f"{key}-{level}", back)
+            put(f"{key}-{level}-f", front)
+    who = open_rgba(folder / "gente.png")
+    (gw, gh), foot = plan["gente"]["tela"], plan["gente"]["pe"]
+    for j, key in enumerate(plan["vida"]):
+        for i, pose in enumerate(plan["gente"]["poses"]):
+            put(f"{key}-{pose}", who.crop((i * gw, j * gh, (i + 1) * gw, (j + 1) * gh)), (foot[0], gh - 2 + 14))
+    work = open_rgba(folder / "obra.png")
+    for name, (x, y, pw, ph) in plan["obra"].items():
+        im = work.crop((x, y, x + pw, y + ph))
+        put(name, im, (pw // 2, ph))
+    x, y, fw, fh = plan["piso"]  # um canto da praça, para o fundo da banca no diálogo
+    images["piso"], at["piso"] = open_rgba(CENAS / "feira/pintura.png").crop((x, y, x + fw, y + fh)), [-(fw // 2), 16 - fh]
+    sheet, rects = shelf(images)
+    return {"atlas": save(sheet, "bancas", "atlas", web), "rects": {name: rects[name] + at[name] for name in images}, "fogo": fires,
+            "luzes": plan["luzes"], "clarao": plan["clarao"], "vida": plan["vida"], "soft": plan["neve"]}
+
+
+# -- os mapas ----------------------------------------------------------------------------------------------------------
+
+
+def swirl(art, zone, f, spec):
+    """O portal gira no lugar, uma volta por laço."""
+    x0, y0, x1, y1 = pintada.bounds(zone)
+    cx, cy = (x0 + x1 - 1) / 2, (y0 + y1 - 1) / 2
+    turn = 2 * np.pi * f / pintada.FRAMES
+    pic = art.copy()
+    for y, x in zip(*np.nonzero(zone)):
+        dx, dy = x - cx, y - cy
+        sx, sy = cx + dx * np.cos(turn) + dy * np.sin(turn), cy + dy * np.cos(turn) - dx * np.sin(turn)
+        sx, sy = min(x1 - 1, max(x0, int(round(sx)))), min(y1 - 1, max(y0, int(round(sy))))
+        if zone[sy, sx]:
+            pic[y, x] = art[sy, sx]
+    return pic
+
+
+def streams(art, layer, moves, images, name):
+    """Os quadros do que se mexe numa pintura, cada um aparado na caixa dele."""
+    out = []
+    for i, move in enumerate(moves):
+        zone = np.isin(layer, move["layers"])
+        draw = swirl if move["move"] == "swirl" else pintada.MOVES[move["move"]]
+        reach = pintada.REACH.get(move["move"], 0)
+        shown = pintada.grow(zone, reach)
+        x0, y0, x1, y1 = pintada.bounds(shown)
+        frames = []
+        for f in range(FRAMES):
+            pic = draw(art, zone, f * pintada.FRAMES // FRAMES, move)
+            seen = zone | (shown & (pic != art).any(2)) if reach else zone
+            frames.append(f"{name}-{i}-{f}")
+            images[frames[-1]] = Image.fromarray(np.dstack([pic, seen * 255]).astype("uint8")[y0:y1, x0:x1])
+        out.append({"at": [x0, y0], "every": move.get("every", 2), "frames": frames})
+    return out
+
+
+def painting(folder):
+    with Image.open(folder / "pintura.png") as im:
+        art = np.array(im.convert("RGB"))
+    with Image.open(folder / "camadas.png") as im:
+        layer = np.array(im)
+    if art.shape[:2] != layer.shape:
+        raise ValueError(f"A pintura e as camadas de {folder.name} têm tamanhos diferentes.")
+    return art, layer, json.loads((folder / "receita.json").read_text())
+
+
+def maps(web=WEB):
+    out = {}
+    for name in ("vale", "fronteira"):
+        art, layer, plan = painting(CENAS / "mapas" / name)
+        images = {"base": Image.fromarray(art).convert("RGBA")}
+        moving = streams(art, layer, plan["moves"], images, "m")
+        sheet, rects = shelf(images)
+        out[name] = {"atlas": save(sheet, "mapas", name, web), "size": [art.shape[1], art.shape[0]], "rects": rects, "streams": moving,
+                     "lights": [[x, y, *plan["glows"][kind]] for x, y, kind in plan["lights"]], "marks": plan["marks"]}
+    return out
+
+
+# -- as miniaturas -----------------------------------------------------------------------------------------------------
+
+
+def thumbs(web=WEB):
+    out = {}
+    for key, spec in json.loads((CENAS / "miniaturas.json").read_text()).items():
+        im = open_rgba(CENAS / spec["de"])
+        for sheet, cell, x, y in spec.get("com", []):  # a banca por cima do chão vazio da Feira, e a carta no nicho do guardião
+            if isinstance(cell, str):  # uma peça pelo nome
+                left, top, w, h = json.loads((CENAS / sheet).with_suffix(".json").read_text())[cell][:4]
+                cell = left, top, left + w, top + h
+            piece = open_rgba(CENAS / sheet).crop(tuple(cell))
+            im.alpha_composite(piece, (x, y))
+        x, y, side = spec["canto"]
+        out[key] = save(im.crop((x, y, x + side, y + side)).convert("RGB"), "miniaturas", key, web)
+    return out
+
+
+def stains(web=WEB):
+    """A mancha de cada lugar: a pintura em 24 × 38 quadros de 16 cores (as cores primeiro, depois um dígito por quadro).
+    É o que a página mostra enquanto a pintura não chega."""
+    out = {}
+    for path in sorted(CENAS.glob("*/pintura.png")):
+        art = np.pad(np.asarray(open_rgba(path).convert("RGB")).astype(int), ((0, 8), (0, 8), (0, 0)), "edge")
+        small = (art.reshape(38, 16, 24, 16, 3).sum((1, 3)) + 128) // 256
+        im = Image.fromarray(small.astype("uint8")).quantize(16, dither=Image.Dither.NONE)
+        out[path.parent.name] = "".join(f"{v:02x}" for v in im.getpalette()[:48]) + "".join(f"{v:x}" for v in np.asarray(im).ravel())
+    return out
+
+
+def floors(web=WEB):
+    """O tom do chão de cada lugar, medido onde os pés pisam: o meio, a sombra e a luz. A força da luz de cada bichinho de noite
+    sai dele, e também a cor atrás da cena."""
+    out = {}
+    for path in sorted(CENAS.glob("*/pintura.png")):
+        art, layer, plan = pintada.load(path.parent.name)
+        soil = art[pintada.walkable(layer, plan)].astype(int)
+        light = soil @ np.array([299, 587, 114])
+        tones = []
+        for lo, hi in ((35, 65), (8, 25), (78, 95)):
+            a, b = np.percentile(light, [lo, hi], method="nearest")
+            tones.append(hexa(np.median(soil[(light >= a) & (light <= b)], 0)))
+        out[path.parent.name] = tones
+    return out
+
+
+def bushes(web=WEB):
+    """As moitas do esconde-esconde, lado a lado, com o pé no meio da última fileira. A página escolhe a que combina com o lugar."""
+    return {"atlas": save(open_rgba(CENAS / "moitas.png"), "moitas", "moitas", web), "tela": [64, 48], "tipos": ["verde", "neve", "fogo", "seca"]}
+
+
+# -- as salas da expedição ---------------------------------------------------------------------------------------------
+
+
+def cutout(art, zone):
+    """O recorte de uma camada, aparado, e o canto dele na pintura."""
+    x0, y0, x1, y1 = pintada.bounds(zone)
+    return Image.fromarray(np.dstack([art, zone * 255]).astype("uint8")[y0:y1, x0:x1]), [x0, y0]
+
+
+def rooms(web=WEB):
+    out, folder = {}, CENAS / "expedicao"
+    for path in sorted(folder.glob("*/receita.json")):
+        name = path.parent.name
+        art, layer, plan = painting(path.parent)
+        images, at = {}, {}
+        moving = streams(art, layer, plan.get("moves", []), images, "m")
+        for kind in ("water", "front"):
+            for i, piece in enumerate(plan.get(kind, [])):
+                zone = np.isin(layer, piece["layers"])
+                images[f"{kind}-{i}"], at[f"{kind}-{i}"] = cutout(art, zone)
+        images["base"] = Image.fromarray(art).convert("RGBA")
+        if any(piece.get("loose") for piece in plan.get("front", [])):  # a peça que se mexe sai de baixo, e o chão de trás dela aparece
+            images["base"].alpha_composite(open_rgba(path.parent / "atras.png"))
+        sheet, rects = shelf(images, 1024)
+        road, soil = (np.median(art[y0:y1].reshape(-1, 3), 0) for y0, y1 in ((138, 154), (170, 200)))
+        out[name] = {"atlas": save(sheet, "salas", name, web), "base": rects["base"], "ground": [hexa(soil), hexa(road)],
+                     "water": [rects[f"water-{i}"] + at[f"water-{i}"] for i in range(len(plan.get("water", [])))],
+                     "front": [rects[f"front-{i}"] + at[f"front-{i}"] + [p["foot"], p.get("as", "")] for i, p in enumerate(plan.get("front", []))],
+                     "streams": [{**m, "frames": [rects[f] for f in m["frames"]]} for m in moving], "things": plan.get("things", []),
+                     "lights": plan.get("lights", [])}
+    images, at = {}, {}
+    plan, sheet = json.loads((folder / "pecas.json").read_text()), open_rgba(folder / "pecas.png")
+    for name, (x, y, w, h, ax, ay) in plan.items():  # o canto, o tamanho e o ponto de apoio de cada peça solta
+        images[name], at[name] = sheet.crop((x, y, x + w, y + h)), [-ax, -ay]
+    sheet, rects = shelf(images, 256)
+    return {"rooms": out, "bits": {"atlas": save(sheet, "salas", "pecas", web), "rects": {name: rects[name] + at[name] for name in images}}}
+
+
+def hexa(rgb):
+    return "#" + "".join(f"{int(v):02x}" for v in rgb)
+
+
+PACKS = {"bancas": stalls, "chao": floors, "manchas": stains, "mapas": maps, "miniaturas": thumbs, "moitas": bushes, "salas": rooms}
+
+
+def catalog(web=WEB):
+    path = web / "petpacks.js"
+    return json.loads(path.read_text().split(" = ", 1)[1].rstrip(";\n")) if path.exists() else {}
+
+
+def build(names, web=WEB):
+    packs = catalog(web)
+    for name in names:
+        packs[name] = PACKS[name](web)
+    text = json.dumps(packs, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
+    (web / "petpacks.js").write_text(f"const PET_PACKS = {text};\n")
+    for folder in names:  # sai o atlas que ninguém mais aponta
+        for path in (web / "scenes" / folder).glob("*.webp"):
+            if f"/scenes/{folder}/{path.name}" not in text:
+                path.unlink()
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("pacotes", nargs="*", metavar="pacote", help=f"um ou mais de {', '.join(PACKS)}; sem nenhum, todos")
+    args = p.parse_args()
+    if unknown := set(args.pacotes) - set(PACKS):
+        p.error(f"Não conheço {', '.join(sorted(unknown))}. Os pacotes são {', '.join(PACKS)}.")
+    build(args.pacotes or list(PACKS))

@@ -1,11 +1,9 @@
 # A Praça, onde os bichinhos se encontram
 
 A lore e a identidade da Praça, para quem for mexer no desenho, no texto ou na regra. O modelo está em
-`docs/bichinho-lore/README.md`. No código: `pet.PLACES['praca']` (o nome e a regra), `PET_SCENES.praca`, o bloco "A Praça
-em pé (v4)" do `app.js` e as peças do zip do dono (v5, `cardline/web/praca/`, `petPracaArt`, `petPracaTree`, `petPracaMato`)
-(`PET_TALL`, `PET_PRACA_ROAD`, `PET_PRACA_SPOTS`, `PET_PRACA_PROPS`, `petPracaGround`,
-`petPracaRose`, `petPracaWallRow`, `petPracaGrassLive`, `petPracaPetals`, `petPracaFront`) e o chefão
-(`chefoes/gosmatriz.md`).
+`docs/bichinho-lore/README.md`. No código: `pet.PLACES['praca']` (o nome e a regra), a pintura com as camadas em `docs/cenas/praca/`,
+as interações finas em `cardline/web/petsquare.js` e o chefão (`chefoes/gosmatriz.md`). As peças do zip do dono, da
+Praça de 30/11 a 25/12/2026, ficaram guardadas em `cardline/web/praca/`, sem uso.
 
 ## O ponto inicial (30/11/2026)
 
@@ -51,7 +49,7 @@ os monstrinhos vêm buscar (`itens/primeiro-ovo.md`).
 | o herói que trouxe o ovo | a estátua de bronze de espada erguida, com o azinhavre, no pedestal com a placa de ouro e o estandarte |
 | a festa da primavera | as duas cerejeiras nos cantos e as pétalas caindo e no chão |
 | a sombra e o frescor | as árvores em blocos que balançam, as manchas de sol e de sombra no gramado, o capim alto que ondula com o vento |
-| a rua atrás | as casinhas coloridas no alto (o fundo de antes, `PET_BACKDROPS.casas`) |
+| a rua atrás | as casinhas coloridas no alto |
 | quem cuida dos bichinhos | os estandartes roxos com o símbolo dourado do aidlepets, desde 22/12/2026 (antes, a carta; no lugar da pata da referência, que é genérica) |
 
 ## As âncoras (o que não muda sem o dono)
@@ -94,3 +92,9 @@ Quando sobra tempo entre duas levas, às vezes um bichinho acompanha uma borbole
 bebe no chafariz ou alcança uma laranja. À noite, são as mariposas que passeiam. Um curioso examina a fruta,
 um guloso come ali mesmo e um carinhoso pode oferecê-la a quem descansa por perto. Antes da próxima leva
 eles já estão de volta aos postos. Com o troféu da Arena no time, o intervalo curto fica para a defesa.
+
+## A pintura no tom de Eastward (25/12/2026)
+
+A praça continua com a mesma planta: o chafariz e o riacho à esquerda, a rosa dos ventos no largo, a laranjeira, a cerejeira, o banco, a
+barraca de frutas, a pedra do losango, as casinhas atrás e os dois portões. Mudou só a pintura. O herói de bronze segue em aberto, com o
+dono, como em 01/12/2026: a pedra do losango continua no lugar dele.

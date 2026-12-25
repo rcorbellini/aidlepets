@@ -104,8 +104,8 @@ As migrações ficam em `db.MIGRATIONS` e rodam em `db.connect`. Os backups ante
   `state.body`), dos elementos, da fase, das formas e da criação. A luz é de 16 bits: cada parte grande é um volume, e a
   distância até a borda dá a curva (`_levels`); o contorno é escuro embaixo e da cor do corpo em cima (`_render`). O
   desenho do bichinho mora no servidor para ser testado e sair igual em toda tela. A página pinta cada quadro uma vez
-  numa tela pequena (`petBlit`), desenha o cenário de cada lugar (`PET_SCENES`, `petLayout`, `petDraw`; as coisas paradas
-  também ficam guardadas em tela, `petPropCanvas`) e a animação de cada cuidado (`PET_FX`, pelo `fx` que o servidor
+  numa tela pequena (`petBlit`), desenha o cenário de cada lugar (`petDraw`: a pintura e as peças vêm do `petscenery.js`, e o que
+  entra por cima, do `petLayout`; `docs/cenas-modulares.md`) e a animação de cada cuidado (`PET_FX`, pelo `fx` que o servidor
   devolve em cada resposta: o tipo, o gosto, o quanto ele gostou).
 - **O equipamento** (`petgear.py`, tabela `pet_gear`): o baú é da conta, e um item por bichinho (`pet_id`). O item é
   o tipo, o desenho, a raridade, o nível, a pedra e a semente; o nome, o material, os bônus e o poder saem disso

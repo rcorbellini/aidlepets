@@ -7,7 +7,7 @@ const petXmas = () => !!S.pet?.natal && Date.now() < Date.parse(S.pet.natal.ends
 //    sombra fica, e a água, a lava e o fogo continuam à vista. As manchas saem de um ruído largo, para o chão não virar uma
 //    folha branca. `cell` é quantos pixels da arte cabem num pixel da cena; `amount`, o quanto cobre;
 //    `hot`, o lugar de lava, onde todo laranja fica como está (nos outros, laranja é areia e telhado, que a neve cobre)
-function petSnowOver(c, x0, y0, w, h, cell = 1, amount = 1, hot = false, oasis = false, soft = false) {
+function petSnowOver(c, x0, y0, w, h, cell = 1, amount = 1, hot = false, soft = 0) {
   const img = c.getImageData(x0, y0, w, h), d = img.data, step = 13 * cell, cols = Math.ceil(w / step) + 2, rows = Math.ceil(h / step) + 2;
   const grid = Float32Array.from({ length: cols * rows }, (_, i) => petRcHash(i % cols, Math.floor(i / cols), 25));
   const ease = u => u * u * (3 - 2 * u);
@@ -17,13 +17,11 @@ function petSnowOver(c, x0, y0, w, h, cell = 1, amount = 1, hot = false, oasis =
       const i = (y * w + x) * 4;
       if (d[i + 3] < 8) continue;
       const r = d[i], g = d[i + 1], b = d[i + 2], light = (r * .3 + g * .59 + b * .11) / 255;
-      // No terreno das Dunas a queda e o lago são verdes. Preserve a água sob as ondas.
-      if (oasis && x >= 236 && y >= 488 && g > r && b > r) continue;
       if (b > r + 14 && b > g - 10 && g > r) continue;  // a água e o gelo
       if (hot ? r > 140 && r - b > 80 : r > 235 && b < 80) continue;  // a lava, o fogo e a brasa
-      if (soft) {  // a pintura que já traz a luz dela (o Bosque na névoa): a neve cobre por igual e a sombra pintada vira lilás, sem manchas novas
+      if (soft) {  // a pintura que já traz a luz dela: a neve cobre por igual e a sombra pintada vira lilás, sem manchas novas. `soft` é a luz do chão do lugar
         if (r > 190 && r - b > 70) continue;  // a chama do lampião
-        const k = Math.max(0, Math.min(1, (light - .5) / .19)), a = .8 * amount * Math.max(0, Math.min(1, (light - .4) / .12));
+        const k = Math.max(0, Math.min(1, (light - soft + .06) / .19)), a = .8 * amount * Math.max(0, Math.min(1, (light - soft + .16) / .12));
         d[i] += (142 + 92 * k - r) * a; d[i + 1] += (152 + 82 * k - g) * a; d[i + 2] += (198 + 42 * k - b) * a;
         continue;
       }
@@ -38,19 +36,33 @@ function petSnowOver(c, x0, y0, w, h, cell = 1, amount = 1, hot = false, oasis =
   }
   c.putImageData(img, x0, y0);
 }
-function petSnowSheet(source, rects, cell, amount, hot, oasis, soft) {  // uma cópia da folha de arte com a neve nos recortes pedidos (sem `rects`, nela toda)
+function petSnowSheet(source, rects, cell, amount, hot, soft) {  // uma cópia da folha de arte com a neve nos recortes pedidos (sem `rects`, nela toda)
   const cv = document.createElement('canvas'), c = cv.getContext('2d', { willReadFrequently: true });
   cv.width = source.width; cv.height = source.height; c.drawImage(source, 0, 0);
-  for (const rect of rects || [[0, 0, cv.width, cv.height]]) {
-    petSnowOver(c, ...rect, cell, amount, hot, rect === oasis, soft);
-  }
+  for (const rect of rects || [[0, 0, cv.width, cv.height]]) petSnowOver(c, ...rect, cell, amount, hot, soft);
   return cv;
 }
+function petSnowCaps(c, [x0, y0, w, h], roof = null) {  // a capa de neve no alto de uma peça solta: cada coluna, a partir da primeira fileira pintada. Devolve o alto de cada uma
+  const img = c.getImageData(x0, y0, w, h), d = img.data, tops = new Int16Array(w).fill(-1);
+  for (let x = 0; x < w; x++) for (let y = 0; y < h; y++) if (d[(y * w + x) * 4 + 3] > 200) { tops[x] = y; break; }
+  for (let x = 0; x < w; x++) {
+    if (tops[x] < 0 || (roof && roof(x, tops[x]))) continue;  // o que está debaixo do telhado fica seco
+    const edge = [1, 2, 3].findIndex(k => [x - k, x + k].some(i => !(tops[i] >= 0) || Math.abs(tops[i] - tops[x]) > 6));  // na beira de cada coisa a capa afina
+    const thick = Math.min(edge < 0 ? 9 : edge + 1, 3 + Math.round(1.6 * Math.sin(x * .55) + 1.1 * Math.sin(x * .23 + 2)));
+    for (let k = 0; k < Math.max(1, thick); k++) {
+      const i = ((tops[x] + k) * w + x) * 4;
+      if (tops[x] + k >= h || d[i + 3] < 200) break;
+      const ink = k === 0 ? [255, 255, 255] : k < thick - 1 ? [233, 238, 253] : [176, 186, 224];
+      for (let n = 0; n < 3; n++) d[i + n] = ink[n];
+    }
+  }
+  c.putImageData(img, x0, y0);
+  return tops;
+}
 function petSnowBundle(plan, atlas, key) {  // o pacote de um lugar: o terreno, as copas e as coisas. A luz, a correnteza e a máscara do chão ficam de fora
-  const ids = new Set(plan.layers.map(p => p.file));
-  for (const a of Object.values(plan.assets)) if (a.role !== 'glow' && !(plan.shaded && a.role === 'lamp')) for (const p of a.parts) if (!(plan.shaded && p.role === 'fruit')) ids.add(p.file);
-  return petSnowSheet(atlas, [...ids].map(id => plan.rects[id]), plan.size[0] / 188, 1, key === 'vulcao',
-    key === 'dunas' ? plan.rects.terrain : null, plan.shaded);
+  const ids = new Set(plan.layers.map(p => p.file)), soft = Math.min(.56, plan.light);  // no chão escuro a neve começa mais cedo e cobre menos
+  for (const a of Object.values(plan.assets)) if (a.role !== 'glow' && a.role !== 'lamp') for (const p of a.parts) if (p.role !== 'fruit') ids.add(p.file);
+  return petSnowSheet(atlas, [...ids].map(id => plan.rects[id]), plan.size[0] / 188, soft < .4 ? .62 : 1, key === 'vulcao', soft);
 }
 
 // -- os flocos: três camadas, a de longe miúda e lenta, a de perto maior; cada um balança na vez dele. Muda só o que se vê
@@ -251,7 +263,7 @@ const PET_XMAS_VEIL = { flocos_natal(c, cx, foot, top, k, layer, r = 1) {
 //    de presente, o pino e o aviso do mapa, o cartão de Eventos e o diálogo. A virada da hora sai de `opens_at` (`petXmasTick`)
 const PET_XMAS_ARM = { view: null, pick: null, busy: false, seen: false, was: null, gift: null, t0: 0, timer: null };
 const PET_XMAS_PAPER = { arcano: '#2b5599', golpe: '#a12a32', tanque: '#256a3a' };  // o papel de cada build na janela da arma
-const PET_XMAS_AT = [.645, 27];  // no mapa do vale, na mata vazia entre o Pico e o Vulcão
+const PET_XMAS_AT = [.62, 39];  // no mapa do vale, na serra entre o Pico e o Vulcão
 function petXmasArm() {  // o presente que esta conta ainda vê: só no próprio bichinho, e até o fim da semana
   const A = S.pet?.mine && S.pet.pet && !RO() && S.pet.natal?.arm;
   return A && Date.now() < Date.parse(A.ends_at) ? A : null;
@@ -304,8 +316,8 @@ const petXmasArmImg = key => petGearImg({ kind: 'arma', shape: 0, arm: { key }, 
 function petXmasPin() {
   const A = petXmasArm();
   if (!A || A.taken) return '';
-  const open = petXmasArmOpen(A), [x, y] = PET_XMAS_AT;
-  return `<button type="button" class="petpin petxpin${open ? ' open' : ''}" data-pet-xmas-arm style="left:${(x * 100).toFixed(2)}%;top:${(y / PET_MAP_H * 100).toFixed(2)}%"
+  const open = petXmasArmOpen(A);
+  return `<button type="button" class="petpin petxpin${open ? ' open' : ''}" data-pet-xmas-arm style="${petPinAt(PET_XMAS_AT)}"
     aria-label="${esc(open ? 'Presente de Natal: abra e escolha uma arma' : `Presente de Natal, abre ${petRuptureDate(A.opens_at)}`)}">${petXmasTrunkImg('petxpinimg')}<b>${open ? 'Abra!' : petXmasTimer(A.opens_at)}</b></button>`;
 }
 function petXmasMapNotice() {

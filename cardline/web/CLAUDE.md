@@ -20,8 +20,8 @@ Os testes não rodam o JavaScript da página.
 - **A entrada** (`#login`) é a landing: `landing.css` e `landing.js` (`docs/design.md`, "A página de entrada"). O aviso de
   página inteira (perfil privado, conta excluída) é o `#notice`.
 - **As rotas ficam no hash**, e `currentView()` decide a tela. Só há duas, e qualquer outra rota volta para a primeira:
-  - `#/inicio/bichinho` (a view `resumo`): o bichinho (`loadPet` e `renderPet`; a cena é um canvas, `petDraw`, com o
-    cenário de cada lugar em `PET_SCENES`, a animação de cada cuidado em `PET_FX`, o desenho de cada comida em
+  - `#/inicio/bichinho` (a view `resumo`): o bichinho (`loadPet` e `renderPet`; a cena é um canvas, `petDraw`, com a
+    pintura de cada lugar em `petscenery.js`, a animação de cada cuidado em `PET_FX`, o desenho de cada comida em
     `PET_FOODS`, o do equipamento em `PET_GEAR_ART` (o baú é o `petChest`), a defesa dos lugares em `petDefenseDraw` (a
     rodada vem de `loadDefense`, e os monstrinhos são `PET_MON`) e a vida à toa em `petStep` (as atividades em
     `PET_ACTS`, os encontros em `PET_PAIRS`, pelos `habits` de cada bichinho); os mini jogos do treino são `PET_GAMES`,
@@ -35,6 +35,10 @@ Os testes não rodam o JavaScript da página.
 - **Polling:** `refresh()` busca os avisos e o bichinho a cada 8 s, e `renderAll()` redesenha.
 - O arquivo é dividido em seções `// ---- assunto ----`: a formatação, os menus, o tema, a conta, o bichinho e, no fim,
   os chefões do painel, as rotas e a carga.
+- **Os cenários pintados moram em arquivos próprios** (`docs/cenas-modulares.md`): `petscenery.js` (os 17 lugares), `petsquare.js` (as
+  interações da Praça), `petmap.js` (o mapa), `petstalls.js` (as bancas da Feira e a obra), `petrooms.js` (as salas da expedição) e
+  `petnatal.js` (a neve). O `petpacks.js` é gerado (`scripts/pacotes_pintados.py`): não edite à mão. Script novo da página entra no
+  `index.html` antes do `app.js` e em `ASSETS`, no `server.py`.
 
 ## Ajudantes que você deve usar
 

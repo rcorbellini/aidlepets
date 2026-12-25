@@ -8,4 +8,4 @@ As harpias atravessam as ruínas que flutuam entre as nuvens.
 
 Quem olha entre os pilares vê outras ilhas. As juntas das lajes claras ainda mostram onde ficava a praça da rosa dos ventos.
 
-No jogo, veja `pet.PLACES["cidadela"]` e `PET_SCENES.cidadela`.
+No jogo, veja `pet.PLACES["cidadela"]`. O desenho é a pintura com as camadas em `docs/cenas/cidadela/` (`docs/cenas-modulares.md`).

@@ -8,7 +8,7 @@ Na encosta da Ave-trovão, os raios cortam a neve.
 
 A cabana à esquerda é a única janela quente entre os pinheiros. A neve guarda sombras azuis. O boneco marca a volta do lago.
 
-No jogo, veja `pet.PLACES["pico"]` e `PET_SCENES.pico`.
+No jogo, veja `pet.PLACES["pico"]`. O desenho é a pintura com as camadas em `docs/cenas/pico/` (`docs/cenas-modulares.md`).
 
 ## O passarinho da trilha
 
