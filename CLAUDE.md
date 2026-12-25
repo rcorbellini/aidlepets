@@ -167,6 +167,9 @@ Cardline. O resto deste arquivo é o roteiro de sempre, que veio de lá: onde el
   `landing.js`. A marca sai de `scripts/make_brand.py` e o cenário, de `scripts/make_landing.py` (`docs/design.md`, "A marca").
 - A página: `cardline/web/index.html`, `app.js` e `app.css`, sem build e sem framework (veja
   `cardline/web/CLAUDE.md`). `privacidade.html` é a página pública da política.
+- O relógio: `relogio/`, o app do Amazfit GTR Mini (Zepp OS), que joga pelo token como qualquer programa
+  (`relogio/README.md`). Lugar, chefão ou espécie ilustrada nova pede a arte de novo (`scripts/relogio_arte.py`), e golpe
+  novo de chefão, `scripts/relogio_golpes.py`: `tests/test_pet_relogio.py` cobra os dois.
 
 Os detalhes e o fluxo completo estão em `docs/arquitetura.md`.
 
