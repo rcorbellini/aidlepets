@@ -123,7 +123,7 @@ entra em `docs/decisoes.md` com a data, citando "a sugestão #N da caixa".
 ### 5. A entrega
 
 - O caminho normal do `CLAUDE.md`: cada etapa num commit, os testes em `tests/test_pet.py` (o comportamento, não o
-  número exato), `uv run -q pytest -q` inteiro e a publicação com a fila vazia.
+  número exato), os testes do que mudou (a suíte inteira roda no PR) e a publicação com a fila vazia.
 - O mapa (`docs/bichinho-mecanicas.md`) muda no mesmo commit da mecânica.
 - A arte vai ao agente `bichinho-arte`, com o que ele precisa mostrar e por quê.
 - Publicado, o status vai para `feita`, com o que mudou e onde ver.
@@ -169,3 +169,4 @@ entra em `docs/decisoes.md` com a data, citando "a sugestão #N da caixa".
 | 80 | "Proibir dar cristal de memória de presente" | Vamos fazer (22/12/2026): o presente passa a ser só comida (issue #39) | [80-cristal-presente.md](80-cristal-presente.md) |
 | 69 | "Elevar lendário usando épico, sempre escolhido por mim" | Feita (23/12/2026), pela opção A: o épico só entra escolhido, com o custo de hoje. Sobe na próxima publicação. Conferir o pó e o estoque de épico uma semana depois dela | [69-epico-combustivel.md](69-epico-combustivel.md) |
 | 81 | "Baú cheio: poupar elemento, efeito e conjunto, e deixar o raro novo deslocar o pior da mesma raridade" | Vamos fazer (23/12/2026), pela opção B: até o raro, o novo tira o guardado de nível mais baixo da mesma raridade; o elemento só desempata. Dar baixa quando for ao ar e conferir uma semana depois | [81-bau-cheio-raro.md](81-bau-cheio-raro.md) |
+| 85 | "Eventos Caçe o Grinch e Adeus ano velho: monstros especiais que aparecem entre as ondas e dão presentes temáticos" | A parte do Grinch, feita como o Ladrão de Presentes (25/12/2026), com o prêmio decidido pelo dono (comida rara, açaí ou remédio). O Ano Velho não foi decidido. Dar baixa quando for ao ar | `docs/decisoes.md`, "O Ladrão de Presentes entre as ondas" |

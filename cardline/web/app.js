@@ -12539,6 +12539,7 @@ function petDefenseDraw(c, W, t, things) {  // a rodada na cena: a entrada, a ca
   }
   let lives = rp.lives_max, monsters = 0;
   for (const m of rp.tracks) {
+    if (m.kind === 'ladrao') { petThiefScene(c, W, D, m, way(m), time, tick, things); continue; }  // a Semana do Natal: fora da conta da leva
     if (m.event) continue;  // o chefão de evento (as levas param): o desenho grande dele já está no fundo
     if (!road.lanes && m.fate === 'casa' && m.end <= time) lives -= m.lives || 1;
     if (time < m.keys[0][0]) continue;

@@ -3,7 +3,7 @@ que eles abrem vão ficar com visual de presente e todo mapa vai ficar com clima
 todos os dias dessa semana do natal, ele se repete todo ano". E o presente: "uma aura do ateliê versão natalina [...] e
 deixar um botão de resgatar gratuito no evento da aba evento".
 
-Fora os presentes, é só enfeite. Nenhum número do jogo muda: os baús pagam o mesmo, e o tempo de cada lugar (`pet.weather`) continua sorteado
+Fora os presentes e o Ladrão de Presentes, é só enfeite. Nenhum número do jogo muda: os baús pagam o mesmo, e o tempo de cada lugar (`pet.weather`) continua sorteado
 como sempre, com o peso dele no humor. A neve, os presentes e a aura são desenho da página (`web/petnatal.js`).
 
 - **Quando:** a semana do dia 25 de dezembro, da segunda ao domingo, no horário de Brasília. Quando o 25 cai na segunda, ela
@@ -14,12 +14,22 @@ como sempre, com o peso dele no humor. A neve, os presentes e a aura são desenh
   do jogador"): só em `ARM_YEAR`, do dia 25 ao fim da semana, uma por conta. A pessoa escolhe o modelo; o tempo, o entalhe, a
   qualidade e o conjunto saem no sorteio de toda arma (`petarms.roll`), e a página diz isso sem mostrar o clima antes. O
   registro é uma linha em `pet_mats` (como o tamanho do baú), que fica mesmo que a arma se gaste.
+- **O Ladrão de Presentes** (25/12/2026, a sugestão #85 da caixa; o dono: "deixa ele uns segundos invulnerável pra conseguir ver ele, dá um
+  destaque visual e as recompensas ser as coisas limitadas tipo açaí, remédio e comida rara [...] pode ser generoso"): uma vez a
+  cada `THIEF_EVERY` rodadas da defesa, numa delas sorteada por lugar, ele aparece entre as ondas (`thief`): a leva espera ele sair de cena, senão quem está no muro cairia antes de pegá-lo. A rodada é de
+  todos (`petlive`), então todo mundo do lugar vê o mesmo. Ele passa `THIEF_SAFE` segundos intocável e depois cai em
+  `THIEF_HITS` acertos, de qualquer força: num nível alto um golpe só o derrubaria antes de alguém ver, e quem está no muro
+  também o pega. Ele não morde, não conta na leva e não tira a rodada de ninguém. Quem estava na sala ganha o saco (`thief_gift`). O
+  teto é o próprio ritmo: um por janela em cada lugar.
 """
 
 from __future__ import annotations
 
+import random
 import secrets
 import sqlite3
+import zlib
+from collections import Counter
 from datetime import datetime, timedelta, timezone
 
 from . import petarms, petlook
@@ -31,6 +41,14 @@ DAY = 86400.0
 GIFT = "flocos_natal"
 ARM_YEAR = 2026  # o primeiro Natal do jogo: a arma à escolha é só dele
 ARM_KEY = f"natal_arma_{ARM_YEAR}"
+THIEF = "Ladrão de Presentes"
+THIEF_EVERY = 18  # a janela, em rodadas da defesa (18 de 100 s: meia hora): um Ladrão de Presentes em cada uma, por lugar
+THIEF_AT = 1.0  # em que segundo da rodada ele entra: antes da leva, que espera ele sair de cena
+THIEF_SAFE = 6.0  # quanto ele fica intocável, para dar tempo de ver
+THIEF_HITS = 5  # os acertos que o derrubam, de qualquer força
+THIEF_GAP = .4  # o intervalo entre dois acertos que valem: a sala cheia não o derruba num instante
+THIEF_RARE = 3  # as comidas raras do saco (o dono: "pode fazer ele dar mais comida rara")
+THIEF_STAY = 14.0  # solto por tanto tempo, ele foge com o saco
 
 
 def week(year: int) -> tuple[float, float]:
@@ -57,6 +75,29 @@ def days(t0: float, t1: float) -> list[tuple[float, float]]:
                 out.append((start, start + DAY))
             start += DAY
     return out
+
+
+def thief(place: str, t0: float) -> dict | None:
+    """O Ladrão de Presentes da rodada da defesa que abre em `t0` no lugar: o segundo e o lado em que ele entra, ou None. Uma rodada sorteada
+    em cada janela de `THIEF_EVERY`; fora da Semana do Natal, nenhuma."""
+    from . import petdefense
+    if at(t0) is None:
+        return None
+    n = int(t0 // petdefense.LEVEL_TIME)
+    rng = random.Random(zlib.crc32(f"thief:{place}:{n // THIEF_EVERY}".encode()))
+    if n % THIEF_EVERY != rng.randrange(THIEF_EVERY):
+        return None
+    return {"t": THIEF_AT, "lane": rng.randrange(16)}
+
+
+def thief_gift(user_id: int, place: str, ts: float) -> dict[str, int]:
+    """O saco que o Ladrão de Presentes larga, para cada conta da sala: `THIEF_RARE` comidas raras (o elemento de cada uma é
+    sorteado, e pode repetir) e, meio a meio, um açaí ou um remédio: o que a feira vende contado por dia."""
+    from . import pet
+    rng = random.Random(zlib.crc32(f"saco:{user_id}:{place}:{round(ts)}".encode()))
+    got = Counter(rng.choice(sorted(pet.RARE_OF.values())) for _ in range(THIEF_RARE))
+    got[rng.choice(("acai", "remedio"))] += 1
+    return dict(got)
 
 
 def arm_window() -> tuple[float, float]:
@@ -112,4 +153,5 @@ def view(con: sqlite3.Connection, user_id: int | None, now: float) -> dict | Non
     return {"label": LABEL, "starts_at": petlook._iso(w[0]), "ends_at": petlook._iso(w[1]),
             "gift": {"key": GIFT, "label": petlook.LOOKS[GIFT]["label"],
                      "owned": user_id is not None and GIFT in petlook.owned(con, user_id)},
-            "arm": arm_view(con, user_id, now)}
+            "arm": arm_view(con, user_id, now),
+            "thief": {"label": THIEF, "every_min": round(THIEF_EVERY * 100 / 60), "safe": THIEF_SAFE, "hits": THIEF_HITS}}
