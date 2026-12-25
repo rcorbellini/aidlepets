@@ -2636,6 +2636,31 @@ dialog.dlg.petcalldlg { width: min(540px, calc(100vw - 24px)); }
 .petlineupn { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font-size: 12px; font-weight: 700;
   background: color-mix(in srgb, var(--text) 8%, transparent); }
 .petlineupopt.on .petlineupn { background: #965ac2; color: #fff; }
+/* o Torneio dos Trios (25/12/2026): os três do time lado a lado (também em 320 px), a vaga vazia hachurada e o número da ordem no canto */
+.pettriosbanner { flex-wrap: wrap; align-items: center; }
+.pettriosbanner > .petico { align-self: flex-start; }
+.pettriosbanner > span { flex: 1 1 150px; }
+.pettriosresult { flex-wrap: wrap; }
+.pettriosresult > span { flex: 1 1 150px; }
+.pettriosresult > .petico { width: 20px; flex: none; align-self: flex-start; margin-top: 2px; }
+.pettrios .petnighth, .pettriosmatch > .pettriphead { flex-wrap: wrap; row-gap: 0; }
+.pettriosmatch > .pettriphead b { white-space: nowrap; }
+.pettriostrio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.pettriosslot { position: relative; display: block; min-width: 0; padding: 0; border: 0; border-radius: 10px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.pettriosface { display: grid; justify-items: center; align-content: start; gap: 2px; min-width: 0; height: 100%; min-height: 112px; box-sizing: border-box; padding: 10px 4px 8px; border-radius: 10px;
+  background: color-mix(in srgb, var(--text) 5%, transparent); text-align: center; }
+.pettriosface b { max-width: 100%; font-size: 13px; line-height: 1.2; overflow-wrap: anywhere; }
+.pettriosface small { max-width: 100%; color: var(--muted); font-size: 11px; line-height: 1.25; }
+.pettriosface.empty { align-content: center; background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--text) 8%, transparent) 0 5px, transparent 5px 10px); }
+.pettriosface.empty .petico { width: 20px; opacity: .5; }
+.pettriosslot[aria-pressed="true"] .pettriosface { background: color-mix(in srgb, var(--text) 12%, transparent); }
+.pettriosslot .petlineupn { position: absolute; top: 4px; left: 4px; }
+.pettriosslot[aria-pressed="true"] .petlineupn { background: var(--text); color: var(--panel); }
+.pettriosmatches, .pettriosmatches ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.pettriosmatches { gap: 14px; }
+.pettriosmatches ul li { display: flex; align-items: center; gap: 8px; }
+.pettriosmatches .petoptname { flex: 1; min-width: 0; }
+.pettriosmatches ul small { color: var(--muted); font-size: 12px; }
 .petruptureline { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 3px 10px; }
 .petruptureline small { color: var(--muted); }
 .pethud .petrupturehud { grid-column: 1 / -1; grid-row: 2; justify-self: start; display: inline-flex; align-items: center; gap: 4px; background: #542875; }

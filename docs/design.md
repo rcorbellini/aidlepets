@@ -1377,6 +1377,13 @@ aqui fica a história de cada tela.
   **Ver o resultado** (`btn` com o baú esperando, `ghost` depois). Na primeira visita com o baú esperando, o diálogo abre
   sozinho, uma vez por Noite (`petnightseen`). Na faixa e no bloco da Noite, as frases ficaram curtas e o como funciona foi
   para o (i).
+- **O Torneio dos Trios** (25/12/2026, o dono: "vai ser de time exemplo 3* [...] um time contra um time"): a faixa no cartão da Arena
+  (`.pettriosbanner`, a da Noite com o botão dela) diz em que pé está e só tem a cor do destaque quando falta a pessoa agir (montar o time,
+  escolher a ordem). Um diálogo só (`petTriosShow`) serve as três fases: na inscrição, as três vagas (`.pettriostrio`, três
+  colunas também em 320 px, a vazia hachurada) e a lista de quem pode ir; nas rodadas, os três do outro time e os seus, que se tocam na
+  ordem da luta (o número no canto, `petlineupn`); depois, os confrontos e a tabela. Tocar põe ou tira, e uma frase curta diz o que
+  falta. A reprise abre no mesmo diálogo, com **Voltar**, que devolve o rascunho e a rolagem (quem rola é o `#dlgbody`, não o `#dlg`).
+  O selo do mapa é o da Noite: o que está acontecendo vem antes do que ainda falta.
 - **O selo da Noite no mapa** (09/12/2026, o dono: "ele avisa que horas vai ser e quanto tempo falta? Semelhante a batalha
   dos 3 chefes?"): o mesmo selo da Reunião (`.petpinnoite`, a pílula ao lado do nome do ponto), com a taça e o roxo da
   noite no lugar da coroa e do vermelho, `petnoite.TEASE` (48 h) antes: "5h", "2d"; durante, "agora", num roxo mais claro.
