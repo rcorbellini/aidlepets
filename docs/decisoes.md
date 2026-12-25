@@ -3491,4 +3491,6 @@ Eastward, recusou a primeira rodada desenhada por código ("ficou bem inferior")
 - **O jogo não depende do gerador:** o que está no repositório é a pintura pronta, e montar o pacote não usa placa de vídeo. O teste
   monta tudo de novo e cobra que seja igual ao que está na página.
 - **O que ficou de fora:** os itens do rancho, os baús e as arcas continuam desenhados em código; o Ouriço da toca, o guardião da Trilha,
-  ainda não tem desenho. Os dois esperam o dono.
+  ainda não tem desenho; e a capa do site ainda é o Bosque antigo. O dono (25/12/2026): "deixa anotado, vamos pegar depois esses pontos".
+  Estão na bíblia, em "Para depois dos cenários pintados".
+- **As peças do zip da Praça** (30 imagens, de 30/11/2026) saíram do repositório: a Praça pintada não as usa. O dono: "sim".
