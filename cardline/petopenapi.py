@@ -704,7 +704,8 @@ def spec(app) -> dict:
             k: {"description": v} for k, v in {
                 "id": "o número do ativo", "name": "o nome", "level": "o nível", "place": "onde está", "needs": "as barras",
                 "health_band": "a faixa da saúde", "stats": "as forças; em cada uma, `origin` divide o treino permanente em `born` (o nascimento), `level` (os níveis) e `invested` (o resto), e `tree_bonus` é o que a árvore soma em combate", "coins": "as moedas", "items": "a sacola",
-                "talents": "a árvore e o que está oferecido", "gear": "o que veste", "goals": "os objetivos do dia, da semana e da vida",
+                "talents": "a árvore e o que está oferecido", "gear": "o que veste", "arm_swap": "de cada habilidade de arma que a conta tem, a arma mais melhorada (refino e qualidade) para `vestir`, sem as que os moradores usam",
+                "avesso": "o par de elementos (null sem o segundo): quem lidera, quantos elixires a conta tem (`have`) e, em `next`, o elemento e o poder que passam a valer com um gole", "goals": "os objetivos do dia, da semana e da vida",
                 "places": "os lugares, abertos ou não, com a defesa de cada um; `horn`, se a Trombeta do Desafiante toca ali (a ação `trombeta`, com o ativo no lugar)",
                 "horn_why": "para quem guarda a Trombeta do Desafiante, com o ativo num lugar em que ela toca: por que ela não toca agora (com a hora em que dá, quando é o chefão de evento), ou null se toca", "horns": "as trombetas guardadas, uma por forma (`key`, `label`, `form`, `n`, `calls`), com `why` (por que não toca agora onde ele está, ou null)", "trips": "os destinos de expedição",
                 "arena_board": "o placar da Arena do dia; `alert`, o aviso quando o morador escalado saiu da Arena sem o dono mandar voltar e os ciclos pararam (null sem alerta); `fighter`, quem luta pela conta; `night`, a Noite da Arena de agora ou a próxima (`starts_at`, `ends_at`, `live`, "

@@ -554,6 +554,10 @@ Como ela melhora:
 Ela não se desmonta, não sobe de nível nem troca de efeito. De onde vem: o sorteio da **Grande Ruptura** (a arma do
 chefão da última frente que cair) e o **covil**, com 1% de chance na primeira vitória da semana contra cada chefão.
 
+**A troca rápida:** na luta, toque numa habilidade da barra embaixo da cena. A da arma mostra uma opção por habilidade que você
+tem, sempre com a arma mais melhorada (refino e qualidade; a que um morador usa fica com ele). A dos talentos troca entre as do
+galho, de graça. A do elemento bebe o Elixir do avesso. A troca vale a partir da próxima luta.
+
 Quando cada uma sai:
 - **Cetro do Trovão:** na Arena, quando o alvo está parado, lento ou ao alcance do golpe. Na defesa, com um monstrinho ao alcance; pega os que andam juntos. Nos chefões, com o chefão ou as crias ao alcance.
 - **Adaga do Breu:** na Arena, quando alguém o alcança no golpe. Na defesa, quando os monstrinhos mordem nele e a vida cai. No Forte, ninguém morde ele: não sai. Nos chefões, quando está batendo e o chefão vem nele, ou o golpe da lore vai sair: ele some da mira, e nada o acerta.
