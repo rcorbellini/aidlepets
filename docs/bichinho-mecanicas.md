@@ -292,6 +292,13 @@ que existe.
 
 Nada aqui se propõe desfazer sem o dono pedir.
 
+- **Todo evento tem preparação e pós-evento** (25/12/2026, o dono: "todo evento precisa desses passo de preparação e pós é regra
+  obrigatória"). Evento novo só fica pronto com os dois, na página, no token, no contrato e no manual:
+  - **a preparação:** o evento anunciado antes (o selo no mapa, a agenda e o aviso) e o que a pessoa deixa pronto (a inscrição, a
+    escalação, a rota), com o prazo à vista;
+  - **o pós-evento:** um resultado que fica alguns dias no ar, com quem ganhou, o pódio, o prêmio de cada conta, os destaques e a
+    reprise, quando há luta. De conta privada não sai nome nem bichinho.
+
 - **Nada do bichinho vai para a pipeline** (o vídeo, o overlay). Ele vive no Início. A pipeline alimentar o bichinho
   pode.
 - **O que devolve a saúde também é escasso** (19/11): "o problema é ter remédio a fácil custo e fácil acesso, assim como
