@@ -3,7 +3,9 @@
 export const MAP = { zoom: 3, top: 20, w: 564, h: 840 }
 export const PET = { zoom: 4, box: 160 }
 // a cor da beirada de cada mapa, para o fundo
-export const EDGES = {"rancho": 7235894, "praca": 6709564, "campo": 6445882, "feira": 9265477, "pantano": 2509617, "geleira": 6390943, "dunas": 12483910, "cidadela": 11641271, "abismo": 3352666, "vulcao": 8076838, "praia": 9013578, "bosque": 6052661, "pico": 6975884, "gruta": 3356756, "pedreira": 10249009, "arena": 7035183, "forte": 5393717}
+export const EDGES = {"rancho": 7235894, "praca": 6709564, "campo": 6445882, "feira": 9265477, "pantano": 2509617, "geleira": 6390943, "dunas": 12483910, "cidadela": 11641271, "abismo": 3352666, "vulcao": 8076838, "praia": 9013578, "bosque": 4545121, "pico": 6975884, "gruta": 3356756, "pedreira": 10249009, "arena": 7035183, "forte": 5393717}
+// o cenário da página de onde saiu cada mapa: o teste reclama quando a página troca o dela
+export const SCENES = {"abismo": "scene-0dd452091405a477.json", "arena": "scene-906f45bfd96412ae.json", "bosque": "scene-e48ee790d1f66010.json", "campo": "scene-fee84dc89bcb6171.json", "cidadela": "scene-c9d526c612f5c470.json", "dunas": "scene-b4dc5c5a854aadaf.json", "feira": "scene-b2fe2d6684330f1c.json", "forte": "scene-50e0c63803a27894.json", "geleira": "scene-583473037df5e34c.json", "gruta": "scene-579f866dfc7e5de8.json", "pantano": "scene-dcae64416680dbf7.json", "pedreira": "scene-b377ea2dcb69cbfd.json", "pico": "scene-f6c3b7d5171b55bd.json", "praia": "scene-620f5a755e574c9b.json", "rancho": "scene-27f018cf99e42021.json", "vulcao": "scene-8579f282ebdaa024.json"}
 export const WALKS = {
   rancho: [[97, 175], [99, 175], [119, 173], [129, 163], [129, 165], [127, 183], [107, 203], [105, 203], [91, 201], [69, 179], [71, 179], [95, 177], [97, 175]],
   praca: [[94, 172], [126, 160], [104, 200], [66, 176]],

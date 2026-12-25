@@ -82,14 +82,14 @@ DRAW_PET = """async ([sprite, pose, flip, box, fine]) => {
   cv.width = cv.height = box * fine;
   const c = cv.getContext('2d');
   c.scale(fine, fine); c.imageSmoothingEnabled = false;
-  const paint = () => { c.clearRect(0, 0, box, box); petLayers.draw(c, sprite, pose, 0, box / 2 - 12, box - 4 - 24, flip, 0, false, {}); };
-  for (let i = 0; i < 60; i++) {  // as camadas chegam pela rede: pinta até o desenho parar de mudar
-    paint();
+  const paint = () => { c.clearRect(0, 0, box, box); return petLayers.draw(c, sprite, pose, 0, box / 2 - 12, box - 4 - 24, flip, 0, false, {}); };
+  for (let i = 0; i < 250; i++) {  // as camadas chegam pela rede: pinta até o desenho parar de mudar
+    const ready = paint();  // false: a pose ainda não chegou, e a página pôs a de pé no lugar dela
     const first = cv.toDataURL();
     await new Promise(r => setTimeout(r, 40));
     paint();
     const again = cv.toDataURL();
-    if (first === again && c.getImageData(0, 0, cv.width, cv.height).data.some(v => v)) return again;
+    if (ready && first === again && c.getImageData(0, 0, cv.width, cv.height).data.some(v => v)) return again;
   }
   return null;
 }"""
@@ -240,6 +240,12 @@ def open_game(pw: Playwright, root: Path, port: int) -> Page:
     return page
 
 
+def scenes() -> dict[str, str]:
+    """O pacote de cada cenário na página: o nome leva o código do conteúdo, e muda quando o desenho muda."""
+    text = (ROOT.parent / "cardline" / "web" / "petbundles.js").read_text(encoding="utf-8")
+    return json.loads(text.split(" = ")[1].strip().rstrip(";"))
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("root", type=Path, help="a pasta do servidor de teste (com o tokens.json)")
@@ -257,7 +263,9 @@ def main() -> None:
              "// `WALKS`: o passeio de cada lugar, em pontos do pé dele na cena de 188 × 300. `MODELS`: os bichinhos com arte pronta.",
              f"export const MAP = {{ zoom: {ZOOM}, top: {CROP[0]}, w: {SCENE[0] * ZOOM}, h: {(CROP[1] - CROP[0]) * ZOOM} }}",
              f"export const PET = {{ zoom: {PET_ZOOM}, box: {BOX * PET_ZOOM} }}", "// a cor da beirada de cada mapa, para o fundo",
-             f"export const EDGES = {json.dumps(edges)}", "export const WALKS = {"]
+             f"export const EDGES = {json.dumps(edges)}",
+             "// o cenário da página de onde saiu cada mapa: o teste reclama quando a página troca o dela",
+             f"export const SCENES = {json.dumps(scenes())}", "export const WALKS = {"]
     lines += [f"  {k}: {json.dumps(v)}," for k, v in walks.items()] + ["}", f"export const MODELS = {json.dumps(models)}",
               "// o pé de cada chefão na imagem dele", f"export const BOSSES = {json.dumps(bosses)}", ""]
     (ROOT / "lib" / "maps.js").write_text("\n".join(lines))
