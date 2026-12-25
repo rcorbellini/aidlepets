@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 from PIL import Image, ImageDraw
 
-from cardline.pet import PLACES, STALLS, TRIPS
+from cardline.pet import PLACES, STALLS, TRIP_FIND_ROOMS, TRIP_ROOMS, TRIPS
 from cardline.petdefense import FORTS, LANES, SURV_LANES, SURVIVAL
 from cardline.petshop import TOP
 
@@ -270,6 +270,31 @@ def test_every_place_stands_on_the_painted_map():
             assert abs(a[0] - b[0]) > 44 or abs(a[1] - b[1]) > 24, (view, a, b)
     fog = re.findall(r"(\w+): \[\d+, \d+, \d+, \d+\]", code.split("const PET_MAP_FOG = {")[1].split("};")[0])
     assert set(fog) == set(spots[1])  # só a fronteira abre com o nível
+
+
+def test_every_expedition_room_is_painted_and_playable():
+    """Cada sala que o servidor sorteia tem a pintura, a travessia no app.js e o recorte do que passa na frente dele."""
+    drawn = {kind for plan in TRIP_ROOMS.values() for kind in (plan["first"], *plan["rooms"], *plan.get("sea", ()), plan.get("land"))} - {None}
+    drawn |= set(TRIP_FIND_ROOMS.values())
+    pack, code = packs()["salas"], (WEB / "app.js").read_text()
+    assert set(pack["rooms"]) == drawn
+    assert set(re.findall(r"^  (\w+): \{ label:", code.split("const PET_TRIP_ROOMS = {")[1].split("\n};")[0], re.M)) == drawn
+    spots = set(re.findall(r"'(\w+)'", code.split("const PET_ACT_SPOTS = {")[1].split("};")[0]))
+    trail = 146  # a linha do pé dele, na pintura (dois pixels por unidade)
+    for name, room in pack["rooms"].items():
+        sheet = pack_sheet(room["atlas"])
+        assert room["base"][2:] == [480, 216], name
+        for sx, sy, w, h, x, y, foot, how in room["front"]:
+            assert sx + w <= sheet.width and sy + h <= sheet.height and x + w <= 480 and y + h <= 216, name
+            assert how in ("", "folha", "oco", "ripas") and (name == "rochedo" or foot > trail), f"{name}: a peça passa na frente dele"
+        assert all(kind in spots and 0 < x < 480 and trail - 32 <= y <= trail + 18 for kind, x, y in room["things"]), f"{name}: a coisa fica ao alcance dele"
+        assert all(0 <= x < 480 and 0 <= y < 216 for x, y in room["lights"]), name
+    assert {name for name, room in pack["rooms"].items() if room["water"]} >= {*TRIP_ROOMS["ilha"]["sea"], "chegada", "pier"}  # o mar anda
+    assert pack["rooms"]["riacho"]["streams"] and pack["rooms"]["fogueira"]["streams"]  # o riacho corre e o fogo queima
+    ways = [how for *_, how in pack["rooms"]["ponte"]["front"]]
+    assert "ripas" in ways and "oco" in [how for *_, how in pack["rooms"]["oco"]["front"]]  # as tábuas cedem, e o tronco o esconde
+    assert set(re.findall(r"petRooms\.bit\(\w+, '([\w-]+)'", code)) <= set(pack["bits"]["rects"])
+    assert "Object.assign(PET_FLOOR" not in code  # a faixa da sala entra por `zone`: o chão só tem leitura, e escrever nele parava a cena
 
 
 def test_the_packs_come_from_the_recipes(tmp_path):

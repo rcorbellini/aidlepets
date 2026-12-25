@@ -5,7 +5,8 @@ salas da expedição. Os lugares seguem em scripts/cena_pintada.py e scripts/imp
                              fica na frente de quem atende. Mais quem atende (quatro poses), a obra e a receita
     docs/cenas/mapas/        o vale e a fronteira, 324 × 288, com as camadas do que se mexe e a receita das luzes
     docs/cenas/miniaturas.json   o canto de cada pintura que vira a miniatura do lugar
-    docs/cenas/expedicao/    as salas de cada viagem
+    docs/cenas/expedicao/    as salas de cada viagem, 480 × 216: a pintura, as camadas do que passa na frente dele e do que se
+                             mexe, e a receita. Mais as peças soltas (o barco, a ilha no horizonte, a carta do guardião)
 
     uv run python scripts/pacotes_pintados.py            # todos
     uv run python scripts/pacotes_pintados.py bancas     # só um
@@ -226,7 +227,10 @@ def thumbs(web=WEB):
     out = {}
     for key, spec in json.loads((CENAS / "miniaturas.json").read_text()).items():
         im = open_rgba(CENAS / spec["de"])
-        for sheet, cell, x, y in spec.get("com", []):  # a banca por cima do chão vazio da Feira
+        for sheet, cell, x, y in spec.get("com", []):  # a banca por cima do chão vazio da Feira, e a carta no nicho do guardião
+            if isinstance(cell, str):  # uma peça pelo nome
+                left, top, w, h = json.loads((CENAS / sheet).with_suffix(".json").read_text())[cell][:4]
+                cell = left, top, left + w, top + h
             piece = open_rgba(CENAS / sheet).crop(tuple(cell))
             im.alpha_composite(piece, (x, y))
         x, y, side = spec["canto"]
@@ -234,7 +238,50 @@ def thumbs(web=WEB):
     return out
 
 
-PACKS = {"bancas": stalls, "mapas": maps, "miniaturas": thumbs}
+# -- as salas da expedição ---------------------------------------------------------------------------------------------
+
+
+def cutout(art, zone):
+    """O recorte de uma camada, aparado, e o canto dele na pintura."""
+    x0, y0, x1, y1 = pintada.bounds(zone)
+    return Image.fromarray(np.dstack([art, zone * 255]).astype("uint8")[y0:y1, x0:x1]), [x0, y0]
+
+
+def rooms(web=WEB):
+    out, folder = {}, CENAS / "expedicao"
+    for path in sorted(folder.glob("*/receita.json")):
+        name = path.parent.name
+        art, layer, plan = painting(path.parent)
+        images, at = {}, {}
+        moving = streams(art, layer, plan.get("moves", []), images, "m")
+        base = art.copy()
+        for kind in ("water", "front"):
+            for i, piece in enumerate(plan.get(kind, [])):
+                zone = np.isin(layer, piece["layers"])
+                images[f"{kind}-{i}"], at[f"{kind}-{i}"] = cutout(art, zone)
+                if piece.get("loose"):  # ela sai do lugar: atrás dela, a pintura continua
+                    base = pintada.spread(base, zone)
+        images["base"] = Image.fromarray(base).convert("RGBA")
+        sheet, rects = shelf(images, 1024)
+        road, soil = (np.median(art[y0:y1].reshape(-1, 3), 0) for y0, y1 in ((138, 154), (170, 200)))
+        out[name] = {"atlas": save(sheet, "salas", name, web), "base": rects["base"], "ground": [hexa(soil), hexa(road)],
+                     "water": [rects[f"water-{i}"] + at[f"water-{i}"] for i in range(len(plan.get("water", [])))],
+                     "front": [rects[f"front-{i}"] + at[f"front-{i}"] + [p["foot"], p.get("as", "")] for i, p in enumerate(plan.get("front", []))],
+                     "streams": [{**m, "frames": [rects[f] for f in m["frames"]]} for m in moving], "things": plan.get("things", []),
+                     "lights": plan.get("lights", [])}
+    images, at = {}, {}
+    plan, sheet = json.loads((folder / "pecas.json").read_text()), open_rgba(folder / "pecas.png")
+    for name, (x, y, w, h, ax, ay) in plan.items():  # o canto, o tamanho e o ponto de apoio de cada peça solta
+        images[name], at[name] = sheet.crop((x, y, x + w, y + h)), [-ax, -ay]
+    sheet, rects = shelf(images, 256)
+    return {"rooms": out, "bits": {"atlas": save(sheet, "salas", "pecas", web), "rects": {name: rects[name] + at[name] for name in images}}}
+
+
+def hexa(rgb):
+    return "#" + "".join(f"{int(v):02x}" for v in rgb)
+
+
+PACKS = {"bancas": stalls, "mapas": maps, "miniaturas": thumbs, "salas": rooms}
 
 
 def catalog(web=WEB):
