@@ -2,11 +2,11 @@
 
 **Dentro** indica que há prova do mínimo. **Fora** indica uma lacuna conhecida. **Conferir** reserva o item sem prova suficiente ou sem régua própria. Só marque a caixa depois da revisão. A caixa mede a régua mínima, não a aprovação final de estilo.
 
-Em cenários, “Dentro” mede interação e profundidade. O acabamento tem avaliação própria na [revisão dos 17 cenários](revisao-cenarios/README.md). Dunas e Praia têm a base aprovada no Estudo 2. Próxima prova sugerida na Praça. Para cada rodada registre o material, a lacuna, a prova e a revisão. Atualize a avaliação em `scripts/arte_checklist.py` e rode `uv run python scripts/arte_checklist.py`. O teste confere a lista contra os catálogos.
+Em cenários, “Dentro” mede interação e profundidade. O acabamento segue o tom de Eastward e tem avaliação própria na [revisão dos cenários](revisao-cenarios/README.md): o Bosque está aprovado, e os outros 16 esperam o aval do dono. Para cada rodada registre o material, a lacuna, a prova e a revisão. Atualize a avaliação em `scripts/arte_checklist.py` e rode `uv run python scripts/arte_checklist.py`. O teste confere a lista contra os catálogos.
 
 | Grupo | Dentro | Fora | Conferir | Total |
 | --- | ---: | ---: | ---: | ---: |
-| Cenários | 10 | 7 | 0 | 17 |
+| Cenários | 16 | 1 | 0 | 17 |
 | Pets | 0 | 63 | 1 | 64 |
 | Monstrinhos | 0 | 73 | 0 | 73 |
 | Chefões | 0 | 0 | 13 | 13 |
@@ -16,23 +16,23 @@ Em cenários, “Dentro” mede interação e profundidade. O acabamento tem ava
 
 [Régua](cenarios-producao.md) · marco, duas passagens, três ritmos e dois tipos de interação. Duas margens do mesmo banho contam uma vez.
 
-- [ ] **Rancho** · `rancho` · Fora — Separar dois volumes com máscara e provar ritmos e contatos.
+- [x] **Rancho** · `rancho` · Dentro — [Quintal do Rancho](cenas-modulares.md#rancho). Poço, casinha, feno e banco com máscara. Folhagem, laguinho, fumaça e borboletas. Beber, explorar, cheirar a horta e cochilar.
 - [x] **Praça** · `praca` · Dentro — [Fonte, laranjas e borboletas](cenarios-producao.md). Copa, fonte e muros com máscara.
-- [ ] **Campo de treino** · `campo` · Fora — Separar dois volumes com máscara e provar ritmos e contatos.
-- [ ] **Feira** · `feira` · Fora — Separar dois volumes com máscara e provar ritmos e contatos.
+- [x] **Campo de treino** · `campo` · Dentro — [Aparelhos do Campo](cenas-modulares.md#campo-de-treino). Poste, lenha, alvos e barreiras com máscara. Copa, bandeirolas e quedinha d'água. Treinar nos seis aparelhos, beber e colher.
+- [x] **Feira** · `feira` · Dentro — [Bancas da Feira](cenas-modulares.md#feira). As quatro bancas encobrem quem passa atrás, com dez visuais e a obra. Panos, forja, fumaça e pombos. Comprar, cheirar as flores e vasculhar os caixotes.
 - [x] **Pântano** · `pantano` · Dentro — [Brejo do Pântano](cenas-modulares.md#pântano). Tronco e juncos com máscara. Sapo, vagalumes, névoa e barco. Beber, explorar, subir e se esconder.
 - [x] **Geleira** · `geleira` · Dentro — [Arco da Geleira](cenas-modulares.md#geleira). Rocha e cristais com máscara. Placas, cascatas, neve e pinguim. Beber, explorar, subir e se esconder.
 - [x] **Dunas** · `dunas` · Dentro — [Oásis das Dunas](cenas-modulares.md#dunas). Obelisco, coluna e palmeira com máscara. Queda, folhas e escaravelho. Beber, explorar, cochilar e escalar.
-- [ ] **Cidadela do céu** · `cidadela` · Fora — Separar dois volumes com máscara e provar ritmos e contatos.
-- [ ] **Abismo** · `abismo` · Fora — Separar dois volumes com máscara e provar ritmos e contatos.
+- [x] **Cidadela do céu** · `cidadela` · Dentro — [Terraço da Cidadela](cenas-modulares.md#cidadela-do-céu). Os dois vasos floridos com máscara. Glicínias, quedas, pétalas e pombas. Explorar e cheirar.
+- [ ] **Abismo** · `abismo` · Fora — [Costelas do Abismo](cenas-modulares.md#abismo). Brilho, chama fria e névoa. Explorar, cheirar e escalar. Só o lampião tem frente e fundo: falta uma segunda passagem no campo.
 - [x] **Vulcão** · `vulcao` · Dentro — [Mina, basalto, obsidiana e moita](cenas-modulares.md#vulcão). Lava, fogo, folhagem e mariposa. Aquecer, explorar, escalar e cheirar.
 - [x] **Praia** · `praia` · Dentro — [Enseada do Kraken](cenas-modulares.md#praia). Barco e palmeira encobrem o ator. Maré, folhas e gaivota. Banho nas duas margens e exploração do barco, concha e estrela.
 - [x] **Bosque** · `bosque` · Dentro — [Poço do Bosque](cenas-modulares.md#bosque). Bosque na névoa: carvalho, queda, lampiões, libélula e vagalumes. Bebida pela margem seca e coleta no arbusto.
 - [x] **Pico** · `pico` · Dentro — [Lago do Pico](cenas-modulares.md#pico). Ponte, pinheiro e granito. Neve, fumaça, riacho e pássaro. Aquecer, beber, explorar, escalar e se esconder.
 - [x] **Gruta** · `gruta` · Dentro — [Cascata da Gruta](cenas-modulares.md#gruta). Ametista e água-marinha com máscara. Quedas, reflexos e morcego. Beber, explorar, cheirar e se aquecer.
 - [x] **Pedreira** · `pedreira` · Dentro — [Grua da Pedreira](cenas-modulares.md#pedreira). Bloco e carga com máscara. Pó, grua, picareta e lagartixa. Explorar, escalar e vasculhar.
-- [ ] **Arena** · `arena` · Fora — Separar dois volumes com máscara e provar ritmos e contatos.
-- [ ] **Forte** · `forte` · Fora — Separar dois volumes com máscara e provar ritmos e contatos.
+- [x] **Arena** · `arena` · Dentro — [Roda da Arena](cenas-modulares.md#arena). Corda em 13 trechos, com frente e fundo. Toldos, tendas e bandeiras. Treinar nos bonecos e explorar as armas.
+- [x] **Forte** · `forte` · Dentro — [Pátio do Forte](cenas-modulares.md#forte). Árvores, armas e alvos com máscara. Copas, estandartes e lampiões. Treinar, explorar e descansar no banco.
 
 ## Pets
 

@@ -815,8 +815,10 @@ alvo do grupo enquanto o comando vale. O Ferreiro usa o chifre da família ao la
   nada fica por cima da cena: ela fica na coluna da esquerda, e o resto vai para o cartão do lado, em cima dos cuidados.
   Os outros lugares seguem na faixa larga até virarem em pé, um de cada vez. A regra visual está na bíblia
   (`docs/bichinho-arte.md`, seções 4 e 7).
-- **Praia modular** (18/12/2026). A arrebentação animada ocupa o alto, com dois contatos no raso. Coqueiro, barco, pedra, estrela e concha ficam fora do miolo de sobrevivência. O cenário anterior cobre a carga. Com movimento reduzido, fixe a maré e as folhas no primeiro quadro.
-- **Bosque modular** (18/12/2026). O canvas mantém o espaço da luta e os controles do Bichinho. A pintura usa 376 × 600 pixels para 188 × 300 unidades, com o centro livre. As copas ficam translúcidas na frente dos personagens. Reduzir movimento congela água e vento. A direção artística é a da Clareira do Ent, independente do vidro da página. Veja [a importação](cenas-modulares.md).
+- **Os lugares pintados** (25/12/2026, no tom de Eastward). O canvas mantém o espaço da luta e os controles do Bichinho. A pintura usa
+  376 × 600 pixels para 188 × 300 unidades, com o centro livre. As copas ficam translúcidas na frente dos personagens. Na Praia, a
+  arrebentação ocupa o alto, com dois contatos no raso. O desenho anterior cobre a carga. Reduzir movimento congela a água, o vento e a
+  maré no primeiro quadro. Veja [a importação](cenas-modulares.md).
 - **O largo da Praça** (02/12/2026). As duas entradas interrompem a borda de pedra no eixo da rosa dos ventos.
   Os quatro cantos chanfrados e o caminho da defesa devem caber no mesmo enquadramento em 320 px e no computador.
   O canvas usa a densidade do aparelho para preservar as juntas das lajes e os detalhes das copas. As levas atravessam o eixo central entre os postos. O chefão de evento ou do Covil pisa na rosa dos ventos, com os defensores nas laterais.
@@ -1016,11 +1018,10 @@ aqui fica a história de cada tela.
   lugares de `PET_ROADS` têm). Na aba Treino, a primeira linha diz onde ele treina, com quem e o que ele faz parado
   lá. A pílula do lugar usa o nome curto (`scene.short`: "Campo · Sol"), porque o comprido cortava no celular.
 - **O mapa dos lugares** (12/11/2026, o dono: "os lugares precisam ser um mapa"): a aba Lugares abre com o mapa
-  (`petMapPaint`, o terreno pintado uma vez por largura, e `petMapDraw`, a cada quadro, o que mexe: o brilho do mar, a
-  cratera e a fumaça, a sombra das nuvens, o tempo de cada lugar em desenhos de 5 pontos (`PET_MAP_SKY`), o anel
-  vermelho do chefão de evento e a rota pontilhada da expedição). A posição de cada lugar fica em `PET_MAP` (x em
-  fração da largura, y em pixels), então o mapa cabe em qualquer largura; ele usa um número inteiro de vezes, como a
-  cena, e só abaixo de 300 px de caixa encolhe um pouco. **Os lugares são botões HTML por cima do desenho**
+  (`petmap.js`: a pintura de `docs/cenas/mapas/vale` e, a cada quadro, o que mexe nela: a água, a lava, a fumaça, as aves, o
+  tempo de cada lugar num desenho miúdo com contorno, o anel vermelho do chefão de evento e a rota pontilhada da expedição).
+  A posição de cada lugar fica em `PET_MAP`, em pixels da pintura (324 × 288), e vira fração da caixa, então o mapa cabe em
+  qualquer largura. **Os lugares são botões HTML por cima do desenho**
   (`petPinsHtml`, `.petpin`): a pílula escura com o nome (a escolhida fica branca, `aria-pressed`), o número de
   bichinhos dos outros e a bolinha vermelha do chefão; o seu bichinho fica em pé em cima de onde está, pulando devagar
   (parado com "reduzir movimento"). A área de toque passa da pílula (`::after`). Os da beira do mapa se alinham para
@@ -1030,16 +1031,16 @@ aqui fica a história de cada tela.
   treino**, `ghost`). Desligado, o motivo vem escrito embaixo (dormindo, na expedição, sem energia).
 - **A fronteira** (16/11/2026, o dono: "áreas travadas do mapa que só libera em determinado nível, com monstros
   diferentes"): o mapa ganhou um seletor em pílulas no topo (`.petmapview`: **O vale** | **A fronteira · 3 de 5**) e um
-  segundo terreno (`petMap2Paint`, `PET_MAP2`): a geleira no alto à esquerda, a cidadela numa ilha nas nuvens, o pântano
+  segundo terreno (`docs/cenas/mapas/fronteira`, `PET_MAP2`): a geleira no alto à esquerda, a cidadela numa ilha nas nuvens, o pântano
   à esquerda, as dunas à direita, o abismo embaixo e, no meio, o portão de volta ao vale, com as trilhas saindo dele. Sem
-  escolha, o mapa abre no de onde ele está (`petMapView`). O lugar fechado fica embaixo de uma névoa escura que respira
-  (`petMap2Draw`) e o pino dele leva o cadeado e "nível 30" (`.petpin.locked`); o aberto e ainda não visitado leva um "!"
+  escolha, o mapa abre no de onde ele está (`petMapView`). O lugar fechado fica embaixo de uma névoa que passa devagar e deixa ver o
+  vulto dele (`PET_MAP_FOG`), e o pino dele leva o cadeado e "nível 30" (`.petpin.locked`); o aberto e ainda não visitado leva um "!"
   dourado (`.petpinnew`). O cartão do lugar diz o que tem lá (os monstrinhos e o chefão), "Abre no nível 30: Rale está
-  no 22 (faltam 8 níveis)" e o botão apagado **Abre no nível 30**. Cada lugar tem a cena dele, num bloco à parte do
-  `app.js` ("a fronteira"): o brejo com as árvores mortas e a névoa (`brejo`), o paredão de gelo (`glaciar`), as dunas e o
-  sol (`dunas`), o céu com as ilhas e as colunas (`nuvens`) e o paredão escuro com as fendas roxas (`abismo`), mais as
-  coisas novas (a taboa, o cacto, a coluna, a nuvem baixa, o iceberg, as costelas), os dez monstrinhos (`PET_MON`) e os
-  cinco chefões (`PET_BOSS_ART`).
+  no 22 (faltam 8 níveis)" e o botão apagado **Abre no nível 30**. Cada lugar tem a cena dele (`docs/cenas-modulares.md`), os dez
+  monstrinhos (`PET_MON`) e os cinco chefões (`PET_BOSS_ART`).
+- **O mapa repintado** (25/12/2026, o dono: "precisa da uma geral no mapa do jogo"). Os nomes ficam embaixo do marco de cada lugar, no
+  chão em que quem está lá pisa, e nenhum encosta no outro em 320 px. O cartão do lugar mostra um canto da pintura dele, e o da
+  expedição, o canto do destino e o do guardião. O desenho do tempo fica ao lado do nome, nunca em cima.
 - **Os itens do rancho** (12/11/2026, o dono: "o seu rancho pode ter itens (gacha) que você coloca lá pra customizar"):
   cada um tem o desenho dele (`PET_DECOR_ART`, a partir do pé, com o que mexe: a chama do braseiro, o peixe do aquário,
   a água da fonte, o balanço, a nota da caixa de música, as faíscas do para-raios e da árvore encantada, as estrelas do
@@ -1298,17 +1299,13 @@ aqui fica a história de cada tela.
   movimento", fica a cor, sem o reflexo nem o pulso.
 - **A feira** (16/11/2026, o dono: "a loja precisa ficar em uma região do mapa, você vai pra lá e ao clicar na
   construção/vendedor mostra os itens, estilo uma feira"): um lugar do mapa (`PET_MAP.feira`, as tendas listradas
-  perto da praça) com a cena dela (`PET_SCENES.feira`): o chão batido, as tendas e o varal de bandeirinhas no fundo
-  (`PET_BACKDROPS.tendas`) e quatro barracas (`petStall`, em `PET_STALL_AT`): a lona listrada nas cores de cada uma, a
-  placa com o desenho do que vende, quem atende atrás do balcão (pisca e respira) e o que fica no balcão (as frutas, os
-  frascos, os rolos de tecido e a cartola, o elmo e a espada, com a bigorna e o fogo da forja do lado). A quitanda, o
-  boticário e o ferreiro crescem com o nível de cada uma (18/11/2026: um desenho por nível, de 1 a 10, com o que o nível
-  abre, e a obra quando sobe; as regras estão na bíblia de arte, `docs/bichinho-arte.md`, "A feira que cresce"); o
-  ferreiro fica no meio da fileira da frente e o ateliê, que não tem nível, na beira. **Cada barraca é
-  um botão HTML por cima do desenho** (`.petstall`, do tamanho dela: `--petz` e `--petw` vêm do `petFit`), com o nome
-  numa pílula escura no balcão; as coisas soltas do cenário ficam fora da frente delas. Tocar abre **o diálogo da
-  feira** (`petShop`, `.petshop`): as quatro barracas num `.seg`, quem atende (`petStallImg`, a barraca no nível dela em 2
-  vezes, 104×100, e o nome; logo depois de investir, a obra toca ali) e o que ela vende,
+  perto da praça) com a cena dela: o calçamento livre entre as casas e quatro bancas (`petStalls`, em `PET_STALL_AT`), com a
+  lona listrada nas cores de cada uma, quem atende atrás do balcão (pisca e respira) e o que ele vende à vista. As quatro
+  crescem com o nível: um desenho por nível, de 1 a 10, com o que o nível abre, e a obra quando sobe (as regras estão na
+  bíblia de arte, `docs/bichinho-arte.md`, "A Feira que cresce"). **Cada banca é um botão HTML por cima do desenho**
+  (`.petstall`, com `--petz` e `--petw` do `petFit`), com o nome numa pílula embaixo do balcão. Tocar abre **o diálogo da
+  feira** (`petShop`, `.petshop`): as quatro bancas num `.seg`, a banca no nível dela com quem atende (`petStallHead`; logo
+  depois de investir, a obra toca ali) e o que ela vende,
   com o preço no botão. Longe da feira o diálogo abre igual (as moedas no topo da cena levam a ele), mas o preço vira
   texto e o topo diz onde ele está, com **Ir para a feira** (a ação principal; fecha o diálogo e ele vai). O ferreiro
   mostra o conjunto ao lado do nível de cada peça da vitrine. A encomenda e a aposta mostram o nome da peça e o conjunto
@@ -1483,22 +1480,9 @@ aqui fica a história de cada tela.
   meio-tom pontilhado na virada da luz, a luz rebatida embaixo e o brilho. Cada tipo ganhou o que o identifica: a poça e a
   gota da gosma, a membrana com os dedos do morcego, a carapaça partida com o reflexo do besouro, a barra em ondas da
   assombração, as lamelas e o anel do cogumelo, as faixas da carapaça do tatu, a concha em espiral e o rastro da lesma.
-- **O mapa ilustrado** (16/11/2026): as serras em dois planos com o céu atrás e os pinheiros no sopé, o vulcão com a face
-  acesa, a fumaça e o chão rachado, os penhascos da gruta em degraus com cachos de cristal, a mata em tufos, morrinhos e
-  canteiros na grama, o mar com o raso e as cristas, a rosa dos ventos e a moldura escurecida. Um rio da serra ao mar
-  ficou de fora: com ~215 pontos de largura não cabe entre a Praça, o Campo e o píer.
-  Na segunda passada (o dono: "o mapa e a fronteira ainda precisam de refino"), cada lugar virou uma miniatura em 3/4
-  com sombra no chão (`petMapHouse`, `petMapTower`, `petMapTree`, `petMapShadow`): a Praça de pedra em anéis com a fonte
-  e as casinhas, o Rancho com o celeiro e os canteiros, a Arena em anfiteatro, o Forte com as muralhas, as torres de cone
-  e o cristal, o Campo com a pista oval, a cava em degraus da Pedreira (mais escura a cada degrau), as tendas da Feira, o
-  píer de tábuas, as ruínas em colunas e os penhascos da Gruta em blocos de tamanhos diferentes com a boca em arco.
-- **A fronteira** (16/11/2026): o céu de fim de tarde com estrelas e serras longe; o chão de cada ponto fica com a região
-  mais perto, com a borda tremida por ruído (neve, brejo, areia, rocha roxa; o resto é estepe), cada um com a sua textura.
-  A Geleira é um maciço de gelo com a língua e as fendas, a Cidadela uma ilha de pedra em ponta sobre nuvens com o templo
-  de colunas e degraus que flutuam até ela, o Pântano tem poças com o céu refletido, vitórias-régias, taboas e árvores
-  mortas com musgo, as Dunas têm cristas de luz e sombra, cactos e a coluna enterrada, e o Abismo é uma fenda com a luz
-  roxa no fundo e pedras flutuando. O portão de volta tem arco de pedra, pedra-chave, o redemoinho aceso e as tochas. A
-  névoa dos lugares fechados são rolos com a barriga escura e o alto aceso.
+- **O mapa ilustrado e a fronteira** (16/11/2026; o dono: "o mapa e a fronteira ainda precisam de refino"): cada lugar é uma miniatura
+  em 3/4 com sombra no chão, nunca um ícone. A fronteira tem o chão da região de cada um (a neve, o brejo, a areia, a rocha roxa) e o
+  portão de volta no meio. Desde 25/12/2026 os dois são pinturas, com a mesma ideia; a névoa dos lugares fechados deixa ver o vulto.
 - **O cartão do lugar (Lugares → Mapa, 19/11/2026).** Mesmo pedido do covil: sem a lista de frases. O cartão abre com o
   nome e o tipo, e cada fato é um chip com ícone e uma palavra só (o tempo com ♥ ou ✕ para o gosto dele, o recorde da
   defesa, o chefão de evento com a vida, a estadia em `n/máx`, quantos bichinhos de outros estão lá, os monstrinhos, o que
@@ -1597,7 +1581,7 @@ quem? Quem mais contribuiu? O que eu ganhei? O que cada um levou?
 
 Os 17 lugares usam a grade da Praça de 188 × 300. No celular o painel fica embaixo e no computador
 fica ao lado. As quatro bancas da Feira ocupam duas fileiras com corredor central. O toque cobre
-54 × 58 unidades por banca e acompanha a ampliação da cena. O baú, a chocadeira e os seis itens
+66 × 69 unidades por banca e acompanha a ampliação da cena. O baú, a chocadeira e os seis itens
 do Rancho têm posições próprias no gramado. As telas de viagem e dos minijogos mantêm suas proporções.
 Veja [Cenários modulares](cenas-modulares.md) para reproduzir os pacotes.
 

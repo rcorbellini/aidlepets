@@ -3,8 +3,9 @@
 A lore e a identidade dela, para quem for mexer no desenho, no texto ou na regra. O modelo destes arquivos está em
 `docs/bichinho-lore/README.md`, e a regra de fazer a identidade antes da arte, na bíblia (`docs/bichinho-arte.md`, seção
 1). No código: `pet.TRIPS["ilha"]`, `pet.TRIP_ROOMS["ilha"]`, `pet.TRIP_FIND_ROOMS` e `pet.TRIP_EVENTS` (a regra),
-`PET_TRIP_DEST.ilha` e `PET_TRIP_DEST.mar` e `PET_TRIP_ROOMS` (as salas, no `app.js`) e o canto de baixo à direita do mapa
-do vale (`PET_MAP.ilha`, a ilha com o coqueiro em `petMapPaint`).
+`PET_TRIP_ROOMS` (as travessias, no `app.js`), as salas pintadas em
+`docs/cenas/expedicao/` (do `pier` ao `ninho`, com o barco e a ilha no horizonte em `pecas.png`) e o canto de baixo à direita do mapa do
+vale (`PET_MAP.ilha`, no `petmap.js`).
 
 ## O ponto inicial (20/11/2026)
 
@@ -60,12 +61,12 @@ abre quando a água desce; e quem acende a fogueira na praia tem companhia até 
 | Da identidade | No desenho |
 |---|---|
 | o píer e o barco da Praia | o píer de tábuas que entra na água e o barquinho de vela vermelha e branca, como os da cena da Praia, do tamanho de levar um bichinho |
-| o mar aberto | o chão de água (`mar`): as faixas de azul do fundo para a frente, as cristas, o brilho do sol, e o céu baixo em cima |
+| o mar aberto | a água verde-azulada até o horizonte, com o balanço em fileiras, os brilhos curtos e o céu claro numa faixa em cima |
 | a ilha lá longe | a ilhota com o coqueiro no horizonte, maior a cada sala do mar |
 | as ondas grandes | as cristas largas com a espuma, e o barco que sobe e desce mais |
 | o rochedo | a pedra alta no mar, com as gaivotas e a espuma em volta |
 | a noite no mar | o céu escuro com as estrelas e a lua, o reflexo dela na água e a lanterna do barco acesa |
-| a ilha | a areia da Praia, o mar na faixa de cima, o caminho de areia batida, os coqueiros, as conchas e as estrelas-do-mar dos lados |
+| a ilha | a areia clara com as pegadas, a selva de coqueiros e hibiscos ou o mar na faixa de cima, e a hora que anda: a manhã na chegada, o pôr do sol na fogueira |
 | o cristal | a pedra com o cristal lilás de memória, com o brilho que pulsa |
 | o ninho | o ninho de gravetos na areia e o ovo (o mesmo desenho do ovo do bichinho) |
 

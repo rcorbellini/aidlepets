@@ -3454,3 +3454,22 @@ O dono: "tô achando o avatar fraco demais"; "ele não pode ser soberano também
 
 O dono: "talvez falta mais spawn de bicho ou eles precisam puxar o agro pra eles e quebrar a furia". Mais crias para todos esmagava o
 golpe no 60 e no 120, então a cria nasce só em volta de quem abriu a Fúria. A medida: `docs/bichinho-chefoes-identidade.md`, ponto 20.
+
+## Os cenários no tom de Eastward (25/12/2026, pedido do dono)
+
+O dono pediu referências novas sem olhar para o estilo de então: "já fiz uns 5 refactory e nenhum eu gosto". Gostou de Sea of Stars e de
+Eastward, recusou a primeira rodada desenhada por código ("ficou bem inferior") e escolheu o tom de Eastward. O Bosque foi o piloto.
+
+- **O pedido inteiro:** os 17 lugares, "um a um [...] em draft no próximo pr"; depois "fazer em todos mapa", as bancas da Feira por
+  nível com a obra ("precisa retomar") e "uma geral no mapa do jogo".
+- **A condição:** "precisa respeitar os objetos e interações, pra continuar existindo, não pode ser uma imagem de background apenas". Por
+  isso cada lugar é pintura + camadas + receita: as peças têm frente e fundo, os contatos e as rotas são os de antes, e os nascimentos dos
+  monstrinhos e dos bichinhos são camadas que ninguém vê. O servidor não mudou: a luta, as rotas e os prêmios são os mesmos.
+- **Sem a fábrica:** "A fábrica é inútil não olhe pra ela". Nada de Asset Factory nos cenários. Ela segue nos pets e nos monstrinhos.
+- **A pintura e a origem:** as pinturas saem de um modelo aberto (FLUX.2 klein 4B, Apache 2.0), no PC do dono, só com referências nossas,
+  e são recortadas e corrigidas à mão. As capturas de outros jogos serviram para estudar e não entram no gerador nem no repositório. A
+  origem de cada uma está em `docs/cenas/README.md`.
+- **O jogo não depende do gerador:** o que está no repositório é a pintura pronta, e montar o pacote não usa placa de vídeo. O teste
+  monta tudo de novo e cobra que seja igual ao que está na página.
+- **O que ficou de fora:** os itens do rancho, os baús e as arcas continuam desenhados em código; o Ouriço da toca, o guardião da Trilha,
+  ainda não tem desenho. Os dois esperam o dono.

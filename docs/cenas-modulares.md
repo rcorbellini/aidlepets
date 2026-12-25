@@ -4,7 +4,10 @@ Os 17 lugares seguem o mesmo caminho desde 25/12/2026. Um lugar **não é uma im
 peças que têm frente e fundo, que se mexem e que o bichinho usa, mais as camadas que ninguém vê e que dizem onde ele anda, onde
 aparece e de onde vêm os monstrinhos. O visual segue o [tom de Eastward](bichinho-arte.md#cenários-no-tom-de-eastward-25122026).
 A conferência no jogo está em [Como testar um lugar vivo](cenarios-producao.md), e o antes e o depois de cada um, na
-[revisão dos 17 lugares](revisao-cenarios/README.md).
+[revisão dos cenários](revisao-cenarios/README.md).
+
+As bancas da Feira, o mapa, as miniaturas dos cartões e as salas da expedição são pinturas da mesma mão, com um caminho mais curto:
+veja [Os pacotes que não são um lugar](#os-pacotes-que-não-são-um-lugar).
 
 ## Os três arquivos de cada lugar
 
@@ -79,6 +82,36 @@ deixa parada, que cada contato se alcança a pé e que beber, colher, subir e es
 A página carrega por demanda. Até o atlas chegar, ou se ele faltar, o lugar mostra o desenho antigo. Ficam até quatro lugares na
 memória.
 
+## Os pacotes que não são um lugar
+
+```bash
+uv run python scripts/pacotes_pintados.py                      # todos: bancas, mapas, miniaturas e salas
+uv run python scripts/pacotes_pintados.py salas miniaturas     # só alguns
+uv run -q pytest -q tests/test_scene_bundle.py                 # cobra que o pacote seja igual à receita
+```
+
+O script não usa placa de vídeo. Ele grava os atlas em `cardline/web/scenes/` e o catálogo em `cardline/web/petpacks.js`. Cada atlas
+só é pedido quando alguém olha aquele desenho.
+
+| Pacote | A fonte | O que a receita diz | Quem desenha |
+|---|---|---|---|
+| **As bancas da Feira** | `docs/cenas/bancas/`: uma folha por feirante, com os dez níveis lado a lado. Em cima a banca inteira, embaixo o que fica na frente de quem atende. Mais quem atende (`gente.png`, quatro poses) e a obra (`obra.png`) | por nível: o fogo, as luzes da noite e o que se mexe (`vida`: a vela, a bolha, a fumaça, o brilho) | `petstalls.js` |
+| **O mapa** | `docs/cenas/mapas/vale` e `fronteira`: 324 × 288, com as camadas do que se mexe | a água, a lava, o portal e os cristais (`moves`), as luzes (`lights`) e as marcas da fauna e da fumaça (`marks`) | `petmap.js` |
+| **As miniaturas** | `docs/cenas/miniaturas.json`: o canto de cada pintura que mostra o lugar | `de` (a pintura), `canto` (x, y, lado) e `com` (uma peça por cima) | o cartão do mapa e o relógio |
+| **As salas da expedição** | `docs/cenas/expedicao/<sala>/`: 480 × 216, com a pintura, as camadas e a receita. As peças soltas (o barco, a ilha no horizonte, a carta do guardião) ficam em `pecas.png` | a água que corre em fileiras (`water`), o que tem quadros (`moves`), o que passa na frente dele, com a linha do pé (`front`), as luzes da noite (`lights`) e o que ele visita à toa (`things`) | `petrooms.js` |
+
+**As salas são mais largas que a cena.** A pintura tem 240 unidades de largura e a cena do celular mostra umas 180. A variante da sala
+(0 a 2) só desloca o enquadramento, e a peça continua inteira. Uma peça da frente tem um papel (`as`): `folha` balança com o vento,
+`oco` esconde quem entra e nunca fica translúcida, e `ripas` são as tábuas que cedem onde ele pisa. Com `loose`, a peça sai também da
+pintura de baixo, para não ficar em dobro quando se mexe.
+
+**A tabela dos nomes manda no mapa.** O chão de cada lugar é um ponto em pixels da pintura (`PET_MAP` e `PET_MAP2`, no `petmap.js`):
+quem está lá fica de pé nele, o anel do chefão abre em volta e a placa vem logo embaixo. Mudou a pintura do mapa, confira os pontos.
+O teste cobra que uma placa não caia em cima da outra.
+
+Mudou a pintura ou as camadas de um lugar? Refaça também a miniatura (`pacotes_pintados.py miniaturas`) e o mapa do relógio
+(`scripts/relogio_arte.py`).
+
 ### A virada do Natal
 
 A neve cobre a cena por cima da pintura (`petnatal.js`) e poupa a água que se mexe e os contatos. Antes de trocar um lugar ou os
@@ -133,9 +166,9 @@ O gramado fica livre para o baú, a chocadeira e os itens que a pessoa põe. A c
 
 ### Feira
 
-As quatro bancas são peças com vão no balcão (`counter`): a página põe quem atende dentro da banca e a põe na fila de
-profundidade. A placa e o reforço do toldo de cada nível se desenham por cima. A forja acende, os toldos ondulam e os pombos ciscam
-no calçamento.
+O calçamento fica livre: as quatro bancas são desenhos soltos, um por nível de cada feirante, que entram na fila de profundidade
+(`petStalls`). O nível 1 é um balcão de quatro paus e o 10 tem telhado, ouro e prateleiras cheias. Quando a banca sobe, a obra passa
+na cena. Os panos das casas ondulam e os pombos ciscam no calçamento.
 
 ### Campo de treino
 

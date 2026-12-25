@@ -35,6 +35,10 @@ Os testes não rodam o JavaScript da página.
 - **Polling:** `refresh()` busca os avisos e o bichinho a cada 8 s, e `renderAll()` redesenha.
 - O arquivo é dividido em seções `// ---- assunto ----`: a formatação, os menus, o tema, a conta, o bichinho e, no fim,
   os chefões do painel, as rotas e a carga.
+- **Os cenários pintados moram em arquivos próprios** (`docs/cenas-modulares.md`): `petscenery.js` (os 17 lugares), `petsquare.js` (as
+  interações da Praça), `petmap.js` (o mapa), `petstalls.js` (as bancas da Feira e a obra), `petrooms.js` (as salas da expedição) e
+  `petnatal.js` (a neve). O `petpacks.js` é gerado (`scripts/pacotes_pintados.py`): não edite à mão. Script novo da página entra no
+  `index.html` antes do `app.js` e em `ASSETS`, no `server.py`.
 
 ## Ajudantes que você deve usar
 

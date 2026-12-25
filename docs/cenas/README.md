@@ -1,6 +1,7 @@
-# A origem das pinturas dos 17 lugares
+# A origem das pinturas
 
-Cada pasta guarda a pintura, as camadas e a receita de um lugar. O que cada arquivo é, como montar e como conferir está em
+Cada pasta guarda a pintura, as camadas e a receita de um lugar. As pastas `bancas`, `mapas` e `expedicao` guardam os desenhos que
+não são um lugar inteiro. O que cada arquivo é, como montar e como conferir está em
 [Cenários: da pintura ao jogo](../cenas-modulares.md).
 
 As pinturas saíram do FLUX.2 klein 4B (licença Apache 2.0), no PC do dono, em 752 × 1200 e 6 passos, e foram reduzidas para
@@ -8,6 +9,20 @@ As pinturas saíram do FLUX.2 klein 4B (licença Apache 2.0), no PC do dono, em 
 Bosque (image 2). Nenhuma captura de outro jogo entrou no gerador nem neste repositório. O Bosque foi pintado só com texto, em
 1120 × 1792. O recorte das peças foi feito com o SAM 2.1 (Apache 2.0) e retocado à mão. O lampião da Pedreira e o do Abismo são o do
 Bosque.
+
+## As bancas, os mapas e as salas da expedição
+
+O pedido inteiro, a semente e o tamanho de cada um estão em [pedidos.json](pedidos.json). O modelo, a licença e a regra das
+referências são os mesmos dos lugares: a imagem 1 é a nossa planta, com cada coisa no lugar, e a imagem 2 é uma pintura nossa já
+aprovada, que dá o traço.
+
+| Desenho | Como entrou |
+|---|---|
+| As bancas da Feira | uma folha por feirante, com os dez níveis lado a lado. Cada nível usa a melhor das sementes 71, 72 e 73. Algumas folhas partiram da própria planta com 97% ou 98,5% de ruído, para nenhuma peça mudar de lugar. O que uma semente perdeu veio de outra |
+| Quem atende e a obra | quatro poses por pessoa e as quatro peças da obra, em folhas próprias |
+| O vale e a fronteira | duas sementes do mesmo desenho, juntadas à mão: a 72, com pedaços da 73. O toldo de cada banca no mapa tem a cor da banca de verdade |
+| As salas | 960 × 432, reduzidas para 480 × 216. A trilha de terra é a mesma nas salas da mata. A ponte, a figueira, a toca e a grota foram pintadas mais de uma vez, até a peça ficar inteira e no lugar |
+| O barco e a ilha no horizonte | peças soltas, recortadas de duas folhas. A carta do guardião saiu da sala dele |
 
 ## Bosque · semente 52
 
@@ -25,9 +40,10 @@ Bosque.
 
 > Repaint the place shown in image 1 in exactly the same hand-pixeled art style, brush language and pixel density as image 2: soft low-contrast ground with large ragged patches, thin dark blue outlines, purple-blue shadows, chunky clustered shapes in three tones, a few tiny warm lights. The light is a little warmer than in image 2: a calm late afternoon. Keep the same layout and the same objects of image 1, each one in the same position and at the same small size, with the wide open empty ground in the middle. A cheerful market square: narrow plaster houses painted ochre, coral and pale blue with orange tiled roofs, hanging flowers, bunting and warm windows along the top, houses on both sides, a stone gate arch at the bottom. The huge empty square is calm worn stone paving in muted greyish beige, medium brightness, very low contrast, soft large ragged patches of shade and only a few faint cobble lines here and there. No market stalls, the square is empty. No characters, no people, no animals, no text, no user interface.
 
-As quatro bancas entraram numa segunda passada, semente 22, a partir da praça já pintada.
+As bancas não estão nesta pintura: cada feirante tem uma por nível, em `bancas/`. Onde a primeira versão tinha as bancas pintadas, o
+chão foi pintado de novo, com a semente 71.
 
-> Repaint the market square of image 1 in exactly the same hand-pixeled art style, brush language and pixel density as image 2: thin dark blue outlines, purple-blue shadows, chunky clustered shapes in three tones, a few tiny warm lights. Keep the whole square, the houses, the gate and the calm ground of image 1 exactly as they are, and keep the four small market stalls in the same positions and at the same size, redrawn in this art style. Upper left stall: a greengrocer, green and white striped awning, crates of vegetables and fruit. Upper right stall: an apothecary, purple awning with gold trim, potion bottles, hanging herbs. Lower left stall: a blacksmith, red and grey striped awning, a small lit forge, an anvil, swords in a barrel. Lower right stall: a tailor, pink and white striped awning, rolls of fabric, a dress form. Each stall has a wooden counter in front and an empty dark interior behind it. Each stall casts a soft purple shadow on the ground. No people, no animals, no text, no user interface.
+> Remove the four market stalls from image 1. Where the green, purple, red and pink market stalls stood there is now only empty flat cobbled plaza ground in the same soft pale lavender and grey tones with the same large ragged shadow patches, continuing naturally. Keep everything else of the image exactly the same: the same buildings, the same trees, the same flowers, the same lanterns, the same string lights, the same stone arch gate at the bottom, the same position, the same size, the same hand-pixeled art style and the same colours. No stalls, no tents, no tables, no crates in the middle of the plaza, no characters, no text.
 
 ## Campo de treino · semente 71
 

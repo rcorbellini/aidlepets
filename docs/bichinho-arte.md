@@ -6,9 +6,13 @@ O dono pediu referências novas sem levar o estilo atual em conta ("já fiz uns 
 pegada de Sea of Stars e Eastward. Entre as amostras, ficou com a segunda: "Gostei mais da versão puxada pro Eastward, sim o
 bosque pode ir até fim como piloto, ficou ótimo". O [Bosque na névoa](cenas-modulares.md#bosque) é esse piloto. Levar a
 direção a todos os lugares foi pedido dele em 25/12/2026: "1 e 2 sim pra todos já pode ir fazendo um a um [...] Mas precisa
-respeitar os objetos e interações, pra continuar existindo, não pode ser uma imagem de background apenas". Os outros 16 estão
-pintados e esperam o aval dele no PR ([antes e agora](revisao-cenarios/README.md)).
+respeitar os objetos e interações, pra continuar existindo, não pode ser uma imagem de background apenas". No mesmo dia ele pediu
+"fazer em todos mapa", as bancas da Feira por nível de volta e "uma geral no mapa do jogo". Os outros 16 lugares, o mapa do vale e
+da fronteira, as 40 bancas, as miniaturas e as 29 salas da expedição estão pintados e esperam o aval dele no PR
+([antes e agora](revisao-cenarios/README.md)).
 
+- **A fábrica não entra nos cenários.** O dono (25/12/2026): "A fábrica é inútil não olhe pra ela". Nada de Asset Factory, dos guias
+  dela nem do exportador. O que vale é [este caminho](cenas-modulares.md), que termina sem placa de vídeo.
 - **O lugar é feito de peças.** A pintura se reparte no que tem frente e fundo, no que se mexe e no que se usa, com as rotas e os
   nascimentos em [camadas invisíveis](cenas-modulares.md#as-camadas-invisíveis).
 - **A câmera fica longe.** O dono: "parece que ficou muito próximo diminuindo o tamanho do cenário". A qualidade não depende
@@ -22,6 +26,10 @@ pintados e esperam o aval dele no PR ([antes e agora](revisao-cenarios/README.md
 - **A neve do Natal cobre por igual** e conserva a sombra pintada em lilás (`soft` em `petSnowOver`). As manchas sorteadas
   do outro caminho apagavam a pintura.
 - **A luz e a sombra já estão na pintura.** O plano leva `shaded`, e o montador não soma outra sombra embaixo das peças.
+- **Uma mão só em todo lugar.** O lugar, o mapa, a miniatura, a sala da expedição e a banca aparecem lado a lado na mesma tela. Um
+  desenho antigo no meio dos novos parece erro. Pintou uma coisa, olhe o que está em volta dela.
+- **O pixel é um só.** A arte tem dois pixels por unidade da cena, e a tela mostra um número inteiro de vezes. No computador a
+  expedição aparece em 4 vezes, porque em 3 cada pixel da pintura ficaria com largura quebrada.
 
 As capturas dos dois jogos serviram para estudar cor, luz e altura. Nenhuma entrou no gerador nem neste repositório. Fontes:
 [Eastward no Steam](https://store.steampowered.com/app/977880/Eastward/) e
@@ -32,7 +40,7 @@ As capturas dos dois jogos serviram para estudar cor, luz e altura. Nenhuma entr
 O tom de Eastward substitui o Estudo 2 das Dunas, de 24/12/2026. A planta, as peças e a vida de cada lugar estão em
 [Lugar por lugar](cenas-modulares.md#lugar-por-lugar), e a lista do que falta provar, no [checklist](checklist-arte.md).
 
-Para o novo padrão proposto em 23/12/2026, veja [monstrinhos da defesa](monstrinhos-producao.md) e [cenários vivos](cenarios-producao.md). A Praça orienta o comportamento das peças e dos alvos.
+Para os monstrinhos da defesa, veja [o padrão deles](monstrinhos-producao.md). Para provar um lugar no jogo, [como testar um lugar vivo](cenarios-producao.md). A Praça orienta o comportamento das peças e dos alvos.
 
 **Para desenhar ou revisar pets**, comece pelo [guia de produção e mínimos por família](pets-producao.md).
 
@@ -43,12 +51,6 @@ com o pedido do dono e o porquê, continua em `docs/design.md` ("O bichinho"). A
 
 Quando a regra muda, mude aqui no mesmo commit, com a data e o motivo. Proposta que o dono ainda não aprovou fica
 marcada como **proposta**.
-
-## Paisagem modular do Bosque, 18/12/2026
-
-A Clareira do Ent foi a referência original do Bosque. O carvalho de raízes abertas domina o alto à esquerda, a cascata corre pela direita até o poço e a clareira mantém contraste baixo para a luta. Agulhas azul-petróleo, copas âmbar, relva de musgo e pedras ocre recebem luz quebrada de cima à esquerda. A referência artística da fábrica está em art/bosque/clareira.png, fora deste repositório. A interface fica fora das referências de geração.
-
-Desenhe o terreno completo sob cada objeto. Separe base, volumes de folhagem e cachos. As flores têm grupos próprios, a água tem quadros e as pedras têm contato e sombra. Planeje a parte escondida e confira o que aparece no afastamento máximo. As peças da fábrica continuam individuais dentro do atlas. Consulte [o contrato e a conferência](cenas-modulares.md).
 
 ## 1. Direção de arte
 
@@ -189,7 +191,7 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
 | Chefão | 56×40 vezes `z` | embaixo, no meio | `PET_BOSS_ART`, `petBossCv`. Na luta, 1,3 vez maior (`PET_BOSS_GROW`, 10/12/2026): no caminho da defesa `z` 1,3 (`PET_TRACK_Z`; a barra de vida a 43 px do pé, 2 acima da cabeça da Ave-trovão, que tem 41), na luta solta 1,43 em pé e 1,365 na cena baixa do celular (1,5 na do computador, com o campo começando em 48: com 1,625 a Ave e a Rainha passavam do alto). As quedas (`pet*Fall`) recebem o `z` de quem cai. O retrato, o pino e o cartão não mudam |
 | A Rainha das Doze | 68×33 vezes `z` (o desenho tem 52×33) | embaixo, 5 unidades atrás do meio | `petQueen`, `petQueenCv` (na luta solta, o `z` dos filhos, 1,1 × 1,3 desde 10/12/2026: uns 78 a 90 px de caixa, contra 68 do Devorador) |
 | Coisa do cenário | 64×64 | (32, 60) | `PET_PROPS`, `petPropCanvas` |
-| Barraca da feira | 64×60 por camada; de 31×42 no nível 1 a 43×44 no 10, com o que fica do lado | (32, 56) | `petStall`, `petStallLayer` |
+| Banca da Feira | célula de 132×128 px da pintura por nível: a banca cresce de uns 60 para uns 100 px de largura | (66, 114) | `petStalls` (`petstalls.js`), `docs/cenas/bancas/` |
 | Item do rancho | comum de 12 a 16 px de largura, incomum até 18, raro até 22, épico até 24 e lendário até 27 (±15 e até 31 de altura) | (16, 31) numa tela de 32, mostrada em 2 vezes (64 px) | `PET_DECOR_ART`, `petDecorImg` |
 | Comida | 12×12 (2 vezes na lista) | | `PET_FOODS` |
 | Ícone do equipamento | 12×12 (4 vezes na lista) | | `PET_GEAR_ART` |
@@ -204,10 +206,9 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
 | Rastro na cena (desde 03/12/2026) | a meia-grade: cada pixel do desenho mede meio pixel da cena, o pixel dos personagens de 48 numa caixa de 24 | o meio em x, o pé em y | `PET_TRAIL_ART`, `petTrailDraw` |
 | Ícone do menu | 9×8 | | `PET_ICONS` (vira SVG, `petIcon`) |
 | Ícone de talento | 9×9 | | `PET_SKILL_ICONS` |
-| Cena | 108 de altura, a largura da caixa | o chão anda de 44 a 82 | `PET_H`, `PET_FLOOR` |
-| Cena em pé (todos os lugares da defesa, a Praça e a Arena; o rancho, o campo e a feira seguem baixos) | 300 de altura, 188 de largura (ampliada até 480 px no celular e 540 no computador) | o chão anda de 22 (a Praça, do muro de cima) ou 44 (os outros, do pé da mata do fundo) até 254; o meio fica em 150 | `PET_TALL`, `petFit(cv, H)`, `petMidY` |
-| Mapa | 120 de altura | | `PET_MAP_H` |
-| Sala da expedição | 108 de altura, a largura da cena | o caminho na linha 72 (6 para cada lado); o pé dele na 73 | `PET_TRIP_PY`, `PET_TRIP_FOOT`, `petTripRoom` |
+| Cena de um lugar (os 17) | 300 de altura, 188 de largura. A pintura tem 376×600 | o chão anda de 22 (a Praça) ou 44 (os outros) até 254, dentro da camada de onde se anda; o meio da luta fica em 150 | `PET_TALL`, `petFit(cv, H)`, `petMidY`, `petScenery` |
+| Mapa | 324×288 px da pintura (162×144 unidades) | o ponto de cada lugar | `PET_MAP`, `PET_MAP2`, `PET_MAP_H` (`petmap.js`) |
+| Sala da expedição | 480×216 px da pintura (240×108 unidades). A cena mostra de 127 a 240 de largura | a trilha entre as linhas 66 e 79; o pé dele na 73 | `PET_TRIP_H`, `PET_TRIP_FOOT`, `petTripRoom`, `petRooms` |
 | Mini jogo | 88×60 | | `PET_GW`, `PET_GH` |
 
 ### As paletas
@@ -638,21 +639,17 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
 
 ## 4. Os lugares (o ambiente)
 
-- **A ordem de pintar a cena** (`petDraw`): o chão parado (`petGround`, com o fundo, as manchas, o caminho e a
-  plataforma) → as coisas e os bichinhos, do fundo para a frente, pelo pé (y), cada bichinho com a luz dele no chão
+- **A ordem de pintar a cena** (`petDraw`): o chão (a pintura do lugar, `petScenery`, com a água e o que corre nela) → as coisas e os bichinhos, do fundo para a frente, pelo pé (y), cada bichinho com a luz dele no chão
   antes do desenho → a moldura da frente (`petFront`) → o tempo (`PET_WEATHER_FX`) → o escuro (a noite, o lugar e o
   tempo que escurece, `PET_WEATHER_DARK`), com o furo da luz de cada bichinho (`petDark`) → a luz do que brilha
   (`petGlow`).
-- **Cada lugar tem o seu:** o chão (`PET_SCENES[].ground`, `PET_FLOORS`), o fundo (`PET_BACKDROPS`), a pedra
-  (`PET_ROCKS`), a plataforma (`PET_PLATFORMS`), a frente (`PET_V2`), as coisas de cada fileira e a vida do lugar
-  (`PET_LIFE`: as borboletas, as folhas, a neve, as brasas).
+- **Cada lugar tem o seu:** a pintura, as peças com frente e fundo, os contatos, as rotas, as luzes (`docs/cenas/<lugar>/`) e a vida
+  dele (`LIFE`, no `petscenery.js`: o pinguim, a lagartixa, a libélula, as pombas).
 - **O jogo vem antes do enfeite:** o caminho da defesa fica livre (`petNearRoad`), a plataforma do meio também, e o
   fundo fica atrás das pílulas do topo, que são escuras para continuar legíveis. O fundo dá profundidade sem roubar a
   leitura da frente: menos contraste e menos saturação atrás.
-- **As coisas que mexem** ficam em `PET_LIVE` (desenhadas a cada quadro). As paradas são pintadas uma vez numa tela
-  pequena (`petPropCanvas`) e depois só copiadas. A cena roda a 8 quadros por segundo no celular.
-- **Variedade sem repetição visível:** a mesma coisa sai com variação (`r`, a semente da posição), e a fileira do fundo
-  sorteia entre várias.
+- **O que mexe tem os quadros prontos no atlas**, e o parado é copiado uma vez. O que é desenhado por código segue a mesma regra:
+  pintado numa tela pequena (`petPropCanvas`) e depois só copiado. A cena roda a 8 quadros por segundo.
 - **O sistema mora no mundo** (o dono, 18/11/2026: derivar numa incubadora do rancho, com a reação de quem está lá, e
   a barraca do ferreiro que cresce com o nível, porque hoje "só a Hud tem mais itens mas não reflete visualmente").
   Cada sistema novo do bichinho ganha um lugar e um objeto no mapa, e não só um painel:
@@ -672,7 +669,8 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
   sem o contorno de baixo, sem material e sem a sombra no chão), com tamanhos sem lógica (a bola de 9 px, o forno que
   parecia uma abóbora, o para-raios de 1 px), e a cabana, a casinha, o poço e a caixa de correio não tinham luz nem
   contorno seletivo; o chão era só grama, com pontinhos pretos (as pedrinhas escuras do chão) e sem lugar para onde ir.
-  As regras:
+  Desde 25/12/2026 o lugar é pintado (a cabana, a casinha, o poço, a horta e o laguinho são peças da pintura). As regras abaixo valem
+  para os itens que a pessoa põe, que continuam desenhados em código:
   - **Os materiais são rampas de cinco tons** (`PET_RC`: madeira, tábua clara, palha, pano, barro, pedra, ferro, folha,
     telha, água, ouro, roxo, terra, fogo, verde-água, nuvem e azinhavre), do contorno ao claro, com a sombra puxando
     para o roxo e a luz para o quente. Todo item e toda coisa fixa do rancho usam elas, e a cor de um item vem do
@@ -688,16 +686,8 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
     que cai da fonte em arco, o balanço que vai e vem, o peixe que nada, a nota que sobe da caixa de música, a gota de
     ouro que pulsa na fonte da juventude, o raio que cai no para-raios). Quem mexe tem de 2 a 4 quadros e para com
     "reduzir movimento" (o `t` nulo é o quadro parado).
-  - **O cenário:** a cabana maior, de tora, com a base de pedra, a janela acesa e a chaminé que solta fumaça
-    (`PET_LIVE`); a casinha dele no mesmo estilo; o poço com o musgo e o telhado de telhas; a caixa de correio com a carta;
-    a cerca com a tampa clara; o laguinho com a vitória-régia, os juncos e as pedras da beira. O chão ganhou as
-    manchas de luz e de sombra das copas, a trilha de terra que sai da porta e vai até o poço (`petDirtPath`; as coisas
-    soltas do chão não nascem em cima dela) e as pedrinhas claras, no lugar das escuras. O meio da cena segue livre.
   - **A horta do chão não repete o item Horta:** a do chão é o canteiro de abóboras, repolhos e alfaces (as formas
     redondas, laranja e verde-clara), e o item é a caixa elevada, com o tomate no tutor e o girassol (as formas altas).
-  - **O que mudou de lugar** (a cena mudou de largura, e a cabana ficou maior): a cabana foi de 20% para 17%, o baú de 32%
-    para 33%, a casinha de 44% para 45% e a caixa de correio de 10% para 13,5% (fora da árvore). O clique do baú
-    (`PET_CHEST_AT`) acompanha. Os lugares dos itens (`PET_DECOR_SLOTS`) ficaram.
   - **A conferência:** a vitrine do rancho (`--parte rancho`) e a cena com os seis lugares cheios (parada e em quadros),
     a caixa de cada item (nenhum passa de ±15 de largura e 31 de altura, medida em 12 quadros) e a aba no celular. Os
     itens se medem pelo que o painel mostra: o bichinho olha a lista no celular, e é lá que o item tem de se ler.
@@ -705,54 +695,48 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
     elipse chapada. O escultor (`petRcSculptor`) junta volumes (a bola de borda ondulada, o tubo, a caixa de quina gasta, as
     folhas em cachos) num mapa de peça e de luz, e a luz de cada pixel vem da inclinação dele (de cima, da esquerda e de
     frente). O material dá a textura (o veio, o fio da palha, o tijolo, a pedra), o contorno é seletivo e as rampas têm 6
-    tons. O parado é esculpido uma vez (`petRcSprite`, em cache) e o que mexe vai por cima. O chão (`petRcGround`: grama em
-    manchas de ruído suave, tufos em cachos, terreiro e trilha de beira viva), a mata do fundo (`petRcBackdrop`) e a
-    moldura da frente (`petRcFront`) seguem a mesma regra, e as rampas novas são `PET_RC_GRASS` e `PET_RC_HOLE`.
-  - **O que fica para depois:** as coisas de uso geral do cenário (a árvore, o arbusto, o cogumelo, as flores, o feno)
-    seguem no desenho de antes, porque servem a outros lugares; a janela da cabana não acende de noite; e os itens não
-    têm a sombra comprida do fim de tarde.
-- **A feira que cresce** (18/11/2026, o dono: "fazer uma versão mais elaborada da loja da feira pra cada lvl, pra ela
-  ir evoluindo visualmente conforme sobe lvl"). As quatro barracas têm um desenho por nível (de 1 a 10,
-  `petshop`; o servidor manda em `scene.stalls`), e o nível 10 é outra barraca perto do 1. O ateliê entrou em
-  24/11/2026 (o dono: "O ateliê tá com arte diferente pra lvl mais altos? Semelhante as outras lojas?" e, na proposta
-  do desenho, "Sim"); a lore dele e dela está em `docs/bichinho-lore/personagens/mestra-agulha.md`. As regras:
-  - **Cada nível acrescenta uma coisa que se vê, e o que o nível abre aparece na barraca.** A parte comum sobe em
-    degraus: o caixote ou o cesto do lado (2), o toldo maior, mais largo e mais alto, com a sanefa na segunda cor (3), o
-    fundo de tábuas com a prateleira dos dois lados de quem atende (4), a placa nova, maior e com moldura na cor da
-    barraca (5), os postes grossos e as lanternas nos cantos (6), os postes pintados com o pé e o anel de ouro e a
-    segunda prateleira (7), o tapete na frente e os vasos nos cantos do balcão (8), o telhado de telhas na cor da
-    barraca, com a cumeeira e a terceira prateleira (9), e o ouro: a cumeeira, as pontas, a moldura da placa com a
-    joia e as lanternas (10). O que cada uma abre:
-    | Barraca | O que aparece |
+    tons. O parado é esculpido uma vez (`petRcSprite`, em cache) e o que mexe vai por cima.
+  - **O que fica para depois:** os itens, o baú, a chocadeira, o caixote da defesa e as arcas continuam desenhados em código, em cima
+    de um lugar pintado. O pixel deles é o dobro do da pintura, e eles não têm a sombra roxa do lugar (**proposta**, espera o dono).
+- **A Feira que cresce** (18/11/2026, o dono: "fazer uma versão mais elaborada da loja da feira pra cada lvl, pra ela
+  ir evoluindo visualmente conforme sobe lvl"). Na pintura nova do lugar isso se perdeu, e ele cobrou (25/12/2026): "na feira cada
+  lvl dos feirante tinha um visual diferente, menos lvl mais simples, mais lvl mais composto, e tinha animação de construção quando
+  estava mudando de lvl, precisa retomar". São 40 desenhos, dez por feirante (`petstalls.js`, a fonte em `docs/cenas/bancas/`). A lore
+  da Mestra Agulha, do ateliê, está em `docs/bichinho-lore/personagens/mestra-agulha.md`. As regras:
+  - **Um degrau que se vê a cada nível, e o que o nível abre aparece na banca.** O corpo sobe igual para os quatro: o balcão de quatro
+    paus e um toldo (1), o fundo de tábuas (2), o toldo maior (3), as prateleiras (4), a placa nova (5), os postes grossos com as
+    lanternas (6), os postes pintados e a segunda prateleira (7), o tapete e os vasos (8), o telhado de telhas com a luz por dentro (9) e
+    o ouro na cumeeira, nas pontas e na placa (10).
+    | Banca | O que aparece |
     |---|---|
-    | quitanda | os caixotes de maçã (2), de laranja (3) e de folhas (4), a vitrine de vidro com as seis comidas raras, uma de cada elemento (5), os tomates (6), o bolo de festa com a vela acesa (8) e a abóbora no alto da pilha (9) |
-    | boticário | o cesto de ervas (2), o vidro grande do remédio forte, com a cruz (3), o frasco redondo do tônico, com a bolha que sobe (5), o açaí na tigela (6, e a segunda no 9) e o alambique de cobre do lado (7) |
-    | ateliê | o cesto de novelos de lã, de bolas rosa, azul e amarela (2), o baú de 80 lugares, de cintas de ferro e fita rosa (3), as caixas de chapéu empilhadas sobre o cesto e, nas prateleiras, os carretéis de linha e os potes de tinta (4), a cartola debaixo da redoma de vidro e o baú de 100 lugares, maior, de tampa redonda e fechadura de ouro (5), o manequim de costura, de vestido rosa e cinto azul (6), o espelho de moldura dourada pendurado no poste, com o brilho que passa, e o baú de 120, de vinho e prata (7), o manequim de chapéu e com a renda na barra, e as rosas nos vasos (8), o pó de estrela do rastro e o baú de 140, de veludo roxo (9; de ouro no 10, com o manequim e o baú dourados). O baú da barraca é sempre o maior que ela já vende, nas cores do ícone dele (`petStallChest`, `PET_CHEST_ART`). A cartola e as caixas de chapéu ficaram mesmo depois que o chapéu saiu da loja (03/12/2026): são o ofício da costureira, não a vitrine |
-    | ferreiro | o escudo encostado (2), a fornalha de pedra com a chaminé que solta fumaça e a bigorna de verdade no toco (3, a encomenda), as espadas de lâmina roxa na parede (4 e 6, mais épicos), a bandeja das pedras de cada elemento (5, a encomenda com a pedra), o fole (6), a pedra de proteção lapidada na almofada, que pisca (7), e o baú da aposta no pano verde, com o "?" de ouro (8; a tampa de ouro no 9 e o brilho em volta no 10, a chance de lendário) |
-  - **O que a cena deixa ver:** em 320 px sobram 30 px entre uma barraca e a outra, a pílula do nome cobre a frente do
-    balcão (nada de desenho ali), as pílulas do topo cobrem as 16 primeiras linhas e a moldura de mato esconde uns 7 px
-    de cada beira. Por isso o crescimento vai para dentro (o fundo, as prateleiras, o balcão) e para cima até o pé
-    menos 44, e o ferreiro, que cresce para o lado (a fornalha), fica no meio da fileira da frente (em 24/11/2026 foi de .62 para .58, para a fornalha não cobrir o cesto e as
-    caixas do ateliê em 320 px); o ateliê foi para a beira (`PET_STALL_AT`) e o desenho dele não passa de x + 21, por
-    causa do mato. As barracas de trás desceram 4 px (58 e 66) para a placa sair de baixo
-    das pílulas.
-  - **O que não deu certo:** as listras do toldo abrindo em leque (como as tendas do fundo) viraram diagonais tortas
-    em 3 vezes; ficaram em pé, de 3 px (a do nível 1 é de 2). As telhas desencontradas a cada linha viraram xadrez;
-    ficaram em fileiras de três linhas (a luz, o meio e a sombra), com a junta a cada 4. As bandeirinhas na sanefa e as
-    bananas e as ervas penduradas dentro da barraca brigavam com as prateleiras e viravam chuvisco: saíram. O "?" da
-    aposta flutuando não se lia; foi para a frente do baú.
-  - **Pintado uma vez:** cada barraca e nível tem três camadas paradas (`petStallLayer`: o fundo, atrás de quem atende,
-    a frente e a placa), e só anda o que mexe (`petStallLive`: quem atende, o fogo e a fumaça, a bolha, a vela, o
-    brilho da pedra e o do baú). De noite, a fornalha e as lanternas ganham o halo (`petGlow`).
-  - **A obra** (`petStallBuild`, 30 quadros a 8 por segundo, 3,75 s): o andaime sobe em volta e a placa velha sai
-    (0–5), as marteladas com a faísca levantam a barraca nova de baixo para cima, na linha da obra (6–17), o andaime
-    desce e quem atende estica o braço enquanto a placa nova desce (18–22), e a festa: os braços para cima, os olhos
-    fechados de rir, os confetes nas cores da barraca e as estrelas (23–29). Toca no alto do diálogo logo depois de
-    investir (`petStallHead`) e na cena quando o diálogo fecha (até lá, a barraca espera no nível de antes); quem está
-    parado na feira vira para a barraca e comemora junto na festa (`petStallLook`). Com "reduzir movimento", a barraca
-    nova aparece direto.
-  - **No diálogo,** a barraca do nível dela em 2 vezes (`petStallImg`, 56×50 em 112×100; eram 52×50 até o manequim do
-    ateliê, que sai 26 px para a esquerda). Antes era 48×46 em 72×69, uma escala quebrada (1,5 vez).
+    | quitanda | as maçãs (2), as laranjas do outro lado (3), os repolhos em cima do caixote (4), a vitrine de vidro (5), os tomates (6), o bolo com a vela (8), a abóbora (9) e o corno da fartura (10) |
+    | boticário | o vaso de ervas (2), o remédio da cruz (3), o frasco do tônico com a bolha que sobe (5), a tigela de açaí (6), o alambique de cobre que solta vapor (7) e a rede de folhas secando (10) |
+    | ateliê | o cesto de lã (2), o baú (3), os novelos de cor (4), a cartola na redoma (5), o manequim (6), o espelho com o brilho que passa (7), o manequim de chapéu (8), o pó de estrela do rastro (9) e os baús de ouro (10) |
+    | ferreiro | o escudo (2), a fornalha com a chaminé que solta fumaça (3), os dois fogos no balcão (4), os elmos e a espada na parede (5), o fole (6), a pedra de proteção na almofada (7), o baú da aposta e o cristal no telhado (8) e os elmos de ouro (10) |
+  - **A banca é uma peça do lugar.** Ela entra na fila de profundidade pelo pé, quem atende fica atrás do balcão (pisca e respira) e
+    quem passa na frente cobre. O chão embaixo da maior banca já é barrado, para nada mudar quando ela sobe.
+  - **A obra** (`petStalls.build`, 30 quadros a 8 por segundo): o andaime sobe (0–5), as marteladas levantam a banca nova de baixo para
+    cima (6–17), o brilho corre por ela enquanto o andaime desce e quem atende acena (18–22), e a festa fecha com os confetes na cor da
+    banca (23–29). Passa no alto do diálogo logo depois de investir e na cena quando o diálogo fecha. Quem está na Feira vira para a
+    banca e comemora junto (`petStallLook`). Com "reduzir movimento", a banca nova aparece direto.
+  - **De noite** as lanternas, a fornalha e o vão das bancas de nível 9 e 10 acendem (as luzes por nível estão na receita). **No
+    Natal** a neve assenta só no alto: debaixo do toldo é seco.
+  - **O nome fica embaixo do balcão**, numa pílula, e o toque cobre a banca inteira em 320 px.
+  - **O que não deu certo:** pintar a praça inteira uma vez por nível mudava as casas de lugar. Montar cada banca com peças soltas
+    ficava com cara de colagem, então a montagem virou a planta e a pintura passou por cima dos dez níveis de uma vez, numa folha só. A
+    primeira leva tirou coisas do lugar, e as melhores células de cada semente foram juntadas nível por nível. O corno da fartura liso, com
+    a boca escondida atrás do poste, lia como um ganso de ouro: a ponta passou a enrolar e a boca ganhou as frutas.
+- **O mapa** (12/11/2026, o dono: "os lugares precisam ser um mapa"; repintado em 25/12/2026, "precisa da uma geral no mapa do
+  jogo"). O vale e a fronteira são duas pinturas de 324 × 288 na mão dos lugares (`petmap.js`, a fonte em `docs/cenas/mapas/`):
+  - **Cada lugar tem um marco que se reconhece sem ler o nome**, e o marco é o da cena dele: o carvalho do Bosque, a cabana do Pico, os
+    toldos da Feira nas cores das quatro bancas, as costelas do Abismo. O rio, as estradas e a costa ligam um lugar ao outro.
+  - **O chão de cada lugar é um ponto** (`PET_MAP`, `PET_MAP2`): quem está lá fica de pé nele, e a placa com o nome vem logo embaixo.
+    Os pontos ficam a mais de uma placa de distância um do outro, também em 320 px.
+  - **O que se mexe:** a água, a lava, o portal, a fumaça, as aves, o peixe que salta, as estrelas e o raio na cidadela. O tempo de cada
+    lugar é um desenho miúdo com contorno, que se lê em cima de qualquer chão. A névoa cobre só o lugar que ainda não abriu e deixa ver o
+    vulto dele.
+  - **O que não deu certo:** a pintura do mapa pedida só com texto trocava os lugares de posição. A planta saiu do mapa de antes, com
+    cada marco recortado do lugar pintado, e a pintura passou por cima. Na borda de baixo, a placa sobe para não sair do quadro.
 - **O herói se lê em todo lugar** (18/11/2026; a conferência achou que o bichinho sumia no escuro e atrás das coisas).
   O seu é o ponto da cena que o olho acha primeiro, em todo lugar, de dia e de noite, sem mudar a cara do lugar:
   - **A luz dele no escuro:** cada bichinho leva uma luz quente (`petLamp`): o chão em volta dele clareia, atrás dele,
@@ -780,18 +764,20 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
   salas, uma a cada meia hora (a regra, `pet.trip_plan`), e cada sala é uma tela parada, como no Pitfall: ele entra pela
   esquerda, atravessa a peça da sala e sai pela direita, e a tela corta seco para a próxima. Do Pitfall vem só a
   estrutura (as salas que viram de tela, uma peça por sala); a câmera continua a das cenas, em três quartos, e nada do
-  emblema dele entra (jacaré, poço de piche, escorpião, barra de ouro). As regras:
+  emblema dele entra (jacaré, poço de piche, escorpião, barra de ouro). Desde 25/12/2026 as 29 salas são pinturas na mão dos
+  lugares (`docs/cenas/expedicao/`, desenhadas por `petRooms`), com as mesmas travessias. As regras:
   | O quê | Como |
   |---|---|
-  | A composição | o fundo do destino na faixa de cima (27 linhas), o caminho de lado a lado na linha 72 (`PET_TRIP_PY`), a fileira de trás com o pé entre 37 e 51 e a da frente entre 91 e 104, e a peça da sala no meio. As coisas pequenas (a flor, o tufo, a concha) são pintadas no chão, fora do caminho e da peça |
-  | A peça | tem pelo menos um quarto da largura da cena no celular (40 a 60 px numa sala de 127 a 214) e fica no meio dela: em 0,5, 0,56 ou 0,45 da largura, conforme a variante (0 a 2), que também vira o lado dela (`R.d`) e troca um detalhe (os cogumelos no tronco, a ponta da verga quebrada, a rachadura na carta do guardião) |
-  | O que atravessa e o que fica atrás | os obstáculos atravessam o caminho (o tronco, o riacho, a grota, a ponte, a coluna caída, a poça da maré, os caranguejos) e o resto fica atrás dele, de frente para a câmera (a placa, o portal, a cripta, o guardião, a fogueira). Um portal atravessado num caminho de lado a lado, em três quartos, se vê de perfil e vira um risco: por isso ele fica atrás do caminho, e ele para na frente dele |
-  | A profundidade | a peça que atravessa o caminho é cortada na linha do pé (`petTripSplit`): a metade de trás fica atrás dele, e a da frente, na frente. O que fica na frente e o cobre mais de 12% fica translúcido, como nas cenas (`petMaskCovers`), menos o que esconde de propósito (o tronco oco, a toca: `solid`) |
-  | O chão de cada destino | a Trilha é o Bosque (a floresta no fundo, a terra batida, as folhas secas); as Ruínas têm o chão novo, a grama rala verde-oliva com as lajes velhas aparecendo, o caminho de lajes e o fundo novo do platô (`PET_BACKDROPS.plato`: as mesas de pedra lilás lá longe e a encosta de perto com os arcos quebrados no alto); a Ilha é a areia da Praia com o mar na faixa de cima (`beira`); e o mar aberto é um chão inteiro de água (`petTripOpenSea`), com a ilha no horizonte, maior a cada sala do mar |
-  | A pedra das ruínas | o creme quente das colunas do mapa, com a sombra puxando para o roxo (`PET_TRIP_STONE`), e a carta entalhada (`petTripCard`: os cantos redondos, a moldura, a janela da arte e a caixa do texto, fundas, com a sombra em cima e à esquerda) como a marca delas: na estela (`PET_PROPS.estela`), em cima do portal, em cima da porta da cripta e no escudo do guardião. O lendário que passa pelo portal faz a carta da verga brilhar (a lore) |
-  | O barco | o barquinho de vela listrada da Praia, do tamanho de levar um bichinho (34 px): atrás dele, o mastro, a vela e o fundo do casco; na frente, o costado, que cobre os pés (sem recorte). Ele balança com o mar (1 px; nas ondas grandes, 3) e, na noite, leva a lanterna acesa |
-  | A noite | as salas escurecem de noite como as cenas, com a luz dele no chão e o furo no escuro (`petLamp`, `petDark`); a noite no mar é sempre noite, e a fogueira tem a luz dela. O que brilha (o fogo, a lanterna, o cristal) ganha o halo em degraus (`petTripGlow`) |
-  | Pintada uma vez | o chão (com o fundo, o caminho e a peça no chão) e cada parte de pé são telas guardadas por destino, tipo, variante e largura (`PET_TRIP_CV`); por quadro, só se copiam, e só anda o que mexe (a água do riacho, o cipó, as abelhas, o fogo, os caranguejos, as gaivotas, o tablado da ponte que desce onde ele pisa) |
+  | A composição | o fundo do destino nas 45 linhas de cima, a trilha de lado a lado entre as linhas 66 e 79, a peça da sala no meio e, nos cantos de baixo, a folhagem que emoldura. O resto do chão é calmo |
+  | O enquadramento | a pintura tem 240 unidades de largura e a cena mostra de 127 a 240. A variante (0 a 2) desloca a janela, e a peça fica inteira nas três |
+  | O que atravessa e o que fica atrás | os obstáculos atravessam a trilha (o tronco, o riacho, a grota, a ponte, a coluna caída, a poça da maré, os caranguejos) e o resto fica atrás dela, de frente para a câmera (a placa, o portal, a cripta, o guardião, a fogueira). Um portal atravessado numa trilha de lado a lado, em três quartos, se vê de perfil e vira um risco: por isso ele fica atrás, e ele para na frente dele |
+  | A profundidade | o que passa na frente dele vem recortado da pintura, com a linha do pé (`front`). O que o cobre mais de 12% fica translúcido, como nas cenas (`petMaskCovers`), menos o que esconde de propósito (o tronco oco, `oco`) |
+  | Uma mata, uma ruína, uma ilha | as salas de um destino passam uma atrás da outra, em corte seco: a luz, o chão e a trilha têm de ser os mesmos. Na Trilha, a faixa de terra é uma só, repetida nas oito salas. Nas Ruínas, a calçada de lajes lilás e o fim de tarde. Na Ilha, a areia clara e a hora que anda, da manhã na praia ao pôr do sol da fogueira |
+  | A pedra das ruínas | creme e lilás gastos, a mesma do fundo, e a carta entalhada como a marca delas: em cima do portal, na porta da cripta e no escudo do guardião. O lendário que passa pelo portal faz a carta da verga brilhar (a lore) |
+  | O barco | o barquinho de vela listrada da Praia. Atrás dele, o mastro, a vela e o fundo do casco; na frente, o costado, que cobre os pés. Ele balança com o mar (1 px; nas ondas grandes, 3) e, na noite, leva a lanterna acesa. A ilha no horizonte cresce a cada sala do mar |
+  | A noite | as salas escurecem de noite como as cenas, com a luz dele no chão e o furo no escuro (`petLamp`, `petDark`). Os cogumelos, as tochas, o fogo e o cristal acendem (`lights`). A noite no mar é sempre noite |
+  | O que se mexe | a água em fileiras de dois pixels, cada uma com o seu desvio (mais perto de quem olha, mais largo), a folhagem da frente com o pé parado, o fogo, o riacho e o cristal em quadros. O resto é a pintura parada. O cipó, as abelhas, os caranguejos e as gaivotas são código, por cima |
+  | Coisas para fazer | quem espera na sala visita o que está pintado perto da trilha (`things`: beber no riacho, cheirar o cogumelo, encostar no tronco). A coisa tem de ficar ao alcance do pé dele |
   As salas de cada destino (os tipos são do servidor, `pet.TRIP_ROOMS`; o desenho é `PET_TRIP_ROOMS`):
   | Destino | As salas, e o que ele faz em cada uma |
   |---|---|
@@ -807,7 +793,7 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
     | O quê | Como |
     |---|---|
     | O golpe | três por sala (`petTripFight`), cada um em 9 quadros: a preparação (ele recua 1 px e olha), o golpe (a pose `attack`, 1 px para a frente) com o tranco de 1 px no guardião e o acerto do elemento dele (`PET_HIT_FX`) com as lascas, e a volta. Ninguém se machuca: o guardião não revida |
-    | As Ruínas | o guardião não se mexe; a carta-escudo e as mãos são pintadas por quadro (`petTripGuardCard`, o corpo fica na tela guardada) e baixam até 10 px, com o manto aparecendo por cima. Passou: a carta escorrega e deita na frente do pedestal (a carta vista de cima, encurtada, com a moldura e a janela), com a poeira dos dois lados, e ele comemora (a estrela) e segue. O valente encara antes de bater (os olhos acendem, a veia) |
+    | As Ruínas | o guardião não se mexe. A carta-escudo é uma peça solta da pintura (`carta`) e baixa até 10 px, com o nicho escuro aparecendo por cima. Passou: a carta deita na frente do pedestal (`carta-deitada`), com a poeira dos dois lados, e ele comemora (a estrela) e segue. O valente encara antes de bater (os olhos acendem, a veia) |
     | A Ilha | o Caranguejo das pedras (`petTripBigCrab`, 34×21): o casco do caranguejo da Praia em grande, com as cracas (é o das pedras), os olhos no talo virados para quem chega e a pinça grande erguida do lado do rosto (`PET_TRIP_CLAW`, 10×10, fechada e aberta: a cunha entre os dedos é o que faz ler pinça, e não um dedo apontando). Ele fica no meio do caminho e recua 20 px nas salas da luta; aberta antes do empurrão, fechada no golpe. Passou: anda de lado até a toca, no pé da pedra grande, e some nela; os caranguejos pequenos ficam na beira do caminho |
     | Quem não passa | na sala da luta que não é a última, ele fica na frente, suando, e não sai pela direita (a próxima sala é o guardião de novo); na sala de agora, continua batendo em ciclo (18 quadros). Na última sem passar, para na frente, parado, com a pose triste de vez em quando |
     | Quem passa rápido | a mesma sala com a carta caindo (ou o caranguejo indo para a toca) logo na primeira sala da luta, e a estrela: é o que a pessoa compara para escolher quem mandar |
@@ -818,212 +804,38 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
     viraram um óculos escuro (ficou um vão de 2 px entre eles); o caranguejo sumindo com a transparência em cada parte
     mostrava as pernas por dentro do casco (ele é pintado inteiro à parte e copiado translúcido); a carta deitada como uma
     laje lisa virou um degrau do pedestal (ficou a carta encurtada, com a janela e a caixa do texto).
-  - **O que ele acha fica no caminho** (`PET_TRIP_FINDS`: a cápsula fechada, o chapéu de explorador, as pegadas, o cristal de memória, o ovo selvagem e, nas Ruínas, o pó de forja: o montinho de limalha com as faíscas em cima, como o ícone `po`; desenhados em 12×12 como as comidas): no chão, com o brilho, até ele pegar; ele olha, comemora, a coisa sobe por cima da cabeça e voa até a trouxinha. O cristal e o ovo são a peça da sala deles: o cristal preso na pedra, o ovo no ninho de gravetos. O ovo selvagem é creme com as pintas, sem a cor das cartas (ele nasce livre); o servidor não manda o desenho do `petart.egg` dele.
-  - **O que não deu certo** (os rascunhos de 20/11/2026): a raiz arrancada em riscos finos virou um sol (ficou o torrão com as raízes grossas, `petTripTube`); os dois nós da árvore da toca, com a toca embaixo, viraram um rosto (ficou uma cicatriz de lado); a concha em espiral virou um porquinho rosado (ficou a vieira, o leque com as costelas); o primeiro platô, com as mesas claras e o ar por cima, virou uma fileira de dentes (as mesas ficaram lilás e mais escuras que o céu); as algas no pé da gruta em linha viraram um tracejado (ficaram em tufos); o guardião de capuz mais largo que os ombros virou uma lápide (o capuz estreitou e os ombros abriram); o tronco oco com os veios iguais virou um barril (as fendas ficaram de tamanhos diferentes).
+  - **O que ele acha fica no caminho** (`PET_TRIP_FINDS`: a cápsula fechada, o chapéu de explorador, as pegadas, o cristal de memória, o ovo selvagem e, nas Ruínas, o pó de forja: o montinho de limalha com as faíscas em cima, como o ícone `po`; desenhados em 12×12 como as comidas): no chão, com o brilho, até ele pegar; ele olha, comemora, a coisa sobe por cima da cabeça e voa até a trouxinha. O cristal e o ovo são a peça da sala deles: o cristal na pedra, o ovo no ninho. O ovo selvagem é creme com as pintas, sem a cor das cartas (ele nasce livre); o servidor não manda o desenho do `petart.egg` dele.
+  - **O que não deu certo na pintura** (25/12/2026): a trilha pedida em cada sala saía com linhas de régua e capim repetido (a faixa do
+    riacho virou a de todas). A ponte pintada numa fenda reta lia como um poço (a fenda ficou estreita atrás e larga na frente, com uma
+    parede acesa e a outra na sombra). A figueira nasceu com as raízes soltas do muro (o tronco e o muro foram pintados juntos). Duas
+    gaivotas pousadas de frente viraram olhos na pedra (ficaram de perfil, cada uma para um lado). O mastro recortado com a borda da
+    vela ficava tracejado (uma linha só, repetida). A máscara da água pela cor pegava as palmeiras e os postes do píer (cada sala tem o
+    polígono dela).
 
-- **O largo chanfrado da Praça** (02/12/2026). A pintura aprovada mede 1024 × 1536; a cena mostra os 960 px
-  centrais. O atlas e o manifesto em `cardline/web/praca/largo/` guardam o recorte de cada peça, sua posição
-  no quadro, a altura do pé e o ponto de aproximação. A rua, o piso do largo, a rosa e o canal ficam sob os atores.
-  Banco, chafariz, árvores e os dois lados dos portões são ordenados pelos pés junto dos bichinhos e monstros.
-  Em `petsquare.js`, a copa mexe em blocos (veja abaixo) e os frutos acompanham o cacho deles. A pedra da fonte
-  fica firme enquanto os jatos formam anéis na bacia e a espuma desce pelo canal. A sombra projetada acompanha a copa.
-  Folhas e pétalas caem das árvores, e as borboletas de dia e mariposas à noite voam entre os canteiros. A prova de oclusão usa o mesmo bichinho dos dois lados da bacia.
-  Para beber e colher, os cinco corpos modulares mantêm o apoio no chão. A animação projeta o contato real
-  da boca ou do punho no plano da cena, inclusive quando o personagem está virado para a esquerda. O ramo
-  solta a fruta nesse quadro. No restante da ação ela acompanha a mão ou a boca de quem a segura.
-  - **O recorte é por elemento, com o fundo no chão** (03/12/2026). O dono: "Precisa arrumar tudo, ser feito um recorte
-    mais fino, elementos por elementos. Na parte inferior esquerda tem uma pedra balançando com vento... A árvore pode
-    ser em blocos e cada um movimenta de forma adequada, precisa fazer um a um" (a referência foi um vídeo de outro jogo
-    com a árvore em camadas: o tronco numa, cada cacho noutra; só a técnica, nada do desenho). As peças tinham saído de
-    polígonos largos e levavam o muro, a pedra, o caminho, a casa e a grama, que balançavam junto e sumiam quando a peça
-    ficava translúcida. As regras:
-    - **A peça que mexe é só a planta (ou o pano).** O que era fundo vai para o chão, parado, ou para a peça que ele é,
-      na mesma ordem: o muro de baixo volta para `muro-baixo-1` e `muro-baixo-2`; a pedra do canteiro da direita virou
-      a peça `pedra-canteiro`, com o pé dela; a moita alta atrás do muro (`moita-muro`, pé 1330) se separou das folhas da
-      frente. A cena parada fica igual à de antes (a diferença é só a da compressão), menos a sombra das copas, que agora
-      cai também no fundo que antes era da peça (era um halo claro em volta de cada uma).
-    - **A ferramenta é `scripts/praca_recorte.py`** (lê a pintura publicada em `REV` e grava o chão, o atlas e o
-      manifesto com o nome pelo sha256). Cada peça tem a regra de cor do fundo (a grama tem o azul alto para o tom dela; a
-      folha acesa é verde-limão, quase sem azul) e os polígonos à mão: `keep` (força planta), `drop` (força fundo),
-      `zones` (um trecho com outra regra, como o muro atrás do tronco) e `cut` (dentro da planta, o que tem a cor do
-      fundo). A copa clara da `arvore-media` e os canteiros têm a cor da grama: o contorno é à mão e encosta na linha
-      escura da beira pelo GrabCut (`snap`). `--prova PASTA` grava, de cada peça, o corte sobre a grade, os polígonos e os
-      blocos pintados.
-    - **As árvores em blocos** (`parts` no manifesto: o retângulo no atlas, a posição e o vento como uma lista de
-      `[pivô, inclinação, período, fase]` somados). Cada bloco leva o vento da árvore inteira (do pé dela) e o do cacho (do
-      galho dele): a ponta de cima mexe mais, e o de baixo e o de perto do tronco, menos. Os blocos saem do divisor de
-      águas pelo escuro entre os cachos, a partir de uma semente à mão por cacho, e o pedaço solto vai para o cacho mais
-      perto. O tronco, os galhos (o marrom) e o musgo e o líquen do tronco (o polígono `still`) ficam parados na base. As
-      árvores têm de 5 a 8 blocos; os canteiros, de 2 a 5 (a samambaia, as flores, as folhas); o estandarte, a vara parada
-      e o pano.
-    - **Sem buraco e sem emenda:** por baixo dos blocos fica a própria peça, escurecida por multiplicação (`#ab9c99`)
-      onde eles estão. Quando um cacho anda, o vão mostra a sombra de dentro da copa (verde-escura no verde, rosa-escura
-      na cerejeira), nunca o chão. A peça é montada num palco dela (a folga é o quanto o bloco pode andar) e entra de uma
-      vez: translúcida, um bloco não aparece através do outro. Parada, é um desenho só (a peça inteira).
-    - **A medida:** no vento mais forte, a ponta anda até uns 24 px da pintura (uns 5 da cena); a árvore inteira inclina
-      `.035`, e o cacho 1,6 vez a inclinação da semente. A tabela `wind` do `petsquare.js` ficou só para a sombra da copa
-      e para o pivô do empurrão de quem passa no canteiro.
-    - **O que não deu certo:** a regra de cor sozinha comia a folha acesa (o verde-limão e a grama clara diferem pouco:
-      os cachos claros ficaram à mão); o divisor de águas sem limite mandava pedaços de um cacho para o outro lado da copa
-      (andavam 30 px); a caixa em volta da semente deixava emendas retas entre o bloco e a folha parada; o escurecido com
-      tinta azul-petróleo virava cinza na cerejeira (passou a multiplicar).
-    - **O que ficou:** o chão escondido embaixo das copas continua sendo a grama inventada da pintura (só aparece com a
-      peça translúcida); sobram pontinhos de musgo da pedra no canteiro da direita e um fio de pedra na beira do
-      estandarte; e os blocos são uma cópia comprimida à parte, então a cor deles muda poucos tons em relação à peça
-      parada.
-- **A Praça v5: as peças do dono (01/12/2026).** O dono mandou um zip com uma base de 928×1648 e 34 peças geradas por IA
-  (`cardline_praca.zip`) e pediu: "trabalhe em cima dos itens enviado no zip, mas mantenha animação iluminação, quero as
-  árvore mexendo, cada uma com seu padrão de movimento, quero matinhos mexendo quando personagem passa por ele. Quero menos
-  estático o mapa". É a exceção pedida à regra do desenho em código: as peças moram em `cardline/web/praca/*.png`.
-  - **O tratamento** (`scripts/praca_pecas.py`): as peças não têm grade de pixel (o pixel delas tem 1 a 2 px, borrado). Cada
-    uma é reduzida por um divisor próprio (2 a 3,4) até o pixel dela virar o pixel da cena, com a cor média só dos pixels
-    opacos. Depois a paleta é reduzida a 24 cores, sem pontilhado, e saem os pixels soltos e os fiapos do recorte. O
-    divisor também acerta a proporção: no zip, o banco tinha quase o dobro do bichinho.
-  - **A base do zip não entra:** feita para 928 de largura, na cena de 188×300 ela ficaria minúscula e granulada, ou
-    cortada. O chão, o caminho e os muros continuam desenhados no código, porque acompanham a largura de cada celular e a
-    defesa anda por eles. Do zip entram por cima as casinhas (lado a lado, uma virada), a rosa dos ventos e as peças.
-  - **As árvores** (`petPracaTree`, `petPracaSlices`): o tronco fica parado (abaixo de `PET_PRACA_CROWN`) e a copa mexe.
-    A primeira versão, em fatias de 2 linhas, parecia uma onda; a copa passou a andar inteira (veja a segunda rodada).
-  - **Os matinhos que dobram** (`petPracaMato`, `petPracaPush`): a moita, as flores e o capim têm uma mola. Quem passa a
-    menos de meia largura mais 7 px empurra para o lado contrário, e a mola passa do ponto na volta, então eles balançam
-    até parar. Os pés vêm do quadro anterior (`PET.walk`: os bichinhos e os monstrinhos da defesa). O capim desenhado no
-    código (`petPracaGrassLive`) também deita quando alguém passa.
-  - **A vida por cima** (`petPracaPetals`): as pétalas da árvore rosa, as folhas da amarela e, de vez em quando, uma folha
-    das outras; de dia, três borboletas (as asas fecham a cada batida) e a sombra de duas nuvens passando pelo chão; de
-    noite, os vaga-lumes. A fonte tem gotas caindo da taça e o brilho na bacia; os lampiões, a chama que tremula; o pano
-    do lampião com estandarte ondula em colunas.
-  - **A segunda rodada (01/12/2026)**, depois do dono comparar com a base do zip: "essas partes claras do chão pareciam
-    menos borrões e mais gramas com falhas, o trilho e o murro eram mais bem acabados. A feirinha e o quadro de aviso tá
-    desproporcional... Movimento das árvores tá estranho parecendo em ondas e as sombras delas não tão em formato do
-    objeto... precisa posicionar um ponto de luz em um canto (quando dia) e fazer a sombra de acordo".
-    - **A grama** (`petPracaGround`) usa a paleta da grama do zip (`PET_PRACA_GRASS`, tirada da base em tons de 10 cores):
-      manchas deitadas de seis tons, com a beira esfarrapada em cachos de 1 e 2 px, os tracinhos de folha de 2 px (claros
-      no claro, escuros no escuro) e as falhas de terra (`PET_PRACA_DIRT`), com a grama entrando pela beira. Os limites
-      dos tons saem dos percentis do ruído (a mediana do `petRcFbm` fica em .40, não em .50): o verde do meio é o mais
-      comum. Ladrilhar a textura da base, espelhada, foi testado e virou caleidoscópio.
-    - **O caminho** (`PET_ROAD_MATS.tijolo`) é desenhado mais largo (`hw: 8`, por onde se anda continua o meio): a borda de
-      pedras grandes dos dois lados e o miolo em duas fileiras de tijolos desencontrados, a junta escura de 1 px e a beira
-      de trás de cada pedra acesa (`PET_PRACA_BRICK`, o lilás com o topo bege do zip). Com 11 px de largura, a junta comia
-      metade da pedra.
-    - **O muro** (`petPracaWallRow`): blocos de 12 px desencontrados, o topo bege e a junta escura, nas cores do zip.
-    - **A barraca e o mural** encolheram (o divisor de 2,7 e 3 para 3,7 e 4,4): eram maiores que as casas.
-    - **As árvores mexem a copa inteira, como um bloco**, em pixel inteiro, e o tronco fica parado. Em fatias, a copa
-      parecia uma onda. Os quatro jeitos (`PET_PRACA_SWAY`): o vento (vai e volta devagar), a brisa (inclina e volta, sem
-      passar do meio), a rajada (quieta, e de vez em quando deita até 2 px) e o arrepio (parada, e de tempos em tempos um
-      tremido rápido).
-    - **O sol fica no canto de cima, à esquerda** (`PET_PRACA_SUN`), com um calor que some até o meio da cena. A sombra de
-      cada peça é a silhueta dela deitada no chão (`petPracaShadows`): o pé fica no lugar e o alto vai para baixo e para a
-      direita; o que é baixo (o mato, as pedras) deita uma sombra mais curta. Todas vão numa tela à parte e entram juntas,
-      a 42%, para uma não escurecer a outra. De noite não há sombra do sol, e o chão guardado é refeito quando vira a noite.
-  - **A luz da noite** continua igual: o escuro por cima e a luz da lanterna de cada lampião (achada nas peças: 29 e 32 px
-    acima do pé), a da fonte e a dos pilares dos portões.
-  - **Tudo para** com "reduzir movimento".
-- **Os outros lugares no formato da Praça: o Bosque primeiro (04/12/2026).** O dono: "Vamos trabalhar nos outros mapas pra
-  eles ficarem no mesmo formato da praça, por hora não precisa de redesign total visual, apenas uma mexida mais simples pra
-  fica no formato da praça, vamos começar pelo bosque". O formato é a cena em pé (300 de altura) com a tela da Praça: as
-  pílulas por cima, os botões redondos soltos embaixo, o painel preso no celular e o cartão do lado no computador. O
-  desenho continua o de sempre, esticado para a altura nova; só a Praça é pintada.
-  - **Entrar no formato é uma linha:** o lugar ganha a altura em `PET_TALL`. O que era da Praça e estava preso em
-    `PET_TALL[key]` (a pintura `petSquare`, o chão e as peças do zip, o muro, as pétalas e as luzes) passou a perguntar
-    `key === 'praca'`; o resto (a tela, o chão, o caminho, a defesa) já lê o `PET_H`.
-  - **O que a cena em pé muda no desenho de sempre:** a sobrevivência e a plataforma ficam no meio do chão (`petMidY`,
-    150), com os dezesseis caminhos indo das beiradas (meia altura de 112); os enfeites soltos mantêm a densidade
-    (`W / 10` vezes a altura sobre 108); as peças fixas vêm da lista `tall` do lugar (as do 108 ficavam todas em cima);
-    a moldura de moitas (`petFront`) fica só nos cantos de baixo, com a beira livre como na Praça; e o chão ganha
-    profundidade (`petTallShade`): três degraus de sombra ondulada junto à mata do fundo e seis manchas de sol largas,
-    puxadas para o amarelo.
-  - **O Bosque em pé:** a floresta de três planos no alto, a roda das fadas no meio, e no chão o toco, os pinheiros e as
-    árvores dos dois lados, o tronco caído, as amoras, os cogumelos e a lagoinha embaixo.
-  - **O Forte em pé** (05/12/2026; o dono: "Pode fazer o forte"): a muralha no alto, o cristal no meio do chão
-    (`petFortC`: em pé, a metade da altura, não os .58 da cena baixa) com os quatro caminhos das beiradas, os dois
-    braseiros ladeando o cristal, o arsenal (o cavalete e os barris) no canto de cima e o treino (o boneco, o escudo
-    de alvo, os caixotes e a bandeira) nos de baixo. O sol na pedra é creme (`s.sun`): o amarelo do Bosque virava mancha
-    de sujeira no cascalho. A sombra do fundo sai do tom escuro do chão de cada lugar.
-  - **A defesa do meio acompanha a altura:** o bichinho caçando no Forte e na sobrevivência se espalha pela meia altura
-    do campo (`petMidRy`, 112 em pé), a mesma de onde os monstrinhos vêm. Com os 26 da cena baixa, no Bosque em pé ele
-    ficava colado no meio enquanto os monstrinhos chegavam do alto.
-  - **A Gruta em pé** (05/12/2026; o dono: "Gruta"): o primeiro lugar em pé com caminho desenhado. O traçado da cena
-    baixa (em frações da cena) ficaria todo na metade de baixo; em pé vale o `tall` do `PET_PATHS`, que desce em
-    zigue-zague da boca da gruta, no alto à esquerda, até embaixo. A plataforma de cristal procura o lugar mais longe do
-    caminho na altura toda (de 70 a 230; o guardado leva a altura na chave). As peças ficam nos vãos entre as voltas: o
-    lago, os cristais, os cogumelos que brilham e as tochas. A luz no chão é a dos cristais (`sun: '#8be8e0'`), mais
-    fraca no lugar escuro: o sol amarelo não entra numa caverna.
-  - **A Arena em pé** (05/12/2026; o dono: "Faz a arena antes"): o lugar e o ciclo de agora ("Ver a arena", que entra
-    no lugar da cena) ficam em pé. No meio do chão, o círculo de areia batida onde se luta (`petArenaRing`,
-    `petArenaRingAt`): a areia rastelada mais escura, a beira de terra com o claro em cima e dezesseis estacas com a
-    corda baixa. Os enfeites soltos não nascem dentro dele; o material de luta fica embaixo. A luta do servidor é um campo
-    de 100 × 30: esticado para a altura toda, todo mundo andaria quase só na vertical. Em pé, ele cabe no círculo
-    (128 × 56 px, um pouco mais fundo que os 30 px da cena baixa), e a reprise no diálogo continua baixa.
-  - **O Pico em pé** (05/12/2026; o dono: "Pico"): a trilha de neve batida desce a encosta em quatro voltas retas (o
-    `tall` do caminho), da toca na beira esquerda, no alto, até a saída embaixo à direita. A cabana fica na ponta de uma
-    volta, à esquerda (no alto à direita ela caía no chão reservado ao baú de achados), o lago congelado (a plataforma)
-    no vão da direita e um boneco de neve no meio. Os lados em pé têm a lista deles (`tallSide`): na fila longa, o boneco
-    de neve sorteado entre três saía quatro vezes empilhado.
-  - **A Praia em pé** (05/12/2026; o dono: "Praia"): o mar continua uma faixa no alto (o píer e o barco nele) e a água
-    rasa na moldura de baixo; a areia entre os dois é o chão todo. A passarela de tábuas serpenteia do canto esquerdo,
-    perto do mar, até embaixo à direita, com a cabana, os castelos de areia, os guarda-sóis, os coqueiros e o caranguejo
-    nos vãos. A cabana, no alto à direita, caía no chão reservado ao baú de achados (como a do Pico): as peças fixas
-    novas ficam longe do canto de cima à direita.
-  - **A Pedreira em pé** (05/12/2026; o dono: "Pedreira"): o caminho de cascalho desce em degraus retos, como as
-    bancadas da pedreira, do paredão até embaixo, com os blocos, os montes, o caixote e as pedras nos vãos. Com a
-    densidade da cena em pé, a picareta sorteada entre quatro enfeites soltos saía em toda parte: os enfeites soltos em pé
-    também têm a lista deles (`tallDecor`), como os lados (`tallSide`). A luz no cascalho é creme, como no Forte.
-  - **O Vulcão em pé** (07/12/2026; o último dos lugares da defesa): as lajes de basalto descem a encosta em curvas,
-    da beira esquerda no alto até embaixo, com as poças de lava, os braseiros e o caldeirão nos vãos, e o vagonete nos
-    trilhos do alto. A luz no chão é o brilho da lava (`sun: '#ff7a2a'`), não o sol.
-  - **O chão e a moldura guardados conferem a altura** (`petGround`, `petFront`): num celular de 376 px a cena baixa e a
-    em pé têm a mesma largura (188), e a reprise baixa da Arena pegava o chão em pé guardado.
-  - **O tempo acompanha a altura** (`PET_WEATHER_FX`): a chuva, a neve, o vento, a névoa e as nuvens têm a quantidade
-    multiplicada pela altura sobre 108. A névoa da cena baixa eram quatro faixas, e em pé ela parava no alto.
-  - **A moldura do lado some em pé nos dois tipos de frente:** o mato e as pedras empilhadas (`petFront`) ficam só nos
-    cantos de baixo.
-  - **A conferência:** a vitrine (`--parte cenas`) desenha agora cada lugar em pé na altura dele (188 × 300); a aba no
-    celular (390 e 320) e no computador (1200), nos dois temas, com a defesa do Bosque e a do Forte andando, e a Praça igual.
-- **A Praça em pé (v4, 30/11/2026)**; a lore em `docs/bichinho-lore/lugares/praca.md`. O dono: "tudo precisa ser muito
-  mas muito mais detalhado do que tá agora... quero plantas do gramado mexendo, árvore com blocos mexendo separado"; e
-  "precisa ter elementos de fundo e elementos da frente pro bichinho passar ao fundo, mais pra frente ele deve interagir
-  com esses elementos, então eles precisam de fato ser algo separado do fundo". As referências: uma praça em pé com muros
-  e portões (gerada por IA, mandada pelo dono) e a cena de floresta "Traveling Waves" da SpriteCook (as copas em cachos
-  com a luz amarela em cima e a sombra azul-petróleo embaixo, e o sol em manchas no chão). Nada foi copiado: só a
-  composição e a luz. As regras:
-  - **A cena em pé:** os lugares de `PET_TALL` têm 300 de altura (os outros seguem com 108). A largura é a do celular,
-    de 150 a 200, ampliada 2 vezes; no computador, 180 ampliada 3 vezes. `PET_H` virou variável e `petFit(cv, H)` a troca
-    a cada quadro, então a expedição, a Arena e os outros lugares continuam com 108. O chão onde se anda vai do muro de
-    cima ao de baixo (`PET_FLOOR` lê a altura).
-  - **Cada coisa é uma peça com nome e pé** (`PET_PRACA_SPOTS`: o tipo, x em fração da largura, o pé e a variação), pintada
-    pela ordem do pé junto com os bichinhos. Quem está mais embaixo passa na frente; a peça que cobre o seu fica
-    translúcida (`PET_SEE_ALPHA`). As peças são os ganchos das interações que vierem (sentar no banco, beber na fonte,
-    olhar a barraca): o `spot` de cada uma vem no `petLayout`.
-  - **As plantas em blocos** (`petPracaPlant`): o tronco parado numa tela e cada cacho da copa noutra; os de trás saem
-    mais escuros (a sombra dentro da copa, `PET_PRACA_LEAF_BACK`) e os da frente com o contorno marcado. Cada cacho
-    balança no tempo dele (até 1 px, a fase e a velocidade sorteadas), e os de cima mais que os de baixo.
-  - **O capim alto** (`petPracaGrassLive`) é uma lista de touceiras fora do caminho, desenhadas a cada quadro, que se
-    inclinam numa onda que atravessa a praça (`sin(t/6 - x/14 - y/30)`). As pétalas da cerejeira caem por cima de tudo.
-    Com "reduzir movimento", tudo fica parado.
-  - **As rampas da praça:** a grama (`PET_PRACA_GRASS`, 8 tons), a folha da frente e a de trás, a cerejeira e a de trás,
-    o bronze e o roxo dos estandartes. A sombra puxa para o azul-petróleo e a luz para o amarelo.
-  - **O chão:** a grama em manchas largas (o sol entre as copas e a meia-sombra), a sombra de cada copa e de cada peça
-    para baixo e para a direita e o fundo um tom abaixo (a profundidade), numa beira de forma livre. Sem ruído fino: o
-    dono viu "muito ruído na imagem" (30/11/2026), e vinha de milhares de pixels soltos (o ruído de alta frequência no
-    tom, os tufos de 2 px a cada 4, as flores e as pedrinhas de 1 px). A regra: **nada de pixel solto no chão**. A
-    touceira é um desenho de três folhas (`petTuft`), poucas e juntas nas mesmas manchas que o capim que balança; a flor
-    é desenhada, com as quatro pétalas em cruz, o miolo e a sombra (`petFlower`), e vale também nas moitas; as
-    pedrinhas e as pétalas caídas são poucas e com 2 a 4 px.
-  - **A beira da tela fica livre** (o dono, 30/11/2026: "tinha borda verde na lateral"). Árvores e moitas cortadas pela
-    beira, uma em cima da outra, fazem uma faixa verde que fecha a cena como uma moldura. As árvores ficam com o tronco
-    dentro da tela (x de .07 a .92), e a moldura de moitas da frente fica só nos dois cantos de baixo.
-  - **A copa assenta no tronco** (`petPracaCrown`): o cacho mais baixo desce até 3 px abaixo da forquilha. Com a copa
-    alta, a árvore menor mostrava o tronco nu com o V dos galhos e a copa parecia uma moita solta em cima.
-  - **O caminho de lajes** (`PET_ROAD_MATS.lajota`): pedras de forma livre (Voronoi, `petPracaStone`), a junta escura, a
-    beira de cima e da esquerda acesa e a de baixo na sombra, e o capim invadindo a beira. As quinas do caminho são
-    arredondadas (`round`, Chaikin).
-  - **A profundidade:** a rua de casinhas no alto, o muro de cima com os estandartes balançando, a moldura de moitas
-    nos cantos de baixo (`petPracaFront`) e a rua escura além do muro de baixo, na sombra dele.
-  - **A entrada dos monstrinhos é o portão do muro de cima.** A toca escura da defesa (`petDefenseDraw`) só aparece
-    quando o caminho começa na beira da tela (x < 6); antes, ela ficava como um retângulo preto em cima do muro, à
-    esquerda.
-  - **A conferência:** a cena parada e em três quadros, de dia e de noite (os lampiões acendem e jogam luz no chão), e a
-    aba no celular (390 e 320) e no computador (1200), nos dois temas.
+- **O que o dono pediu nas versões de antes e vale em todo lugar** (a Praça de 30/11 a 03/12/2026 e os lugares em pé de 04 a
+  07/12/2026; os desenhos delas estão no histórico do git):
+  - "Precisa ter elementos de fundo e elementos da frente pro bichinho passar ao fundo, mais pra frente ele deve interagir com esses
+    elementos, então eles precisam de fato ser algo separado do fundo." São as peças com pé e os contatos de hoje.
+  - "A árvore pode ser em blocos e cada um movimenta de forma adequada, precisa fazer um a um" e "quero as árvore mexendo, cada uma com
+    seu padrão de movimento, quero matinhos mexendo quando personagem passa por ele. Quero menos estático o mapa." Cada cacho tem o
+    balanço dele, o tronco e a pedra ficam firmes, e a flor dobra quando alguém passa (`petPracaPush`).
+  - "Na parte inferior esquerda tem uma pedra balançando com vento": a peça que mexe é só a planta ou o pano. O muro, a pedra e a grama
+    que vieram no recorte ficam parados.
+  - "Muito ruído na imagem": nada de pixel solto no chão. A folha, a flor e a pedrinha são poucas, juntas e com forma.
+  - "Tinha borda verde na lateral": a moldura não vira uma faixa. As copas cortadas pela beira ficam nos cantos, e a beira do meio é livre.
+  - "Precisa posicionar um ponto de luz em um canto (quando dia) e fazer a sombra de acordo": o sol vem de cima e da esquerda, e a
+    sombra de cada coisa tem a forma dela.
+  - "Essas partes claras do chão pareciam menos borrões e mais gramas com falhas": a mancha do chão tem a beira recortada, nunca
+    borrada.
+- **O que se aprendeu com elas:**
+  - Uma copa em fatias parece uma onda. Ela mexe em cachos inteiros, em pixel inteiro, com a divisa nas frestas escuras.
+  - Embaixo do cacho que anda, o vão tem de mostrar a copa, nunca o chão.
+  - A peça que cobre o seu fica translúcida inteira e de uma vez: um cacho não aparece através do outro.
+  - A cena em pé precisa de densidade própria: o tempo (a chuva, a neve, a névoa) e a vida se multiplicam pela altura.
+  - A luz do chão é a do lugar: a do sol é creme na pedra e amarela na grama, a da gruta é a dos cristais e a do vulcão é a da lava.
+  - Nada fixo no alto à direita, onde fica o caixote da defesa.
+- **O desenho antigo é a reserva.** Até o atlas chegar, ou se ele faltar, a cena mostra o desenho em código de antes (`PET_SCENES`,
+  `PET_BACKDROPS`, `PET_PROPS`, `PET_PATHS`, `PET_PRACA_*`). Não melhore essa reserva: o trabalho é na pintura.
 
 - **O relicário do Primeiro Ovo (03/12/2026)**, no fim do caminho de toda defesa, no lugar do pilar cinza de cristal com
   os tracinhos vermelhos. O dono: "O totem com a vida restante da defesa tá feio, vamos colocar ele no contexto, pensei em
@@ -2281,14 +2093,14 @@ item 8 é o que mais muda a cara do jogo. O que entra na cena com os itens 8 e 9
    animação e reação dos que tão por lá, outro exemplo subir o nível do ferreiro podia ter animação dele modificando a
    loja e ela ficando mais incrementada (hoje só a Hud tem mais itens mas não reflete visualmente)". Hoje quase todo
    sistema é um painel embaixo da cena, e o mundo não muda quando a pessoa progride. Dois já seguem o caminho certo e
-   são o modelo: o baú do rancho (tocar nele abre o baú, `PET_CHEST_AT`, `app.js:3490`) e as barracas da feira
+   são o modelo: o baú do rancho (tocar nele abre o baú, `PET_CHEST_AT`) e as bancas da Feira
    (`petStallsHtml`). O padrão está na seção 4 ("O sistema mora no mundo").
 
    | Sistema (o painel de hoje) | Onde mora no mundo | A animação | Quem reage |
    |---|---|---|---|
    | Os moradores do rancho (o grupo Trabalhando do painel Bichinhos, `petBichosHtml`): só uma lista, eles não aparecem na cena | andando no rancho, cada um no posto do ofício: a Brasa no braseiro, a Maré no lago, a Folha na horta, o Raio no para-raios, a Sombra garimpando, a Rocha nas pedras | o trabalho em dois quadros e a produção do dia empilhada ao lado (o pó, o peixe, as moedas) | o bichinho visita quem trabalha |
    | Derivar um monstrinho (a Reserva, `petDerive`: um diálogo) | a incubadora no rancho, um objeto novo com o ovo da vez | o ovo balança, racha e abre na cor da raridade (o `petReveal` levado para a cena) | os moradores e o bichinho chegam perto, olham e pulam quando ele sai |
-   | ~~O nível das barracas (`petshop`, de 1 a 10)~~ **Feito em 18/11/2026** (seção 4, "A feira que cresce") | a própria barraca, um desenho por nível, com o que o nível abre (no ferreiro, a fornalha no 3, a pedra no 7 e o baú da aposta no 8) | a obra: o andaime, as marteladas e a placa nova pendurada | quem atende comemora, e quem está na feira olha |
+   | ~~O nível das barracas (`petshop`, de 1 a 10)~~ **Feito em 18/11/2026** (seção 4, "A Feira que cresce") | a própria barraca, um desenho por nível, com o que o nível abre (no ferreiro, a fornalha no 3, a pedra no 7 e o baú da aposta no 8) | a obra: o andaime, as marteladas e a placa nova pendurada | quem atende comemora, e quem está na feira olha |
    | A máquina de cápsulas (`petMachineImg`: só no painel) | no rancho ou na praça | a manivela gira, e a cápsula cai e abre (o `petCapsule` levado para a cena) | quem está perto corre para ver |
    | ~~A expedição (`petTripsHtml`)~~ **Feita em 20/11/2026** para os moradores (seção 4, "As salas da expedição"): tocar no destino do mapa troca a cena pela sala de agora, e no mapa ele aparece no destino | a sala da viagem, no lugar da cena | a reprise das salas, com o corte seco | falta a saída pela porteira do rancho, com os moradores acenando |
    | O salão (os que morreram e se despediram: o grupo Salão do painel Bichinhos, `petBichosHtml`, e `petHallHtml` no perfil de outra pessoa) | um memorial no rancho, com uma lápide ou estatueta para cada um | a vela acesa no dia em que ele se foi | o bichinho para em frente de vez em quando |
@@ -2346,8 +2158,8 @@ item 8 é o que mais muda a cara do jogo. O que entra na cena com os itens 8 e 9
 
 **Prioridade 4: o acabamento e a dívida**
 
-16. **O pontilhado fingindo degradê** no chão do Pico e do Abismo e na Fronteira do mapa (`petMap2Paint`): vira
-    chiado na cena que anda. O Vale está bom.
+16. ~~**O pontilhado fingindo degradê** no chão do Pico e do Abismo e na Fronteira do mapa.~~ **Resolvido em 25/12/2026**: os lugares e o
+    mapa são pinturas, sem pontilhado.
 1. **O bichinho some na própria cena.** Rebaixado para cá pelo dono (19/11/2026: "esse foi praticamente
     insignificante, nem consegui perceber direito a diferença, ele deveria ser um item de prioridade baixa"). Feito
     em 18/11/2026 (seção 4, "O herói se lê em todo lugar"): a medida melhorou muito (o pior caso, de 34% para 11% da
@@ -2364,7 +2176,7 @@ item 8 é o que mais muda a cara do jogo. O que entra na cena com os itens 8 e 9
     mais escuro nas peças de ouro quando o corpo é quente; a cara, a peça na cor da joia no lugar do ouro.
 19. **A folha de raridades** escreve a estrela do brilhante num caractere que a fonte não tem (sai um quadrado).
 23. ~~**O ateliê não cresce**~~ **Feito em 24/11/2026:** o ateliê ganhou nível no `petshop` (23/11) e o desenho dele cresce
-    do 1 ao 10 como o das outras barracas (seção 4, "A feira que cresce"; a lore em `personagens/mestra-agulha.md`).
+    do 1 ao 10 como o das outras barracas (seção 4, "A Feira que cresce"; a lore em `personagens/mestra-agulha.md`).
 25. **As crias da Gosmatriz nascem cinzentas.** A regra dá às gosmas da divisão o elemento do lugar, e a Praça não tem
     (`roster_gosma`, `petdefense.py`): elas saem de rocha, de uma mãe de qualquer cor. A cena contorna: as crias aparecem
     escuras dentro da bolsa e voam na cor delas, e não na da mãe. Caminho, a decidir com o `bichinho-design` (é regra:
@@ -2885,9 +2697,7 @@ Os lugares mantêm os marcos do cenário. A corrupção cresce com veios no chã
 A fenda, o número e o estado de purificação têm a mesma leitura no mapa, na ficha e no visor. O último mapa
 recebe tratamento mais intenso e conserva a silhueta do chefão local na versão corrompida.
 
-## Enseada do Kraken e atores da fábrica • 18/12/2026
-
-A [Praia](bichinho-lore/lugares/praia.md) foi criada com a Clareira do Ent como referência original. Na grade 376 × 600, o coqueiro tem tronco fixo e cinco grupos de folhas. A arrebentação corre em 16 quadros a 8 Hz. A simulação continua dona dos pés na luta. No passeio, os contatos na margem guiam o banho. Consulte [o fluxo de importação](cenas-modulares.md).
+## Os atores da fábrica • 18/12/2026
 
 Para trabalhar poses, use a skill receber-ator. O compositor de bichinhos lê peças com âncoras por quadro. A pinça ou a boca determina a saída de um projétil. Monstros e chefões têm relógios e planos próprios. Confira a antecipação, a saída, o contato e a recuperação contra os tempos da luta. A prova do caranguejo fica na fábrica, fora do catálogo de espécies.
 
@@ -2904,15 +2714,6 @@ A cabeça recuada, os dois chifres de ametista e os punhos baixos recortam a sil
 ### Brotinho, Bolota adulta de Folha
 
 A [muda da Asset Factory](https://github.com/rcorbellini/asset-factory-aidlepets/tree/main/art/brotinho) tem folhas com orvalho num talo flexível, uma flor branca e a barriga creme. As folhas acompanham o passo com um quadro de atraso. A semente parte do broto no quadro 6. A folha direita colhe o fruto e a boca encontra a água no quadro 4. Ao renovar a pasta `brotinho`, preserve o emblema lendário de Folha. As outras afinidades abrem uma flor na haste lateral.
-
-## Pinturas do vale e da fronteira, 23/12/2026
-
-A Praça orienta a escala, o detalhe das peças e o acabamento de luz e sombra. Cada um dos 14 lugares
-que ainda usavam o desenho antigo tem sua própria pintura em pé de 1024 × 1536. A leitura do combate
-vem da área tranquila no centro. O Forte guarda os quatro acessos ao Primeiro Ovo e a Arena mantém
-os lutadores dentro da corda. O arco de costelas distingue o Abismo da Gruta de cristais. A cabana,
-o boneco e a ponte distinguem o Pico da Geleira. A Feira tem uma folha separada para os quatro balcões.
-As receitas e o roteiro ficam em [Cenários modulares](cenas-modulares.md).
 
 ## Afinidades de seis famílias
 

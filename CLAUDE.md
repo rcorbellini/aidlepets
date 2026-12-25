@@ -104,7 +104,7 @@ Cardline. O resto deste arquivo é o roteiro de sempre, que veio de lá: onde el
 - O que ficou das cartas: as tabelas `runs`, `collection` e `cards`, que vieram na cópia do banco do Cardline. O gacha e a
   reserva (`pet.derive`) leem delas, e `games.py` dá o nome de cada jogo de cartas. Nada aqui as escreve.
 - `notify.py` guarda os avisos do sino, e `push.py` os manda para o celular (Web Push, com `web/sw.js`).
-- Os cenários são pintura + camadas + receita em `docs/cenas/<lugar>`, no tom de Eastward: siga [docs/cenas-modulares.md](docs/cenas-modulares.md). O dono (25/12/2026): "A fábrica é inútil não olhe pra ela", então nada de Asset Factory nos cenários. O lugar mantém os objetos, as interações, as rotas e os nascimentos.
+- Os cenários são pintura + camadas + receita em `docs/cenas/<lugar>`, no tom de Eastward: siga [docs/cenas-modulares.md](docs/cenas-modulares.md). O dono (25/12/2026): "A fábrica é inútil não olhe pra ela", então nada de Asset Factory nos cenários. O lugar mantém os objetos, as interações, as rotas e os nascimentos. O mapa, as bancas da Feira por nível e as salas da expedição seguem o mesmo caminho (`scripts/pacotes_pintados.py`).
 - Para preparar movimentos, poses e efeitos de atores da fábrica, use a skill `receber-ator` e os scripts `qa_actor.mjs` e `qa_actor.py`.
 - O bichinho (a aba Bichinho): `pet.py` (as regras e o banco: nascer de uma abertura, os tipos de cada cuidado, o
   elemento que muda, as formas, o treino com mini jogo, os lugares, as lutas e a morte; o tempo anda quando alguém olha e
