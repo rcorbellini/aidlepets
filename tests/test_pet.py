@@ -6555,6 +6555,8 @@ def test_the_life_milestones_with_a_count_show_the_way_until_done(settings, peop
     assert petgoals._life_label("vitorias", "Vencer 50 lutas na arena", g, st, 0) == "Vencer 50 lutas na arena (ainda não, 15/50)"
     assert petgoals._life_label("girar", "Girar a máquina no rancho 250 vezes", g, st, 0) == "Girar a máquina no rancho 250 vezes (ainda não, 21/250)"
     assert petgoals._life_label("abismo", "Descobrir o Abismo", g, st, 0) == "Descobrir o Abismo"  # sem quantidade
+    g["n_life"]["vitoria"] = 33  # o último em pé da Arena também conta, e o desafio, que está nos dois contadores, não soma dobrado
+    assert petgoals._life_label("vitorias", "Vencer 50 lutas na arena", g, st, 0) == "Vencer 50 lutas na arena (ainda não, 33/50)"
     g["life"]["vitorias"] = 1
     assert petgoals._life_label("vitorias", "Vencer 50 lutas na arena", g, st, 0) == "Vencer 50 lutas na arena"  # já saiu
 
@@ -8569,6 +8571,8 @@ def test_the_last_one_standing_in_an_arena_cycle_counts_as_a_win_in_the_goals(se
     won = {pid: petgoals._goals(state_of(con, pid), T0 + 60 + pet.ROUND_EVERY)["n_day"].get("vitoria", 0) for pid in ids}
     assert won == {pid: 1 if pid == champ else 0 for pid in ids}
     assert petgoals._goals(state_of(con, champ), T0 + 60 + pet.ROUND_EVERY)["n_week"]["vitoria"] == 1
+    best = state_of(con, champ)  # e a do marco da vida, que lia só os desafios (a issue 130)
+    assert best["wins"] == 0 and petgoals._life_progress(best, petgoals._goals(best, T0 + 60 + pet.ROUND_EVERY), T0)["vitorias"] == (1, 50)
 
 
 def test_a_sleeping_pet_wakes_by_itself_when_the_energy_stops_rising():

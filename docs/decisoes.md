@@ -3516,3 +3516,8 @@ de cada um. Nenhum deles mexe em número de equilíbrio.
   cristal" (o conjunto do Forte e quatro únicos, com o nome antigo) só são do Ovo no Forte, o único lugar em que ele tem vidas. Na
   Arena e contra os chefões cada uma já virava 1,5% de vida do bichinho, sem o texto contar, e nos doze lugares de caça não faz
   nada. Só o texto mudou; dar a elas um efeito na caça fica para o dono.
+- **O marco das 50 vitórias segue a regra de 07/12/2026.** Naquele dia o dono pediu que a vitória dos objetivos contasse "não só os X1
+  mas também se o personagem foi o último a ficar vivo na arena". A do dia e a da semana mudaram, e o marco da vida ficou lendo só os
+  desafios. Agora ele lê o maior dos dois contadores. Ninguém ganha o marco na virada, mas quem domina a Arena passa a fazê-lo em
+  menos de um dia (os três primeiros somaram de 2.500 a 2.900 vitórias em dezessete dias); ele vale 2 cristais, uma vez por
+  bichinho, na despedida. O objetivo do dia "Lutar 2 vezes na arena" só conta o desafio, e agora diz "Desafiar 2 vezes na arena".
