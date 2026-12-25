@@ -5,6 +5,7 @@ salas da expedição. Os lugares seguem em scripts/cena_pintada.py e scripts/imp
                              fica na frente de quem atende. Mais quem atende (quatro poses), a obra e a receita
     docs/cenas/mapas/        o vale e a fronteira, 324 × 288, com as camadas do que se mexe e a receita das luzes
     docs/cenas/miniaturas.json   o canto de cada pintura que vira a miniatura do lugar
+    docs/cenas/<lugar>/pintura.png   a mancha que a página mostra enquanto a pintura do lugar não chega
     docs/cenas/expedicao/    as salas de cada viagem, 480 × 216: a pintura, as camadas do que passa na frente dele e do que se
                              mexe, e a receita. Mais as peças soltas (o barco, a ilha no horizonte, a carta do guardião)
 
@@ -238,6 +239,18 @@ def thumbs(web=WEB):
     return out
 
 
+def stains(web=WEB):
+    """A mancha de cada lugar: a pintura em 24 × 38 quadros de 16 cores (as cores primeiro, depois um dígito por quadro).
+    É o que a página mostra enquanto a pintura não chega."""
+    out = {}
+    for path in sorted(CENAS.glob("*/pintura.png")):
+        art = np.pad(np.asarray(open_rgba(path).convert("RGB")).astype(int), ((0, 8), (0, 8), (0, 0)), "edge")
+        small = (art.reshape(38, 16, 24, 16, 3).sum((1, 3)) + 128) // 256
+        im = Image.fromarray(small.astype("uint8")).quantize(16, dither=Image.Dither.NONE)
+        out[path.parent.name] = "".join(f"{v:02x}" for v in im.getpalette()[:48]) + "".join(f"{v:x}" for v in np.asarray(im).ravel())
+    return out
+
+
 # -- as salas da expedição ---------------------------------------------------------------------------------------------
 
 
@@ -280,7 +293,7 @@ def hexa(rgb):
     return "#" + "".join(f"{int(v):02x}" for v in rgb)
 
 
-PACKS = {"bancas": stalls, "mapas": maps, "miniaturas": thumbs, "salas": rooms}
+PACKS = {"bancas": stalls, "manchas": stains, "mapas": maps, "miniaturas": thumbs, "salas": rooms}
 
 
 def catalog(web=WEB):

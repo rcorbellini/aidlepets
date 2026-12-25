@@ -29,10 +29,30 @@ const petScenery = (() => {
       entry.scene = compile(plan, entry.snow ? petSnowBundle(plan, atlas, key) : atlas, key);
       if ((S.pet?.pet?.scene.place || 'rancho') === key) petFrame(); // também no modo parado
     }).catch(error => {
-      console.warn('Mantendo o desenho anterior do lugar.', error);
+      console.warn('A pintura do lugar não chegou. A mancha fica, e a página tenta de novo.', error);
       setTimeout(() => { if (cache.get(key) === entry) cache.delete(key); }, 30000);
     });
     return null;
+  }
+
+  // A pintura demora um instante para chegar. Até lá, o lugar é uma mancha com as cores dela, sem peça nenhuma por cima.
+  const stains = new Map();
+  function stain(c, key) {
+    let cv = stains.get(key);
+    if (!cv) {
+      const code = PET_PACKS.manchas[key];
+      cv = document.createElement('canvas'); cv.width = 24; cv.height = 38;
+      const k = cv.getContext('2d');
+      for (let i = 0; i < 24 * 38; i++) {
+        const n = 6 * parseInt(code[96 + i], 16);
+        k.fillStyle = '#' + code.slice(n, n + 6); k.fillRect(i % 24, Math.floor(i / 24), 1, 1);
+      }
+      stains.set(key, cv);
+    }
+    c.save(); c.imageSmoothingEnabled = true;
+    c.drawImage(cv, 0, 0, 192, 304);
+    if (petXmas()) { c.globalAlpha = .3; c.fillStyle = '#e4ebf8'; c.fillRect(0, 0, 188, 300); }  // a neve que vem na pintura
+    c.restore();
   }
 
   // As fagulhas sobem da lava, do fogo e da fenda do Abismo. Cada uma nasce num dos pontos, esfria e some antes de cruzar o campo.
@@ -740,5 +760,5 @@ const petScenery = (() => {
   function whenReady(key, redraw) {
     if (!get(key)) cache.get(key)?.ready.then(() => { if (cache.get(key)?.scene) redraw(); });
   }
-  return {get, whenReady};
+  return {get, stain, whenReady};
 })();

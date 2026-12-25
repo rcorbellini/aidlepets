@@ -817,7 +817,7 @@ alvo do grupo enquanto o comando vale. O Ferreiro usa o chifre da família ao la
   (`docs/bichinho-arte.md`, seções 4 e 7).
 - **Os lugares pintados** (25/12/2026, no tom de Eastward). O canvas mantém o espaço da luta e os controles do Bichinho. A pintura usa
   376 × 600 pixels para 188 × 300 unidades, com o centro livre. As copas ficam translúcidas na frente dos personagens. Na Praia, a
-  arrebentação ocupa o alto, com dois contatos no raso. O desenho anterior cobre a carga. Reduzir movimento congela a água, o vento e a
+  arrebentação ocupa o alto, com dois contatos no raso. A mancha com as cores do lugar cobre a carga. Reduzir movimento congela a água, o vento e a
   maré no primeiro quadro. Veja [a importação](cenas-modulares.md).
 - **O largo da Praça** (02/12/2026). As duas entradas interrompem a borda de pedra no eixo da rosa dos ventos.
   Os quatro cantos chanfrados e o caminho da defesa devem caber no mesmo enquadramento em 320 px e no computador.
@@ -1314,7 +1314,7 @@ aqui fica a história de cada tela.
   (`.petraster`) e a taxa em Hz. Quem venceu a disputa fica em negrito, sem cor. Por padrão só aparece o que está ativo;
   "Ver a rede inteira" mostra todos os grupos. "O que aprendeu" é uma lista de frases ("Foco → Obedecer", "mais forte"
   em `--up`, "mais fraco" em `--down`): número de sinapse não diz nada a quem cuida.
-- **A morte:** a tela de chocar o ovo mostra a lápide na cena do rancho e uma frase ("Faísca morreu de fome, com 12
+- **A morte:** a tela de chocar o ovo mostra a lápide ao lado dele, no rancho, e uma frase ("Faísca morreu de fome, com 12
   dias. O próximo ovo herda um décimo das forças dele."). Sem diálogo, sem vermelho: a notícia já é ruim. O aviso de
   fome, de doença e de velhice chega antes pelo sino.
 - **A luta** é um diálogo (`.petfight`). A da arena (16/11/2026, em tempo real, `openArena`) é a rodada da defesa na

@@ -834,8 +834,11 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
   - A cena em pé precisa de densidade própria: o tempo (a chuva, a neve, a névoa) e a vida se multiplicam pela altura.
   - A luz do chão é a do lugar: a do sol é creme na pedra e amarela na grama, a da gruta é a dos cristais e a do vulcão é a da lava.
   - Nada fixo no alto à direita, onde fica o caixote da defesa.
-- **O desenho antigo é a reserva.** Até o atlas chegar, ou se ele faltar, a cena mostra o desenho em código de antes (`PET_SCENES`,
-  `PET_BACKDROPS`, `PET_PROPS`, `PET_PATHS`, `PET_PRACA_*`). Não melhore essa reserva: o trabalho é na pintura.
+- **A mancha espera a pintura** (25/12/2026). A pintura demora um instante para chegar. Até lá, ou se ela faltar, o lugar é uma mancha
+  com as cores dela (`petScenery.stain`, o pacote `manchas` de `scripts/pacotes_pintados.py`), sem peça nenhuma. Antes aparecia o
+  desenho antigo, que piscava a cada lugar novo.
+- **Sem bichinho, a cena é um corte da pintura do rancho** (25/12/2026): a casa, o poço e o ovo no terreiro (`PET_NEST`), na altura baixa,
+  para o nome e o "Chocar o ovo" continuarem à vista. Quem perdeu um bichinho vê a lápide ao lado do ovo, com a patinha gravada.
 
 - **O relicário do Primeiro Ovo (03/12/2026)**, no fim do caminho de toda defesa, no lugar do pilar cinza de cristal com
   os tracinhos vermelhos. O dono: "O totem com a vida restante da defesa tá feio, vamos colocar ele no contexto, pensei em

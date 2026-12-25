@@ -258,6 +258,19 @@ def test_each_place_has_a_thumbnail_of_its_own():
     assert all(im.width == im.height >= 96 for im in map(pack_sheet, shots.values()))
 
 
+def test_while_the_painting_loads_the_place_is_a_stain_of_its_colors():
+    """A pintura demora um instante para chegar. Até lá a página mostra a mancha do lugar, nunca o desenho antigo."""
+    stains = packs()["manchas"]
+    assert set(stains) == set(PLACES)
+    for place, code in stains.items():
+        assert re.fullmatch(r"[0-9a-f]{1008}", code), place
+        ink = np.array([int(code[i:i + 2], 16) for i in range(0, 96, 2)]).reshape(16, 3)
+        with Image.open(ROOT / f"docs/cenas/{place}/pintura.png") as im:
+            art = np.asarray(im.convert("RGB")).astype(int)
+        middle = ink[int(code[96 + 19 * 24 + 12], 16)]
+        assert abs(middle - art[304:320, 192:208].mean((0, 1))).max() < 24, place  # a mancha está no lugar certo
+
+
 def test_every_place_stands_on_the_painted_map():
     """Cada lugar e cada expedição tem o chão dele numa das duas pinturas, sem um pino em cima do outro."""
     code, pack = (WEB / "petmap.js").read_text(), packs()["mapas"]

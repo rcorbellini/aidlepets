@@ -113,7 +113,7 @@ async ([part, W, fundo, uniq]) => {
       PET_H = 300; PET.layout = { key };
       x.scale(2, 2); x.imageSmoothingEnabled = false;
       scene.ground(x, 0, false);
-      for (const o of [...scene.props, ...petLayout(key, w, false, [], true)].filter(o => !o.contact).sort((a, b) => a.y - b.y)) {
+      for (const o of [...scene.props, ...petLayout(key, w)].filter(o => !o.contact).sort((a, b) => a.y - b.y)) {
         if (o.obj) scene.draw(x, o, 0, false);
         else if (o.decor) PET_DECOR_ART[o.kind](x, o.x, o.y, null);
         else if (PET_LIVE.has(o.kind)) PET_PROPS[o.kind](x, o.x, o.y, s, o.r, 0);

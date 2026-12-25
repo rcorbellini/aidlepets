@@ -48,7 +48,7 @@ DRAW_PLACE = """([key, fine]) => {
   const c = cv.getContext('2d');
   c.scale(fine, fine); c.imageSmoothingEnabled = false;
   scene.ground(c, 0, false);
-  const things = [...scene.props, ...petLayout(key, W, false, [], true)].filter(o => !o.contact).map(o => ({ y: o.y,
+  const things = [...scene.props, ...petLayout(key, W)].filter(o => !o.contact).map(o => ({ y: o.y,
     draw: o.obj ? () => scene.draw(c, o, 0, false) : o.decor ? () => PET_DECOR_ART[o.kind](c, o.x, o.y, null)
       : PET_LIVE.has(o.kind) ? () => PET_PROPS[o.kind](c, o.x, o.y, s, o.r, 0)
       : () => c.drawImage(petPropCanvas(o.kind, key, s, o.r), o.x - 32, o.y - 60) }));
