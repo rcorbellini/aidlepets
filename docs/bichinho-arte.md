@@ -1,5 +1,29 @@
 # A arte do bichinho (a bíblia de arte)
 
+## Cenários no tom de Eastward, piloto de 25/12/2026
+
+O dono pediu referências novas sem levar o estilo atual em conta ("já fiz uns 5 refactory e nenhum eu gosto") e escolheu a
+pegada de Sea of Stars e Eastward. Entre as amostras, ficou com a segunda: "Gostei mais da versão puxada pro Eastward, sim o
+bosque pode ir até fim como piloto, ficou ótimo". O [Bosque na névoa](cenas-modulares.md#bosque) é esse piloto. Levar a
+direção aos outros lugares é **proposta** até ele ver o piloto no jogo. O estudo do Vulcão dessa rodada foi recusado ("ainda
+tava ruim") e recomeça do zero.
+
+- **A câmera fica longe.** O dono: "parece que ficou muito próximo diminuindo o tamanho do cenário". A qualidade não depende
+  do enquadramento. O chão livre ocupa perto de dois terços da tela, o marco do lugar cabe em um quarto da largura no tronco,
+  e um arbusto tem no máximo o tamanho de um bichinho e meio.
+- **A sombra tem cor.** No Bosque ela é azul-arroxeada. Preto e cinza puros não entram.
+- **O chão é calmo.** Dois ou três tons próximos, em manchas grandes de borda recortada. O detalhe fica na moldura.
+- **A moldura é escura e fria, e o miolo é claro.** O olho cai onde os bichinhos lutam.
+- **Poucas luzes quentes.** Dois lampiões bastam. De noite eles abrem o escuro em volta deles.
+- **A noite é azul.** A cena escurece por multiplicação (`petDark` com `tint`). O véu escuro por cima deixava tudo cinza.
+- **A neve do Natal cobre por igual** e conserva a sombra pintada em lilás (`soft` em `petSnowOver`). As manchas sorteadas
+  do outro caminho apagavam a pintura.
+- **A luz e a sombra já estão na pintura.** O plano leva `shaded`, e o montador não soma outra sombra embaixo das peças.
+
+As capturas dos dois jogos serviram para estudar cor, luz e altura. Nenhuma entrou no gerador nem neste repositório. Fontes:
+[Eastward no Steam](https://store.steampowered.com/app/977880/Eastward/) e
+[Sea of Stars no Steam](https://store.steampowered.com/app/851850/Sea_of_Stars/).
+
 ## Cenários a partir de 24/12/2026
 
 A direção aprovada é **Dunas · Estudo 2**. Para uma base nova ou revista, siga a [revisão visual](revisao-cenarios/README.md) e o [ensaio de produção](cenarios-producao.md). Use formas amplas e luz em planos, piso calmo e detalhes nas bordas. Desenhe em 376 × 600 para o campo lógico de 188 × 300. Cada bioma conserva suas cores e seu marco. As pinturas descritas nos registros anteriores documentam as versões existentes.

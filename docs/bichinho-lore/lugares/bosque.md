@@ -6,12 +6,12 @@ O lugar de folha dá frutas e abriga o Ent Ancião. O time fica no miolo da clar
 
 ## Identidade
 
-A água desce por lajes de pedra à direita até um poço. As raízes do carvalho se abrem para a luz. Os pinheiros mais frios guardam as bordas e o arbusto de frutas fica perto do tronco caído. O centro de musgo recebe manchas de sol e deixa espaço para enxergar os bichinhos e os golpes.
+É a clareira velha, onde a névoa da manhã nunca sai de todo. A água cai por pedras com musgo, à direita, num poço escuro e parado. As raízes do carvalho se abrem para a luz. Alguém deixou dois lampiões acesos, um perto das raízes e outro junto ao tronco caído, e ninguém sabe quem os acende. O chão de relva apagada fica livre para enxergar os bichinhos e os golpes.
 
 ## Âncoras para a próxima pintura
 
-Mantenha o contraste entre a sombra azul-petróleo e a folhagem âmbar, a queda lateral e a clareira acessível. As frutas se destacam do ramo quando o bichinho as encontra. O vento alcança primeiro as pontas das copas. A base dos troncos permanece firme. O enquadramento da Clareira do Ent foi adotado em 18/12/2026. O pacote é descrito em [Cenários modulares](../../cenas-modulares.md).
+Mantenha o carvalho no alto à esquerda, a queda à direita, o tronco caído embaixo, o arbusto de frutas na beira e os dois lampiões. A sombra é azul-arroxeada, a folhagem vai do amarelo-oliva ao azul-petróleo e a única luz quente é a dos lampiões. A câmera fica longe, com o chão livre em perto de dois terços da tela. O vento alcança primeiro as pontas das copas, e os troncos permanecem firmes. O enquadramento do Bosque na névoa é o piloto de 25/12/2026 e substitui o de 18/12/2026. O pacote é descrito em [Cenários modulares](../../cenas-modulares.md#bosque).
 
 ## A libélula da margem
 
-O pinheiro deixa uma passagem de musgo até o poço. A libélula turquesa descansa na pedra e paira perto da água. Ao chegar para beber, o bichinho a espanta e cada gole abre um pequeno anel na corrente.
+Entre as pedras miúdas há uma passagem seca até o poço. A libélula turquesa descansa na pedra e paira perto da água. Ao chegar para beber, o bichinho a espanta e cada gole abre um pequeno anel na corrente. De perto dos lampiões saem os vagalumes.

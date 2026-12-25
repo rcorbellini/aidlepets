@@ -110,8 +110,10 @@ const petScenery = (() => {
     const pool = props.find(o => o.kind === 'pond' && o.approach);
     const stone = props.find(o => o.kind === 'rock');
     if (!pool || !stone) return null;
+    const lamps = props.filter(o => o.kind === 'lamp');
 
     function water(c, t) {
+      mist(c, t);
       const age = t - pool.sippedAt;
       if (!(age >= 0 && age < 12)) return;
       c.save();
@@ -140,7 +142,7 @@ const petScenery = (() => {
       const x = Math.round(pool.x + (stone.x - pool.x) * u + arc * 12 + startled * 9);
       const y = Math.round(pool.y - 4 + (stone.y - 4 - pool.y) * u - 12 * startled);
       const wing = arc > .01 || startled > 0 ? [3, 6, 4, 2][tick % 4] : 5;
-      c.save(); c.translate(x, y);
+      c.save(); c.translate(x, y); c.scale(.5, .5);  // na grade da pintura, miúda perto do lampião
       c.fillStyle = '#162e38'; c.fillRect(-1, -3, 3, 4); c.fillRect(0, 1, 1, 5);
       c.fillStyle = '#41ded0'; c.fillRect(0, -2, 1, 5);
       c.fillStyle = '#98ffff'; c.fillRect(0, 4, 1, 1);
@@ -150,6 +152,34 @@ const petScenery = (() => {
         c.fillStyle = '#7dd6df'; c.fillRect(1, -2, wing, 1); c.fillRect(1, 1, wing-1, 1);
         c.fillStyle = '#edfffa'; c.fillRect(wing-1, -3, 2, 1); c.fillRect(1, -4, 1, 1);
         c.restore();
+      }
+      c.restore();
+      fireflies(c, tick);
+    }
+    // A névoa mora na mata do fundo, atrás do carvalho, e não desce até onde os bichinhos lutam.
+    function mist(c, t) {
+      c.save(); c.fillStyle = '#b9c6da';
+      for (let i = 0; i < 7; i++) {
+        const r = 26 + i % 3 * 9, x = (i * 43 + t * (.1 + i % 2 * .06)) % (188 + 2 * r) - r, y = 18 + i * 4;
+        for (const k of [1, .72, .45]) {
+          c.globalAlpha = .035 + .012 * Math.sin(t / 23 + i);
+          c.beginPath(); c.ellipse(x, y, r * k, 6 * k, 0, 0, Math.PI * 2); c.fill();
+        }
+      }
+      c.restore();
+    }
+    // Os vagalumes rondam os dois lampiões e a beira da mata. O miolo fica livre.
+    function fireflies(c, t) {
+      c.save();
+      for (let i = 0; i < 14; i++) {
+        const home = i < 8 && lamps.length ? lamps[i % lamps.length] : {x: i % 2 ? 22 : 164, y: 118 + i * 9};
+        const a = t / 15 + i * 2.4;
+        const x = Math.round(2 * (home.x + (9 + i % 4 * 3) * Math.cos(a * (.6 + i % 3 * .13)))) / 2;
+        const y = Math.round(2 * (home.y - 9 + (6 + i % 3 * 2) * Math.sin(a * .9))) / 2;
+        const lit = Math.max(0, Math.sin(a * 1.7 + i));
+        c.fillStyle = '#ffe9a0';
+        c.globalAlpha = .25 * lit; c.fillRect(x - .5, y - .5, 2, 2);
+        c.globalAlpha = .25 + .75 * lit; c.fillRect(x, y, 1, 1);
       }
       c.restore();
     }
@@ -642,7 +672,7 @@ const petScenery = (() => {
         floor.beginPath(); floor.moveTo(-rx,-23); floor.lineTo(rx,-28);
         floor.lineTo(rx+44,-5); floor.lineTo(54,33); floor.lineTo(-rx,2);
         floor.closePath(); floor.fill(); floor.restore();
-      } else if (obj.role !== 'railing' && key !== 'dunas' && key !== 'praia') for (const [radius, alpha] of [[1.8, .18], [1, .32]]) {
+      } else if (obj.role !== 'railing' && !plan.shaded && key !== 'dunas' && key !== 'praia') for (const [radius, alpha] of [[1.8, .18], [1, .32]]) {
         floor.fillStyle = 'rgba(16,26,30,' + alpha + ')';
         floor.beginPath(); floor.ellipse(x, y, rx * radius, ry * radius, 0, 0, Math.PI * 2); floor.fill();
       }
@@ -652,7 +682,8 @@ const petScenery = (() => {
       const mask = buffer(Math.ceil(extent(0) * sx) + 1, Math.ceil(extent(1) * sy) + 1);
       mask.scale(sx, sy); mask.translate(x - ax - left / sx, y - ay - top / sy);
       for (const p of obj.parts) part(mask, p, null, 0);
-      return { kind: obj.role, x: x * sx, y: y * sy, r: i * 7, obj, left, top, mask: mask.canvas };
+      return { kind: obj.role, x: x * sx, y: y * sy, r: i * 7, obj, left, top, mask: mask.canvas,
+        approach: obj.approach && [obj.approach[0] * sx, obj.approach[1] * sy], climbHeight: obj.climb };
     });
     for (const {role, point: [x, y], approach} of plan.contacts) {
       props.push({kind: role, x: x * sx, y: y * sy, contact: [x * sx, y * sy],
@@ -784,7 +815,7 @@ const petScenery = (() => {
       c.restore();
       return true;
     }
-    return {props, ground, draw, path, painted, stall, air: forge?.air ?? woods?.air ?? summit?.air ?? cave?.air ?? yard?.air ?? shore?.air};
+    return {props, ground, draw, path, painted, shaded: !!plan.shaded, stall, air: forge?.air ?? woods?.air ?? summit?.air ?? cave?.air ?? yard?.air ?? shore?.air};
   }
   // A Arena também pode estar aberta fora do mapa, inclusive com a animação parada.
   function whenReady(key, redraw) {

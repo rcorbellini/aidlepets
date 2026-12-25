@@ -1,6 +1,6 @@
 """Gera o cenário da página de entrada (a Clareira do Ent de noite) e a imagem de compartilhar, com as peças do Bosque do jogo.
 
-Nada é desenhado de novo: as árvores, as pedras e a relva saem do atlas de `web/scenes/bosque/`, só com a luz da noite por
+Nada é desenhado de novo: as árvores, as pedras e a relva saem do Bosque de 18/12/2026 (no histórico do git), só com a luz da noite por
 cima. Um pixel do arquivo é um pixel do desenho; a página amplia um número inteiro de vezes (`image-rendering: pixelated`).
 
 - `web/landing/bosque-noite.webp`: 1280 × 300, o céu transparente em cima e a relva embaixo.
@@ -11,8 +11,10 @@ cima. Um pixel do arquivo é um pixel do desenho; a página amplia um número in
 
 from __future__ import annotations
 
+import io
 import json
 import random
+import subprocess
 from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw
@@ -20,13 +22,17 @@ from PIL import Image, ImageChops, ImageDraw
 import make_brand
 
 WEB = make_brand.WEB
-BOSQUE = WEB / "scenes" / "bosque"
+# As peças são as do Bosque de 18/12/2026. O lugar mudou de pintura em 25/12/2026 e a capa não: elas vêm do histórico.
+BOSQUE = "3db4a943:cardline/web/scenes/bosque/"
 W, H, FLOOR = 1280, 300, 176  # a relva começa em FLOOR
 
 
 def pieces() -> tuple[dict[str, Image.Image], Image.Image]:
-    plan = json.loads((BOSQUE / json.loads((WEB / "petbundles.js").read_text().split("=", 1)[1].strip(" ;\n"))["bosque"]).read_text())
-    atlas = Image.open(BOSQUE / plan["atlas"]).convert("RGBA")
+    def old(name: str) -> bytes:
+        return subprocess.run(["git", "show", BOSQUE + name], cwd=WEB, check=True, capture_output=True).stdout
+
+    plan = json.loads(old("scene-d55855a231d7f975.json"))
+    atlas = Image.open(io.BytesIO(old(plan["atlas"]))).convert("RGBA")
 
     def cut(name: str) -> Image.Image:
         x, y, w, h = plan["rects"][name]
