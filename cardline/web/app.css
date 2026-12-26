@@ -1492,23 +1492,18 @@ a.petround { text-decoration: none; }
 .petlootrow .petoptname { flex: 1; min-width: 0; }
 .petlootcard .petloot { display: grid; gap: 8px; margin: 14px 0 0; padding: 12px; border-radius: 16px; background: color-mix(in srgb, var(--text) 6%, transparent); }
 .petlootcard .petlootthief { box-shadow: inset 0 0 0 2px #62a834; background: color-mix(in srgb, #62a834 16%, transparent); }
-.petlootcard .petlootthief .petlootrowicons { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px; }
-.petlootcard .petlootthief .petlootrowicons > span { width: auto; max-width: none; }
-.petlootcard .petlootthief .petlootrowicons small { overflow: visible; white-space: normal; text-align: center; }
+.petlootcard .petlootrowicons { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px; }
+.petlootcard .petlootrowicons > span { width: auto; max-width: none; }
+.petlootcard .petlootrowicons small { overflow: visible; white-space: normal; text-align: center; }
 .petloothead { display: flex; align-items: center; gap: 10px; }
 .petloothead .petoptname { min-width: 0; }
 .petlootimg { flex: none; width: 88px; height: 68px; image-rendering: pixelated; }
 .petlootfood { image-rendering: pixelated; }
 .petlootcard .petchestlist { margin: 0; }
-.petlootimg.small { width: 56px; height: 44px; }
-.petlootrowicons small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
-.petlootcard > .petlairloot, .petlootcard > .petchestlist { margin: 12px 0 0; }
 .petlootcard .actions { margin-top: 14px; flex-wrap: wrap; }  /* os botões do baú podem quebrar a linha no celular */
-.petlootfrom { margin: 18px 0 6px; font-size: 15px; }
 .petlootlist li { align-items: center; }
 /* o baú da Reunião dos Filhos (03/12/2026): os três irmãos com o retrato do pino (o X em cima de quem caiu), a parte do
-   dano em barra, o ovo com a chance e o lendário. A coroa do baú passa da linha pequena: a `.tall` cresce para cima */
-.petlootimg.small.tall { height: 54px; }
+   dano em barra, o ovo com a chance e o lendário. */
 .petreulootbros { margin: 0; }
 .petreulootbros .petoptname { display: grid; gap: 3px; }
 .petreulootbros .petoptname b small { color: var(--muted); font-weight: 500; }
@@ -1525,8 +1520,6 @@ a.petround { text-decoration: none; }
 .petreucontrib p { margin: 4px 0; }
 .petreucontrib details.petmore summary { width: fit-content; max-width: 100%; min-height: 44px; margin: 0; }
 .petreucontrib details.petmore summary::before { flex: none; }
-.petlootlist li.petlootfromreunion { display: grid; grid-template-columns: auto minmax(0, 1fr); row-gap: 4px; }
-.petlootfromreunion > .petreucontrib { grid-column: 1 / -1; }
 .petpinbossfig { display: block; margin-bottom: -2px; image-rendering: pixelated; --petring: #ff4a5a;
   filter: drop-shadow(1px 0 0 var(--petring)) drop-shadow(-1px 0 0 var(--petring)) drop-shadow(0 1px 0 var(--petring)) drop-shadow(0 -1px 0 var(--petring)); }
 .petpinbossfig.called { --petring: #ffd24a; }

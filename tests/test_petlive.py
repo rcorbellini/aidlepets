@@ -194,6 +194,7 @@ def test_reunion_report_in_chest_and_diary_with_old_damage_and_support(settings,
         R.seen(con, rv, bia.id, rv["end"])
         for _ in range(2):
             R.record_combat(con, rv["rslot"], bia.id, {"pet": bpid, "taken": 75, "healed": 50, "support": 32, "combos": 1, "falls": 2})
+        petchest.defense(con, ana.id, place, now - 2, level=42, coins=405)
         # Este baú e o relato vieram de uma versão que só registrava dano.
         petchest.reunion(con, ana.id, place, now - 1, {"rslot": rv["rslot"], "coins": 200})
         ref = f"reuniao-relato:{rv['rslot']}"
@@ -209,7 +210,11 @@ def test_reunion_report_in_chest_and_diary_with_old_damage_and_support(settings,
         diary = next(e["contributions"] for e in page.json()["diary"] if "contributions" in e)
         chest = client.post("/api/pet/chests/open", json={"place": place})
         assert chest.status_code == 200
-        assert next(c for c in chest.json()["chests"] if c["kind"] == "reuniao")["contributions"] == diary
+        chests = chest.json()["chests"]
+        assert [(c["kind"], r["n"]) for c in chests for r in c["row"] if r["icon"] == "moeda"] == [
+            ("defesa", 405), ("reuniao", 200),
+        ]
+        assert next(c for c in chests if c["kind"] == "reuniao")["contributions"] == diary
     assert diary == [
         {"name": "Bicho de Ana", "mine": True, "damage": 240, "damage_share": 1, "share": 1, "parts": None, "taken": None, "healed": None,
          "combos": 6, "falls": None},

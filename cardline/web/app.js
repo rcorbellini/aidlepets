@@ -1751,14 +1751,14 @@ function petLootDone() {  // o fim da abertura (ou o toque que pula): a ficha
   PET.loot = null;
   petLootSheet(L.place, L.got);
 }
-function petLootImg(ch, small = false) {  // o desenho do baú na ficha, com o brilho parado (pequeno: só o baú, nas linhas de onde veio)
+function petLootImg(ch) {  // o desenho do baú na ficha, com o brilho parado
   const cv = document.createElement('canvas'), k = cv.getContext('2d'), bag = ch.kind === 'trouxa' || ch.kind === 'liga', arca = ch.kind !== 'defesa' && !bag, fill = (ch.levels || 0) >= 40 ? 2 : (ch.levels || 0) >= 10 ? 1 : 0;
-  const thief = ch.kind === 'ladrao', tall = small && ch.kind === 'reuniao';  // a coroa do baú da Reunião passa da linha pequena: a tela cresce para cima
-  [cv.width, cv.height] = small ? [28, tall ? 27 : 22] : [44, 34];
-  const sp = thief ? petThiefChestArt() : ch.kind === 'liga' ? PET_LOOT_ART.premio(!!ch.trophies?.length) : bag ? PET_LOOT_ART.trouxa() : arca ? PET_LOOT_ART.arca(ch.kind) : PET_LOOT_ART.caixote(fill), fx = cv.width >> 1, fy = cv.height - (small ? 1 : 3);
+  const thief = ch.kind === 'ladrao';
+  cv.width = 44; cv.height = 34;
+  const sp = thief ? petThiefChestArt() : ch.kind === 'liga' ? PET_LOOT_ART.premio(!!ch.trophies?.length) : bag ? PET_LOOT_ART.trouxa() : arca ? PET_LOOT_ART.arca(ch.kind) : PET_LOOT_ART.caixote(fill), fx = cv.width >> 1, fy = cv.height - 3;
   petRcPut(k, sp, fx, fy);
-  if (!small) petLootShine(k, sp, fx, fy, thief ? null : ch.tier, .7, ch.kind === 'liga' ? (ch.trophies?.length ? 5 : 9) : bag ? 9 : arca ? sp.height - 12 : 12, ch.kind === 'liga' ? 5 : bag ? 6 : arca ? 8 : 7, !bag && (arca || !fill));  // a taça brilha da boca
-  return `<img class="petlootimg${small ? ' small' : ''}${tall ? ' tall' : ''}" src="${cv.toDataURL()}" alt="" width="${cv.width * 2}" height="${cv.height * 2}">`;
+  petLootShine(k, sp, fx, fy, thief ? null : ch.tier, .7, ch.kind === 'liga' ? (ch.trophies?.length ? 5 : 9) : bag ? 9 : arca ? sp.height - 12 : 12, ch.kind === 'liga' ? 5 : bag ? 6 : arca ? 8 : 7, !bag && (arca || !fill));  // a taça brilha da boca
+  return `<img class="petlootimg" src="${cv.toDataURL()}" alt="" width="${cv.width * 2}" height="${cv.height * 2}">`;
 }
 // o que virou pó com o baú de itens cheio (a sugestão #49 da caixa): o item que chegou, ou o guardado que saiu para ele entrar
 function petDusted(list) {
@@ -1860,7 +1860,7 @@ function petLootEggHtml(e, extra = '') {  // o bloco aceso do ovo na ficha: o de
   return `<div class="petlootcrystal petlootegg prar prar-${tier}${gold ? ' gold' : ''}"><img class="petlootcrystalimg petlooteggimg" src="${e.art.toDataURL()}" alt="" width="48" height="48">
     <span class="petoptname"><b>${esc(title)}</b><small>${esc([odds, extra].filter(Boolean).join(' · '))}${odds || extra ? '<br>' : ''}${esc(what)}</small></span></div>`;
 }
-function petLootSheet(place, got, selected = null) {  // a ficha do que entrou: um bloco por baú (o caixote primeiro, a arca de melhor prêmio por último)
+function petLootSheet(place, got, selected = null) {  // a ficha do que entrou: um bloco por baú, na ordem de abertura
   const canScrap = g => !petLastSlot(g.kind) && g.pet_id == null;
   const loose = got.flatMap(ch => ch.gear).filter(canScrap);
   selected ??= new Set(loose.map(g => g.id));
@@ -1925,30 +1925,13 @@ function petLootSheet(place, got, selected = null) {  // a ficha do que entrou: 
     return `<section class="petloot${petRar(ch.tier || 'comum')}${ch.kind === 'ladrao' ? ' petlootthief' : ''}"><div class="petloothead">${petLootImg(ch)}<span class="petoptname"><b>${esc(head[0])}</b><small>${esc(head[1])}</small></span></div>
       ${story}${row(ch)}${gear(ch)}${notes(ch)}${crystal(ch)}${eggBlock(ch)}</section>`;
   };
-  const thieves = got.filter(ch => ch.kind === 'ladrao'), rest = got.filter(ch => ch.kind !== 'ladrao');  // o do Ladrão de Presentes tem o bloco dele, em cima, fora da soma
-  const total = got => {  // o que entrou nos baús todos, somado: a fileira, o equipamento (o melhor por último) e o resto
-    const sum = new Map();
-    for (const r of got.flatMap(ch => ch.row)) { const id = `${r.icon || ''}:${r.food || ''}:${r.label}`; sum.set(id, { ...r, n: (sum.get(id)?.n || 0) + r.n }); }
-    const order = ['comum', 'incomum', 'raro', 'epico', 'lendario'], rk = g => order.indexOf(g.rarity) + (petLastSlot(g.kind) ? 9 : 0);
-    const all = { row: [...sum.values()], gear: got.flatMap(ch => ch.gear).sort((a, b) => rk(a) - rk(b)), relics: got.flatMap(ch => ch.relics), looks: got.flatMap(ch => ch.looks),
-      egg: got.find(ch => ch.egg)?.egg, eggs: got.flatMap(ch => petLootEggs(ch).map(e => e.raw)), gone: got.reduce((a, ch) => a + ch.gone, 0), dusted: got.flatMap(ch => ch.dusted || []) };
-    const from = got.map(ch => {
-      const say = ch.kind === 'liga' && ch.night ? [`${ch.night.rank}º de ${ch.night.of}`, ch.night.day] : ch.kind === 'liga' ? [ch.trophies?.length ? `campeã em ${ch.trophies.map(x => x.day).join(', ')}` : plural((ch.days || []).length, 'dia da liga', 'dias da liga'), petLootWhen(ch.at)]
-        : ch.kind === 'trouxa' ? [ch.trip || where, petLootWhen(ch.at)] : ch.kind === 'reuniao' ? [ch.present ? `em ${ch.present} das 3 quedas` : 'em nenhuma queda', ...(ch.egg ? ['o ovo veio'] : []), petLootWhen(ch.at)] : ch.kind === 'defesa' ? [ch.levels ? `do nível ${nint(ch.from)} ao ${nint(ch.to)}` : 'segurando o muro', `desde ${petLootWhen(ch.at)}`]
-        : [`${Math.round((ch.share || 0) * 100)}% da participação`, `${nint(ch.place_rank)}º de ${nint(ch.of)}`, petLootWhen(ch.at)];
-      const top = ch.gear.at(-1);
-      const contribution = ch.kind === 'reuniao' ? petReuContributions(ch.contributions) : '';
-      return `<li${contribution ? ' class="petlootfromreunion"' : ''}>${petLootImg(ch, true)}<span class="petoptname"><b>${esc(ch.kind === 'liga' && ch.night ? 'Noite da Arena' : ch.kind === 'liga' ? (ch.trophies?.length ? 'Taça da Arena' : 'Medalha da liga') : ch.kind === 'trouxa' ? `Trouxinha de ${ch.pet || 'o morador'}` : ch.kind === 'defesa' ? 'Caixote da defesa' : ch.kind === 'reuniao' ? 'Reunião dos Filhos' : `${ch.label}${ch.grade ? ` · grau ${PET_ROMAN[ch.grade] || ch.grade}` : ''}`)}</b>
-        <small>${esc(say.join(' · '))}${top ? ` ${petRarChip(top.rarity, top.rarity_label)}` : ''}</small></span>${contribution}</li>`;
-    }).join('');
-    return `${row(all)}${gear(all)}${notes(all)}${crystal(all)}${got.map(eggBlock).join('')}<h3 class="petlootfrom">De onde veio</h3><ul class="petshoplist petlootlist">${from}</ul>`;
-  };
+  const onlyThieves = got.length > 0 && got.every(ch => ch.kind === 'ladrao');
   const dlg = $('#dlg'), body = $('#dlgbody');
   body.innerHTML = `<div class="editcard petlootcard">
     <button class="iconbtn close" type="button" data-close aria-label="Fechar">✕</button>
-    <h2>${esc(thieves.length && !rest.length ? 'O baú do ladrão' : league ? (cup ? 'A taça da Arena' : got.length > 1 ? 'As medalhas da liga' : 'A medalha da liga') : bags ? `${got.length > 1 ? 'As trouxinhas' : 'A trouxinha'}` : `${got.length > 1 ? 'Os baús' : got[0]?.kind === 'defesa' ? 'O caixote' : 'O espólio'} ${PET_OF[place] || ''}`.trim())}</h2>
+    <h2>${esc(onlyThieves ? 'O baú do ladrão' : league ? (cup ? 'A taça da Arena' : got.length > 1 ? 'As medalhas da liga' : 'A medalha da liga') : bags ? `${got.length > 1 ? 'As trouxinhas' : 'A trouxinha'}` : `${got.length > 1 ? 'Os baús' : got[0]?.kind === 'defesa' ? 'O caixote' : 'O espólio'} ${PET_OF[place] || ''}`.trim())}</h2>
     <p class="kvnote">${league ? `A liga paga os pontos de cada dia (a Arena e os duelos) na manhã seguinte. Já está no seu bolso: ${cup ? 'a taça' : 'a medalha'} só guarda para você ver.` : bags ? 'Já está no seu bolso desde a volta. A trouxinha só guarda para você ver.' : 'Já está no seu bolso desde que entrou. O baú só guarda para você ver.'}</p>
-    ${thieves.map(block).join('')}${rest.length > 1 ? total(rest) : rest.map(block).join('') || (thieves.length ? '' : '<p class="kvnote">O baú já estava vazio.</p>')}
+    ${got.length ? got.map(block).join('') : '<p class="kvnote">O baú já estava vazio.</p>'}
     ${loose.length ? `<p class="kvnote petlootscrapnote" role="alert" hidden></p>` : ''}
     ${got.some(c => c.queen) && S.pet?.pet?.queen_result ? '<div class="actions"><button type="button" class="btn ghost" data-pet-loot-queen>Ver o desfecho da Rainha</button></div>' : ''}
     ${got.some(c => c.egg) && S.pet?.eggs ? '<div class="actions"><button type="button" class="btn" data-pet-loot-hatch>Abrir na chocadeira</button></div>' : ''}
