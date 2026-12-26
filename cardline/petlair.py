@@ -480,8 +480,11 @@ def _summoner(con: sqlite3.Connection, user_id: int, place: str, spec: dict, now
     return row, state
 
 
-def summon(con: sqlite3.Connection, user: auth.User, place: str, tier: int, now: float, use_cake: bool = False) -> dict:
-    """Chama o chefão com a comida do grau. O bolo só é gasto se a pessoa marcou e a comida rara faltar."""
+def summon(con: sqlite3.Connection, user: auth.User, place: str, tier: int, now: float, use_cake: bool = False,
+           only_new: bool = False) -> dict:
+    """Chama o chefão com a comida do grau. O bolo só é gasto se a pessoa marcou e a comida rara faltar. Com
+    `only_new`, a guarda da sugestão #86: se o grau já foi vencido, recusa sem gastar comida (a rechamada pensada
+    como grau novo não vira repetição cara quando o grau cai entre a leitura e o chamado)."""
     spec = bosses().get(place)
     if spec is None:
         raise ValueError("Esse lugar não tem chefão.")
@@ -491,11 +494,11 @@ def summon(con: sqlite3.Connection, user: auth.User, place: str, tier: int, now:
         if not con.in_transaction:
             con.execute("BEGIN IMMEDIATE")  # confere a vaga e a bolsa juntas, inclusive entre dois chamados concorrentes
         row, state = _summoner(con, user.id, place, spec, now)
-        return _summon(con, user, row, state, spec, place, tier, now, use_cake)
+        return _summon(con, user, row, state, spec, place, tier, now, use_cake, only_new)
 
 
 def _summon(con: sqlite3.Connection, user: auth.User, row: sqlite3.Row, state: dict, spec: dict,
-            place: str, tier: int, now: float, use_cake: bool) -> dict:
+            place: str, tier: int, now: float, use_cake: bool, only_new: bool = False) -> dict:
     from . import petrupture
     if petrupture.reserved(con, now, now + STAY, place):
         raise pet.Limit("A Grande Ruptura reserva este lugar. Chame o Covil depois que a frente fechar.")
@@ -510,6 +513,9 @@ def _summon(con: sqlite3.Connection, user: auth.User, row: sqlite3.Row, state: d
         raise pet.Limit(f"O salto vai até {JUMP} graus acima do seu melhor: até o grau {roman(best + JUMP)}.")
     if tier < 1:
         raise pet.Limit(f"Vença o grau {roman(max(1, best))} antes.")
+    if only_new and tier <= best:
+        raise pet.Limit(f"O grau {roman(tier)} já foi vencido. Seu melhor é o {roman(best)}. Nenhuma comida foi gasta. "
+                        f"Chame o grau {roman(best + 1)} para subir ou omita only_new para repetir pelo custo inteiro.")
     up = petdefense.called_at(con, place, now)
     # Outro chamado pode ter gravado primeiro usando um horário posterior ao desta requisição.
     overlapping = con.execute("SELECT 1 FROM pet_bosses WHERE place = ? AND owner IS NOT NULL AND tier > 0"

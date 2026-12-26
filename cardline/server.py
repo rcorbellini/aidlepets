@@ -304,6 +304,7 @@ class PetLair(BaseModel):
     place: str  # o lugar do chefão (o seu precisa estar lá)
     tier: int  # o grau, até o limite de salto acima do melhor
     use_cake: bool = False  # permite usar Bolos de festa para cobrir as raras que faltarem
+    only_new: bool = False  # a guarda do #86: recusa sem gastar se o grau já foi vencido
 
 
 class PetCall(BaseModel):
@@ -980,7 +981,7 @@ def create_app(settings: Settings) -> FastAPI:
     def pet_lair_fight(body: PetLair):
         """Chama o chefão do lugar onde o seu está, no grau escolhido: ele chega no campo e fica uma hora; devolve a tela de novo."""
         c = con()
-        result = pet_call(pet_lair_mod.summon, c, viewer().user, body.place, body.tier, time.time(), body.use_cake)
+        result = pet_call(pet_lair_mod.summon, c, viewer().user, body.place, body.tier, time.time(), body.use_cake, body.only_new)
         return pet_mod.view(c, me(), viewer().user) | {"result": result}
 
     @app.post("/api/pet/reuniao/foco")
