@@ -41,7 +41,7 @@ def test_the_showcase_is_open_and_never_says_whose_pet_it_is(site):
     r = client.get("/api/pet/vitrine")
     assert r.status_code == 200 and names(client) == ["BichoBia", "BichoAna", "BichoCaio"]
     assert "Sobrenome" not in r.text and "@" not in r.text and "handle" not in r.text and "owner" not in r.text
-    assert r.json()["totals"]["pets"] == 3 and len(r.json()["week"]) == 3
+    assert r.json()["totals"]["pets"] == 3 and len(r.json()["week"]) == 4
     assert client.get("/api/pet").status_code == 401  # só ela é aberta
 
 

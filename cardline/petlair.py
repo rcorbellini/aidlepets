@@ -83,6 +83,8 @@ WEEK_BASE = .2
 # bateu, o mesmo que o Golem 141 pagou com 100%. Agora a parte fixa vale estar lá e o resto vem de bater (`cut`): as
 # quantidades e todas as chances (o item e o bônus da semana) vezes ela
 SHARE_FIXED = .5
+# Só na fuga de um grau novo. O teto é uma parte do pó da vitória individual no grau chamado.
+ESCAPE_PART = .5
 X_LEVEL = FIRST + BASE_STEP * (TIERS - 1)  # o nível do X de antes (1.050): o objetivo da vida
 ROUNDS = 18  # a vida do grau: tantas rodadas (meia hora) do dano de quem segura o muro no nível dele, sozinho
 SIEGE_K = 16.0  # o dano de uma rodada no chefão, em vidas de monstrinho do nível do muro de quem bate (a mediana dos bichinhos ativos, 23/11/2026)
@@ -480,8 +482,11 @@ def _summoner(con: sqlite3.Connection, user_id: int, place: str, spec: dict, now
     return row, state
 
 
-def summon(con: sqlite3.Connection, user: auth.User, place: str, tier: int, now: float, use_cake: bool = False) -> dict:
-    """Chama o chefão com a comida do grau. O bolo só é gasto se a pessoa marcou e a comida rara faltar."""
+def summon(con: sqlite3.Connection, user: auth.User, place: str, tier: int, now: float, use_cake: bool = False,
+           only_new: bool = False) -> dict:
+    """Chama o chefão com a comida do grau. O bolo só é gasto se a pessoa marcou e a comida rara faltar. Com
+    `only_new`, a guarda da sugestão #86: se o grau já foi vencido, recusa sem gastar comida (a rechamada pensada
+    como grau novo não vira repetição cara quando o grau cai entre a leitura e o chamado)."""
     spec = bosses().get(place)
     if spec is None:
         raise ValueError("Esse lugar não tem chefão.")
@@ -491,11 +496,11 @@ def summon(con: sqlite3.Connection, user: auth.User, place: str, tier: int, now:
         if not con.in_transaction:
             con.execute("BEGIN IMMEDIATE")  # confere a vaga e a bolsa juntas, inclusive entre dois chamados concorrentes
         row, state = _summoner(con, user.id, place, spec, now)
-        return _summon(con, user, row, state, spec, place, tier, now, use_cake)
+        return _summon(con, user, row, state, spec, place, tier, now, use_cake, only_new)
 
 
 def _summon(con: sqlite3.Connection, user: auth.User, row: sqlite3.Row, state: dict, spec: dict,
-            place: str, tier: int, now: float, use_cake: bool) -> dict:
+            place: str, tier: int, now: float, use_cake: bool, only_new: bool = False) -> dict:
     from . import petrupture
     if petrupture.reserved(con, now, now + STAY, place):
         raise pet.Limit("A Grande Ruptura reserva este lugar. Chame o Covil depois que a frente fechar.")
@@ -510,6 +515,9 @@ def _summon(con: sqlite3.Connection, user: auth.User, row: sqlite3.Row, state: d
         raise pet.Limit(f"O salto vai até {JUMP} graus acima do seu melhor: até o grau {roman(best + JUMP)}.")
     if tier < 1:
         raise pet.Limit(f"Vença o grau {roman(max(1, best))} antes.")
+    if only_new and tier <= best:
+        raise pet.Limit(f"O grau {roman(tier)} já foi vencido. Seu melhor é o {roman(best)}. Nenhuma comida foi gasta. "
+                        f"Chame o grau {roman(best + 1)} para subir ou omita only_new para repetir pelo custo inteiro.")
     up = petdefense.called_at(con, place, now)
     # Outro chamado pode ter gravado primeiro usando um horário posterior ao desta requisição.
     overlapping = con.execute("SELECT 1 FROM pet_bosses WHERE place = ? AND owner IS NOT NULL AND tier > 0"
@@ -796,6 +804,30 @@ def queen_view(con: sqlite3.Connection, user_id: int, here: str, now: float) -> 
             "legend": [{"key": k, "label": petgear.RELICS[k]["label"], "build": petgear.RELICS[k]["build"], "text": petgear.RELICS[k]["text"]}
                        for k in petgear.LEGEND_RELICS],
             "up": up is not None and up["tier"] == 0}
+
+
+def escape_po(tier: int, damage: float, hp_max: float) -> int:
+    """Só o dano de quem chamou conta. A parte fixa da vitória não entra na fuga."""
+    full = po(tier) * NEW_PART
+    fraction = min(1.0, max(0.0, damage / hp_max))
+    return min(round(full * ESCAPE_PART * fraction), int(round(full) * ESCAPE_PART))
+
+
+def settle_escape(con: sqlite3.Connection, row: sqlite3.Row, hit: sqlite3.Row, text: str, now: float) -> None:
+    """Registra a fuga. A linha única do diário reserva a semana só quando há pó a pagar."""
+    user_id, place, tier = row["user_id"], hit["place"], hit["tier"]
+    if hit["owner"] == user_id:
+        end = datetime.fromisoformat(hit["ends_at"]).timestamp()
+        best = _row(con, user_id, bosses()[place]["key"])["best"]
+        damage = min(hit["dmg"] or 0, hit["hp_max"] - hit["hp"])
+        dust = escape_po(tier, damage, hit["hp_max"])
+        if dust and tier > _best_defeated(con, user_id, place, best, end):
+            ref = f"covil:fuga:{place}:{tier}:{week(end)}"
+            message = f"{text} {row['name']} ganhou {dust} de pó de forja pelo dano que causou."
+            if pet._event(con, row, "boss", message, now, ref=ref):
+                petgear.give(con, user_id, "po", dust, "covil:fuga")
+                return
+    pet._event(con, row, "boss", text, now)
 
 
 def help_po(tier: int, share: float) -> int:

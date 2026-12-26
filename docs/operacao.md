@@ -68,7 +68,7 @@ depois de apontar para a cópia nova do commit. Logos e ícones (`/brand/`, `ico
 
 ## Publicar pela issue
 
-Na instalação isolada, os passos 3 e 4 acima (a cópia do commit, a suíte e o contrato nela, a fila, o backup do esquema
+Na instalação isolada, os passos 3 e 4 acima (a cópia do commit, a validação dos testes e do contrato, a fila, o backup do esquema
 e o reinício) estão em `deploy/publicar.sh`. A esteira "Publicar" (`.github/workflows/publicar.yml`) roda esse script
 com o último commit da main quando o rcorbellini abre uma issue com o título começando por `[publicar]` (ou com a
 etiqueta `publicar`). Depois ela comenta o resultado na issue e a fecha. O corpo da issue não é lido.
@@ -84,6 +84,11 @@ etiqueta `publicar`). Depois ela comenta o resultado na issue e a fecha. O corpo
   runner; confira com `deploy/runner-guard.sh --conferir` e uma publicação. Cada publicação confere a trava instalada
   contra a da main e avisa na issue quando ela falta ou ficou para trás. O teste `tests/test_ci_seguranca.py` confere que nenhuma outra esteira pede o runner,
   e a pasta `deploy/` é área do dono no CODEOWNERS (o check "Aprovação do dono" pede a etiqueta).
+- **Testes da publicação:** no PR, a bateria de evento e chefões roda em quatro partes. O check Testes reúne todas
+  as partes e as demais baterias. Na publicação pela issue, antes da troca, a esteira procura o check Testes do push
+  na main para o SHA exato do checkout. Espera até dez minutos se estiver rodando. Se passou, confere as dependências
+  da casa pelo lock e o OpenAPI na cópia; se falhou, interrompe a publicação. Sem confirmação (por exemplo, um push
+  cancelado), roda a suíte inteira na cópia. A publicação manual e o ensaio também rodam a suíte inteira.
 - **Na mão:** `deploy/publicar.sh <commit> --ensaio` faz a cópia, os testes, a fila e o esquema numa pasta temporária,
   sem trocar nada. Sem `--ensaio`, publica.
 - **Se falhar depois da troca,** o script volta para a cópia anterior e a issue diz em que versão a produção ficou.
@@ -101,7 +106,7 @@ etiqueta `publicar`). Depois ela comenta o resultado na issue e a fecha. O corpo
   muda, e lá a versão é `main`. O PR sem o campo, ou editado depois do merge por quem não é o dono, fica de fora, e a issue
   avisa. Publicar na mão, sem o `AIDLEPETS_MUDANCAS`, deixa os PRs para o changelog da próxima.
 - **As dependências:** a cópia usa o `.venv` de `~/aidlepets`. Se o `uv.lock` mudou, rode `git pull --ff-only` e `uv sync`
-  em `~/aidlepets` antes de pedir a publicação. A suíte da cópia acusa um pacote faltando.
+  em `~/aidlepets` antes de pedir a publicação. A conferência das dependências ou a suíte da cópia acusa um pacote faltando.
 
 ## O aidlepets na produção
 
@@ -246,3 +251,43 @@ Para medir as tabelas e seus índices, rode `uv run python scripts/saude_banco.p
 Use `--integridade` fora do pico para conferir também as árvores e chaves estrangeiras.
 O relatório usa SQLite com dbstat e abre só para leitura. Uma leitura demorada pode reter páginas no WAL.
 Para tabelas ou índices novos, suba a versão do esquema. Uma conexão na versão atual já não repassa o DDL.
+
+#### Quem segura a escrita
+
+O resumo de cinco minutos inclui as transações encerradas (`transactions`), as de pelo menos
+100 ms (`held_100ms`), a maior duração (`max_held_ms`), as falhas de disputa (`busy`) e a origem
+da transação em curso (`writer`, `held_ms`). Use os eventos com horário para cruzar uma ocorrência.
+
+- `sqlite_wait` indica onde a operação falhou (`site`) e a transação observada no processo no instante
+  do erro (`writer`). `wait_ms` inclui a execução do comando. Um escritor externo não aparece aqui.
+- `sqlite_slow` indica uma operação de escrita que levou pelo menos 100 ms, incluindo espera.
+- `sqlite_transaction` registra as transações longas e as que chegaram ao fechamento da conexão
+  sem commit ou rollback explícito. O tempo começa ao retornar a primeira escrita ou BEGIN IMMEDIATE.
+  O endereço no código é o módulo, a função e a linha. Não se registra o texto SQL nem seus valores.
+
+O diagnóstico cobre execute, executemany e executescript da conexão do jogo. Não mede comandos de
+cursores avulsos, nem outras aplicações. Os contadores são do processo. Uma falha pode aparecer
+também em sqlite_error e no traceback. Conte uma vez por sqlite_wait.
+
+### Observação da API por 72 horas
+
+A primeira inicialização fora de `--ensaio` cria `data/observacao-72h.inicio`. A data desse arquivo
+fixa a janela, inclusive entre publicações. Não o remova. O evento `trial_window` informa o fim em
+segundos Unix. O servidor descarta o arquivo de amostras sete dias após o início, na próxima
+verificação (a cada cinco segundos enquanto estiver no ar). O marcador fica para não reiniciar a coleta.
+
+Rode `uv run python scripts/observacao_api.py --detalhar` antes do descarte. O arquivo local
+`data/observacao-72h.jsonl` traz horário de entrada, método, molde da rota (ou ? antes do roteamento),
+origem, código temporário da conta, tempo até os cabeçalhos em ms, status e motivos simulados.
+Os picos usam segundos e minutos de relógio. Erros incluem 4xx e 5xx. O SSE entra ao fechar.
+O código da conta e os saldos mudam a cada reinício. A sessão e os tokens da mesma pessoa compartilham
+o saldo. A conta visitada não paga pelo visitante. Rotas públicas e recusas sem identidade entram
+como anônimas pelo endereço informado pelo servidor ASGI, que pode agrupar usuários atrás de proxy.
+O endereço não sai no log. A fila comporta 8.192 amostras e o arquivo tem teto de 128 MiB.
+Confira os eventos `trial_overflow`, `trial_full`, `trial_unavailable` e `trial_write_error` antes de interpretar picos.
+
+Não há bloqueio novo. A simulação usa reposição contínua por minuto e capacidade de rajada de
+120/30 para leituras, 60/20 para escritas, 30/10 para cada consulta de bichinho, defesa ou covil,
+15/5 para o treinador e 60/20 para anônimos. A quarta conexão simultânea ao vivo também é marcada.
+O chat conserva seu limite real. Na análise, separe a página dos tokens para dimensionar a reserva da
+página e confira os 429 reais à parte. Não há ativação automática ao final.

@@ -3,6 +3,7 @@ dela, sem os poderes do administrador, e para de valer na hora em que vence ou �
 
 import json
 import sqlite3
+import time
 
 import pytest
 from fastapi.testclient import TestClient
@@ -345,3 +346,62 @@ def test_the_admin_pauses_the_test_bots_and_a_bot_token_reads_the_signal(world, 
     client.cookies.clear()
     assert client.get("/api/bots/estado", headers=bearer(bot)).json() == {"pausado": False}
     assert client.get("/api/bots/estado").status_code == 401  # sem token nem sessão, não lê
+
+
+def test_failed_trip_does_not_keep_the_writer_until_garbage_collection(world, monkeypatch):
+    """A chegada já escreveu a defesa quando a sala falha. O traceback ainda está vivo na próxima escrita."""
+    from cardline import petlive
+
+    client, con, _, friend = world
+    token = create(client, con, friend)["token"]
+    petmod.hatch(con, friend.id, None, "Folha")
+    monkeypatch.setattr(petmod, "will", lambda state: 0.0)
+
+    def fail(connection, *args, **kwargs):
+        assert connection.in_transaction
+        raise RuntimeError("Sala indisponível")
+
+    monkeypatch.setattr(petlive, "join", fail)
+    with pytest.raises(RuntimeError, match="Sala indisponível") as error:
+        client.post("/api/pet/act", headers=bearer(token), json={"action": "ir", "arg": "praca"})
+    assert error.traceback
+    con.execute("PRAGMA busy_timeout=0")
+    with con:
+        con.execute("BEGIN IMMEDIATE")
+        assert not con.execute("SELECT 1 FROM pet_defense WHERE user_id=?", (friend.id,)).fetchone()
+
+
+def test_gem_swap_typos_never_spend_count_or_break_the_item(world, monkeypatch):
+    from cardline import petgear
+
+    client, con, _, user = world
+    headers = bearer(create(client, con, user)["token"])
+    pid = petmod.hatch(con, user.id, None, "Musgo")
+    with con:
+        bag = {petmod.RARE_OF["brasa"]: 100}
+        con.execute("UPDATE pets SET state = json_set(state, '$.coins', 100000, '$.items', json(?)) WHERE id = ?", (json.dumps(bag), pid))
+        petgear.give(con, user.id, "cristal", 20)
+        petgear.give(con, user.id, "pedra", 30)
+        item = petgear.uniquify({"kind": "luvas", "shape": 0, "rarity": "lendario", "level": 50, "element": None, "seed": 3})
+        gid = petgear.add(con, user.id, item | {"element": "brasa"}, "teste", time.time())
+
+    def snapshot():
+        state = json.loads(con.execute("SELECT state FROM pets WHERE id = ?", (pid,)).fetchone()[0])
+        return state["coins"], state["items"], petgear.mats(con, user.id), dict(petgear.own(con, user.id, gid))
+
+    def swap(suffix):
+        return client.post("/api/pet/act", json={"action": "trocar_pedra", "arg": f"{gid}{suffix}"}, headers=headers)
+
+    monkeypatch.setattr(petgear, "ROLL", lambda: pytest.fail("Um argumento inválido nunca deve sortear a pedra."))
+    for tries in (0, petgear.GEM_SURE - 1):
+        with con:
+            con.execute("UPDATE pet_gear SET fails = ? WHERE id = ?", (json.dumps({"pedra": tries, "14": 3}), gid))
+        before = snapshot()
+        for suffix in (":maré", ":protegerr", ":", ":proteger:mare", ":mare ", ":MARE", ":mare" if not tries else ":brasa"):
+            response = swap(suffix)
+            assert response.status_code == 400, (suffix, response.text)
+            assert snapshot() == before
+
+    assert swap(":mare").status_code == 200
+    assert petgear.own(con, user.id, gid)["element"] == "mare"
+    assert petgear.mats(con, user.id)["pedra"] == 30

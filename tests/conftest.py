@@ -12,13 +12,19 @@ def pytest_addoption(parser):
                      help="roda só os testes desta bateria (tests/baterias.py); `todas` só lista quantos caem em cada")
 
 
+    parser.addoption("--parte-bateria", help="parte da bateria no formato N/T (N começa em 1)")
+
+
 def pytest_configure(config):
     config.addinivalue_line("markers", "contas: usa o login de verdade (sem entrar automaticamente)")
 
 
 def pytest_collection_modifyitems(config, items):
-    # a esteira roda uma bateria por passo: cada teste cai em uma só, e a soma das baterias é a suíte inteira
+    # Cada teste cai em uma só bateria; as partes de uma bateria também cobrem os testes uma vez só.
     wanted = config.getoption("--bateria")
+    part = config.getoption("--parte-bateria")
+    if part and (not wanted or wanted == "todas"):
+        raise pytest.UsageError("--parte-bateria exige uma bateria específica")
     if not wanted:
         return
     if wanted == "todas":
@@ -32,7 +38,18 @@ def pytest_collection_modifyitems(config, items):
         items.clear()
         return
     keep = [item for item in items if battery_of(item.nodeid) == wanted]
-    config.hook.pytest_deselected(items=[item for item in items if battery_of(item.nodeid) != wanted])
+    if part:
+        try:
+            index, total = map(int, part.split("/"))
+            if not 1 <= index <= total:
+                raise ValueError
+        except ValueError:
+            raise pytest.UsageError("--parte-bateria deve ser N/T, com 1 <= N <= T") from None
+        # A mesma coleta em cada job, ordenada pelo identificador, dá partes disjuntas e cobre a bateria toda.
+        selected = set(sorted(item.nodeid for item in keep)[index - 1::total])
+        keep = [item for item in keep if item.nodeid in selected]
+    kept = set(keep)
+    config.hook.pytest_deselected(items=[item for item in items if item not in kept])
     items[:] = keep
 
 

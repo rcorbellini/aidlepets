@@ -1,4 +1,4 @@
-# A esteira da main: todo PR para a main roda a suíte inteira, uma bateria por check, e só entra com tudo verde (a proteção
+# A esteira da main: todo PR para a main roda a suíte inteira, uma bateria por check (evento em quatro partes), e só entra com tudo verde (a proteção
 # da main pede o check "Testes", que só fica verde com todas as baterias verdes). Cada check escreve o resultado dele no
 # resumo da execução. As réguas do jogo (o triângulo, a defesa, o covil, os chefões, o jeito de cada chefão, a Grande Ruptura e a
 # economia) são checks, com a main de antes contra o PR; elas só informam. As baterias são as de `tests/baterias.py`; na máquina,
@@ -68,7 +68,10 @@ jobs:
         include:
           - { chave: numeros,  titulo: "Números do jogo: a fotografia do balanceamento, da economia, da ficha, dos prêmios, dos recursos, dos eventos e dos efeitos" }
           - { chave: covil,    titulo: "Covil: o grau, o chamado, a comida, o salto e o prêmio" }
-          - { chave: evento,   titulo: "Evento e chefões: o evento, a Reunião, a Rainha, o berrante e a Grande Ruptura" }
+          - { chave: evento, titulo: "Evento e chefões (1/4)", parte: "1/4" }
+          - { chave: evento, titulo: "Evento e chefões (2/4)", parte: "2/4" }
+          - { chave: evento, titulo: "Evento e chefões (3/4)", parte: "3/4" }
+          - { chave: evento, titulo: "Evento e chefões (4/4)", parte: "4/4" }
           - { chave: arena,    titulo: "Arena: o ritmo, o alcance, a garra, as alianças, o suporte e a Noite" }
           - { chave: defesa,   titulo: "Defesa: o muro, as levas, o forte, a sobrevivência e a caça" }
           - { chave: economia, titulo: "Economia: a entrada e a saída de moedas, pó, itens e prêmios" }
@@ -83,7 +86,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/preparar
       - name: "Rodar a bateria: ${{ matrix.titulo }}"
-        run: uv run python scripts/ci/bateria.py ${{ matrix.chave }}
+        run: uv run python scripts/ci/bateria.py ${{ matrix.chave }} ${{ matrix.parte && format('-- --parte-bateria {0}', matrix.parte) || '' }}
 
   regua:
     name: "Régua · ${{ matrix.titulo }}"

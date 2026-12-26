@@ -13,7 +13,7 @@ Os pontos:
   o que entra na arca (as moedas, a experiência, o pó, os fragmentos, a pedra, o item, a relíquia, o ovo) e na bolsa;
 - o covil, a tabela do grau (`petlair.prize`, com a parte do grau novo) e o pó de quem ajuda (`petlair.help_po`);
 - a Rainha da Reunião, para cada parte do dano (`petreunion._queen_pay`, com a conta no recorde de três níveis de defesa);
-- a Noite da Arena (`petnoite.prize`) e a liga (`petleague.prize`);
+- a Noite da Arena (`petnoite.prize`), o Torneio dos Trios (`pettrios.prize`) e a liga (`petleague.prize`);
 - o chefão de evento, para quem bateu, pelo recorde da conta no lugar e pela parte do dano (`petdefense.event_prize`).
 """
 
@@ -125,13 +125,14 @@ def reunion_queen() -> dict:
 def night_and_league() -> dict:
     from ci_norm import norm
 
-    from cardline import petleague, petnoite
+    from cardline import petleague, petnoite, pettrios
 
     out = {}
     for grade in (1, 60, 141):
         for share in SHARES:
             for defense in (0.0, 5_000.0):
                 out[f"Noite · grau {grade} · {round(share * 100)}% · defesa {int(defense)}"] = norm(petnoite.prize(share, grade, defense))
+            out[f"Torneio dos Trios · grau {grade} · {round(share * 100)}%"] = norm(pettrios.prize(share, grade))
     for n in (0, 3, petleague.CAP):
         for arena in (0, 5):
             out[f"liga · {n} pontos · {arena} da Arena"] = norm(petleague.prize(n, arena))

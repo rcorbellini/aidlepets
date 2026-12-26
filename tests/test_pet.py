@@ -9572,8 +9572,50 @@ def test_the_forge_guarantee_keeps_the_average_cost_and_ends_the_bad_luck():
             mean += alive
         assert mean == pytest.approx((1 - p) / p, rel=.01)
     assert petgear.chance(6, 50) == petgear.REFINE_CHANCE[6] and petgear.sure_at(6) is None  # antes do +10, nada muda
-    unique = petgear.uniquify({"kind": "luvas", "shape": 0, "rarity": "lendario", "level": 50, "element": None, "seed": 3})
-    assert petgear.gem_info(unique)["chance"] == petgear.REFINE_CHANCE[10]  # a troca de pedra não muda
+
+
+def test_the_gem_guarantee_keeps_the_average_cost_and_ends_the_bad_luck():
+    """A garantia da troca de pedra (24/12/2026, a sugestão #83): chegar a uma pedra escolhida custa, na média, o mesmo que
+    antes (50% de encaixar, uma em cinco: 10 tentativas), e o azar tem fim."""
+    miss = 1 - petgear.GEM_CHANCE / (len(petgear.GEMS) - 1)
+    mean = sum(miss ** k for k in range(petgear.GEM_SURE))
+    assert mean == pytest.approx(10, rel=.02)
+
+
+def test_the_gem_swap_counts_the_tries_and_the_sure_one_lets_you_choose(settings, people, monkeypatch):
+    """O item conta toda tentativa, a que falha e a que encaixa; na certa, a pessoa escolhe, sem gastar a proteção, e a conta
+    zera. Pedir a pedra antes da hora, ou não pedir na hora, não gasta nada. A conta do refino, no mesmo campo, fica."""
+    con, boss, *_ = people
+    gota = pet.hatch(con, boss.id, None, "Gota", now=T0)
+    patch_state(con, gota, coins=10 ** 9, items={f: 10 ** 4 for f in pet.RARE_OF.values()})
+    with con:
+        petgear.give(con, boss.id, "cristal", 1000)
+        petgear.give(con, boss.id, "pedra", 1000)
+        item = petgear.uniquify({"kind": "luvas", "shape": 0, "rarity": "lendario", "level": 50, "element": None, "seed": 3})
+        gid = petgear.add(con, boss.id, item | {"element": "brasa"}, "teste", T0)
+        con.execute("UPDATE pet_gear SET fails = ? WHERE id = ?", (json.dumps({"14": 3}), gid))
+    item = lambda: petgear.own(con, boss.id, gid)  # noqa: E731
+    with pytest.raises(ValueError, match="só se escolhe"):
+        pet.act(con, boss.id, "trocar_pedra", f"{gid}:mare", now=T0 + 1)
+    assert petgear.mats(con, boss.id)["cristal"] == 1000 and petgear.gem_info(item())["tries"] == 0
+    rolls = iter((0.0, 0.0))  # a primeira encaixa uma pedra qualquer: também conta
+    monkeypatch.setattr(petgear, "ROLL", lambda: next(rolls, .99))
+    for k in range(petgear.GEM_SURE - 1):
+        info = petgear.gem_info(item())
+        assert info["tries"] == k and not info["sure"] and info["chance"] == petgear.GEM_CHANCE
+        pet.act(con, boss.id, "trocar_pedra", f"{gid}:proteger", now=T0 + 2)
+    info, before = petgear.gem_info(item()), petgear.mats(con, boss.id)
+    assert info["sure"] and info["chance"] == 1 and info["break"] == 0
+    for arg in (str(gid), f"{gid}:proteger", f"{gid}:{item()['element']}"):  # sem a escolha, ou a pedra que ele já tem
+        with pytest.raises(ValueError, match="escolha a pedra"):
+            pet.act(con, boss.id, "trocar_pedra", arg, now=T0 + 3)
+    assert petgear.mats(con, boss.id) == before
+    want = info["pool"][-1]
+    pet.act(con, boss.id, "trocar_pedra", f"{gid}:{want}", now=T0 + 4)
+    after = petgear.mats(con, boss.id)
+    assert item()["element"] == want and after["pedra"] == before["pedra"]
+    assert after["cristal"] == before["cristal"] - petgear.GEM_CRYSTALS
+    assert petgear.gem_info(item())["tries"] == 0 and petgear.fails_of(item()) == {"14": 3}
 
 
 def test_the_forge_remembers_the_fails_of_each_step_and_logs_every_try(settings, people, monkeypatch):

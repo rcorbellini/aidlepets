@@ -2,7 +2,7 @@
 # Publica um commit do aidlepets na produção (aidlepets.com, porta 8001), pela rotina da versão isolada (`docs/operacao.md`):
 #   1. extrai o commit em ~/aidlepets-releases/<commit> (`git archive`, da pasta onde o script roda) e
 #      confere se ele abre com a configuração da casa (o cardline.toml e o data/config.toml): se não abre, para aqui;
-#   2. roda a suíte DENTRO da cópia e confere o contrato das automações (`scripts/openapi_bichinho.py --conferir`);
+#   2. confere o check da main ou roda a suíte DENTRO da cópia e confere o contrato das automações (`scripts/openapi_bichinho.py --conferir`);
 #      e grava na cópia as versões do manual, do contrato e do equilíbrio e o changelog dos PRs (`scripts/ci/carimbar.py`);
 #   3. espera a fila (`runs` e `jobs`) esvaziar: reiniciar no meio de uma pipeline a deixa interrompida;
 #   4. se o SCHEMA_VERSION subiu, faz o backup do banco pela API do SQLite em data/cardline-antes-v<N>.db;
@@ -104,7 +104,13 @@ passo "2. Testes e contrato das automações na cópia"
   cd "$DEST"
   # em UTC, como as baterias da esteira (ubuntu-latest): a fotografia dos números guarda datas, e no fuso da máquina
   # (-03) elas saem diferentes e a suíte falha sem nada ter mudado
-  TZ=UTC PYTHONPATH="$DEST" PYTHONSAFEPATH=1 "$PY" -m pytest -q -p no:cacheprovider
+  if [ -z "$ENSAIO" ] && [ "${AIDLEPETS_CI_TESTADO:-}" = "$SHA" ]; then
+    # O check Testes da main já rodou a suíte deste SHA. A instalação da casa ainda precisa ter as versões do lock.
+    UV_PROJECT_ENVIRONMENT="$CASA/.venv" uv sync --check --locked --no-install-project --inexact --offline
+    echo "Suíte confirmada no GitHub para $SHA; dependências da casa conferidas."
+  else
+    TZ=UTC PYTHONPATH="$DEST" PYTHONSAFEPATH=1 "$PY" -m pytest -q -p no:cacheprovider
+  fi
   PYTHONPATH="$DEST" PYTHONSAFEPATH=1 "$PY" scripts/openapi_bichinho.py --conferir
 )
 

@@ -11,6 +11,7 @@ Nada aqui é regra nova: a agenda só lê os lugares em que o jogo já procura c
 - os chamados no covil e a Rainha das Doze: as linhas de `pet_bosses` com dono que estão no campo;
 - a Reunião dos Filhos: `petreunion.next_start` e `spec`;
 - a Noite da Arena: `petnoite.nights`;
+- o Torneio dos Trios: `pettrios.days`, da primeira à última rodada;
 - a Hora dos Chefes: `pethora.hours`, com a vida de cada um dos chefões dela;
 - a Semana do Natal: `petnatal.days`, um item por dia;
 - as sessões do painel do administrador (`petsessions`): vêm com `experimental` e a potência, que muda a luta.
@@ -26,13 +27,13 @@ from __future__ import annotations
 import json
 import sqlite3
 
-from . import auth, feed, pet, petdefense, pethora, petnatal, petnoite, petreunion, petsessions
+from . import auth, feed, pet, petdefense, pethora, petnatal, petnoite, petreunion, petsessions, pettrios
 
 HORIZON = 7 * 86400.0  # até onde a agenda olha para a frente
 EXPERIMENTAL = ("Sessão experimental: a equipe está testando esta luta para validar o jogo. A potência pode deixar o "
                 "chefão mais forte ou mais fraco que o de sempre, e o prêmio sai igual, pela participação.")
 KINDS = {"evento": "Chefão de evento", "trombeta": petsessions.HORN_LABEL, "covil": "Chamado no covil", "rainha": "Rainha das Doze", "reuniao": "Reunião dos Filhos",
-         "arena": "Noite da Arena", "hora": pethora.LABEL, petnatal.KIND: petnatal.LABEL}
+         "arena": "Noite da Arena", "hora": pethora.LABEL, petnatal.KIND: petnatal.LABEL, pettrios.KIND: pettrios.LABEL}
 
 
 def _place(key: str) -> dict:
@@ -129,6 +130,7 @@ def now_items(con: sqlite3.Connection, now: float, viewer: auth.User | None = No
     if night is not None:
         s = _sessions("arena").get(night["session"]) if night["session"] else None
         out.append(_item("arena", night["start"], night["end"], now, pet.ARENA, s))
+    out += [_item(pettrios.KIND, a, b, now, pet.ARENA) for a, b in pettrios.days(now, now + 1) if a <= now]
     for r in con.execute("SELECT slot, place, owner, tier, t0, t1 FROM pet_bosses WHERE (owner IS NOT NULL OR tier = 0) AND t0 <= ? AND t1 > ?"
                          " AND (done IS NULL OR done > ?) ORDER BY t0", (now, now, now)):
         if r["tier"] == 0:  # a Rainha das Doze: a do painel ou a chamada com as doze relíquias
@@ -177,6 +179,7 @@ def next_items(now: float, horizon: float = HORIZON, con: sqlite3.Connection | N
                              bosses=[{"key": b["key"], "label": b["label"], "place": b["place"], "place_label": pet.PLACES[b["place"]]["label"]}
                                      for b in pethora.bosses(h)], where="em todos os lugares", place_label="Todos os lugares"))
     out += [_natal(a, b, now) for a, b in petnatal.days(now, t1) if a > now]  # um por dia
+    out += [_item(pettrios.KIND, a, b, now, pet.ARENA) for a, b in pettrios.days(now, t1) if a > now]
     arenas = _sessions("arena")
     for n in petnoite.nights(now, t1):
         if n["start"] > now:

@@ -281,7 +281,7 @@ REFINE_CHANCE.update({n: REFINE_CHANCE[15] for n in range(16, REFINE_MAX + 1)}) 
 # falhas em cada +: a chance começa em 80% da de `REFINE_CHANCE`, espera algumas falhas e sobe um passo por falha, até a
 # certeza. (inicial, espera, passo), calibrados para a média de falhas de antes, (1 - p) / p, a menos de 1% (o teste
 # confere). O contador é por item e por + de destino, fica quando o item volta e zera no acerto: assim a média também se
-# mantém em quem sobe sem "Não voltar". A troca de pedra do lendário segue no `REFINE_CHANCE`
+# mantém em quem sobe sem "Não voltar". A troca de pedra do lendário tem a garantia dela (`GEM_CHANCE`, `GEM_SURE`)
 REFINE_LUCK = {10: (.4, 1, .5), 11: (.32, 1, .15), 12: (.24, 2, .1), 13: (.16, 5, .09), 14: (.12, 7, .05), 15: (.08, 13, .04)}
 REFINE_LUCK.update({n: REFINE_LUCK[15] for n in range(16, REFINE_MAX + 1)})
 BREAK = .5  # do +10 em diante, a falha parte o item tanto das vezes (sem a pedra)
@@ -848,18 +848,36 @@ def refine_info(item) -> dict | None:
 # trocar a pedra do lendário (05/12/2026, a ideia do dono; docs/bichinho-pedra-lendario.md): a pedra (`element`) é o engaste
 # do único e manda na ressonância dele (`petunique.mods`); o único fica o mesmo, com a lore. A forja troca a pedra por uma
 # **sorteada** entre as outras cinco (o dono: "é aleatório"), com a comida rara do elemento **atual** da pedra (do bichinho
-# ativo), cristais e as moedas do refino do +10, com o risco dele: dá certo tantas vezes quanto o +10 (`REFINE_CHANCE`) e,
-# na falha, parte o item metade das vezes (`BREAK`), a não ser com as pedras de proteção. Na média, cada troca que dá certo
-# gasta 40 comidas raras, 4 cristais e 20 pedras; acertar um elemento escolhido leva ~5 trocas (scripts/bichinho_pedra.py)
+# ativo), cristais e as moedas do refino do +10; na falha, parte o item metade das vezes (`BREAK`), a não ser com as pedras de
+# proteção. Encaixava 50% das vezes, sem limite para o azar. Desde 24/12/2026 (a sugestão #83; o dono, pela garantia com a
+# mesma média da forja), encaixa 40% e o item conta as tentativas (`fails["pedra"]`): a `GEM_SURE`ª é certa, e nela a pessoa
+# escolhe a pedra, o que zera a conta. Chegar a um elemento escolhido continua em ~20 cristais na média (10 tentativas → 9,9),
+# e o pior caso, que não tinha fim, é 38 (scripts/bichinho_pedra.py)
 GEM_FOOD, GEM_CRYSTALS, GEM_GUARD = 20, 2, 10
+GEM_CHANCE, GEM_SURE = .4, 19
+
+
+def count_gem(con: sqlite3.Connection, item, chosen: bool) -> None:
+    """Depois de uma troca de pedra: a tentativa soma no item, dando certo ou não (o jogo não sabe qual pedra a pessoa quer),
+    e só a escolhida, a da garantia, zera a conta."""
+    fails = fails_of(item)
+    tries = 0 if chosen else fails.pop("pedra", 0) + 1
+    fails.pop("pedra", None)
+    if tries:
+        fails["pedra"] = tries
+    con.execute("UPDATE pet_gear SET fails = ? WHERE id = ?", (json.dumps(fails) if fails else None, item["id"]))
 
 
 def gem_info(item) -> dict | None:
-    """Trocar a pedra deste item: o que pede e o risco (só o lendário único; None no resto)."""
+    """Trocar a pedra deste item: o que pede, o risco e a garantia (`tries`, as tentativas que o item já teve; na `sure_at`ª,
+    `sure`: não falha, e a pessoa escolhe a pedra do `pool`). Só o lendário único; None no resto."""
     if item["kind"] in BARE or item["rarity"] != "lendario" or not unique_of(item):
         return None
     now = item["element"] or petunique.UNIQUES[unique_of(item)]["element"]  # a pedra de agora (o único sem pedra: a da lore)
-    return {"food": GEM_FOOD, "food_of": now, "crystals": GEM_CRYSTALS, "guard": GEM_GUARD, "chance": REFINE_CHANCE[REFINE_BREAK], "break": BREAK,
+    tries = fails_of(item).get("pedra", 0)
+    sure = tries + 1 >= GEM_SURE
+    return {"food": GEM_FOOD, "food_of": now, "crystals": GEM_CRYSTALS, "guard": GEM_GUARD, "chance": 1.0 if sure else GEM_CHANCE,
+            "break": 0.0 if sure else BREAK, "tries": tries, "sure_at": GEM_SURE, "sure": sure,
             "pool": [e for e in GEMS if e != item["element"]],
             "coins": round((20 + 6 * REFINE_BREAK ** 2) * RARITIES[item["rarity"]]["power"])}
 

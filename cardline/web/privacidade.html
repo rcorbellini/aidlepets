@@ -13,7 +13,7 @@
   <header><a class="termsbrand" href="/" aria-label="Ir para o aidlepets"><img src="/brand/simbolo.svg" alt="" width="34" height="34"><span>aidlepets</span></a></header>
   <article class="terms panel" id="politica">
     <h1>Política de privacidade</h1>
-    <p class="version">Versão de 22 de dezembro de 2026 · aidlepets (aidlepets.com), mantido por Rafael Corbellini</p>
+    <p class="version">Versão de 26 de dezembro de 2026 · aidlepets (aidlepets.com), mantido por Rafael Corbellini</p>
 
     <p class="summary"><strong>Em resumo:</strong> o aidlepets usa os seus dados para o jogo funcionar: entrar com a conta
       do Google, guardar o seu bichinho e mostrá-lo a quem você escolher.
@@ -75,8 +75,11 @@
         de 2026. Nesse dia, o aidlepets recebeu uma cópia do banco do cardline, com a conta e o bichinho e também as
         aberturas, a coleção e as cartas de onde os bichinhos nasceram. O aidlepets só lê essas aberturas e cartas para o
         bichinho, não as mostra e não as atualiza; elas saem junto com a conta.</li>
-      <li><strong>Registros técnicos</strong> do servidor, para corrigir erros. O servidor do aidlepets não guarda o seu
-        endereço IP.</li>
+      <li><strong>Registros técnicos</strong> do servidor, para corrigir erros e medir a carga. Durante um teste de 72 horas,
+        medimos os acessos à API por conta com um código temporário, a origem (página, token ou acesso anônimo),
+        o horário, a rota sem parâmetros, o método, o resultado e o tempo de resposta. Simulamos limites sem bloquear
+        pedidos. O servidor do aidlepets não guarda o seu endereço IP. Para contar acessos anônimos, usa uma chave
+        temporária derivada do IP apenas na memória.</li>
     </ul>
 
     <h2>3. Para que</h2>
@@ -143,6 +146,7 @@
       <li>Chat do Bichinho: a conversa mostra até 200 mensagens recentes. Mensagens antigas saem conforme chegam novas.
         Excluir a conta apaga as mensagens que você escreveu.</li>
       <li>As métricas de chefões ficam por até 90 dias. Excluir a conta apaga as métricas vinculadas a ela.</li>
+      <li>O arquivo do teste da API é apagado sete dias após o início do teste, ou na volta do servidor se estiver desligado.</li>
       <li>Sessão: 30 dias sem uso.</li>
       <li>Token de acesso: até você revogá-lo ou excluir a conta (vencido, ele para de valer, e você o remove no menu).</li>
     </ul>
