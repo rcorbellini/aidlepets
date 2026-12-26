@@ -232,3 +232,17 @@ uma versão mais nova do cardline").
 |---|---|
 | A publicação parou: "o commit não abre com a configuração da produção" | O servidor lê o `cardline.toml` e o `data/config.toml` da casa (`~/aidlepets`), não os da cópia, e recusa chave que o código não conhece. Atualize a casa (`git -C ~/aidlepets pull --ff-only`), tire do `data/config.toml` as chaves que saíram e abra outra issue `[publicar]`. Nada foi trocado |
 | A luta do chefão ou da Reunião não acompanha quem chega | A página escuta `GET /api/pet/ao-vivo` (SSE). Pelo túnel, a conexão fica aberta: o servidor manda um comentário a cada 25 s (o Cloudflare corta a conexão parada em 100 s) e fecha em 10 min, e o navegador volta sozinho. Confira com `curl -N` numa sessão temporária: chega `event: luta` na hora. Sem SSE, a página ainda busca a luta no fim de cada rodada. A versão de cada lugar fica na memória do servidor: depois de reiniciar, ela volta do zero e a página só busca de novo. |
+
+### Saúde do SQLite
+
+Em produção, procure `sqlite_health` em `data/servidor.log` a cada dez voltas da agenda
+(cerca de cinco minutos). O resumo traz o tamanho lógico do banco, as páginas livres em bytes,
+o tamanho do arquivo WAL e a quantidade, média, máximo e aberturas de pelo menos 100 ms
+desde o resumo anterior. O tamanho do WAL sozinho não mede a fila de gravações.
+`sqlite_error` mostra horário, etapa e código do SQLite, sem parâmetros ou texto SQL.
+Uma falha de abertura na agenda pode aparecer nas duas etapas. Não some as duas como incidentes distintos.
+
+Para medir as tabelas e seus índices, rode `uv run python scripts/saude_banco.py`.
+Use `--integridade` fora do pico para conferir também as árvores e chaves estrangeiras.
+O relatório usa SQLite com dbstat e abre só para leitura. Uma leitura demorada pode reter páginas no WAL.
+Para tabelas ou índices novos, suba a versão do esquema. Uma conexão na versão atual já não repassa o DDL.
