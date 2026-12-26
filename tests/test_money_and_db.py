@@ -286,3 +286,25 @@ def test_schema_100_preserves_linked_cards_and_indexes_expiration(tmp_path):
             plan = current.execute(f"EXPLAIN QUERY PLAN DELETE FROM {table} WHERE {col} < ?", (0,)).fetchone()[3]
             assert index in plan
         current.close()
+
+
+def test_monitor_leaves_sqlite_finalizer_intact(tmp_path):
+    import gc
+    import sqlite3
+    from pathlib import Path
+    from cardline import dbhealth
+
+    assert "__del__" not in dbhealth.Connection.__dict__
+    path = tmp_path / "coleta.db"
+    for _ in range(30):
+        con = db.connect(path)
+        con.execute("BEGIN IMMEDIATE")
+        del con
+        gc.collect()
+    with sqlite3.connect(path, timeout=0) as other:
+        other.execute("BEGIN IMMEDIATE")
+    other.close()
+    assert dbhealth._writer(str(path)) is None
+    fds = Path("/proc/self/fd")
+    if fds.is_dir():
+        assert not any(link.resolve() == path for link in fds.iterdir())
