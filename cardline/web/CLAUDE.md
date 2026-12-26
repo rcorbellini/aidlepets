@@ -23,7 +23,7 @@ Os testes não rodam o JavaScript da página.
   - `#/inicio/bichinho` (a view `resumo`): o bichinho (`loadPet` e `renderPet`; a cena é um canvas, `petDraw`, com a
     pintura de cada lugar em `petscenery.js`, a animação de cada cuidado em `PET_FX`, o desenho de cada comida em
     `PET_FOODS`, o do equipamento em `PET_GEAR_ART` (o baú é o `petChest`), a defesa dos lugares em `petDefenseDraw` (a
-    rodada vem de `loadDefense`, e os monstrinhos são `PET_MON`) e a vida à toa em `petStep` (as atividades em
+    rodada vem de `loadDefense`, e os monstrinhos estão em `petmonsters.js`) e a vida à toa em `petStep` (as atividades em
     `PET_ACTS`, os encontros em `PET_PAIRS`, pelos `habits` de cada bichinho); os mini jogos do treino são `PET_GAMES`,
     no diálogo `petGame`; `?luta=ID` abre a reprise de uma luta). No perfil de outra pessoa, é o bichinho dela. Os
     cuidados do bichinho (`pet/…`) são sempre de quem entrou (`OWN`); o `GET /api/pet` leva o dono, para mostrar o
@@ -37,7 +37,8 @@ Os testes não rodam o JavaScript da página.
   os chefões do painel, as rotas e a carga.
 - **Os cenários pintados moram em arquivos próprios** (`docs/cenas-modulares.md`): `petscenery.js` (os 17 lugares), `petsquare.js` (as
   interações da Praça), `petmap.js` (o mapa), `petstalls.js` (as bancas da Feira e a obra), `petrooms.js` (as salas da expedição) e
-  `petnatal.js` (a neve). O `petpacks.js` é gerado (`scripts/pacotes_pintados.py`): não edite à mão. Script novo da página entra no
+  `petnatal.js` (a neve). Os monstrinhos das fases, com o andar e o ataque de cada um, ficam no `petmonsters.js`
+  (`docs/monstrinhos-producao.md`). O `petpacks.js` é gerado (`scripts/pacotes_pintados.py`): não edite à mão. Script novo da página entra no
   `index.html` antes do `app.js` e em `ASSETS`, no `server.py`.
 
 ## Ajudantes que você deve usar
