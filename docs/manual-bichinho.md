@@ -460,7 +460,8 @@ guaraná. De 10 em 10 níveis vem o **chefão da defesa**, que dá item.
   prevista. No Forte, cada monstrinho que chega tira vida do Ovo, e passa se sobrar vida.
 - **O muro:** quando a sala não passa do seu nível, você **segura o recorde** e continua rendendo um pouco, e a sala desce
   para o próximo nível. Ela tenta o seu de novo quando muda quem está nela e, com a mesma sala, a cada
-  30 rodadas, para o treino e o item novo valerem.
+  30 rodadas. Se todos estiverem no muro, a sala enfrenta o maior nível do grupo.
+  Se vencer, o avanço e o prêmio valem na hora, mesmo com a página fechada.
 - **Quem ajuda:** cada nível de outra conta em que seu bichinho estava na sala rende uma moeda (até
   10 por dia em cada lugar de cada amigo).
 - **Berrante de reforço:** no muro, use **Chamar reforços** na Defesa. Podem vir até 3 amigos de laço
