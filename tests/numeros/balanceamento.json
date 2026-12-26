@@ -3795,6 +3795,7 @@
  "petlair.ANCESTRAL": 8,
  "petlair.BASE_STEP": 50,
  "petlair.COMMON_FOOD": 8,
+ "petlair.ESCAPE_PART": 0.5,
  "petlair.FIRST": 600,
  "petlair.FRAG_CALLS": 3,
  "petlair.GEAR_PERCENT": 90,
