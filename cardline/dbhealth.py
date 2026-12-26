@@ -5,10 +5,11 @@ import sqlite3
 import sys
 import threading
 import time
+import weakref
 from datetime import datetime
 from pathlib import Path
 
-_lock = threading.Lock()
+_lock = threading.RLock()
 _count = _slow = 0
 _total = _peak = 0.0
 
@@ -56,7 +57,7 @@ def snapshot(path: Path) -> None:
     with _lock:
         stats = dict(opens=_count, slow_100ms=_slow, avg_ms=round(1000 * _total / max(_count, 1), 2),
                      max_ms=round(1000 * _peak, 2))
-        owner = _writers.get(str(path))
+        owner = _writer(str(path))
         stats.update(transactions=_transactions, busy=_busy, held_100ms=_long, max_held_ms=round(1000 * _max_hold, 2),
                      writer=owner[1] if owner else None,
                      held_ms=round((time.monotonic() - owner[2]) * 1000, 2) if owner else None)
@@ -72,6 +73,15 @@ _writers = {}
 _transactions = _busy = _long = 0
 _max_hold = 0.0
 SLOW = .1
+
+
+def _writer(database):
+    # Não substitua o finalizador nativo do SQLite. Ele fecha o arquivo na coleta da conexão.
+    owner = _writers.get(database)
+    if owner and owner[3]() is None:
+        _writers.pop(database)
+        return None
+    return owner
 
 
 def _site(frame):
@@ -111,7 +121,7 @@ class Connection(sqlite3.Connection):
             if code & 255 in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED):
                 with _lock:
                     _busy += 1
-                    owner = _writers.get(self._database)
+                    owner = _writer(self._database)
                 now = time.monotonic()
                 emit("sqlite_wait", site=_site(sys._getframe(2)), code=exc.sqlite_errorname,
                      wait_ms=round((now - start) * 1000, 2),
@@ -124,7 +134,7 @@ class Connection(sqlite3.Connection):
             self._since = now
             self._origin = _site(sys._getframe(2))
             with _lock:
-                _writers[self._database] = (id(self), self._origin, now)
+                _writers[self._database] = (id(self), self._origin, now, weakref.ref(self))
         elif not self.in_transaction:
             self._finish("sql")
         if now - start >= SLOW:
@@ -160,7 +170,3 @@ class Connection(sqlite3.Connection):
     def close(self):
         super().close()
         self._finish("close")
-
-    def __del__(self):
-        if getattr(self, "_since", None) is not None:
-            self._finish("close")
