@@ -10,4 +10,4 @@ O pó ocre do trabalho cobre o chão. Há blocos esperando pelo vagonete e monte
 
 A corda da grua range sobre a encosta. Uma lagartixa toma sol junto ao martelo e corre para as lascas quando alguém sobe no bloco.
 
-No jogo, veja `pet.PLACES["pedreira"]` e `PET_SCENES.pedreira`.
+No jogo, veja `pet.PLACES["pedreira"]`. O desenho é a pintura com as camadas em `docs/cenas/pedreira/` (`docs/cenas-modulares.md`).

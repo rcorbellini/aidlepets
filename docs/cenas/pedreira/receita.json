@@ -1,0 +1,52 @@
+{
+ "gap": 3,
+ "pieces": {
+  "benchstone": {"role": "blocks", "foot": [100, 356], "radius": [27, 9], "body": [2], "climb": 34, "approach": [98, 378]},
+  "cargo": {"role": "pile", "foot": [278, 266], "radius": [27, 7], "body": [3], "approach": [250, 282]},
+  "sling": {"role": "hoist", "foot": [118, 27], "radius": [1, 1], "body": [4]},
+  "iron": {"role": "tool", "foot": [279, 137], "radius": [1, 1], "body": [5]},
+  "stone_s": {"role": "prop", "foot": [112, 552], "radius": [28, 8], "body": [6]},
+  "raft": {"role": "prop", "foot": [320, 500], "radius": [30, 5], "body": [7]},
+  "basket": {"role": "crate", "foot": [80, 180], "radius": [13, 4], "body": [8], "approach": [98, 190]},
+  "lantern": {"role": "lamp", "foot": [294, 370], "radius": [6, 3], "body": [9], "approach": [266, 374]}
+ },
+ "edges": [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64],
+ "lights": [
+  [294, 363, "lamp"]
+ ],
+ "glows": {
+  "lamp": {"size": [48, 36], "color": [255, 180, 96], "light": ["#ffb45a", 22]}
+ },
+ "contacts": [
+  {"role": "minecart", "point": [268, 66], "approach": [238, 138]},
+  {"role": "pickaxe", "point": [283, 132], "approach": [270, 150]}
+ ],
+ "marks": {
+  "lizard": [[112, 326], [58, 352]]
+ },
+ "spawns": {
+  "monsters": [
+   {"at": [333, 300], "kind": "pedra"},
+   {"at": [300, 358], "kind": "pedra"},
+   {"at": [308, 450], "kind": "mato"},
+   {"at": [261, 518], "kind": "mato"},
+   {"at": [188, 577], "kind": "pedra"},
+   {"at": [119, 509], "kind": "mato"},
+   {"at": [62, 457], "kind": "pedra"},
+   {"at": [33, 380], "kind": "mato"},
+   {"at": [27, 300], "kind": "mato"},
+   {"at": [30, 218], "kind": "mato"},
+   {"at": [85, 171], "kind": "pedra"},
+   {"at": [122, 101], "kind": "pedra"},
+   {"at": [188, 94], "kind": "pedra"},
+   {"at": [248, 119], "kind": "mato"},
+   {"at": [318, 139], "kind": "pedra"},
+   {"at": [344, 219], "kind": "mato"}
+  ],
+  "pets": [[130, 230], [230, 218], [150, 298], [254, 330], [150, 418], [226, 418], [186, 170], [186, 478]]
+ },
+ "loot": {
+  "crate": [66, 286],
+  "pile": [250, 446]
+ }
+}

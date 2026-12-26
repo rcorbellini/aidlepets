@@ -1,0 +1,50 @@
+{
+ "gap": 3,
+ "pieces": {
+  "granite": {"role": "boulder", "foot": [95, 374], "radius": [22, 6], "body": [2], "climb": 32, "approach": [94, 390], "hide": [74, 342]},
+  "prism": {"role": "icecrystal", "foot": [282, 221], "radius": [19, 6], "body": [3], "approach": [250, 226]},
+  "northfloe": {"role": "float", "foot": [358, 168], "radius": [1, 1], "body": [4]},
+  "southfloe": {"role": "float", "foot": [357, 322], "radius": [1, 1], "body": [5]},
+  "westfloe": {"role": "float", "foot": [14, 196], "radius": [1, 1], "body": [6]},
+  "farfloe": {"role": "float", "foot": [346, 150], "radius": [1, 1], "body": [7]}
+ },
+ "edges": [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45],
+ "moves": [
+  {"move": "calm", "layers": [8], "fps": 5}
+ ],
+ "lights": [],
+ "glows": {},
+ "contacts": [
+  {"role": "frozenpond", "point": [344, 306], "approach": [314, 314]},
+  {"role": "pine", "point": [322, 505], "approach": [282, 482]}
+ ],
+ "marks": {
+  "penguin": [[292, 262], [342, 316]],
+  "glint": [[104, 40], [150, 60], [204, 58], [262, 50], [300, 76], [326, 116], [96, 92], [292, 204], [228, 520], [115, 528]]
+ },
+ "spawns": {
+  "monsters": [
+   {"at": [338, 300], "kind": "agua"},
+   {"at": [350, 383], "kind": "neve"},
+   {"at": [329, 475], "kind": "neve"},
+   {"at": [269, 544], "kind": "neve"},
+   {"at": [188, 569], "kind": "neve"},
+   {"at": [113, 527], "kind": "neve"},
+   {"at": [44, 479], "kind": "neve"},
+   {"at": [16, 389], "kind": "neve"},
+   {"at": [24, 300], "kind": "agua"},
+   {"at": [28, 210], "kind": "agua"},
+   {"at": [47, 125], "kind": "neve"},
+   {"at": [110, 118], "kind": "pedra"},
+   {"at": [200, 94], "kind": "sombra"},
+   {"at": [284, 124], "kind": "sombra"},
+   {"at": [330, 176], "kind": "neve"},
+   {"at": [370, 205], "kind": "neve"}
+  ],
+  "pets": [[130, 230], [230, 238], [130, 330], [254, 330], [150, 430], [234, 430], [186, 170], [186, 498]]
+ },
+ "loot": {
+  "crate": [50, 342],
+  "pile": [278, 334]
+ }
+}

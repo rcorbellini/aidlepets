@@ -1,0 +1,41 @@
+{
+ "moves": [
+  {"move": "calm", "layers": [2]},
+  {"move": "foam", "layers": [8], "water": [101, 154, 188]},
+  {"move": "fall", "layers": [3], "flow": [0.15, 1]},
+  {"move": "lava", "layers": [4]},
+  {"move": "shine", "layers": [5]},
+  {"move": "shine", "layers": [6]},
+  {"move": "calm", "layers": [7]}
+ ],
+ "lights": [
+  [106, 187, "janela"],
+  [146, 65, "janela"],
+  [236, 212, "tocha"],
+  [258, 212, "tocha"],
+  [183, 126, "vaga"],
+  [189, 141, "vaga"],
+  [219, 154, "vaga"],
+  [137, 175, "vaga"],
+  [210, 214, "vaga"],
+  [200, 232, "vaga"],
+  [116, 213, "vaga"],
+  [281, 42, "lava"],
+  [313, 196, "cristal"],
+  [269, 150, "roxo"],
+  [117, 246, "tocha"]
+ ],
+ "glows": {
+  "janela": ["#ffb45a", 12],
+  "tocha": ["#ffa04a", 9],
+  "vaga": ["#ffd76a", 5],
+  "lava": ["#ff7a3a", 20],
+  "cristal": ["#6fe8ff", 12],
+  "roxo": ["#c070ff", 10]
+ },
+ "marks": {
+  "smoke": [[141, 46], [281, 34], [97, 166]],
+  "swim": [[40, 279], [215, 272]],
+  "birds": [[62, 40], [235, 26]]
+ }
+}

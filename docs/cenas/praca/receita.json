@@ -1,0 +1,76 @@
+{
+ "gap": 3,
+ "pieces": {
+  "fountain": {"role": "fountain", "foot": [102, 212], "radius": [44, 10], "body": [2], "approach": [166, 222]},
+  "hydrangea": {"role": "flower", "foot": [163, 211], "radius": [20, 5], "body": [6], "leaves": [7, 8, 9, 10, 11], "sway": 1, "approach": [178, 226]},
+  "bed_w": {"role": "flower", "foot": [72, 238], "radius": [28, 6], "body": [12], "leaves": [13, 14, 15, 16, 17], "sway": 1, "approach": [82, 250]},
+  "bed_e": {"role": "flower", "foot": [300, 512], "radius": [44, 6], "body": [18], "leaves": [19, 20, 21, 22, 23, 24, 25], "sway": 1, "approach": [290, 458]},
+  "daisies": {"role": "flower", "foot": [217, 480], "radius": [11, 4], "body": [26], "leaves": [27, 28], "sway": 1, "approach": [242, 458]},
+  "oldtree": {"role": "tree", "foot": [36, 181], "radius": [16, 6], "body": [29], "leaves": [30, 31, 32, 33, 34, 35, 36, 37, 38], "sway": 1, "approach": [114, 250]},
+  "roundtree": {"role": "tree", "foot": [270, 149], "radius": [9, 4], "body": [39], "leaves": [40, 41, 42, 43, 44, 45], "sway": 1, "approach": [258, 170]},
+  "cherry": {"role": "tree", "foot": [370, 220], "radius": [12, 5], "body": [46], "leaves": [47, 48, 49, 50, 51, 52, 53, 54, 55], "sway": 1, "approach": [338, 206]},
+  "orangetree": {"role": "fruittree", "foot": [14, 584], "radius": [24, 8], "body": [56], "leaves": [57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68], "sway": 1, "picks": [69, 70, 71, 72, 73, 74], "approach": [134, 450]},
+  "shrine": {"role": "statue", "foot": [336, 279], "radius": [18, 5], "body": [75], "approach": [322, 294]},
+  "bench": {"role": "bench", "foot": [334, 362], "radius": [22, 5], "body": [76], "approach": [318, 378]},
+  "rock": {"role": "rock", "foot": [228, 498], "radius": [13, 4], "body": [77], "approach": [250, 458]},
+  "lamp_w": {"role": "lamp", "foot": [44, 357], "radius": [7, 4], "body": [78], "approach": [66, 370]},
+  "lamp_e": {"role": "lamp", "foot": [363, 373], "radius": [8, 4], "body": [79], "approach": [346, 382]},
+  "gate_nw": {"role": "prop", "foot": [179, 85], "radius": [9, 4], "body": [80]},
+  "gate_ne": {"role": "prop", "foot": [226, 85], "radius": [9, 4], "body": [81]},
+  "gate_sw": {"role": "prop", "foot": [151, 563], "radius": [11, 4], "body": [82]},
+  "gate_se": {"role": "prop", "foot": [239, 563], "radius": [12, 4], "body": [83]}
+ },
+ "edges": [86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143],
+ "moves": [
+  {"move": "calm", "layers": [3], "fps": 5, "piece": "fountain"},
+  {"move": "calm", "layers": [4], "fps": 5, "piece": "fountain"},
+  {"move": "fall", "layers": [5], "piece": "fountain"},
+  {"move": "cloth", "layers": [84], "piece": "gate_se"},
+  {"move": "fall", "layers": [85], "flow": [-0.25, 1], "fps": 7}
+ ],
+ "lights": [
+  [44, 292, "lamp"],
+  [363, 296, "lamp"],
+  [273, 31, "lamp"],
+  [102, 172, "water"]
+ ],
+ "glows": {
+  "lamp": {"size": [18, 18], "color": [255, 196, 110], "light": ["#ffb45a", 22]},
+  "water": {"size": [30, 14], "color": [120, 220, 240], "light": ["#9fe6f2", 10]}
+ },
+ "contacts": [
+  {"role": "kiosk", "point": [345, 94], "approach": [330, 206]},
+  {"role": "pond", "point": [36, 262], "approach": [58, 262]}
+ ],
+ "marks": {
+  "basin": [[131, 173]],
+  "crowns": [[48, 84], [292, 128], [15, 432], [248, 104]],
+  "butterflies": [[74, 236], [318, 246], [328, 420]],
+  "perches": [[80, 215], [55, 214], [318, 257], [304, 250], [350, 414], [346, 430]]
+ },
+ "spawns": {
+  "monsters": [
+   {"at": [369, 300], "kind": "mato"},
+   {"at": [370, 401], "kind": "mato"},
+   {"at": [328, 475], "kind": "mato"},
+   {"at": [249, 483], "kind": "mato"},
+   {"at": [188, 590], "kind": "portao"},
+   {"at": [141, 440], "kind": "mato"},
+   {"at": [66, 451], "kind": "mato"},
+   {"at": [37, 378], "kind": "mato"},
+   {"at": [36, 300], "kind": "agua"},
+   {"at": [34, 246], "kind": "agua"},
+   {"at": [120, 215], "kind": "mato"},
+   {"at": [158, 210], "kind": "mato"},
+   {"at": [203, 62], "kind": "portao"},
+   {"at": [245, 130], "kind": "mato"},
+   {"at": [293, 169], "kind": "mato"},
+   {"at": [370, 202], "kind": "mato"}
+  ],
+  "pets": [[186, 250], [118, 298], [254, 298], [150, 358], [226, 358], [186, 418], [290, 238], [290, 410]]
+ },
+ "loot": {
+  "crate": [96, 432],
+  "pile": [282, 446]
+ }
+}

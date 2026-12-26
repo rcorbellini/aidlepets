@@ -13,7 +13,7 @@ from __future__ import annotations
 import json
 import sqlite3
 
-KINDS = ("defesa", "chefao", "covil", "trouxa", "liga", "reuniao", "ruptura")
+KINDS = ("defesa", "chefao", "covil", "trouxa", "liga", "reuniao", "ruptura", "ladrao")
 LEAGUE_PLACE = "arena"  # onde o prêmio da liga fica: a Arena, onde a liga se vê
 KEEP = 7 * 86400  # o baú aberto fica guardado uma semana, depois sai do banco
 FULL = (10, 40)  # quantos níveis enchem o caixote: até 9, pouco; até 39, a meio; de 40 em diante, cheio
@@ -59,6 +59,20 @@ def defense(con: sqlite3.Connection, user_id: int, place: str, at: float, level:
         con.execute("UPDATE pet_chests SET data = ?, updated = ? WHERE id = ?", (json.dumps(data), at, row["id"]))
     else:
         con.execute("INSERT INTO pet_chests(user_id, place, kind, at, updated, data) VALUES (?, ?, 'defesa', ?, ?, ?)",
+                    (user_id, place, at, at, json.dumps(data)))
+
+
+def thief(con: sqlite3.Connection, user_id: int, place: str, at: float, items: dict) -> None:
+    """O baú do Ladrão de Presentes (25/12/2026, o dono: "não faço a menor ideia se já encontrei e derrotei um ou não,
+    precisa ficar um baú bem diferente dele"): um por lugar, que junta os sacos (`n`) até a pessoa abrir. Fora do caixote."""
+    row = con.execute("SELECT id, data FROM pet_chests WHERE user_id = ? AND place = ? AND kind = 'ladrao' AND opened IS NULL",
+                      (user_id, place)).fetchone()
+    data = json.loads(row["data"]) if row else {}
+    _merge(data, {"n": 1, "items": items})
+    if row:
+        con.execute("UPDATE pet_chests SET data = ?, updated = ? WHERE id = ?", (json.dumps(data), at, row["id"]))
+    else:
+        con.execute("INSERT INTO pet_chests(user_id, place, kind, at, updated, data) VALUES (?, ?, 'ladrao', ?, ?, ?)",
                     (user_id, place, at, at, json.dumps(data)))
 
 
@@ -160,11 +174,13 @@ def pending(con: sqlite3.Connection, user_id: int) -> dict:
     out: dict = {}
     for r in con.execute("SELECT * FROM pet_chests WHERE user_id = ? AND opened IS NULL ORDER BY at", (user_id,)):
         data = json.loads(r["data"])
-        here = out.setdefault(r["place"], {"defense": None, "bosses": [], "bags": [], "prizes": []})
+        here = out.setdefault(r["place"], {"defense": None, "bosses": [], "bags": [], "prizes": [], "thief": None})
         if r["kind"] == "liga":
-            here["prizes"].append({"tier": _tier(con, user_id, data), "cup": bool(data.get("trophies"))})
+            here["prizes"].append({"tier": _tier(con, user_id, data), "cup": bool(data.get("trophies")), **({"trios": True} if "trios" in data else {})})
         elif r["kind"] == "trouxa":
             here["bags"].append({"tier": _tier(con, user_id, data)})
+        elif r["kind"] == "ladrao":
+            here["thief"] = {"n": data.get("n", 1)}
         elif r["kind"] == "defesa":
             here["defense"] = {"fill": _fill(data), "tier": _tier(con, user_id, data)}
         else:
@@ -213,8 +229,8 @@ def _things(con: sqlite3.Connection, user_id: int, data: dict, now: float) -> di
 
 
 def open_place(con: sqlite3.Connection, user_id: int, place: str, now: float, chest_id: int | None = None) -> list[dict]:
-    """Abre os baús do lugar: devolve o que cada um tinha (o caixote primeiro, depois as arcas, a de melhor prêmio por
-    último) e marca como abertos. O prêmio já estava no bolso."""
+    """Abre os baús do lugar: devolve o que cada um tinha (o do Ladrão de Presentes primeiro, depois o caixote e as
+    arcas, a de melhor prêmio por último) e marca como abertos. O prêmio já estava no bolso."""
     rows = con.execute(
         "SELECT * FROM pet_chests WHERE user_id = ? AND place = ? AND opened IS NULL"
         " AND (? IS NULL OR id = ?) ORDER BY at", (user_id, place, chest_id, chest_id),
@@ -226,8 +242,8 @@ def open_place(con: sqlite3.Connection, user_id: int, place: str, now: float, ch
         found = {"kind": r["kind"], "at": r["at"], "until": r["updated"], "tier": tier, **_things(con, user_id, data, now),
                     **{k: data[k] for k in ("from", "to", "levels", "bosses", "best0", "boss", "label", "grade", "share", "place_rank",
                                             "of", "combos", "helper", "repeat", "queen", "trip", "pet", "lines", "guard", "days", "trophies",
-                                            "streak", "bros", "present", "egg_chance", "egg_rarity", "legend", "night", "heads", "fell", "reunion_queen", "offering",
-                                            "egg_warm", "egg_hatched", "ruptura") if k in data}}
+                                            "streak", "bros", "present", "egg_chance", "egg_rarity", "legend", "night", "trios", "heads", "fell", "reunion_queen", "offering",
+                                            "egg_warm", "egg_hatched", "ruptura", "n") if k in data}}
         if r["kind"] == "reuniao" and "rslot" in data:
             from . import petreunion
             found["contributions"] = petreunion.contributions(con, data["rslot"], user_id)
@@ -236,7 +252,7 @@ def open_place(con: sqlite3.Connection, user_id: int, place: str, now: float, ch
             found["contributions"] = petreunion.contributions(con, data["queen_rslot"], user_id, queen=True)
         out.append(found)
     rank_t = {None: 0, **{t: i + 1 for i, t in enumerate(TIERS)}}
-    out.sort(key=lambda c: (c["kind"] != "defesa", c["kind"] == "trouxa", c["kind"] == "liga", rank_t.get(c["tier"], 0)))
+    out.sort(key=lambda c: (c["kind"] != "ladrao", c["kind"] != "defesa", c["kind"] == "trouxa", c["kind"] == "liga", rank_t.get(c["tier"], 0)))
     with con:
         if rows:
             con.execute(f"UPDATE pet_chests SET opened = ? WHERE id IN ({','.join('?' * len(rows))})", (now, *[r["id"] for r in rows]))

@@ -42,7 +42,7 @@ def main():
             for (let i=0;i<12;i++) petLayers.draw(ctx,cast[i%cast.length],'attack',((k+i)%12)*110,22+i%4*90,65+Math.floor(i/4)*190,i%2,0,true);
             for (let i=0;i<20;i++) {
               const kind=['gosma','besouro','morcego','tatu'][i%4];
-              ctx.drawImage(petMonster(kind,'brasa',null,k>>3&1),15+i%5*76,120+Math.floor(i/5)*128);
+              petMobs.draw(ctx,kind,'brasa',29+i%5*76,146+Math.floor(i/5)*128,{pose:k>>3&1});
             }
             for (let i=0;i<40;i++) {
               const x=i%5*76,y=58+Math.floor(i/5)*75,phase=((i+k)%24)/24;

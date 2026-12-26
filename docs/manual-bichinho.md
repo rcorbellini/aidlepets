@@ -451,7 +451,8 @@ guaraná. De 10 em 10 níveis vem o **chefão da defesa**, que dá item.
   vê a mesma luta. Quem a sua conta não vê aparece sem nome. Cada conta tem o próprio nível em cada lugar.
 - **O nível da sala:** a sala luta no nível mais alto entre as contas dela que ainda não pararam no muro. Quando ela
   vence, cada conta até esse nível sobe um, com o prêmio do próprio nível; quem está acima segura o dele. Um amigo forte
-  leva você além do seu muro.
+  leva você além do seu muro. Se o bichinho sair ou for dormir durante a rodada, a conta só avança e recebe o
+  prêmio se ele voltar à luta antes do fechamento. Fechar a página mantém o bichinho na defesa.
 - **O objetivo da rodada:** na caça, proteja o Primeiro Ovo. A rodada acaba quando a leva cai ou o tempo passa. Para
   vencer, pelo menos um bichinho precisa ficar de pé e o número de monstros vivos precisa ficar dentro do limite da cena.
   O limite começa em 9 e usa a maior Defesa equipada entre os bichinhos de pé. Cada vaga a mais custa
@@ -459,7 +460,8 @@ guaraná. De 10 em 10 níveis vem o **chefão da defesa**, que dá item.
   prevista. No Forte, cada monstrinho que chega tira vida do Ovo, e passa se sobrar vida.
 - **O muro:** quando a sala não passa do seu nível, você **segura o recorde** e continua rendendo um pouco, e a sala desce
   para o próximo nível. Ela tenta o seu de novo quando muda quem está nela e, com a mesma sala, a cada
-  30 rodadas, para o treino e o item novo valerem.
+  30 rodadas. Se todos estiverem no muro, a sala enfrenta o maior nível do grupo.
+  Se vencer, o avanço e o prêmio valem na hora, mesmo com a página fechada.
 - **Quem ajuda:** cada nível de outra conta em que seu bichinho estava na sala rende uma moeda (até
   10 por dia em cada lugar de cada amigo).
 - **Berrante de reforço:** no muro, use **Chamar reforços** na Defesa. Podem vir até 3 amigos de laço
@@ -479,8 +481,8 @@ guaraná. De 10 em 10 níveis vem o **chefão da defesa**, que dá item.
   (`wall.shut_out` em `GET /api/pet/defense`).
 - **O chefão no lugar:** enquanto um chefão luta lá, as levas param e voltam quando ele sai.
 - **Os marcos:** 2.000, 4.000 e 6.000 em cada lugar dão uma peça a resgatar.
-- **Os baús:** o prêmio da defesa e dos chefões já está no bolso; o baú no chão mostra o que veio. Abra de vez em
-  quando: ele some depois de aberto.
+- **Os baús:** os prêmios da defesa e dos chefões já estão no bolso. Ao abrir vários baús de uma vez, você vê o que
+  veio em cada um. Os baús somem do chão depois de abertos.
 
 ### O conjunto de cada lugar
 Todo item é de um **conjunto**. O que cai na defesa, no covil ou de um chefão num lugar (o da Trombeta e os da Reunião
@@ -553,6 +555,10 @@ Como ela melhora:
 
 Ela não se desmonta, não sobe de nível nem troca de efeito. De onde vem: o sorteio da **Grande Ruptura** (a arma do
 chefão da última frente que cair) e o **covil**, com 1% de chance na primeira vitória da semana contra cada chefão.
+
+**A troca rápida:** na luta, toque numa habilidade da barra embaixo da cena. A da arma mostra uma opção por habilidade que você
+tem, sempre com a arma mais melhorada (refino e qualidade; a que um morador usa fica com ele). A dos talentos troca entre as do
+galho, de graça. A do elemento bebe o Elixir do avesso. A troca vale a partir da próxima luta.
 
 Quando cada uma sai:
 - **Cetro do Trovão:** na Arena, quando o alvo está parado, lento ou ao alcance do golpe. Na defesa, com um monstrinho ao alcance; pega os que andam juntos. Nos chefões, com o chefão ou as crias ao alcance.
@@ -817,6 +823,10 @@ carapaça dele.
 - Quem ajudou leva fragmentos pela participação e pó: o de um chamado do grau vezes 0,1 (estar lá) mais
   0,4 × a sua parte, nos mesmos chamados que dão os fragmentos. A vida dele cai a soma do que cada
   bichinho tirou, uma vez só.
+- **Se ele fugir** em um grau novo, quem chamou recebe até 50% do pó de uma vitória individual
+  nesse grau, na proporção da vida total que seu próprio bichinho tirou. Só o primeiro pagamento por chefão e grau
+  na semana da fuga conta. Se der zero, dá para tentar de novo. A fuga não libera o grau seguinte nem outros prêmios.
+  A vitória depois vale o prêmio normal.
 - Chame com o time forte no lugar: sozinho, o chefão pode ficar de pé a hora inteira.
 
 ### A Rainha das Doze
@@ -840,7 +850,7 @@ garantido e 10% de chance de uma das três relíquias lendárias (só dela); na
 3ª vitória seguida sem ela, a relíquia vem garantida, uma que você ainda não tem. Quem lutou leva o
 prêmio da fase 2 (na Reunião, abaixo).
 
-**Pelo token:** O de agora em `pet.event`. O covil: `GET /api/pet/lair` e `POST /api/pet/lair` com `place` e `tier`. A Rainha vem só pela oferenda na Reunião (`POST /api/pet/reuniao/oferenda`). O Berrante: `GET /api/pet/chamado` (a prévia) e `POST /api/pet/chamado` com o `ver` dela; `defense=true` na prévia e `defense: true` no corpo chamam reforço para o muro. `voltar_chamado` sai e `dispensar_reforcos` manda os reforços de volta.
+**Pelo token:** O de agora em `pet.event`. O covil: `GET /api/pet/lair` e `POST /api/pet/lair` com `place` e `tier` (`only_new: true` recusa sem gastar comida se o grau já foi vencido). A Rainha vem só pela oferenda na Reunião (`POST /api/pet/reuniao/oferenda`). O Berrante: `GET /api/pet/chamado` (a prévia) e `POST /api/pet/chamado` com o `ver` dela; `defense=true` na prévia e `defense: true` no corpo chamam reforço para o muro. `voltar_chamado` sai e `dispensar_reforcos` manda os reforços de volta.
 
 ## A Reunião dos Filhos
 
@@ -967,7 +977,13 @@ _Todo ano: a neve, os presentes e a aura de graça._
 
 Todo ano, na semana do dia 25 de dezembro (de segunda a domingo, no horário de Brasília; se o 25 cai na segunda, começa na
 véspera), é a **Semana do Natal**: neva em todos os lugares e no mapa, os baús da defesa e dos chefões viram presentes, e a
-trouxinha da expedição vira o saco do Papai Noel. É só enfeite: os prêmios são os de sempre, e o tempo de cada lugar continua valendo no humor.
+trouxinha da expedição vira o saco do Papai Noel. Isso é só enfeite: os prêmios são os de sempre, e o tempo de cada lugar continua valendo no humor.
+
+**O Ladrão de Presentes:** nessa semana ele aparece **entre as ondas da defesa**, uma vez a cada 30 minutos em cada lugar, numa
+rodada sorteada. Nos primeiros 6 segundos nada pega nele. Depois ele cai em 5 acertos, de qualquer força, então todo
+nível consegue. Ele não morde, e a leva espera ele sair de cena. Se ninguém o derruba em 14 segundos, ele foge. Pego, cada conta com
+bichinho acordado no lugar ganha o saco dele: **3 comidas raras e, meio a meio, um açaí ou um remédio**. Vale também com
+você fora. Os sacos ficam no **baú dele**, verde e peludo, no chão do lugar, até você abrir, e **Lugares → Eventos** conta quantos você já pegou. Com um chefão no lugar, as levas param e ele não vem.
 
 **O presente:** em **Lugares → Eventos**, o botão **Resgatar grátis** dá a aura **Flocos de Natal**, uma por conta. Ela
 fica com você depois do evento, para usar ou tirar no ateliê. Quem não resgatou espera o Natal seguinte.
@@ -1067,6 +1083,45 @@ veio, o que levou, o que curou, os poderes, as quedas), com a reprise do melhor 
 Os destaques não pagam nada a mais: o prêmio é o do placar.
 
 **Pelo token:** `POST /api/pet/{id}/battle` desafia; `ir` `arena` luta os ciclos; `arena_morador` (`ir:ID`, `voltar:ID`) põe um morador; `escalar` (o id) e `desescalar` cuidam da Noite (a escala em `arena_board.night.lineup`). A liga em `GET /api/pet/ranch`.
+
+## O Torneio dos Trios
+
+_Toda quinta: o seu time de três contra o de outra conta._
+
+Toda quinta, o seu time de três enfrenta o de outra conta em três duelos, um contra um. São 5 rodadas, de duas em duas horas,
+das 13h às 21h (horário de Brasília).
+
+**O time:** monte na Arena, de terça às 11h a quinta às 11h. Cada vaga leva o ativo, um morador do rancho ou um robô. Pelo menos um
+é seu, e ninguém se repete. A vaga vazia perde o duelo. Eles lutam com a força e os itens que tinham quando a inscrição fechou,
+com a saúde cheia, e **ninguém sai de onde está**: a defesa, a expedição e o ofício continuam.
+
+**Os Tampinhas:** são os quatro robôs do Professor Apito: Tanque, Golpe, Arcano e Suporte. Têm a força do meio dos
+bichinhos da semana, a mesma para todos, e completam o time de quem tem menos de três.
+
+**A ordem:** antes de cada rodada você vê os três do outro time, mas não a ordem deles, e escolhe a sua até a hora. O seu 1º
+enfrenta o 1º deles, o 2º o 2º e o 3º o 3º. Sem escolher, a ordem é sorteada.
+
+**O confronto:** quem cai perde o duelo, sem voltar. Os três duelos sempre acontecem, e quem leva mais vence.
+
+| O que vale | Pontos |
+|---|---|
+| Um duelo vencido por um bichinho seu | 1 |
+| Um duelo vencido por um robô | 0, mas conta para vencer o confronto |
+| Vencer o confronto | 1 |
+
+Os adversários são os vizinhos na tabela. Às 21h, o 1º e o 2º fazem a final, e **quem vence a final é o campeão**. Se sobra uma
+conta sem par, ela enfrenta um time só de robôs, que não entra na tabela.
+
+**O prêmio:** todo time inscrito leva um baú na Arena, até o que perde tudo: de 1.000 a 3.000 moedas pela parte
+dos pontos do 1º, pó de forja e uma pedra de proteção. O campeão ganha o título, contado no cartão da Arena.
+
+**O resultado:** por 8 dias, o cartão da Arena mostra o pódio, o prêmio de cada conta, os destaques e todos os confrontos. A reprise da
+final e a dos outros duelos abre para todos, também para quem não se inscreveu.
+
+Perder não custa nada: não muda a alegria nem a saúde, não gasta os desafios do dia e não deixa Marca. Cada bichinho aprende um pouco com
+o duelo, como numa rodada da Arena. O torneio não conta na liga nem no placar do dia.
+
+**Pelo token:** `GET /api/pet/trios` (a inscrição, os confrontos e a tabela), `POST /api/pet/trios/time` (`slots`) e `POST /api/pet/trios/ordem` (`order`). O resumo fica em `arena_board.trios` de `GET /api/pet`.
 
 ## O rancho e as expedições
 

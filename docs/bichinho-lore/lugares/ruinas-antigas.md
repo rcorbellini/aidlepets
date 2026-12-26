@@ -2,9 +2,9 @@
 
 A lore e a identidade delas, para quem for mexer no desenho, no texto ou na regra. O modelo destes arquivos está em
 `docs/bichinho-lore/README.md`, e a regra de fazer a identidade antes da arte, na bíblia (`docs/bichinho-arte.md`, seção
-1). No código: `pet.TRIPS["ruinas"]`, `pet.TRIP_ROOMS["ruinas"]` e `pet.TRIP_EVENTS` (a regra), `PET_TRIP_DEST.ruinas`,
-`PET_TRIP_ROOMS` e o fundo `PET_BACKDROPS.plato` (as salas, no `app.js`) e o alto à esquerda do mapa do vale
-(`PET_MAP.ruinas`, as colunas no platô em `petMapPaint`).
+1). No código: `pet.TRIPS["ruinas"]`, `pet.TRIP_ROOMS["ruinas"]` e `pet.TRIP_EVENTS` (a regra),
+`PET_TRIP_ROOMS` (as travessias, no `app.js`), as salas pintadas em `docs/cenas/expedicao/` (da `escada` ao `guardiao`) e o alto à
+esquerda do mapa do vale (`PET_MAP.ruinas`, no `petmap.js`).
 
 ## O ponto inicial (20/11/2026)
 
@@ -55,11 +55,11 @@ o que outros viajantes perderam no caminho: uma cápsula da máquina do rancho, 
 
 | Da identidade | No desenho |
 |---|---|
-| o platô no alto | o fundo `plato`: o céu claro, as encostas do platô em camadas e os arcos quebrados lá longe, mais claros |
+| o platô no alto | o fundo de fim de tarde: a encosta com musgo e a névoa lilás, com as escadarias, os arcos e a frente do templo lá atrás |
 | as pedras velhas | o chão de grama rala sobre a pedra, verde-oliva como no mapa, com as lajes à mostra |
-| a calçada | o caminho de lajes (`PET_ROAD_MATS.calcada`), gasto e com tufos entre as pedras |
+| a calçada | a estrada de lajes lilás afundadas na grama, gastas, com algumas faltando |
 | as cartas entalhadas | a estela em forma de carta (os cantos redondos, a moldura, a janela e a caixa do texto, em relevo na pedra) espalhada pelas salas, a carta da verga do portal e a carta-escudo do guardião |
-| a pedra | o creme quente das colunas do mapa (`#d8d2c2`), com a sombra para o roxo e o musgo nas juntas |
+| a pedra | o creme quente das colunas do mapa, com a sombra para o roxo e o musgo nas juntas |
 | quem foi embora | as colunas quebradas, a coluna caída em gomos, as raízes da figueira |
 
 ## As âncoras (o que não muda sem o dono)

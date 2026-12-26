@@ -10,4 +10,4 @@ Cada cristal empresta um pouco de luz à pedra vizinha. O brilho frio dos cogume
 
 Entre a ametista e a água-marinha passa a trilha que leva à cascata. Quando alguém se aproxima para beber, um morcego deixa a estalactite e dá uma volta sobre a água.
 
-No jogo, veja `pet.PLACES["gruta"]` e `PET_SCENES.gruta`.
+No jogo, veja `pet.PLACES["gruta"]`. O desenho é a pintura com as camadas em `docs/cenas/gruta/` (`docs/cenas-modulares.md`).

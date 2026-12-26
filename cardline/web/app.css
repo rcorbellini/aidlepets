@@ -1453,15 +1453,16 @@ a.petround { text-decoration: none; }
 .pettrainmode { margin: 0 0 12px; }
 .petplaces > li > .runrow, .petranch > li > .runrow, .petreserve > li > .runrow { flex: 1; min-width: 0; }
 .petplaceimg { padding: 0; object-fit: cover; }
-/* o mapa dos lugares (aba Lugares): o desenho em pixels num número inteiro de vezes, com os lugares como botões por cima */
+/* o mapa dos lugares (aba Lugares): a pintura, com os lugares como botões por cima. O ponto do lugar é o chão dele: quem está
+   lá fica de pé nele, e a pílula com o nome vem logo embaixo, sem cobrir o desenho */
 .petmapbox { display: flex; justify-content: center; margin: 2px 0 10px; }
 .petmap { position: relative; line-height: 0; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px rgb(0 0 0 / .3); }
-.petmap canvas { display: block; image-rendering: pixelated; }
+.petmap canvas { display: block; }  /* a pintura vem num número inteiro de vezes e só encolhe até a caixa */
 .petpins { position: absolute; inset: 0; line-height: 1.2; }
 .petpin { position: absolute; display: flex; flex-direction: column; align-items: center; padding: 0; border: 0; background: none; color: #fff;
-  transform: translate(-50%, calc(-100% + 4px)); cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.petpin.l { transform: translate(-4px, calc(-100% + 4px)); align-items: flex-start; }
-.petpin.r { transform: translate(calc(-100% + 4px), calc(-100% + 4px)); align-items: flex-end; }
+  transform: translate(-50%, calc(-100% + 17px)); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.petpin.l { transform: translate(-4px, calc(-100% + 17px)); align-items: flex-start; }
+.petpin.r { transform: translate(calc(-100% + 4px), calc(-100% + 17px)); align-items: flex-end; }
 .petpin::after { content: ""; position: absolute; inset: -10px -4px -6px; }  /* o toque chega perto de 44 px */
 .petpin > b { display: inline-flex; align-items: center; gap: 3px; padding: 2px 6px; border-radius: 999px; background: rgb(12 14 24 / .72);
   font-size: 11px; font-weight: 600; white-space: nowrap; box-shadow: 0 1px 2px rgb(0 0 0 / .35); }
@@ -1490,20 +1491,19 @@ a.petround { text-decoration: none; }
 .petlootrow .petpinloot { margin: 0; flex: none; }
 .petlootrow .petoptname { flex: 1; min-width: 0; }
 .petlootcard .petloot { display: grid; gap: 8px; margin: 14px 0 0; padding: 12px; border-radius: 16px; background: color-mix(in srgb, var(--text) 6%, transparent); }
+.petlootcard .petlootthief { box-shadow: inset 0 0 0 2px #62a834; background: color-mix(in srgb, #62a834 16%, transparent); }
+.petlootcard .petlootrowicons { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px; }
+.petlootcard .petlootrowicons > span { width: auto; max-width: none; }
+.petlootcard .petlootrowicons small { overflow: visible; white-space: normal; text-align: center; }
 .petloothead { display: flex; align-items: center; gap: 10px; }
 .petloothead .petoptname { min-width: 0; }
 .petlootimg { flex: none; width: 88px; height: 68px; image-rendering: pixelated; }
 .petlootfood { image-rendering: pixelated; }
 .petlootcard .petchestlist { margin: 0; }
-.petlootimg.small { width: 56px; height: 44px; }
-.petlootrowicons small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
-.petlootcard > .petlairloot, .petlootcard > .petchestlist { margin: 12px 0 0; }
 .petlootcard .actions { margin-top: 14px; flex-wrap: wrap; }  /* os botões do baú podem quebrar a linha no celular */
-.petlootfrom { margin: 18px 0 6px; font-size: 15px; }
 .petlootlist li { align-items: center; }
 /* o baú da Reunião dos Filhos (03/12/2026): os três irmãos com o retrato do pino (o X em cima de quem caiu), a parte do
-   dano em barra, o ovo com a chance e o lendário. A coroa do baú passa da linha pequena: a `.tall` cresce para cima */
-.petlootimg.small.tall { height: 54px; }
+   dano em barra, o ovo com a chance e o lendário. */
 .petreulootbros { margin: 0; }
 .petreulootbros .petoptname { display: grid; gap: 3px; }
 .petreulootbros .petoptname b small { color: var(--muted); font-weight: 500; }
@@ -1520,8 +1520,6 @@ a.petround { text-decoration: none; }
 .petreucontrib p { margin: 4px 0; }
 .petreucontrib details.petmore summary { width: fit-content; max-width: 100%; min-height: 44px; margin: 0; }
 .petreucontrib details.petmore summary::before { flex: none; }
-.petlootlist li.petlootfromreunion { display: grid; grid-template-columns: auto minmax(0, 1fr); row-gap: 4px; }
-.petlootfromreunion > .petreucontrib { grid-column: 1 / -1; }
 .petpinbossfig { display: block; margin-bottom: -2px; image-rendering: pixelated; --petring: #ff4a5a;
   filter: drop-shadow(1px 0 0 var(--petring)) drop-shadow(-1px 0 0 var(--petring)) drop-shadow(0 1px 0 var(--petring)) drop-shadow(0 -1px 0 var(--petring)); }
 .petpinbossfig.called { --petring: #ffd24a; }
@@ -1537,11 +1535,11 @@ a.petround { text-decoration: none; }
 @media (prefers-reduced-motion: reduce) { .petpinme { animation: none; } }
 .petpin small { font-size: inherit; font-weight: 400; }
 @media (max-width: 400px) { .petpin > b { padding: 1px 5px; font-size: 10px; } .petpin small, .petpintier { display: none; } }  /* no celular estreito, as horas e o grau do chefão ficam no cartão (o contorno dourado já diz que foi chamado) */
-/* a feira: cada barraca é um botão do tamanho do desenho dela (`--petz` é a ampliação da cena), com o nome numa pílula no balcão */
+/* a feira: cada barraca é um botão do tamanho do desenho dela (`--petz` é a ampliação da cena), com o nome numa pílula no chão, na frente do balcão */
 .petstalls { position: absolute; top: 0; bottom: 0; left: 50%; width: var(--petw, 100%); transform: translateX(-50%); pointer-events: none; line-height: 1; }
-.petstall { position: absolute; width: calc(var(--petz, 2) * 54px); height: calc(var(--petz, 2) * 58px); transform: translateX(-50%); padding: 0;
+.petstall { position: absolute; width: calc(var(--petz, 2) * 66px); height: calc(var(--petz, 2) * 69px); transform: translateX(-50%); padding: 0;
   border: 0; background: none; color: #fff; cursor: pointer; pointer-events: auto; display: flex; align-items: flex-end; justify-content: center;
-  padding-bottom: calc(var(--petz, 2) * 2px); -webkit-tap-highlight-color: transparent; }
+  padding-bottom: 0; -webkit-tap-highlight-color: transparent; }
 .petstall > b { padding: 3px 8px; border-radius: 999px; background: rgb(12 14 24 / .72); font: 650 11px/1.1 system-ui, sans-serif; white-space: nowrap;
   box-shadow: 0 1px 2px rgb(0 0 0 / .35); }
 @media (hover: hover) { .petstall:hover > b { background: #fff; color: #14161c; } }
@@ -1551,7 +1549,7 @@ a.petround { text-decoration: none; }
 .petstallseg button { flex: 1 1 auto; min-width: 0; padding-inline: 5px; font-size: 13px; }
 .petstallhead { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
 .petstallhead .petoptname { flex: 1; min-width: 0; }
-.petstallimg { width: 112px; height: 100px; flex: none; image-rendering: pixelated; border-radius: 12px; background: #cdb68a; }  /* a barraca em 2 vezes (56×50), no nível dela */
+.petstallimg { width: 136px; height: 122px; flex: none; image-rendering: pixelated; border-radius: 12px; background: #b3b0bb; }  /* a barraca do nível dela, na grade da pintura */
 .petshopaway { display: grid; gap: 10px; justify-items: start; margin: 0 0 8px; padding: 12px; border-radius: 14px;
   background: color-mix(in srgb, var(--text) 7%, transparent); font-size: 14px; }
 .petshopaway p { margin: 0; }
@@ -1797,6 +1795,7 @@ a.petround { text-decoration: none; }
 .petlearned b { font-size: 12px; white-space: nowrap; }
 /* as linhas com o bichinho pequeno (o rancho, o salão, os ovos): 2 vezes o desenho, sobre a cor da tela */
 .petmini { width: 48px; height: 48px; padding: 0; border-radius: 12px; background: var(--lcd-bg); image-rendering: pixelated; }  /* o desenho de 24 em 2 vezes */
+.petplaceimg { image-rendering: auto; }  /* o canto da pintura do lugar, mais fino que os desenhos de 24 */
 .petfood { display: block; flex: none; width: 24px; height: 24px; image-rendering: pixelated; }
 /* o equipamento: o ícone de 12×12 em 4 vezes, no quadradinho da miniatura */
 .petgearimg { flex: none; }
@@ -2075,7 +2074,7 @@ button.runrow.petrow[aria-pressed="true"]::after { content: "✓"; }
 .petnightstep small { color: var(--muted); font-size: 11px; }
 .petnacct { color: var(--muted); font-size: 11px; font-weight: 400; }
 .petnightwon { display: grid; gap: 4px; }
-.petarenabox.petarenatall { width: 100%; max-width: 380px; margin-inline: auto; }  /* a reprise de um ciclo, em pé, no diálogo */
+.petarenabox.petarenatall { width: 100%; max-width: 376px; margin-inline: auto; }  /* a luta no diálogo: a largura da pintura do lugar */
 .petnightwon > small { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .02em; }
 .petnightstep .petnacct { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .petnightstep .petnightplace { display: block; width: 100%; margin-top: 4px; padding: 6px 0; border-radius: 8px 8px 0 0; font-weight: 700; text-align: center;
@@ -2636,6 +2635,40 @@ dialog.dlg.petcalldlg { width: min(540px, calc(100vw - 24px)); }
 .petlineupn { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font-size: 12px; font-weight: 700;
   background: color-mix(in srgb, var(--text) 8%, transparent); }
 .petlineupopt.on .petlineupn { background: #965ac2; color: #fff; }
+/* o Torneio dos Trios (25/12/2026): os três do time lado a lado (também em 320 px), a vaga vazia hachurada e o número da ordem no canto */
+.pettriosbanner { flex-wrap: wrap; align-items: center; }
+.pettriosbanner > .petico { align-self: flex-start; }
+.pettriosbanner > span { flex: 1 1 150px; }
+.pettriosresult { flex-wrap: wrap; }
+.pettriosresult > span { flex: 1 1 150px; }
+.pettriosresult > .petico { width: 20px; flex: none; align-self: flex-start; margin-top: 2px; }
+.pettrios .petnighth, .pettriosmatch > .pettriphead { flex-wrap: wrap; row-gap: 0; }
+.pettriosmatch > .pettriphead b { white-space: nowrap; }
+.pettriostrio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.pettriosslot { position: relative; display: block; min-width: 0; padding: 0; border: 0; border-radius: 10px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.pettriosface { display: grid; justify-items: center; align-content: start; gap: 2px; min-width: 0; height: 100%; min-height: 112px; box-sizing: border-box; padding: 10px 4px 8px; border-radius: 10px;
+  background: color-mix(in srgb, var(--text) 5%, transparent); text-align: center; }
+.pettriosface b { max-width: 100%; font-size: 13px; line-height: 1.2; overflow-wrap: anywhere; }
+.pettriosface small { max-width: 100%; color: var(--muted); font-size: 11px; line-height: 1.25; }
+.pettriosface.empty { align-content: center; background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--text) 8%, transparent) 0 5px, transparent 5px 10px); }
+.pettriosface.empty .petico { width: 20px; opacity: .5; }
+.pettriosslot[aria-pressed="true"] .pettriosface { background: color-mix(in srgb, var(--text) 12%, transparent); }
+.pettriosslot .petlineupn { position: absolute; top: 4px; left: 4px; }
+.pettriosslot[aria-pressed="true"] .petlineupn { background: var(--text); color: var(--panel); }
+.pettriosmatches, .pettriosmatches ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.pettriosmatches { gap: 14px; }
+.pettriosmatches ul li { display: flex; align-items: center; gap: 8px; }
+.pettriosmatches .petoptname { flex: 1; min-width: 0; }
+.pettrios .petnightstep { grid-template-columns: minmax(0, 1fr); }
+.pettriosmini { display: flex; justify-content: center; min-height: 32px; min-width: 0; width: 100%; }
+.pettriosmini .petmini { flex: 0 1 32px; width: 0; min-width: 0; height: 32px; background: none; border-radius: 0; object-fit: contain; }
+.pettriosmini .petico { width: 24px; opacity: .4; }
+.pettriosprize { flex-wrap: wrap; }
+.pettriosprize > span { flex: 1 1 180px; }
+.pettrios .petnighthi { cursor: default; }
+.pettriostable .petoptname small { white-space: normal; }
+.pettriosall > .petnighth { margin-top: 12px; }
+.pettriosmatches ul small { color: var(--muted); font-size: 12px; }
 .petruptureline { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 3px 10px; }
 .petruptureline small { color: var(--muted); }
 .pethud .petrupturehud { grid-column: 1 / -1; grid-row: 2; justify-self: start; display: inline-flex; align-items: center; gap: 4px; background: #542875; }

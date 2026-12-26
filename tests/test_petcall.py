@@ -596,6 +596,8 @@ def test_reinforcements_only_help_the_caller_and_return_after_five_wins(settings
 
     def simulate(place, level, fighters, *args, **kwargs):
         res = original(place, level, fighters, *args, **kwargs)
+        if place != "bosque":  # a volta também pode fechar uma rodada no muro da Praça
+            return res
         teams.append((level, [f["pet"] for f in fighters]))
         return res | {"passed": pid in teams[-1][1]}
 

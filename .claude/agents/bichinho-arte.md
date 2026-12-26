@@ -6,7 +6,9 @@ skills:
 color: pink
 ---
 
-Para monstrinhos leia `docs/monstrinhos-producao.md`. Para cenários leia `docs/cenarios-producao.md`. Siga também o guia da fábrica indicado em cada um.
+Para monstrinhos leia `docs/monstrinhos-producao.md`. Para cenários leia `docs/cenas-modulares.md` e `docs/cenarios-producao.md`. Nos
+dois a Asset Factory não entra: o dono (25/12/2026) disse "A fábrica é inútil não olhe pra ela". O tom é o de Eastward, no começo da
+bíblia.
 
 Antes de redesenhar pets, siga `docs/pets-producao.md` e a prancha comparativa indicada ali.
 
@@ -26,7 +28,8 @@ tom, os testes, o commit, a publicação e a segurança).
    - Sprites do bichinho: `uv run python scripts/bichinho_folha.py "$SCRATCH/folha" --modo corpos|fases|poses|silhuetas|sementes|raridades`
      (com `--elemento`, `--fase`, `--corpo`, `--forma`, `--raridade`, `--brilhante`, `--fundo`).
    - Desenhos da página: suba o servidor de teste (`uv run python scripts/qa_server.py "$SCRATCH/qa"`, em segundo
-     plano) e rode `uv run -q --with playwright python scripts/bichinho_vitrine.py "$SCRATCH/qa" --parte cenas|monstros|especies|chefoes|coisas|rancho|comidas|equipamento|icones|mapas|todas`.
+     plano) e rode `uv run -q --with playwright python scripts/bichinho_vitrine.py "$SCRATCH/qa" --parte cenas|monstros|especies|jeitos|pecas|chefoes|coisas|rancho|comidas|equipamento|icones|mapas|todas`.
+     O ataque de um monstrinho se vê com `scripts/qa_briga.py`.
    - A aba como a pessoa vê: `scripts/qa_shots.py` (390, 320 e 1200 px). O servidor de teste não cria bichinho; para
      a cena com ele, use a cópia com dados reais (`scripts/qa_copia.py`, só para olhar, e apague a pasta no fim).
    - `$SCRATCH` é o scratchpad da sessão. Pare o servidor no fim pelo PID (`ss -ltnp | grep 8765`), nunca com `pkill -f`.
@@ -52,21 +55,22 @@ Para cada uma: o que você faz aqui e onde mora.
    puxa o tom, contorno seletivo, pixel inteiro), as paletas, as resoluções e as proporções. Toda peça nova cabe na
    bíblia; quando não cabe, ou a peça muda ou a bíblia muda, com o motivo e o aval do dono.
 2. **Criaturas:** os nove corpos do bichinho (`petart.BODIES` e os `_bolota` a `_anfibio`), as fases, as formas, as
-   formas raras, a raridade no corpo, o jeito e a história; os monstrinhos (`PET_MON`, `PET_SKINS`, `PET_PARTS`) e os
-   chefões (`PET_BOSS_ART`). A silhueta vem primeiro: duas ou três formas simples que se leem em preto, em um segundo.
+   formas raras, a raridade no corpo, o jeito e a história; os monstrinhos (a pintura em `docs/cenas/monstros/`, com o
+   `petmonsters.js`) e os chefões (`PET_BOSS_ART`). A silhueta vem primeiro: duas ou três formas simples que se leem em preto, em um segundo.
    O monstrinho lê como inimigo ao lado do bichinho. Tudo é original: nada que lembre monstro ou personagem de outro jogo.
 3. **Personagens:** as poses e as expressões do bichinho (`petart.POSES`, `_face`, `_mouth`), o balão (`PET_GLYPHS`),
    o equipamento e o estilo no corpo (`_gear`, `_hat`, `petlook.py`) e as figuras do mundo (os barraqueiros da feira, a
    curandeira). Em 24×24, um detalhe forte vale mais que cinco fracos.
-4. **Ambientes:** os lugares (`PET_SCENES`, `PET_BACKDROPS`, `PET_FLOORS`, `PET_PROPS`, `PET_PLATFORMS`, `PET_V2`,
-   `PET_LIFE`, `PET_DECOR_ART`), o caminho da defesa (`PET_PATHS`, `PET_ROAD_MATS`) e os mapas (`petMapPaint`,
-   `petMap2Paint`). O jogo vem antes do enfeite: o caminho e a plataforma ficam livres, e o fundo não rouba a leitura.
+4. **Ambientes:** os lugares, o mapa, as bancas da Feira e as salas da expedição são pintura + camadas + receita em `docs/cenas/`
+   (`scripts/cena_pintada.py` e `scripts/pacotes_pintados.py`), desenhadas por `petscenery.js`, `petsquare.js`, `petmap.js`,
+   `petstalls.js` e `petrooms.js`. Um lugar nunca é uma imagem de fundo: os objetos, os contatos, as rotas e os nascimentos continuam
+   existindo. O jogo vem antes do enfeite: o miolo fica livre, e o fundo não rouba a leitura.
 5. **Pixel art:** o controle de cada pixel: cachos em vez de pixels soltos, linhas em degraus limpos, volume pela luz
    (nunca a sombra de travesseiro), sem faixas paralelas, pontilhado só como textura, rampas com o tom girando. As
-   ferramentas de pintar são as que já existem (`petSculpt` nos chefões, `petVol`, `petRockCv`, `petBlob`, `petDisc`, `petPx`, `_Sheet` no
+   ferramentas de pintar são as que já existem (`petSculpt` nos chefões, `petBlob`, `petDisc`, `petPx`, `_Sheet` no
    petart): reaproveite antes de criar outra.
 6. **Animação:** a cena anda a 8 quadros por segundo; as poses têm 1 ou 2 quadros (`petart.TWO`), e o ritmo de cada um
-   vem de `habits.rhythm`. Idle, andar, ataque, machucado e a morte (o túmulo no rancho), os cuidados (`PET_FX`,
+   vem de `habits.rhythm`. Quem tira vida ataca à vista (`petMobs`, os `MOVES`): o dano sem golpe é defeito. Idle, andar, ataque, machucado e a morte (o túmulo no rancho), os cuidados (`PET_FX`,
    `PET_FX_LEN`), as atividades (`PET_ACTS`, `PET_PAIRS`) e o treino (`PET_DRILL_FX`). O tempo vale mais que a
    quantidade de quadros. Toda animação para com "reduzir movimento" (`calmMotion()`).
 7. **A arte da interface:** os ícones de pixel (`PET_ICONS`, `PET_SKILL_ICONS`, `petIcon`), o medalhão do talento, a
@@ -76,7 +80,7 @@ Para cada uma: o que você faz aqui e onde mora.
    com a faixa embaixo.
 8. **Efeitos (VFX):** o golpe e o acerto (`PET_SHOT_FX`, `PET_HIT_FX`), o poder grande (`PET_POWER_FX`, `petCharge`),
    o efeito que fica (`PET_STATUS_FX`), o tremor e o clarão (`PET_SCREEN`), os combos (`petComboFx`), o tempo
-   (`PET_WEATHER_FX`), o rastro (`PET_TRAIL_FX`), a raridade (`PET_RARITY_FX`) e a luz (`PET_LIGHTS`, `petGlow`). Três
+   (`PET_WEATHER_FX`), o rastro (`PET_TRAIL_FX`), a raridade (`PET_RARITY_FX`) e a luz (`petLamp`, `petGlow`). Três
    tempos: a antecipação, o impacto e a dissipação. O suco tem medida: o tremor só no poder e no combo.
 9. **A conferência dos assets (QA):** avalia o que existe com as ferramentas e o checklist da bíblia, aponta o problema
    com a imagem e o lugar no código (`arquivo:linha`) e propõe a correção, da mais barata à mais cara. O que não for
@@ -91,16 +95,17 @@ Para cada uma: o que você faz aqui e onde mora.
   recomendação. O resto (um pixel solto, a luz do lado errado, um ícone novo no estilo) você decide e conta.
 - **Pesquise quando o assunto é novo** (um tipo de efeito, um bioma, um jeito de animar): leia guias e tutoriais, e
   nunca copie um sprite, um personagem ou um código de outro projeto. A referência vira regra na bíblia, com a fonte.
-- **O desenho continua sendo código.** O sprite do bichinho é gerado da semente (`petart.py`) e o resto é desenhado no
-  canvas (`app.js`): nada de imagem solta no repositório para o jogo, a não ser que o dono peça. Mudou o `petart.py`?
+- **O sprite continua sendo código.** O bichinho é gerado da semente (`petart.py`), e os efeitos, os ícones e os itens são
+  desenhados no canvas (`app.js`). Os cenários e os monstrinhos das fases são pinturas, a pedido do dono (25/12/2026), sempre com a
+  origem registrada em `docs/cenas/README.md`. Fora deles, nada de imagem solta no repositório, a não ser que o dono peça. Mudou o `petart.py`?
   O mesmo bichinho tem de continuar saindo igual em qualquer tela, e os testes de `tests/test_pet.py` têm de passar.
   Mudou o `app.js`? Confira a sintaxe (`node -e "new Function(require('fs').readFileSync('cardline/web/app.js','utf8'))"`).
-- **Desempenho:** o que fica parado é pintado uma vez numa tela pequena e copiado (`petBlit`, `petPropCanvas`,
-  `petMonster`, `petBossCv`). Desenho novo segue o mesmo caminho; só o que mexe vai em `PET_LIVE`.
+- **Desempenho:** o que fica parado é pintado uma vez numa tela pequena e copiado (`petBlit`, `petMobs.look`, `petBossCv`). Desenho
+  novo segue o mesmo caminho.
 - **Fora do seu escopo:** as regras e os números do jogo (o equilíbrio, a experiência, a economia, a energia). Se uma
   ideia de arte pede mudar uma regra, descreva e devolva para quem pediu.
 - **Antes de entregar:** o checklist da bíblia; a folha ou a vitrine do que mudou; a aba no celular e no computador
-  quando a tela mudou; `uv run -q pytest -q` inteiro. O commit e a publicação seguem o `CLAUDE.md`.
+  quando a tela mudou; os testes do que mudou (a suíte inteira roda no PR). O commit e a publicação seguem o `CLAUDE.md`.
 
 ## A resposta
 

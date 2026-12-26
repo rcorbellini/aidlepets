@@ -17,7 +17,7 @@ import math
 import re
 
 from . import pet, petarena, petcall, pethora, petlive, petnoite, petreunion, petsessions, petchest, petdefense, petdex, petarms, petgear, petgoals, petlair, petlegacy, petleague, petpower
-from . import petbehavior, petbond, petidentity, petlean, petmind, petlook, petmoments, petnatal, petranch, petreunion, petshop, petskills, petsupport, pettalents, petversions
+from . import petbehavior, petbond, petidentity, petlean, petmind, petlook, petmoments, petnatal, petranch, petreunion, petshop, petskills, petsupport, pettalents, pettrios, petversions
 
 VERSION = petversions.of("manual")  # a publicação dá a nova quando o texto muda (os programas usam para saber que precisam reler)
 PATH = "/api/pet/manual"
@@ -524,7 +524,8 @@ guaraná. De 10 em 10 níveis vem o **chefão da defesa**, que dá item.
   vê a mesma luta. Quem a sua conta não vê aparece sem nome. Cada conta tem o próprio nível em cada lugar.
 - **O nível da sala:** a sala luta no nível mais alto entre as contas dela que ainda não pararam no muro. Quando ela
   vence, cada conta até esse nível sobe um, com o prêmio do próprio nível; quem está acima segura o dele. Um amigo forte
-  leva você além do seu muro.
+  leva você além do seu muro. Se o bichinho sair ou for dormir durante a rodada, a conta só avança e recebe o
+  prêmio se ele voltar à luta antes do fechamento. Fechar a página mantém o bichinho na defesa.
 - **O objetivo da rodada:** na caça, proteja o Primeiro Ovo. A rodada acaba quando a leva cai ou o tempo passa. Para
   vencer, pelo menos um bichinho precisa ficar de pé e o número de monstros vivos precisa ficar dentro do limite da cena.
   O limite começa em {petdefense.HUNT_LIMIT} e usa a maior Defesa equipada entre os bichinhos de pé. Cada vaga a mais custa
@@ -532,7 +533,8 @@ guaraná. De 10 em 10 níveis vem o **chefão da defesa**, que dá item.
   prevista. No Forte, cada monstrinho que chega tira vida do Ovo, e passa se sobrar vida.
 - **O muro:** quando a sala não passa do seu nível, você **segura o recorde** e continua rendendo um pouco, e a sala desce
   para o próximo nível. Ela tenta o seu de novo quando muda quem está nela e, com a mesma sala, a cada
-  {petdefense.WALL_RETRY} rodadas, para o treino e o item novo valerem.
+  {petdefense.WALL_RETRY} rodadas. Se todos estiverem no muro, a sala enfrenta o maior nível do grupo.
+  Se vencer, o avanço e o prêmio valem na hora, mesmo com a página fechada.
 - **Quem ajuda:** cada nível de outra conta em que seu bichinho estava na sala rende uma moeda (até
   {petdefense.ASSIST_DAY} por dia em cada lugar de cada amigo).
 - **Berrante de reforço:** no muro, use **Chamar reforços** na Defesa. Podem vir até {petdefense.HELPERS} amigos de laço
@@ -552,8 +554,8 @@ guaraná. De 10 em 10 níveis vem o **chefão da defesa**, que dá item.
   (`wall.shut_out` em `GET /api/pet/defense`).
 - **O chefão no lugar:** enquanto um chefão luta lá, as levas param e voltam quando ele sai.
 - **Os marcos:** {_and([_n(m) for m in petdefense.MILESTONES])} em cada lugar dão uma peça a resgatar.
-- **Os baús:** o prêmio da defesa e dos chefões já está no bolso; o baú no chão mostra o que veio. Abra de vez em
-  quando: ele some depois de aberto.
+- **Os baús:** os prêmios da defesa e dos chefões já estão no bolso. Ao abrir vários baús de uma vez, você vê o que
+  veio em cada um. Os baús somem do chão depois de abertos.
 
 ### O conjunto de cada lugar
 Todo item é de um **conjunto**. O que cai na defesa, no covil ou de um chefão num lugar (o da Trombeta e os da Reunião
@@ -633,6 +635,10 @@ Como ela melhora:
 
 Ela não se desmonta, não sobe de nível nem troca de efeito. De onde vem: o sorteio da **Grande Ruptura** (a arma do
 chefão da última frente que cair) e o **covil**, com {_pct(petarms.COVIL_CHANCE)} de chance na primeira vitória da semana contra cada chefão.
+
+**A troca rápida:** na luta, toque numa habilidade da barra embaixo da cena. A da arma mostra uma opção por habilidade que você
+tem, sempre com a arma mais melhorada (refino e qualidade; a que um morador usa fica com ele). A dos talentos troca entre as do
+galho, de graça. A do elemento bebe o Elixir do avesso. A troca vale a partir da próxima luta.
 
 Quando cada uma sai:
 {when}
@@ -876,6 +882,10 @@ carapaça dele.
 - Quem ajudou leva fragmentos pela participação e pó: o de um chamado do grau vezes {_n(petlair.HELP_PO[0])} (estar lá) mais
   {_n(petlair.HELP_PO[1])} × a sua parte, nos mesmos chamados que dão os fragmentos. A vida dele cai a soma do que cada
   bichinho tirou, uma vez só.
+- **Se ele fugir** em um grau novo, quem chamou recebe até {_pct(petlair.ESCAPE_PART)} do pó de uma vitória individual
+  nesse grau, na proporção da vida total que seu próprio bichinho tirou. Só o primeiro pagamento por chefão e grau
+  na semana da fuga conta. Se der zero, dá para tentar de novo. A fuga não libera o grau seguinte nem outros prêmios.
+  A vitória depois vale o prêmio normal.
 - Chame com o time forte no lugar: sozinho, o chefão pode ficar de pé a hora inteira.
 
 ### A Rainha das Doze
@@ -900,10 +910,55 @@ garantido e {_pct(petlair.QUEEN_RELIC)} de chance de uma das três relíquias le
 prêmio da fase 2 (na Reunião, abaixo)."""
 
 
+def _trios() -> str:
+    first, last = pettrios.HOUR, pettrios.HOUR + int(pettrios.STAY // 3600)
+    close = pettrios.HOUR - int(pettrios.CLOSE // 3600)
+    return f"""
+Toda quinta, o seu time de três enfrenta o de outra conta em três duelos, um contra um. São {pettrios.ROUNDS} rodadas, de duas em duas horas,
+das {first}h às {last}h (horário de Brasília).
+
+**O time:** monte na Arena, de terça às {close}h a quinta às {close}h. Cada vaga leva o ativo, um morador do rancho ou um robô. Pelo menos um
+é seu, e ninguém se repete. A vaga vazia perde o duelo. Eles lutam com a força e os itens que tinham quando a inscrição fechou,
+com a saúde cheia, e **ninguém sai de onde está**: a defesa, a expedição e o ofício continuam.
+
+**Os Tampinhas:** são os quatro robôs do Professor Apito: Tanque, Golpe, Arcano e Suporte. Têm a força do meio dos
+bichinhos da semana, a mesma para todos, e completam o time de quem tem menos de três.
+
+**A ordem:** antes de cada rodada você vê os três do outro time, mas não a ordem deles, e escolhe a sua até a hora. O seu 1º
+enfrenta o 1º deles, o 2º o 2º e o 3º o 3º. Sem escolher, a ordem é sorteada.
+
+**O confronto:** quem cai perde o duelo, sem voltar. Os três duelos sempre acontecem, e quem leva mais vence.
+
+| O que vale | Pontos |
+|---|---|
+| Um duelo vencido por um bichinho seu | {pettrios.DUEL_POINTS} |
+| Um duelo vencido por um robô | 0, mas conta para vencer o confronto |
+| Vencer o confronto | {pettrios.WIN_POINTS} |
+
+Os adversários são os vizinhos na tabela. Às {last}h, o 1º e o 2º fazem a final, e **quem vence a final é o campeão**. Se sobra uma
+conta sem par, ela enfrenta um time só de robôs, que não entra na tabela.
+
+**O prêmio:** todo time inscrito leva um baú na Arena, até o que perde tudo: de {_n(petreunion.COINS[0])} a {_n(sum(petreunion.COINS))} moedas pela parte
+dos pontos do 1º, pó de forja e uma pedra de proteção. O campeão ganha o título, contado no cartão da Arena.
+
+**O resultado:** por {int(pettrios.BACK // 86400)} dias, o cartão da Arena mostra o pódio, o prêmio de cada conta, os destaques e todos os confrontos. A reprise da
+final e a dos outros duelos abre para todos, também para quem não se inscreveu.
+
+Perder não custa nada: não muda a alegria nem a saúde, não gasta os desafios do dia e não deixa Marca. Cada bichinho aprende um pouco com
+o duelo, como numa rodada da Arena. O torneio não conta na liga nem no placar do dia.
+"""
+
+
 def _natal() -> str:
     return f"""Todo ano, na semana do dia 25 de dezembro (de segunda a domingo, no horário de Brasília; se o 25 cai na segunda, começa na
 véspera), é a **{petnatal.LABEL}**: neva em todos os lugares e no mapa, os baús da defesa e dos chefões viram presentes, e a
-trouxinha da expedição vira o saco do Papai Noel. É só enfeite: os prêmios são os de sempre, e o tempo de cada lugar continua valendo no humor.
+trouxinha da expedição vira o saco do Papai Noel. Isso é só enfeite: os prêmios são os de sempre, e o tempo de cada lugar continua valendo no humor.
+
+**O {petnatal.THIEF}:** nessa semana ele aparece **entre as ondas da defesa**, uma vez a cada {round(petnatal.THIEF_EVERY * petdefense.LEVEL_TIME / 60)} minutos em cada lugar, numa
+rodada sorteada. Nos primeiros {petnatal.THIEF_SAFE:.0f} segundos nada pega nele. Depois ele cai em {petnatal.THIEF_HITS} acertos, de qualquer força, então todo
+nível consegue. Ele não morde, e a leva espera ele sair de cena. Se ninguém o derruba em {petnatal.THIEF_STAY:.0f} segundos, ele foge. Pego, cada conta com
+bichinho acordado no lugar ganha o saco dele: **{petnatal.THIEF_RARE} comidas raras e, meio a meio, um açaí ou um remédio**. Vale também com
+você fora. Os sacos ficam no **baú dele**, verde e peludo, no chão do lugar, até você abrir, e **Lugares → Eventos** conta quantos você já pegou. Com um chefão no lugar, as levas param e ele não vem.
 
 **O presente:** em **Lugares → Eventos**, o botão **Resgatar grátis** dá a aura **{petlook.LOOKS[petnatal.GIFT]['label']}**, uma por conta. Ela
 fica com você depois do evento, para usar ou tirar no ateliê. Quem não resgatou espera o Natal seguinte.
@@ -1331,7 +1386,7 @@ SECTIONS: list[dict] = [
      "`encomenda` (`tipo:gema`), `aposta`, `pedra_ferreiro`, `melhorar_trombeta` (`trombeta_filhos` ou `trombeta_chefes`), `bau` (o tamanho), `berrante`, `berrante_reforco`, `berrante_comando`, `elixir`, `estilo`.",
      "sources": ("petshop", "pet", "petlook")},
     {"key": "chefoes", "title": "Os chefões", "summary": "O de evento, o Berrante, o covil e a Rainha das Doze.", "body": _chefoes,
-     "api": "O de agora em `pet.event`. O covil: `GET /api/pet/lair` e `POST /api/pet/lair` com `place` e `tier`. A Rainha vem só pela "
+     "api": "O de agora em `pet.event`. O covil: `GET /api/pet/lair` e `POST /api/pet/lair` com `place` e `tier` (`only_new: true` recusa sem gastar comida se o grau já foi vencido). A Rainha vem só pela "
      "oferenda na Reunião (`POST /api/pet/reuniao/oferenda`). O Berrante: `GET /api/pet/chamado` (a prévia) e `POST /api/pet/chamado` com o `ver` dela; "
      "`defense=true` na prévia e `defense: true` no corpo chamam reforço para o muro. `voltar_chamado` sai e `dispensar_reforcos` manda os reforços de volta.", "sources": ("petdefense", "petlair", "petcall", "petgear")},
     {"key": "reuniao", "title": "A Reunião dos Filhos", "summary": "Toda terça à noite: três chefões juntos, o foco e o ovo.",
@@ -1349,6 +1404,9 @@ SECTIONS: list[dict] = [
      "body": _arena, "api": "`POST /api/pet/{id}/battle` desafia; `ir` `arena` luta os ciclos; `arena_morador` (`ir:ID`, "
      "`voltar:ID`) põe um morador; `escalar` (o id) e `desescalar` cuidam da Noite (a escala em `arena_board.night.lineup`). A liga em "
      "`GET /api/pet/ranch`.", "sources": ("pet", "petarena", "petleague", "petnoite")},
+    {"key": "trios", "title": "O Torneio dos Trios", "summary": "Toda quinta: o seu time de três contra o de outra conta.",
+     "body": _trios, "api": "`GET /api/pet/trios` (a inscrição, os confrontos e a tabela), `POST /api/pet/trios/time` (`slots`) e "
+     "`POST /api/pet/trios/ordem` (`order`). O resumo fica em `arena_board.trios` de `GET /api/pet`.", "sources": ("pettrios",)},
     {"key": "rancho", "title": "O rancho e as expedições", "summary": "A máquina, os moradores, as viagens e a chocadeira.",
      "body": _rancho, "api": "`/api/pet/act`: `rancho` (`capsula`, `girar`, os dois com `:N` para até 10 de uma vez, ou a arrumação de um item), `morador` (`por:ID`, "
      "`tirar:ID`), `expedicao` (`destino:ID`, ex.: `trilha:12`). Os ovos em `eggs` (a tela); abra com `POST /api/pet/eggs/open` "

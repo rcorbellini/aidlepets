@@ -247,6 +247,28 @@ def rung(item) -> tuple[int, int] | None:
     return next(((to, n) for to, n in RUNGS.items() if to > q), None)
 
 
+# --- a troca rápida ----------------------------------------------------------------------------------------------------------
+
+
+def upgraded(item) -> float:
+    """O quanto a arma já subiu: o refino e a qualidade juntos, como na força dela. O entalhe e os tempos são sorte, não melhoria."""
+    from . import petgear
+    return (1 + petgear.REFINE_STAT * petgear.refine_of(item)) * QUALITY[of(item)["q"]]
+
+
+def swaps(items, pet_id: int) -> list:
+    """A troca rápida da barra de habilidades (24/12/2026, o dono: "vai pegar a arma mais upada da skill que selecionou"): de cada
+    habilidade que a conta tem, a arma mais melhorada. A que um morador usa fica com ele; no empate, a que ele já veste."""
+    best: dict = {}
+    for item in items:
+        if item["kind"] != KIND or item["effect"] not in ARMS or item["pet_id"] not in (None, pet_id):
+            continue
+        rank = (upgraded(item), item["pet_id"] == pet_id, strength(item), -item["id"])
+        if item["effect"] not in best or rank > best[item["effect"]][0]:
+            best[item["effect"]] = (rank, item)
+    return [best[key][1] for key in ARMS if key in best]
+
+
 # --- a página ----------------------------------------------------------------------------------------------------------------
 
 

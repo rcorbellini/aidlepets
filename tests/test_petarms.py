@@ -301,3 +301,24 @@ def test_the_bite_cuts_half_of_the_heal_and_the_poison_of_each_pet_runs_apart():
     assert log["arma efeito:cura cortada"] > 0 and log["cura:cura"] > 0
     one, two = (boss_fight("veneno", "vulcao", pets=n)["log"]["arma efeito:veneno"] for n in (1, 2))
     assert two > 1.3 * one
+
+
+def test_the_quick_swap_offers_the_most_upgraded_arm_of_each_skill_and_works_with_the_token_action(settings, people):
+    """A troca rápida da barra (24/12/2026): uma arma por habilidade, a mais melhorada, sem tirar a de um morador."""
+    con, boss, *_ = people
+    pid = pet.hatch(con, boss.id, None, "Gota", now=T0)
+    low, high, bite, taken = owned(con, boss), owned(con, boss), owned(con, boss, "mordida"), owned(con, boss)
+    with con:
+        con.execute("UPDATE pet_gear SET refine = 7 WHERE id = ?", (high,))
+        other = con.execute("INSERT INTO pets(user_id, game, name, seed, element, born_at, state, updated_at, stash) SELECT user_id, game, 'Morador', 5, element,"
+                            " born_at, state, updated_at, 'x' FROM pets WHERE id = ?", (pid,)).lastrowid
+        con.execute("UPDATE pet_gear SET refine = 9, pet_id = ? WHERE id = ?", (other, taken))
+    pet.act(con, boss.id, "vestir", str(low), now=T0 + 1)
+    ids = lambda: {g["arm"]["key"]: g["id"] for g in pet.view(con, boss.id, boss, now=T0 + 2)["pet"]["arm_swap"]}  # noqa: E731
+    assert ids() == {"trovao": high, "mordida": bite}
+    pet.act(con, boss.id, "vestir", str(ids()["trovao"]), now=T0 + 3)
+    assert [i["id"] for i in petgear.arms(petgear.worn(con, pid))] == [high] and ids()["trovao"] == high
+    row = lambda i: con.execute("SELECT * FROM pet_gear WHERE id = ?", (i,)).fetchone()  # noqa: E731
+    with con:  # empate: fica a que ele já veste
+        con.execute("UPDATE pet_gear SET refine = 7 WHERE id = ?", (low,))
+    assert petarms.swaps([row(low), row(high)], pid)[0]["id"] == high

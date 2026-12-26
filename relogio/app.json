@@ -1,0 +1,38 @@
+{
+  "configVersion": "v3",
+  "app": {
+    "appId": 1000999,
+    "appName": "aidlepets",
+    "appType": "app",
+    "version": { "code": 1, "name": "0.1.0" },
+    "icon": "icon.png",
+    "vender": "aidlepets",
+    "description": "O seu bichinho no pulso: veja onde ele está, dê comida, troque de lugar e entre nos eventos."
+  },
+  "permissions": [],
+  "runtime": {
+    "apiVersion": { "compatible": "2.0", "target": "2.0", "minVersion": "2.0" }
+  },
+  "debug": false,
+  "targets": {
+    "gtr-mini": {
+      "module": {
+        "page": {
+          "pages": ["page/home/index", "page/places/index", "page/food/index", "page/events/index"]
+        },
+        "app-side": { "path": "app-side/index" },
+        "setting": { "path": "setting/index" }
+      },
+      "platforms": [
+        { "name": "gtr-mini", "deviceSource": 250 },
+        { "name": "gtr-mini-w", "deviceSource": 251 }
+      ],
+      "designWidth": 416
+    }
+  },
+  "i18n": {
+    "en-US": { "appName": "aidlepets" },
+    "pt-BR": { "appName": "aidlepets" }
+  },
+  "defaultLanguage": "en-US"
+}

@@ -1,0 +1,58 @@
+{
+ "gap": 3,
+ "pieces": {
+  "rope_0": {"role": "rope", "foot": [14, 362], "radius": [1, 1], "body": [2]},
+  "rope_1": {"role": "rope", "foot": [39, 381], "radius": [1, 1], "body": [3]},
+  "rope_2": {"role": "rope", "foot": [62, 400], "radius": [1, 1], "body": [4]},
+  "rope_3": {"role": "rope", "foot": [87, 407], "radius": [1, 1], "body": [5]},
+  "rope_4": {"role": "rope", "foot": [115, 416], "radius": [1, 1], "body": [6]},
+  "rope_5": {"role": "rope", "foot": [145, 423], "radius": [1, 1], "body": [7]},
+  "rope_6": {"role": "rope", "foot": [170, 426], "radius": [1, 1], "body": [8]},
+  "rope_7": {"role": "rope", "foot": [220, 425], "radius": [1, 1], "body": [9]},
+  "rope_8": {"role": "rope", "foot": [247, 420], "radius": [1, 1], "body": [10]},
+  "rope_9": {"role": "rope", "foot": [280, 410], "radius": [1, 1], "body": [11]},
+  "rope_10": {"role": "rope", "foot": [311, 399], "radius": [1, 1], "body": [12]},
+  "rope_11": {"role": "rope", "foot": [337, 381], "radius": [1, 1], "body": [13]},
+  "rope_12": {"role": "rope", "foot": [362, 361], "radius": [1, 1], "body": [14]},
+  "tent_red": {"role": "tent", "foot": [40, 566], "radius": [34, 5], "body": [15]},
+  "tent_blue": {"role": "tent", "foot": [352, 524], "radius": [18, 5], "body": [16]},
+  "spears": {"role": "rack", "foot": [82, 506], "radius": [26, 4], "body": [17], "approach": [114, 526]},
+  "barrels": {"role": "barrel", "foot": [77, 534], "radius": [16, 4], "body": [18], "approach": [102, 546]},
+  "table": {"role": "crate", "foot": [135, 516], "radius": [18, 4], "body": [19], "approach": [158, 522]},
+  "dummy_0": {"role": "dummy", "foot": [237, 520], "radius": [8, 3], "body": [20], "approach": [214, 530]},
+  "dummy_1": {"role": "dummy", "foot": [260, 513], "radius": [8, 3], "body": [21], "approach": [230, 530]},
+  "dummy_2": {"role": "dummy", "foot": [283, 520], "radius": [8, 3], "body": [22], "approach": [230, 530]},
+  "keg": {"role": "prop", "foot": [279, 482], "radius": [8, 3], "body": [23]},
+  "armour": {"role": "prop", "foot": [308, 506], "radius": [20, 4], "body": [24]},
+  "boxes": {"role": "prop", "foot": [307, 538], "radius": [17, 4], "body": [25]},
+  "case": {"role": "prop", "foot": [333, 516], "radius": [10, 3], "body": [26]},
+  "shrub_e": {"role": "bush", "foot": [337, 426], "radius": [20, 6], "body": [27], "leaves": [28, 29, 30], "sway": 1, "approach": [298, 386]},
+  "shrub_m": {"role": "bush", "foot": [248, 460], "radius": [24, 5], "body": [31], "leaves": [32, 33, 34], "sway": 1, "approach": [222, 474], "hide": [238, 438]},
+  "shrub_w": {"role": "bush", "foot": [118, 464], "radius": [16, 4], "body": [35], "leaves": [36, 37, 38], "sway": 1, "approach": [146, 466], "hide": [118, 434]},
+  "lavender": {"role": "flower", "foot": [233, 556], "radius": [20, 4], "body": [39], "leaves": [40, 41, 42], "sway": 1, "approach": [206, 554]},
+  "iris": {"role": "flower", "foot": [147, 551], "radius": [12, 3], "body": [43], "leaves": [44], "sway": 1, "approach": [166, 554]}
+ },
+ "edges": [54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78],
+ "moves": [
+  {"move": "flag", "layers": [45], "pole": "left"},
+  {"move": "flag", "layers": [46], "pole": "left"},
+  {"move": "flag", "layers": [47], "pole": "left"},
+  {"move": "flag", "layers": [48], "pole": "left"},
+  {"move": "flag", "layers": [49], "pole": "left"},
+  {"move": "flag", "layers": [50], "pole": "left"},
+  {"move": "flag", "layers": [51], "pole": "left"},
+  {"move": "cloth", "layers": [52]},
+  {"move": "cloth", "layers": [53]}
+ ],
+ "lights": [],
+ "glows": {},
+ "contacts": [],
+ "spawns": {
+  "monsters": [],
+  "pets": [[130, 238], [246, 238], [110, 318], [266, 318], [186, 378], [186, 190], [186, 470], [330, 298]]
+ },
+ "marks": {
+  "butterflies": [[84, 426], [304, 420], [128, 566], [286, 546]],
+  "leaves": [[52, 70], [128, 46], [246, 46], [322, 74]]
+ }
+}

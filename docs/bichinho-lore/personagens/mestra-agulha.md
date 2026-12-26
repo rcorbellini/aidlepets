@@ -3,7 +3,7 @@
 A lore e a identidade dela e da barraca, para quem for mexer no desenho, no texto ou na regra. O modelo destes arquivos
 está em `docs/bichinho-lore/README.md`, e a regra de fazer a identidade antes da arte, na bíblia (`docs/bichinho-arte.md`,
 seção 1, "A identidade vem antes do desenho"). No código: `pet.STALLS["atelie"]` (o nome e o texto), `petshop` (o nível
-e os baús), `PET_STALLS.atelie`, `PET_STALL_GOODS.atelie` e `petStallShelf` (o desenho) e `petStallLive` (o que anda).
+e os baús), `docs/cenas/bancas/atelie.png` e `gente.png` (os dez níveis e ela, pintados) e `petstalls.js` (o que anda e a obra).
 
 ## O ponto inicial (23/11/2026, quando o ateliê ganhou nível)
 

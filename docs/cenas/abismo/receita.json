@@ -1,0 +1,84 @@
+{
+ "gap": 3,
+ "pieces": {
+  "lantern": {"role": "lamp", "foot": [283, 434], "radius": [6, 3], "body": [2], "approach": [262, 438]}
+ },
+ "edges": [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45],
+ "moves": [
+  {"move": "shine", "layers": [3], "fps": 4},
+  {"move": "shine", "layers": [4], "fps": 4},
+  {"move": "shine", "layers": [5], "fps": 4},
+  {"move": "shine", "layers": [6], "fps": 4},
+  {"move": "shine", "layers": [7], "fps": 4},
+  {"move": "shine", "layers": [8], "fps": 4}
+ ],
+ "lights": [
+  [283, 427, "lamp"],
+  [77, 122, "shroom"],
+  [33, 178, "shroom"],
+  [31, 256, "shroom"],
+  [32, 408, "shroom"],
+  [355, 350, "shroom"],
+  [345, 178, "shroom"],
+  [20, 548, "shroom"],
+  [352, 478, "shroom"],
+  [290, 101, "shroom"],
+  [15, 192, "crystal"],
+  [334, 115, "crystal"],
+  [334, 166, "crystal"],
+  [368, 118, "crystal"],
+  [120, 90, "crystal"],
+  [342, 48, "crystal"],
+  [36, 384, "crystal"],
+  [333, 325, "crystal"],
+  [10, 425, "crystal"],
+  [352, 508, "crystal"],
+  [308, 462, "crystal"],
+  [82, 572, "chasm"],
+  [146, 566, "chasm"],
+  [216, 556, "chasm"],
+  [290, 566, "chasm"],
+  [360, 424, "chasm"],
+  [36, 456, "chasm"]
+ ],
+ "glows": {
+  "lamp": {"size": [72, 52], "color": [255, 176, 96], "light": ["#ffb45a", 22]},
+  "shroom": {"size": [18, 16], "color": [120, 210, 255], "light": ["#7cc8ff", 14]},
+  "crystal": {"size": [18, 20], "color": [236, 100, 240], "light": ["#d86af0", 13]},
+  "chasm": {"size": [44, 30], "color": [128, 90, 255], "light": ["#7a5cff", 20]}
+ },
+ "contacts": [
+  {"role": "crystal", "point": [94, 134], "approach": [114, 150]},
+  {"role": "glowshroom", "point": [36, 254], "approach": [58, 262]},
+  {"role": "rock", "point": [50, 326], "approach": [70, 330]},
+  {"role": "ribs", "point": [140, 104], "approach": [158, 126]}
+ ],
+ "marks": {
+  "wisps": [[82, 560], [146, 556], [216, 540], [290, 556], [358, 430], [36, 450]]
+ },
+ "spawns": {
+  "monsters": [
+   {"at": [357, 300], "kind": "pedra"},
+   {"at": [326, 402], "kind": "pedra"},
+   {"at": [310, 451], "kind": "pedra"},
+   {"at": [290, 494], "kind": "sombra"},
+   {"at": [204, 508], "kind": "sombra"},
+   {"at": [112, 494], "kind": "sombra"},
+   {"at": [71, 446], "kind": "pedra"},
+   {"at": [43, 375], "kind": "pedra"},
+   {"at": [30, 300], "kind": "pedra"},
+   {"at": [41, 224], "kind": "pedra"},
+   {"at": [69, 152], "kind": "pedra"},
+   {"at": [127, 117], "kind": "pedra"},
+   {"at": [194, 94], "kind": "sombra"},
+   {"at": [247, 122], "kind": "pedra"},
+   {"at": [306, 153], "kind": "pedra"},
+   {"at": [344, 219], "kind": "pedra"}
+  ],
+  "pets": [[130, 230], [246, 230], [110, 330], [254, 330], [150, 418], [234, 418], [186, 170], [186, 450]]
+ },
+ "loot": {
+  "crate": [86, 290],
+  "pile": [274, 346]
+ }
+}

@@ -1,0 +1,83 @@
+{
+ "gap": 3,
+ "pieces": {
+  "aquamarine": {"role": "crystal", "foot": [100, 360], "radius": [17, 5], "body": [2], "approach": [118, 370]},
+  "amethyst": {"role": "crystal", "foot": [279, 310], "radius": [16, 5], "body": [3], "approach": [254, 314]}
+ },
+ "edges": [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51],
+ "moves": [
+  {"move": "fall", "layers": [4], "fps": 8},
+  {"move": "fall", "layers": [5], "fps": 8},
+  {"move": "foam", "layers": [6], "fps": 8, "water": [78, 150, 170]},
+  {"move": "calm", "layers": [7], "fps": 5}
+ ],
+ "lights": [
+  [29, 59, "lamp"],
+  [95, 27, "lamp"],
+  [209, 36, "lamp"],
+  [211, 118, "lamp"],
+  [311, 105, "lamp"],
+  [336, 89, "lamp"],
+  [69, 479, "lamp"],
+  [348, 463, "lamp"],
+  [134, 563, "lamp"],
+  [258, 62, "teal"],
+  [124, 46, "teal"],
+  [30, 124, "teal"],
+  [38, 480, "teal"],
+  [240, 512, "teal"],
+  [100, 346, "teal"],
+  [350, 108, "violet"],
+  [292, 146, "violet"],
+  [356, 344, "violet"],
+  [326, 500, "violet"],
+  [282, 440, "violet"],
+  [280, 294, "violet"],
+  [173, 106, "shroom"],
+  [345, 200, "shroom"],
+  [30, 404, "shroom"],
+  [91, 540, "shroom"],
+  [266, 582, "shroom"],
+  [256, 453, "shroom"]
+ ],
+ "glows": {
+  "lamp": {"size": [15, 15], "color": [255, 170, 96], "light": ["#ffb45a", 22]},
+  "teal": {"size": [24, 22], "color": [90, 240, 220], "light": ["#58e8d8", 22]},
+  "violet": {"size": [22, 20], "color": [214, 130, 255], "light": ["#c07cff", 20]},
+  "shroom": {"size": [13, 11], "color": [110, 245, 225], "light": ["#6cf0dc", 11]}
+ },
+ "contacts": [
+  {"role": "cavepool", "point": [40, 292], "approach": [54, 290]},
+  {"role": "glowshroom", "point": [340, 214], "approach": [314, 222]},
+  {"role": "torch", "point": [211, 128], "approach": [206, 146]}
+ ],
+ "marks": {
+  "bat": [[156, 70], [52, 176]],
+  "drips": [[156, 74], [118, 58], [282, 66], [330, 120], [240, 130]]
+ },
+ "spawns": {
+  "monsters": [
+   {"at": [349, 300], "kind": "pedra"},
+   {"at": [328, 372], "kind": "pedra"},
+   {"at": [286, 422], "kind": "pedra"},
+   {"at": [238, 451], "kind": "pedra"},
+   {"at": [190, 590], "kind": "sombra"},
+   {"at": [135, 458], "kind": "pedra"},
+   {"at": [88, 425], "kind": "pedra"},
+   {"at": [43, 375], "kind": "pedra"},
+   {"at": [34, 316], "kind": "agua"},
+   {"at": [46, 270], "kind": "agua"},
+   {"at": [66, 200], "kind": "pedra"},
+   {"at": [62, 66], "kind": "sombra"},
+   {"at": [188, 117], "kind": "pedra"},
+   {"at": [243, 136], "kind": "pedra"},
+   {"at": [298, 164], "kind": "pedra"},
+   {"at": [341, 221], "kind": "pedra"}
+  ],
+  "pets": [[130, 230], [246, 210], [118, 318], [238, 350], [170, 418], [210, 418], [186, 178], [150, 378]]
+ },
+ "loot": {
+  "crate": [110, 198],
+  "pile": [258, 374]
+ }
+}

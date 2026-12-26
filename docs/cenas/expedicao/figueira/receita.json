@@ -1,0 +1,5 @@
+{
+ "front": [{"layers": [1], "foot": 210, "as": "folha", "loose": true}, {"layers": [2], "foot": 212, "as": "folha", "loose": true}],
+ "lights": [[88, 58], [342, 56]],
+ "things": [["tree", 242, 124]]
+}

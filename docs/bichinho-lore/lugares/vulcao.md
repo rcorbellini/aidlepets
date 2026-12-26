@@ -8,7 +8,7 @@ O Dragão de Brasa vive entre as pimentas e a rocha quente.
 
 A lava se vê primeiro pelas frestas do basalto. Perto dos trilhos e da ponte, é o chão que ilumina as pedras.
 
-No jogo, veja `pet.PLACES["vulcao"]` e `PET_SCENES.vulcao`.
+No jogo, veja `pet.PLACES["vulcao"]`. O desenho é a pintura com as camadas em `docs/cenas/vulcao/` (`docs/cenas-modulares.md`).
 
 ## A mariposa da forja
 

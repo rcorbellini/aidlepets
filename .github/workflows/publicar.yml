@@ -72,12 +72,13 @@ jobs:
       (startsWith(github.event.issue.title, '[publicar]') ||
        contains(github.event.issue.labels.*.name, 'publicar'))
     runs-on: [self-hosted, aidlepets-deploy]
-    timeout-minutes: 180  # a suíte inteira na cópia (~1 h nesta máquina) e até 1 h de espera pela fila
+    timeout-minutes: 180  # espera pelo check da main, suíte de reserva e fila
     concurrency:  # uma publicação por vez; a que chegar depois espera
       group: publicar-producao-aidlepets
       cancel-in-progress: false
     permissions:
       contents: read
+      actions: read  # consulta o check Testes do push na main
     outputs:
       commit: ${{ steps.publicar.outputs.commit }}
       anterior: ${{ steps.publicar.outputs.anterior }}
@@ -98,10 +99,16 @@ jobs:
         with:
           name: mudancas
           path: ${{ runner.temp }}/mudancas
+      - name: Conferir os testes do commit na main
+        id: testes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/ci/publicacao_testes.py "$(git rev-parse HEAD)"
       - name: Publicar pela rotina da versão isolada
         id: publicar
         env:
           AIDLEPETS_MUDANCAS: ${{ runner.temp }}/mudancas/mudancas.json
+          AIDLEPETS_CI_TESTADO: ${{ steps.testes.outputs.testado }}
         run: deploy/publicar.sh "$(git rev-parse HEAD)"
 
   versao:

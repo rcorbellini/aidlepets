@@ -1,5 +1,6 @@
 """O que a página desenha precisa ter quem escute: um botão sem ouvinte não dá erro nenhum, só não faz nada."""
 import re
+from collections import Counter
 from pathlib import Path
 
 import cardline
@@ -29,3 +30,11 @@ def test_every_data_button_has_someone_reading_it():
         return f"[{name}" in js or f"dataset.{camel}" in js or f"ttribute('{name}'" in js
     dead = [group for group in names if not any(read(n) for n in group)]
     assert not dead, dead
+
+
+def test_no_two_page_functions_share_a_name():
+    """Duas funções com o mesmo nome não dão erro: a de baixo apaga a de cima. Foi como a língua do Sapo-rei tomou o lugar das línguas
+    de fogo da Labareda, que saíam como um risco rosa no alto da cena (24/12/2026)."""
+    names = [n for p in WEB.glob("*.js") for n in re.findall(r"^(?:async )?function\*? ([\w$]+)", p.read_text(), re.MULTILINE)]
+    twice = [n for n, times in Counter(names).items() if times > 1]
+    assert not twice, twice
