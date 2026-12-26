@@ -2540,6 +2540,17 @@ estreito, a lente de vidro). Falta pedir ao `bichinho-arte`:
 - **A lore de Mestre Bigorna** (ainda sem arquivo em `docs/bichinho-lore/personagens/`): o berrante vem da forja dele; o Professor
   Apito tem o apito, e os dois não se confundem.
 
+### Para depois dos cenários pintados (25/12/2026)
+
+O dono, sobre os três: "deixa anotado, vamos pegar depois esses pontos". Nenhum atrapalha o jogo, e todos já existiam antes da pintura:
+
+- **O Ouriço da toca não tem desenho.** É o guardião da Trilha da mata (`pet.TRIP_GUARD`): a sala mostra a toca vazia, e a luta
+  acontece sem ninguém nela. O guardião de pedra, das Ruínas, e o Caranguejo das pedras, da Ilha, têm corpo.
+- **Os itens do rancho, os baús e as arcas** continuam desenhados em código, a 1 pixel por unidade. Em cima da pintura, que tem 2,
+  o pixel deles aparece maior.
+- **A capa do site** (`scripts/make_landing.py`, `cardline/web/landing/bosque-noite.webp`) ainda é o Bosque de 18/12/2026, e não o
+  pintado que está no jogo.
+
 ## 10. Como esta bíblia se mantém
 
 - Asset novo que cria um padrão (uma medida, uma rampa, um jeito de animar) entra aqui no mesmo commit.
