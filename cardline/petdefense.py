@@ -2723,11 +2723,13 @@ def horn_item(con: sqlite3.Connection, row: sqlite3.Row, state: dict, place: str
 
 def collect_boss(con: sqlite3.Connection, row: sqlite3.Row, state: dict, now: float) -> bool:
     """O prêmio dos chefões em que a conta bateu: pela parte do dano (moedas), mais a experiência, o bolo e o visual do
-    chefão (o néctar saiu daqui em 17/11/2026: com tantos chefões, ele deixava de ser raro). O que foi embora sem cair
-    só deixa a linha no diário."""
+    chefão (o néctar saiu daqui em 17/11/2026: com tantos chefões, ele deixava de ser raro). Na fuga do Covil, só quem chamou pode ganhar pó."""
     # O grau seguinte pode cair antes de sair o prêmio anterior. Paga na ordem das quedas para o melhor grau subir na ordem certa.
+    # Na coleta atrasada, a fuga do dono vem antes da vitória seguinte. Comparar done (número) com ends_at
+    # (texto ISO) colocaria todas as vitórias primeiro e o grau da fuga já apareceria como vencido.
     found = con.execute("SELECT h.*, b.place, b.done, b.hp, b.hp_max, b.ends_at, b.owner, b.tier FROM pet_boss_hits h JOIN pet_bosses b ON b.slot = h.slot"
-                        " WHERE h.user_id = ? AND h.paid = 0 ORDER BY COALESCE(b.done, b.ends_at), h.slot DESC", (row["user_id"],)).fetchall()
+                        " WHERE h.user_id = ? AND h.paid = 0 ORDER BY COALESCE(b.done,"
+                        " CASE WHEN b.owner = h.user_id AND b.tier > 0 THEN b.t1 END, b.ends_at), h.slot DESC", (row["user_id"],)).fetchall()
     changed = False
     from . import petreunion
     for hit in found:
@@ -2826,12 +2828,9 @@ def collect_boss(con: sqlite3.Connection, row: sqlite3.Row, state: dict, now: fl
                 pet._event(con, row, "boss", f"A Rainha das Doze voltou a dormir {there}, com {left}% da vida: o time não a derrubou nas três horas.", now)
             elif hit["owner"] is not None:
                 from . import petlair
-                dust = (petlair.settle_escape(con, row, hit["place"], hit["tier"], 1 - hit["hp"] / hit["hp_max"],
-                                              boss_share(con, hit["slot"], hit["dmg"]), hit["ends_at"])
-                        if hit["owner"] == row["user_id"] else 0)  # o consolo de fuga, de quem chamou (a sugestão #84)
-                pet._event(con, row, "boss", f"{boss_the(BOSSES[hit['place']], cap=True)} foi embora {there} com {left}% da vida, no grau "
-                           f"{petlair.roman(hit['tier'])}: o time não derrubou na hora dele."
-                           + (f" {row['name']} ganhou {dust} de pó de forja de consolo, pela vida tirada." if dust else ""), now)
+                text = (f"{boss_the(BOSSES[hit['place']], cap=True)} foi embora {there} com {left}% da vida, no grau "
+                        f"{petlair.roman(hit['tier'])}: o time não derrubou na hora dele.")
+                petlair.settle_escape(con, row, hit, text, now)
             else:
                 pet._event(con, row, "boss", f"O {label} foi embora {there} com {left}% da vida: faltaram combos.", now)
         else:

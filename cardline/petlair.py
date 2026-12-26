@@ -83,11 +83,7 @@ WEEK_BASE = .2
 # bateu, o mesmo que o Golem 141 pagou com 100%. Agora a parte fixa vale estar lá e o resto vem de bater (`cut`): as
 # quantidades e todas as chances (o item e o bônus da semana) vezes ela
 SHARE_FIXED = .5
-# o consolo de fuga (24/12/2026, a sugestão #84 da caixa): o grau novo que escapa depois da hora inteira pagava zero,
-# mesmo com 93% da vida tirada, enquanto o grau anterior caído instantâneo com 0% de participação pagava metade.
-# Quem chamou leva pó proporcional à vida tirada e à participação (`cut`), até esta parte do pó da vitória, uma vez
-# por grau por semana (a fuga repetida no mesmo grau não vira farm); sem item, pedra, relíquia, ovo, fragmentos ou
-# XP, e o grau seguinte continua fechado: subir exige a queda.
+# Só na fuga de um grau novo. O teto é uma parte do pó da vitória individual no grau chamado.
 ESCAPE_PART = .5
 X_LEVEL = FIRST + BASE_STEP * (TIERS - 1)  # o nível do X de antes (1.050): o objetivo da vida
 ROUNDS = 18  # a vida do grau: tantas rodadas (meia hora) do dano de quem segura o muro no nível dele, sozinho
@@ -810,30 +806,28 @@ def queen_view(con: sqlite3.Connection, user_id: int, here: str, now: float) -> 
             "up": up is not None and up["tier"] == 0}
 
 
-def escape_po(tier: int, removed: float, share: float) -> int:
-    """O pó do consolo de fuga de um grau novo (`ESCAPE_PART`): a parte da vitória (`NEW_PART`) vezes o teto da fuga,
-    a fração da vida tirada (`removed`, de 0 a 1) e a parte de quem chamou (`cut`)."""
-    return round(po(tier) * NEW_PART * ESCAPE_PART * min(1.0, max(0.0, removed)) * cut(share))
+def escape_po(tier: int, damage: float, hp_max: float) -> int:
+    """Só o dano de quem chamou conta. A parte fixa da vitória não entra na fuga."""
+    full = po(tier) * NEW_PART
+    fraction = min(1.0, max(0.0, damage / hp_max))
+    return min(round(full * ESCAPE_PART * fraction), int(round(full) * ESCAPE_PART))
 
 
-def settle_escape(con: sqlite3.Connection, row: sqlite3.Row, place: str, tier: int, removed: float, share: float,
-                  ends_at: str) -> int:
-    """O chefão chamado foi embora sem cair: o consolo de fuga de quem chamou (`escape_po`), só no grau ainda não
-    vencido e uma vez por grau por semana. Devolve o pó pago (0 quando não há consolo)."""
-    spec = bosses()[place]
-    user_id = row["user_id"]
-    if tier <= _row(con, user_id, spec["key"])["best"]:
-        return 0
-    end = datetime.fromisoformat(ends_at)
-    monday = (end - timedelta(days=end.weekday())).replace(hour=0, minute=0, second=0, microsecond=0)
-    prior = con.execute("SELECT ends_at FROM pet_bosses WHERE owner = ? AND place = ? AND tier = ? AND done IS NULL"
-                        " AND ends_at < ?", (user_id, place, tier, ends_at)).fetchall()
-    if any(datetime.fromisoformat(p["ends_at"]) >= monday for p in prior):
-        return 0
-    dust = escape_po(tier, removed, share)
-    if dust:
-        petgear.give(con, user_id, "po", dust, "covil:fuga")
-    return dust
+def settle_escape(con: sqlite3.Connection, row: sqlite3.Row, hit: sqlite3.Row, text: str, now: float) -> None:
+    """Registra a fuga. A linha única do diário reserva a semana só quando há pó a pagar."""
+    user_id, place, tier = row["user_id"], hit["place"], hit["tier"]
+    if hit["owner"] == user_id:
+        end = datetime.fromisoformat(hit["ends_at"]).timestamp()
+        best = _row(con, user_id, bosses()[place]["key"])["best"]
+        damage = min(hit["dmg"] or 0, hit["hp_max"] - hit["hp"])
+        dust = escape_po(tier, damage, hit["hp_max"])
+        if dust and tier > _best_defeated(con, user_id, place, best, end):
+            ref = f"covil:fuga:{place}:{tier}:{week(end)}"
+            message = f"{text} {row['name']} ganhou {dust} de pó de forja pelo dano que causou."
+            if pet._event(con, row, "boss", message, now, ref=ref):
+                petgear.give(con, user_id, "po", dust, "covil:fuga")
+                return
+    pet._event(con, row, "boss", text, now)
 
 
 def help_po(tier: int, share: float) -> int:

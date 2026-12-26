@@ -880,9 +880,10 @@ carapaça dele.
 - Quem ajudou leva fragmentos pela participação e pó: o de um chamado do grau vezes {_n(petlair.HELP_PO[0])} (estar lá) mais
   {_n(petlair.HELP_PO[1])} × a sua parte, nos mesmos chamados que dão os fragmentos. A vida dele cai a soma do que cada
   bichinho tirou, uma vez só.
-- **Se ele for embora** num grau ainda não vencido, quem chamou ganha um consolo de fuga: pó proporcional à vida tirada
-  e à participação, até metade do pó que a vitória pagaria, uma vez por grau por semana. Sem item, pedra, relíquia,
-  ovo, fragmentos ou experiência, e o grau seguinte continua fechado.
+- **Se ele fugir** em um grau novo, quem chamou recebe até {_pct(petlair.ESCAPE_PART)} do pó de uma vitória individual
+  nesse grau, na proporção da vida total que seu próprio bichinho tirou. Só o primeiro pagamento por chefão e grau
+  na semana da fuga conta. Se der zero, dá para tentar de novo. A fuga não libera o grau seguinte nem outros prêmios.
+  A vitória depois vale o prêmio normal.
 - Chame com o time forte no lugar: sozinho, o chefão pode ficar de pé a hora inteira.
 
 ### A Rainha das Doze

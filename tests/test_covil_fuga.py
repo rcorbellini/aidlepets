@@ -1,39 +1,85 @@
-"""O consolo de fuga do covil (a sugestão #84 da caixa, 24/12/2026): o grau novo que escapa com 7% da vida depois da
-hora inteira pagava zero, enquanto o grau anterior caído instantâneo com 0% de participação pagava metade."""
+"""A fuga do Covil só paga pelo dano próprio e preserva o prêmio da vitória (sugestão 84)."""
+
+import json
+from datetime import datetime
 
 import pytest
 
-from cardline import auth, db, petlair
+from cardline import auth, db, pet, petdefense, petlair
 from cardline.config import Settings
 
-
-def test_the_escape_consolation_follows_the_life_removed_and_the_share():
-    full = petlair.po(468) * petlair.NEW_PART  # o pó da vitória no grau novo, com a participação cheia
-    assert petlair.escape_po(468, 0.93, 1.0) == round(full * petlair.ESCAPE_PART * 0.93)
-    assert petlair.escape_po(468, 0.93, 1.0) < full  # fugir nunca paga o que vencer paga
-    assert petlair.escape_po(468, 0.0, 1.0) == 0  # não tirou vida, não há consolo
-    assert petlair.escape_po(468, 0.5, 1.0) > petlair.escape_po(468, 0.5, 0.0) > 0  # a participação conta (`cut`)
+START = datetime(2026, 12, 24, 8).timestamp()
 
 
 @pytest.fixture
 def world(tmp_path):
-    con = db.connect(Settings(root=tmp_path, admin_email="dono@teste.dev").db_path)
+    con = db.connect(Settings(root=tmp_path).db_path)
     user = auth.upsert_user(con, "dono@teste.dev", "Dono Silva")
+    pid = pet.hatch(con, user.id, None, "Musgo", now=START - 50)
     with con:
-        con.execute("INSERT INTO pet_lairs(user_id, boss, best, week, won, day, tries) VALUES (?, 'reigosma', 467, NULL, '[]', NULL, 0)",
-                    (user.id,))
-    yield con, {"user_id": user.id}
+        con.execute("INSERT INTO pet_lairs(user_id, boss, best, won, tries) VALUES (?, 'reigosma', 467, '[]', 0)", (user.id,))
+    row = con.execute("SELECT * FROM pets WHERE id = ?", (pid,)).fetchone()
+    yield con, row, json.loads(row["state"])
     con.close()
 
 
-def test_the_consolation_pays_once_per_grade_per_week_and_only_on_a_new_grade(world):
-    con, row = world
-    ends = "2026-12-24T07:20:00"  # uma quinta; a semana começa na segunda, 21/12
+def fight(world, slot, damage, *, tier=468, left=7, start=START, helper=False):
+    con, row, _ = world
+    owner = auth.upsert_user(con, "outro@teste.dev", "Outra Pessoa").id if helper else row["user_id"]
+    end = start + petlair.STAY
     with con:
-        dust = petlair.settle_escape(con, row, "praca", 468, 0.93, 1.0, ends)
-    assert dust == petlair.escape_po(468, 0.93, 1.0) > 0
-    with con:  # a fuga anterior no mesmo grau, na mesma semana: a rechamada que escapa de novo não paga
-        con.execute("INSERT INTO pet_bosses(slot, place, hp, hp_max, starts_at, ends_at, owner, tier)"
-                    " VALUES (-1, 'praca', 7, 100, '2026-12-24T06:20:00', ?, ?, 468)", (ends, row["user_id"]))
-        assert petlair.settle_escape(con, row, "praca", 468, 0.93, 1.0, "2026-12-24T09:20:00") == 0
-        assert petlair.settle_escape(con, row, "praca", 467, 0.93, 1.0, "2026-12-24T09:20:00") == 0  # grau já vencido
+        con.execute("INSERT INTO pet_bosses(slot, place, hp, hp_max, starts_at, ends_at, owner, tier, t0, t1, done)"
+                    " VALUES (?, 'praca', ?, 100, ?, ?, ?, ?, ?, ?, ?)",
+                    (slot, left, petdefense._iso(start), petdefense._iso(end), owner, tier, start, end, None if left else start + 100))
+        con.execute("INSERT INTO pet_boss_hits(slot, user_id, pet_id, dmg, combos) VALUES (?, ?, ?, ?, 0)",
+                    (slot, row["user_id"], row["id"], damage))
+
+
+def collect(world, now=START + 9000):
+    con, row, state = world
+    with con:
+        petdefense.collect_boss(con, row, state, now)
+    return con.execute("SELECT COALESCE(SUM(n), 0) FROM pet_mats WHERE user_id = ? AND key = 'po'", (row["user_id"],)).fetchone()[0]
+
+
+def test_only_personal_damage_counts_and_the_cap_is_half_the_solo_win():
+    assert petlair.escape_po(468, 93, 100) == 91
+    assert petlair.escape_po(468, 40, 100) == 39
+    assert petlair.escape_po(468, 0, 100) == 0
+    for tier in range(1, 500):
+        assert petlair.escape_po(tier, 100, 100) <= petlair.prize(tier, petlair.NEW_PART, True)["po"] / 2
+
+
+@pytest.mark.parametrize("first", [0, 0.001])
+def test_zero_does_not_use_the_week_and_a_paid_escape_does(world, first):
+    con, row, state = world
+    xp = state["xp"]
+    fight(world, -1, first)
+    assert collect(world, START + 3601) == 0
+    fight(world, -2, 40, start=START + 3700)
+    assert collect(world) == 39
+    fight(world, -3, 93, start=START + 10000)
+    assert collect(world, START + 14000) == 39
+    assert state["xp"] == xp
+    assert petlair._row(con, row["user_id"], "reigosma")["best"] == 467
+    assert con.execute("SELECT COUNT(*) FROM pet_chests").fetchone()[0] == 0
+    fight(world, -4, 93, start=START + 7 * 86400)
+    assert collect(world, START + 8 * 86400) == 39 + 91
+
+
+@pytest.mark.parametrize("options", [{"tier": 467}, {"helper": True}, {"tier": 0}])
+def test_no_consolation_for_repeats_helpers_or_the_queen(world, options):
+    fight(world, -1, 93, **options)
+    assert collect(world) == 0
+
+
+@pytest.mark.parametrize("escape", [False, True])
+def test_full_victory_even_when_collected_together_with_an_earlier_escape(world, escape):
+    if escape:
+        fight(world, -1, 93)
+    fight(world, -2, 100, left=0, start=START + 3700)
+    # O mesmo prêmio da main no grau 468. O consolo vem separado, sem desconto nem segunda cobrança.
+    expected = 196 + (91 if escape else 0)
+    assert collect(world) == expected
+    assert collect(world) == expected
+    assert petlair._row(world[0], world[1]["user_id"], "reigosma")["best"] == 468

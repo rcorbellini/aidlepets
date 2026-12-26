@@ -148,3 +148,23 @@ def test_only_new_checks_the_fall_between_preview_and_call_before_paying_with_ca
     assert con.execute("SELECT COUNT(*) FROM pet_bosses WHERE owner = ?", (user.id,)).fetchone()[0] == 1
     jump = client.post("/api/pet/lair", json=body | {"tier": 6}, headers=headers)
     assert jump.status_code == 200 and jump.json()["result"]["grades"] == 5, jump.text
+
+
+def test_the_token_collects_escape_dust_once_without_opening_the_next_grade(world):
+    client, con, user = world
+    token, _ = auth.new_token(con, user.id, "Meu agente", "bichinho", 30)
+    headers = {"Authorization": f"Bearer {token}"}
+    pid = pet.hatch(con, user.id, None, "Musgo")
+    end = time.time() - 60
+    start = end - petlair.STAY
+    with con:
+        con.execute("INSERT INTO pet_lairs(user_id, boss, best, won, tries) VALUES (?, 'reigosma', 467, '[]', 0)", (user.id,))
+        con.execute("INSERT INTO pet_bosses(slot, place, hp, hp_max, starts_at, ends_at, owner, tier, t0, t1)"
+                    " VALUES (-1, 'praca', 7, 100, ?, ?, ?, 468, ?, ?)",
+                    (petdefense._iso(start), petdefense._iso(end), user.id, start, end))
+        con.execute("INSERT INTO pet_boss_hits(slot, user_id, pet_id, dmg, combos) VALUES (-1, ?, ?, 93, 0)", (user.id, pid))
+    for _ in range(2):
+        assert client.get("/api/pet", headers=headers).status_code == 200
+        assert con.execute("SELECT n FROM pet_mats WHERE user_id = ? AND key = 'po'", (user.id,)).fetchone()[0] == 91
+    bosses = client.get("/api/pet/lair", headers=headers).json()["bosses"]
+    assert next(b for b in bosses if b["key"] == "reigosma")["open"] == 468
