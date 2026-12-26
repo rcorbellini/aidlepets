@@ -1,0 +1,1727 @@
+{
+ "folhas": {
+  "bosque": [
+   "bosque.gosma",
+   "bosque.morcego",
+   "bosque.besouro",
+   "bosque.fantasma",
+   "bosque.cogumelo",
+   "bosque.cogumelinho",
+   "bosque.lesma",
+   "bosque.curandeira",
+   "bosque.tatu"
+  ],
+  "gruta": [
+   "gruta.gosma",
+   "gruta.morcego",
+   "gruta.besouro",
+   "gruta.fantasma",
+   "gruta.cogumelo",
+   "gruta.cogumelinho",
+   "gruta.lesma",
+   "gruta.curandeira",
+   "gruta.tatu"
+  ],
+  "pedreira": [
+   "pedreira.gosma",
+   "pedreira.morcego",
+   "pedreira.besouro",
+   "pedreira.fantasma",
+   "pedreira.cogumelo",
+   "pedreira.cogumelinho",
+   "pedreira.lesma",
+   "pedreira.curandeira",
+   "pedreira.tatu"
+  ],
+  "fronteira": [
+   "sapo",
+   "vagalume",
+   "pinguim",
+   "yeti",
+   "escaravelho",
+   "mumia",
+   "mumiazinha",
+   "harpia",
+   "nuvenzinha",
+   "sombraviva",
+   "devorador"
+  ],
+  "praca": [
+   "gosma",
+   "morcego",
+   "besouro",
+   "fantasma",
+   "cogumelo",
+   "cogumelinho",
+   "lesma",
+   "curandeira",
+   "tatu"
+  ],
+  "vulcao": [
+   "vulcao.gosma",
+   "vulcao.morcego",
+   "vulcao.besouro",
+   "vulcao.fantasma",
+   "vulcao.cogumelo",
+   "vulcao.cogumelinho",
+   "vulcao.lesma",
+   "vulcao.curandeira",
+   "vulcao.tatu"
+  ],
+  "praia": [
+   "praia.gosma",
+   "praia.morcego",
+   "praia.besouro",
+   "praia.fantasma",
+   "praia.cogumelo",
+   "praia.cogumelinho",
+   "praia.lesma",
+   "praia.curandeira",
+   "praia.tatu"
+  ],
+  "pico": [
+   "pico.gosma",
+   "pico.morcego",
+   "pico.besouro",
+   "pico.fantasma",
+   "pico.cogumelo",
+   "pico.cogumelinho",
+   "pico.lesma",
+   "pico.curandeira",
+   "pico.tatu"
+  ]
+ },
+ "bichos": {
+  "bosque.gosma": {
+   "el": "folha",
+   "anda": "pulo",
+   "golpe": "bote",
+   "peca": "mordida",
+   "solta": "folha",
+   "cor": [
+    "284255",
+    "2b4758",
+    "2d4357",
+    "2f495a",
+    "3b6763",
+    "3e4b5c",
+    "44555a",
+    "5e758a",
+    "6e755b",
+    "787d56",
+    "7f8054",
+    "7f8b62"
+   ]
+  },
+  "bosque.morcego": {
+   "el": "folha",
+   "anda": "voa",
+   "golpe": "mergulho",
+   "peca": "esporos",
+   "solta": "brilho",
+   "cor": [
+    "608885",
+    "619b8a",
+    "62ab90",
+    "69ba95",
+    "74c69a",
+    "80d2a0"
+   ],
+   "tinge": 0.2
+  },
+  "bosque.besouro": {
+   "el": "folha",
+   "anda": "patas",
+   "golpe": "carga",
+   "peca": "pancada",
+   "cor": [
+    "243728",
+    "30432a",
+    "3b5231",
+    "465e35",
+    "4f6a3a",
+    "59753a",
+    "63803d",
+    "719141"
+   ]
+  },
+  "bosque.fantasma": {
+   "el": "folha",
+   "anda": "voa",
+   "golpe": "agarra",
+   "peca": "luz",
+   "solta": "brilho",
+   "cor": [
+    "869737",
+    "a9cd1b",
+    "c8ea2f",
+    "f2fc79"
+   ],
+   "tinge": 0.45
+  },
+  "bosque.cogumelo": {
+   "el": "folha",
+   "anda": "pes",
+   "golpe": "cabecada",
+   "peca": "esporos",
+   "cor": [
+    "879633",
+    "a9862a",
+    "bdaf23",
+    "decd14",
+    "f4e013",
+    "f7e658",
+    "fbea07"
+   ],
+   "tinge": 0.1,
+   "sobe": -0.2
+  },
+  "bosque.cogumelinho": {
+   "el": "folha",
+   "anda": "pulo",
+   "golpe": "cabecada",
+   "peca": "esporos",
+   "cor": [
+    "bd7f47",
+    "c59140",
+    "cea33f",
+    "d5b940",
+    "e0cd3e",
+    "ebe13a",
+    "f0ea3d"
+   ],
+   "tinge": 0.1,
+   "sobe": -0.18
+  },
+  "bosque.lesma": {
+   "el": "folha",
+   "anda": "rasteja",
+   "golpe": "cuspe",
+   "peca": "folhas",
+   "tiro": 1,
+   "cor": [
+    "354349",
+    "3e4d4e",
+    "485751",
+    "506652",
+    "5e7855",
+    "6a8f58",
+    "80ad5e"
+   ],
+   "sobe": 0.05
+  },
+  "bosque.curandeira": {
+   "el": "folha",
+   "anda": "pes",
+   "golpe": "magia",
+   "peca": "folhas",
+   "tiro": 1,
+   "solta": "folha",
+   "cor": [
+    "254257",
+    "2f515b",
+    "3d635e",
+    "4c705b",
+    "557e61",
+    "618d65",
+    "6ea268",
+    "9ac173"
+   ]
+  },
+  "bosque.tatu": {
+   "el": "folha",
+   "anda": "patas",
+   "golpe": "rola",
+   "peca": "pancada",
+   "cor": [
+    "172755",
+    "1b3057",
+    "213856",
+    "284357",
+    "375154",
+    "384456",
+    "3d5f56",
+    "4c6759",
+    "557957",
+    "688f5c"
+   ],
+   "sobe": 0.05
+  },
+  "gruta.gosma": {
+   "el": "sombra",
+   "anda": "pulo",
+   "golpe": "bote",
+   "peca": "mordida",
+   "solta": "brilho",
+   "cor": [
+    "1a1740",
+    "1d1e67",
+    "201c45",
+    "28204b",
+    "342466",
+    "353168",
+    "3f3368",
+    "4a248d",
+    "4a3976",
+    "50427c",
+    "5d3d7f",
+    "5e4482",
+    "604880",
+    "634c85",
+    "654082",
+    "664884",
+    "684683",
+    "692e96",
+    "71428a",
+    "774c8c",
+    "8e34af",
+    "ba48c8",
+    "c25eb6",
+    "cd89cc",
+    "d969d3",
+    "de6eed",
+    "e166b2"
+   ]
+  },
+  "gruta.morcego": {
+   "el": "sombra",
+   "anda": "voa",
+   "golpe": "mergulho",
+   "peca": "som",
+   "cor": [
+    "3d3152",
+    "533870",
+    "735896",
+    "784a83",
+    "867a97",
+    "8f45a7",
+    "955893",
+    "997198",
+    "b06bcb",
+    "b368a3",
+    "c07eb4",
+    "e09bc1"
+   ]
+  },
+  "gruta.besouro": {
+   "el": "sombra",
+   "anda": "patas",
+   "golpe": "carga",
+   "peca": "pancada",
+   "solta": "brilho",
+   "cor": [
+    "6836a5",
+    "8d4fc2",
+    "cc77e6"
+   ],
+   "tinge": 0.4
+  },
+  "gruta.fantasma": {
+   "el": "sombra",
+   "anda": "flutua",
+   "golpe": "agarra",
+   "peca": "som",
+   "cor": [
+    "3a235c",
+    "5221a5",
+    "6f2ab8",
+    "8738c3",
+    "935ed3",
+    "936dc7",
+    "9e44ce",
+    "ac51d6",
+    "c766e7",
+    "d389ee"
+   ],
+   "tinge": 0.3
+  },
+  "gruta.cogumelo": {
+   "el": "sombra",
+   "anda": "pes",
+   "golpe": "cabecada",
+   "peca": "esporos",
+   "solta": "brilho",
+   "cor": [
+    "301a57",
+    "371d5a",
+    "401e61",
+    "482860",
+    "4c2c62",
+    "4d346b",
+    "523064",
+    "593073",
+    "711893",
+    "73239a",
+    "9a24c7",
+    "c346e8"
+   ],
+   "tinge": 0.4
+  },
+  "gruta.cogumelinho": {
+   "el": "sombra",
+   "anda": "pulo",
+   "golpe": "cabecada",
+   "peca": "esporos",
+   "solta": "brilho",
+   "cor": [
+    "34255d",
+    "412a66",
+    "4e2e6e",
+    "583273",
+    "5b34a1",
+    "5f3877",
+    "66367a",
+    "6b3e96",
+    "7d41ce",
+    "b34ae7",
+    "db69e9"
+   ],
+   "tinge": 0.35
+  },
+  "gruta.lesma": {
+   "el": "sombra",
+   "anda": "rasteja",
+   "golpe": "cuspe",
+   "peca": "gelo",
+   "tiro": 1,
+   "solta": "brilho",
+   "cor": [
+    "381d63",
+    "44246d",
+    "4d1d79",
+    "512a79",
+    "5e2486",
+    "5f3285",
+    "6f2b95",
+    "723b99",
+    "8436a6",
+    "924dba",
+    "9a3eb6",
+    "b651cc",
+    "cf76d6"
+   ],
+   "tinge": 0.2
+  },
+  "gruta.curandeira": {
+   "el": "sombra",
+   "anda": "voa",
+   "golpe": "magia",
+   "peca": "luz",
+   "tiro": 1,
+   "solta": "brilho",
+   "cor": [
+    "35186d",
+    "421b76",
+    "442176",
+    "502c7f",
+    "521e7d",
+    "613388",
+    "622585",
+    "7a45a6",
+    "7c3193",
+    "9360a7",
+    "943ea6",
+    "b352ce",
+    "d273e3",
+    "dc9ad8"
+   ],
+   "tinge": 0.35
+  },
+  "gruta.tatu": {
+   "el": "sombra",
+   "anda": "patas",
+   "golpe": "rola",
+   "peca": "pancada",
+   "cor": [
+    "49367b",
+    "583c7d",
+    "5b457e",
+    "694287",
+    "6a4c88",
+    "765992",
+    "782e88",
+    "7b4a96",
+    "876caa",
+    "9053a8",
+    "a664bd",
+    "b286cd"
+   ],
+   "tinge": 0.25
+  },
+  "pedreira.gosma": {
+   "el": "rocha",
+   "anda": "pulo",
+   "golpe": "bote",
+   "peca": "respingo",
+   "solta": "gota",
+   "cor": [
+    "554656",
+    "5e4671",
+    "624c68",
+    "665371",
+    "6e5658",
+    "6e5b6b",
+    "756062",
+    "796562",
+    "7b6860",
+    "7d6b61",
+    "7d6c68",
+    "817473",
+    "847061",
+    "865c5a",
+    "886c5c"
+   ],
+   "sobe": 0.03
+  },
+  "pedreira.morcego": {
+   "el": "rocha",
+   "anda": "voa",
+   "golpe": "mergulho",
+   "peca": "pancada",
+   "cor": [
+    "504b65",
+    "595368",
+    "5b5c77",
+    "645b63",
+    "696271",
+    "6f6b73",
+    "767079",
+    "7c747b",
+    "817a80",
+    "8a6478",
+    "93888e",
+    "c1acb4",
+    "cbc3cf",
+    "f4f3d8"
+   ],
+   "tinge": 0.2
+  },
+  "pedreira.besouro": {
+   "el": "rocha",
+   "anda": "patas",
+   "golpe": "carga",
+   "peca": "pancada",
+   "solta": "poeira",
+   "cor": [
+    "454b60",
+    "464259",
+    "53566c",
+    "544c5f",
+    "58414e",
+    "5a6372",
+    "635b69",
+    "674a5e",
+    "696f7a",
+    "777f8b",
+    "785e75"
+   ],
+   "tinge": 0.35,
+   "sobe": 0.03
+  },
+  "pedreira.fantasma": {
+   "el": "rocha",
+   "anda": "flutua",
+   "golpe": "agarra",
+   "peca": "poeira",
+   "solta": "poeira",
+   "cor": [
+    "635781",
+    "69628b",
+    "76658c",
+    "7e6d94",
+    "817799",
+    "8d799a",
+    "96829f",
+    "9e8da6",
+    "a995aa",
+    "b29fb0",
+    "bca9b6",
+    "c6b3bf",
+    "d2c1cb",
+    "e0d4da"
+   ],
+   "tinge": 0.2
+  },
+  "pedreira.cogumelo": {
+   "el": "rocha",
+   "anda": "pes",
+   "golpe": "cabecada",
+   "peca": "pancada",
+   "cor": [
+    "4c4565",
+    "524977",
+    "5f446f",
+    "615186",
+    "664c78",
+    "674d61",
+    "6b566b",
+    "6e616d",
+    "756a71",
+    "7a7373",
+    "807a78",
+    "86807d",
+    "8b5e5e",
+    "948781",
+    "a77675",
+    "af9082",
+    "ddaf8f",
+    "df9d8b",
+    "ebc3ce"
+   ],
+   "sobe": 0.02
+  },
+  "pedreira.cogumelinho": {
+   "el": "rocha",
+   "anda": "pulo",
+   "golpe": "cabecada",
+   "peca": "pancada",
+   "cor": [
+    "503579",
+    "564478",
+    "5b567c",
+    "5e3e73",
+    "644c71",
+    "705d76",
+    "70697d",
+    "79727b",
+    "7c7787",
+    "7d7d77",
+    "817a7f",
+    "838285",
+    "8f717a",
+    "917a96",
+    "b58172",
+    "d5b98e"
+   ],
+   "sobe": 0.02
+  },
+  "pedreira.lesma": {
+   "el": "rocha",
+   "anda": "rasteja",
+   "golpe": "cuspe",
+   "peca": "poeira",
+   "tiro": 1,
+   "cor": [
+    "3e375e",
+    "473d66",
+    "4e466a",
+    "584d71",
+    "605775",
+    "6b5f77",
+    "73697b",
+    "7c717f",
+    "847885",
+    "898388",
+    "927a85",
+    "928c8c",
+    "988490",
+    "9d938f",
+    "a19d9b"
+   ],
+   "tinge": 0.3
+  },
+  "pedreira.curandeira": {
+   "el": "rocha",
+   "anda": "pes",
+   "golpe": "magia",
+   "peca": "respingo",
+   "tiro": 1,
+   "cor": [
+    "242354",
+    "312a52",
+    "372e58",
+    "373364",
+    "3c3a69",
+    "403658",
+    "483e5a",
+    "494670",
+    "50445b",
+    "584d66",
+    "615572",
+    "71647c",
+    "906f8c",
+    "a38d9e"
+   ],
+   "tinge": 0.12,
+   "sobe": 0.04
+  },
+  "pedreira.tatu": {
+   "el": "rocha",
+   "anda": "patas",
+   "golpe": "rola",
+   "peca": "pancada",
+   "solta": "poeira",
+   "cor": [
+    "3a375c",
+    "4a4664",
+    "594369",
+    "5c4f69",
+    "656071",
+    "727079",
+    "878383",
+    "a7a9a9"
+   ],
+   "tinge": 0.1,
+   "sobe": 0.02
+  },
+  "sapo": {
+   "el": "folha",
+   "anda": "pulo",
+   "golpe": "bote",
+   "peca": "pancada",
+   "lingua": 1,
+   "cor": [
+    "2d3959",
+    "384762",
+    "475562",
+    "55665b",
+    "62745c",
+    "71805e",
+    "7a8d5b",
+    "879a5a",
+    "95a859",
+    "a7b862",
+    "cacc6a",
+    "dfdc88",
+    "f5eecd",
+    "fdef1a"
+   ]
+  },
+  "vagalume": {
+   "el": "folha",
+   "anda": "voa",
+   "golpe": "agarra",
+   "peca": "luz",
+   "solta": "brilho",
+   "cor": [
+    "32a931",
+    "33f60e",
+    "64fd0f",
+    "80fc1b"
+   ],
+   "tinge": 0.4
+  },
+  "pinguim": {
+   "el": "mare",
+   "anda": "pes",
+   "golpe": "carga",
+   "peca": "pancada",
+   "solta": "floco",
+   "cor": [
+    "1b42a7",
+    "2271e3",
+    "265ac1",
+    "2ea5f3",
+    "4bcbf7",
+    "5c6caa",
+    "6c8fdc",
+    "83b6ec",
+    "8bdff7",
+    "b6edfb"
+   ],
+   "tinge": 0.18
+  },
+  "yeti": {
+   "el": "mare",
+   "anda": "patas",
+   "golpe": "garra",
+   "peca": "pancada",
+   "solta": "floco",
+   "cor": [
+    "455a97",
+    "4b7bb3",
+    "6c71a9",
+    "7084bb",
+    "7599c8",
+    "78b6db",
+    "86c9e7",
+    "89abcb",
+    "8fdaef",
+    "8febf8",
+    "97e2f2",
+    "9fe4f1"
+   ],
+   "tinge": 0.4
+  },
+  "escaravelho": {
+   "el": "brasa",
+   "anda": "patas",
+   "golpe": "carga",
+   "peca": "pancada",
+   "solta": "poeira",
+   "cor": [
+    "6b1f2f",
+    "932a29",
+    "a45d3b",
+    "c17e43",
+    "c23d2f",
+    "e25837",
+    "e5974d",
+    "f37244"
+   ],
+   "tinge": 0.15
+  },
+  "mumia": {
+   "el": "brasa",
+   "anda": "patas",
+   "golpe": "bote",
+   "peca": "mordida",
+   "solta": "poeira",
+   "cor": [
+    "8a626c",
+    "956d74",
+    "a07d7a",
+    "aa7169",
+    "ad8375",
+    "ba8c73",
+    "c59978",
+    "cfa87f",
+    "e2c185"
+   ],
+   "sobe": -0.05
+  },
+  "mumiazinha": {
+   "el": "brasa",
+   "anda": "pulo",
+   "golpe": "cabecada",
+   "peca": "poeira",
+   "cor": [
+    "875b67",
+    "876c72",
+    "986862",
+    "9e776e",
+    "ae816b",
+    "b28c77",
+    "bf9a7d",
+    "cdab84",
+    "d8ba90",
+    "dfc7a2"
+   ],
+   "sobe": -0.06
+  },
+  "harpia": {
+   "el": "raio",
+   "anda": "voa",
+   "golpe": "mergulho",
+   "peca": "garra",
+   "cor": [
+    "78415b",
+    "874559",
+    "954f50",
+    "966548",
+    "a75a48",
+    "ac7d47",
+    "b3693d",
+    "c77b34",
+    "ca9547",
+    "df9130",
+    "efad3d",
+    "f9d16c"
+   ]
+  },
+  "nuvenzinha": {
+   "el": "raio",
+   "anda": "flutua",
+   "golpe": "magia",
+   "peca": "choque",
+   "tiro": 1,
+   "solta": "gota",
+   "cor": [
+    "6b6082",
+    "7f6b88",
+    "837692",
+    "917f94",
+    "9e8f9e",
+    "ac9da7",
+    "b5ac9d",
+    "c3a8ae",
+    "c9b7b5",
+    "d0c4c1",
+    "dbd1c2",
+    "e1dad3",
+    "e9e1da",
+    "f2eae2",
+    "faf9f1"
+   ],
+   "sobe": -0.08
+  },
+  "sombraviva": {
+   "el": "sombra",
+   "anda": "rasteja",
+   "golpe": "garra",
+   "peca": "garra",
+   "solta": "fumaca",
+   "cor": [
+    "564790",
+    "6f609e",
+    "823db3",
+    "826ac9",
+    "8575b1",
+    "ad72cd",
+    "b749d0",
+    "dfb1fb"
+   ],
+   "tinge": 0.5
+  },
+  "devorador": {
+   "el": "sombra",
+   "anda": "pes",
+   "golpe": "bote",
+   "peca": "mordida",
+   "solta": "fumaca",
+   "cor": [
+    "36134e",
+    "3b1c54",
+    "443759",
+    "4e2157",
+    "6d1c96",
+    "713b5f",
+    "a73abf",
+    "b655b5",
+    "bc45f3",
+    "bc64e5",
+    "db78be"
+   ],
+   "tinge": 0.3
+  },
+  "gosma": {
+   "el": null,
+   "anda": "pulo",
+   "golpe": "bote",
+   "peca": "respingo",
+   "solta": "gota",
+   "cor": [
+    "498394",
+    "57949a",
+    "58a19b",
+    "5ea89f",
+    "63b6aa",
+    "64aea5",
+    "65a0a9",
+    "6ec5b5",
+    "6fbbb1",
+    "87c2bb",
+    "aae5d9"
+   ]
+  },
+  "morcego": {
+   "el": null,
+   "anda": "voa",
+   "golpe": "mergulho",
+   "peca": "mordida",
+   "cor": [
+    "161a6f",
+    "17163f",
+    "1c1a44",
+    "211c47",
+    "232048",
+    "29237a",
+    "2a244f",
+    "362b84",
+    "402a54",
+    "462f8b",
+    "4d3f9c",
+    "4e287f",
+    "51338d",
+    "5a434e",
+    "5d3d92",
+    "5f2f84",
+    "6247a5",
+    "6b499b",
+    "6d50ba",
+    "7756c5",
+    "7b3285",
+    "825ed1",
+    "9f3f8e",
+    "a37cd0",
+    "b260ac",
+    "c34992",
+    "dd639d",
+    "ec7da9",
+    "fdb2bc"
+   ]
+  },
+  "besouro": {
+   "el": null,
+   "anda": "patas",
+   "golpe": "carga",
+   "peca": "mordida",
+   "cor": [
+    "0e1d52",
+    "182f69",
+    "212242",
+    "2b5193",
+    "2f3c89",
+    "35304f",
+    "365e9d",
+    "372b83",
+    "3b4b92",
+    "3c6ea8",
+    "4b84b7",
+    "62a1cb",
+    "79cfef"
+   ]
+  },
+  "fantasma": {
+   "el": null,
+   "anda": "flutua",
+   "golpe": "agarra",
+   "peca": "som",
+   "cor": [
+    "26296b",
+    "353877",
+    "3f2f4e",
+    "401e60",
+    "4a4586",
+    "5c446a",
+    "615591",
+    "7263a5",
+    "7e2e6a",
+    "7e4c66",
+    "8072b0",
+    "906eb2",
+    "937ebc",
+    "9d83c0",
+    "a389c6",
+    "a693c8",
+    "ac8dcd",
+    "af95ce",
+    "b69ecf",
+    "bf96d7",
+    "c1a3d6",
+    "c6aad8",
+    "cdb1dd",
+    "d3b3cb",
+    "d4b8e0",
+    "ddb7d5",
+    "dec1e0",
+    "e7cce9"
+   ]
+  },
+  "cogumelo": {
+   "el": null,
+   "anda": "pes",
+   "golpe": "cabecada",
+   "peca": "esporos",
+   "cor": [
+    "761a4c",
+    "905142",
+    "961b4d",
+    "aa2c50",
+    "b43e4e",
+    "c74a50",
+    "d05a4c",
+    "d46944",
+    "d48539",
+    "d6763d",
+    "d97f37",
+    "d98b37",
+    "de9f47"
+   ]
+  },
+  "cogumelinho": {
+   "el": null,
+   "anda": "pulo",
+   "golpe": "cabecada",
+   "peca": "esporos",
+   "cor": [
+    "731e4f",
+    "961946",
+    "9a2450",
+    "aa2d4f",
+    "b02248",
+    "c4344b",
+    "d5424a",
+    "e1504b",
+    "ea5d4b",
+    "ee694b",
+    "f4724d",
+    "f9845a",
+    "faa367"
+   ]
+  },
+  "lesma": {
+   "el": null,
+   "anda": "rasteja",
+   "golpe": "cuspe",
+   "peca": "respingo",
+   "tiro": 1,
+   "solta": "brilho",
+   "cor": [
+    "083ca5",
+    "089fea",
+    "0a63c7",
+    "13e1fb",
+    "3abbdf"
+   ],
+   "tinge": 0.25
+  },
+  "curandeira": {
+   "el": null,
+   "anda": "pes",
+   "golpe": "magia",
+   "peca": "luz",
+   "tiro": 1,
+   "solta": "brilho",
+   "cor": [
+    "2d4a6e",
+    "365475",
+    "385f78",
+    "426f7e",
+    "447f86",
+    "485b72",
+    "4b8e8a",
+    "4b9693",
+    "5c928a"
+   ]
+  },
+  "tatu": {
+   "el": null,
+   "anda": "patas",
+   "golpe": "rola",
+   "peca": "pancada",
+   "cor": [
+    "0b0f4b",
+    "171440",
+    "171762",
+    "1d193e",
+    "212370",
+    "22204a",
+    "261c3a",
+    "2c2a51",
+    "313b81",
+    "344c8d",
+    "372b82",
+    "3a5d99",
+    "446fa9",
+    "534f83",
+    "5489c5",
+    "71b9eb"
+   ]
+  },
+  "vulcao.gosma": {
+   "el": "brasa",
+   "anda": "pulo",
+   "golpe": "bote",
+   "peca": "fogo",
+   "solta": "brasa",
+   "cor": [
+    "7a3048",
+    "8d394b",
+    "99414b",
+    "a63c45",
+    "b34540",
+    "c54638",
+    "c55a37",
+    "d44c37",
+    "e15337",
+    "e3482d",
+    "ed0b12",
+    "f15a30",
+    "f76935",
+    "f99435",
+    "f9c932"
+   ]
+  },
+  "vulcao.morcego": {
+   "el": "brasa",
+   "anda": "voa",
+   "golpe": "mergulho",
+   "peca": "mordida",
+   "solta": "brasa",
+   "cor": [
+    "662c31",
+    "8e3936",
+    "c15953",
+    "e6b390",
+    "ffa53d"
+   ],
+   "tinge": 0.45
+  },
+  "vulcao.besouro": {
+   "el": "brasa",
+   "anda": "patas",
+   "golpe": "carga",
+   "peca": "pancada",
+   "cor": [
+    "682f39",
+    "9b0727",
+    "b8162e",
+    "e5132c",
+    "f94b36",
+    "fdec44"
+   ],
+   "tinge": 0.45
+  },
+  "vulcao.fantasma": {
+   "el": "brasa",
+   "anda": "flutua",
+   "golpe": "agarra",
+   "peca": "fogo",
+   "solta": "fumaca",
+   "cor": [
+    "811e22",
+    "8c5f2c",
+    "d04d28",
+    "edcd56",
+    "f9800f",
+    "febd16"
+   ],
+   "tinge": 0.45
+  },
+  "vulcao.cogumelo": {
+   "el": "brasa",
+   "anda": "pes",
+   "golpe": "cabecada",
+   "peca": "fogo",
+   "solta": "brasa",
+   "cor": [
+    "6c2033",
+    "8d4145",
+    "a52a28",
+    "d43d24",
+    "efe774",
+    "f36129",
+    "f49c4c",
+    "f69c48",
+    "fad45a",
+    "faeaa5",
+    "faeeb0"
+   ],
+   "tinge": 0.35
+  },
+  "vulcao.cogumelinho": {
+   "el": "brasa",
+   "anda": "pulo",
+   "golpe": "cabecada",
+   "peca": "fogo",
+   "solta": "brasa",
+   "cor": [
+    "6d3648",
+    "9f3542",
+    "ed5f6f",
+    "f45b40",
+    "f78a4c",
+    "fcba3a",
+    "fde42c"
+   ],
+   "tinge": 0.4
+  },
+  "vulcao.lesma": {
+   "el": "brasa",
+   "anda": "rasteja",
+   "golpe": "cuspe",
+   "peca": "fogo",
+   "tiro": 1,
+   "cor": [
+    "5b182a",
+    "892327",
+    "8e454f",
+    "a75e58",
+    "c23421",
+    "c37b63",
+    "c95f48",
+    "e55423",
+    "f2e376",
+    "f37639",
+    "fd9333"
+   ],
+   "tinge": 0.2
+  },
+  "vulcao.curandeira": {
+   "el": "brasa",
+   "anda": "pes",
+   "golpe": "magia",
+   "peca": "fogo",
+   "tiro": 1,
+   "solta": "brasa",
+   "cor": [
+    "7f1e3a",
+    "971a37",
+    "a5283d",
+    "be1f32",
+    "c62d35",
+    "d82f31",
+    "ea3c29",
+    "f56025",
+    "f99222",
+    "fbd832"
+   ],
+   "tinge": 0.25
+  },
+  "vulcao.tatu": {
+   "el": "brasa",
+   "anda": "patas",
+   "golpe": "rola",
+   "peca": "pancada",
+   "cor": [
+    "721934",
+    "ac262d",
+    "e8561a",
+    "f2bb30"
+   ],
+   "tinge": 0.35
+  },
+  "praia.gosma": {
+   "el": "mare",
+   "anda": "flutua",
+   "golpe": "agarra",
+   "peca": "choque",
+   "solta": "gota",
+   "cor": [
+    "0c0f3c",
+    "14174f",
+    "181533",
+    "1e1c3c",
+    "212546",
+    "21365d",
+    "252365",
+    "2ed6cf",
+    "304f78",
+    "332e63",
+    "34cad0",
+    "3799c2",
+    "3bbece",
+    "3eded1",
+    "40acca",
+    "423478",
+    "4384b5",
+    "4671ab",
+    "493e8f",
+    "4d5ca3",
+    "544b8c",
+    "57f0f0",
+    "589eb6",
+    "62dfcc",
+    "83e6d4"
+   ]
+  },
+  "praia.morcego": {
+   "el": "mare",
+   "anda": "voa",
+   "golpe": "mergulho",
+   "peca": "pancada",
+   "cor": [
+    "111a53",
+    "1b2b65",
+    "242140",
+    "273670",
+    "2f2e4a",
+    "30457c",
+    "444061",
+    "455488",
+    "556291",
+    "676f9b",
+    "7c7ba5",
+    "8999bb",
+    "9186ab",
+    "9c91b3",
+    "a29ab9",
+    "aea2bd"
+   ]
+  },
+  "praia.besouro": {
+   "el": "mare",
+   "anda": "patas",
+   "golpe": "garra",
+   "peca": "pancada",
+   "cor": [
+    "131542",
+    "171f49",
+    "1b1837",
+    "1c2b52",
+    "1f184e",
+    "201d3d",
+    "262443",
+    "293b56",
+    "2a235c",
+    "2b2f62",
+    "2f5074",
+    "3a2b6b",
+    "413a7c",
+    "41618d",
+    "46719a",
+    "493075",
+    "4c4886",
+    "547aa0",
+    "573a7f",
+    "578da8",
+    "5a578d",
+    "639cb0",
+    "7cb0bd",
+    "7f71a0"
+   ]
+  },
+  "praia.fantasma": {
+   "el": "mare",
+   "anda": "flutua",
+   "golpe": "agarra",
+   "peca": "agua",
+   "solta": "gota",
+   "cor": [
+    "122d6c",
+    "141341",
+    "164584",
+    "1f1e3d",
+    "221d6d",
+    "292947",
+    "29508f",
+    "313b82",
+    "332c7f",
+    "365b9b",
+    "373755",
+    "3d4490",
+    "436baa",
+    "4982b8",
+    "5a9fcf",
+    "5db8df",
+    "6f5eab"
+   ]
+  },
+  "praia.cogumelo": {
+   "el": "mare",
+   "anda": "pes",
+   "golpe": "garra",
+   "peca": "garra",
+   "cor": [
+    "20d9d6",
+    "26c3c9",
+    "28e9d9",
+    "2eabbd",
+    "3192ae",
+    "327c9b",
+    "68e9cc"
+   ],
+   "tinge": 0.55
+  },
+  "praia.cogumelinho": {
+   "el": "mare",
+   "anda": "pulo",
+   "golpe": "cabecada",
+   "peca": "pancada",
+   "cor": [
+    "258aa6",
+    "2fb9be",
+    "3ee5d3",
+    "7deed0"
+   ],
+   "tinge": 0.3
+  },
+  "praia.lesma": {
+   "el": "mare",
+   "anda": "rasteja",
+   "golpe": "cuspe",
+   "peca": "agua",
+   "tiro": 1,
+   "cor": [
+    "112f67",
+    "1a1b41",
+    "1c4c7a",
+    "1c728e",
+    "232850",
+    "299da6",
+    "31bbba",
+    "38345e",
+    "44dad1",
+    "464c70",
+    "4a83ba",
+    "5c568a",
+    "5e64a3",
+    "6684bb",
+    "6773b0",
+    "69e4d8",
+    "6c92bb",
+    "95eee2"
+   ]
+  },
+  "praia.curandeira": {
+   "el": "mare",
+   "anda": "pulo",
+   "golpe": "magia",
+   "peca": "som",
+   "tiro": 1,
+   "solta": "bolha",
+   "cor": [
+    "080f4a",
+    "111a60",
+    "1b3f78",
+    "1c1a3e",
+    "1c365b",
+    "1d2748",
+    "1f256e",
+    "235d8e",
+    "28719a",
+    "2a4b88",
+    "2d84a4",
+    "31317c",
+    "33b7c1",
+    "349eb1",
+    "35d3d0",
+    "3b79a2",
+    "3d89a6",
+    "3eefdf",
+    "3f6a9a",
+    "445995"
+   ]
+  },
+  "praia.tatu": {
+   "el": "mare",
+   "anda": "patas",
+   "golpe": "rola",
+   "peca": "pancada",
+   "cor": [
+    "254766",
+    "335371",
+    "405e74",
+    "47707d",
+    "547f83",
+    "5e9595",
+    "74a5a2"
+   ],
+   "tinge": 0.2
+  },
+  "pico.gosma": {
+   "el": "raio",
+   "anda": "pulo",
+   "golpe": "bote",
+   "peca": "choque",
+   "solta": "faisca",
+   "cor": [
+    "1c2070",
+    "333783",
+    "48509f",
+    "6165ac",
+    "737492",
+    "7a76b2",
+    "8a87c8",
+    "8e6a93",
+    "9391d6",
+    "9f95d6",
+    "a59cdf",
+    "aca2e3",
+    "b1a9e5",
+    "b7b0ea",
+    "c0bae8",
+    "c9c7ec",
+    "d3d3f1",
+    "dedef5",
+    "e9e9f7",
+    "ead268",
+    "faf164"
+   ]
+  },
+  "pico.morcego": {
+   "el": "raio",
+   "anda": "voa",
+   "golpe": "mergulho",
+   "peca": "garra",
+   "solta": "faisca",
+   "cor": [
+    "807845",
+    "bba958",
+    "eddb2a",
+    "fcf743"
+   ],
+   "tinge": 0.35
+  },
+  "pico.besouro": {
+   "el": "raio",
+   "anda": "patas",
+   "golpe": "carga",
+   "peca": "choque",
+   "cor": [
+    "4562a0",
+    "5d81bd",
+    "5f9ace",
+    "66b3d9",
+    "72c8e1",
+    "77a9ce",
+    "88b7d1",
+    "90d8e0",
+    "9ac5d2",
+    "a1eeef",
+    "bba138",
+    "e9eb6a"
+   ],
+   "tinge": 0.3
+  },
+  "pico.fantasma": {
+   "el": "raio",
+   "anda": "flutua",
+   "golpe": "garra",
+   "peca": "gelo",
+   "solta": "floco",
+   "cor": [
+    "313a8d",
+    "4751a3",
+    "5a6aaf",
+    "6e7595",
+    "747dc2",
+    "898ad5",
+    "8ea0df",
+    "94b5e9",
+    "9ac9f1",
+    "a6d0f2",
+    "abc0e8",
+    "b5d8f4",
+    "c3e2f6",
+    "d2eaf7",
+    "e0f2fa"
+   ]
+  },
+  "pico.cogumelo": {
+   "el": "raio",
+   "anda": "pes",
+   "golpe": "cabecada",
+   "peca": "gelo",
+   "solta": "floco",
+   "cor": [
+    "c5803c",
+    "e4ad3c",
+    "e9ad80",
+    "f7de2b"
+   ],
+   "tinge": 0.3
+  },
+  "pico.cogumelinho": {
+   "el": "raio",
+   "anda": "pulo",
+   "golpe": "cabecada",
+   "peca": "gelo",
+   "cor": [
+    "d59e3e",
+    "f5da5a",
+    "f8de7c"
+   ],
+   "tinge": 0.55
+  },
+  "pico.lesma": {
+   "el": "raio",
+   "anda": "rasteja",
+   "golpe": "cuspe",
+   "peca": "choque",
+   "tiro": 1,
+   "cor": [
+    "0c1757",
+    "16296c",
+    "27397c",
+    "2b4e97",
+    "3e60a4",
+    "434a76",
+    "476bad",
+    "4c77c0",
+    "5388d3",
+    "54b3fa",
+    "5a9de3",
+    "66d0fb",
+    "cfd03f",
+    "f0f036"
+   ],
+   "tinge": 0.15
+  },
+  "pico.curandeira": {
+   "el": "raio",
+   "anda": "voa",
+   "golpe": "magia",
+   "peca": "choque",
+   "tiro": 1,
+   "solta": "brilho",
+   "cor": [
+    "0b083b",
+    "141153",
+    "1a1637",
+    "1c1861",
+    "1e1b3b",
+    "22235d",
+    "241e71",
+    "292877",
+    "2b227d",
+    "302781",
+    "312d81",
+    "393687",
+    "c9c65e",
+    "deb820",
+    "fae41d",
+    "fbf781"
+   ]
+  },
+  "pico.tatu": {
+   "el": "raio",
+   "anda": "pes",
+   "golpe": "carga",
+   "peca": "pancada",
+   "cor": [
+    "4868b5",
+    "698ac9",
+    "789ad4",
+    "86b2dc",
+    "97c5de"
+   ],
+   "tinge": 0.3
+  }
+ },
+ "celula": [
+  128,
+  88
+ ],
+ "pe": [
+  64,
+  74
+ ],
+ "celula-g": [
+  168,
+  116
+ ],
+ "pe-g": [
+  84,
+  98
+ ],
+ "golpes": {
+  "celula": [
+   72,
+   64
+  ],
+  "meio": [
+   36,
+   32
+  ],
+  "quadros": 4,
+  "nomes": {
+   "mordida": {},
+   "garra": {},
+   "pancada": {},
+   "respingo": {
+    "el": "folha"
+   },
+   "agua": {
+    "el": "mare"
+   },
+   "fogo": {
+    "el": "brasa"
+   },
+   "esporos": {
+    "el": "folha"
+   },
+   "choque": {
+    "el": "raio"
+   },
+   "gelo": {
+    "el": "mare"
+   },
+   "luz": {
+    "el": "folha"
+   },
+   "poeira": {
+    "el": "rocha"
+   },
+   "som": {
+    "el": "sombra"
+   },
+   "folhas": {
+    "el": "folha"
+   },
+   "fumaca": {},
+   "chama": {}
+  }
+ }
+}

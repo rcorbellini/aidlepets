@@ -11,7 +11,7 @@ respeitar os objetos e interações, pra continuar existindo, não pode ser uma 
 da fronteira, as 40 bancas, as miniaturas e as 29 salas da expedição estão pintados e esperam o aval dele no PR
 ([antes e agora](revisao-cenarios/README.md)).
 
-- **A fábrica não entra nos cenários.** O dono (25/12/2026): "A fábrica é inútil não olhe pra ela". Nada de Asset Factory, dos guias
+- **A fábrica não entra nos cenários nem nos monstrinhos.** O dono (25/12/2026): "A fábrica é inútil não olhe pra ela". Nada de Asset Factory, dos guias
   dela nem do exportador. O que vale é [este caminho](cenas-modulares.md), que termina sem placa de vídeo.
 - **O lugar é feito de peças.** A pintura se reparte no que tem frente e fundo, no que se mexe e no que se usa, com as rotas e os
   nascimentos em [camadas invisíveis](cenas-modulares.md#as-camadas-invisíveis).
@@ -30,6 +30,7 @@ da fronteira, as 40 bancas, as miniaturas e as 29 salas da expedição estão pi
   desenho antigo no meio dos novos parece erro. Pintou uma coisa, olhe o que está em volta dela.
 - **O pixel é um só.** A arte tem dois pixels por unidade da cena, e a tela mostra um número inteiro de vezes. No computador a
   expedição aparece em 4 vezes, porque em 3 cada pixel da pintura ficaria com largura quebrada.
+- **Os monstrinhos das fases seguem o mesmo tom** (25/12/2026), na mesma grade de pixel: seção 2, "Os monstrinhos das fases".
 
 As capturas dos dois jogos serviram para estudar cor, luz e altura. Nenhuma entrou no gerador nem neste repositório. Fontes:
 [Eastward no Steam](https://store.steampowered.com/app/977880/Eastward/) e
@@ -122,10 +123,10 @@ marcada como **proposta**.
     a 1,6 vezes a massa do épico da mesma fase; todos trazem o emblema, e nenhum quadro encosta na beira. Contra os moldes
     do comum ele cai menos (a forma muda o contorno de propósito), então a conferência de que cada um ainda é do tipo
     dele (o quadrúpede de quatro, a ave de bico e asa) é de olho, na folha das fases.
-- **A luz:** vem de cima e da esquerda, sempre (`petart.LIGHT_DIR`, `petVol`, `petRockCv`). A sombra fica embaixo e à
+- **A luz:** vem de cima e da esquerda, sempre (`petart.LIGHT_DIR`, `petSculpt`). A sombra fica embaixo e à
   direita. Peça com a luz do outro lado é defeito.
 - **A cor puxa o tom (hue shifting):** na sombra, a cor gira para o azul ou o roxo, e na luz para o amarelo ou o quente
-  (`petart._toward`, `PET_RAMPS`). Rampa que só escurece e clareia (do preto ao branco) é defeito.
+  (`petart._toward`, `PET_MOB_RAMPS`). Rampa que só escurece e clareia (do preto ao branco) é defeito.
 - **O contorno:** escuro embaixo e da cor do corpo em cima (o contorno seletivo, `SELOUT` e `LIT_LINE`). Onde o pé
   toca o chão, ele vem com a sombra de contato (o disco escuro e transparente).
 - **O pixel é inteiro:** a cena amplia 2 vezes (3 a partir de 640 px) com `image-rendering: pixelated`. Nunca use meio
@@ -186,8 +187,9 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
 | Bichinho | 24×24 | linha 22 (a 23 é do contorno) | `petart.py` (`SIZE`, `FLOOR`) |
 | Bolota de Raio, Rabo-de-Cuia e Golem de Brasa | 48×48 nativos numa caixa de 24×24 na cena | alinhado ao mesmo chão | `pettaku_art/`, `petcuia_art/`, `petleiteiro_art/` e `petFrameScale` |
 | Fases do bichinho | filhote 0,62 · jovem 0,76 · adulto 0,9 · veterano 1,0 | | `petart.STAGE_SCALE` |
-| Monstrinho | 28×28 | (14, 26) | `PET_MON`, `petMonster` |
-| Monstrinho gigante | o mesmo, ×1,3 | | `petMonster(…, 'gigante')` |
+| Monstrinho | célula de 128×88 px da pintura. Na cena, de 16 a 30 unidades de largura e de 14 a 25 de altura; as crias, de 11 a 16 de largura | (64, 74) da célula | `docs/cenas/monstros/<lugar>.png`, `petMobs` |
+| Monstrinho gigante | célula de 168×116 px: o mesmo desenho, reduzido 1,3 vez maior a partir da pintura grande | (84, 98) da célula | `docs/cenas/monstros/<lugar>-gigante.png` |
+| Peça do golpe (as 13, a fumaça e a chama) | célula de 72×64 px, em quatro quadros | o meio, em (36, 32) | `docs/cenas/monstros/golpes.png`, `petMobs.piece` |
 | Chefão | 56×40 vezes `z` | embaixo, no meio | `PET_BOSS_ART`, `petBossCv`. Na luta, 1,3 vez maior (`PET_BOSS_GROW`, 10/12/2026): no caminho da defesa `z` 1,3 (`PET_TRACK_Z`; a barra de vida a 43 px do pé, 2 acima da cabeça da Ave-trovão, que tem 41), na luta solta 1,43 em pé e 1,365 na cena baixa do celular (1,5 na do computador, com o campo começando em 48: com 1,625 a Ave e a Rainha passavam do alto). As quedas (`pet*Fall`) recebem o `z` de quem cai. O retrato, o pino e o cartão não mudam |
 | A Rainha das Doze | 68×33 vezes `z` (o desenho tem 52×33) | embaixo, 5 unidades atrás do meio | `petQueen`, `petQueenCv` (na luta solta, o `z` dos filhos, 1,1 × 1,3 desde 10/12/2026: uns 78 a 90 px de caixa, contra 68 do Devorador) |
 | Peça do cenário | dois pixels da pintura por unidade | o `foot` da receita | `docs/cenas/<lugar>/`, `petScenery` |
@@ -219,10 +221,8 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
   a barriga, os olhos, as quatro do equipamento, as da raridade (`GLOW`, `GLOW_L` e o escuro `GLOW_D`, de 19/11/2026,
   que dá volume às peças da raridade), do jeito, da história, dos talentos e do chapéu. Cor nova entra no fim, sobe o
   `COLORS` e o `PET_IDX` da página (que hoje vai até `z`: a 36ª cor pede mudar a página), e o teste confere.
-- **O tom de cada elemento** fica em `petart.TONES`, o do enfeite em `ACCENTS`, e o dos monstrinhos em `PET_EL` (o
-  contorno, a sombra, a cor e o claro). O brilhante gira o tom do corpo e ganha o enfeite dourado.
-- **As pedras desenhadas em código** (as placas e as pedrinhas dos monstrinhos) usam `PET_RAMPS`, de 7 tons, do contorno ao mais
-  claro (basalto, pedra, praia, gruta, areia, musgo, gelo). O chão e as pedras dos lugares têm as cores da pintura.
+- **O tom de cada elemento** fica em `petart.TONES`, o do enfeite em `ACCENTS`, o dos monstrinhos em `PET_MOB_RAMPS` (sete
+  luzes, da sombra ao brilho) e o dos efeitos em `PET_EL` (o contorno, a sombra, a cor e o claro). O brilhante gira o tom do corpo e ganha o enfeite dourado.
 - **A raridade** tem uma cor só, a mesma em toda parte: comum cinza-claro, incomum verde, raro azul, épico roxo e
   lendário dourado (`PET_RARITY_GLOW`, e `petart.GLOWS` no corpo). É a única cor que sai da cena para a página (a
   janela da carta, a pílula `petRarChip`, o medalhão do talento). Na página, o item é uma **carta** (23/12/2026, a opção C
@@ -343,75 +343,43 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
     se lê no celular. O desenho fica em cache por único e por pedra (`petUniqCanvas(chave, pedra)`). No corpo de 24×24, a
     pedra já vinha do `petgear.colors` (a quarta cor, `GEM`): os três pixels de joia do traço seguem a pedra nova.
 - **A forma rara** é uma peça que só ela tem e que se lê de longe (as asas de fogo, a cauda de peixe, o terceiro olho).
-- **Os monstrinhos de cada lugar** são o corpo do tipo (`PET_MON`: gosma, morcego, besouro, fantasma, cogumelo,
-  cogumelinho, lesma, curandeira, tatu) com as peças do lugar por cima (`PET_SKINS`, `PET_PARTS`), que mudam a
-  silhueta: as placas e a chama no Vulcão, as pinças na Praia, a neve no Pico, os cristais na Gruta. O monstrinho tem de
-  ler como inimigo ao lado do bichinho: o contorno mais escuro, os olhos bravos (`petMonFace`).
-- **Os monstrinhos no traço dos personagens novos, a começar pela Gosma** (aplicado em 03/12/2026, a opção A; o dono: "A
-  pode fazer, e depois já vamos pro próximo da praça"; o pedido:
-  "Escolha um monstrinho e traz uma proposta de melhoria visual pra ele, pra se encaixar melhor na nova identidade visual
-  do jogo (taku, leiteiro, Bibi, Dante, cena da praça)"). A lore está em `docs/bichinho-lore/monstrinhos/gosma.md`. O que
-  separa os monstrinhos do resto hoje é a **densidade do pixel**: na Praça, a pintura tem uns 5 pixels por unidade da
-  cena, e os personagens de 384 px, uns 16 (reduzidos na tela); a Gosma tem 1. No celular (2 px de tela por unidade, com a
-  densidade 3), cada pixel dela mede 6 pixels do aparelho, e o Taku ao lado tem detalhe de 1: são os *mixels* da seção 1,
-  na mesma cena. A proposta:
-  | O quê | Hoje | Na proposta |
-  |---|---|---|
-  | A densidade | 1 pixel por unidade (28×28) | 3 por unidade (84×84 na mesma caixa de 28, pé em (14, 26)), desenhada no canvas como hoje e copiada (`petMonster`) |
-  | A vista | de frente | três quartos, virada para onde anda (a regra dos bichos desde 19/11/2026) |
-  | O contorno | fino, igual em volta | grosso do lado da sombra (como o do Taku), da cor da sombra em cima e à esquerda |
-  | O volume | `petVol` (elipse) | a luz pela forma (a distância até a borda), cinco tons das rampas da mãe (`PET_GOSMA_RAMPS`), a luz que atravessa embaixo |
-  | A identidade | uma gosma qualquer | a cria da Gosmatriz: a gelatina da mãe, o caroço turvo por dentro, a ponta de gel caindo para trás |
-  | O rosto | o sorriso | os olhos em três quartos, teimosos, e o sorriso torto com o dentinho; calma, brava e machucada |
-  | O movimento | 2 quadros | o pulinho de 8 quadros a 8 por segundo (parado, achata, estica, no ar, no ar, estica, achata, parado) |
-  **Como ficou no código** (`petGosmaCria`, `PET_GOSMA_HOP`, `petMonHD`, `petMonBlit`):
-  - **A densidade é a da cena**, não fixa: a Gosma é pintada com D pixels por unidade (`petSceneDensity`, de 2 a 5: 2 nos
-    lugares baixos, até 5 na Praça em pé), então cada pixel dela é um pixel do aparelho e nada é ampliado nem reduzido.
-    Toda a forma é medida em unidades (o corpo, a ponta, a poça, o caroço, as bolhas, o brilho, os olhos e a boca), e só
-    o tamanho do pixel muda. O volume sai da distância até a borda (a chanfrada, suavizada), que serve para qualquer forma.
-  - **O monstrinho cabe sempre na caixa de 28:** quem desenha usa `petMonBlit(c, cv, x, y)` (ou a largura e a altura 28),
-    porque o do traço novo tem 28·D pixels. `petSeal` mede a caixa em unidades, `petGosmaBirth` recorta pela escala, e a
-    miniatura da lista (`petMonImg`) é de 48 com 2 pixels por unidade.
-  - **O pulinho:** 8 quadros (`(tick + id·3) % 8`, cada gosma no seu tempo); com "reduzir movimento", o quadro parado.
-    Quem só passa 0 e 1 (a expedição, a vitrine) tem o parado e o achatado.
-  - **Só a Gosma da Praça** (a espécie `gosma` sem lugar, que também aparece no Forte e nas levas da fronteira) está no
-    traço novo. As peles dos outros lugares (o Magmazinho, a Água-viva…) continuam no corpo antigo, porque as peças delas
-    (`PET_SKINS`) são de 28×28.
-  - **O blindado** é a placa de ferro afundada no alto dela, e **o furioso**, as três chamas, os dois na altura do corpo
-    de cada quadro (`petGosmaTop`).
-  - **A memória:** de 3 KB por quadro para até 78 KB na densidade 5; os quadros são pintados uma vez e guardados.
-- **O Morcego da Praça no traço novo, da prancha do dono** (04/12/2026; o dono, sobre a primeira proposta: "Ficou feio,
-  trabalhe em cima dessa referência"). A lore em `docs/bichinho-lore/monstrinhos/morcego.md`. No código, `petMorcegoCria`,
-  `PET_MORCEGO_EL` (o corpo, a membrana e o osso de cada elemento) e `petMaskLight` (a luz pela distância até a borda, de
-  qualquer máscara: o pintor de um monstrinho novo começa por ela). Os do traço novo ficam em `PET_MON_HD` (o pintor e
-  quantos quadros tem o movimento), e `petMonHD` liga só a espécie de sempre. As regras que saíram dele:
-  - **A referência do dono manda na forma**, e a regra da bíblia, no traço: a prancha deu a bola de pelo, as orelhas, os
-    olhos e as asas por elemento; a bíblia deu a densidade da cena, a luz de cima e da esquerda e o contorno seletivo.
-  - **Nada cobre a boca:** o tufo do peito, de primeira, virou uma grade de dentes no adulto e escondia os caninos no
-    filhote. Ficou só no gigante, abaixo da boca, com as pontas do pelo para baixo.
-  - **A chama é uma língua que afina e se inclina, com o miolo claro**, várias ao longo da beira: uma chama só, reta e de
-    cor chapada, lê como vela.
-  - **O gigante cresce em volta da cabeça e a asa cresce menos que o corpo** (`span`), para caber na caixa de 28.
-  - Os pontinhos de pelo espalhados no corpo viraram ruído: o pelo se lê pela beira serrilhada.
-- **O Besouro da Praça** (13/12/2026) parte da prancha do dono. A pose é quase frontal, com mandíbulas separadas
-  e os olhos dourados dentro da cavidade escura. A carapaça de placas sobrepostas mostra o material pelo contraste
-  entre as fendas profundas e os reflexos curtos nas quinas. O primeiro estudo, desenhado em planos num canvas,
-  foi recusado porque repetia a silhueta antiga e ficava aquém da pintura da prancha.
-  A pintura original veio do ImageGen e entra por `web/monstrinhos/besouro-v1.webp`. A caixa de 28 unidades serve
-  para colocar o desenho no caminho. `petBesouroPraca` pinta na densidade da cena, colore as placas de acordo com
-  o elemento e inclina o corpo de um lado para o outro em quatro quadros. O blindado leva a placa na carapaça
-  e o furioso leva três chamas. A identidade está em `bichinho-lore/monstrinhos/besouro.md`.
-- **Recusada (03/12/2026; o dono: "Ficou feio, trabalhe em cima dessa referência"): a proposta do Morcego da Praça no traço novo.** O que vale agora é a prancha do Morceguinho que ele mandou, descrita em `monstrinhos/morcego.md` ("O que mudou"). A proposta recusada, para registro: A lore em
-  `docs/bichinho-lore/monstrinhos/morcego.md`: o ladrão de cereja das cerejeiras da Praça. Duas opções, no mesmo
-  caminho da Gosma (a densidade da cena, três quartos, o contorno seletivo grosso, a luz pela forma):
-  | | A (recomendada) | B |
-  |---|---|---|
-  | O corpo | o pelo marrom de morcego, o focinho de morcego de fruta, as orelhas grandes, o olho amarelo | o mesmo desenho, todo na cor do elemento |
-  | O elemento | na membrana das asas | no corpo e nas asas |
-  | A identidade | as duas cerejas agarradas nos pés | nenhuma peça própria |
-  Na A, o elemento ainda se lê de longe (a asa é a maior parte da silhueta), e o pelo neutro separa o Morcego dos
-  bichinhos de quem joga, que são todos da cor do elemento. Os olhos vermelhos e os caninos de hoje saem (lembram o
-  vampiro).
+- **Os monstrinhos das fases** (25/12/2026) foram refeitos de uma vez, no tom dos cenários. O dono: "quero que refaça todos os
+  monstros das fases em outro pra, tem liberdade total pra refazer e ajustar, teve algumas tentativas de melhorar uns mas não
+  gostei de nenhuma, pode seguir a mesma identidade visual que foi criada". E depois: "não precisa ser um bloco por monstro,
+  pode fazer assets separado, hoje também me incomodam que eles não atacam mas dao dano". São 74 espécies: nove da Praça, nove
+  de cada lugar do vale e onze da fronteira. Quem é cada uma está em `docs/bichinho-lore/monstrinhos/`, e o caminho da pintura
+  ao jogo, em [monstrinhos-producao.md](monstrinhos-producao.md). As regras:
+  - **Cada um é um bicho.** O Caranguejo não é o Besouro com pinças, e a Espuma não é a Assombração com bolhas. A regra pode ser a
+    mesma da Praça; a silhueta, o jeito de andar e o golpe são de cada um.
+  - **Uma identidade por espécie, com uma peça que só ela tem:** os pregadores da Assombração, a pinça única do Caranguejo, o
+    lenço da Poeirinha, o capacete de coco do Sapo. É por essa peça que se reconhece o bicho em 24 unidades.
+  - **O monstrinho lê como inimigo ao lado do bichinho:** o contorno escuro de tinta azul-roxa, a cara fechada e a pose de quem
+    vai. A cor do corpo tem uma luz diferente da do chão do lugar. Três do Vulcão (o Morcego-de-cinza, o
+    Besouro-de-obsidiana e o Tatu-de-basalto) sumiam no chão e foram clareados. Na Gruta e no Abismo, quem é escuro se lê pelo
+    contorno, pelo cristal e pelos olhos acesos.
+  - **Três quartos, virado para onde anda.** A pintura olha para a direita, e a página espelha.
+  - **Cinco poses por espécie:** parado, no passo, preparando, atacando e apanhando. A de preparar e a de atacar mudam a silhueta
+    inteira: o corpo encolhe e recua, depois estica. Se as duas se confundem em preto, a pose não serve.
+  - **O elemento é cor, não desenho.** A região principal de cada espécie (`cor`, na receita) troca de rampa na mesma luz, e o
+    resto do corpo puxa um pouco para ela (`tinge`). Na cor da casa, fica a pintura como saiu. Os olhos, os dentes e a peça de
+    identidade não mudam.
+  - **O jeito da leva é uma peça por cima** (`petMobs.push`). O blindado ganha uma chapa de aço no alto do corpo, na luz da
+    própria pintura; o furioso, as chamas; o veloz, os riscos do vento e a poeira; o esquivo, as sombras de si mesmo; o
+    protegido, a bolha. O gigante tem folha própria, para o pixel continuar do mesmo tamanho.
+  - **O que solta pelo caminho** (`solta`) é uma partícula de vez em quando: a brasa, a gota, a folha, o floco, a faísca. Uma só
+    por vez, e nunca na frente do rosto.
+  - **O andar é de cada corpo** (`anda`): pulo, patas, pés, rasteja, flutua, voa. O pulo tem altura e pousada, quem voa balança a
+    seis unidades do chão, e quem rasteja não sobe.
+  - **As crias da Gosmatriz e quem luta na expedição são estes mesmos desenhos** (`petMobs.pace`). Um monstrinho novo entra na
+    receita e aparece em todo lugar: na leva, na lista do lugar, na Reunião e na expedição.
+- **O que ficou para trás** (para ninguém refazer): até 25/12/2026, o monstrinho de um lugar era o corpo do tipo, desenhado em
+  código, com peças por cima. A Gosma (03/12), o Morcego (04/12, da prancha do dono, depois de uma primeira proposta recusada com
+  "Ficou feio, trabalhe em cima dessa referência") e o Besouro (13/12) ganharam versões próprias, e nenhuma convenceu. O que se
+  aprendeu com elas continua valendo:
+  - **A referência do dono manda na forma**, e a bíblia manda no traço.
+  - **Nada cobre a boca.** O tufo de pelo no peito do Morcego virou uma grade de dentes.
+  - **O pelo se lê pela beira serrilhada.** Pontinhos espalhados no corpo viram ruído.
+  - **Uma densidade só na cena.** O monstrinho com menos pixels que o bichinho ao lado parece de outro jogo.
 - **Os chefões** (`PET_BOSS_ART`) são uma silhueta grande e única por lugar, com fases (ferido, furioso) que mudam os
   olhos e a pose, e o clarão branco do golpe (`petBossCv` com `flash`). O modelo para os outros é a Gosmatriz (abaixo):
   a fase se lê na silhueta, a mecânica está desenhada no corpo e a habilidade tem a cena dela, com os três tempos.
@@ -430,7 +398,7 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
   | O rosto | na calma, a pálpebra pesada e o sorriso de canto (a mãe que não se impressiona); na brava, a pálpebra na diagonal, os olhos vermelhos e os dentes; na ferida, o olho fechado de dor e a gota de suor; e o grito na pose de ataque, quando ela se divide ou arremessa. No tamanho pequeno (a defesa, `z` abaixo de 1,4), o rosto e as crias são desenhados à mão (`PET_GOSMA_FACE`), e a miniatura tem o rosto mínimo |
   | A cor | a do elemento sorteado, em sete tons mais a luz que atravessa (`PET_GOSMA_RAMPS`, com o tom girando: a sombra para o frio, a luz para o quente). Sem elemento (o evento, o covil e as listas), ela é perolada, que não é a cor de elemento nenhum |
   | A gelatina | a forma sai de uma conta (`petGosmatriz`: a cúpula e as esferas das bolsas), e a luz de cada pixel vem da inclinação dela (de cima, da esquerda e de frente), então ela sai igual em qualquer tamanho. A luz que atravessa clareia o fundo por dentro e acende a borda de baixo e da frente; o reflexo é um risco branco; o contorno é seletivo, nunca preto. As crias aparecem escuras através da bolsa clara, e o brilho da bolsa fica longe delas |
-  | As cenas | a divisão: o grito, a bolsa que estoura (o clarão, o anel e os pingos) e as três crias voando em arco até onde as gosmas nascem. No evento, ela cospe duas por cima da cabeça até a entrada. A cria pousa achatada e se levanta da poça, recortada no chão, sem esticar o pixel (`petGosmaBirth`). No evento, a bolsa estoura quando a fase muda na frente de quem olha, e ferida ela pinga. A queda: o clarão do corpo, ela afundando na poça, os pingos e a poça que seca (`petGosmaFall`). Com "reduzir movimento", nada disso anda: as gosmas aparecem direto e a queda fica na poça |
+  | As cenas | a divisão: o grito, a bolsa que estoura (o clarão, o anel e os pingos) e as três crias voando em arco até onde as gosmas nascem. No evento, ela cospe duas por cima da cabeça até a entrada. A cria pousa achatada e se levanta da poça, recortada no chão, sem esticar o pixel (o `sink` de `petMobs.draw`). No evento, a bolsa estoura quando a fase muda na frente de quem olha, e ferida ela pinga. A queda: o clarão do corpo, ela afundando na poça, os pingos e a poça que seca (`petGosmaFall`). Com "reduzir movimento", nada disso anda: as gosmas aparecem direto e a queda fica na poça |
   | As medidas | na defesa, de 31 a 39 px de largura e de 18 a 32 de altura, com 4 px de folga até a barra de vida. Na miniatura, `z` 0,56 (os outros chefões usam 0,62), porque as bolsas a deixam mais larga para trás. Nenhum quadro encosta na beira |
   | As bolsas na luta solta | desde 08/12/2026 (proposta), três estados (`o.sac`, o último parâmetro de `petBossCv`, que entra na chave da tela): cheias (2, o desenho de sempre, com a cria de olhos dentro), enchendo (1: 94% do raio, sem olhos, só o caroço escuro da cria nova no lugar onde ela aparece) e murchas (0: 86% do raio, caídas um pouco, a pele escura e opaca nos tons 2 e 3 da rampa, a dobra escura e sem o brilho). A silhueta das bolsas fica (é a âncora dela): murcha só cede, não some, para não confundir com a bolsa que estoura na fase. Fora da luta solta, sempre cheias. A regra de quando cada uma vale está na seção 8, "A ninhada que guarda a Gosmatriz na luta solta" |
   | O nome | leva o artigo dele (`BOSSES.art`, `petdefense.boss_the`): a Gosmatriz, a Sombra Faminta e a Ave-trovão são "a", e as frases do covil e do evento seguem ("A Gosmatriz caiu", "furiosa", "nela") |
@@ -655,7 +623,7 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
   fundo fica atrás das pílulas do topo, que são escuras para continuar legíveis. O fundo dá profundidade sem roubar a
   leitura da frente: menos contraste e menos saturação atrás.
 - **O que mexe tem os quadros prontos no atlas**, e o parado é copiado uma vez. O que é desenhado por código segue a mesma regra:
-  pintado numa tela pequena (`petBlit`, `petMonster`) e depois só copiado. A cena roda a 8 quadros por segundo.
+  pintado numa tela pequena (`petBlit`, `petMobs.look`) e depois só copiado. A cena roda a 8 quadros por segundo.
 - **O sistema mora no mundo** (o dono, 18/11/2026: derivar numa incubadora do rancho, com a reação de quem está lá, e
   a barraca do ferreiro que cresce com o nível, porque hoje "só a Hud tem mais itens mas não reflete visualmente").
   Cada sistema novo do bichinho ganha um lugar e um objeto no mapa, e não só um painel:
@@ -684,7 +652,7 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
   - **As quatro ferramentas** (`petRcBox`, `petRcShade`, `petRcLine`, `petRcGlow`): a caixa em três quartos (o contorno
     escuro embaixo e à direita, o do lado da luz num tom mais claro, a quina acesa, o tampo claro), a sombra de contato (o
     disco escuro e translúcido, que cai um pouco para a direita), a linha em degraus limpos e a luz que o item solta no
-    chão (a elipse translúcida em duas camadas, de borda seca). Para o volume redondo, as de sempre (`petBlob`, `petVol`).
+    chão (a elipse translúcida em duas camadas, de borda seca). Para o volume redondo, a de sempre (`petBlob`).
   - **O tamanho vai com a raridade** (a tabela das medidas): o comum é a coisa de roça (a cama, o cocho, a bola, o forninho,
     de 12 a 16 px), e o lendário é o monumento (a fonte da juventude e o observatório, até 27). A tela do painel passou de
     28 para 32, e mostrada em 64 px (2 vezes, inteiro; a de 56 px era 1,75 vez e dava pixels de tamanhos diferentes).
@@ -790,7 +758,7 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
   | Trilha da mata | a placa da entrada, com a cerca e a porteira aberta (ele lê); o tronco do temporal, na diagonal, com a raiz arrancada (pula); o riacho com as pedras de pisar (pula de pedra em pedra); a grota, com a árvore torta e o cipó (atravessa balançando, a única sala com cipó); a amoreira (passa embaixo); a toca na raiz grande, que faz o arco por cima do caminho; a clareira, com o círculo de sol e os raios; o tronco oco, com a colmeia (entra de um lado e sai do outro) |
   | Ruínas antigas | a escada da encosta (o platô em cima, com o muro de arrimo e a escada de lado; ele sobe degrau por degrau, e a sala de cima fica 12 px mais alta); a ponte de corda sobre a fenda; a calçada das colunas (as da frente na frente dele); a coluna caída em tambores (sobe e desce); o portal com a carta; a cripta no monte, com a porta e a carta em cima; o pátio da figueira, com o muro e as raízes; o guardião de pedra, de capuz, com a carta-escudo |
   | Ilha distante | o píer da Praia (anda no píer e entra no barco); o mar aberto (as gaivotas; nas variantes, os peixes ou o tronco boiando); as ondas grandes; o rochedo das gaivotas; a noite no mar (dorme no barco); a chegada (pula do barco na areia); o coqueiral (o coqueiro da frente deita por cima do caminho); as pedras dos caranguejos; a gruta da maré, com a poça; a fogueira; a praia de conchas, com a vieira grande; o cristal na pedra; o ninho com o ovo |
-  - **O acontecimento usa a sala dele e as poses que existem:** o guloso come (a amora, o figo, o coco na boca, mordido a cada passo), o curioso entra na toca, na cripta ou na gruta (some e volta com o "!"), o dorminhoco dorme (no tronco oco, encostado na coluna, do lado da fogueira), o carinhoso faz amizade com o bichinho selvagem do lugar (o Vagalume e a Mariposa do Bosque, a Tartaruga da Praia, de `PET_MON`, sem os olhos bravos), o valente encara o guardião (os olhos acendem e nada acontece) ou enfrenta o monstrinho do lugar (o Ouriço do Bosque, o Caranguejo da Praia, com o golpe e o acerto do elemento dele, `PET_SHOT_FX`, `PET_HIT_FX`), o disciplinado treina golpes e o sensível sua e dá meia-volta na grota, no guardião ou nos caranguejos, e fica longe deles (`fear`).
+  - **O acontecimento usa a sala dele e as poses que existem:** o guloso come (a amora, o figo, o coco na boca, mordido a cada passo), o curioso entra na toca, na cripta ou na gruta (some e volta com o "!"), o dorminhoco dorme (no tronco oco, encostado na coluna, do lado da fogueira), o carinhoso faz amizade com o bichinho selvagem do lugar (o Vagalume e a Mariposa do Bosque, a Tartaruga da Praia, os mesmos desenhos da defesa), o valente encara o guardião (os olhos acendem e nada acontece) ou enfrenta o monstrinho do lugar (o Ouriço do Bosque, o Caranguejo da Praia, com o golpe e o acerto do elemento dele, `PET_SHOT_FX`, `PET_HIT_FX`), o disciplinado treina golpes e o sensível sua e dá meia-volta na grota, no guardião ou nos caranguejos, e fica longe deles (`fear`).
   - **A luta com o guardião** (23/11/2026, a sugestão #7 da caixa; a lore nas seções "O guardião" de
     `docs/bichinho-lore/lugares/ruinas-antigas.md` e `ilha-distante.md`). As salas da luta (`guard: true`) repetem a sala
     do guardião, e o que muda de uma para a outra é o quanto ele cedeu: na sala `j` de `m`, de `j/(m+1)` para
@@ -882,8 +850,8 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
 - **Linhas limpas:** as curvas em degraus que crescem ou diminuem (1-1-2-3, e não 2-1-3-1). Nada de serrilhado nem de
   pixels dobrados no canto da linha (*doubles*).
 - **Volume pela luz, não pela borda:** nada de sombra que vai da borda escura para o meio claro sem olhar de onde vem a
-  luz (o *pillow shading*). O `petVol` faz do jeito certo: o contorno, a sombra com o miolo mais fundo, o meio-tom
-  pontilhado na virada, a luz, a luz rebatida embaixo e o brilho.
+  luz (o *pillow shading*). O volume certo tem, na ordem: o contorno, a sombra com o miolo mais fundo, o meio-tom na virada, a
+  luz, a luz rebatida embaixo e o brilho.
 - **Sem faixas paralelas** (*banding*): duas fileiras de tons que seguem a mesma borda chamam o olho para a borda. Corte
   em cachos, mude a largura ou deixe a virada da sombra no lugar natural dela.
 - **O chefão se esculpe com o `petSculpt`** (19/11/2026, do Kraken): as peças são bolas (com a inclinação), tubos (um
@@ -892,7 +860,7 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
   em cima e do lado da luz, escuro no resto, e onde uma peça passa na frente da outra. O Dragão de Brasa e o Kraken usam
   ele (o dragão foi passado para ele sem mudar um pixel, conferido nos 160 quadros); chefão novo começa por ele, em vez
   de outro jeito de pintar.
-- **Pontilhado (*dithering*) com parcimônia:** só como textura (a pedra, a areia, o meio-tom do `petVol`), nunca para
+- **Pontilhado (*dithering*) com parcimônia:** só como textura (a pedra, a areia), nunca para
   fingir um degradê inteiro.
 - **Antisserrilhado à mão e pouco:** um tom intermediário no degrau da curva, só onde a linha é longa. No contorno de
   fora, nada (a cena tem fundos de toda cor).
@@ -937,6 +905,26 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
 - **O chefão de evento olha para onde a cena deixa** (`PET_EVENT_DIR`, 19/11/2026): ele fica no meio, no fundo, e as
   coisas do lugar se pintam na frente dele. Quando uma delas cai no rosto (a tocha do Vulcão na cabeça do dragão), ele
   vira para o outro lado, e o ataque de longe sai da boca dele já virada.
+
+- **Quem tira vida ataca à vista** (25/12/2026; o dono: "hoje também me incomodam que eles não atacam mas dao dano"). O dano dos
+  monstrinhos sempre veio na reprise (`bites`, com o segundo, quem mordeu, quem levou e quanto; `core_log` no cristal do Forte),
+  mas só aparecia como um número no bichinho. Agora cada mordida tem corpo:
+  - **O atacante vai até o alvo.** Cada briga reserva um lugar ao lado do bichinho (`plan` e `seat`, no `petmonsters.js`): o lado
+    mais vazio primeiro, com três fileiras: a do alvo, a da frente (onze unidades) e a de trás (quinze). Quem anda vai para a da
+    frente, e quem voa, para a de trás, por cima dos outros. Quem anda só fica onde há chão livre na cena (`free`, no
+    `petscenery.js`): não briga em cima da pedra nem da água. Com seis em volta do mesmo bichinho, ainda se vê cada um. Ele sai do
+    caminho 1,2 s antes da mordida e volta depois. A regra não muda: na conta, ele continua no mesmo ponto do caminho.
+  - **São três tempos, presos ao segundo do dano.** A antecipação dura de 0,3 a 0,4 s: ele encolhe e recua. O salto dura uns
+    0,1 s. No contato, a peça do golpe estoura no alvo, o bichinho dá um passo para trás e o atacante segura a pose por uns 0,2 s
+    antes de voltar. O preparo longo é o que se lê; o golpe em si é curto.
+  - **Nove jeitos de atacar** (`MOVES`): bote, cabeçada, carga, mergulho, agarra, garra, rola, cuspe e magia. Cada um é uma lista
+    de quadros-chave com o segundo, a pose, quanto avançou, a altura e as voltas. Golpe novo é linha nova na tabela.
+  - **Quem ataca de longe solta o tiro 0,25 s antes**, para a peça chegar na hora do dano.
+  - **O golpe do bichinho acompanha o monstrinho.** Os tiros e os poderes miram no lugar em que ele está na briga (`petMobs.aim`),
+    e não no caminho vazio.
+  - **O machucado do bichinho descansa 1 s** (`petHitOnce`). Debaixo de cinco mordidas por segundo, a pose de dor sem descanso
+    esconde o bichinho lutando.
+  - **Com "reduzir movimento"**, ninguém salta: o atacante fica ao lado do alvo e só troca de pose, e a peça aparece parada.
 
 - **A reprise da expedição** (20/11/2026): ao abrir a viagem, passam de novo as salas novas desde a última olhada
   (guardadas por viagem no aparelho, `pettripseen`), no máximo as quatro últimas, e a de agora fecha a fila. Cada sala
@@ -1397,6 +1385,17 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
 
 ## 8. Efeitos (VFX)
 
+- **As peças do golpe dos monstrinhos** (25/12/2026) são pinturas soltas, separadas do corpo: a mordida, a garra, a pancada, o
+  respingo, a água, o fogo, os esporos, o choque, o gelo, a luz, a poeira, o som e as folhas. Mais duas servem a todos: a fumaça
+  de quem cai e a chama do furioso. Cada uma tem quatro quadros (nasce, cheia, abre e some), e o cheio dura mais que o começo e
+  o fim (`petMobs.beat`). As regras:
+  - **A peça estoura no alvo, e não em quem bate.** É por ela que se vê onde doeu.
+  - **A peça toma a cor do elemento de quem ataca.** A mordida, a garra e a pancada são brancas em todo elemento: são contato, e
+    não magia.
+  - **Uma peça serve a várias espécies.** O jeito vem do corpo e do salto. O Besouro e o Morcego dividem a mordida, e ninguém
+    confunde os dois.
+  - **O golpe que não tirou nada não estoura.** Quando a guarda segura tudo, o monstrinho salta e bate, e a peça não aparece.
+  - Elas moram na camada leve de cima (`petLive`), e por isso correm a 30 quadros por segundo com a cena a 8.
 - **As habilidades da build** (21/12/2026; a v2 dos talentos foi ao ar sem desenho, e o dono perguntou se estava "algo único e
   diferenciado pra ficar evidente quando está sendo usado"; sobre onde desenhar: "não seria o fato de ter uma animação única
   indiferente do lugar onde for usar?"; e sobre o tamanho: "Pode ser tudo meio grande mesmo"). **Um desenho só por
@@ -1632,13 +1631,13 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
 - **O clarão do golpe pinta só o corpo** (19/11/2026): o pixel opaco fica branco, e a sombra de contato e a poça no chão
   ficam como estão (`petBossCv`). Antes, o clarão de todo chefão virava uma mancha branca no chão.
 - **O protegido e a bolha** (19/11/2026, a regra do nível 1000 em `docs/bichinho-imunes.md`): o monstrinho que não
-  sente o próprio elemento anda dentro de uma bolha na cor do elemento a que ele é imune (`petSeal`, `PET_EL[m.immune]`).
-  Ela abraça o corpo inteiro (a caixa dos pixels do monstrinho, mais 2 px), com o miolo clarinho atrás dele (22%), o anel
-  na frente com a luz de cima e da esquerda, o brilho de 2 px em cima à esquerda e a borda escura (`k[0]`) só na metade
-  de baixo e da direita, que é o que a deixa ler no chão de neve do Pico. Ela não pode lembrar a casca do blindado (a
+  sente o próprio elemento anda dentro de uma bolha na cor do elemento a que ele é imune (`bubble`, no `petmonsters.js`).
+  Ela abraça o corpo inteiro (o tamanho do monstrinho, mais três unidades), com o miolo clarinho atrás dele (20%), o anel
+  na frente com a luz de cima e da esquerda, o brilho em cima à esquerda e a borda escura só na metade de baixo e da
+  direita, que é o que a deixa ler no chão de neve do Pico. Ela não pode lembrar a casca do blindado (a
   placa cinza em cima), o pisca do esquivo nem os efeitos de status (que ficam em cima da cabeça): por isso é o corpo
   todo dentro de uma forma, e não uma marca. Um brilho corre pelo alto do anel a cada 4 s (parado com "reduzir
-  movimento"). Pintada uma vez por espécie, elemento, jeito e lado, como o monstrinho. Testamos o contorno do recorte
+  movimento"). Desde 25/12/2026 ela é feita no pixel da pintura, como o monstrinho. Testamos o contorno do recorte
   (some na neve com o raio e a rocha; o duplo parece "selecionado") e o anel tracejado (parece frágil): a bolha cheia
   com a borda escura venceu.
 - **O golpe que não pega (o acerto de `flag` 10):** o golpe comum voa como sempre e, no lugar do acerto, bate na bolha
@@ -1789,7 +1788,7 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
   por segundo) sai da vitrine: `bichinho_vitrine.py --parte golpes`.
 - **As crias da Gosmatriz na Reunião** (04/12/2026; o dono: "elas morrem em menos de um segundo e quase não se veem"; com a
   vida de 2,5 s do dano da sala, do `bichinho-design`, cada uma vive uns 3,8 s). Voam da bolsa que estoura até onde pousam,
-  levantam da poça (`petGosmaBirth`, recortadas no chão, sem esticar o pixel), andam aos pulinhos viradas para o bichinho
+  levantam da poça (o `sink` de `petMobs.draw`: recortadas no chão, sem esticar o pixel), andam aos pulinhos viradas para o bichinho
   mais perto, piscam brancas quando o golpe de alguém chega nelas (o tiro, 0,25 s depois de sair) com a barrinha da vida
   em cima (a do caminho delas; aparece depois do primeiro golpe) e estouram em pingos, com a poça que some.
 - **A ninhada que guarda a Gosmatriz na luta solta** (08/12/2026, proposta; a regra: o jeito que o dono aprovou, a
@@ -2052,10 +2051,9 @@ barata à mais cara. O que troca a cara de algo que o dono já viu vai para ele 
 
 **Prioridade 1: o que quem joga sente agora**
 
-2. **Originalidade (a regra que não se negocia):** o cogumelo vermelho de pintas brancas com rosto (`PET_MON.cogumelo`)
-   lembra o cogumelo de um jogo famoso de plataforma. Correção barata: trocar o padrão do chapéu (listras, escamas ou o
-   pé torto). ~~A gosma de coroa~~ **resolvida em 19/11/2026:** o Rei Gosma virou a Gosmatriz (seção 2), e o
-   `PET_MON.chefe`, a gosma de coroa e chifres que o servidor nunca mandava, saiu.
+2. ~~**Originalidade (a regra que não se negocia):** o cogumelo vermelho de pintas brancas com rosto lembra o cogumelo de um
+   jogo famoso de plataforma.~~ **Resolvido em 25/12/2026:** o Cogumelo tem o chapéu laranja e liso. A gosma de coroa já tinha
+   saído em 19/11/2026, quando o Rei Gosma virou a Gosmatriz (seção 2).
 20. ~~**O equipamento completo engole o corpo.**~~ **Resolvido em 19/11/2026** (seção 2, "O equipamento é um detalhe
     forte"): o conjunto completo, medido no miolo (sem o contorno), foi de 56%–76% de metal para 37%–50%, e o corpo se
     lê debaixo dele em 92% (antes, 66%). O que sobra: seis peças num corpo de 24 pixels ainda pesam juntas (a meta de um
@@ -2148,11 +2146,8 @@ item 8 é o que mais muda a cara do jogo. O que entra na cena com os itens 8 e 9
 
 **Prioridade 3: a coerência do estilo**
 
-10. **Os monstrinhos são de outro estilo.** Gosma, Morcego e Besouro da Praça já estão no traço dos personagens novos
-   (seção 2). A Assombração e o Cogumelo ainda têm desenho mais chapado. As espécies dos lugares são quase todas o corpo cinza com uma peça por
-   cima (a Gruta, o Pico e a Pedreira se confundem), e vários tipos não mudam com o elemento (o pinguim, o yeti, a
-   múmia, o escaravelho, a sombraviva, a nuvenzinha). As peças (`PET_SKINS`) não crescem com o gigante. Correção: o
-   `petVol` nos corpos de `PET_MON`; a cor do lugar no corpo da espécie, e não só na peça.
+10. ~~**Os monstrinhos são de outro estilo.**~~ **Resolvido em 25/12/2026** (seção 2, "Os monstrinhos das fases"): as 74
+   espécies foram pintadas no tom dos cenários, cada uma é um bicho, todas mudam com o elemento e o gigante tem folha própria.
 11. **Os ícones repetidos:** "cuidar" e "carinho" são o mesmo coração (`PET_ICONS`, `app.js:1108` e `1114`), e uns
    cinco talentos são o mesmo círculo concêntrico (`PET_SKILL_ICONS`, `app.js:4829`). Fere a regra de silhuetas
    diferentes no mesmo conjunto. Barato.
@@ -2581,6 +2576,11 @@ Lidas em 18/11/2026, para montar esta bíblia e o agente.
 - **As expressões em tamanho pequeno:** as conversas da [Pixel Joint](https://pixeljoint.com/forum/forum_posts.asp?TID=26937)
   e do [Aseprite](https://community.aseprite.org/t/i-cannot-figure-out-these-eyes/24563): o contraste carrega a
   expressão, o cabelo e a roupa se separam da pele, e é melhor um detalhe forte do que cinco.
+- **O ataque visto de cima (lida em 25/12/2026):** Slynyrd, [Pixelblog 56](https://www.slynyrd.com/blog/2025/5/23/pixelblog-56-top-down-character-attack-animation)
+  e [Pixelblog 9](https://slynyrd.com/blog/2018/9/8/pixelblog-9-melee-attacks), pelo resumo da busca. O que se tirou: o preparo e a
+  volta são longos e o golpe é curto (o ataque de espada de lá dura 200, 50, 50, 50, 150 e 50 ms), o rastro só aparece no golpe,
+  nunca no preparo nem na volta, e um quadro dele costuma bastar. O preparo longo atrapalha quem controla o herói, mas ajuda no
+  inimigo: é o aviso.
 - **A técnica:** o [tutorial do Arne (androidarts)](https://www.androidarts.com/pixtut/pixelart.htm) (as linhas em
   degraus, os cachos, o banding, o pillow shading, a rampa com giro de tom, o contraste guardado para o que importa), a
   [Pixel Parmesan sobre pontilhado](https://pixelparmesan.com/dithering-for-pixel-artists) e
@@ -2734,7 +2734,7 @@ recebe tratamento mais intenso e conserva a silhueta do chefão local na versão
 
 ## Os atores da fábrica • 18/12/2026
 
-Para trabalhar poses, use a skill receber-ator. O compositor de bichinhos lê peças com âncoras por quadro. A pinça ou a boca determina a saída de um projétil. Monstros e chefões têm relógios e planos próprios. Confira a antecipação, a saída, o contato e a recuperação contra os tempos da luta. A prova do caranguejo fica na fábrica, fora do catálogo de espécies.
+Para trabalhar poses, use a skill receber-ator. O compositor de bichinhos lê peças com âncoras por quadro. A pinça ou a boca determina a saída de um projétil. Os chefões têm relógio e planos próprios. Os monstrinhos das fases não usam este caminho (seção 2). Confira a antecipação, a saída, o contato e a recuperação contra os tempos da luta.
 
 A tinta do Kraken usa o tempo relativo ao impacto de cada alvo. A primeira bola parte 300 ms antes do contato. As seguintes saem a intervalos de 70 ms. A mancha começa no instante zero. Em scripts/qa_scene.py, confira o meio do arco e a chegada ao alvo.
 

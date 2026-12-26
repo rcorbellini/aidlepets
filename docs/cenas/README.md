@@ -1,7 +1,7 @@
 # A origem das pinturas
 
-Cada pasta guarda a pintura, as camadas e a receita de um lugar. As pastas `bancas`, `mapas` e `expedicao` guardam os desenhos que
-não são um lugar inteiro. O que cada arquivo é, como montar e como conferir está em
+Cada pasta guarda a pintura, as camadas e a receita de um lugar. As pastas `bancas`, `mapas`, `expedicao` e `monstros` guardam os
+desenhos que não são um lugar inteiro. O que cada arquivo é, como montar e como conferir está em
 [Cenários: da pintura ao jogo](../cenas-modulares.md).
 
 As pinturas saíram do FLUX.2 klein 4B (licença Apache 2.0), no PC do dono, em 752 × 1200 e 6 passos, e foram reduzidas para
@@ -24,6 +24,22 @@ aprovada, que dá o traço.
 | As salas | 960 × 432, reduzidas para 480 × 216. A trilha de terra é a mesma nas salas da mata. A ponte, a figueira, a toca e a grota foram pintadas mais de uma vez, até a peça ficar inteira e no lugar |
 | O barco e a ilha no horizonte | peças soltas, recortadas de duas folhas. A carta do guardião saiu da sala dele |
 | As moitas do esconde-esconde | quatro moitas na mesma folha, reduzidas para 60 px de largura e passadas para as cores das folhas já pintadas (as do Bosque, a do Vulcão). A verde usa o desenho das folhas da vermelha |
+
+## Os monstrinhos das fases
+
+São 74 espécies, com cinco poses cada, e 15 peças de efeito. O modelo e a licença são os mesmos dos lugares. O pedido, a semente e o
+tamanho de cada uma estão em [monstros/pedidos.json](monstros/pedidos.json), e o caminho até o jogo, em
+[Monstrinhos: da ideia ao jogo](../monstrinhos-producao.md).
+
+| Passo | Como foi |
+|---|---|
+| O desenho | uma folha com quatro propostas por espécie, a partir da nossa ficha. A imagem 1 é um pedaço da pintura do lugar dela, que dá o traço e a luz. Uma das quatro foi escolhida |
+| As poses | uma por imagem, cada uma a partir do desenho escolhido. O passo da Lesma-de-magma, do Caramujo-do-mar, da Lesma-de-geada e do Vagalume do Bosque saiu do próprio desenho: o corpo esticado ou a asa virada |
+| O tamanho | reduzidas para a grade das cenas (dois pixels por unidade), com uma paleta só para as cinco poses. A folha gigante saiu da mesma pintura, 1,3 vez maior |
+| Os retoques | o Morcego-de-cinza, o Besouro-de-obsidiana e o Tatu-de-basalto foram clareados, porque sumiam no chão do Vulcão. A sombra pintada embaixo do Iéti foi cortada, porque a página já faz a dela |
+| Os golpes | uma folha por efeito, com os quatro momentos. A mordida e a garra foram montadas com um dente e um risco da própria pintura |
+
+Nenhum desenho de outro jogo entrou no gerador.
 
 ## Bosque · semente 52
 

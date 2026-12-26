@@ -3487,7 +3487,7 @@ Eastward, recusou a primeira rodada desenhada por código ("ficou bem inferior")
 - **A condição:** "precisa respeitar os objetos e interações, pra continuar existindo, não pode ser uma imagem de background apenas". Por
   isso cada lugar é pintura + camadas + receita: as peças têm frente e fundo, os contatos e as rotas são os de antes, e os nascimentos dos
   monstrinhos e dos bichinhos são camadas que ninguém vê. O servidor não mudou: a luta, as rotas e os prêmios são os mesmos.
-- **Sem a fábrica:** "A fábrica é inútil não olhe pra ela". Nada de Asset Factory nos cenários. Ela segue nos pets e nos monstrinhos.
+- **Sem a fábrica:** "A fábrica é inútil não olhe pra ela". Nada de Asset Factory nos cenários, nem nos monstrinhos das fases. Ela segue nos pets.
 - **A pintura e a origem:** as pinturas saem de um modelo aberto (FLUX.2 klein 4B, Apache 2.0), no PC do dono, só com referências nossas,
   e são recortadas e corrigidas à mão. As capturas de outros jogos serviram para estudar e não entram no gerador nem no repositório. A
   origem de cada uma está em `docs/cenas/README.md`.
@@ -3497,3 +3497,17 @@ Eastward, recusou a primeira rodada desenhada por código ("ficou bem inferior")
   ainda não tem desenho; e a capa do site ainda é o Bosque antigo. O dono (25/12/2026): "deixa anotado, vamos pegar depois esses pontos".
   Estão na bíblia, em "Para depois dos cenários pintados".
 - **As peças do zip da Praça** (30 imagens, de 30/11/2026) saíram do repositório: a Praça pintada não as usa. O dono: "sim".
+
+## Os monstrinhos das fases refeitos, e o ataque à vista (25/12/2026, pedido do dono)
+
+O dono: "quero que refaça todos os monstros das fases em outro pra, tem liberdade total pra refazer e ajustar, teve algumas tentativas de
+melhorar uns mas não gostei de nenhuma, pode seguir a mesma identidade visual que foi criada". E depois: "não precisa ser um bloco por
+monstro, pode fazer assets separado, hoje também me incomodam que eles não atacam mas dao dano".
+
+- **O que muda:** as 74 espécies foram pintadas no tom dos cenários, cada uma com cinco poses, e o golpe virou uma peça solta que estoura
+  em quem apanha. Quem tira vida sai do caminho, salta no bichinho no segundo do dano e volta.
+- **O que não muda:** a vida, o passo, a defesa e o dano. O servidor já mandava cada mordida na reprise, e a página passou a mostrá-la.
+  Na conta, o monstrinho continua no mesmo ponto do caminho.
+- **O que ficou de fora:** os chefões. Cada um tem o golpe desenhado dele e passa pelo agente `bichinho-chefoes`.
+- **A arte antiga saiu do código** (os corpos por tipo, as peças por lugar e as versões próprias da Gosma, do Morcego e do Besouro). O que
+  ela era e o que se aprendeu está na bíblia (seção 2) e na lore.

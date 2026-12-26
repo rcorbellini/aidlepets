@@ -1,0 +1,2000 @@
+{
+ "tamanho": {
+  "folha": [
+   1280,
+   320
+  ],
+  "pose": [
+   384,
+   320
+  ],
+  "golpe": [
+   1280,
+   320
+  ]
+ },
+ "passos": 6,
+ "moldes": {
+  "pose": "The same small monster of image 1, in exactly the same hand-pixeled art style, brush language, pixel density, thin dark blue outlines and colours as image 1, exactly the same creature with the same face, the same proportions and the same size, facing right, now in a new pose: {pose}. The whole creature is visible with empty space around it. The background stays one plain flat colour exactly as in image 1, empty, with no floor, no cast shadow, no frame and no lines. No text.",
+  "folha": [
+   "Video game monster design sheet painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: thin dark blue outlines, purple-blue shadows, chunky clustered shapes in three tones, light from the upper left, muted hazy colours with one saturated glowing accent. Four different design proposals of the same small monster: {bicho}. The four designs stand in one single row, evenly spaced, each complete with empty space around it. Every one is seen from the side in a slightly high three-quarter view, moving to the right: the head and the face are on the right side of its body, the back and the tail on the left side. Simple bold silhouette that reads at a tiny size, big clear eyes, fierce but charming, full of personality. The background is one plain flat {fundo} colour, empty, with no floor, no cast shadows, no frames and no lines. No text, no letters, no numbers, no user interface.",
+   "Video game monster design sheet painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: thin dark blue outlines, purple-blue shadows, chunky clustered shapes in three tones, light from the upper left, muted hazy colours with one saturated glowing accent. Four different design proposals of the same small monster: {bicho}. The four designs stand in one single row, evenly spaced, each complete with empty space around it. Every one is seen from the side in a slightly high three-quarter view, walking to the right: the head and the face are on the right side of its body, the back and the tail on the left side. Simple bold silhouette that reads at a tiny size, big head, big clear eyes, fierce but charming. The background is one plain flat {fundo} colour, empty, with no floor, no cast shadows, no frames and no lines. No text, no letters, no numbers, no user interface."
+  ]
+ },
+ "bichos": {
+  "gosma": {
+   "folha": {
+    "semente": 82,
+    "escolhido": 2,
+    "traco": "praca",
+    "pedido": "a low dollop of translucent green jelly sliding along the ground like a fat wet droplet lying on its side: the front is one round bulging blob with the face, the back trails off into a soft drooping tail of gel flat on the ground; it has no arms, no legs and no feet at all; a cloudy dark core floats inside the jelly; heavy sulky eyelids over two white eyes and a crooked smirk with one little tooth"
+   },
+   "poses": {
+    "passo": {
+     "semente": 84,
+     "pedido": "jumping: the same round jelly dome in the air, a little taller and narrower than in image 1, its bottom edge off the ground and dripping, the same smirking face"
+    },
+    "prepara": {
+     "semente": 82,
+     "pedido": "squashed very low and wide like a pancake, leaning back to the left, the cheeks swollen, the eyes squinting, about to jump"
+    },
+    "ataca": {
+     "semente": 84,
+     "pedido": "the same round jelly dome leaning to the right with an enormous wide open mouth that takes up half of the body, two small teeth, no arms and no legs"
+    },
+    "apanha": {
+     "semente": 82,
+     "pedido": "hurt: the jelly wobbling, the eyes squeezed shut, a few small drops flying off"
+    }
+   }
+  },
+  "morcego": {
+   "folha": {
+    "semente": 83,
+    "escolhido": 1,
+    "traco": "praca",
+    "pedido": "a flying bat shaped like a round ball of fluffy purple fur, huge pink-lined ears taller than its head, big angry yellow eyes, two little white fangs, a spiky tuft of fur on top and ragged purple membrane wings raised high"
+   },
+   "poses": {
+    "passo": {
+     "semente": 84,
+     "pedido": "flying, at the lowest point of a wing beat: both wings now point straight down below the body, the wing tips lower than the feet"
+    },
+    "prepara": {
+     "semente": 81,
+     "pedido": "pulling back in the air, the wings raised high and wide behind it, the body tilted up to the left, glaring, about to dive"
+    },
+    "ataca": {
+     "semente": 81,
+     "pedido": "diving down to the right head first with the mouth wide open showing big fangs, the wings swept straight back"
+    },
+    "apanha": {
+     "semente": 81,
+     "pedido": "hurt, knocked backwards to the left, the eyes squeezed shut and the mouth twisted in pain"
+    }
+   }
+  },
+  "besouro": {
+   "folha": {
+    "semente": 83,
+    "escolhido": 2,
+    "traco": "praca",
+    "pedido": "a low heavy stag beetle walking on six thick segmented black legs, an arched shell of overlapping faceted steel-blue plates with bright chipped edges, a dark head close to the ground with two big curved open mandibles in front, golden eyes and two short antennae"
+   },
+   "poses": {
+    "passo": {
+     "semente": 82,
+     "pedido": "walking, the legs in the opposite step"
+    },
+    "prepara": {
+     "semente": 84,
+     "pedido": "crouched low, leaning back to the left on its six legs, the two big mandibles wide open and raised in front, glaring, about to charge"
+    },
+    "ataca": {
+     "semente": 81,
+     "pedido": "charging to the right, the body low and stretched forward, the two big mandibles pointing straight forward and snapped shut"
+    },
+    "apanha": {
+     "semente": 82,
+     "pedido": "hurt, knocked backwards to the left, the eyes squeezed shut and the mouth twisted in pain"
+    }
+   }
+  },
+  "fantasma": {
+   "folha": {
+    "semente": 82,
+    "escolhido": 1,
+    "traco": "praca",
+    "pedido": "a bedsheet that escaped from a clothesline and came alive: a floating ghost of pale lilac cloth with a few stitched patches, two wooden clothespins still clipped on top of its head like little horns, two dark hollow eyes with small glowing pupils, a wavy torn hem and no legs, two corners of the cloth lifted like hands"
+   },
+   "poses": {
+    "passo": {
+     "semente": 82,
+     "pedido": "floating, the cloth hem blown to the other side, the two cloth corners raised like waving hands"
+    },
+    "prepara": {
+     "semente": 82,
+     "pedido": "puffed up big and round like a balloon full of air, leaning back to the left, the hollow eyes wide and glowing"
+    },
+    "ataca": {
+     "semente": 81,
+     "pedido": "lunging to the right, the whole cloth stretched forward like a wave about to wrap something, a huge dark open mouth"
+    },
+    "apanha": {
+     "semente": 82,
+     "pedido": "hurt, the cloth crumpled and folded in the middle, the eyes squeezed shut"
+    }
+   }
+  },
+  "cogumelo": {
+   "folha": {
+    "semente": 83,
+    "escolhido": 3,
+    "traco": "praca",
+    "pedido": "a grumpy mushroom walking on two stubby feet, with a very wide thick orange-red cap pulled low like a hat over its angry eyes, a pale chubby stem as a body, a small stubborn frown and two short root arms"
+   },
+   "poses": {
+    "passo": {
+     "semente": 82,
+     "pedido": "walking, the other foot forward, the body leaning a little forward"
+    },
+    "prepara": {
+     "semente": 82,
+     "pedido": "crouched low and leaning back to the left, the big cap pulled down hard over its eyes, about to headbutt"
+    },
+    "ataca": {
+     "semente": 81,
+     "pedido": "headbutting to the right: the body stretched forward through the air, the big cap pointing to the right like a battering ram"
+    },
+    "apanha": {
+     "semente": 82,
+     "pedido": "hurt, knocked backwards to the left, the eyes squeezed shut and the mouth twisted in pain"
+    }
+   }
+  },
+  "cogumelinho": {
+   "folha": {
+    "semente": 82,
+    "escolhido": 4,
+    "traco": "praca",
+    "pedido": "a tiny baby mushroom with an oversized round orange-red cap, a very small pale body, two big shiny eyes with a stubborn pout and one single stubby foot"
+   },
+   "poses": {
+    "passo": {
+     "semente": 82,
+     "pedido": "hopping in the air, the feet off the ground, the big cap bouncing up"
+    },
+    "prepara": {
+     "semente": 82,
+     "pedido": "crouched low and leaning back to the left, the big cap pulled down hard over its eyes, about to headbutt"
+    },
+    "ataca": {
+     "semente": 83,
+     "pedido": "flying head first to the right through the air like a diver: the round top of the big cap points to the right, the feet trail behind in the air on the left"
+    },
+    "apanha": {
+     "semente": 82,
+     "pedido": "hurt, knocked backwards to the left, the eyes squeezed shut and the mouth twisted in pain"
+    }
+   }
+  },
+  "lesma": {
+   "folha": {
+    "semente": 83,
+    "escolhido": 2,
+    "traco": "praca",
+    "pedido": "a fat soft slug without any shell, greyish lilac skin, two long eye stalks with sleepy eyes, a mane of sharp glowing blue crystals growing in a row along its back from the head to the tail, a shiny wet belly flat on the ground"
+   },
+   "poses": {
+    "passo": {
+     "semente": 82,
+     "pedido": "crawling, the whole body stretched long and low on the ground"
+    },
+    "prepara": {
+     "semente": 81,
+     "pedido": "reared up, the front half of the body lifted high and leaning back to the left, the cheeks swollen, about to spit"
+    },
+    "ataca": {
+     "semente": 84,
+     "pedido": "leaning far forward to the right with the mouth wide open in a round shape, nothing in the mouth and nothing in front of it"
+    },
+    "apanha": {
+     "semente": 82,
+     "pedido": "hurt, shrunk into a small round ball, the eyes squeezed shut"
+    }
+   }
+  },
+  "curandeira": {
+   "folha": {
+    "semente": 83,
+    "escolhido": 4,
+    "traco": "praca",
+    "pedido": "a tiny hunched village healer creature completely wrapped in a big patched teal hooded cloak that touches the ground, only two bright round eyes shining inside the dark hood, small paws holding a crooked wooden staff with a bundle of dried herbs and a small glowing lantern hanging from its tip"
+   },
+   "poses": {
+    "passo": {
+     "semente": 83,
+     "pedido": "walking, the cloak swaying to the other side, one foot forward, still holding the crooked staff with the hanging lantern in front"
+    },
+    "prepara": {
+     "semente": 81,
+     "pedido": "raising the crooked staff high above its head with both paws, the lantern glowing very bright, leaning back to the left"
+    },
+    "ataca": {
+     "semente": 81,
+     "pedido": "thrusting the crooked staff forward to the right with both paws, the lantern swinging in front and shining very bright"
+    },
+    "apanha": {
+     "semente": 83,
+     "pedido": "hurt, bent backwards to the left, the eyes squeezed shut, still holding the crooked staff with the hanging lantern tight"
+    }
+   }
+  },
+  "tatu": {
+   "folha": {
+    "semente": 83,
+    "escolhido": 2,
+    "traco": "praca",
+    "pedido": "a stocky armadillo walking on four short legs, its back covered by a huge rounded shell made of overlapping blue shield-like plates with a bright worn metal rim, a small brown snout low in front, stubborn little eyes, small ears and thick claws"
+   },
+   "poses": {
+    "passo": {
+     "semente": 82,
+     "pedido": "walking, the legs in the opposite step"
+    },
+    "prepara": {
+     "semente": 82,
+     "pedido": "crouched low and curling up, the head tucked down between its front legs, about to roll"
+    },
+    "ataca": {
+     "semente": 82,
+     "pedido": "rolled up into a perfect round ball: only the blue shell plates with the copper rims are visible all around, no head, no legs, no tail"
+    },
+    "apanha": {
+     "semente": 82,
+     "pedido": "hurt, knocked backwards to the left, the eyes squeezed shut and the mouth twisted in pain"
+    }
+   }
+  },
+  "vulcao.gosma": {
+   "folha": {
+    "semente": 81,
+    "escolhido": 3,
+    "traco": "vulcao",
+    "pedido": "a little puddle-like blob of glowing molten lava, soft and drooping, with no arms and no legs, three plates of dark cooled crust floating on its top like a cracked lid, two angry dark eyes in the glowing lava and a tiny flame at the tip"
+   },
+   "poses": {
+    "passo": {
+     "semente": 82,
+     "pedido": "hopping in the air, the whole body stretched tall, the rock crust on its head bouncing up"
+    },
+    "prepara": {
+     "semente": 84,
+     "pedido": "squashed flat and wide, leaning back to the left, the mouth closed tight, the lava cracks of its body glowing very bright yellow, glaring, about to jump"
+    },
+    "ataca": {
+     "semente": 82,
+     "pedido": "lunging to the right with a huge wide open glowing mouth full of lava"
+    },
+    "apanha": {
+     "semente": 82,
+     "pedido": "hurt, knocked backwards to the left, the eyes squeezed shut and the mouth twisted in pain"
+    }
+   }
+  },
+  "vulcao.morcego": {
+   "folha": {
+    "semente": 83,
+    "escolhido": 3,
+    "traco": "vulcao",
+    "pedido": "a flying bat made of burnt paper and ash: long thin charcoal-black wings raised high, full of burnt holes, with glowing orange ember edges, a small sooty body, long pointed ears with glowing tips, narrow burning orange eyes and a trail of falling ash behind it"
+   },
+   "poses": {
+    "passo": {
+     "semente": 83,
+     "pedido": "flying with the burnt wings pushed all the way down below its body"
+    },
+    "prepara": {
+     "semente": 82,
+     "pedido": "pulling back in the air, the wings raised high and wide behind it, the body tilted up to the left, glaring, about to dive"
+    },
+    "ataca": {
+     "semente": 81,
+     "pedido": "diving down to the right head first with the glowing mouth wide open, the burnt wings swept straight back"
+    },
+    "apanha": {
+     "semente": 82,
+     "pedido": "hurt, knocked backwards to the left, the eyes squeezed shut and the mouth twisted in pain"
+    }
+   }
+  },
+  "vulcao.besouro": {
+   "folha": {
+    "semente": 83,
+    "escolhido": 4,
+    "traco": "vulcao",
+    "pedido": "a rhinoceros beetle carved from black volcanic glass, walking on six angular black legs, a tall shell with sharp glossy facets and glowing orange cracks between them, and one long upward curved horn in front of its head glowing red hot, small burning eyes"
+   },
+   "poses": {
+    "passo": {
+     "semente": 82,
+     "pedido": "walking, the legs in the opposite step"
+    },
+    "prepara": {
+     "semente": 82,
+     "pedido": "leaning back to the left on its hind legs, the head lowered and the horn glowing very bright, about to charge"
+    },
+    "ataca": {
+     "semente": 82,
+     "pedido": "charging to the right with the head down and the long red hot horn pointing straight forward, the body low and stretched"
+    },
+    "apanha": {
+     "semente": 82,
+     "pedido": "hurt, knocked backwards to the left, the eyes squeezed shut and the mouth twisted in pain"
+    }
+   }
+  },
+  "vulcao.fantasma": {
+   "folha": {
+    "semente": 82,
+    "escolhido": 2,
+    "traco": "vulcao",
+    "pedido": "a floating smoke spirit made of thick billowing dark grey smoke, two round hollow glowing orange eyes, a bright ember fire burning inside its open chest, two short smoky arms, no legs, a curling wisp of smoke as a tail"
+   },
+   "poses": {
+    "passo": {
+     "semente": 84,
+     "pedido": "floating exactly as in image 1, only the smoke tail curled to the left and the arms a little lower"
+    },
+    "prepara": {
+     "semente": 82,
+     "pedido": "swollen big and round, leaning back to the left, the fire in its chest burning very bright"
+    },
+    "ataca": {
+     "semente": 81,
+     "pedido": "lunging to the right with both smoky arms reaching out and a huge wide open burning mouth"
+    },
+    "apanha": {
+     "semente": 82,
+     "pedido": "hurt, the smoke torn in wisps, the eyes squeezed shut"
+    }
+   }
+  },
+  "vulcao.cogumelo": {
+   "folha": {
+    "semente": 82,
+    "escolhido": 2,
+    "traco": "vulcao",
+    "pedido": "a grumpy mushroom walking on two stubby feet whose wide cap is a tiny smoking volcano: a dark rocky cone with a glowing crater on top, orange lava dripping down over the brim, a pale ash-grey stem body with angry eyes and a frown"
+   },
+   "poses": {
+    "passo": {
+     "semente": 82,
+     "pedido": "walking, the other foot forward, the body leaning a little forward"
+    },
+    "prepara": {
+     "semente": 81,
+     "pedido": "crouched low and leaning back to the left, the volcano cap pulled down over its eyes, the crater glowing very bright"
+    },
+    "ataca": {
+     "semente": 82,
+     "pedido": "headbutting to the right: the body stretched forward, the volcano cap pointing to the right and erupting lava and sparks"
+    },
+    "apanha": {
+     "semente": 82,
+     "pedido": "hurt, knocked backwards to the left, the eyes squeezed shut and the mouth twisted in pain"
+    }
+   }
+  },
+  "vulcao.cogumelinho": {
+   "folha": {
+    "semente": 82,
+    "escolhido": 3,
+    "traco": "vulcao",
+    "pedido": "a tiny baby ember mushroom: a small round coal-black cap with a glowing orange top and one little flame, a very small ash-grey body, two big shiny orange eyes and one single stubby foot"
+   },
+   "poses": {
+    "passo": {
+     "semente": 82,
+     "pedido": "hopping in the air, the feet off the ground, the flame on its head stretched tall"
+    },
+    "prepara": {
+     "semente": 82,
+     "pedido": "crouched very low, the flame on its head very small and white, the eyes squinting, about to jump"
+    },
+    "ataca": {
+     "semente": 81,
+     "pedido": "jumping head first to the right, the body stretched, the flame on its head streaming behind"
+    },
+    "apanha": {
+     "semente": 82,
+     "pedido": "hurt, knocked backwards to the left, the eyes squeezed shut and the mouth twisted in pain"
+    }
+   }
+  },
+  "vulcao.lesma": {
+   "folha": {
+    "semente": 82,
+    "escolhido": 1,
+    "traco": "vulcao",
+    "pedido": "a snail made of molten lava with a soft glowing orange body flat on the ground, two long eye stalks with angry eyes, carrying a big round spiral shell of cooled black basalt with bright orange seams between the coils"
+   },
+   "poses": {
+    "passo": "a própria referência, com o corpo esticado ou a asa virada",
+    "prepara": {
+     "semente": 84,
+     "pedido": "the body pulled back halfway into the shell, the neck bent back to the left, the cheeks swollen and glowing, about to spit"
+    },
+    "ataca": {
+     "semente": 81,
+     "pedido": "the neck stretched far forward to the right with the mouth wide open, spitting glowing lava"
+    },
+    "apanha": {
+     "semente": 82,
+     "pedido": "hurt, hidden halfway in the shell, the eyes squeezed shut"
+    }
+   }
+  },
+  "vulcao.curandeira": {
+   "folha": {
+    "semente": 83,
+    "escolhido": 3,
+    "traco": "vulcao",
+    "pedido": "a small slender fire salamander shaman standing upright on two legs, red-orange skin with dark spots, a crest of living flame on its head, a long curled tail, a short charcoal-coloured shawl, holding a hanging iron incense burner on a chain with glowing coals inside"
+   },
+   "poses": {
+    "passo": {
+     "semente": 84,
+     "pedido": "walking, the other foot forward, still holding the hanging iron burner on its chain in front"
+    },
+    "prepara": {
+     "semente": 81,
+     "pedido": "leaning back to the left, swinging the iron incense burner on its chain high behind its head, the coals glowing very bright"
+    },
+    "ataca": {
+     "semente": 81,
+     "pedido": "swinging the iron incense burner on its chain far forward to the right, flames coming out of it, the mouth open"
+    },
+    "apanha": {
+     "semente": 84,
+     "pedido": "hurt, bent backwards to the left, the eyes squeezed shut, still holding the hanging iron burner on its chain"
+    }
+   }
+  },
+  "vulcao.tatu": {
+   "folha": {
+    "semente": 82,
+    "escolhido": 2,
+    "traco": "vulcao",
+    "pedido": "a stocky armadillo walking on four short legs, its back covered by a huge rounded shell of dark basalt bands with bright orange lava glowing in the gaps between the bands, a small brown snout low in front, stubborn little yellow eyes and thick claws"
+   },
+   "poses": {
+    "passo": {
+     "semente": 82,
+     "pedido": "walking, the legs in the opposite step"
+    },
+    "prepara": {
+     "semente": 82,
+     "pedido": "crouched low and curling up, the head tucked down between its front legs, about to roll"
+    },
+    "ataca": {
+     "semente": 82,
+     "pedido": "rolled up into a perfect round ball: only the dark basalt shell bands with the glowing lava lines are visible all around, no head, no legs, no tail"
+    },
+    "apanha": {
+     "semente": 82,
+     "pedido": "hurt, knocked backwards to the left, the eyes squeezed shut and the mouth twisted in pain"
+    }
+   }
+  },
+  "praia.gosma": {
+   "folha": {
+    "semente": 83,
+    "escolhido": 3,
+    "traco": "praia",
+    "pedido": "a small sulky jellyfish drifting just above the sand: a big round translucent turquoise bell with glowing spots, two grumpy eyes at the front of the bell, and a bunch of short thick curly frilly tentacles hanging below"
+   },
+   "poses": {
+    "passo": {
+     "semente": 81,
+     "pedido": "floating higher, the round bell squeezed narrow and the tentacles streaming straight down"
+    },
+    "prepara": {
+     "semente": 82,
+     "pedido": "the bell opened wide, all the tentacles pulled back to the left, glaring, about to sting"
+    },
+    "ataca": {
+     "semente": 81,
+     "pedido": "lunging to the right, all the tentacles whipping forward to the right with bright glowing tips"
+    },
+    "apanha": {
+     "semente": 81,
+     "pedido": "hurt, the bell squashed, the tentacles limp, the eyes squeezed shut"
+    }
+   }
+  },
+  "praia.morcego": {
+   "folha": {
+    "semente": 82,
+    "escolhido": 1,
+    "traco": "praia",
+    "pedido": "an angry fat seagull flying with its wings raised high, white scruffy feathers with blue-grey wings, thick furious eyebrows, a big open orange beak and small orange feet"
+   },
+   "poses": {
+    "passo": {
+     "semente": 84,
+     "pedido": "flying, at the lowest point of a wing beat: both wings now point straight down below the body, the wing tips lower than the feet"
+    },
+    "prepara": {
+     "semente": 82,
+     "pedido": "pulling back in the air, the wings raised high and wide behind it, the body tilted up to the left, glaring, about to dive"
+    },
+    "ataca": {
+     "semente": 82,
+     "pedido": "diving down to the right, the open orange beak pointing forward like a spear, the wings swept straight back"
+    },
+    "apanha": {
+     "semente": 82,
+     "pedido": "hurt, tumbling backwards in the air, the wings crumpled, a few feathers flying off, the eyes squeezed shut"
+    }
+   }
+  },
+  "praia.besouro": {
+   "folha": {
+    "semente": 82,
+    "escolhido": 2,
+    "traco": "bosque",
+    "pedido": "a real beach crab with a wide flat teal shell, eight thin pointed legs, two eyes on stalks, one enormous heavy pincer held in front and one tiny pincer, a small barnacle and a strand of seaweed on the shell"
+   },
+   "poses": {
+    "passo": {
+     "semente": 82,
+     "pedido": "walking sideways, all the thin pointed legs in the opposite step"
+    },
+    "prepara": {
+     "semente": 82,
+     "pedido": "standing on all its thin pointed legs, the enormous pincer lifted high above its shell and wide open, about to snap"
+    },
+    "ataca": {
+     "semente": 82,
+     "pedido": "standing on all its thin pointed legs, the enormous pincer stretched far forward to the right and snapping shut"
+    },
+    "apanha": {
+     "semente": 82,
+     "pedido": "hurt, pushed back, the legs folded, the pincer covering its face, the eyes squeezed shut"
+    }
+   }
+  },
+  "praia.fantasma": {
+   "folha": {
+    "semente": 83,
+    "escolhido": 2,
+    "traco": "praia",
+    "pedido": "a living sea wave spirit: a curling blue breaking wave rising from the ground with a crest of thick white foam falling forward like messy hair, two deep dark eyes under the foam, two foamy hands and no legs, just water at the bottom"
+   },
+   "poses": {
+    "passo": {
+     "semente": 82,
+     "pedido": "moving forward, the wave rolled lower and longer, the white foam hair blown back"
+    },
+    "prepara": {
+     "semente": 81,
+     "pedido": "risen up very tall and leaning back to the left, the foam crest standing up, about to break"
+    },
+    "ataca": {
+     "semente": 82,
+     "pedido": "breaking forward to the right: the whole wave crashing down with white foam claws"
+    },
+    "apanha": {
+     "semente": 82,
+     "pedido": "hurt, the wave collapsed low in splashes, the eyes squeezed shut"
+    }
+   }
+  },
+  "praia.cogumelo": {
+   "folha": {
+    "semente": 83,
+    "escolhido": 2,
+    "traco": "praia",
+    "pedido": "a sea anemone creature walking on two stubby rocky feet: a short thick coral-blue trunk with angry eyes, and on top a big wild crown of thick wavy turquoise tentacles with pale round tips, like a lion's mane"
+   },
+   "poses": {
+    "passo": {
+     "semente": 82,
+     "pedido": "walking, the other foot forward, the body leaning a little forward"
+    },
+    "prepara": {
+     "semente": 81,
+     "pedido": "leaning back to the left, all the thick tentacles on its head pulled back behind it, glaring, about to whip"
+    },
+    "ataca": {
+     "semente": 81,
+     "pedido": "leaning far forward to the right, all the thick tentacles on its head whipping forward to the right, the mouth open"
+    },
+    "apanha": {
+     "semente": 82,
+     "pedido": "hurt, knocked backwards, all the tentacles curled up short, the eyes squeezed shut"
+    }
+   }
+  },
+  "praia.cogumelinho": {
+   "folha": {
+    "semente": 83,
+    "escolhido": 2,
+    "traco": "praia",
+    "pedido": "a tiny baby sea anemone living inside a small limpet shell, only four short thick wavy turquoise tentacles with pale tips on top of its head, two big shiny eyes with a stubborn pout"
+   },
+   "poses": {
+    "passo": {
+     "semente": 83,
+     "pedido": "hopping in the air: exactly the same round shell bowl off the ground, the four thick tentacles stretched straight up, no arms and no legs"
+    },
+    "prepara": {
+     "semente": 82,
+     "pedido": "hidden low inside its shell, only the eyes peeking over the rim, about to jump"
+    },
+    "ataca": {
+     "semente": 83,
+     "pedido": "the same round shell bowl tilted forward and flying to the right through the air, all the thick tentacles pointing to the right, no arms and no legs"
+    },
+    "apanha": {
+     "semente": 83,
+     "pedido": "hurt, the same round shell bowl tipped backwards, the tentacles limp, the eyes squeezed shut, no arms and no legs"
+    }
+   }
+  },
+  "praia.lesma": {
+   "folha": {
+    "semente": 83,
+    "escolhido": 2,
+    "traco": "praia",
+    "pedido": "a sea snail with a soft blue-violet body flat on the sand, two eye stalks with sleepy eyes, a trumpet-like siphon mouth, carrying a big tall pointed spiral conch shell in turquoise and cream with small corals and barnacles growing on it"
+   },
+   "poses": {
+    "passo": "a própria referência, com o corpo esticado ou a asa virada",
+    "prepara": {
+     "semente": 81,
+     "pedido": "the neck pulled back to the left against its shell, the cheeks swollen round with water, about to spit"
+    },
+    "ataca": {
+     "semente": 82,
+     "pedido": "the neck stretched far forward to the right, the mouth open in a round shape, spitting a jet of water"
+    },
+    "apanha": {
+     "semente": 82,
+     "pedido": "hurt, hidden halfway under its shell, the eyes squeezed shut"
+    }
+   }
+  },
+  "praia.curandeira": {
+   "folha": {
+    "semente": 83,
+    "escolhido": 2,
+    "traco": "praia",
+    "pedido": "a small baby siren creature riding upright on her curled fish tail, turquoise scales, big fan-shaped fins instead of hair, round dark shiny eyes, holding a spiral conch shell horn in her hands"
+   },
+   "poses": {
+    "passo": {
+     "semente": 81,
+     "pedido": "hopping in the air on her curled fish tail, the fins of her hair bouncing up"
+    },
+    "prepara": {
+     "semente": 81,
+     "pedido": "leaning back to the left, taking a deep breath with swollen cheeks, the shell horn held close to her mouth"
+    },
+    "ataca": {
+     "semente": 81,
+     "pedido": "blowing the shell horn to the right with all her strength, the horn raised to her mouth and pointing to the right"
+    },
+    "apanha": {
+     "semente": 82,
+     "pedido": "hurt, bent backwards, the eyes squeezed shut, holding the shell horn tight"
+    }
+   }
+  },
+  "praia.tatu": {
+   "folha": {
+    "semente": 82,
+    "escolhido": 3,
+    "traco": "praia",
+    "pedido": "a sturdy old sea turtle walking on four thick flippers toward the right, its big stubborn beaked head with heavy angry eyelids stretched out in front of the shell on the right side and clearly visible, a big domed teal shell on its back with a small coral reef, barnacles and one orange starfish growing on top"
+   },
+   "poses": {
+    "passo": {
+     "semente": 83,
+     "pedido": "walking, the thick flippers in the opposite step, the head stretched forward"
+    },
+    "prepara": {
+     "semente": 83,
+     "pedido": "completely hidden inside its shell: only the round teal shell with the small coral reef on top is visible, lying flat, no head, no flippers"
+    },
+    "ataca": {
+     "semente": 84,
+     "pedido": "completely hidden inside its shell: only the round teal shell with the small coral reef on top is visible, lying flat, no head, no flippers"
+    },
+    "apanha": {
+     "semente": 83,
+     "pedido": "hurt, knocked backwards to the left, the eyes squeezed shut and the mouth twisted in pain"
+    }
+   }
+  },
+  "bosque.gosma": {
+   "folha": {
+    "semente": 82,
+    "escolhido": 3,
+    "traco": "bosque",
+    "pedido": "a small round ball of thick shaggy green moss, two grumpy white eyes peeking out of the moss, a wide mouth hidden in it, a sprig with two fresh leaves and one tiny mushroom on its head, two little twisted root feet"
+   },
+   "poses": {
+    "passo": {
+     "semente": 81,
+     "pedido": "hopping in the air, the round mossy body stretched tall, the root feet dangling"
+    },
+    "prepara": {
+     "semente": 82,
+     "pedido": "squashed low and leaning back to the left, the mouth closed tight, glaring, about to jump"
+    },
+    "ataca": {
+     "semente": 81,
+     "pedido": "lunging to the right through the air, a huge wide open mouth with sharp wooden thorn teeth"
+    },
+    "apanha": {
+     "semente": 82,
+     "pedido": "hurt, knocked backwards to the left, the eyes squeezed shut and the mouth twisted in pain"
+    }
+   }
+  },
+  "bosque.morcego": {
+   "folha": {
+    "semente": 83,
+    "escolhido": 1,
+    "traco": "bosque",
+    "pedido": "a big fluffy moth flying with its wings raised high, wide green wings with a large cream eye-shaped spot on each one, a thick furry cream collar, two feathery comb antennae and big dark grumpy eyes"
+   },
+   "poses": {
+    "passo": {
+     "semente": 84,
+     "pedido": "flying, at the lowest point of a wing beat: both wings now point straight down below the body, the wing tips lower than the feet"
+    },
+    "prepara": {
+     "semente": 82,
+     "pedido": "pulling back in the air, the wings raised high and wide behind it, the body tilted up to the left, glaring, about to dive"
+    },
+    "ataca": {
+     "semente": 81,
+     "pedido": "diving down to the right head first, the big wings swept straight back, the antennae flat, the feet stretched forward"
+    },
+    "apanha": {
+     "semente": 81,
+     "pedido": "hurt, tumbling backwards in the air, the wings crumpled, the eyes squeezed shut"
+    }
+   }
+  },
+  "bosque.besouro": {
+   "folha": {
+    "semente": 82,
+    "escolhido": 1,
+    "traco": "bosque",
+    "pedido": "a ladybug beetle seen from the side, walking on six short black insect legs close to the ground, with a tall round glossy moss-green dome shell with big dark spots, a small dark head with cream eyes and two short antennae"
+   },
+   "poses": {
+    "passo": {
+     "semente": 82,
+     "pedido": "walking, the legs in the opposite step"
+    },
+    "prepara": {
+     "semente": 82,
+     "pedido": "crouched very low to the ground, leaning back to the left, the round green shell pulled down over its head, only the angry eyes visible"
+    },
+    "ataca": {
+     "semente": 81,
+     "pedido": "charging to the right with the head down, the body stretched forward, two transparent wings buzzing out from under the shell"
+    },
+    "apanha": {
+     "semente": 82,
+     "pedido": "hurt, tilted backwards, the front legs in the air, the eyes squeezed shut"
+    }
+   }
+  },
+  "bosque.fantasma": {
+   "folha": {
+    "semente": 83,
+    "escolhido": 3,
+    "traco": "bosque",
+    "pedido": "a forest will-o'-the-wisp firefly spirit: a slim dark hooded insect with two transparent blurry wings, almost only a silhouette, two white glowing eyes, and a big round glowing yellow-green lantern tail curled forward under it"
+   },
+   "poses": {
+    "passo": "a própria referência, com o corpo esticado ou a asa virada",
+    "prepara": {
+     "semente": 82,
+     "pedido": "hovering, leaning back to the left, the glowing tail lamp swollen twice as big and very bright"
+    },
+    "ataca": {
+     "semente": 82,
+     "pedido": "lunging to the right with the glowing tail lamp swung forward under its body like a sting, flashing white"
+    },
+    "apanha": {
+     "semente": 82,
+     "pedido": "hurt, tumbling backwards, the tail lamp almost dark, the eyes squeezed shut"
+    }
+   }
+  },
+  "bosque.cogumelo": {
+   "folha": {
+    "semente": 83,
+    "escolhido": 3,
+    "traco": "bosque",
+    "pedido": "a grumpy forest mushroom walking on two stubby feet, with a wide floppy yellow-green cap marked with dark green jaguar rosettes, open rings with a dot inside like the coat of a jaguar, the brim torn and ragged with a bit of moss hanging from it, pulled low like a hat over its angry eyes, a pale chubby body, short arms and a small tail"
+   },
+   "poses": {
+    "passo": {
+     "semente": 84,
+     "pedido": "walking, the other foot forward, the body leaning a little forward"
+    },
+    "prepara": {
+     "semente": 83,
+     "pedido": "crouched low and leaning back to the left, both hands pulling the wide cap down hard over its eyes, about to headbutt"
+    },
+    "ataca": {
+     "semente": 84,
+     "pedido": "flying head first to the right through the air like a diver: the round top of the big cap points to the right, the feet trail behind in the air on the left"
+    },
+    "apanha": {
+     "semente": 84,
+     "pedido": "hurt, knocked backwards to the left, the eyes squeezed shut and the mouth twisted in pain"
+    }
+   }
+  },
+  "bosque.cogumelinho": {
+   "folha": {
+    "semente": 83,
+    "escolhido": 4,
+    "traco": "bosque",
+    "pedido": "a tiny baby forest mushroom with a small crooked pointed yellow-green cap marked with three dark green jaguar rosettes, open rings with a dot inside, a very small pale round body, two big shiny eyes with a stubborn pout, two tiny feet"
+   },
+   "poses": {
+    "passo": {
+     "semente": 84,
+     "pedido": "hopping in the air, the feet off the ground, the crooked cap bouncing up"
+    },
+    "prepara": {
+     "semente": 84,
+     "pedido": "crouched low and leaning back to the left, the big cap pulled down hard over its eyes, about to headbutt"
+    },
+    "ataca": {
+     "semente": 84,
+     "pedido": "flying head first to the right through the air like a diver: the round top of the big cap points to the right, the feet trail behind in the air on the left"
+    },
+    "apanha": {
+     "semente": 84,
+     "pedido": "hurt, knocked backwards to the left, the eyes squeezed shut and the mouth twisted in pain"
+    }
+   }
+  },
+  "bosque.lesma": {
+   "folha": {
+    "semente": 82,
+    "escolhido": 4,
+    "traco": "bosque",
+    "pedido": "a fat forest slug whose back is completely covered by a thick cloak of overlapping broad green leaves like roof tiles, a cream-coloured body, two long eye stalks with little leaf tips and sleepy eyes"
+   },
+   "poses": {
+    "passo": {
+     "semente": 82,
+     "pedido": "crawling, the whole body stretched long and low on the ground"
+    },
+    "prepara": {
+     "semente": 81,
+     "pedido": "reared up, leaning back to the left, all the leaves on its back standing up like spikes, glaring"
+    },
+    "ataca": {
+     "semente": 81,
+     "pedido": "stretched forward to the right with the mouth open, the leaves on its back flying forward like blades"
+    },
+    "apanha": {
+     "semente": 82,
+     "pedido": "hurt, curled into a round ball of leaves, the eyes squeezed shut"
+    }
+   }
+  },
+  "bosque.curandeira": {
+   "folha": {
+    "semente": 82,
+    "escolhido": 1,
+    "traco": "bosque",
+    "pedido": "a small dryad tree spirit shaped like a little walking tree stump child: a round pale brown bark body with a carved wooden face, two big glowing green eyes, long willow leaf hair hanging down to the ground all around it like a green cloak, one white flower on its head, short root feet, two thin branch arms holding a crooked living branch staff with a glowing green flower bud on its tip"
+   },
+   "poses": {
+    "passo": {
+     "semente": 84,
+     "pedido": "walking, the other foot forward, the long leaf hair swaying, still holding the branch staff in front"
+    },
+    "prepara": {
+     "semente": 83,
+     "pedido": "raising the branch staff high above her head with both hands, the green bud on its tip glowing very bright, leaning back to the left"
+    },
+    "ataca": {
+     "semente": 83,
+     "pedido": "thrusting the branch staff forward to the right with both hands, the green bud on its tip open like a flower and shining very bright"
+    },
+    "apanha": {
+     "semente": 84,
+     "pedido": "hurt, bent backwards to the left, the eyes squeezed shut, still holding the branch staff tight"
+    }
+   }
+  },
+  "bosque.tatu": {
+   "folha": {
+    "semente": 82,
+    "escolhido": 4,
+    "traco": "bosque",
+    "pedido": "a chubby hedgehog walking on four short legs, its back covered by a big dome of sharp green pine needles and twigs with one autumn leaf and an acorn stuck in it, a small cream face with a pointed snout and angry little eyes"
+   },
+   "poses": {
+    "passo": {
+     "semente": 82,
+     "pedido": "walking, the legs in the opposite step"
+    },
+    "prepara": {
+     "semente": 82,
+     "pedido": "crouched low and curling up, the head tucked down between its front legs, about to roll"
+    },
+    "ataca": {
+     "semente": 82,
+     "pedido": "rolled up into a perfect round spiky ball: only the sharp green needles are visible all around, no head, no legs"
+    },
+    "apanha": {
+     "semente": 81,
+     "pedido": "hurt, knocked backwards to the left, the eyes squeezed shut and the mouth twisted in pain"
+    }
+   }
+  },
+  "pico.gosma": {
+   "folha": {
+    "semente": 83,
+    "escolhido": 2,
+    "traco": "pico",
+    "pedido": "a small round ball of white-blue snow fur charged with static electricity: all its long fur stands on end in pointed spikes, every spike tip glows electric yellow, two big round angry eyes with small thick eyebrows, a tiny mouth with one tooth, two tiny dark feet, small yellow sparks jumping between the fur spikes"
+   },
+   "poses": {
+    "passo": {
+     "semente": 84,
+     "pedido": "hopping in the air, the round furry body stretched tall, the tiny feet off the ground"
+    },
+    "prepara": {
+     "semente": 84,
+     "pedido": "squashed low, all the fur spikes flattened back to the left, glaring, about to jump"
+    },
+    "ataca": {
+     "semente": 84,
+     "pedido": "lunging to the right through the air, all the fur spikes pointing forward to the right like needles, the mouth wide open"
+    },
+    "apanha": {
+     "semente": 84,
+     "pedido": "hurt, knocked backwards to the left, the eyes squeezed shut and the mouth twisted in pain"
+    }
+   }
+  },
+  "pico.morcego": {
+   "folha": {
+    "semente": 83,
+    "escolhido": 4,
+    "traco": "pico",
+    "pedido": "a round fluffy snowy owl flying with its wings raised high, white feathers with grey speckles, wing tips glowing electric yellow, huge furious yellow eyes, tufted eyebrows and sharp dark talons below"
+   },
+   "poses": {
+    "passo": {
+     "semente": 84,
+     "pedido": "flying, at the lowest point of a wing beat: both wings now point straight down below the body, the wing tips lower than the feet"
+    },
+    "prepara": {
+     "semente": 82,
+     "pedido": "pulling back in the air, the wings raised high and wide behind it, the body tilted up to the left, glaring, about to dive"
+    },
+    "ataca": {
+     "semente": 81,
+     "pedido": "diving down to the right with its sharp dark talons stretched forward, the beak open, the wings swept straight back"
+    },
+    "apanha": {
+     "semente": 82,
+     "pedido": "hurt, tumbling backwards in the air, the wings crumpled, a few feathers flying off, the eyes squeezed shut"
+    }
+   }
+  },
+  "pico.besouro": {
+   "folha": {
+    "semente": 82,
+    "escolhido": 3,
+    "traco": "pico",
+    "pedido": "a mountain beetle walking to the right on six dark blue legs, its dark head with two angry yellow eyes and a small icicle horn is clearly visible in front on the right side, and on its back it carries a big round dome shell made of clear blue ice with a bright yellow lightning bolt trapped and glowing inside the ice"
+   },
+   "poses": {
+    "passo": {
+     "semente": 84,
+     "pedido": "walking, the legs in the opposite step"
+    },
+    "prepara": {
+     "semente": 83,
+     "pedido": "leaning back to the left on its hind legs, the head lowered, the lightning bolt inside the ice shell glowing very bright, about to charge"
+    },
+    "ataca": {
+     "semente": 84,
+     "pedido": "charging to the right with the head down and the horn pointing forward, the body low and stretched, the ice shell flashing"
+    },
+    "apanha": {
+     "semente": 84,
+     "pedido": "hurt, knocked backwards to the left, the eyes squeezed shut and the mouth twisted in pain"
+    }
+   }
+  },
+  "pico.fantasma": {
+   "folha": {
+    "semente": 83,
+    "escolhido": 2,
+    "traco": "pico",
+    "pedido": "a blizzard spirit: a floating ragged hooded cloak made of swirling white snow and wind, a dark empty face with two glowing yellow slanted eyes, two long icicle claws and no legs, the cloak ending in a spinning snow whirl"
+   },
+   "poses": {
+    "passo": {
+     "semente": 82,
+     "pedido": "floating, the ragged snow cloak blown to the other side, the lower end a whirl of snow"
+    },
+    "prepara": {
+     "semente": 81,
+     "pedido": "leaning back to the left with both long icicle claws raised high above its hood, the yellow eyes glowing very bright"
+    },
+    "ataca": {
+     "semente": 81,
+     "pedido": "swinging both long icicle claws down to the right, the snow cloak streaming behind"
+    },
+    "apanha": {
+     "semente": 82,
+     "pedido": "hurt, the snow cloak torn in flakes, bent backwards, the eyes squeezed shut"
+    }
+   }
+  },
+  "pico.cogumelo": {
+   "folha": {
+    "semente": 82,
+    "escolhido": 4,
+    "traco": "pico",
+    "pedido": "a grumpy frozen mushroom walking on two stubby feet, its wide cap covered with a thick layer of snow, with long sharp icicles hanging from the brim, glowing yellow gills under the cap, a pale blue stem body with angry eyes"
+   },
+   "poses": {
+    "passo": {
+     "semente": 82,
+     "pedido": "walking, the other foot forward, the body leaning a little forward"
+    },
+    "prepara": {
+     "semente": 81,
+     "pedido": "crouched low and leaning back to the left, the snowy cap pulled down over its eyes, the glowing yellow gills very bright"
+    },
+    "ataca": {
+     "semente": 82,
+     "pedido": "headbutting to the right: the body stretched forward, the snowy cap pointing to the right with its sharp icicles in front"
+    },
+    "apanha": {
+     "semente": 82,
+     "pedido": "hurt, knocked backwards to the left, the eyes squeezed shut and the mouth twisted in pain"
+    }
+   }
+  },
+  "pico.cogumelinho": {
+   "folha": {
+    "semente": 82,
+    "escolhido": 4,
+    "traco": "pico",
+    "pedido": "a tiny baby frost mushroom whose cap is a small pile of snow with one glowing yellow crystal on the tip, a very small pale blue body, two big shiny eyes with a stubborn pout and one single stubby foot"
+   },
+   "poses": {
+    "passo": {
+     "semente": 81,
+     "pedido": "hopping in the air, the feet off the ground, the snowy cap bouncing up"
+    },
+    "prepara": {
+     "semente": 84,
+     "pedido": "crouched low and leaning back to the left, the big cap pulled down hard over its eyes, about to headbutt"
+    },
+    "ataca": {
+     "semente": 83,
+     "pedido": "flying head first to the right through the air like a diver: the round top of the big cap points to the right, the feet trail behind in the air on the left"
+    },
+    "apanha": {
+     "semente": 82,
+     "pedido": "hurt, knocked backwards to the left, the eyes squeezed shut and the mouth twisted in pain"
+    }
+   }
+  },
+  "pico.lesma": {
+   "folha": {
+    "semente": 83,
+    "escolhido": 2,
+    "traco": "pico",
+    "pedido": "a mountain snail with a soft pale blue furry body flat on the ground, two long eye stalks with sleepy eyes, carrying a big round spiral shell of clear blue ice with a glowing yellow electric line running along the spiral and snow on the top"
+   },
+   "poses": {
+    "passo": "a própria referência, com o corpo esticado ou a asa virada",
+    "prepara": {
+     "semente": 84,
+     "pedido": "the neck pulled back to the left against its shell, the yellow lines of the shell glowing very bright, the cheeks swollen, about to spit"
+    },
+    "ataca": {
+     "semente": 82,
+     "pedido": "the neck stretched far forward to the right with the mouth wide open, the two eye stalks pointing forward"
+    },
+    "apanha": {
+     "semente": 82,
+     "pedido": "hurt, hidden halfway in the shell, the eyes squeezed shut"
+    }
+   }
+  },
+  "pico.curandeira": {
+   "folha": {
+    "semente": 83,
+    "escolhido": 4,
+    "traco": "pico",
+    "pedido": "a small ice fairy floating upright, dark blue skin, white fur-trimmed coat with a pointed hood, four transparent wings shaped like snowflake crystals, big glowing yellow eyes, holding a long staff with a yellow glowing snowflake on its tip"
+   },
+   "poses": {
+    "passo": {
+     "semente": 84,
+     "pedido": "flying, both transparent wings now pointing down, still holding the staff with the yellow star in front"
+    },
+    "prepara": {
+     "semente": 82,
+     "pedido": "raising the staff high above her hood with both hands, the yellow star on its tip glowing very bright, leaning back to the left"
+    },
+    "ataca": {
+     "semente": 81,
+     "pedido": "thrusting the staff forward to the right with both hands, the yellow star on its tip shining very bright"
+    },
+    "apanha": {
+     "semente": 84,
+     "pedido": "hurt, bent backwards to the left, the eyes squeezed shut, still holding the staff with the yellow star tight"
+    }
+   }
+  },
+  "pico.tatu": {
+   "folha": {
+    "semente": 82,
+    "escolhido": 3,
+    "traco": "pico",
+    "pedido": "a small stocky baby yeti walking on two short legs, thick shaggy white-blue fur, two small dark horns, a stubborn blue face with one tooth, holding a huge round shield made of a slab of clear ice with a glowing yellow lightning crack in front of its body"
+   },
+   "poses": {
+    "passo": {
+     "semente": 84,
+     "pedido": "walking, the other foot forward, still holding the round ice shield in front of its body"
+    },
+    "prepara": {
+     "semente": 82,
+     "pedido": "leaning back to the left, pulling the round ice shield back against its chest with both arms, glaring, about to bash"
+    },
+    "ataca": {
+     "semente": 81,
+     "pedido": "bashing to the right with the round ice shield pushed far forward with both arms, the body leaning forward, the mouth roaring"
+    },
+    "apanha": {
+     "semente": 82,
+     "pedido": "hurt, knocked backwards, hiding behind the ice shield, the eyes squeezed shut"
+    }
+   }
+  },
+  "gruta.gosma": {
+   "folha": {
+    "semente": 82,
+    "escolhido": 4,
+    "traco": "gruta",
+    "pedido": "a low dollop of dark translucent purple jelly sliding on the ground, one round bulging blob with the face in front and a soft tail behind, no arms and no legs, with a cluster of sharp glowing violet crystals growing out of its back, two pale grumpy eyes and a wide toothy smile"
+   },
+   "poses": {
+    "passo": {
+     "semente": 82,
+     "pedido": "hopping in the air, the round jelly body stretched tall, the crystals on its back bouncing"
+    },
+    "prepara": {
+     "semente": 81,
+     "pedido": "squashed low and leaning back to the left, the mouth closed tight, glaring, about to jump"
+    },
+    "ataca": {
+     "semente": 82,
+     "pedido": "lunging to the right through the air with a gigantic wide open mouth full of teeth"
+    },
+    "apanha": {
+     "semente": 82,
+     "pedido": "hurt, knocked backwards to the left, the eyes squeezed shut and the mouth twisted in pain"
+    }
+   }
+  },
+  "gruta.morcego": {
+   "folha": {
+    "semente": 82,
+    "escolhido": 3,
+    "traco": "gruta",
+    "pedido": "a pale blind cave bat flying with its ragged purple wings raised high: both of its eyes are always closed, drawn only as two short dark curved lines, gigantic round ears like satellite dishes with glowing violet inner folds, shaggy pale fur, a small leaf-shaped nose and a wide open shouting mouth with two fangs"
+   },
+   "poses": {
+    "passo": {
+     "semente": 84,
+     "pedido": "flying, at the lowest point of a wing beat: both wings now point straight down below the body, the wing tips lower than the feet"
+    },
+    "prepara": {
+     "semente": 84,
+     "pedido": "pulling back in the air, the wings raised high, taking a deep breath with a swollen chest, the mouth closed, the eyes still closed"
+    },
+    "ataca": {
+     "semente": 84,
+     "pedido": "screaming to the right with a gigantic wide open mouth, the head stretched forward, the huge ears pointing forward, the eyes still closed"
+    },
+    "apanha": {
+     "semente": 84,
+     "pedido": "hurt, knocked backwards to the left, the eyes squeezed shut and the mouth twisted in pain"
+    }
+   }
+  },
+  "gruta.besouro": {
+   "folha": {
+    "semente": 82,
+    "escolhido": 3,
+    "traco": "gruta",
+    "pedido": "a cave beetle walking to the right on six dark legs, its dark head with two angry glowing violet eyes and small mandibles is clearly visible in front on the right side, and on its back it carries a big round grey geode stone shell broken open on top, full of big sparkling glowing purple amethyst crystals sticking out"
+   },
+   "poses": {
+    "passo": {
+     "semente": 84,
+     "pedido": "walking, the legs in the opposite step"
+    },
+    "prepara": {
+     "semente": 83,
+     "pedido": "leaning back to the left on its hind legs, the head lowered, glaring, about to charge"
+    },
+    "ataca": {
+     "semente": 84,
+     "pedido": "charging to the right with the head down, the body low and stretched forward, the legs running"
+    },
+    "apanha": {
+     "semente": 84,
+     "pedido": "hurt, knocked backwards to the left, the eyes squeezed shut and the mouth twisted in pain"
+    }
+   }
+  },
+  "gruta.fantasma": {
+   "folha": {
+    "semente": 82,
+    "escolhido": 3,
+    "traco": "gruta",
+    "pedido": "an echo spirit: a floating cracked pale stone mask with two empty glowing violet eyes and a round open mouth, its body made of several fading translucent purple copies of the mask trailing behind it like sound rings, no arms, no legs"
+   },
+   "poses": {
+    "passo": {
+     "semente": 84,
+     "pedido": "floating, the stone mask tilted a little to the right, the purple echo copies behind it swaying lower"
+    },
+    "prepara": {
+     "semente": 84,
+     "pedido": "leaning back to the left, the mouth closed tight, the violet eyes glowing very bright, the purple copies pulled close behind it"
+    },
+    "ataca": {
+     "semente": 84,
+     "pedido": "lunging to the right, the stone mask screaming with a gigantic wide open mouth, the purple echo copies stretched in a long row behind it"
+    },
+    "apanha": {
+     "semente": 84,
+     "pedido": "hurt, the stone mask cracked, the violet eyes squeezed shut, small stone chips falling"
+    }
+   }
+  },
+  "gruta.cogumelo": {
+   "folha": {
+    "semente": 82,
+    "escolhido": 2,
+    "traco": "gruta",
+    "pedido": "a grumpy glowing cave mushroom creature walking on two stubby feet, with a tall dark purple cap like a drooping bell with bright glowing violet spots and glowing drops dripping from the brim, and under the cap a pale lilac chubby body with a clearly visible angry face: two big white furious eyes and a small frown, short arms and a small tail"
+   },
+   "poses": {
+    "passo": {
+     "semente": 83,
+     "pedido": "walking, the other foot forward, the body leaning a little forward"
+    },
+    "prepara": {
+     "semente": 84,
+     "pedido": "crouched low and leaning back to the left, the big cap pulled down hard over its eyes, about to headbutt"
+    },
+    "ataca": {
+     "semente": 84,
+     "pedido": "flying head first to the right through the air like a diver: the round top of the big cap points to the right, the feet trail behind in the air on the left"
+    },
+    "apanha": {
+     "semente": 84,
+     "pedido": "hurt, knocked backwards to the left, the eyes squeezed shut and the mouth twisted in pain"
+    }
+   }
+  },
+  "gruta.cogumelinho": {
+   "folha": {
+    "semente": 82,
+    "escolhido": 3,
+    "traco": "gruta",
+    "pedido": "a tiny baby glowing cave mushroom creature, a small round dark purple cap with three bright glowing violet spots sitting on its head like a helmet, and under the cap a small round pale lilac body with a clearly visible face: two big shiny white eyes and a stubborn pout, two tiny feet"
+   },
+   "poses": {
+    "passo": {
+     "semente": 84,
+     "pedido": "hopping in the air, the feet off the ground, the cap bouncing up"
+    },
+    "prepara": {
+     "semente": 84,
+     "pedido": "crouched low and leaning back to the left, the big cap pulled down hard over its eyes, about to headbutt"
+    },
+    "ataca": {
+     "semente": 84,
+     "pedido": "flying head first to the right through the air like a diver: the round top of the big cap points to the right, the feet trail behind in the air on the left"
+    },
+    "apanha": {
+     "semente": 84,
+     "pedido": "hurt, knocked backwards to the left, the eyes squeezed shut and the mouth twisted in pain"
+    }
+   }
+  },
+  "gruta.lesma": {
+   "folha": {
+    "semente": 82,
+    "escolhido": 2,
+    "traco": "gruta",
+    "pedido": "a cave snail with a soft dark indigo body flat on the ground, two long eye stalks with sleepy eyes, carrying a big spiral shell made entirely of faceted glowing violet crystal like a cut gemstone with spikes on top"
+   },
+   "poses": {
+    "passo": {
+     "semente": 84,
+     "pedido": "crawling forward: everything exactly as in image 1, only the neck stretched a little longer and lower to the right"
+    },
+    "prepara": {
+     "semente": 87,
+     "pedido": "the neck pulled back to the left against its purple crystal shell, the cheeks very swollen and round, the lips closed, about to spit, the shell in its normal purple colours without any glow or halo"
+    },
+    "ataca": {
+     "semente": 84,
+     "pedido": "leaning far forward to the right with the mouth wide open in a round shape, nothing coming out of the mouth"
+    },
+    "apanha": {
+     "semente": 84,
+     "pedido": "hurt, hidden halfway in the crystal shell, the eyes squeezed shut"
+    }
+   }
+  },
+  "gruta.curandeira": {
+   "folha": {
+    "semente": 83,
+    "escolhido": 2,
+    "traco": "gruta",
+    "pedido": "a small moth-winged cave fairy floating upright, a dark violet dress like a flower bell, big soft glowing violet moth wings, two curled antennae, shiny white eyes, hugging a big round glowing light orb in her arms"
+   },
+   "poses": {
+    "passo": {
+     "semente": 84,
+     "pedido": "flying with the big moth wings pushed down, still hugging the glowing orb"
+    },
+    "prepara": {
+     "semente": 83,
+     "pedido": "leaning back to the left, lifting the glowing orb high above her head with both arms, the orb shining very bright"
+    },
+    "ataca": {
+     "semente": 84,
+     "pedido": "throwing her arms forward to the right, the glowing orb held out in front and flashing very bright"
+    },
+    "apanha": {
+     "semente": 84,
+     "pedido": "hurt, bent backwards to the left, the eyes squeezed shut, hugging the glowing orb tight"
+    }
+   }
+  },
+  "gruta.tatu": {
+   "folha": {
+    "semente": 82,
+    "escolhido": 4,
+    "traco": "gruta",
+    "pedido": "a stocky armadillo walking on four short legs, its back covered by a huge shell of overlapping plates of rough purple quartz crystals sticking out like spikes, a small dark snout low in front, stubborn little glowing eyes and thick claws"
+   },
+   "poses": {
+    "passo": {
+     "semente": 84,
+     "pedido": "walking, the legs in the opposite step"
+    },
+    "prepara": {
+     "semente": 84,
+     "pedido": "crouched low and curling up, the head tucked down between its front legs, about to roll"
+    },
+    "ataca": {
+     "semente": 84,
+     "pedido": "rolled up into a perfect round spiky ball: only the purple quartz crystal plates are visible all around, no head, no legs, no tail"
+    },
+    "apanha": {
+     "semente": 84,
+     "pedido": "hurt, knocked backwards to the left, the eyes squeezed shut and the mouth twisted in pain"
+    }
+   }
+  },
+  "pedreira.gosma": {
+   "folha": {
+    "semente": 83,
+    "escolhido": 2,
+    "traco": "pedreira",
+    "pedido": "a low dollop of thick wet grey-brown clay sliding on the ground, one round bulging blob with the face in front and a dripping tail behind, no arms and no legs, pebbles and a broken wooden plank stuck in its back, two white grumpy eyes and a lumpy underbite"
+   },
+   "poses": {
+    "passo": {
+     "semente": 84,
+     "pedido": "hopping in the air, the round clay body stretched tall, mud dripping from its bottom"
+    },
+    "prepara": {
+     "semente": 84,
+     "pedido": "squashed low and wide, leaning back to the left, the cheeks swollen, glaring, about to jump"
+    },
+    "ataca": {
+     "semente": 84,
+     "pedido": "lunging to the right with an enormous wide open muddy mouth, the clay body stretched forward"
+    },
+    "apanha": {
+     "semente": 83,
+     "pedido": "hurt, knocked backwards to the left, the eyes squeezed shut and the mouth twisted in pain"
+    }
+   }
+  },
+  "pedreira.morcego": {
+   "folha": {
+    "semente": 82,
+    "escolhido": 3,
+    "traco": "pedreira",
+    "pedido": "a round fluffy grey bat flying with its wings raised high, wearing a dented yellow miner's helmet with a glowing lamp, big ears sticking out from under it, two fangs, dusty grey wings, and holding a small pickaxe in its feet"
+   },
+   "poses": {
+    "passo": {
+     "semente": 84,
+     "pedido": "flying, both wings now pointing straight down below the body, still wearing the yellow helmet and holding the small pickaxe"
+    },
+    "prepara": {
+     "semente": 84,
+     "pedido": "pulling back in the air, the wings raised high, the small pickaxe lifted high above its helmet with both hands, glaring"
+    },
+    "ataca": {
+     "semente": 84,
+     "pedido": "diving down to the right, swinging the small pickaxe forward with both hands, the mouth open"
+    },
+    "apanha": {
+     "semente": 87,
+     "pedido": "hurt, knocked backwards in the air, both big grey bat wings still wide open and raised, the yellow helmet tilted, the eyes squeezed shut"
+    }
+   }
+  },
+  "pedreira.besouro": {
+   "folha": {
+    "semente": 83,
+    "escolhido": 4,
+    "traco": "pedreira",
+    "pedido": "a digging beetle walking on six thick legs, a rounded grey stone shell dusted with earth and rivets, two wide shovel-like front claws, and a big spiral metal drill as a horn in front of its head, small orange eyes"
+   },
+   "poses": {
+    "passo": {
+     "semente": 84,
+     "pedido": "walking, the legs in the opposite step"
+    },
+    "prepara": {
+     "semente": 83,
+     "pedido": "leaning back to the left on its hind legs, the metal drill horn spinning with small sparks, glaring, about to charge"
+    },
+    "ataca": {
+     "semente": 83,
+     "pedido": "charging to the right with the head down and the spiral metal drill horn pointing straight forward, the body low and stretched"
+    },
+    "apanha": {
+     "semente": 83,
+     "pedido": "hurt, knocked backwards to the left, the eyes squeezed shut and the mouth twisted in pain"
+    }
+   }
+  },
+  "pedreira.fantasma": {
+   "folha": {
+    "semente": 83,
+    "escolhido": 2,
+    "traco": "pedreira",
+    "pedido": "a small dust devil spirit: a spinning whirlwind of pale grey dust, narrow at the bottom and wide at the top, two round dark mischievous eyes with white pupils, a worn red neckerchief blowing around it, small stones orbiting, no legs"
+   },
+   "poses": {
+    "passo": {
+     "semente": 84,
+     "pedido": "spinning, the dust whirl leaning to the left, the red neckerchief blowing to the other side"
+    },
+    "prepara": {
+     "semente": 87,
+     "pedido": "swollen big and round, leaning back to the left, the cheeks full of dust, about to blow, still wearing the same red neckerchief tied around its neck"
+    },
+    "ataca": {
+     "semente": 84,
+     "pedido": "lunging to the right, blowing a strong gust with a round wide open mouth, the whole whirl stretched forward"
+    },
+    "apanha": {
+     "semente": 84,
+     "pedido": "hurt, the dust whirl falling apart in puffs, the eyes squeezed shut"
+    }
+   }
+  },
+  "pedreira.cogumelo": {
+   "folha": {
+    "semente": 83,
+    "escolhido": 2,
+    "traco": "pedreira",
+    "pedido": "a grumpy mushroom creature made of stacked rocks walking on two stubby stone feet, its wide cap a flat heavy grey slab of cracked stone with a tuft of dry grass, a round boulder as the stem body, angry orange eyes in the shadow under the slab"
+   },
+   "poses": {
+    "passo": {
+     "semente": 84,
+     "pedido": "walking, the other foot forward, the body leaning a little forward"
+    },
+    "prepara": {
+     "semente": 84,
+     "pedido": "crouched low and leaning back to the left, the heavy stone slab cap pulled down over its eyes, only the orange glow visible"
+    },
+    "ataca": {
+     "semente": 83,
+     "pedido": "flying head first to the right through the air like a diver: the flat stone slab cap points to the right, the feet trail behind in the air on the left"
+    },
+    "apanha": {
+     "semente": 83,
+     "pedido": "hurt, knocked backwards to the left, the eyes squeezed shut and the mouth twisted in pain"
+    }
+   }
+  },
+  "pedreira.cogumelinho": {
+   "folha": {
+    "semente": 83,
+    "escolhido": 3,
+    "traco": "pedreira",
+    "pedido": "a tiny round pebble creature with a small flat stone on its head like a cap, two big shiny eyes with a stubborn pout and one single stubby stone foot"
+   },
+   "poses": {
+    "passo": {
+     "semente": 84,
+     "pedido": "hopping in the air, the feet off the ground, the flat stone on its head bouncing up"
+    },
+    "prepara": {
+     "semente": 86,
+     "pedido": "squatting down very low on its two little feet, the flat stone pulled down over its eyes, about to jump, nothing under its feet"
+    },
+    "ataca": {
+     "semente": 84,
+     "pedido": "flying head first to the right through the air, the flat stone on its head pointing to the right, the feet trailing behind"
+    },
+    "apanha": {
+     "semente": 84,
+     "pedido": "hurt, knocked backwards to the left, the eyes squeezed shut and the mouth twisted in pain"
+    }
+   }
+  },
+  "pedreira.lesma": {
+   "folha": {
+    "semente": 82,
+    "escolhido": 1,
+    "traco": "pedreira",
+    "pedido": "a sand snail with a soft dusty beige body flat on the ground, two long eye stalks with sleepy eyes, carrying a big round spiral shell of layered grey sandstone, chipped, with sand pouring out of a crack"
+   },
+   "poses": {
+    "passo": {
+     "semente": 85,
+     "pedido": "crawling like a snail, the long flat foot stretched, the neck leaning forward, both eye stalks pointing forward, the same big grey spiral shell on its back"
+    },
+    "prepara": {
+     "semente": 84,
+     "pedido": "the neck pulled back to the left against its shell, the cheeks swollen full of sand, about to spit"
+    },
+    "ataca": {
+     "semente": 87,
+     "pedido": "spitting: the neck stretched forward to the right, the mouth wide open, both eye stalks up, the same big grey spiral shell still on its back"
+    },
+    "apanha": {
+     "semente": 83,
+     "pedido": "hurt, hidden halfway in the shell, the eyes squeezed shut"
+    }
+   }
+  },
+  "pedreira.curandeira": {
+   "folha": {
+    "semente": 82,
+    "escolhido": 3,
+    "traco": "pedreira",
+    "pedido": "a small round old mole standing upright on two legs, dark grey velvet fur, big pink hands, tiny round spectacles on a long pink nose, a grey stone-coloured apron with pockets, a miner's lamp on the forehead, holding a bubbling round flask"
+   },
+   "poses": {
+    "passo": {
+     "semente": 84,
+     "pedido": "walking, the other foot forward, still holding the round flask"
+    },
+    "prepara": {
+     "semente": 84,
+     "pedido": "leaning back to the left with one arm raised high behind its head, holding the bubbling round flask, about to throw it"
+    },
+    "ataca": {
+     "semente": 84,
+     "pedido": "leaning far forward to the right with one arm stretched forward, just after throwing the flask, the hand open and empty"
+    },
+    "apanha": {
+     "semente": 84,
+     "pedido": "hurt, bent backwards to the left, the spectacles crooked, the eyes squeezed shut, holding the flask tight"
+    }
+   }
+  },
+  "pedreira.tatu": {
+   "folha": {
+    "semente": 83,
+    "escolhido": 4,
+    "traco": "pedreira",
+    "pedido": "a stocky armadillo miner walking on four short legs, wearing a small metal helmet with a glowing lamp, its back covered by a huge shell of riveted grey iron and stone plates, a small brown snout low in front, stubborn little eyes, thick claws"
+   },
+   "poses": {
+    "passo": {
+     "semente": 84,
+     "pedido": "walking, the legs in the opposite step"
+    },
+    "prepara": {
+     "semente": 84,
+     "pedido": "crouched low and curling up, the head tucked down between its front legs, about to roll"
+    },
+    "ataca": {
+     "semente": 84,
+     "pedido": "rolled up into a perfect round ball: only the riveted grey iron plates are visible all around, no head, no legs, no tail"
+    },
+    "apanha": {
+     "semente": 84,
+     "pedido": "hurt, knocked backwards to the left, the eyes squeezed shut and the mouth twisted in pain"
+    }
+   }
+  },
+  "sapo": {
+   "folha": {
+    "semente": 82,
+    "escolhido": 2,
+    "traco": "pantano",
+    "pedido": "a small leaping swamp frog soldier crouched on its long strong folded hind legs, bright green mottled skin with warts, wearing half a brown hairy coconut shell on its head as a helmet tied with a reed strap, huge angry yellow eyes under the helmet, a very wide mouth and a pale throat"
+   },
+   "poses": {
+    "passo": {
+     "semente": 84,
+     "pedido": "leaping high through the air, the long hind legs fully stretched behind it, the front legs forward"
+    },
+    "prepara": {
+     "semente": 84,
+     "pedido": "crouched very low, leaning back, the throat swollen big and round, glaring, about to strike"
+    },
+    "ataca": {
+     "semente": 84,
+     "pedido": "stretched forward to the right with the enormous mouth wide open, the tongue not visible"
+    },
+    "apanha": {
+     "semente": 84,
+     "pedido": "hurt, knocked on its back, the legs in the air, the eyes squeezed shut"
+    }
+   }
+  },
+  "vagalume": {
+   "folha": {
+    "semente": 83,
+    "escolhido": 2,
+    "traco": "pantano",
+    "pedido": "a plump friendly-looking but angry swamp firefly flying with its wings raised, a round dark brown furry body, short striped legs, two curled antennae, big orange eyes, and a huge round belly glowing bright green like a paper lantern"
+   },
+   "poses": {
+    "passo": {
+     "semente": 84,
+     "pedido": "flying, both transparent wings now pointing down, the glowing green belly swinging"
+    },
+    "prepara": {
+     "semente": 84,
+     "pedido": "hovering, leaning back to the left, the green belly swollen twice as big and shining very bright"
+    },
+    "ataca": {
+     "semente": 84,
+     "pedido": "lunging to the right belly first, the glowing green belly pushed forward and flashing white"
+    },
+    "apanha": {
+     "semente": 84,
+     "pedido": "hurt, tumbling backwards in the air, the belly almost dark, the eyes squeezed shut"
+    }
+   }
+  },
+  "pinguim": {
+   "folha": {
+    "semente": 83,
+    "escolhido": 2,
+    "traco": "geleira",
+    "pedido": "a chunky penguin walking, dark blue back and white belly, a helmet of blue ice with a sharp crest on its head, a thick scarf of frost, an angry stare, a short strong orange beak and stiff flippers"
+   },
+   "poses": {
+    "passo": {
+     "semente": 84,
+     "pedido": "waddling, the other foot forward, the body leaning to one side, the flippers out"
+    },
+    "prepara": {
+     "semente": 83,
+     "pedido": "leaning back to the left, the flippers raised high, the chest swollen, about to throw itself on its belly"
+    },
+    "ataca": {
+     "semente": 84,
+     "pedido": "sliding on its belly to the right like a torpedo, the body flat and horizontal, the ice helmet pointing forward, the flippers swept back"
+    },
+    "apanha": {
+     "semente": 83,
+     "pedido": "hurt, falling backwards on its bottom, the flippers up, the eyes squeezed shut"
+    }
+   }
+  },
+  "yeti": {
+   "folha": {
+    "semente": 83,
+    "escolhido": 4,
+    "traco": "geleira",
+    "pedido": "a big massive yeti walking on its fists like a gorilla, thick shaggy pale blue fur with icicles hanging from it, broad shoulders, two curved dark horns, a small dark blue face with glowing eyes and a big underbite with two tusks"
+   },
+   "poses": {
+    "passo": {
+     "semente": 84,
+     "pedido": "walking on its fists, the other arm forward"
+    },
+    "prepara": {
+     "semente": 84,
+     "pedido": "standing up on its hind legs, both huge fists raised high above its head, roaring, about to smash"
+    },
+    "ataca": {
+     "semente": 84,
+     "pedido": "smashing both huge fists down on the ground in front of it on the right, the body leaning far forward, the mouth roaring"
+    },
+    "apanha": {
+     "semente": 84,
+     "pedido": "hurt, knocked backwards sitting down, one arm covering its face, the eyes squeezed shut"
+    }
+   }
+  },
+  "escaravelho": {
+   "folha": {
+    "semente": 82,
+    "escolhido": 3,
+    "traco": "dunas",
+    "pedido": "a desert scarab beetle walking to the right on six golden legs, its dark head with two angry eyes and a wide flat golden shovel-shaped horn plate in front is clearly visible on the right side, and its big polished red-orange shell is engraved with a golden sun pattern and has golden rims"
+   },
+   "poses": {
+    "passo": {
+     "semente": 84,
+     "pedido": "walking, the legs in the opposite step"
+    },
+    "prepara": {
+     "semente": 84,
+     "pedido": "leaning back to the left on its hind legs, the golden horn plate lowered, glaring, about to charge"
+    },
+    "ataca": {
+     "semente": 84,
+     "pedido": "charging to the right with the golden horn plate pushed forward low to the ground, the body low and stretched"
+    },
+    "apanha": {
+     "semente": 84,
+     "pedido": "hurt, knocked backwards to the left, the eyes squeezed shut and the mouth twisted in pain"
+    }
+   }
+  },
+  "mumia": {
+   "folha": {
+    "semente": 83,
+    "escolhido": 2,
+    "traco": "dunas",
+    "pedido": "a small mummified jackal-like creature walking on two legs, completely wrapped in loose sand-coloured bandages with long loose ends trailing behind, one glowing orange eye showing between the bandages, pointed ears, a cracked red-orange amulet collar"
+   },
+   "poses": {
+    "passo": {
+     "semente": 84,
+     "pedido": "walking, the legs in the opposite step"
+    },
+    "prepara": {
+     "semente": 83,
+     "pedido": "crouched low, leaning back to the left, the loose bandage ends lifted up around it like snakes, the eye glowing bright"
+    },
+    "ataca": {
+     "semente": 83,
+     "pedido": "leaping to the right through the air, the mouth wide open showing teeth, the loose bandages streaming behind"
+    },
+    "apanha": {
+     "semente": 84,
+     "pedido": "hurt, knocked backwards, the bandages coming loose, the eyes squeezed shut"
+    }
+   }
+  },
+  "mumiazinha": {
+   "folha": {
+    "semente": 83,
+    "escolhido": 3,
+    "traco": "dunas",
+    "pedido": "a tiny round roll of sand-coloured bandages come alive, like a small ball of wrapped cloth with one loose end sticking up, one single big glowing orange eye between the bandages and two tiny feet"
+   },
+   "poses": {
+    "passo": {
+     "semente": 84,
+     "pedido": "hopping in the air, the feet off the ground, the loose bandage end stretched up"
+    },
+    "prepara": {
+     "semente": 84,
+     "pedido": "crouched very low and flat, the big eye squinting, about to jump"
+    },
+    "ataca": {
+     "semente": 84,
+     "pedido": "flying to the right through the air like a thrown ball, the loose bandage end trailing behind on the left, the big eye wide open"
+    },
+    "apanha": {
+     "semente": 84,
+     "pedido": "hurt, rolling backwards, the big eye squeezed shut, the bandages loose"
+    }
+   }
+  },
+  "harpia": {
+   "folha": {
+    "semente": 83,
+    "escolhido": 1,
+    "traco": "cidadela",
+    "pedido": "a fast fierce harpy hawk flying with its wings raised high, golden-yellow and white feathers, a long pointed crest swept back, a white face like a mask with sharp angry eyes, a hooked beak, big sharp talons below"
+   },
+   "poses": {
+    "passo": {
+     "semente": 84,
+     "pedido": "flying, at the lowest point of a wing beat: both wings now point straight down below the body, the wing tips lower than the feet"
+    },
+    "prepara": {
+     "semente": 84,
+     "pedido": "pulling back in the air, the wings raised high and wide behind it, the body tilted up to the left, glaring, about to dive"
+    },
+    "ataca": {
+     "semente": 84,
+     "pedido": "diving down to the right with its big sharp talons stretched forward, the beak open, the wings swept straight back"
+    },
+    "apanha": {
+     "semente": 84,
+     "pedido": "hurt, tumbling backwards in the air, the wings crumpled, a few golden feathers flying off, the eyes squeezed shut"
+    }
+   }
+  },
+  "nuvenzinha": {
+   "folha": {
+    "semente": 82,
+    "escolhido": 3,
+    "traco": "cidadela",
+    "pedido": "a small grumpy living storm cloud floating, puffy white and pale grey curls, a dark bottom with a few falling drops of rain, two angry eyes and a small pout, a tiny golden lightning bolt sticking out of its back like a tail"
+   },
+   "poses": {
+    "passo": {
+     "semente": 84,
+     "pedido": "floating, the puffy cloud body a little flatter and wider, the raindrops falling in other places"
+    },
+    "prepara": {
+     "semente": 84,
+     "pedido": "swollen big and round, turned dark grey, the cheeks full, the golden lightning bolt on its back glowing very bright"
+    },
+    "ataca": {
+     "semente": 84,
+     "pedido": "leaning forward to the right with the mouth wide open, the golden lightning bolt on its back flashing white"
+    },
+    "apanha": {
+     "semente": 84,
+     "pedido": "hurt, squashed flat, small puffs of cloud flying off, the eyes squeezed shut"
+    }
+   }
+  },
+  "sombraviva": {
+   "folha": {
+    "semente": 86,
+    "escolhido": 3,
+    "traco": "abismo",
+    "pedido": "a lost shadow that came loose from the ground and stands up by itself: a soft rounded body made of dark indigo ink, with one tall pointed tip on the head bending over to the left like a sleeping cap, two very big round glowing violet eyes set wide apart and no mouth, two short arms ending in three thick rounded claws, a small torn scarf of fog around the neck, tiny violet stars shining inside its dark body, and the bottom melting into a wavy ragged puddle of ink on the ground with no legs"
+   },
+   "poses": {
+    "passo": {
+     "semente": 85,
+     "pedido": "gliding to the right, the puddle of ink stretched out behind it to the left, the pointed tip of the head bent back, one arm forward"
+    },
+    "prepara": {
+     "semente": 87,
+     "pedido": "risen up taller and thinner out of the ink puddle, leaning back to the left, both clawed arms raised high above its head, the big violet eyes wide and very bright"
+    },
+    "ataca": {
+     "semente": 87,
+     "pedido": "lunging far forward to the right and slashing with both clawed arms stretched out in front of it, the body long and low"
+    },
+    "apanha": {
+     "semente": 86,
+     "pedido": "hurt, half melted down into the ink puddle, the eyes squeezed shut into two short glowing violet lines"
+    }
+   }
+  },
+  "devorador": {
+   "folha": {
+    "semente": 83,
+    "escolhido": 3,
+    "traco": "abismo",
+    "pedido": "a big hulking deep-sea abyss beast walking on two short thick legs, an enormous lower jaw with long pale crooked teeth that takes up most of its body, dark armoured purple plates on its back, tiny glowing eyes and a glowing violet lantern lure hanging in front of its forehead"
+   },
+   "poses": {
+    "passo": {
+     "semente": 87,
+     "pedido": "walking, the other leg forward, the violet lantern still hanging above its forehead"
+    },
+    "prepara": {
+     "semente": 84,
+     "pedido": "leaning back to the left with the gigantic jaw opened as wide as possible, the violet lantern glowing very bright"
+    },
+    "ataca": {
+     "semente": 87,
+     "pedido": "lunging forward to the right and biting, the gigantic jaw stretched far forward, the violet lantern still hanging above its forehead, the body low and stretched"
+    },
+    "apanha": {
+     "semente": 85,
+     "pedido": "hurt, knocked backwards to the left, the gigantic jaw hanging open, the eyes squeezed shut, still facing right, the violet lantern still hanging above its forehead"
+    }
+   }
+  }
+ },
+ "golpes": {
+  "mordida": {
+   "semente": 91,
+   "pedido": "Video game visual effects sprite sheet painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: chunky clustered shapes in three tones, muted hazy colours with one saturated glowing accent, crisp hard pixel edges, no blur and no gradients. The sheet shows one single effect, a ghostly animal bite: an upper row and a lower row of long sharp pointed white fangs like the jaws of a crocodile, triangular teeth only, without any head, gums or lips, as an animation in four steps standing in one row from left to right, evenly spaced, all centred on the same height: 1) the two rows of pointed fangs wide open and far apart, small; 2) the two rows of pointed fangs big and half closed; 3) the two rows of pointed fangs locked together in a zigzag with a small white spark; 4) only a few broken white triangular chips flying apart. Only the effect itself, no character, no creature, no person. The background is one plain flat medium slate blue colour, empty, with no floor, no shadows, no frames and no lines. No text, no letters, no numbers."
+  },
+  "garra": {
+   "semente": 92,
+   "pedido": "Video game visual effects sprite sheet painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: chunky clustered shapes in three tones, muted hazy colours with one saturated glowing accent, crisp hard pixel edges, no blur and no gradients. The sheet shows one single effect, a monster claw swipe: exactly three thick parallel curved slash marks side by side, going diagonally down to the right, as an animation in four steps standing in one row from left to right, evenly spaced, all centred on the same height: 1) three short thin parallel slashes just starting at the top; 2) three long thick parallel bright white slashes at full size with a pale yellow edge; 3) the three parallel slashes getting thinner and broken in the middle; 4) only thin broken bits of the three slashes. Only the effect itself, no character, no creature, no person. The background is one plain flat medium slate blue colour, empty, with no floor, no shadows, no frames and no lines. No text, no letters, no numbers."
+  },
+  "pancada": {
+   "semente": 91,
+   "pedido": "Video game visual effects sprite sheet painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: chunky clustered shapes in three tones, muted hazy colours with one saturated glowing accent, crisp hard pixel edges, no blur and no gradients. The sheet shows one single effect, a heavy blunt hit: a chunky spiky impact star, as an animation in four steps standing in one row from left to right, evenly spaced, all centred on the same height: 1) a small bright white star; 2) a big spiky white and pale yellow impact star with an orange edge and small stone chips flying out; 3) the star broken into separate spikes with a small ring of dust; 4) a few small dust puffs and chips fading away. Only the effect itself, no character, no creature, no person. The background is one plain flat medium slate blue colour, empty, with no floor, no shadows, no frames and no lines. No text, no letters, no numbers."
+  },
+  "respingo": {
+   "semente": 91,
+   "pedido": "Video game visual effects sprite sheet painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: chunky clustered shapes in three tones, muted hazy colours with one saturated glowing accent, crisp hard pixel edges, no blur and no gradients. The sheet shows one single effect, a splash of thick sticky green slime hitting something, as an animation in four steps standing in one row from left to right, evenly spaced, all centred on the same height: 1) a round flat blob of slime just hitting; 2) a big crown-shaped splash of slime with thick drops flying out to all sides; 3) the splash falling apart in separate drops and dripping strings; 4) only a few small falling drops. Only the effect itself, no character, no creature, no person. The background is one plain flat pale lavender colour, empty, with no floor, no shadows, no frames and no lines. No text, no letters, no numbers."
+  },
+  "agua": {
+   "semente": 91,
+   "pedido": "Video game visual effects sprite sheet painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: chunky clustered shapes in three tones, muted hazy colours with one saturated glowing accent, crisp hard pixel edges, no blur and no gradients. The sheet shows one single effect, a splash of blue sea water hitting something, as an animation in four steps standing in one row from left to right, evenly spaced, all centred on the same height: 1) a small round burst of water; 2) a big crown-shaped splash of blue water with white foam and drops flying out; 3) the splash falling apart in drops and small foam rings; 4) only a few small falling drops. Only the effect itself, no character, no creature, no person. The background is one plain flat pale lavender colour, empty, with no floor, no shadows, no frames and no lines. No text, no letters, no numbers."
+  },
+  "fogo": {
+   "semente": 91,
+   "pedido": "Video game visual effects sprite sheet painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: chunky clustered shapes in three tones, muted hazy colours with one saturated glowing accent, crisp hard pixel edges, no blur and no gradients. The sheet shows one single effect, a burst of fire hitting something, as an animation in four steps standing in one row from left to right, evenly spaced, all centred on the same height: 1) a small bright yellow ball of fire; 2) a big round burst of orange and red flames with a bright yellow centre; 3) the flames breaking into separate curling tongues with dark smoke; 4) only a few small embers and one wisp of dark smoke. Only the effect itself, no character, no creature, no person. The background is one plain flat pale lavender colour, empty, with no floor, no shadows, no frames and no lines. No text, no letters, no numbers."
+  },
+  "esporos": {
+   "semente": 91,
+   "pedido": "Video game visual effects sprite sheet painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: chunky clustered shapes in three tones, muted hazy colours with one saturated glowing accent, crisp hard pixel edges, no blur and no gradients. The sheet shows one single effect, a cloud of mushroom spores, as an animation in four steps standing in one row from left to right, evenly spaced, all centred on the same height: 1) a small puff of pale green dust; 2) a big puffy round cloud of pale green spores with bright glowing dots inside; 3) the cloud opening in the middle like a ring, with many floating glowing dots; 4) only a few floating glowing dots. Only the effect itself, no character, no creature, no person. The background is one plain flat pale lavender colour, empty, with no floor, no shadows, no frames and no lines. No text, no letters, no numbers."
+  },
+  "choque": {
+   "semente": 91,
+   "pedido": "Video game visual effects sprite sheet painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: chunky clustered shapes in three tones, muted hazy colours with one saturated glowing accent, crisp hard pixel edges, no blur and no gradients. The sheet shows one single effect, an electric shock, as an animation in four steps standing in one row from left to right, evenly spaced, all centred on the same height: 1) a small bright yellow spark; 2) a big burst of thick jagged yellow lightning bolts going out in all directions with a white centre; 3) the bolts broken in short separate zigzags around an empty centre; 4) only two or three tiny sparks. Only the effect itself, no character, no creature, no person. The background is one plain flat medium slate blue colour, empty, with no floor, no shadows, no frames and no lines. No text, no letters, no numbers."
+  },
+  "gelo": {
+   "semente": 91,
+   "pedido": "Video game visual effects sprite sheet painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: chunky clustered shapes in three tones, muted hazy colours with one saturated glowing accent, crisp hard pixel edges, no blur and no gradients. The sheet shows one single effect, an ice hit, as an animation in four steps standing in one row from left to right, evenly spaced, all centred on the same height: 1) a small white frost star; 2) a big burst of sharp pale blue ice crystals pointing out in all directions; 3) the ice crystals cracked and flying apart in shards; 4) only a few tiny ice chips and one snowflake. Only the effect itself, no character, no creature, no person. The background is one plain flat pale sand beige colour, empty, with no floor, no shadows, no frames and no lines. No text, no letters, no numbers."
+  },
+  "luz": {
+   "semente": 91,
+   "pedido": "Video game visual effects sprite sheet painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: chunky clustered shapes in three tones, muted hazy colours with one saturated glowing accent, crisp hard pixel edges, no blur and no gradients. The sheet shows one single effect, a magic light spell hitting something, as an animation in four steps standing in one row from left to right, evenly spaced, all centred on the same height: 1) a small bright white four-pointed star; 2) a big glowing yellow-green ring of light with a bright four-pointed star in the middle; 3) the ring opened wider and broken in pieces with small floating sparkles; 4) only a few tiny four-pointed sparkles. Only the effect itself, no character, no creature, no person. The background is one plain flat medium slate blue colour, empty, with no floor, no shadows, no frames and no lines. No text, no letters, no numbers."
+  },
+  "poeira": {
+   "semente": 91,
+   "pedido": "Video game visual effects sprite sheet painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: chunky clustered shapes in three tones, muted hazy colours with one saturated glowing accent, crisp hard pixel edges, no blur and no gradients. The sheet shows one single effect, a gust of dust and small stones, as an animation in four steps standing in one row from left to right, evenly spaced, all centred on the same height: 1) a small round puff of beige dust; 2) a big swirling cloud of beige dust with small grey stones flying in it; 3) the cloud breaking into three separate puffs with falling stones; 4) only two tiny puffs and a few stones on the ground. Only the effect itself, no character, no creature, no person. The background is one plain flat pale lavender colour, empty, with no floor, no shadows, no frames and no lines. No text, no letters, no numbers."
+  },
+  "som": {
+   "semente": 91,
+   "pedido": "Video game visual effects sprite sheet painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: chunky clustered shapes in three tones, muted hazy colours with one saturated glowing accent, crisp hard pixel edges, no blur and no gradients. The sheet shows one single effect, a loud scream shown as sound waves, as an animation in four steps standing in one row from left to right, evenly spaced, all centred on the same height: 1) one small thick pale violet curved arc like a bracket opening to the right; 2) three thick pale violet curved arcs one behind the other, growing to the right; 3) the three arcs bigger, thinner and wavy; 4) the arcs broken in short pieces. Only the effect itself, no character, no creature, no person. The background is one plain flat medium slate blue colour, empty, with no floor, no shadows, no frames and no lines. No text, no letters, no numbers."
+  },
+  "folhas": {
+   "semente": 91,
+   "pedido": "Video game visual effects sprite sheet painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: chunky clustered shapes in three tones, muted hazy colours with one saturated glowing accent, crisp hard pixel edges, no blur and no gradients. The sheet shows one single effect, a whirl of sharp green leaves and thorns hitting something, as an animation in four steps standing in one row from left to right, evenly spaced, all centred on the same height: 1) three small leaves spinning close together; 2) a big round whirl of many sharp green leaves with bright green slash lines; 3) the leaves flying apart in all directions; 4) only three small leaves falling. Only the effect itself, no character, no creature, no person. The background is one plain flat pale lavender colour, empty, with no floor, no shadows, no frames and no lines. No text, no letters, no numbers."
+  },
+  "fumaca": {
+   "semente": 91,
+   "pedido": "Video game visual effects sprite sheet painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: chunky clustered shapes in three tones, muted hazy colours with one saturated glowing accent, crisp hard pixel edges, no blur and no gradients. The sheet shows one single effect, a puff of smoke when something disappears, as an animation in four steps standing in one row from left to right, evenly spaced, all centred on the same height: 1) a small round dense white cloud; 2) a big round puffy white and pale lilac cloud with thick curls; 3) the cloud opened in a ring of five separate small puffs; 4) only three tiny puffs. Only the effect itself, no character, no creature, no person. The background is one plain flat pale lavender colour, empty, with no floor, no shadows, no frames and no lines. No text, no letters, no numbers."
+  },
+  "chama": {
+   "semente": 91,
+   "pedido": "Video game visual effects sprite sheet painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: chunky clustered shapes in three tones, muted hazy colours with one saturated glowing accent, crisp hard pixel edges, no blur and no gradients. The sheet shows one single effect, a small camp flame, as an animation in four steps standing in one row from left to right, evenly spaced, all centred on the same height: 1) a teardrop flame leaning left; 2) a tall straight flame; 3) a teardrop flame leaning right; 4) a short wide flame with a loose spark above. Only the effect itself, no character, no creature, no person. The background is one plain flat pale lavender colour, empty, with no floor, no shadows, no frames and no lines. No text, no letters, no numbers."
+  }
+ }
+}

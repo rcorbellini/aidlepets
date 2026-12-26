@@ -769,7 +769,8 @@ const petScenery = (() => {
       if (origin !== start) steps.push([start % 94 * 2 - 11, Math.floor(start / 94) * 2 - 23]);
       return steps;
     }
-    return {props, ground, draw, still, path, routes, homes, loot, lights: lit, air: life?.air};
+    const free = (x, y) => open(Math.round(y / 2) * 94 + Math.round(x / 2));  // há chão livre debaixo deste pé?
+    return {props, ground, draw, still, path, free, routes, homes, loot, lights: lit, air: life?.air};
   }
   // A Arena também pode estar aberta fora do mapa, inclusive com a animação parada.
   function whenReady(key, redraw) {

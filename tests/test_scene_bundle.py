@@ -13,8 +13,8 @@ import numpy as np
 import pytest
 from PIL import Image, ImageDraw
 
-from cardline.pet import PLACES, STALLS, TRIP_FIND_ROOMS, TRIP_ROOMS, TRIPS
-from cardline.petdefense import FORTS, LANES, SURV_LANES, SURVIVAL
+from cardline.pet import ELEMENTS, PLACES, STALLS, TRIP_FIND_ROOMS, TRIP_ROOMS, TRIPS
+from cardline.petdefense import FORTS, LANES, MONSTERS, REGIONS, SURV_LANES, SURVIVAL, species
 from cardline.petshop import TOP
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -340,6 +340,31 @@ def test_every_expedition_room_is_painted_and_playable():
     assert "ripas" in ways and "oco" in [how for *_, how in pack["rooms"]["oco"]["front"]]  # as tábuas cedem, e o tronco o esconde
     assert set(re.findall(r"petRooms\.bit\(\w+, '([\w-]+)'", code)) <= set(pack["bits"]["rects"])
     assert "Object.assign(PET_FLOOR" not in code  # a faixa da sala entra por `zone`: o chão só tem leitura, e escrever nele parava a cena
+
+
+def test_every_monster_is_a_painting_with_five_poses_and_a_blow():
+    """Cada espécie que a defesa manda tem o desenho dela, o jeito de andar e o golpe. A cor do elemento acha a pintura."""
+    pack, code = packs()["monstros"], (WEB / "petmonsters.js").read_text()
+    beasts, blows, moves = pack["bichos"], pack["golpes"], code.split("const MOVES = {")[1].split("\n  };")[0]
+    kinds = {place: [k for k, m in MONSTERS.items() if m.get("region") == (place if place in REGIONS else None)] for place in SURVIVAL}
+    due = {species(place, kind) for place, own in kinds.items() for kind in own + ["cogumelinho"] * ("cogumelo" in own)}
+    assert set(beasts) == due | {"mumiazinha"}  # a cria da Múmia só existe na página
+    sheds = set(re.findall(r"^    (\w+)\(c, ", code.split("const SHED = {")[1].split("\n  };")[0], re.M))
+    for key, beast in beasts.items():
+        sheet = pack_sheet(pack["atlas"][beast["f"]])
+        poses = [sheet.crop((x, y, x + w, y + h)) for x, y, w, h, *_ in beast["q"]]
+        assert len({im.tobytes() for im in poses}) == 5, f"{key}: cada pose é um desenho"
+        assert beast["anda"] in {"pulo", "patas", "pes", "rasteja", "flutua", "voa"} and beast["peca"] in blows, key
+        assert re.search(rf"^    {beast['golpe']}: ", moves, re.M) and beast.get("solta", "brasa") in sheds, key
+        assert bool(beast.get("tiro")) == (beast["golpe"] in ("cuspe", "magia")), f"{key}: quem ataca de longe solta o tiro"
+        assert 11 <= beast["largo"] <= 31 and 13 <= beast["alto"] <= 26, key
+        big = beast["g"][0][2] / beast["q"][0][2]
+        assert 1.2 < big < 1.45, f"{key}: o gigante cresce 1,3"
+        art = np.array(poses[0])
+        inks = {bytes(ink).hex() for ink in np.unique(art[art[..., 3] > 0][:, :3], axis=0)}
+        assert inks & set(beast["cor"]), f"{key}: a cor que troca com o elemento não está na pintura"
+    for name, blow in blows.items():
+        assert len(blow["q"]) == 4 and blow.get("el", "folha") in ELEMENTS, name
 
 
 def test_the_packs_come_from_the_recipes(tmp_path):

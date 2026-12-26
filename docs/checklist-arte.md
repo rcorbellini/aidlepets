@@ -2,13 +2,13 @@
 
 **Dentro** indica que há prova do mínimo. **Fora** indica uma lacuna conhecida. **Conferir** reserva o item sem prova suficiente ou sem régua própria. Só marque a caixa depois da revisão. A caixa mede a régua mínima, não a aprovação final de estilo.
 
-Em cenários, “Dentro” mede interação e profundidade. O acabamento segue o tom de Eastward e tem avaliação própria na [revisão dos cenários](revisao-cenarios/README.md): o Bosque está aprovado, e os outros 16 esperam o aval do dono. Para cada rodada registre o material, a lacuna, a prova e a revisão. Atualize a avaliação em `scripts/arte_checklist.py` e rode `uv run python scripts/arte_checklist.py`. O teste confere a lista contra os catálogos.
+Em cenários, “Dentro” mede interação e profundidade. O acabamento segue o tom de Eastward e tem avaliação própria na [revisão dos cenários](revisao-cenarios/README.md): o Bosque foi o piloto, e o dono juntou os 17 em 25/12/2026. Para cada rodada registre o material, a lacuna, a prova e a revisão. Atualize a avaliação em `scripts/arte_checklist.py` e rode `uv run python scripts/arte_checklist.py`. O teste confere a lista contra os catálogos.
 
 | Grupo | Dentro | Fora | Conferir | Total |
 | --- | ---: | ---: | ---: | ---: |
 | Cenários | 16 | 1 | 0 | 17 |
 | Pets | 0 | 63 | 1 | 64 |
-| Monstrinhos | 0 | 73 | 0 | 73 |
+| Monstrinhos | 74 | 0 | 0 | 74 |
 | Chefões | 0 | 0 | 13 | 13 |
 | Personagens de apoio | 0 | 0 | 5 | 5 |
 
@@ -105,81 +105,82 @@ Em cenários, “Dentro” mede interação e profundidade. O acabamento segue o
 
 ## Monstrinhos
 
-[Régua](monstrinhos-producao.md) · falta validar um kit de seis clipes, 25 poses e uma leva nos dois sentidos para cada espécie abaixo. O Forte reutiliza a base. As crias entram separadamente.
+[Régua](monstrinhos-producao.md) · cinco poses, o gigante com o pixel do mesmo tamanho, a cor em cada elemento e o ataque à vista no segundo do dano. O Forte usa os da Praça. Pintados de novo em 25/12/2026: o estilo espera o aval do dono.
 
-- [ ] **Praça · Gosma** · `gosma` · Fora — Preservar o estudo da Praça e comprimir e saltar.
-- [ ] **Praça · Morcego** · `morcego` · Fora — Preservar o estudo da Praça e alternar asas e planeio.
-- [ ] **Praça · Besouro** · `besouro` · Fora — Preservar o estudo da Praça e mostrar o peso da defesa.
-- [ ] **Praça · Assombração** · `fantasma` · Fora — distinguir esquiva de dano.
-- [ ] **Praça · Cogumelo** · `cogumelo` · Fora — separar o corpo das crias.
-- [ ] **Praça · Lesma de cristal** · `lesma` · Fora — alongar e recuperar.
-- [ ] **Praça · Curandeira** · `curandeira` · Fora — separar emissão e cura.
-- [ ] **Praça · Tatu-escudo** · `tatu` · Fora — separar proteção e carapaça.
-- [ ] **Praça · Cogumelinho** · `cogumelinho` · Fora — mostrar a divisão e a primeira passada.
-- [ ] **Vulcão · Magmazinho** · `vulcao.gosma` · Fora — comprimir e saltar.
-- [ ] **Vulcão · Morcego-de-cinza** · `vulcao.morcego` · Fora — alternar asas e planeio.
-- [ ] **Vulcão · Besouro-de-obsidiana** · `vulcao.besouro` · Fora — mostrar o peso da defesa.
-- [ ] **Vulcão · Fumarola** · `vulcao.fantasma` · Fora — distinguir esquiva de dano.
-- [ ] **Vulcão · Cogumelo-de-cinza** · `vulcao.cogumelo` · Fora — separar o corpo das crias.
-- [ ] **Vulcão · Lesma-de-magma** · `vulcao.lesma` · Fora — alongar e recuperar.
-- [ ] **Vulcão · Salamandra** · `vulcao.curandeira` · Fora — separar emissão e cura.
-- [ ] **Vulcão · Tatu-de-basalto** · `vulcao.tatu` · Fora — separar proteção e carapaça.
-- [ ] **Vulcão · Cinzinha** · `vulcao.cogumelinho` · Fora — mostrar a divisão e a primeira passada.
-- [ ] **Praia · Água-viva** · `praia.gosma` · Fora — comprimir e saltar.
-- [ ] **Praia · Gaivota-brava** · `praia.morcego` · Fora — alternar asas e planeio.
-- [ ] **Praia · Caranguejo** · `praia.besouro` · Fora — [Piloto](monstrinhos-producao.md). Comparar duas silhuetas e montar o kit de pinças.
-- [ ] **Praia · Espuma** · `praia.fantasma` · Fora — distinguir esquiva de dano.
-- [ ] **Praia · Anêmona** · `praia.cogumelo` · Fora — separar o corpo das crias.
-- [ ] **Praia · Caramujo-do-mar** · `praia.lesma` · Fora — alongar e recuperar.
-- [ ] **Praia · Sereinha** · `praia.curandeira` · Fora — separar emissão e cura.
-- [ ] **Praia · Tartaruga** · `praia.tatu` · Fora — separar proteção e carapaça.
-- [ ] **Praia · Anemoninha** · `praia.cogumelinho` · Fora — mostrar a divisão e a primeira passada.
-- [ ] **Bosque · Musguinho** · `bosque.gosma` · Fora — comprimir e saltar.
-- [ ] **Bosque · Mariposa** · `bosque.morcego` · Fora — alternar asas e planeio.
-- [ ] **Bosque · Joaninha** · `bosque.besouro` · Fora — mostrar o peso da defesa.
-- [ ] **Bosque · Vagalume** · `bosque.fantasma` · Fora — distinguir esquiva de dano.
-- [ ] **Bosque · Cogumelo-pintado** · `bosque.cogumelo` · Fora — separar o corpo das crias.
-- [ ] **Bosque · Lesma-de-folha** · `bosque.lesma` · Fora — alongar e recuperar.
-- [ ] **Bosque · Dríade** · `bosque.curandeira` · Fora — separar emissão e cura.
-- [ ] **Bosque · Ouriço** · `bosque.tatu` · Fora — separar proteção e carapaça.
-- [ ] **Bosque · Pintadinho** · `bosque.cogumelinho` · Fora — mostrar a divisão e a primeira passada.
-- [ ] **Pico · Floco** · `pico.gosma` · Fora — comprimir e saltar.
-- [ ] **Pico · Coruja-das-neves** · `pico.morcego` · Fora — alternar asas e planeio.
-- [ ] **Pico · Besouro-de-gelo** · `pico.besouro` · Fora — mostrar o peso da defesa.
-- [ ] **Pico · Nevasca** · `pico.fantasma` · Fora — distinguir esquiva de dano.
-- [ ] **Pico · Cogumelo-de-gelo** · `pico.cogumelo` · Fora — separar o corpo das crias.
-- [ ] **Pico · Lesma-de-geada** · `pico.lesma` · Fora — alongar e recuperar.
-- [ ] **Pico · Fada-do-gelo** · `pico.curandeira` · Fora — separar emissão e cura.
-- [ ] **Pico · Iéti-mirim** · `pico.tatu` · Fora — separar proteção e carapaça.
-- [ ] **Pico · Geadinha** · `pico.cogumelinho` · Fora — mostrar a divisão e a primeira passada.
-- [ ] **Gruta · Gosma-de-cristal** · `gruta.gosma` · Fora — comprimir e saltar.
-- [ ] **Gruta · Morcego-cego** · `gruta.morcego` · Fora — alternar asas e planeio.
-- [ ] **Gruta · Besouro-ametista** · `gruta.besouro` · Fora — mostrar o peso da defesa.
-- [ ] **Gruta · Eco** · `gruta.fantasma` · Fora — distinguir esquiva de dano.
-- [ ] **Gruta · Cogumelo-brilhante** · `gruta.cogumelo` · Fora — separar o corpo das crias.
-- [ ] **Gruta · Lesma-de-cristal** · `gruta.lesma` · Fora — alongar e recuperar.
-- [ ] **Gruta · Fada-luz** · `gruta.curandeira` · Fora — separar emissão e cura.
-- [ ] **Gruta · Tatu-de-quartzo** · `gruta.tatu` · Fora — separar proteção e carapaça.
-- [ ] **Gruta · Brilhinho** · `gruta.cogumelinho` · Fora — mostrar a divisão e a primeira passada.
-- [ ] **Pedreira · Gosma-de-barro** · `pedreira.gosma` · Fora — comprimir e saltar.
-- [ ] **Pedreira · Morcego-mineiro** · `pedreira.morcego` · Fora — alternar asas e planeio.
-- [ ] **Pedreira · Besouro-escavador** · `pedreira.besouro` · Fora — mostrar o peso da defesa.
-- [ ] **Pedreira · Poeirinha** · `pedreira.fantasma` · Fora — distinguir esquiva de dano.
-- [ ] **Pedreira · Cogumelo-de-pedra** · `pedreira.cogumelo` · Fora — separar o corpo das crias.
-- [ ] **Pedreira · Lesma-de-areia** · `pedreira.lesma` · Fora — alongar e recuperar.
-- [ ] **Pedreira · Toupeira-curandeira** · `pedreira.curandeira` · Fora — separar emissão e cura.
-- [ ] **Pedreira · Tatu-mineiro** · `pedreira.tatu` · Fora — separar proteção e carapaça.
-- [ ] **Pedreira · Pedrinha** · `pedreira.cogumelinho` · Fora — mostrar a divisão e a primeira passada.
-- [ ] **Pântano · Sapo-saltador** · `sapo` · Fora — mostrar Pula de um lado para o outro: desvia de um golpe em quatro.
-- [ ] **Pântano · Vagalume** · `vagalume` · Fora — mostrar Voa (a lentidão não pega) e a luz dele cura de leve quem está perto.
-- [ ] **Geleira · Pinguim** · `pinguim` · Fora — mostrar Desliza de barriga, rápido, e a pele grossa segura parte do golpe.
-- [ ] **Geleira · Iéti** · `yeti` · Fora — mostrar Grande e lento, fecha as feridas com o tempo (menos queimando).
-- [ ] **Dunas · Escaravelho** · `escaravelho` · Fora — mostrar A casca segura mais da metade do golpe e protege um pouco os vizinhos.
-- [ ] **Dunas · Múmia** · `mumia` · Fora — mostrar Fecha as feridas (menos queimando) e, quando cai, as faixas viram dois pequenos.
-- [ ] **Cidadela do céu · Harpia** · `harpia` · Fora — mostrar A mais rápida de todas: voa e às vezes desvia.
-- [ ] **Cidadela do céu · Nuvenzinha** · `nuvenzinha` · Fora — mostrar Voa e chove cura em quem passa perto dela.
-- [ ] **Abismo · Sombra-viva** · `sombraviva` · Fora — mostrar Some e aparece: desvia de um golpe em três; o poder não erra.
-- [ ] **Abismo · Devorador** · `devorador` · Fora — mostrar Enorme, de casca dura, e fecha as feridas com o tempo.
+- [x] **Praça · Gosma** · `gosma` · Dentro — Anda aos pulos, ataca de bote, com o respingo no alvo.
+- [x] **Praça · Morcego** · `morcego` · Dentro — Anda voando, ataca de mergulho, com a mordida no alvo.
+- [x] **Praça · Besouro** · `besouro` · Dentro — Anda nas patas, ataca de carga, com a mordida no alvo.
+- [x] **Praça · Assombração** · `fantasma` · Dentro — Anda flutuando, agarra, com o som no alvo.
+- [x] **Praça · Cogumelo** · `cogumelo` · Dentro — Anda em pé, ataca de cabeçada, com os esporos no alvo.
+- [x] **Praça · Lesma de cristal** · `lesma` · Dentro — Anda rastejando, cospe de longe, com o respingo no alvo.
+- [x] **Praça · Curandeira** · `curandeira` · Dentro — Anda em pé, solta a magia de longe, com a luz no alvo.
+- [x] **Praça · Tatu-escudo** · `tatu` · Dentro — Anda nas patas, ataca rolando, com a pancada no alvo.
+- [x] **Praça · Cogumelinho** · `cogumelinho` · Dentro — Anda aos pulos, ataca de cabeçada, com os esporos no alvo.
+- [x] **Vulcão · Magmazinho** · `vulcao.gosma` · Dentro — Anda aos pulos, ataca de bote, com o fogo no alvo.
+- [x] **Vulcão · Morcego-de-cinza** · `vulcao.morcego` · Dentro — Anda voando, ataca de mergulho, com a mordida no alvo.
+- [x] **Vulcão · Besouro-de-obsidiana** · `vulcao.besouro` · Dentro — Anda nas patas, ataca de carga, com a pancada no alvo.
+- [x] **Vulcão · Fumarola** · `vulcao.fantasma` · Dentro — Anda flutuando, agarra, com o fogo no alvo.
+- [x] **Vulcão · Cogumelo-de-cinza** · `vulcao.cogumelo` · Dentro — Anda em pé, ataca de cabeçada, com o fogo no alvo.
+- [x] **Vulcão · Lesma-de-magma** · `vulcao.lesma` · Dentro — Anda rastejando, cospe de longe, com o fogo no alvo.
+- [x] **Vulcão · Salamandra** · `vulcao.curandeira` · Dentro — Anda em pé, solta a magia de longe, com o fogo no alvo.
+- [x] **Vulcão · Tatu-de-basalto** · `vulcao.tatu` · Dentro — Anda nas patas, ataca rolando, com a pancada no alvo.
+- [x] **Vulcão · Cinzinha** · `vulcao.cogumelinho` · Dentro — Anda aos pulos, ataca de cabeçada, com o fogo no alvo.
+- [x] **Praia · Água-viva** · `praia.gosma` · Dentro — Anda flutuando, agarra, com o choque no alvo.
+- [x] **Praia · Gaivota-brava** · `praia.morcego` · Dentro — Anda voando, ataca de mergulho, com a pancada no alvo.
+- [x] **Praia · Caranguejo** · `praia.besouro` · Dentro — Anda nas patas, ataca de garra, com a pancada no alvo.
+- [x] **Praia · Espuma** · `praia.fantasma` · Dentro — Anda flutuando, agarra, com a água no alvo.
+- [x] **Praia · Anêmona** · `praia.cogumelo` · Dentro — Anda em pé, ataca de garra, com a garra no alvo.
+- [x] **Praia · Caramujo-do-mar** · `praia.lesma` · Dentro — Anda rastejando, cospe de longe, com a água no alvo.
+- [x] **Praia · Sereinha** · `praia.curandeira` · Dentro — Anda aos pulos, solta a magia de longe, com o som no alvo.
+- [x] **Praia · Tartaruga** · `praia.tatu` · Dentro — Anda nas patas, ataca rolando, com a pancada no alvo.
+- [x] **Praia · Anemoninha** · `praia.cogumelinho` · Dentro — Anda aos pulos, ataca de cabeçada, com a pancada no alvo.
+- [x] **Bosque · Musguinho** · `bosque.gosma` · Dentro — Anda aos pulos, ataca de bote, com a mordida no alvo.
+- [x] **Bosque · Mariposa** · `bosque.morcego` · Dentro — Anda voando, ataca de mergulho, com os esporos no alvo.
+- [x] **Bosque · Joaninha** · `bosque.besouro` · Dentro — Anda nas patas, ataca de carga, com a pancada no alvo.
+- [x] **Bosque · Vagalume** · `bosque.fantasma` · Dentro — Anda voando, agarra, com a luz no alvo.
+- [x] **Bosque · Cogumelo-pintado** · `bosque.cogumelo` · Dentro — Anda em pé, ataca de cabeçada, com os esporos no alvo.
+- [x] **Bosque · Lesma-de-folha** · `bosque.lesma` · Dentro — Anda rastejando, cospe de longe, com as folhas no alvo.
+- [x] **Bosque · Dríade** · `bosque.curandeira` · Dentro — Anda em pé, solta a magia de longe, com as folhas no alvo.
+- [x] **Bosque · Ouriço** · `bosque.tatu` · Dentro — Anda nas patas, ataca rolando, com a pancada no alvo.
+- [x] **Bosque · Pintadinho** · `bosque.cogumelinho` · Dentro — Anda aos pulos, ataca de cabeçada, com os esporos no alvo.
+- [x] **Pico · Floco** · `pico.gosma` · Dentro — Anda aos pulos, ataca de bote, com o choque no alvo.
+- [x] **Pico · Coruja-das-neves** · `pico.morcego` · Dentro — Anda voando, ataca de mergulho, com a garra no alvo.
+- [x] **Pico · Besouro-de-gelo** · `pico.besouro` · Dentro — Anda nas patas, ataca de carga, com o choque no alvo.
+- [x] **Pico · Nevasca** · `pico.fantasma` · Dentro — Anda flutuando, ataca de garra, com o gelo no alvo.
+- [x] **Pico · Cogumelo-de-gelo** · `pico.cogumelo` · Dentro — Anda em pé, ataca de cabeçada, com o gelo no alvo.
+- [x] **Pico · Lesma-de-geada** · `pico.lesma` · Dentro — Anda rastejando, cospe de longe, com o choque no alvo.
+- [x] **Pico · Fada-do-gelo** · `pico.curandeira` · Dentro — Anda voando, solta a magia de longe, com o choque no alvo.
+- [x] **Pico · Iéti-mirim** · `pico.tatu` · Dentro — Anda em pé, ataca de carga, com a pancada no alvo.
+- [x] **Pico · Geadinha** · `pico.cogumelinho` · Dentro — Anda aos pulos, ataca de cabeçada, com o gelo no alvo.
+- [x] **Gruta · Gosma-de-cristal** · `gruta.gosma` · Dentro — Anda aos pulos, ataca de bote, com a mordida no alvo.
+- [x] **Gruta · Morcego-cego** · `gruta.morcego` · Dentro — Anda voando, ataca de mergulho, com o som no alvo.
+- [x] **Gruta · Besouro-ametista** · `gruta.besouro` · Dentro — Anda nas patas, ataca de carga, com a pancada no alvo.
+- [x] **Gruta · Eco** · `gruta.fantasma` · Dentro — Anda flutuando, agarra, com o som no alvo.
+- [x] **Gruta · Cogumelo-brilhante** · `gruta.cogumelo` · Dentro — Anda em pé, ataca de cabeçada, com os esporos no alvo.
+- [x] **Gruta · Lesma-de-cristal** · `gruta.lesma` · Dentro — Anda rastejando, cospe de longe, com o gelo no alvo.
+- [x] **Gruta · Fada-luz** · `gruta.curandeira` · Dentro — Anda voando, solta a magia de longe, com a luz no alvo.
+- [x] **Gruta · Tatu-de-quartzo** · `gruta.tatu` · Dentro — Anda nas patas, ataca rolando, com a pancada no alvo.
+- [x] **Gruta · Brilhinho** · `gruta.cogumelinho` · Dentro — Anda aos pulos, ataca de cabeçada, com os esporos no alvo.
+- [x] **Pedreira · Gosma-de-barro** · `pedreira.gosma` · Dentro — Anda aos pulos, ataca de bote, com o respingo no alvo.
+- [x] **Pedreira · Morcego-mineiro** · `pedreira.morcego` · Dentro — Anda voando, ataca de mergulho, com a pancada no alvo.
+- [x] **Pedreira · Besouro-escavador** · `pedreira.besouro` · Dentro — Anda nas patas, ataca de carga, com a pancada no alvo.
+- [x] **Pedreira · Poeirinha** · `pedreira.fantasma` · Dentro — Anda flutuando, agarra, com a poeira no alvo.
+- [x] **Pedreira · Cogumelo-de-pedra** · `pedreira.cogumelo` · Dentro — Anda em pé, ataca de cabeçada, com a pancada no alvo.
+- [x] **Pedreira · Lesma-de-areia** · `pedreira.lesma` · Dentro — Anda rastejando, cospe de longe, com a poeira no alvo.
+- [x] **Pedreira · Toupeira-curandeira** · `pedreira.curandeira` · Dentro — Anda em pé, solta a magia de longe, com o respingo no alvo.
+- [x] **Pedreira · Tatu-mineiro** · `pedreira.tatu` · Dentro — Anda nas patas, ataca rolando, com a pancada no alvo.
+- [x] **Pedreira · Pedrinha** · `pedreira.cogumelinho` · Dentro — Anda aos pulos, ataca de cabeçada, com a pancada no alvo.
+- [x] **Pântano · Sapo-saltador** · `sapo` · Dentro — Anda aos pulos, ataca de bote, com a pancada no alvo.
+- [x] **Pântano · Vagalume** · `vagalume` · Dentro — Anda voando, agarra, com a luz no alvo.
+- [x] **Geleira · Pinguim** · `pinguim` · Dentro — Anda em pé, ataca de carga, com a pancada no alvo.
+- [x] **Geleira · Iéti** · `yeti` · Dentro — Anda nas patas, ataca de garra, com a pancada no alvo.
+- [x] **Dunas · Escaravelho** · `escaravelho` · Dentro — Anda nas patas, ataca de carga, com a pancada no alvo.
+- [x] **Dunas · Múmia** · `mumia` · Dentro — Anda nas patas, ataca de bote, com a mordida no alvo.
+- [x] **Dunas · Mumiazinha** · `mumiazinha` · Dentro — Anda aos pulos, ataca de cabeçada, com a poeira no alvo.
+- [x] **Cidadela do céu · Harpia** · `harpia` · Dentro — Anda voando, ataca de mergulho, com a garra no alvo.
+- [x] **Cidadela do céu · Nuvenzinha** · `nuvenzinha` · Dentro — Anda flutuando, solta a magia de longe, com o choque no alvo.
+- [x] **Abismo · Sombra-viva** · `sombraviva` · Dentro — Anda rastejando, ataca de garra, com a garra no alvo.
+- [x] **Abismo · Devorador** · `devorador` · Dentro — Anda em pé, ataca de bote, com a mordida no alvo.
 
 ## Chefões
 
