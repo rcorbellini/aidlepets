@@ -79,6 +79,9 @@ export function createModal({ content, onClick }) {
   const key = (text, type) => Object.assign(document.createElement('button'), { textContent: text, onclick: () => onClick({ type }) })
   return { show(on) { box.hidden = !on; box.replaceChildren(content, document.createElement('br'), key('Não', 0), key('Sim', MODAL_CONFIRM)) } }
 }
+// o disco do relógio, para a caixa-preta da abertura
+export const readFileSync = ({ path }) => localStorage.getItem(path) || undefined
+export const writeFileSync = ({ path, data }) => localStorage.setItem(path, data)
 export const setPageBrightTime = () => 0
 export const setWakeUpRelaunch = () => {}
 

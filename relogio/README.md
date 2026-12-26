@@ -63,4 +63,5 @@ npm run build                                   # o pacote, em dist/
   habilidades da build (o Meteoro e as outras) também não.
 - Com o chefão longe, ele sai do quadro: a tela segue o bichinho.
 - A roupa e os itens não aparecem no bichinho das espécies ilustradas, e só elas viram de lado ao andar.
+- **O relógio reiniciou ao abrir?** Abra de novo: a caixa-preta (`lib/trail.js`) pula a etapa em que ele caiu e diz qual foi, na placa de baixo.
 - O `appId` do `app.json` é de teste. Para publicar na loja da Zepp, troque pelo que o console der.
