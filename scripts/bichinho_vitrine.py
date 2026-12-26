@@ -19,10 +19,13 @@ inteiro de cada uma em 48 quadros (os modos de 6 s ficam comprimidos), com quem 
 A parte golpes tira, de cada chefão, a folha e o GIF do golpe dele (`PET_BOSS_MOVES`), da carga ao estouro, no tamanho do
 covil e no da Reunião: `golpe-<chefão>.png` e `.gif`.
 
-As partes: cenas, salas (as salas das expedições, cada uma nas três variantes, sem ele), monstros, especies, chefoes, rainha (a Rainha das Doze com cada uma das 11 cabeças na frente, nas três fases), coisas, rancho, comidas, itens (os berrantes e o bilhete da encomenda), equipamento, icones, mapas, barracas (cada barraca da
-feira nos níveis de 1 a 10, lado a lado) e obra (os quadros da animação de quando a barraca sobe). A cena sai sem os
-bichinhos, o tempo e a noite: é o cenário parado, do jeito que a página guarda. O PNG se olha com a ferramenta de
-leitura.
+As partes: cenas, salas (as salas das expedições, cada uma nas três variantes, sem ele), monstros (as cinco poses de cada
+espécie, na cor da pintura), especies (cada uma nos seis elementos), jeitos (a comum, a gigante e a blindada), pecas (os
+golpes que estouram no alvo, em quatro quadros), chefoes, rainha (a Rainha das Doze com cada uma das 11 cabeças na frente,
+nas três fases), coisas, rancho, comidas, itens (os berrantes e o bilhete da encomenda), equipamento, icones, mapas,
+barracas (cada barraca da feira nos níveis de 1 a 10, lado a lado) e obra (os quadros da animação de quando a barraca
+sobe). A cena sai sem os bichinhos, o tempo e a noite: é o cenário parado, do jeito que a página guarda. O PNG se olha com a
+ferramenta de leitura.
 """
 
 from __future__ import annotations
@@ -42,7 +45,7 @@ from qa_shots import COOKIE, session  # noqa: E402
 
 from cardline import petunique  # noqa: E402
 
-PARTS = ("cenas", "salas", "monstros", "especies", "chefoes", "rainha", "coisas", "rancho", "comidas", "equipamento", "unicos", "itens", "icones", "mapas", "barracas", "obra",
+PARTS = ("cenas", "salas", "monstros", "especies", "jeitos", "pecas", "chefoes", "rainha", "coisas", "rancho", "comidas", "equipamento", "unicos", "itens", "icones", "mapas", "barracas", "obra",
          "poderes", "combos", "rastros", "emvolta", "golpes", "habilidades")
 GOLPE_F = 44  # o golpe de cada chefão: 44 quadros a 24 por segundo, do começo da carga em diante
 GOLPE_KEYS = (0, 4, 8, 11, 14, 16, 18, 20, 23, 27, 32, 40)  # os quadros da folha: a carga, a entrega, o acerto e o que fica
@@ -126,8 +129,13 @@ async ([part, W, fundo, uniq]) => {
     await ready(() => petRooms.ready(type));
     for (let v = 0; v < 3; v++) add(`${to}.${type} ${v}`, () => petTripStill(to, type, v, W, PET_TRIP_SEA.has(type) ? 1 + ((v + types.indexOf(type)) % 4) : 0));
   }
-  if (part === 'monstros') for (const kind of Object.keys(PET_MON)) for (const el of els) add(`${kind} ${el}`, () => petMonster(kind, el, '', 0));
-  if (part === 'especies') for (const [place, kinds] of Object.entries(PET_SKINS)) for (const kind of Object.keys(kinds)) add(`${place}.${kind}`, () => petMonster(kind, 'rocha', '', 0, `${place}.${kind}`));
+  const mob = (key, el, o) => { const c = mk(120, 100), x = c.getContext('2d'); x.scale(2, 2); x.imageSmoothingEnabled = false; petMobs.shadow(x, 30, 44, petMobs.size(key, o?.mod)[0] * .4); petMobs.draw(x, key, el, 30, 44, o); return c; };
+  if (['monstros', 'especies', 'jeitos', 'pecas', 'poderes', 'combos'].includes(part)) for (const name of Object.keys(PET_PACKS.monstros.atlas)) await ready(() => petMobs.sheet(name));
+  if (part === 'monstros') for (const key of Object.keys(petMobs.bichos)) ['parado', 'passo', 'prepara', 'ataca', 'apanha'].forEach((name, pose) => add(`${key} ${name}`, () => mob(key, null, { pose })));
+  if (part === 'especies') for (const key of Object.keys(petMobs.bichos)) for (const el of els) add(`${key} ${el}`, () => mob(key, el));
+  if (part === 'jeitos') for (const key of Object.keys(petMobs.bichos)) for (const mod of [null, 'gigante', 'blindado']) add(`${key} ${mod || 'comum'}`, () => mob(key, null, { mod }));
+  if (part === 'pecas') for (const [name, g] of Object.entries(PET_PACKS.monstros.golpes)) for (const el of g.el ? els : [null]) for (let i = 0; i < 4; i++) add(`${name} ${el || ''} ${i}`, () => {
+    const c = mk(80, 72), x = c.getContext('2d'); x.scale(2, 2); x.imageSmoothingEnabled = false; petMobs.piece(x, name, el, i, 20, 18); return c; });
   if (part === 'chefoes') for (const key of Object.keys(PET_BOSS_ART)) add(key, () => petBossCv(key, 1, 0, 1, 1, false, false, 0));
   if (part === 'rainha') PET_QUEEN_FORMS.forEach((key, i) => {  // a Rainha das Doze com cada cabeça na frente, nas três fases (a de trás cansada a partir da 2), no tamanho do evento
     const next = [PET_QUEEN_FORMS[(i + 1) % 11], PET_QUEEN_FORMS[(i + 2) % 11]];
@@ -212,7 +220,7 @@ async ([part, W, fundo, uniq]) => {
       const night = fundo === 'escuro';  // de noite: o céu e o chão escuros, onde a luz do efeito aparece
       if (night) { x.fillStyle = '#141626'; x.fillRect(0, 0, 120, 62); }
       x.fillStyle = night ? '#2a3a2a' : '#5f8a3e'; x.fillRect(0, 62, 120, 38); x.fillStyle = night ? '#34463a' : '#6f9c48'; x.fillRect(0, 62, 120, 2);
-      x.drawImage(petMonster('gosma', 'rocha', '', 0), 60 - 30 - 14, 84 - 26); x.drawImage(petMonster('gosma', 'rocha', '', 0), 60 + 28 - 14, 80 - 26);
+      x.imageSmoothingEnabled = false; petMobs.draw(x, 'gosma', 'rocha', 30, 84); petMobs.draw(x, 'gosma', 'rocha', 88, 80, { dir: -1 });
       if (part === 'poderes') petPowerFx(e1)(x, 60, 84, k / (F - 1), k / 3 | 0, 1, null, e1 === 'raio' ? [[88, 80]] : []);
       else petComboFx(x, 60, 84, k / (F - 1), k / 3 | 0, e1, e2, 1.3);
       return c;
@@ -222,7 +230,7 @@ async ([part, W, fundo, uniq]) => {
 }
 """
 BIG = {"cenas", "mapas", "salas"}  # as partes de desenho largo: poucas por linha
-PAINTED = {"cenas", "mapas", "barracas", "obra"}  # o que vem pintado, no tamanho da pintura (dois pixels em cada unidade da cena)
+PAINTED = {"cenas", "mapas", "barracas", "obra", "monstros", "especies", "jeitos", "pecas"}  # o que vem pintado, no tamanho da pintura (dois pixels em cada unidade da cena)
 GROUNDS = {"neutro": (32, 36, 44), "claro": (244, 244, 244), "grama": (124, 179, 66), "escuro": (12, 14, 20), "feira": (205, 182, 138)}
 STALLS = {"barracas", "obra"}  # as barracas da feira: dez colunas (um nível ou um quadro da obra em cada), no chão da feira
 
@@ -295,8 +303,6 @@ async def run(a) -> None:
         await page.route("**/api/pet", no_snow)
         await page.goto(url + "/")
         await page.wait_for_function("typeof PET_SCENES !== 'undefined'")
-        if "monstros" in parts:
-            await page.wait_for_function("petBesouroAsset()")
         for part in parts:
             got = await page.evaluate(PAINT, [part, a.largura, a.fundo, UNIQ])
             items = []
@@ -323,7 +329,7 @@ async def run(a) -> None:
                 save_anim(items, ANIM[part], out / f"vitrine-{part}{'-noite' if a.fundo == 'escuro' else ''}", a.escala or 3)
                 continue
             scale = a.escala or (1 if part in PAINTED else 2 if part in BIG else 3 if part == "rainha" else 4 if part in ("chefoes", "coisas") else 6 if part in ("comidas", "itens", "equipamento", "icones") else 4)
-            cols = 4 if part in ("unicos", "cenas") else 3 if part in ("salas", "rainha") else 1 if part in BIG else 10 if part in STALLS else 6
+            cols = 4 if part in ("unicos", "cenas") else 3 if part in ("salas", "rainha") else 1 if part in BIG else 10 if part in STALLS or part == "monstros" else 12 if part in ("especies", "jeitos", "pecas") else 6
             ground = GROUNDS["feira" if part in STALLS and a.fundo == "neutro" else a.fundo]
             path = out / f"vitrine-{part}.png"
             compose(items, scale, cols, ground).save(path)

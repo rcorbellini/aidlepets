@@ -80,17 +80,43 @@ SCENES = {
         "[Pátio do Forte](cenas-modulares.md#forte). Árvores, armas e alvos com máscara. Copas, estandartes e lampiões. Treinar, explorar e descansar no banco.",
     ),
 }
-GESTURES = {
-    "gosma": "comprimir e saltar",
-    "morcego": "alternar asas e planeio",
-    "besouro": "mostrar o peso da defesa",
-    "fantasma": "distinguir esquiva de dano",
-    "cogumelo": "separar o corpo das crias",
-    "cogumelinho": "mostrar a divisão e a primeira passada",
-    "lesma": "alongar e recuperar",
-    "curandeira": "separar emissão e cura",
-    "tatu": "separar proteção e carapaça",
+# os monstrinhos são pinturas: o andar, o golpe e a peça de cada um saem da receita que a página lê
+MONSTERS = json.loads((ROOT / "docs/cenas/monstros/receita.json").read_text())["bichos"]
+GAITS = {
+    "pulo": "aos pulos",
+    "patas": "nas patas",
+    "pes": "em pé",
+    "rasteja": "rastejando",
+    "flutua": "flutuando",
+    "voa": "voando",
 }
+BLOWS = {
+    "bote": "ataca de bote",
+    "cabecada": "ataca de cabeçada",
+    "carga": "ataca de carga",
+    "mergulho": "ataca de mergulho",
+    "agarra": "agarra",
+    "garra": "ataca de garra",
+    "rola": "ataca rolando",
+    "cuspe": "cospe de longe",
+    "magia": "solta a magia de longe",
+}
+PIECES = {
+    "mordida": "a mordida",
+    "garra": "a garra",
+    "pancada": "a pancada",
+    "respingo": "o respingo",
+    "agua": "a água",
+    "fogo": "o fogo",
+    "esporos": "os esporos",
+    "choque": "o choque",
+    "gelo": "o gelo",
+    "luz": "a luz",
+    "poeira": "a poeira",
+    "som": "o som",
+    "folhas": "as folhas",
+}
+CHILDREN = {"cogumelo": "cogumelinho", "mumia": "mumiazinha"}
 
 
 def rows():
@@ -142,25 +168,21 @@ def rows():
             for k, m in defense.MONSTERS.items()
             if m.get("region") == (place if place in defense.REGIONS else None)
         ]
-        if "cogumelo" in kinds:
-            kinds.append("cogumelinho")
+        kinds += [CHILDREN[k] for k in kinds if k in CHILDREN]
         for kind in kinds:
             key = defense.species(place, kind)
-            name = "Cogumelinho" if key == "cogumelinho" else defense.species_label(key)
-            note = GESTURES.get(
-                kind,
-                "mostrar " + defense.MONSTERS.get(kind, {}).get("text", "a locomoção"),
-            )
-            if key in ("gosma", "morcego", "besouro"):
-                note = "Preservar o estudo da Praça e " + note
-            if key == "praia.besouro":
-                note = "[Piloto](monstrinhos-producao.md). Comparar duas silhuetas e montar o kit de pinças"
+            child = key in CHILDREN.values()
+            name = key.capitalize() if child else defense.species_label(key)
+            art = MONSTERS.get(key)
+            note = "Falta a pintura."
+            if art:
+                note = f"Anda {GAITS[art['anda']]}, {BLOWS[art['golpe']]}, com {PIECES[art['peca']]} no alvo."
             yield (
                 "Monstrinhos",
                 key,
                 f"{local} · {name}",
-                "Fora",
-                note.rstrip(".") + ".",
+                "Dentro" if art else "Fora",
+                note,
             )
         boss = defense.BOSSES[place]
         yield (
@@ -201,7 +223,7 @@ def render():
 
 **Dentro** indica que há prova do mínimo. **Fora** indica uma lacuna conhecida. **Conferir** reserva o item sem prova suficiente ou sem régua própria. Só marque a caixa depois da revisão. A caixa mede a régua mínima, não a aprovação final de estilo.
 
-Em cenários, “Dentro” mede interação e profundidade. O acabamento segue o tom de Eastward e tem avaliação própria na [revisão dos cenários](revisao-cenarios/README.md): o Bosque está aprovado, e os outros 16 esperam o aval do dono. Para cada rodada registre o material, a lacuna, a prova e a revisão. Atualize a avaliação em `scripts/arte_checklist.py` e rode `uv run python scripts/arte_checklist.py`. O teste confere a lista contra os catálogos.
+Em cenários, “Dentro” mede interação e profundidade. O acabamento segue o tom de Eastward e tem avaliação própria na [revisão dos cenários](revisao-cenarios/README.md): o Bosque foi o piloto, e o dono juntou os 17 em 25/12/2026. Para cada rodada registre o material, a lacuna, a prova e a revisão. Atualize a avaliação em `scripts/arte_checklist.py` e rode `uv run python scripts/arte_checklist.py`. O teste confere a lista contra os catálogos.
 
 | Grupo | Dentro | Fora | Conferir | Total |
 | --- | ---: | ---: | ---: | ---: |"""
@@ -209,7 +231,7 @@ Em cenários, “Dentro” mede interação e profundidade. O acabamento segue o
     groups = {
         "Cenários": "[Régua](cenarios-producao.md) · marco, duas passagens, três ritmos e dois tipos de interação. Duas margens do mesmo banho contam uma vez.",
         "Pets": "[Régua](pets-producao.md) · anatomia separada, quatro idades próprias, seis aparências por idade onde aplicáveis, vinte ações e prova nos dois sentidos. Manifestos medem arquivos, não anatomias. A versão antiga de Dante não é uma segunda espécie.",
-        "Monstrinhos": "[Régua](monstrinhos-producao.md) · falta validar um kit de seis clipes, 25 poses e uma leva nos dois sentidos para cada espécie abaixo. O Forte reutiliza a base. As crias entram separadamente.",
+        "Monstrinhos": "[Régua](monstrinhos-producao.md) · cinco poses, o gigante com o pixel do mesmo tamanho, a cor em cada elemento e o ataque à vista no segundo do dano. O Forte usa os da Praça. Pintados de novo em 25/12/2026: o estilo espera o aval do dono.",
         "Chefões": "Controle à parte. A Reunião reúne os mesmos chefões e precisa de uma prova em conjunto.",
         "Personagens de apoio": "Controle à parte. A equipe da Feira e o treinador têm funções próprias.",
     }

@@ -1,8 +1,8 @@
 # O Morcego, o morceguinho travesso da Praça
 
 A lore e a identidade do Morcego da Praça. O modelo está no `README.md` desta pasta. No código: `petdefense.MONSTERS["morcego"]`
-(a regra), `PET_MON.morcego` (o desenho de hoje) e `PET_EL` (a cor). As espécies dos outros lugares (o Morcego-de-cinza, a
-Gaivota-brava, a Mariposa…) têm a pele delas e não entram aqui.
+(a regra), a linha `morcego` de `docs/cenas/monstros/praca.png` (o desenho) e `PET_MOB_RAMPS` (a cor). As espécies dos outros
+lugares (o Morcego-de-cinza, a Gaivota-brava, a Mariposa…) são outros bichos e ficam no arquivo do lugar delas.
 
 ## O ponto inicial (03/12/2026)
 
@@ -26,23 +26,22 @@ brigar: quer passar rápido, e por isso ninguém o segura.
 | rápido e voa | bate as asas sem parar e passa por cima de tudo |
 | a lentidão não pega | voa por cima do que prende quem anda |
 | pouca vida | é uma bolinha de pelo |
-| o gigante | o adulto: maior, com o tufo lavanda no peito |
+| o gigante | o adulto: o mesmo, maior |
 
-## De onde sai cada parte do desenho (`petMorcegoCria`, 04/12/2026)
+## De onde sai cada parte do desenho (a pintura de 25/12/2026)
 
 | Traço da identidade | No desenho |
 |---|---|
-| a bola de pelo | o corpo redondo com a beira serrilhada e o tufo espetado no alto |
+| a bola de pelo | o corpo redondo e roxo com a beira serrilhada |
 | ouve tudo, curioso | as orelhas enormes, mais altas que a cabeça, com o rosa por dentro |
-| bravo e atrevido | os olhos amarelos grandes com a sobrancelha descendo para o meio, e os dois caninos |
-| rápido | as asas de membrana com o braço, o pulso, a unha e três dedos, a beira em arcos; 4 quadros batendo |
-| o elemento | nas asas (e um pouco no corpo): as chamas na beira (Brasa), os cristais nas pontas (Maré), os ossos de raio (Raio), as asas de folha com a nervura (Folha), a runa em círculo (Sombra), a membrana rosa (Rocha, o "normal" da prancha) |
-| o adulto (o gigante) | o tufo lavanda no peito, com as pontas do pelo para baixo |
+| bravo e atrevido | o olho amarelo com a sobrancelha descendo para o meio, e os caninos |
+| rápido | as asas de membrana rosa com os dedos, que sobem e descem no voo |
+| o ataque | recua no ar, mergulha de boca aberta e morde (`mergulho`, `mordida`) |
+| o elemento | veste o pelo e as asas; o olho amarelo e os caninos ficam |
 
 ## As âncoras (o que não muda sem o dono)
 
-- Ele é o morceguinho da prancha: a bola de pelo, as orelhas enormes, os olhos amarelos bravos, os caninos e as asas
-  que mudam com o elemento.
+- Ele é o morceguinho da prancha: a bola de pelo, as orelhas enormes, os olhos amarelos bravos e os caninos.
 - Nada de capa nem de presas grandes de vampiro.
 
 ## O que mudou
@@ -65,3 +64,6 @@ brigar: quer passar rápido, e por isso ninguém o segura.
   borda), num `petMorcegoCria` novo ligado por `petMonHD`.
 - **04/12/2026:** o Morcego da prancha entrou no jogo (`petMorcegoCria`). As expressões além da brava (rindo, assustado,
   dormindo, apaixonado) ficam para quando a cena tiver o momento delas.
+- **25/12/2026:** pintado no tom dos cenários, com o elenco inteiro. A prancha do dono continua mandando na identidade. O
+  elemento agora é só a cor, do pelo às asas: as peças de cada elemento na asa (a chama, o cristal, a runa) e o tufo do
+  adulto saíram com o desenho feito no canvas (`petMorcegoCria`).

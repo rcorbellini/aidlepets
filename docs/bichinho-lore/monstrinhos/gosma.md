@@ -1,8 +1,8 @@
 # A Gosma, a cria da Gosmatriz
 
 A lore e a identidade da Gosma, o primeiro monstrinho que quem joga encontra. O modelo destes arquivos está no
-`README.md` desta pasta. No código: `petdefense.MONSTERS["gosma"]` (a regra), `PET_MON.gosma` (o desenho de hoje),
-`PET_EL` (a cor) e, para a mãe, `chefoes/gosmatriz.md` (`PET_GOSMA_RAMPS`, `PET_GOSMA_FACE`).
+`README.md` desta pasta. No código: `petdefense.MONSTERS["gosma"]` (a regra), a linha `gosma` de
+`docs/cenas/monstros/praca.png` (o desenho), `PET_MOB_RAMPS` (a cor) e, para a mãe, `chefoes/gosmatriz.md`.
 
 ## O ponto inicial (03/12/2026)
 
@@ -38,22 +38,23 @@ Quando cai, vira poça e escorre de volta para a toca: a matriz guarda tudo, e u
 | a cor do elemento | a cor do que a mãe comeu por último |
 | as crias da Gosmatriz no chefão | são as mesmas gosmas, saindo das bolsas na hora |
 
-## De onde sai cada parte do desenho (a opção A, aprovada e aplicada em 03/12/2026)
+## De onde sai cada parte do desenho (a pintura de 25/12/2026)
 
 | Traço da identidade | No desenho |
 |---|---|
-| a filha da Gosmatriz | a mesma gelatina dela: as rampas de `PET_GOSMA_RAMPS`, a luz que atravessa na borda de baixo e o contorno da mãe |
-| o coração que trouxe da mãe | o caroço turvo por dentro, atrás e embaixo, mais escuro, sem brilho no meio (para não virar um terceiro olho) |
-| mole e translúcida | o corpo um pouco transparente (a pedra da Praça aparece de leve), a poça mais clara e mais transparente embaixo |
-| anda aos pulinhos e deixa rastro | o pulo com antecipação (achata), saída (estica), o ar e a pousada que espalha; a ponta de gel que atrasa no pulo; a gota que fica para trás na poça |
-| teimosa e atrevida | os olhos em três quartos com a pálpebra cortando o alto para o meio, e o sorriso torto de canto com o dentinho |
-| cria, não mãe | menor e mais alta que larga; sem as bolsas (as bolsas são a silhueta da mãe) |
+| a filha da Gosmatriz | a mesma gelatina brilhante dela; as crias que saem no chefão e na Reunião são esta, na cor da pérola da mãe |
+| o coração que trouxe da mãe | o caroço turvo por dentro, atrás, bem mais escuro que o corpo |
+| mole | o corpo baixo e largo que se espalha no chão, com a borda pingando |
+| anda aos pulinhos | sai do chão esticada, com os fios de gel atrás, e pousa espalhada |
+| teimosa e atrevida | o olho cortado pela pálpebra e o meio sorriso de canto |
+| o ataque | achata, salta de boca aberta e estoura num respingo em cima do alvo (`bote`, `respingo`) |
+| cria, não mãe | pequena e sem as bolsas (as bolsas são a silhueta da mãe) |
 
 ## As âncoras (o que não muda sem o dono)
 
 - Ela é a cria da Gosmatriz, da mesma gelatina, com a cor do elemento.
-- A ponta de gel cai para trás e fica baixa. Nunca a gota em pé com a ponta para cima e o sorriso grande: é a cara de um
-  monstrinho famoso de outro jogo.
+- O corpo é baixo e largo, com o caroço à vista. Nunca a gota em pé com a ponta para cima e o sorriso grande: é a cara de
+  um monstrinho famoso de outro jogo.
 - Nada de coroa, chifre ou bolsa nas costas (a coroa copiava jogos famosos; as bolsas são da mãe).
 
 ## O que mudou
@@ -61,3 +62,6 @@ Quando cai, vira poça e escorre de volta para a toca: a matriz guarda tudo, e u
 - **03/12/2026:** a Gosma saiu da bola de frente com o sorriso (1 pixel por unidade) para a cria da Gosmatriz no traço dos
   personagens novos (`petGosmaCria`, a regra na bíblia, seção 2). O dono, entre a opção A (a cria, com a identidade) e a
   B (só o traço novo): "A pode fazer".
+- **25/12/2026:** pintada no tom dos cenários, com o elenco inteiro (o dono, sobre as tentativas anteriores: "não gostei de
+  nenhuma, pode seguir a mesma identidade visual que foi criada"). A identidade ficou: a cria, o caroço, a teimosia. Saíram
+  a ponta de gel caindo para trás e o desenho feito no canvas (`petGosmaCria`).

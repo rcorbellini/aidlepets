@@ -29,7 +29,7 @@ sempre da pintura (376 × 600). O importador e a página dividem por dois.
 
 | Camada | Onde está | Quem usa |
 |---|---|---|
-| **Onde se anda** | o número 1 de `camadas.png`, menos `gap` pixels de folga em volta do que é firme | o passeio, os contatos e as rotas |
+| **Onde se anda** | o número 1 de `camadas.png`, menos `gap` pixels de folga em volta do que é firme | o passeio, os contatos, as rotas e o lugar de cada monstrinho em volta de quem ele ataca |
 | **Nascimento dos monstrinhos** | `spawns.monsters`: o ponto (`at`) e de onde ele sai (`kind`: `mato`, `agua`, `pedra`, `lava`, `neve`, `areia`, `nuvem`, `sombra` ou `portao`) | a entrada de cada um na defesa, com o efeito do lugar de onde sai |
 | **Rota de cada monstrinho** | não se desenha: sai do nascimento, pelo chão livre, até o meio do campo (`routes`, em `scripts/cena_pintada.py`) | o caminho que ele percorre até o Primeiro Ovo |
 | **Nascimento dos bichinhos** | `spawns.pets`, oito pontos no chão livre | onde cada um aparece quando chega ao lugar |

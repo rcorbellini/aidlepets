@@ -247,6 +247,23 @@ Use `--integridade` fora do pico para conferir também as árvores e chaves estr
 O relatório usa SQLite com dbstat e abre só para leitura. Uma leitura demorada pode reter páginas no WAL.
 Para tabelas ou índices novos, suba a versão do esquema. Uma conexão na versão atual já não repassa o DDL.
 
+#### Quem segura a escrita
+
+O resumo de cinco minutos inclui as transações encerradas (`transactions`), as de pelo menos
+100 ms (`held_100ms`), a maior duração (`max_held_ms`), as falhas de disputa (`busy`) e a origem
+da transação em curso (`writer`, `held_ms`). Use os eventos com horário para cruzar uma ocorrência.
+
+- `sqlite_wait` indica onde a operação falhou (`site`) e a transação observada no processo no instante
+  do erro (`writer`). `wait_ms` inclui a execução do comando. Um escritor externo não aparece aqui.
+- `sqlite_slow` indica uma operação de escrita que levou pelo menos 100 ms, incluindo espera.
+- `sqlite_transaction` registra as transações longas e as que chegaram ao fechamento da conexão
+  sem commit ou rollback explícito. O tempo começa ao retornar a primeira escrita ou BEGIN IMMEDIATE.
+  O endereço no código é o módulo, a função e a linha. Não se registra o texto SQL nem seus valores.
+
+O diagnóstico cobre execute, executemany e executescript da conexão do jogo. Não mede comandos de
+cursores avulsos, nem outras aplicações. Os contadores são do processo. Uma falha pode aparecer
+também em sqlite_error e no traceback. Conte uma vez por sqlite_wait.
+
 ### Observação da API por 72 horas
 
 A primeira inicialização fora de `--ensaio` cria `data/observacao-72h.inicio`. A data desse arquivo

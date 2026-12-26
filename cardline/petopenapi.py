@@ -238,9 +238,10 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
                                   "ou a Reunião e o chefão quando estão lá). A rodada é a mesma para todos (`replay_since` é "
                                   "o começo dela), o time é todo mundo no lugar (`team[].anon`: de quem você não vê, sem nome) e "
                                   "`team[].join`/`leave` dizem o segundo em que alguém entrou ou saiu. Nas levas, `room` diz o nível "
-                                  "da sala (`level`: o mais alto entre as contas que não estão no muro), o seu (`mine`), se a sala "
+                                  "da sala (`level`: o mais alto entre as contas que não estão no muro, ou o maior nível se todos estão no muro), o seu (`mine`), se a sala "
                                   "parou no seu muro (`walled`) e quantas contas estão nela (`accounts`): vencendo, toda conta até o "
-                                  "nível da sala sobe um. Na caça, passa com alguém de pé (`replay.lives` > 0) e até "
+                                  "nível da sala sobe um, mesmo com todos no muro. Quem sai ou dorme só avança e recebe o prêmio se voltar à luta antes do "
+                                  "fechamento da rodada. Na caça, passa com alguém de pé (`replay.lives` > 0) e até "
                                   "`replay.survivor_limit` monstros vivos (`replay.leaks`). O limite aumenta com a maior Defesa equipada "
                                   "entre quem está de pé, por faixas, até metade da leva prevista. `replay.survivor_limits` registra "
                                   "[segundo, bichinhos de pé, limite] a cada mudança. `wall.survivor_limit` guarda o limite da tentativa "
@@ -282,7 +283,7 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
     ("POST", "/api/pet/defense/claim"): ("Lugares e defesa", "Resgatar a peça de um marco da defesa",
                                          "Os marcos (2.000, 4.000, 6.000) de um lugar já vencidos e não resgatados."),
     ("POST", "/api/pet/chests/open"): ("Lugares e defesa", "Abrir os baús de um lugar",
-                                       "O prêmio já está no bolso; abrir mostra o que veio e tira o baú do chão. "
+                                       "Os prêmios já estão no bolso. Abrir tira os baús do chão e devolve os prêmios de cada baú separadamente em `chests[]`. "
                                        "Com `chest_id`, abre apenas aquele baú no lugar e só se ele for seu. A Grande Ruptura expõe "
                                        "o resultado em `chests[].ruptura`. A Reunião dos Filhos "
                                        "traz `chests[].contributions`, uma lista de `ReunionContribution` igual à do relato no diário; a arca da Rainha da Reunião "
