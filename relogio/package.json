@@ -7,7 +7,9 @@
   "type": "module",
   "scripts": {
     "test": "node --test test/*.test.js",
+    "prebuild": "node ferramentas/zml.js",
     "build": "npx --yes @zeppos/zeus-cli@1.10.3 build",
+    "prepreview": "node ferramentas/zml.js",
     "preview": "npx --yes @zeppos/zeus-cli@1.10.3 preview"
   },
   "dependencies": {

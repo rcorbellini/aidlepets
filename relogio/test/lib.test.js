@@ -3,9 +3,11 @@ import { test } from 'node:test'
 import { MOUTHS, SHEETS } from '../lib/fx.js'
 import { MAP, PET, WALKS } from '../lib/maps.js'
 import { Service } from '../lib/service.js'
+import { renamed } from '../ferramentas/zml.js'
 import { petRects, RECT_MAX, spriteRects } from '../lib/sprite.js'
 import { cutOf, FOOT, strikesAt } from '../lib/strikes.js'
 import { blowsOf, bossAt, bossPaths, fightPath, pathAt, strollPath } from '../lib/track.js'
+import { OPEN, Trail } from '../lib/trail.js'
 import { when } from '../lib/when.js'
 
 const paint = (rects, w, h) => {
@@ -170,4 +172,28 @@ test('ação fora da lista não sai do celular', async () => {
   for (const params of [{ a: 'fundir', g: '1' }, { a: 'constructor' }, {}]) assert.equal((await service.answer({ method: 'act', params })).ok, false)
   assert.equal((await service.answer({ method: 'api', params: '/api/account' })).ok, false)
   assert.equal(sent.length, 0)
+})
+
+test('o campo `set` da ZML troca de nome, que o compilador do relógio não o aceita', () => {
+  const zml = 'x={set(e){this.set=e}};K=class{set=/* @__PURE__ */ new Set;add(e){this.set.add(e)}remove(e){e?this.set.delete(e):this.set.clear()}};y.set=1'
+  const fixed = 'x={set(e){this.set=e}};K=class{fns=/* @__PURE__ */ new Set;add(e){this.fns.add(e)}remove(e){e?this.fns.delete(e):this.fns.clear()}};y.set=1'
+  assert.equal(renamed(zml), fixed)
+  assert.equal(renamed(fixed), fixed)
+})
+
+test('a etapa que derrubou o relógio é pulada na abertura seguinte, e sair por vontade própria não conta', () => {
+  let file
+  const disk = { read: () => file, write: (t) => { file = t } }
+  const first = new Trail(disk)
+  assert.ok(first.enter('placas') && first.enter('mapa')) // e aqui o relógio reinicia
+  const second = new Trail(disk)
+  assert.equal(second.fell, 'mapa')
+  assert.ok(!second.enter('mapa') && second.enter('placas') && !second.later('golpes')) // o golpe espera a abertura acabar
+  second.settle()
+  assert.ok(second.later('golpes'))
+  second.settle()
+  second.close()
+  const third = new Trail(disk)
+  assert.deepEqual([third.fell, third.skip, third.known('placas'), third.known('golpes')], ['', ['mapa'], true, true])
+  assert.deepEqual([new Trail(disk).fell, new Trail(disk).skip], [OPEN, ['mapa']]) // caiu depois de aberto: nada a pular
 })

@@ -45,6 +45,7 @@ o relógio é mais um programa que joga pelo token. Sem o celular por perto, ele
 | `lib/` | as contas, sem nada do Zepp OS, para rodar nos testes |
 | `assets/`, `lib/maps.js`, `lib/fx.js` | a arte, tirada da página do jogo por `scripts/relogio_arte.py` e, os golpes, por `scripts/relogio_golpes.py`. **Não edite à mão** |
 | `test/` | os testes de `lib/` e a bancada que mostra as telas no navegador (`test/tela/`) |
+| `ferramentas/` | o ajuste da ZML antes de cada `build` e `preview`: sem ele o compilador do relógio para em `invalid property name` |
 
 **Lugar, chefão ou espécie ilustrada nova, ou desenho mudado:** rode `scripts/relogio_arte.py` (o cabeçalho diz como). **Golpe
 novo ou redesenhado:** `scripts/relogio_golpes.py`; os tempos dele ficam em `lib/strikes.js`.
@@ -62,4 +63,5 @@ npm run build                                   # o pacote, em dist/
   habilidades da build (o Meteoro e as outras) também não.
 - Com o chefão longe, ele sai do quadro: a tela segue o bichinho.
 - A roupa e os itens não aparecem no bichinho das espécies ilustradas, e só elas viram de lado ao andar.
+- **O relógio reiniciou ao abrir?** Abra de novo: a caixa-preta (`lib/trail.js`) pula a etapa em que ele caiu e diz qual foi, na placa de baixo.
 - O `appId` do `app.json` é de teste. Para publicar na loja da Zepp, troque pelo que o console der.
