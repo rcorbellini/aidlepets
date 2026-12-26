@@ -183,3 +183,40 @@ def test_panel_reunion_queen_migration_keeps_old_sessions(tmp_path):
         assert con.execute("SELECT queen FROM pet_sessions WHERE id = 1").fetchone()[0] == 1
         db.MIGRATIONS[92](con)
         assert con.execute("SELECT queen FROM pet_sessions WHERE id = 1").fetchone()[0] == 1
+
+
+def test_current_schema_opens_while_another_connection_writes(tmp_path):
+    import sqlite3
+    from cardline import db
+
+    path = tmp_path / "banco.db"
+    writer = db.connect(path)
+    try:
+        writer.execute("BEGIN IMMEDIATE")
+        reader = sqlite3.connect(path, timeout=0)
+        try:
+            db._prepare(reader)
+            assert reader.execute("SELECT flow_src()").fetchone() is not None
+            assert reader.execute("SELECT COUNT(*) FROM sqlite_temp_schema WHERE type='trigger'").fetchone()[0]
+        finally:
+            reader.close()
+    finally:
+        writer.close()
+
+
+def test_sqlite_health_is_read_only(tmp_path, capsys):
+    import json
+    import sqlite3
+    from cardline import db, dbhealth
+
+    path = tmp_path / "banco.db"
+    dbhealth.snapshot(path)
+    assert not path.exists()
+    db.connect(path).close()
+    dbhealth.snapshot(path)
+    dbhealth.failure("agenda", sqlite3.OperationalError("dados privados"))
+    out = capsys.readouterr().err
+    assert "dados privados" not in out
+    health, failure = map(json.loads, out.splitlines()[-2:])
+    assert health["opens"] >= 1 and health["db_bytes"] == path.stat().st_size
+    assert failure["stage"] == "agenda"
