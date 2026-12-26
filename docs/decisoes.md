@@ -3456,6 +3456,9 @@ balancear a recompensa, é evento de Natal curto, pode ser generoso".
 - **O prêmio:** três comidas raras (era uma; o dono, no mesmo dia: "pode fazer ele dar mais comida rara") e, meio a meio, um açaí ou um remédio, para cada conta da sala, também com ela fora. O diário conta.
 - **O nome:** saiu como Grinch e virou Ladrão de Presentes no mesmo dia (o dono: "podemos mudar o nome"), porque Grinch é
   personagem registrado. O desenho sempre foi nosso. Ele é uma das ações da Semana do Natal e volta com ela todo ano, do primeiro dia.
+- **O baú dele** (o dono, no mesmo dia: "não faço a menor ideia se já encontrei e derrotei um ou não"): os sacos iam para o caixote da
+  defesa e só o diário contava. A conta do dono já tinha pego 9 sem perceber. Agora ficam num baú só dele no lugar (`petchest.thief`,
+  `chests.<lugar>.thief.n`), e Eventos conta quantos a conta pegou no Natal (`natal.thief.caught`, em `pet_mats`; o primeiro valor sai do diário).
 - **Ficou de fora:** o "Adeus ano velho", a outra metade da sugestão.
 
 ## O Avatar mais forte na defesa e nos chefões (24/12/2026, pedido do dono)

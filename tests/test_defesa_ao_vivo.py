@@ -201,3 +201,31 @@ def test_the_wall_holds_while_the_strengths_drift_a_little_each_round(world, mon
     walk(con, bia, b, retry + L)
     later = [r["level"] for r in con.execute("SELECT level FROM pet_rounds WHERE place = 'praca' AND at > ? ORDER BY at", (T0 + 13 * L,))]
     assert 40 in later
+
+
+@pytest.mark.parametrize("action", ["descansar", "ir", "acordar"])
+def test_only_accounts_still_in_the_wave_advance_and_earn_xp(world, monkeypatch, action):
+    """A Ana sai no meio. Só recebe se voltar antes do fechamento. A Bia continua defendendo."""
+    con, ana, bia = world
+    rule(monkeypatch, lambda level, pets: True)
+    a = bring(con, ana, "Aninha", "bosque", 5, T0)
+    b = bring(con, bia, "Bibi", "bosque", 3, T0)
+    walk(con, ana, a, T0 + L)
+    walk(con, bia, b, T0 + L)
+    patch_state(con, a, energy=40.0)
+    xp = json.loads(pet.active(con, ana.id)["state"])["xp"]
+    if action == "ir":
+        pet.act(con, ana.id, "ir", "rancho", now=T0 + L + 20)
+    else:
+        pet.act(con, ana.id, "descansar", now=T0 + L + 20)
+        if action == "acordar":
+            pet.act(con, ana.id, "acordar", now=T0 + L + 40)
+    end = T0 + 2 * L
+    assert walk(con, bia, b, end)["level"] == 4
+    walk(con, ana, a, end)
+    back = action == "acordar"
+    assert json.loads(pet.active(con, ana.id)["state"])["xp"] == xp + (pet.XP["defesa"] if back else 0)
+    assert petdefense.load(con, ana.id, "bosque", end)["level"] == 6 + int(back)
+    result = json.loads(con.execute("SELECT result FROM pet_live WHERE place = 'bosque' AND t0 = ?", (T0 + L,)).fetchone()[0])
+    assert (str(ana.id) in result["users"]) == back
+    assert str(a) in result["pets"]
