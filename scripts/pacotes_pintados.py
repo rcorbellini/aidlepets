@@ -7,6 +7,8 @@ salas da expedição. Os lugares seguem em scripts/cena_pintada.py e scripts/imp
     docs/cenas/miniaturas.json   o canto de cada pintura que vira a miniatura do lugar
     docs/cenas/<lugar>/pintura.png   a mancha que a página mostra enquanto a pintura do lugar não chega
     docs/cenas/moitas.png    as moitas do esconde-esconde, de 64 × 48: a verde, a com neve, a de fogo e a seca
+    docs/cenas/monstros/     os monstrinhos das fases: uma folha por lugar, com uma linha por espécie e cinco poses (parado,
+                             andando, preparando, atacando e apanhando), a mesma em tamanho gigante, os golpes e a receita
     docs/cenas/expedicao/    as salas de cada viagem, 480 × 216: a pintura, as camadas do que passa na frente dele e do que se
                              mexe, e a receita. Mais as peças soltas (o barco, a ilha no horizonte, a carta do guardião)
 
@@ -311,11 +313,56 @@ def rooms(web=WEB):
     return {"rooms": out, "bits": {"atlas": save(sheet, "salas", "pecas", web), "rects": {name: rects[name] + at[name] for name in images}}}
 
 
+# -- os monstrinhos das fases --------------------------------------------------------------------------------------------
+
+POSES = 5  # parado, andando, preparando, atacando e apanhando
+
+
+def cells(sheet, size, foot, columns, names):
+    """Cada célula da folha, aparada, e o canto dela a partir do pé."""
+    (w, h), images, at = size, {}, {}
+    if sheet.size != (w * columns, h * len(names)):
+        raise ValueError(f"A folha tem {len(names)} linhas de {columns} células de {w} × {h}, e veio com {sheet.size}.")
+    for row, name in enumerate(names):
+        for i in range(columns):
+            cell = sheet.crop((i * w, row * h, (i + 1) * w, (row + 1) * h))
+            box = cell.getbbox()
+            if not box:
+                raise ValueError(f"A célula {i + 1} de {name} está vazia.")
+            images[f"{name}:{i}"], at[f"{name}:{i}"] = cell.crop(box), [box[0] - foot[0], box[1] - foot[1]]
+    return images, at
+
+
+def mobs(web=WEB):
+    folder = CENAS / "monstros"
+    plan = json.loads((folder / "receita.json").read_text())
+    atlas, beasts = {}, {}
+    for name, keys in plan["folhas"].items():
+        for big, tail in ((False, ""), (True, "-gigante")):
+            size, foot = (plan["celula-g"], plan["pe-g"]) if big else (plan["celula"], plan["pe"])
+            images, at = cells(open_rgba(folder / f"{name}{tail}.png"), size, foot, POSES, keys)
+            sheet, rects = shelf(images, 512)
+            atlas[name + ("-g" if big else "")] = save(sheet, "monstros", name + tail, web)
+            for key in keys:
+                frames = [rects[f"{key}:{i}"] + at[f"{key}:{i}"] for i in range(POSES)]
+                if big:
+                    beasts[key]["g"] = frames
+                else:
+                    beasts[key] = {**plan["bichos"][key], "f": name, "q": frames, "largo": frames[0][2] / 2, "alto": -frames[0][5] / 2}
+    hits = plan.get("golpes")
+    if hits:
+        images, at = cells(open_rgba(folder / "golpes.png"), hits["celula"], hits["meio"], hits["quadros"], list(hits["nomes"]))
+        sheet, rects = shelf(images, 512)
+        atlas["golpes"] = save(sheet, "monstros", "golpes", web)
+        hits = {name: {"q": [rects[f"{name}:{i}"] + at[f"{name}:{i}"] for i in range(hits["quadros"])], **extra} for name, extra in hits["nomes"].items()}
+    return {"atlas": atlas, "bichos": beasts, "golpes": hits or {}}
+
+
 def hexa(rgb):
     return "#" + "".join(f"{int(v):02x}" for v in rgb)
 
 
-PACKS = {"bancas": stalls, "chao": floors, "manchas": stains, "mapas": maps, "miniaturas": thumbs, "moitas": bushes, "salas": rooms}
+PACKS = {"bancas": stalls, "chao": floors, "manchas": stains, "mapas": maps, "miniaturas": thumbs, "moitas": bushes, "monstros": mobs, "salas": rooms}
 
 
 def catalog(web=WEB):

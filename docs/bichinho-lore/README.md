@@ -12,7 +12,7 @@ A lore se escreve quando a coisa for trabalhada, não toda de uma vez: um arquiv
 | `bichinhos/` | os corpos, os elementos, as formas raras, as fases e os jeitos | `petart.BODIES` e os `_bolota` a `_anfibio`, `pet.ELEMENTS`, `pet.RARE_FORMS`, `pet.STAGES`, `pet.STYLES` |
 | `lugares/` | os lugares do vale e da fronteira (as áreas do mapa), o rancho e o campo | `pet.PLACES` (o nome e o texto), a pintura em `docs/cenas/<lugar>/` e o mapa (`PET_MAP`, `PET_MAP2`, no `petmap.js`) |
 | `chefoes/` | o chefão de cada lugar (o da defesa, o do evento e o do covil são o mesmo) | `petdefense.BOSSES`, `petgear.RELICS`, `PET_BOSS_ART` |
-| `monstrinhos/` | os tipos e as espécies de cada lugar | `petdefense.MONSTERS`, `petdefense.SPECIES`, `PET_MON`, `PET_SKINS` |
+| `monstrinhos/` | os tipos e as espécies de cada lugar | `petdefense.MONSTERS`, `petdefense.SPECIES`, a pintura em `docs/cenas/monstros/` e o `petmonsters.js` |
 | `itens/` | os itens com nome: os únicos (os lendários), os berrantes e os elixires | `petunique.UNIQUES`, `petshop.HORNS`, `petshop.POTIONS` |
 | `personagens/` | quem atende nas barracas da feira, os moradores do rancho e o treinador do campo | `petshop` (as barracas), `petranch` (os moradores), `petarena.coach` (o treinador) |
 
@@ -68,9 +68,12 @@ A lore se escreve quando a coisa for trabalhada, não toda de uma vez: um arquiv
 - `lugares/ilha-distante.md`: a Ilha distante e o mar até ela, a expedição da noite.
 - `lugares/arena.md`: a Arena e a Noite da Arena (o sábado em que a areia lota e o Professor Apito apita).
 - `lugares/praca.md`: a Praça, onde os bichinhos se encontram (a cena em pé, v4).
-- `monstrinhos/gosma.md`: a Gosma, a cria da Gosmatriz (o primeiro monstrinho, no traço dos personagens novos desde 03/12/2026).
-- `monstrinhos/morcego.md`: o Morcego, o morceguinho travesso da Praça (da prancha do dono, no traço novo desde 04/12/2026).
+- `monstrinhos/gosma.md`: a Gosma, a cria da Gosmatriz (o primeiro monstrinho).
+- `monstrinhos/morcego.md`: o Morcego, o morceguinho travesso da Praça (da prancha do dono).
 - `monstrinhos/besouro.md`: o Besouro da Praça, o escavador de carapaça facetada.
+- `monstrinhos/praca.md`: os outros monstrinhos de sempre (a Assombração, o Cogumelo, a Lesma de cristal, a Curandeira e o Tatu-escudo).
+- `monstrinhos/vulcao.md`, `praia.md`, `bosque.md`, `pico.md`, `gruta.md` e `pedreira.md`: as nove espécies de cada lugar do vale.
+- `monstrinhos/fronteira.md`: quem mora no Pântano, na Geleira, nas Dunas, na Cidadela e no Abismo.
 
 ## O modelo
 
