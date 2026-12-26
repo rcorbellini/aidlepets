@@ -483,6 +483,8 @@ def _arvore_nova() -> str:
   do galho viram o grau dela (o Letal deixa a Fúria mais forte, a Vastidão alarga o Meteoro). A garra guarda até
   {petskills.GARRA_TOP} poderes; o que passa disso o Meteoro aproveita, num meteoro maior, e o Avatar, em parte, nos estouros dele na defesa e
   nos chefões.
+- **O Leque:** fica ativo por {petskills.SKILLS["leque"]["dur"]:.0f} segundos. A recarga de
+  {petskills.SKILLS["leque"]["cd"]:.0f} segundos só começa quando o efeito termina.
 - **A sequência da Fúria:** {petskills.SKILLS["furia"]["hits"]} acertos seguidos no mesmo alvo. Qualquer erro zera a conta, de
   onde vier: a esquiva, a mira de longe, a tinta do Kraken e o golpe que passa pela Sombra sumida no escuro. A fúria já
   aberta segue: só trocar de alvo ou acabar a garra a encerram. Bater numa cria da Gosmatriz é trocar de alvo, e ela responde

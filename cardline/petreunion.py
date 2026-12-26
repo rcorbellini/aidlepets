@@ -1492,7 +1492,7 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
             p["lost"] = p.get("lost", 0.0) + petskills.overflow(p, petskills.ceiling(p, p["every"]), p["every"], "hits")
         if record:
             petpower.record_charge(charge_tracks[p["i"]], t, p["hits"], p["every"], p["hits"] + sk["garra"])
-        p["sk_ready"] = t + sk["cd"]
+        p["sk_ready"] = petskills.ready_at(sk, t)
         log["hab:" + key_] += 1
         if key_ in petsupport.SKILLS:
             row = support.use(p["i"], sk, t, partners(p["i"]), [q["hp"] for q in P], max_hp)

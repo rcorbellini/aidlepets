@@ -9109,6 +9109,27 @@ def test_the_skill_log_carries_what_the_drawing_needs(skills_on, monkeypatch):
             assert f"\n  {key}" in body or f" {key}: " in body or f"  {key}(" in body, (table, key)
 
 
+def test_leque_cooldown_only_starts_after_the_mode_ends(skills_on):
+    """Os três campos esperam os seis segundos do Leque e mais doze de recarga, mesmo com garra sobrando."""
+    skills_on.petpower.V2["decide"] = "sempre"
+    state = _skilled("arcano", 30, "leque")
+    me = _sturdy(petarena.fighter(ROW, state, [], T0))
+    me["gain"] = 10 * me["every"]
+    foes = [_sturdy(petarena.fighter(ROW | {"id": 2 + k, "seed": 8 + k}, _skilled("golpe", 0), [], T0)) for k in range(2)]
+    _, arena = petarena.brawl([me] + foes, [0, 1, 1], T0, 5)
+    defense = petdefense.fighter(ROW, state | {"place": "praca"}, [], T0, True, "praca")
+    defense["gain"] = 10 * defense["every"]
+    replay = petdefense.simulate("praca", 60, [defense], record=True, seed="t")
+    room = _boss_room("arcano", "leque")
+    room[0]["gain"] = 10 * room[0]["every"]
+    trio = [next(x for x, r in petreunion.ROLE_OF.items() if r == role) for role in petreunion.ORDER]
+    bosses = petreunion.fight(room, [0] * 4, [False] * 4, [_bro(p, k) for k, p in enumerate(trio)], "t:leque", 1.0, record=True)
+    for battle in (arena, replay, bosses["replay"]):
+        starts = [s[0] for s in battle["skills"] if s[1] == 0 and s[2] == "leque" and s[3] == 0]
+        assert len(starts) >= 2, starts
+        assert all(b - a >= 18 - 1e-6 for a, b in zip(starts, starts[1:])), starts
+
+
 def test_the_branch_points_count_grades_attribute_nodes_and_stones(skills_on):
     """Os pontos do galho que destravam a habilidade e as pedras (G7) são os da árvore na página: os graus, os nós de atributo e o
     custo das pedras. Antes, a habilidade contava só os graus, e as pedras contavam tudo."""

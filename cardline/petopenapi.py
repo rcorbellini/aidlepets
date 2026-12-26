@@ -555,7 +555,9 @@ ACTIONS: dict[str, tuple[str, str, str]] = {
                 "Com `pet.talents.tree.free_reset`, o refazer é grátis (uma vez na vida, pela troca da árvore) e não gasta o elixir."),
     "habilidade": ("crescer", "a chave de uma habilidade do galho dele (`pet.talents.ability.options[].key`, ex.: `furia`)",
                    "Escolhe a habilidade da build (golpe, arcano, tanque ou suporte). Trocar é livre; vale na luta quando o galho tem "
-                   "`pet.talents.ability.need` pontos (`unlocked`)."),
+                   "`pet.talents.ability.need` pontos (`unlocked`). Nas opções, `cooldown_after` indica se a recarga começa ao fim "
+                   "do efeito (o Leque: 6 s ativo, depois 12 s de recarga). Na reprise, as rajadas do Leque têm o quarto campo "
+                   "maior que zero em `skills`, e a abertura tem zero."),
     "lembranca": ("crescer", "o talento herdado oferecido (`pet.memory.options`)", "Aprende um talento do bichinho anterior."),
     "vestir": ("equipamento", "o id do item; `ID@MORADOR` veste num morador", "Veste (troca o que está no lugar)."),
     "tirar": ("equipamento", "o id do item, ou vazio para tirar tudo; `ID@MORADOR` no morador", "Tira o item."),

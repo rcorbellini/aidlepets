@@ -386,6 +386,8 @@ somam no atributo do ramo: o 1º (+3) abre o grau III, o 2º (+5) abre os graus 
   do galho viram o grau dela (o Letal deixa a Fúria mais forte, a Vastidão alarga o Meteoro). A garra guarda até
   2 poderes; o que passa disso o Meteoro aproveita, num meteoro maior, e o Avatar, em parte, nos estouros dele na defesa e
   nos chefões.
+- **O Leque:** fica ativo por 6 segundos. A recarga de
+  12 segundos só começa quando o efeito termina.
 - **A sequência da Fúria:** 5 acertos seguidos no mesmo alvo. Qualquer erro zera a conta, de
   onde vier: a esquiva, a mira de longe, a tinta do Kraken e o golpe que passa pela Sombra sumida no escuro. A fúria já
   aberta segue: só trocar de alvo ou acabar a garra a encerram. Bater numa cria da Gosmatriz é trocar de alvo, e ela responde

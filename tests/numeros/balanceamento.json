@@ -7200,6 +7200,7 @@
   "leque": {
    "build": "arcano",
    "cd": 12.0,
+   "cd_after": true,
    "cost": 1.0,
    "dur": 6.0,
    "k": 0.6,
@@ -7207,7 +7208,7 @@
    "ref": "Multiple Projectiles (Path of Exile), Chain Lightning e Multishot (Diablo II)",
    "sense": "espalhados",
    "targets": 3,
-   "text": "Por seis segundos, cada poder sai em até três inimigos ao mesmo tempo, cada um com 60% da força."
+   "text": "Por seis segundos, cada poder sai em até três inimigos ao mesmo tempo, cada um com 60% da força. A recarga começa quando o Leque termina."
   },
   "meteoro": {
    "build": "arcano",

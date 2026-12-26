@@ -1519,6 +1519,8 @@ Arena. No rancho e com ele dormindo, somem. As cores de cada estado estão em `d
 - **No computador, a barra gruda no pé da janela** quando ela é mais baixa que a cena: a cena usa `overflow: clip`, porque o
   `hidden` prenderia o `sticky` dentro dela. No tablet, ela sobe para cima do menu redondo.
 - **A garra da reprise vai até um poder.** O Meteoro pede dois: o encaixe enche até a metade e só acende quando ele sai.
+- **O Leque:** o encaixe mostra o efeito ativo durante seis segundos; nessa janela a recarga fica parada. Cada rajada pertence à
+  mesma abertura. Quando acaba o efeito, os doze segundos da recarga começam a correr.
 - **O terceiro encaixe é o da arma** (24/12/2026): o ícone dela, colorido, com a recarga, a garra que falta em % e os 3 s do
   começo da luta ("Preparando"). Pronta não quer dizer que sai já: a etiqueta diz "sai sozinha na hora certa". Sem arma, o
   encaixe fica hachurado e diz de onde ela vem.

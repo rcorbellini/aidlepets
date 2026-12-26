@@ -1492,7 +1492,7 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
             if target is None:
                 return False
         hits[i] += add - sk["garra"]
-        st["sk_ready"] = t + sk["cd"]
+        st["sk_ready"] = petskills.ready_at(sk, t)
         st["uses"][key_] += 1
         if record:
             petpower.record_charge(charge_tracks[i], t, hits[i], f["every"], hits[i] + sk["garra"])

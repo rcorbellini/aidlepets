@@ -80,6 +80,22 @@ def test_the_token_plays_the_pet_as_its_owner_and_nothing_else(world):
     assert client.get("/api/auth/me").json()["user"]["id"] == friend.id
 
 
+def test_the_token_reads_when_the_leque_cooldown_begins(world):
+    client, con, _, friend = world
+    made = create(client, con, friend)
+    pet_id = petmod.hatch(con, friend.id, None, "Musgo")
+    with con:
+        state = json.loads(con.execute("SELECT state FROM pets WHERE id = ?", (pet_id,)).fetchone()[0])
+        state.update(talents=["foco"] * 5 + ["canalizar"] * 5, ability="leque")
+        con.execute("UPDATE pets SET state = ? WHERE id = ?", (json.dumps(state), pet_id))
+    response = client.get("/api/pet", headers=bearer(made["token"]))
+    assert response.status_code == 200
+    options = response.json()["pet"]["talents"]["ability"]["options"]
+    leque = next(o for o in options if o["key"] == "leque")
+    assert leque["cooldown"] == 12 and leque["cooldown_after"] is True
+    assert all(not o["cooldown_after"] for o in options if o["key"] != "leque")
+
+
 def test_a_wrong_expired_or_revoked_token_stops_at_once(world):
     client, con, boss, friend = world
     made = create(client, con, friend, days=30)

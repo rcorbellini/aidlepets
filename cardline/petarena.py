@@ -913,7 +913,7 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
         before = f["charge"]
         f["charge"] -= sk["garra"]
         keep_charge(i, before)
-        f["sk_ready"] = t + sk["cd"]
+        f["sk_ready"] = petskills.ready_at(sk, t)
         if key in petsupport.SKILLS:
             row = support.use(i, sk, t, near_mates(i), [x["hp"] for x in fighters], [x["hp_max"] for x in fighters])
             if key == "abraco":  # salta para o lado de quem ele abraça

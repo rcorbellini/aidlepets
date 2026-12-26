@@ -3640,7 +3640,7 @@ function petAbilityAura(c, x, y, top, col, lit, o) {  // a aura atrás do corpo:
 }
 function petAbilitySpan(log, n) {  // de quando a quando o desenho do registro n aparece (null: a linha não desenha sozinha)
   const ev = log[n], [t, i, key] = ev, A = PET_ABILITY[key];
-  if (!A) return null;
+  if (!A || (key === 'leque' && ev[3] > 0)) return null;  // as rajadas do Leque pertencem à abertura, não abrem outro efeito
   if (A.friend) return [t, (ev[5] ?? t + A.dur) + .5];
   if (A.dur && key !== 'carapaca') return [t, (ev[4] ?? t + A.dur) + .4];
   if (key === 'carapaca') {
@@ -4247,8 +4247,8 @@ function petSkillSlots(p) {  // o que ele leva para a luta: a chave do encaixe, 
   const A = p.talents?.ability, o = A && (A.options.find(q => q.key === A.active) || A.options.find(q => q.chosen)), arm = (p.gear || []).find(g => g.arm), lead = p.element_info?.key || p.element, el = PET_POWER_ICONS[lead] ? lead : 'neutro';  // quem lidera o par: com o Elixir do avesso, a afinidade
   return [
     { slot: 'poder', on: true, id: el, label: p.power?.label || 'Poder', from: 'Poder do elemento', icon: PET_POWER_ICONS[el], bg: el === 'neutro' ? '#6b7280' : PET_EL[el][1], ink: '#ffffff', cost: 1, text: p.power?.text || '' },
-    A?.active && o ? { slot: 'habilidade', on: true, id: o.key, key: o.key, label: o.label, from: 'Habilidade dos talentos', icon: PET_ABILITY_ICONS[o.key], bg: '#14343f', ink: PET_ABILITY_INK[A.build], cost: o.garra, cd: o.cooldown,
-      text: `Recarga de ${Number.isInteger(o.cooldown) ? nint(o.cooldown) : petDec(o.cooldown)} s. ${o.garra ? `Gasta ${petGarraCost(o.garra)}.` : 'Abre sem gastar garra.'}` }
+    A?.active && o ? { slot: 'habilidade', on: true, id: o.key, key: o.key, label: o.label, from: 'Habilidade dos talentos', icon: PET_ABILITY_ICONS[o.key], bg: '#14343f', ink: PET_ABILITY_INK[A.build], cost: o.garra, cd: o.cooldown, cdAfter: o.cooldown_after,
+      text: `Recarga de ${Number.isInteger(o.cooldown) ? nint(o.cooldown) : petDec(o.cooldown)} s${o.cooldown_after ? ' após o efeito' : ''}. ${o.garra ? `Gasta ${petGarraCost(o.garra)}.` : 'Abre sem gastar garra.'}` }
       : { slot: 'habilidade', label: o?.label || 'Sem habilidade', from: 'Habilidade dos talentos', icon: o ? PET_ABILITY_ICONS[o.key] : PET_ICONS.cadeado, text: A?.reason || 'Invista num galho da árvore de talentos para destravar.' },
     arm ? { slot: 'arma', on: true, id: arm.id, arm: arm.arm.key, label: arm.arm.skill, from: arm.name, img: petGearImg(arm), bg: '#2f6672', cost: arm.arm.garra / 100, cd: arm.arm.cd,
       text: `Recarga de ${petNum1(arm.arm.cd)} s. Gasta ${nint(arm.arm.garra)}% da garra de um poder.` }
@@ -4307,7 +4307,7 @@ function petSkillState(s, charge, log, i, time, down, arms, slips) {  // o estad
     const spent = before != null && time - at < .5 && !petAbilityStarts(log, at - .15, at + .15).some(([, who]) => who === i) && !arms?.some(ev => ev[1] === i && ev[6] > 0 && Math.abs(ev[0] - at) < .15);
     return { st: spent ? 'ativa' : fill >= .999 ? 'pronta' : 'garra', fill, left: 0, say: spent ? 'Saiu agora!' : fill >= .999 ? 'Pronto: sai no próximo golpe.' : `Juntando garra: ${pct}.` };
   }
-  const left = cast ? Math.max(0, cast[0] + s.cd - time) : 0;
+  const left = cast ? Math.max(0, s.cd - Math.max(0, time - (s.cdAfter ? cast[1] : cast[0]))) : 0;
   if (cast && time < Math.max(cast[1], cast[0] + .5)) return { st: 'ativa', fill, left, say: 'Em uso.' };
   if (left > 0) return { st: 'recarga', fill, left, say: `Recarregando: ${Math.ceil(left)} s.` };
   // a reprise guarda a garra até um poder. A habilidade que pede mais (o Meteoro) sai assim que junta: se não saiu, ainda falta

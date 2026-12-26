@@ -54,9 +54,10 @@ SKILLS = {
                    "sense": "colado", "ref": "Tumble (Vayne, LoL), Leap (Diablo II)",
                    "text": "Salta para trás, para longe de quem chegou perto, e o golpe seguinte crita."},
     # o arcano: muitos estouros, em área
-    "leque": {"build": "arcano", "label": "Leque", "cost": 1.0, "cd": 12.0, "dur": 6.0, "targets": 3, "k": .6,
+    "leque": {"build": "arcano", "label": "Leque", "cost": 1.0, "cd": 12.0, "dur": 6.0, "cd_after": True, "targets": 3, "k": .6,
               "sense": "espalhados", "ref": "Multiple Projectiles (Path of Exile), Chain Lightning e Multishot (Diablo II)",
-              "text": "Por seis segundos, cada poder sai em até três inimigos ao mesmo tempo, cada um com 60% da força."},
+              "text": "Por seis segundos, cada poder sai em até três inimigos ao mesmo tempo, cada um com 60% da força. "
+                      "A recarga começa quando o Leque termina."},
     "meteoro": {"build": "arcano", "label": "Meteoro", "cost": 2.0, "cd": 10.0, "delay": 1.0, "radius": 1.6, "k": 2.4,
                 "sense": "juntos", "ref": "Meteor (Diablo II, Path of Exile)",
                 "text": "Guarda dois poderes e chama um meteoro no ponto do alvo: cai um segundo depois, num estouro 60% mais largo "
@@ -195,6 +196,12 @@ def chosen(state: dict, lean: str | None) -> str | None:
 # A regra de cada habilidade com a garra mora aqui; o campo de luta (`petarena.brawl`) só pergunta. Nada daqui vale para quem não
 # tem habilidade: o jogo de hoje não muda.
 HOLD = ("furia", "avatar")  # os modos em que o poder não sai (a Fúria troca a garra por golpes; o Avatar, por estouros)
+
+
+def ready_at(skill: dict, t: float) -> float:
+    """Quando a habilidade fica pronta. No Leque, a recarga começa ao fim do efeito, inclusive nas salas já gravadas."""
+    duration = skill.get("dur", 0.0) if SKILLS.get(skill["key"], {}).get("cd_after") else 0.0
+    return t + duration + skill["cd"]
 
 
 def saving(f: dict, t: float) -> bool:

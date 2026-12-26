@@ -3689,7 +3689,7 @@ def _ability_view(state: dict) -> dict | None:
     for key in petskills.MENU[build]:
         spec = petskills.SKILLS[key]
         options.append({"key": key, "label": spec["label"], "text": spec["text"], "cooldown": spec["cd"], "garra": spec["cost"],
-                        "chosen": key == (pick or petskills.MENU[build][0])})
+                        "chosen": key == (pick or petskills.MENU[build][0]), "cooldown_after": bool(spec.get("cd_after"))})
     return {"build": build, "label": petpower.BUILDS[build], "need": petskills.NEED, "have": have, "unlocked": active is not None,
             "active": active, "picked": pick, "options": options,
             "reason": None if active else f"Destrava com {petskills.NEED} pontos no galho {petpower.BUILDS[build].lower()} ({have} de {petskills.NEED})."}
