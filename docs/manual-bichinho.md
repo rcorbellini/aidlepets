@@ -451,7 +451,8 @@ guaraná. De 10 em 10 níveis vem o **chefão da defesa**, que dá item.
   vê a mesma luta. Quem a sua conta não vê aparece sem nome. Cada conta tem o próprio nível em cada lugar.
 - **O nível da sala:** a sala luta no nível mais alto entre as contas dela que ainda não pararam no muro. Quando ela
   vence, cada conta até esse nível sobe um, com o prêmio do próprio nível; quem está acima segura o dele. Um amigo forte
-  leva você além do seu muro.
+  leva você além do seu muro. Se o bichinho sair ou for dormir durante a rodada, a conta só avança e recebe o
+  prêmio se ele voltar à luta antes do fechamento. Fechar a página mantém o bichinho na defesa.
 - **O objetivo da rodada:** na caça, proteja o Primeiro Ovo. A rodada acaba quando a leva cai ou o tempo passa. Para
   vencer, pelo menos um bichinho precisa ficar de pé e o número de monstros vivos precisa ficar dentro do limite da cena.
   O limite começa em 9 e usa a maior Defesa equipada entre os bichinhos de pé. Cada vaga a mais custa

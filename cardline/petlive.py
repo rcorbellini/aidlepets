@@ -770,8 +770,8 @@ def _close_reunion(con: sqlite3.Connection, F: dict, row: sqlite3.Row, a: dict, 
 
 
 def _close_waves(con: sqlite3.Connection, F: dict, row: sqlite3.Row, a: dict, res: dict) -> dict:
-    """As levas: o nível de cada conta anda aqui, uma vez, porque a sala da rodada seguinte depende dele. Passou: toda conta
-    até o nível da sala sobe um (o prêmio é o do nível dela, quando ela andar), e quem está acima segura. Falhou: quem deu o
+    """As levas: o nível de cada conta anda aqui, uma vez, porque a sala da rodada seguinte depende dele. Passou: quem ficou
+    até o fim e está até o nível da sala sobe um (o prêmio é o do nível dela, quando ela andar), e quem está acima segura. Falhou: quem deu o
     nível fica no muro com esta sala, e quem estava abaixo segura a rodada. A linha das métricas (`pet_rounds`) sai aqui."""
     place, end = F["place"], row["t0"] + row["length"]
     if a.get("paused"):
@@ -783,9 +783,14 @@ def _close_waves(con: sqlite3.Connection, F: dict, row: sqlite3.Row, a: dict, re
     # o troféu da Arena (09/12/2026, o dono escolheu): com o campeão do dia na sala, a cada `TROPHY_EVERY` rodadas vencidas a
     # conta sobe um nível a mais (o ritmo das levas mais curtas de antes, que a sala de relógio único não tem)
     holders = pet.arena_holders(con, end) if passed else set()
-    trophy = bool(holders) and any(f["user"] in holders for f in a["fighters"])
+    # A sala guarda quem começou. Quem saiu só volta a contar se reentrou (com outro índice).
+    left = left_at(a)
+    present = {f["user"] for i, f in enumerate(a["fighters"]) if i not in left}
+    trophy = bool(holders & present)
     outcome: dict[str, dict] = {}
-    for u, info in users.items():
+    for u in users:
+        if int(u) not in present:
+            continue
         d = petdefense.load(con, int(u), place, end)
         mine = d["level"]  # o de agora (a sala guardou o da abertura; entre as duas, só esta rodada mexe)
         if passed and mine <= level:
