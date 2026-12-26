@@ -14,7 +14,7 @@ import threading
 import time
 from datetime import datetime, timedelta
 
-from . import auth, pet, pethora, petmanual, petnoite, petopenapi, petreunion
+from . import auth, pet, pethora, petmanual, petnoite, petopenapi, petreunion, pettrios
 
 PATH = "/api/pet/vitrine"
 GUIDE_PATH = "/agente.md"
@@ -30,11 +30,12 @@ _lock = threading.Lock()
 
 
 def week() -> list[dict]:
-    """Os três encontros fixos da semana, na ordem em que caem."""
+    """Os quatro encontros fixos da semana, na ordem em que caem."""
     def item(key: str, label: str, text: str, mod) -> dict:
         return {"key": key, "label": label, "text": text, "day": DAYS[mod.DAY], "from": mod.HOUR,
                 "to": (mod.HOUR + int(mod.STAY // 3600)) % 24}
     return [item("reuniao", "Reunião dos Filhos", "Três chefões descem juntos no mesmo lugar, e o servidor todo bate neles.", petreunion),
+            item("trios", "Torneio dos Trios", "O seu time de três contra o de outra conta, um contra um, em cinco rodadas.", pettrios),
             item("noite", "Noite da Arena", "Cada conta escala um lutador. O baú é de quem fica em pé e de quem aparece.", petnoite),
             item("hora", "Hora dos Chefes", "Todos os chefões ao mesmo tempo, um em cada lugar do mapa.", pethora)]
 

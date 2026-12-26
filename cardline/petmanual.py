@@ -17,7 +17,7 @@ import math
 import re
 
 from . import pet, petarena, petcall, pethora, petlive, petnoite, petreunion, petsessions, petchest, petdefense, petdex, petarms, petgear, petgoals, petlair, petlegacy, petleague, petpower
-from . import petbehavior, petbond, petidentity, petlean, petmind, petlook, petmoments, petnatal, petranch, petreunion, petshop, petskills, petsupport, pettalents, petversions
+from . import petbehavior, petbond, petidentity, petlean, petmind, petlook, petmoments, petnatal, petranch, petreunion, petshop, petskills, petsupport, pettalents, pettrios, petversions
 
 VERSION = petversions.of("manual")  # a publicação dá a nova quando o texto muda (os programas usam para saber que precisam reler)
 PATH = "/api/pet/manual"
@@ -904,6 +904,45 @@ garantido e {_pct(petlair.QUEEN_RELIC)} de chance de uma das três relíquias le
 prêmio da fase 2 (na Reunião, abaixo)."""
 
 
+def _trios() -> str:
+    first, last = pettrios.HOUR, pettrios.HOUR + int(pettrios.STAY // 3600)
+    close = pettrios.HOUR - int(pettrios.CLOSE // 3600)
+    return f"""
+Toda quinta, o seu time de três enfrenta o de outra conta em três duelos, um contra um. São {pettrios.ROUNDS} rodadas, de duas em duas horas,
+das {first}h às {last}h (horário de Brasília).
+
+**O time:** monte na Arena, de terça às {close}h a quinta às {close}h. Cada vaga leva o ativo, um morador do rancho ou um robô. Pelo menos um
+é seu, e ninguém se repete. A vaga vazia perde o duelo. Eles lutam com a força e os itens que tinham quando a inscrição fechou,
+com a saúde cheia, e **ninguém sai de onde está**: a defesa, a expedição e o ofício continuam.
+
+**Os Tampinhas:** são os quatro robôs do Professor Apito: Tanque, Golpe, Arcano e Suporte. Têm a força do meio dos
+bichinhos da semana, a mesma para todos, e completam o time de quem tem menos de três.
+
+**A ordem:** antes de cada rodada você vê os três do outro time, mas não a ordem deles, e escolhe a sua até a hora. O seu 1º
+enfrenta o 1º deles, o 2º o 2º e o 3º o 3º. Sem escolher, a ordem é sorteada.
+
+**O confronto:** quem cai perde o duelo, sem voltar. Os três duelos sempre acontecem, e quem leva mais vence.
+
+| O que vale | Pontos |
+|---|---|
+| Um duelo vencido por um bichinho seu | {pettrios.DUEL_POINTS} |
+| Um duelo vencido por um robô | 0, mas conta para vencer o confronto |
+| Vencer o confronto | {pettrios.WIN_POINTS} |
+
+Os adversários são os vizinhos na tabela. Às {last}h, o 1º e o 2º fazem a final, e **quem vence a final é o campeão**. Se sobra uma
+conta sem par, ela enfrenta um time só de robôs, que não entra na tabela.
+
+**O prêmio:** todo time inscrito leva um baú na Arena, até o que perde tudo: de {_n(petreunion.COINS[0])} a {_n(sum(petreunion.COINS))} moedas pela parte
+dos pontos do 1º, pó de forja e uma pedra de proteção. O campeão ganha o título, contado no cartão da Arena.
+
+**O resultado:** por {int(pettrios.BACK // 86400)} dias, o cartão da Arena mostra o pódio, o prêmio de cada conta, os destaques e todos os confrontos. A reprise da
+final e a dos outros duelos abre para todos, também para quem não se inscreveu.
+
+Perder não custa nada: não muda a alegria nem a saúde, não gasta os desafios do dia e não deixa Marca. Cada bichinho aprende um pouco com
+o duelo, como numa rodada da Arena. O torneio não conta na liga nem no placar do dia.
+"""
+
+
 def _natal() -> str:
     return f"""Todo ano, na semana do dia 25 de dezembro (de segunda a domingo, no horário de Brasília; se o 25 cai na segunda, começa na
 véspera), é a **{petnatal.LABEL}**: neva em todos os lugares e no mapa, os baús da defesa e dos chefões viram presentes, e a
@@ -1359,6 +1398,9 @@ SECTIONS: list[dict] = [
      "body": _arena, "api": "`POST /api/pet/{id}/battle` desafia; `ir` `arena` luta os ciclos; `arena_morador` (`ir:ID`, "
      "`voltar:ID`) põe um morador; `escalar` (o id) e `desescalar` cuidam da Noite (a escala em `arena_board.night.lineup`). A liga em "
      "`GET /api/pet/ranch`.", "sources": ("pet", "petarena", "petleague", "petnoite")},
+    {"key": "trios", "title": "O Torneio dos Trios", "summary": "Toda quinta: o seu time de três contra o de outra conta.",
+     "body": _trios, "api": "`GET /api/pet/trios` (a inscrição, os confrontos e a tabela), `POST /api/pet/trios/time` (`slots`) e "
+     "`POST /api/pet/trios/ordem` (`order`). O resumo fica em `arena_board.trios` de `GET /api/pet`.", "sources": ("pettrios",)},
     {"key": "rancho", "title": "O rancho e as expedições", "summary": "A máquina, os moradores, as viagens e a chocadeira.",
      "body": _rancho, "api": "`/api/pet/act`: `rancho` (`capsula`, `girar`, os dois com `:N` para até 10 de uma vez, ou a arrumação de um item), `morador` (`por:ID`, "
      "`tirar:ID`), `expedicao` (`destino:ID`, ex.: `trilha:12`). Os ovos em `eggs` (a tela); abra com `POST /api/pet/eggs/open` "

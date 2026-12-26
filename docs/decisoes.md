@@ -3477,6 +3477,28 @@ O dono: "tô achando o avatar fraco demais"; "ele não pode ser soberano também
 O dono: "talvez falta mais spawn de bicho ou eles precisam puxar o agro pra eles e quebrar a furia". Mais crias para todos esmagava o
 golpe no 60 e no 120, então a cria nasce só em volta de quem abriu a Fúria. A medida: `docs/bichinho-chefoes-identidade.md`, ponto 20.
 
+## O Torneio dos Trios (25/12/2026, pedido do dono)
+
+O dono recusou três eventos para os dias livres e pediu "mais um de arena, esse vai ser de time exemplo 3* e você monta com seus
+personagens que você tem, e aí vai ser estilo 1*1 um time contra um time". Depois pediu os robôs: "bichinhos robos que são medianos
+pra quem quiser usar eles no lugar dos seus [...] ou até mesmo pra quando não tiver dois times pra fechar a batalha um é só de robô".
+
+- **A ordem é escolhida**, sem ver a do outro: dá o que fazer entre as rodadas, e o time mais fraco vence pela ordem. Quem não escolhe tem a
+  ordem sorteada.
+- **Quem cai perde**, sem volta: o duelo dura de 7 a 21 s, em vez de uns 160, e o favorito é o mesmo em 3 de cada 4 casos.
+- **Luta a foto do fechamento**, e ninguém sai da defesa: o torneio não compete com o resto do dia.
+- **O duelo que o robô vence não dá ponto**, e pelo menos um do time é da conta: com ponto, 94% dos campeões teriam robô no time.
+- **Os robôs são medianos e iguais para todos**, fixados quando a inscrição abre. Com as contas de 25/12: nível 68, itens épicos de nível
+  1.377, Poder 492, e vencem perto de metade dos duelos contra bichinhos.
+- **Perder não custa nada:** o duelo é gravado como rodada da Arena, fora da liga. Como desafio, gastaria os do dia e as cinco derrotas
+  seguidas deixariam a Marca do Traumatizado.
+- **O campeão é quem vence a final** das 21h, entre o 1º e o 2º, mesmo que outro time some mais pontos. Os pontos decidem o baú.
+- **O pós-evento é igual para todos** (25/12, o dono: "Pode completar [...] todo evento precisa desses passo de preparação e pós"): o
+  pódio pela final, o prêmio de cada conta, os destaques e todos os confrontos com a reprise. Só abre no fim: durante as rodadas, o time dos
+  outros só aparece para quem vai enfrentá-los. O prêmio é fixado quando o torneio acaba, para ser o mesmo que o resultado mostra.
+- **A semente dos sorteios fica no banco** e não aparece em lugar nenhum: o código é público, e a ordem sorteada não pode ser adivinhada.
+- **Fica em aberto:** com todos bem vestidos, só um terço a metade dos confrontos fica disputado. Conferir depois das duas primeiras quintas.
+
 ## Os cenários no tom de Eastward (25/12/2026, pedido do dono)
 
 O dono pediu referências novas sem olhar para o estilo de então: "já fiz uns 5 refactory e nenhum eu gosto". Gostou de Sea of Stars e de

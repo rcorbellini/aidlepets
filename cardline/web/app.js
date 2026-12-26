@@ -1710,9 +1710,9 @@ const petLootTop = sum => [sum.defense?.tier, ...sum.bosses.map(b => b.tier), ..
 const petLootSprite = (sum, top) => sum.thief ? petThiefChestArt() : top ? PET_LOOT_ART.arca(top.kind) : sum.defense ? PET_LOOT_ART.caixote(sum.defense.fill)
   : sum.prizes?.length ? PET_LOOT_ART.premio(sum.prizes.some(z => z.cup)) : PET_LOOT_ART.trouxa();  // a taça (o título da Arena) ou a medalha (a liga)
 function petLootSay(sum) {  // os baús fechados de um lugar, numa frase (o pino e o cartão do mapa)
-  const reu = sum.bosses.filter(b => b.kind === 'reuniao').length, n = sum.bosses.length - reu, bags = sum.bags || [], prizes = sum.prizes || [], cups = prizes.filter(z => z.cup).length, best = petLootTop(sum);
+  const reu = sum.bosses.filter(b => b.kind === 'reuniao').length, n = sum.bosses.length - reu, bags = sum.bags || [], prizes = sum.prizes || [], cups = prizes.filter(z => z.cup).length, trios = prizes.filter(z => z.trios).length, best = petLootTop(sum);
   const parts = [...(sum.thief ? [`o baú do Ladrão de Presentes${sum.thief.n > 1 ? ` (${nint(sum.thief.n)} sacos)` : ''}`] : []), ...(sum.defense ? ['o caixote da defesa'] : []), ...(reu ? [reu > 1 ? `${reu} baús da Reunião` : 'o baú da Reunião'] : []), ...(n ? [plural(n, 'arca de chefão', 'arcas de chefão')] : []), ...(bags.length ? [plural(bags.length, 'trouxinha da expedição', 'trouxinhas da expedição')] : []),
-    ...(cups ? [cups > 1 ? `${cups} taças da Arena` : 'a taça da Arena'] : []), ...(prizes.length > cups ? [plural(prizes.length - cups, 'medalha da liga', 'medalhas da liga')] : [])];
+    ...(cups ? [cups > 1 ? `${cups} taças da Arena` : 'a taça da Arena'] : []), ...(trios ? [trios > 1 ? `${trios} baús do Torneio dos Trios` : 'o baú do Torneio dos Trios'] : []), ...(prizes.length > cups + trios ? [plural(prizes.length - cups - trios, 'medalha da liga', 'medalhas da liga')] : [])];
   return `${petAnd(parts).replace(/^./, ch => ch.toUpperCase())} para abrir${best && best !== 'raro' ? `, com coisa ${{ epico: 'épica', lendario: 'lendária' }[best]}` : ''}`;
 }
 function petLootPinImg(sum, z = 1) {  // o baú no pino do mapa: a arca do melhor chefão ou o caixote, um pixel do desenho por pixel da tela, com o contorno na cor do brilho
@@ -1902,6 +1902,11 @@ function petLootSheet(place, got, selected = null) {  // a ficha do que entrou: 
       story = `<div class="pettriphead"><b>${esc(`${n.rank}º de ${n.of}`)}</b><small>${esc([plural(n.pontos, 'ponto', 'pontos'), plural(n.ciclos, 'ciclo', 'ciclos'), `${Math.round(n.share * 100)}% do 1º`].join(' · '))}</small></div>
         ${n.champion ? `<p class="kvnote pethorn">${petItemImg('trombeta', 'pethornimg')}<span><b>${esc(`Sua conta foi a campeã da Noite (${n.titles}× campeã)`)}</b>: a Trombeta do Desafiante está guardada. Toque num lugar de defesa e chame um chefão de evento para todos.</span></p>` : ''}
         ${n.legend ? '<p class="kvnote"><b>O lendário da Noite saiu para você</b>, no sorteio entre quem lutou.</p>' : ''}`;
+    } else if (ch.kind === 'liga' && ch.trios) {
+      const n = ch.trios;
+      head = ['Torneio dos Trios', `${where} · ${n.day}`];
+      story = `<div class="pettriphead"><b>${esc(`${n.rank}º de ${n.of}`)}</b><small>${esc([plural(n.points, 'ponto', 'pontos'), plural(n.wins, 'confronto vencido', 'confrontos vencidos')].join(' · '))}</small></div>
+        ${n.champion ? `<p class="kvnote"><b>${esc(`Sua conta foi a campeã do torneio (${n.titles}× campeã)`)}</b></p>` : ''}`;
     } else if (ch.kind === 'liga') {
       const t = ch.trophies || [];
       head = [t.length ? 'Taça da Arena' : 'Medalha da liga', `${where} · ${petLootWhen(ch.at)}`];
@@ -1926,11 +1931,12 @@ function petLootSheet(place, got, selected = null) {  // a ficha do que entrou: 
       ${story}${row(ch)}${gear(ch)}${notes(ch)}${crystal(ch)}${eggBlock(ch)}</section>`;
   };
   const onlyThieves = got.length > 0 && got.every(ch => ch.kind === 'ladrao');
+  const onlyTrios = got.length > 0 && got.every(ch => ch.trios);
   const dlg = $('#dlg'), body = $('#dlgbody');
   body.innerHTML = `<div class="editcard petlootcard">
     <button class="iconbtn close" type="button" data-close aria-label="Fechar">✕</button>
-    <h2>${esc(onlyThieves ? 'O baú do ladrão' : league ? (cup ? 'A taça da Arena' : got.length > 1 ? 'As medalhas da liga' : 'A medalha da liga') : bags ? `${got.length > 1 ? 'As trouxinhas' : 'A trouxinha'}` : `${got.length > 1 ? 'Os baús' : got[0]?.kind === 'defesa' ? 'O caixote' : 'O espólio'} ${PET_OF[place] || ''}`.trim())}</h2>
-    <p class="kvnote">${league ? `A liga paga os pontos de cada dia (a Arena e os duelos) na manhã seguinte. Já está no seu bolso: ${cup ? 'a taça' : 'a medalha'} só guarda para você ver.` : bags ? 'Já está no seu bolso desde a volta. A trouxinha só guarda para você ver.' : 'Já está no seu bolso desde que entrou. O baú só guarda para você ver.'}</p>
+    <h2>${esc(onlyTrios ? 'O baú do torneio' : onlyThieves ? 'O baú do ladrão' : league ? (cup ? 'A taça da Arena' : got.length > 1 ? 'As medalhas da liga' : 'A medalha da liga') : bags ? `${got.length > 1 ? 'As trouxinhas' : 'A trouxinha'}` : `${got.length > 1 ? 'Os baús' : got[0]?.kind === 'defesa' ? 'O caixote' : 'O espólio'} ${PET_OF[place] || ''}`.trim())}</h2>
+    <p class="kvnote">${onlyTrios ? 'O prêmio já está no seu bolso. O baú só guarda para você ver.' : league ? `A liga paga os pontos de cada dia (a Arena e os duelos) na manhã seguinte. Já está no seu bolso: ${cup ? 'a taça' : 'a medalha'} só guarda para você ver.` : bags ? 'Já está no seu bolso desde a volta. A trouxinha só guarda para você ver.' : 'Já está no seu bolso desde que entrou. O baú só guarda para você ver.'}</p>
     ${got.length ? got.map(block).join('') : '<p class="kvnote">O baú já estava vazio.</p>'}
     ${loose.length ? `<p class="kvnote petlootscrapnote" role="alert" hidden></p>` : ''}
     ${got.some(c => c.queen) && S.pet?.pet?.queen_result ? '<div class="actions"><button type="button" class="btn ghost" data-pet-loot-queen>Ver o desfecho da Rainha</button></div>' : ''}
@@ -14879,7 +14885,14 @@ function petNightGhost(p) {  // o escalado em cima do ponto da Arena, meio apaga
   const sprite = petNightSprite(p, pick);
   return sprite ? { name: pick.name, sprite } : null;
 }
-function petNightPin(p) {  // a Noite da Arena no ponto da Arena (09/12/2026, o dono): o selo com a contagem `tease` antes e "agora" durante
+function petNightPin(p) {  // ou o Torneio dos Trios: a contagem com a inscrição aberta e "agora" nas rodadas (o que está acontecendo vem antes do que falta)
+  const T = p.arena_board?.trios;
+  const N = petNightSeal(p);
+  if (N?.now) return N;
+  if (T?.phase === 'rodadas') return { label: T.label, now: true, ends_at: T.ends_at };
+  return N || (T?.phase === 'inscricao' ? { label: T.label, now: false, starts_at: T.starts_at } : null);
+}
+function petNightSeal(p) {  // a Noite da Arena no ponto da Arena (09/12/2026, o dono): o selo com a contagem `tease` antes e "agora" durante
   const N = p.arena_board?.night;
   if (!N) return null;
   const start = Date.parse(N.starts_at), now = Date.now();
@@ -15201,7 +15214,7 @@ function petPinsHtml(p) {  // os lugares por cima do mapa: o nome, quantos bichi
     const [fx, fy] = set[q.key], side = fx < .1 ? ' l' : fx > (reu || q.night || front ? .75 : .9) ? ' r' : '';
     if (final && front?.boss_key && !q.boss) q.boss = { key: front.boss_key, label: front.boss_label, rupture: true };  // o selo da Reunião alarga a pílula: perto da beira, ela cresce para dentro
     const say = [q.label, ...(front ? [announced ? 'Frente anunciada da Grande Ruptura' : petRuptureValue(front), ...(final ? ['Última frente'] : [])] : []), ...(q.reunion ? [`Reunião dos Filhos ${q.reunion.now ? 'agora' : petReuIn(q.reunion.starts_at)}${q.reunion.offering ? ', com a oferenda: a Rainha das Doze desce depois dos três' : ''}`] : []),
-      ...(q.night ? [`Noite da Arena ${q.night.now ? `agora, até ${petHour(q.night.ends_at)}` : petReuIn(q.night.starts_at)}`] : []),
+      ...(q.night ? [`${q.night.label || 'Noite da Arena'} ${q.night.now ? `agora, até ${petHour(q.night.ends_at)}` : petReuIn(q.night.starts_at)}`] : []),
       ...(q.ghost ? [`${q.ghost.name} está escalado para a Noite`] : []), ...(q.locked ? [`abre no nível ${q.min}`] : []), ...(q.fresh ? ['ainda não descoberto'] : []), ...(q.here ? [`${p.name} está aqui`] : []),
       ...(q.n ? [plural(q.n, 'bichinho de outra conta', 'bichinhos de outras contas')] : []),
       ...(q.boss ? [`${q.boss.called ? `chefão chamado no covil${q.boss.tier ? `, grau ${q.boss.tier}` : ''}` : 'chefão de evento'}: ${q.boss.label}${q.boss.ends_at ? ` até ${petHour(q.boss.ends_at)}` : ''}`] : []), ...(q.far ? ['expedição'] : []), ...(q.loot ? [petLootSay(q.loot)] : []), ...(q.cup ? [`o troféu da Arena está aqui, com ${petAnd(q.cup)}`] : []), ...(q.away ? [`${q.away.name} está lá`] : [])].join(', ');
@@ -15365,7 +15378,7 @@ function petArenaPickHtml(p) {  // no cartão da Arena: quem luta (um por conta)
       note = c?.why_not ? `${who.name} não pode ir: ${c.why_not}.` : note;
     }
   }
-  return `${petArenaNightCardHtml(p)}<div class="pettriphead"><b>Quem luta</b><small>${nightOpen ? 'na Noite, só os escalados' : 'um por conta'}</small></div><div class="petmenu pettripwholist" role="group" aria-label="Quem luta na Arena">${opts}</div>
+  return `${petArenaNightCardHtml(p)}${petTriosCardHtml(p)}<div class="pettriphead"><b>Quem luta</b><small>${nightOpen ? 'na Noite, só os escalados' : 'um por conta'}</small></div><div class="petmenu pettripwholist" role="group" aria-label="Quem luta na Arena">${opts}</div>
     ${petArenaSheetHtml(who)}
     <div class="actions">${act}<button type="button" class="btn ghost" data-pet-arenaview>Ver a arena</button></div>${note ? `<p class="kvnote">${esc(note)}</p>` : ''}`;
 }
@@ -15411,6 +15424,7 @@ function petArenaUnderHtml(d) {  // embaixo da Arena à vista: quem luta (e a vo
     <p class="kvnote petcommon">${petSpans([`amanhã: ${plural(Math.floor(B.league * R.pay.coins), 'moeda', 'moedas')}`, `${nint(Math.floor(B.league * R.pay.po))} de pó`])}</p>
     ${race ? `<p class="kvnote">${esc(race)}</p>` : ''}
     ${petArenaNightHtml(B.night, p)}
+    ${petTriosCardHtml(p)}
     ${B.holders?.length ? `<p class="kvnote">${esc(`O troféu de ontem é de ${petAnd(B.holders.map(petOwner))}: hoje, na defesa deles e de quem defende junto, a próxima leva vem ${R.trophy_pause} segundos depois que a de agora acaba, sem esperar a rodada de ${R.round}.`)}</p>` : ''}
     <div class="pettriphead"><b>O placar do dia</b><small>quem você vê</small></div>
     ${rows ? `<ol class="petleague">${rows}</ol>` : '<p class="kvnote petcommon">Ninguém lutou na Arena hoje.</p>'}
@@ -15664,7 +15678,7 @@ async function loadAgenda(quiet = false) {
   }
   if (petSees('lugares', 'eventos')) renderPet();
 }
-const PET_AGENDA_ICON = { evento: 'coroa', trombeta: 'onda', covil: 'alvo', rainha: 'reliquia', reuniao: 'curandeiro', arena: 'taca', hora: 'coroa', natal: 'presente' };
+const PET_AGENDA_ICON = { evento: 'coroa', trombeta: 'onda', covil: 'alvo', rainha: 'reliquia', reuniao: 'curandeiro', arena: 'taca', trios: 'taca', hora: 'coroa', natal: 'presente' };
 // -- a Hora dos Chefes (pethora.py, 20/12/2026, o pedido do dono): todo domingo das 21h à meia-noite, todos os chefões de evento
 //    ao mesmo tempo, cada um no lugar dele. O bloco mostra quando, os chefões (com a vida, na de agora) e a rota do ativo: a
 //    ordem dos lugares em que ele vai bater (tocar num lugar põe ou tira; o número é a ordem). O rascunho fica em `PET.horaDraft`
@@ -15721,7 +15735,7 @@ function petAgendaRow(x, live) {
   let state;
   if (live) {
     const up = bosses.filter(b => !b.down);
-    state = x.kind === 'arena' ? `até ${petHour(x.ends_at)}`
+    state = x.kind === 'arena' || x.kind === 'trios' ? `até ${petHour(x.ends_at)}`
       : !up.length ? 'caiu' : `${bosses.length > 1 ? `${nint(up.length)} de pé` : `${nint(up[0].hp_pct)}%`} · até ${petHour(x.ends_at)}`;
   } else state = `${petHour(x.starts_at)}–${petHour(x.ends_at)}`;
   const tags = (x.experimental ? `<span class="betatag">Experimental${x.power && x.power !== 1 ? ` ×${String(x.power).replace('.', ',')}` : ''}</span>` : '')
@@ -17371,6 +17385,13 @@ function renderPet() {
   petBichosScroll();
   petNightAuto();
   petQueenAuto();
+  petTriosAuto();
+}
+function petTriosAuto() {  // como o da Noite: o resultado do torneio abre sozinho uma vez, com o baú dele esperando
+  const last = S.pet?.mine && S.pet.pet?.arena_board?.trios?.last;
+  if (!last || !petTriosLoot() || $('#dlg').open || store.get('pettriosseen') === last.day) return;
+  store.set('pettriosseen', last.day);
+  petTriosOpen(document.createElement('button'));
 }
 function petNightAuto() {  // o resultado da Noite abre sozinho uma vez, na primeira visita com o baú dela esperando (o dono: "nem vi meu prêmio")
   const r = S.pet?.mine && S.pet.pet?.arena_board?.night?.result;
@@ -19531,16 +19552,16 @@ function openArena(f, opt = {}) {  // a luta da arena: a reprise em tempo real (
   const root = opt.host || $('#dlgbody');  // no lugar (`host`, o ciclo de agora da Arena) ou no diálogo
   root.innerHTML = `<div class="editcard petfight${opt.host ? ' petarenalivebox' : ''}">
     ${opt.host ? '' : '<button class="iconbtn close" type="button" data-close aria-label="Fechar">✕</button>'}
-    <h2>${opt.title ? esc(opt.title) : opt.host ? `O ciclo de agora <small class="muted">${n} na areia</small>` : f.round ? `Rodada da arena <small class="muted">${n} na areia</small>` : `Arena: ${esc(names([0, 1]).replace(' e ', ' × '))}${n > 2 ? ` <small class="muted">e mais ${n - 2}</small>` : ''}`}</h2>
+    <h2>${opt.title ? esc(opt.title) : opt.host ? `O ciclo de agora <small class="muted">${n} na areia</small>` : f.trios ? `Torneio dos Trios: ${esc(names([0, 1]).replace(' e ', ' × '))}` : f.round ? `Rodada da arena <small class="muted">${n} na areia</small>` : `Arena: ${esc(names([0, 1]).replace(' e ', ' × '))}${n > 2 ? ` <small class="muted">e mais ${n - 2}</small>` : ''}`}</h2>
     ${opt.hps === false ? '' : `<div class="pethps petarenahps">${F.map((x, i) => x.endless ? '' : `<div class="pethp" data-i="${i}"><span><b><i class="petside" style="--c:${teams[0].colors[i]}"></i> ${esc(x.name)}</b><small class="num"></small></span>
       <span class="petstatbar"><i></i></span>${R.charge?.[i]?.length ? `<span class="petstatbar petchargebar" role="meter" aria-label="Garra de ${esc(x.name)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></span>` : ''}<small class="muted">${esc([petElement(x), x.power_label, ...(x.owner ? [`de ${petOwner(x.owner)}`] : [])].filter(Boolean).join(' · '))}</small></div>`).join('')}</div>`}
     <div class="petlcd petarenabox" style="background:${PET_SCENES[place].ground[0]}"><canvas id="pet-arena" class="petarenacv" role="img" aria-label="${esc(opt.label || `A luta na arena entre ${names(F.map((_, i) => i))}`)}"></canvas>${opt.host ? '<div class="petskillhost"></div>' : ''}</div>
     <p class="petsay" id="pet-fightline" role="status"></p>
     ${opt.meter ? '<div class="petmeter" id="pet-meter"></div>' : ''}
-    ${opt.host ? '' : opt.note != null ? opt.note : `<p class="kvnote petwhere">A rede de cada um escolhe o jeito o tempo todo: avançar, guardar (segura metade do golpe; o poder passa), cercar (o poder sai um golpe antes) ou recuar. A cor embaixo de cada um é o lado: a aliança sai da personalidade e muda a cada luta, e quando só sobram aliados ela se desfaz${f.cycle ? ' (no ciclo da Arena, os times se refazem)' : ''}. Vence o último em pé.${f.revenge ? ' Foi uma revanche: não gastou o desafio do dia, e a vitória vale o dobro na liga.' : ''}</p>`}
+    ${opt.host ? '' : opt.note != null ? opt.note : f.trios ? '<p class="kvnote petwhere">Um contra um: quem cai perde o duelo. A rede de cada um escolhe a hora de avançar, guardar, cercar ou recuar.</p>' : `<p class="kvnote petwhere">A rede de cada um escolhe o jeito o tempo todo: avançar, guardar (segura metade do golpe; o poder passa), cercar (o poder sai um golpe antes) ou recuar. A cor embaixo de cada um é o lado: a aliança sai da personalidade e muda a cada luta, e quando só sobram aliados ela se desfaz${f.cycle ? ' (no ciclo da Arena, os times se refazem)' : ''}. Vence o último em pé.${f.revenge ? ' Foi uma revanche: não gastou o desafio do dia, e a vitória vale o dobro na liga.' : ''}</p>`}
     ${f.why ? `<details class="petmore petwhy"><summary>Por que ${esc(f.why.name)} perdeu</summary><ul class="petfoodtext">${f.why.lines.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
       ${f.why.tips.length ? `<p class="kvnote"><b>O que tentar:</b> ${esc(f.why.tips.join(' '))}</p>` : ''}</details>` : ''}
-    ${opt.host ? '' : `<div class="actions"><button type="button" class="btn ghost" id="pet-fightfast" aria-pressed="false">2×</button><button type="button" class="btn ghost" id="pet-fightskip">Pular</button>${opt.again ? '<button type="button" class="btn ghost" id="pet-fightagain">Outra rodada</button>' : ''}</div>`}</div>`;
+    ${opt.host ? '' : `<div class="actions"><button type="button" class="btn ghost" id="pet-fightfast" aria-pressed="false">2×</button><button type="button" class="btn ghost" id="pet-fightskip">Pular</button>${opt.again ? '<button type="button" class="btn ghost" id="pet-fightagain">Outra rodada</button>' : ''}${f.trios && PET_TRIOS.data ? '<button type="button" class="btn ghost" data-trios-back>Voltar</button>' : ''}</div>`}</div>`;
   const $r = q => root.querySelector(q);
   if (!opt.host) {
     $('#dlg').className = 'dlg';
@@ -19580,7 +19601,7 @@ function openArena(f, opt = {}) {  // a luta da arena: a reprise em tempo real (
     if (own != null) return own;
     if (time >= end) {
       const won = f.winners, timeout = R.close == null && end >= 59.8 && F.some((_, i) => !won.includes(i) && downSince(i, end) === Infinity);
-      if (R.close != null) return `${names(won)} é ${f.round ? 'o campeão da arena' : 'o último em pé'}${won.includes(f.mine) ? '!' : '.'}${end > R.close ? ' A areia fechou até sobrar um.' : ''}`;
+      if (R.close != null) return `${names(won)} ${f.trios ? 'venceu o duelo' : `é ${f.round ? 'o campeão da arena' : 'o último em pé'}`}${won.includes(f.mine) ? '!' : '.'}${end > R.close ? ' A areia fechou até sobrar um.' : ''}`;
       return `${names(won)} ${won.length > 1 ? 'venceram' : 'venceu'}${won.includes(f.mine) ? '!' : '.'}${timeout ? ' O tempo acabou, e o lado com mais vida levou.' : ''}`;
     }
     if (team.split && time - team.at < 2.6) return team.allied.length
@@ -19947,6 +19968,164 @@ async function petNightReport(btn) {
   if (btn.isConnected) btn.disabled = false;
   if (R) openNightReport(R);
 }
+// -- o Torneio dos Trios (pettrios.py, 25/12/2026, o pedido do dono: "vai ser estilo 1*1 um time contra um time"): a faixa no
+//    cartão da Arena diz em que pé está e abre o diálogo, que é um só: na inscrição, monta o time (três vagas, os seus e os
+//    robôs); nas rodadas, mostra os três do outro time e recebe a ordem dos seus; embaixo, os confrontos com a reprise de cada
+//    duelo e a tabela. O rascunho do time e o da ordem ficam em `PET_TRIOS` até salvar
+const PET_TRIOS = { data: null, slots: null, order: null, top: 0, step: 0, all: false };
+const PET_TRIOS_RULES = 'Toda quinta, o seu time de três contra o de outra conta: o 1º contra o 1º, o 2º contra o 2º, o 3º contra o 3º. Quem cai perde o duelo, e quem leva mais duelos vence o confronto. Você vê os três do outro time, mas não a ordem deles. Eles lutam com a força e os itens que tinham quando a inscrição fechou, e ninguém sai de onde está. Cada duelo vencido por um bichinho seu vale 1 ponto, e vencer o confronto vale mais 1. O duelo que o robô vence ajuda no confronto, sem dar ponto. Às 21h, o 1º e o 2º fazem a final. Todo time inscrito leva um baú, e perder não custa nada.';
+const petTriosLoot = () => (S.pet?.chests?.arena?.prizes || []).some(z => z.trios);  // o baú do torneio esperando
+const petTriosKey = c => c.robot || c.pet;
+const petTriosWho = m => m.robots ? 'os Tampinhas' : m.rival ? petOwner(m.rival) : 'outra conta';
+function petTriosCardHtml(p) {
+  const T = p.arena_board?.trios;
+  if (!T) return '';
+  const act = (text, main) => `<button type="button" class="btn${main ? '' : ' ghost'} small" data-pet-trios>${esc(text)}</button>`;
+  const banner = (when, say, button, now) => `<div class="petnightbanner pettriosbanner${now ? ' now' : ''}">${petIcon('taca')}<span><b>${esc(T.label)} ${infoBtn(PET_TRIOS_RULES, 'Como funciona o torneio')}</b>
+    <small class="num">${esc(when)}</small><small>${esc(say)}</small></span>${button}</div>`;
+  if (T.phase === 'inscricao') return banner(`Inscrição até ${petAgendaDay(T.closes_at).toLowerCase()}, ${petHour(T.closes_at)} · ${plural(T.teams, 'time inscrito', 'times inscritos')}`,
+    T.enrolled ? 'O seu time está inscrito.' : 'Monte um time de três. Faltou bichinho, um robô completa.', act(T.enrolled ? 'Ver o time' : 'Montar o time', !T.enrolled));
+  if (T.phase === 'rodadas') {
+    const N = T.next;
+    return banner(N ? `${N.final ? 'A final' : `Rodada ${N.round}`} às ${petHour(N.at)} (${petReuIn(N.at)})` : `Até ${petHour(T.ends_at)}`,
+      N ? (N.ordered ? 'A sua ordem está salva.' : 'Escolha a ordem dos seus três.') : 'Acompanhe a tabela.', act(N && !N.ordered ? 'Escolher a ordem' : 'Ver o torneio', !!N && !N.ordered), true);
+  }
+  const L = T.last;
+  if (!L) return '';
+  const say = L.me ? `Sua conta é a campeã! (${T.titles}× campeã)` : [L.champion ? `Campeã: ${petOwner(L.champion)}.` : '', L.mine ? `Você ficou em ${L.mine}º de ${L.of}.` : ''].filter(Boolean).join(' ') || `${plural(L.of, 'conta lutou', 'contas lutaram')}.`;
+  return `<div class="petnightresult pettriosresult">${petIcon('taca')}<span><b>${esc(`${T.label} de ${L.day}`)}</b><small>${esc(say)}</small></span>${act('Ver o resultado', petTriosLoot())}</div>`;
+}
+function petTriosFace(c, extra = '') {  // um do time: o desenho, o nome, a build com o elemento e o Poder
+  if (!c) return `<span class="pettriosface empty">${petIcon('perfil')}<b>Vaga vazia</b><small>perde o duelo</small></span>`;
+  return `<span class="pettriosface">${extra}${petImg(c.sprite)}<b>${esc(c.name)}</b><small>${esc([PET_BUILDS[c.build] || 'Sem lado', ...(c.robot ? [] : [c.element_label])].join(' · '))}</small><small class="num">Poder ${nint(c.power)}</small></span>`;
+}
+function petTriosTeamHtml(T) {  // a inscrição: as três vagas em cima, quem pode ir embaixo; tocar põe na primeira vaga livre, tocar de novo tira
+  const slots = PET_TRIOS.slots, all = [...T.candidates, ...T.robots], by = k => all.find(c => petTriosKey(c) === k);
+  const row = c => { const i = slots.indexOf(petTriosKey(c)); return `<button type="button" class="petopt pettripwho" data-trios-pick="${esc(String(petTriosKey(c)))}" aria-pressed="${i >= 0}"${i < 0 && !slots.includes(null) ? ' disabled' : ''}>${petImg(c.sprite)}
+    <span class="petoptname"><b>${esc(c.name)}</b><small>${petSpans([PET_BUILDS[c.build] || 'Sem lado', ...(c.robot ? [] : [c.element_label]), `nível ${nint(c.level)}`])}</small></span>
+    <span class="petoptside"><b class="num">${nint(c.power)}</b><small>Poder</small>${i >= 0 ? petIcon('feito') : ''}</span></button>`; };
+  const own = slots.some(s => typeof s === 'number'), full = !slots.includes(null), same = JSON.stringify(slots) === JSON.stringify(T.team);
+  return `<p class="kvnote">${esc(`Quinta, das ${petHour(T.starts_at)} às ${petHour(T.ends_at)}. A inscrição fecha ${petReuIn(T.closes_at)}. ${plural(T.teams, 'time inscrito', 'times inscritos')}.`)}</p>
+    <h3 class="petnighth">Seu time</h3>
+    <div class="pettriostrio">${slots.map((k, i) => k == null ? petTriosFace(null) : `<button type="button" class="pettriosslot" data-trios-out="${i}" aria-label="${esc(`Tirar ${by(k)?.name || 'este'} do time`)}">${petTriosFace(by(k))}</button>`).join('')}</div>
+    <p class="kvnote" role="status">${esc(!own ? 'Pelo menos um dos três precisa ser um bichinho seu.' : !full ? 'A vaga vazia perde o duelo: ponha mais um bichinho ou um robô.' : same ? 'Time inscrito. Dá para trocar até a inscrição fechar.' : 'Falta salvar.')}</p>
+    <div class="actions"><button type="button" class="btn" data-trios-save data-write${own && !same ? '' : ' disabled'}>${T.team ? 'Salvar a troca' : 'Inscrever o time'}</button>
+      ${T.team ? '<button type="button" class="btn ghost" data-trios-leave data-write>Sair do torneio</button>' : ''}</div>
+    <h3 class="petnighth">Seus bichinhos <small>o ativo e os moradores</small></h3><div class="petmenu pettripwholist">${T.candidates.map(row).join('') || '<p class="kvnote">Você ainda não tem um bichinho para lutar.</p>'}</div>
+    <h3 class="petnighth">Os Tampinhas <small>robôs de força média, iguais para todos</small></h3><div class="petmenu pettripwholist">${T.robots.map(row).join('')}</div>`;
+}
+function petTriosNextHtml(T, m) {  // o confronto que vem: os três do outro time e a ordem dos seus
+  const order = PET_TRIOS.order, saved = JSON.stringify(order) === JSON.stringify(m.order), done = order.length === T.team.length;
+  return `<h3 class="petnighth">${esc(`${m.final ? 'A final' : `Rodada ${m.round}`} às ${petHour(m.at)}`)} <small>${esc(`${petReuIn(m.at)}, contra ${petTriosWho(m)}`)}</small></h3>
+    <div class="pettriostrio">${m.foes.map(c => petTriosFace(c)).join('')}</div>
+    <p class="kvnote">A ordem deles só aparece na hora. Toque nos seus na ordem em que vão lutar.</p>
+    <div class="pettriostrio">${T.team.map((c, i) => { const n = order.indexOf(i); return `<button type="button" class="pettriosslot" data-trios-turn="${i}" aria-pressed="${n >= 0}" aria-label="${esc(`${c?.name || 'Vaga vazia'}${n >= 0 ? `, luta em ${n + 1}º` : ''}`)}">${petTriosFace(c)}<span class="petlineupn num" aria-hidden="true">${n >= 0 ? `${n + 1}º` : ''}</span></button>`; }).join('')}</div>
+    <p class="kvnote" role="status">${esc(saved && done ? 'Ordem salva. Dá para mudar até a hora da rodada.' : done ? 'Falta salvar.' : 'Sem escolher, a ordem é sorteada.')}</p>
+    <div class="actions"><button type="button" class="btn" data-trios-order data-write${done && !saved ? '' : ' disabled'}>Salvar a ordem</button></div>`;
+}
+function petTriosMatchHtml(m) {  // um confronto que já saiu: o resultado e os três duelos, cada um com a reprise
+  const mine = m.duels.filter(d => d.won).length, foe = m.duels.filter(d => d.won === false).length;
+  const say = m.winner == null ? 'Empate' : m.winner ? 'Venceu' : 'Perdeu', name = d => d ? d.name : 'vaga vazia';
+  return `<li class="pettriosmatch"><div class="pettriphead"><b>${esc(`${say} por ${mine} a ${foe}`)}</b><small>${esc(`${m.final ? 'a final' : `rodada ${m.round}`}, contra ${petTriosWho(m)}`)}</small></div>
+    <ul>${m.duels.map(d => `<li><span class="petoptname"><b>${esc(`${name(d.mine)} × ${name(d.foe)}`)}</b><small>${esc(`${d.won == null ? 'empatou' : d.won ? 'venceu' : 'perdeu'}${d.point ? ' · 1 ponto' : d.won ? ' · robô não dá ponto' : ''}`)}</small></span>
+      ${d.battle ? `<button type="button" class="btn ghost small" data-trios-replay="${d.battle}">Reprise</button>` : ''}</li>`).join('')}</ul></li>`;
+}
+function petTriosBodyHtml(T) {
+  if (T.phase === 'inscricao') return petTriosTeamHtml(T);
+  if (!T.table) return `<p class="kvnote">${esc(`A inscrição abre ${petAgendaDay(T.opens_at).toLowerCase()}, ${petHour(T.opens_at)}.`)}</p>`;
+  const next = (T.matches || []).find(m => !m.duels), past = (T.matches || []).filter(m => m.duels).reverse(), over = !!T.games;
+  const final = over && T.games.find(g => g.final), me = T.table.find(t => t.me);
+  return `${over ? petTriosPodiumHtml(T) + (T.matches ? petTriosPrizeHtml(T, me) : '') : ''}
+    ${next ? petTriosNextHtml(T, next) : ''}
+    ${T.matches ? '' : '<p class="kvnote">Sua conta não se inscreveu neste torneio.</p>'}
+    ${final ? `<h3 class="petnighth">A final</h3><ol class="pettriosmatches">${petTriosGameHtml(final)}</ol>` : ''}
+    ${over && T.highlights.length ? `<h3 class="petnighth">Destaques</h3><div class="petnighthis">${T.highlights.map(petTriosTopHtml).join('')}</div>` : ''}
+    ${past.length ? `<h3 class="petnighth">Seus confrontos</h3><ol class="pettriosmatches">${past.map(petTriosMatchHtml).join('')}</ol>` : ''}
+    <h3 class="petnighth">A tabela <small>${esc(plural(T.table.length, 'conta', 'contas'))}</small></h3>
+    <ol class="petleague pettriostable">${T.table.map(t => `<li${t.me ? ' class="me"' : ''}><span class="num">${t.rank}</span><span class="petoptname"><b>${esc(t.owner ? petOwner(t.owner) : 'Outra conta')}${t.champion ? ' <span class="kindchip">campeã</span>' : ''}</b>
+      <small>${petSpans([`${nint(t.wins)} de ${plural(t.played, 'confronto', 'confrontos')}`, plural(t.duels, 'duelo', 'duelos')])}</small>${t.prize ? `<small>${petSpans([`${nint(t.prize.coins)} moedas`, `${nint(t.prize.po)} de pó`, plural(t.prize.pedra, 'pedra', 'pedras')])}</small>` : ''}</span><b class="num">${nint(t.points)}</b></li>`).join('')}</ol>
+    ${over ? `<details class="petmore pettriosall"><summary>Todos os confrontos</summary>${[...new Set(T.games.map(g => g.round))].map(n => `<h3 class="petnighth">Rodada ${n}</h3><ol class="pettriosmatches">${T.games.filter(g => g.round === n).map(petTriosGameHtml).join('')}</ol>`).join('')}</details>` : ''}`;
+}
+// o pós-evento (25/12/2026, o dono: "todo evento precisa desses passo de preparação e pós"), no molde do resultado da Noite: o pódio
+// (o campeão é quem venceu a final), o prêmio, a final para todos, os destaques e todos os confrontos
+const petTriosSide = x => x.robots ? 'Os Tampinhas' : x.owner ? petOwner(x.owner) : 'Outra conta';
+function petTriosPodiumHtml(T) {
+  const P = T.podium, on = P[PET_TRIOS.step] || P[0];
+  if (!P.length) return '<p class="kvnote">Só uma conta se inscreveu: desta vez não houve final nem campeão.</p>';
+  const steps = [1, 0, 2].map(i => P[i] ? `<button type="button" class="petnightstep s${i + 1}${P[i].me ? ' me' : ''}" data-trios-step="${i}" aria-pressed="${P[i] === on}">
+      <i class="petnightcrown">${P[i].champion ? petIcon('coroa') : ''}</i><span class="pettriosmini">${P[i].team.length ? P[i].team.map(c => c ? petImg(c.sprite) : '').join('') : petIcon('perfil')}</span><b>${esc(petTriosSide(P[i]))}</b>
+      <span class="petnightplace">${i + 1}º</span></button>` : '<span></span>').join('');
+  return `<div class="petnightpodium">${steps}</div>${on.team.length ? `<h3 class="petnighth">O time de ${esc(petTriosSide(on))}</h3><div class="pettriostrio">${on.team.map(c => petTriosFace(c)).join('')}</div>` : ''}`;
+}
+function petTriosPrizeHtml(T, me) {
+  const Z = me?.prize;
+  if (!Z) return '';
+  const chips = [`${petIcon('moeda')}${nint(Z.coins)} moedas`, `${petIcon('po')}${nint(Z.po)} de pó`, `${petIcon('pedra')}${plural(Z.pedra, 'pedra', 'pedras')}`, ...(me.champion ? [`${petIcon('coroa')}o título`] : [])];
+  const act = { fechado: '<button type="button" class="btn small" data-trios-loot>Abrir o baú</button>', aberto: '<small class="muted">baú aberto</small>', ao_abrir: '<small class="muted">entra no baú da Arena quando você abrir o bichinho</small>' }[T.chest];
+  return `<section class="petnightprize pettriosprize${T.chest === 'fechado' ? ' new' : ''}">${petLootImg({ kind: 'liga', trophies: me.champion ? [1] : [] })}<span><h3>${esc(`Seu prêmio: ${me.rank}º de ${T.table.length} na tabela`)}</h3>
+    <span class="petnightchips">${chips.map(c => `<span class="petnightchip">${c}</span>`).join('')}</span></span>${act}</section>`;
+}
+function petTriosTopHtml(h) {
+  const [label, icon, say] = { vitorias: ['Mais vitórias', 'taca', v => plural(v, 'duelo', 'duelos')], dano: ['Mais dano', 'desafiar', v => petBig(v, 0)], rapido: ['Vitória mais rápida', 'onda', v => `${petDec(v)} s`] }[h.key];
+  return `<div class="petnighthi">${petIcon(icon)}<small>${label}</small><b>${esc(h.name || 'Outra conta')}</b><small class="num">${esc([say(h.value), h.owner ? petOwner(h.owner) : '', h.me ? 'você' : ''].filter(Boolean).join(' · '))}</small></div>`;
+}
+function petTriosGameHtml(g) {  // um confronto visto de fora: as duas contas, o placar e os três duelos
+  const n = [0, 1].map(k => g.duels.filter(d => d.winner === k).length), name = (d, k) => d.names[k] == null ? 'vaga vazia' : d.names[k] || 'outra conta';
+  return `<li class="pettriosmatch"><div class="pettriphead"><b>${esc(`${petTriosSide(g.sides[0])} ${n[0]} a ${n[1]} ${petTriosSide(g.sides[1])}`)}</b></div>
+    <ul>${g.duels.map(d => `<li><span class="petoptname"><b>${esc(`${name(d, 0)} × ${name(d, 1)}`)}</b><small>${esc(d.winner == null ? 'empate' : `venceu ${name(d, d.winner)}`)}</small></span>
+      ${d.battle ? `<button type="button" class="btn ghost small" data-trios-replay="${d.battle}">Reprise</button>` : ''}</li>`).join('')}</ul></li>`;
+}
+function petTriosShow(T, back = false) {  // `back`: a volta da reprise, com o rascunho e a rolagem de antes
+  const next = (T.matches || []).find(m => !m.duels);
+  if (!back) Object.assign(PET_TRIOS, { data: T, slots: T.phase === 'inscricao' ? [...(T.team || [null, null, null])] : null, order: next ? [...(next.order || [])] : null, step: 0, all: false });
+  const day = T.phase !== 'inscricao' && T.day ? ` de ${T.day}` : '';
+  $('#dlgbody').innerHTML = `<div class="editcard petnight pettrios"><button class="iconbtn close" type="button" data-close aria-label="Fechar">✕</button>
+    <h2>${esc(T.label + day)} ${infoBtn(PET_TRIOS_RULES, 'Como funciona o torneio')}</h2><div id="pet-trios" class="petnight"></div></div>`;
+  patch($('#pet-trios'), petTriosBodyHtml(T));
+  if (PET_TRIOS.all) $('.pettriosall')?.setAttribute('open', '');
+  $('#dlg').className = 'dlg';
+  $('#dlgbody').onclick = petTriosClick;
+  if (!$('#dlg').open) $('#dlg').showModal();
+  $('#dlgbody').scrollTop = back ? PET_TRIOS.top : 0;
+}
+async function petTriosClick(ev) {
+  const hit = q => ev.target.closest(q), T = PET_TRIOS.data, slots = PET_TRIOS.slots;
+  const pick = hit('[data-trios-pick]'), out = hit('[data-trios-out]'), turn = hit('[data-trios-turn]'), replay = hit('[data-trios-replay]');
+  if (replay) { PET_TRIOS.all = !!$('.pettriosall')?.open; PET_TRIOS.top = $('#dlgbody').scrollTop; openFight(+replay.dataset.triosReplay); return; }
+  const step = hit('[data-trios-step]');
+  if (step) PET_TRIOS.step = +step.dataset.triosStep;
+  else if (hit('[data-trios-loot]')) { $('#dlg').close(); petLootOpen('arena'); return; }
+  else if (pick) {
+    const key = /^\d+$/.test(pick.dataset.triosPick) ? +pick.dataset.triosPick : pick.dataset.triosPick, i = slots.indexOf(key), free = slots.indexOf(null);
+    if (i >= 0) slots[i] = null; else if (free >= 0) slots[free] = key;
+  } else if (out) slots[+out.dataset.triosOut] = null;
+  else if (turn) {
+    const i = +turn.dataset.triosTurn, d = PET_TRIOS.order;
+    PET_TRIOS.order = d.includes(i) ? d.filter(x => x !== i) : [...d, i];
+  } else {
+    const button = hit('[data-trios-save], [data-trios-leave], [data-trios-order]');
+    if (!button) return;
+    button.disabled = true;
+    try {
+      const r = button.matches('[data-trios-order]') ? await api('/api/pet/trios/ordem', json({ order: PET_TRIOS.order }))
+        : await api('/api/pet/trios/time', json({ slots: button.matches('[data-trios-leave]') ? [] : slots }));
+      petSay({ text: r.message });
+      petTriosShow(r.trios);
+      loadPet(true);
+    } catch (e) { button.disabled = false; notice(e.message); }
+    return;
+  }
+  const focus = document.activeElement?.closest?.('#pet-trios button'), at = focus && Object.entries(focus.dataset)[0];
+  patch($('#pet-trios'), petTriosBodyHtml(T));
+  if (at) [...$('#pet-trios').querySelectorAll('button')].find(b => b.dataset[at[0]] === at[1])?.focus({ preventScroll: true });
+}
+async function petTriosOpen(btn) {
+  btn.disabled = true;
+  let T = null;
+  try { T = await api('/api/pet/trios'); } catch (e) { notice(e.message); }
+  if (btn.isConnected) btn.disabled = false;
+  if (T) petTriosShow(T);
+}
 // -- o desfecho da Rainha das Doze (petqueen.py, 22/12/2026, o dono: "não tem um ranking, não informa quem foi que mais
 //    contribuiu... principalmente se alguém ganhou a relíquia da rainha... foi muito anti climax"): o irmão maior do
 //    resultado da Noite. Em cima, a cena: ela em pé no lugar da batalha, no vinho dela, com quem lutou na frente; cai, volta
@@ -20290,7 +20469,11 @@ function openArenaTurns(f) {  // a luta da arena de antes (até 16/11/2026), jog
 async function openFight(id, data = null) {
   let f = data;
   try { f = f || await api(`/api/pet/battles/${id}`); } catch (e) { notice(e.message); return; }
-  if (f.arena) { openArena(f); return; }
+  if (f.arena) {
+    openArena(f);
+    if (f.trios) $('#dlgbody').onclick = ev => { if (ev.target.closest('[data-trios-back]')) petTriosShow(PET_TRIOS.data, true); };  // de volta ao torneio, onde a pessoa estava
+    return;
+  }
   const AW = 72, AH = 32, sides = ['a', 'b'], scene = PET_SCENES[f.place];
   const edge = f.a.power && f.b.power && Math.abs(f.a.power - f.b.power) > .01 ? (f.a.power > f.b.power ? 'a' : 'b') : null;  // quem o elemento e o lugar ajudam (as lutas antigas não guardam)
   const where = [f.place_label ? `Em ${f.place_label}.` : '', edge ? `O elemento favorece ${f[edge].name}.` : f.place_label ? 'Nenhum elemento leva vantagem.' : ''].filter(Boolean).join(' ');
@@ -20473,6 +20656,8 @@ $('#home-bichinho').addEventListener('click', ev => {
   if (oathBtn) { petOath(oathBtn.dataset.petOath, oathBtn); return; }
   const night = hit('[data-pet-night]');
   if (night) { petNightReport(night); return; }
+  const trios = hit('[data-pet-trios]');
+  if (trios) { petTriosOpen(trios); return; }
   const queenEnd = hit('[data-pet-queen-result]');
   if (queenEnd) { petQueenReport(queenEnd); return; }
   if (solo) { PET.solo = solo.dataset.petSolo === '1'; store.set('petsolo', PET.solo); renderPet(); return; }
