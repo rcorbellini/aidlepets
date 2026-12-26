@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import { MOUTHS, SHEETS } from '../lib/fx.js'
 import { MAP, PET, WALKS } from '../lib/maps.js'
 import { Service } from '../lib/service.js'
+import { renamed } from '../ferramentas/zml.js'
 import { petRects, RECT_MAX, spriteRects } from '../lib/sprite.js'
 import { cutOf, FOOT, strikesAt } from '../lib/strikes.js'
 import { blowsOf, bossAt, bossPaths, fightPath, pathAt, strollPath } from '../lib/track.js'
@@ -170,4 +171,11 @@ test('ação fora da lista não sai do celular', async () => {
   for (const params of [{ a: 'fundir', g: '1' }, { a: 'constructor' }, {}]) assert.equal((await service.answer({ method: 'act', params })).ok, false)
   assert.equal((await service.answer({ method: 'api', params: '/api/account' })).ok, false)
   assert.equal(sent.length, 0)
+})
+
+test('o campo `set` da ZML troca de nome, que o compilador do relógio não o aceita', () => {
+  const zml = 'x={set(e){this.set=e}};K=class{set=/* @__PURE__ */ new Set;add(e){this.set.add(e)}remove(e){e?this.set.delete(e):this.set.clear()}};y.set=1'
+  const fixed = 'x={set(e){this.set=e}};K=class{fns=/* @__PURE__ */ new Set;add(e){this.fns.add(e)}remove(e){e?this.fns.delete(e):this.fns.clear()}};y.set=1'
+  assert.equal(renamed(zml), fixed)
+  assert.equal(renamed(fixed), fixed)
 })

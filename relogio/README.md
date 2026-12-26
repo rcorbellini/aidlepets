@@ -45,6 +45,7 @@ o relógio é mais um programa que joga pelo token. Sem o celular por perto, ele
 | `lib/` | as contas, sem nada do Zepp OS, para rodar nos testes |
 | `assets/`, `lib/maps.js`, `lib/fx.js` | a arte, tirada da página do jogo por `scripts/relogio_arte.py` e, os golpes, por `scripts/relogio_golpes.py`. **Não edite à mão** |
 | `test/` | os testes de `lib/` e a bancada que mostra as telas no navegador (`test/tela/`) |
+| `ferramentas/` | o ajuste da ZML antes de cada `build` e `preview`: sem ele o compilador do relógio para em `invalid property name` |
 
 **Lugar, chefão ou espécie ilustrada nova, ou desenho mudado:** rode `scripts/relogio_arte.py` (o cabeçalho diz como). **Golpe
 novo ou redesenhado:** `scripts/relogio_golpes.py`; os tempos dele ficam em `lib/strikes.js`.
