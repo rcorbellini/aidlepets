@@ -220,3 +220,33 @@ def test_sqlite_health_is_read_only(tmp_path, capsys):
     health, failure = map(json.loads, out.splitlines()[-2:])
     assert health["opens"] >= 1 and health["db_bytes"] == path.stat().st_size
     assert failure["stage"] == "agenda"
+
+
+def test_busy_identifies_writer_without_sql_or_parameters(tmp_path, capsys):
+    import json
+    import sqlite3
+    import pytest
+    from cardline import dbhealth
+
+    path = tmp_path / "concorrencia.db"
+    a, b = db.connect(path), db.connect(path)
+    b.execute("PRAGMA busy_timeout=0")
+
+    def hold():
+        a.execute("INSERT INTO users(email, name, created_at) VALUES (?, ?, ?)", ("privado@teste.dev", "Sigilo", "hoje"))
+
+    hold()
+    with pytest.raises(sqlite3.OperationalError):
+        b.execute("BEGIN IMMEDIATE")
+    a.rollback()
+    with b:
+        b.execute("BEGIN IMMEDIATE")
+    dbhealth.snapshot(path)
+    out = capsys.readouterr().err
+    assert "privado" not in out and "Sigilo" not in out and "INSERT" not in out
+    events = [json.loads(line) for line in out.splitlines()]
+    wait = next(e for e in events if e["event"] == "sqlite_wait")
+    assert ".hold:" in wait["writer"] and "test_busy_identifies_writer" in wait["site"]
+    assert events[-1]["writer"] is None and events[-1]["busy"] >= 1
+    a.close()
+    b.close()

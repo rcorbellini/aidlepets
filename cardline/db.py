@@ -890,7 +890,7 @@ def connect(path: Path) -> sqlite3.Connection:
 
 def _open(path: Path) -> sqlite3.Connection:
     path.parent.mkdir(parents=True, exist_ok=True)
-    con = sqlite3.connect(path, timeout=15)  # o servidor e o processo do pipeline usam o banco juntos
+    con = sqlite3.connect(path, timeout=15, factory=dbhealth.Connection)  # o servidor e o processo do pipeline usam o banco juntos
     try:
         _prepare(con)
     except BaseException:
