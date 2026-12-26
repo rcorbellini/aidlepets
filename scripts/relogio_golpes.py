@@ -78,19 +78,18 @@ SETUP = """size => {
   const BURST = (el, crit) => (c, q, tk) => PET_HIT_FX[el](c, X, Y, q / .2, tk, crit);
   const WAVE = (key, R) => (c, q) => { const u = q / (PET_WAVE_T + .15), th = Math.max(2, Math.round(9 * (1 - u) ** .7)), keep = u < .7 ? 1 : (1 - u) / .3;
     for (const half of [-1, 1]) petReuWave(c, X, Y, Math.round(petWaveR(q, R)), 168 / 110 / (172 / 70), th, keep, petBossK(key), half); };
-  const CRIA = (f, left) => c => {  // a cria da Gosmatriz, com o contorno perolado que a página põe nela
-    const cv = petMonster('gosma', null, null, f, 'gosma', 1), edge = petSmallEdge(cv, 28, 28, PET_REU_PEARL[2]);
-    c.translate(X, 0); if (left) c.scale(-1, 1);
-    for (const layer of [cv, edge]) petMonBlit(c, layer, -14, Y - 25);
+  const CRIA = (f, left) => c => {  // a cria da Gosmatriz no pulinho dela, com o contorno perolado que a página põe
+    const a = petMobs.pace('gosma', [0, 2, 3, 5][f]);
+    for (const edge of [null, PET_REU_PEARL[2]]) petMobs.draw(c, a.key, 'perola', X, Y, { ...a, dir: left ? -1 : 1, edge });
   };
   const POP = (c, q) => petGosmaPop(c, X, Y - 5, 4, q / .6, PET_GOSMA_RAMPS.neutro, 3);
-  const BITE = (c, q) => petStrikeHit(c, X, Y - 6, q / .2 * .6, PET_REU_PEARL, 3);
+  const BITE = (c, q) => petMobs.piece(c, petMobs.bichos.gosma.peca, 'perola', petMobs.beat(q / .42), X, Y - 9);
   window.watchFx = { CRIA, POP, BITE, HIT, FLY, LINK, POWER, SHOT, BURST, WAVE };
-  window.watchPaint = (draw, q, tk, [left, up, down]) => {  // o recorte em volta do pé: os respingos que caem fora dele só esticariam a folha
+  window.watchPaint = (draw, q, tk, [left, up, down], fine) => {  // o recorte em volta do pé: os respingos que caem fora dele só esticariam a folha
     const cv = document.createElement('canvas');
-    cv.width = 2 * X; cv.height = 180;
+    cv.width = 2 * X * fine; cv.height = 180 * fine;
     const c = cv.getContext('2d');
-    c.imageSmoothingEnabled = false;
+    c.scale(fine, fine); c.imageSmoothingEnabled = false;
     c.beginPath(); c.rect(X - left, Y - up, 2 * left, up + down); c.clip();
     draw(c, q, tk);
     return cv.toDataURL();
@@ -121,17 +120,20 @@ class Book:
         self.page, self.sheets = page, {}
         self.x, self.y = page.evaluate(SETUP, BOSS_SIZE)
 
-    def add(self, name: str, draw: str, frames: list[tuple[float, int]], zoom: int, around: tuple = (90, 130, 50), colors: int = 32) -> None:
-        cells = [image(self.page.evaluate(f"([q, tk, i, around]) => watchPaint(({draw})(i), q, tk, around)", [q, tk, i, around])) for i, (q, tk) in enumerate(frames)]
+    def add(self, name: str, draw: str, frames: list[tuple[float, int]], zoom: int, around: tuple = (90, 130, 50), colors: int = 32, fine: int = 1) -> None:
+        """`fine`: em quantas vezes a página pinta. O que vem pintado é mais fino que o desenho: sai no dobro e a redução alisa."""
+        cells = [image(self.page.evaluate(f"([q, tk, i, around, fine]) => watchPaint(({draw})(i), q, tk, around, fine)", [q, tk, i, around, fine])) for i, (q, tk) in enumerate(frames)]
         boxes = [b for b in (c.getbbox() for c in cells) if b]
         if not boxes:
             raise SystemExit(f"A página não desenhou {name}.")
         x0, y0, x1, y1 = (f(b[i] for b in boxes) for i, f in enumerate((min, min, max, max)))
+        x0, y0, x1, y1 = x0 // fine, y0 // fine, -(-x1 // fine), -(-y1 // fine)
         w, h = (x1 - x0) * zoom, (y1 - y0) * zoom
         cols = max(1, min(len(cells), WIDE // w))
         sheet = Image.new("RGBA", (cols * w, -(-len(cells) // cols) * h))
         for i, cell in enumerate(cells):
-            sheet.paste(cell.crop((x0, y0, x1, y1)).resize((w, h), Image.Resampling.NEAREST), (i % cols * w, i // cols * h))
+            part = cell.crop((x0 * fine, y0 * fine, x1 * fine, y1 * fine))
+            sheet.paste(part.resize((w, h), Image.Resampling.BOX if fine > 1 else Image.Resampling.NEAREST), (i % cols * w, i // cols * h))
         save(sheet, ASSETS / "fx" / f"{name}.png", colors)
         self.sheets[name] = [w, h, (self.x - x0) * zoom, (self.y - y0) * zoom, cols, len(cells)]
 
@@ -154,9 +156,10 @@ def bake(page: Page) -> tuple[dict, dict, dict]:
         book.add(f"voo-{name}", f"i => watchFx.FLY.{name}({turn})", [(0, 0)] * AROUND, ZOOM)
     for name in CHAINS:
         book.add(f"elo-{name}", f"i => watchFx.LINK.{name}[i]", [(0, 0)] * 2, ZOOM)
-    book.add("cria", f"i => watchFx.CRIA(i % {HOPS} * 2, i >= {HOPS})", [(0, 0)] * (2 * HOPS), ZOOM)
+    page.evaluate("Promise.all(['praca', 'golpes'].map(async k => { while (!petMobs.sheet(k)) await new Promise(r => setTimeout(r, 50)); }))")
+    book.add("cria", f"i => watchFx.CRIA(i % {HOPS}, i >= {HOPS})", [(0, 0)] * (2 * HOPS), ZOOM, colors=48, fine=2 * ZOOM)
     book.add("cria-estouro", "() => watchFx.POP", steps(0, .6), ZOOM)
-    book.add("cria-mordida", "() => watchFx.BITE", steps(0, .2), PET_ZOOM, ON_PET)
+    book.add("cria-mordida", "() => watchFx.BITE", steps(0, .4), PET_ZOOM, ON_PET, fine=2 * PET_ZOOM)
     for el in (*pet.ELEMENTS, *(["neutro"] if "neutro" not in pet.ELEMENTS else [])):
         book.add(f"tiro-{el}", f"i => watchFx.SHOT('{el}', i >= {AROUND}, {turn})", [(0, 0)] * (2 * AROUND), ZOOM)
         book.add(f"acerto-{el}", f"i => watchFx.BURST('{el}', i > 1)", [(.02, 0), (.12, 1), (.02, 0), (.12, 1)], ZOOM)
