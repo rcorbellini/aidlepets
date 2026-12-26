@@ -35,7 +35,7 @@ from fastapi.exception_handlers import http_exception_handler
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from pydantic import BaseModel, Field
 
-from . import accounts, auth, db, follows, games, google, notify, push
+from . import accounts, auth, db, dbhealth, follows, games, google, notify, push
 from . import ideas as ideas_mod
 from . import botsflag, petchat, petmetrics
 from . import pet as pet_mod
@@ -1256,6 +1256,8 @@ def create_app(settings: Settings) -> FastAPI:
         turn = 0
         while True:
             try:
+                if turn % 10 == 0:
+                    dbhealth.snapshot(settings.db_path)
                 c, when = con(), time.time()
                 petrupture.reserve(c, when)
                 with c:
@@ -1269,6 +1271,7 @@ def create_app(settings: Settings) -> FastAPI:
                 elif turn % 20:
                     pet_mod.arena_round(con())
             except Exception as e:  # noqa: BLE001 - o laço não pode parar
+                dbhealth.failure("agenda", e)
                 print(f"agenda: {e}", file=sys.stderr, flush=True)
             turn += 1
             if stop.wait(30):
