@@ -1491,6 +1491,10 @@ a.petround { text-decoration: none; }
 .petlootrow .petpinloot { margin: 0; flex: none; }
 .petlootrow .petoptname { flex: 1; min-width: 0; }
 .petlootcard .petloot { display: grid; gap: 8px; margin: 14px 0 0; padding: 12px; border-radius: 16px; background: color-mix(in srgb, var(--text) 6%, transparent); }
+.petlootcard .petlootthief { box-shadow: inset 0 0 0 2px #62a834; background: color-mix(in srgb, #62a834 16%, transparent); }
+.petlootcard .petlootthief .petlootrowicons { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px; }
+.petlootcard .petlootthief .petlootrowicons > span { width: auto; max-width: none; }
+.petlootcard .petlootthief .petlootrowicons small { overflow: visible; white-space: normal; text-align: center; }
 .petloothead { display: flex; align-items: center; gap: 10px; }
 .petloothead .petoptname { min-width: 0; }
 .petlootimg { flex: none; width: 88px; height: 68px; image-rendering: pixelated; }

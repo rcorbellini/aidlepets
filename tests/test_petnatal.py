@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from cardline import auth, db, pet, petagenda, petarms, petdefense, petgear, petlive, petlook, petnatal, petsessions
+from cardline import auth, db, pet, petagenda, petarms, petchest, petdefense, petgear, petlive, petlook, petnatal, petsessions
 from cardline.config import Settings
 from cardline.server import create_app
 
@@ -236,6 +236,9 @@ def test_the_thief_sack_goes_to_every_account_of_the_defense_room(world, monkeyp
         lines = [r[0] for r in con.execute("SELECT text FROM pet_events WHERE user_id = ? AND text LIKE '%Ladrão de Presentes%'", (u.id,))]
         assert len(lines) == 1 and "foi pego" in lines[0]
         petdefense.view(con, u, now + 2 * L + 2)  # olhar de novo não paga de novo
+        assert petchest.pending(con, u.id)["praca"]["thief"] == {"n": 1} and petnatal.thief_caught(con, u.id, now + 2 * L) == 1
+        sack = petchest.open_place(con, u.id, "praca", now + 2 * L + 3)[0]  # o baú dele vem primeiro, só com o saco
+        assert sack["kind"] == "ladrao" and sack["n"] == 1 and {r["food"]: r["n"] for r in sack["row"]} == gift
         assert pet._living(con, u.id, now + 2 * L + 2)[1]["items"] == after
 
 
@@ -266,3 +269,25 @@ def test_a_defense_round_closed_with_the_old_thief_name_still_pays(world):
     result = {"users": {str(u.id): {"from": 1, "to": 1, "best": 0, "outcome": "segurou"}}, "level": None, "held": True, "grinch": "caiu"}
     petlive.credit_waves(con, row, state, d, petlive.waves("praca"), result, now)
     assert all(state["items"][k] == before.get(k, 0) + n for k, n in petnatal.thief_gift(u.id, "praca", now).items())
+
+
+def test_the_thief_chest_piles_up_and_the_count_starts_from_the_diary(world):
+    """O baú junta os sacos do lugar até abrir; a conta de quantos pegou começa do que o diário já dizia."""
+    _, con = world
+    now = ts("2026-12-25T21:00")
+    u, _ = defender(con, now)
+    row, state = pet._living(con, u.id, now)
+    d = petdefense.load(con, u.id, "praca", now)
+    with con:
+        pet._event(con, row, "gear", "O Grinch apareceu na Praça e foi pego! O saco dele tinha mel-trovão e remédio.", now - 60)
+    assert petnatal.view(con, u.id, now)["thief"]["caught"] == 1
+    with con:
+        petlive._thief(con, row, state, d, "praca", now, True)
+        petlive._thief(con, row, state, d, "praca", now + 1800, True)
+        petlive._thief(con, row, state, d, "praca", now + 3600, False)  # fugiu: não conta
+    assert petnatal.view(con, u.id, now)["thief"]["caught"] == 3
+    assert petnatal.thief_caught(con, u.id, ts("2027-12-24T12:00")) == 0  # o Natal seguinte começa do zero
+    assert petchest.pending(con, u.id)["praca"]["thief"] == {"n": 2}
+    got = petchest.open_place(con, u.id, "praca", now + 3700)
+    assert [c["kind"] for c in got] == ["ladrao"] and sum(r["n"] for r in got[0]["row"]) == 2 * (petnatal.THIEF_RARE + 1)
+    assert not petchest.pending(con, u.id)

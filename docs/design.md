@@ -1027,7 +1027,7 @@ aqui fica a história de cada tela.
   vulto dele (`PET_MAP_FOG`), e o pino dele leva o cadeado e "nível 30" (`.petpin.locked`); o aberto e ainda não visitado leva um "!"
   dourado (`.petpinnew`). O cartão do lugar diz o que tem lá (os monstrinhos e o chefão), "Abre no nível 30: Rale está
   no 22 (faltam 8 níveis)" e o botão apagado **Abre no nível 30**. Cada lugar tem a cena dele (`docs/cenas-modulares.md`), os dez
-  monstrinhos (`PET_MON`) e os cinco chefões (`PET_BOSS_ART`).
+  monstrinhos (`docs/cenas/monstros/fronteira.png`) e os cinco chefões (`PET_BOSS_ART`).
 - **O mapa repintado** (25/12/2026, o dono: "precisa da uma geral no mapa do jogo"). Os nomes ficam embaixo do marco de cada lugar, no
   chão em que quem está lá pisa, e nenhum encosta no outro em 320 px. O cartão do lugar mostra um canto da pintura dele, e o da
   expedição, o canto do destino e o do guardião. O desenho do tempo fica ao lado do nome, nunca em cima.
@@ -1388,20 +1388,18 @@ aqui fica a história de cada tela.
   movimento (as capturas pegam um instante).
 - **Os lugares desenhados em código** (11/11 a 25/12/2026) saíram da página: os fundos, a moldura da frente, a plataforma do meio, os
   materiais do caminho e as coisas do cenário deram lugar à pintura de cada lugar. O que o dono pediu e o que se aprendeu com eles está
-  na bíblia (seção 4), com as fontes. Do código daquela época ficaram a pedra facetada (`petRockCv`), nas placas e nas pedrinhas dos
-  monstrinhos, e o traçado reto que vale enquanto a pintura não chega (`petRoad`).
-- **Os monstrinhos por lugar** (16/11/2026; pesquisa: a silhueta decide e tem de ler em um segundo; o tema entra por
-  peças que mudam a forma, como cristais no gelo e rochas na lava; duas ou três cores por parte e contraste alto nos olhos;
-  monstro de lugar é bicho real exagerado). O corpo do tipo (`PET_MON`) leva por cima as peças do lugar (`PET_SKINS`,
-  `PET_PARTS`, presas nos pontos de cada tipo em `PET_MON_AT`): placas de basalto, rachaduras e chama; campânula e
-  tentáculos, pinças com olhos de antena, concha em espiral, casco de tartaruga; pintas, folhas, asas de mariposa, rabo
-  aceso, espinhos; capa de neve, pontas de gelo, olhos de coruja, pelo; cristais, miolo aceso, orelhas grandes, ondas de
-  eco; capacete com lanterna, broca, poeira, tijolos. As espécies de cor marcante têm a rampa própria (`PET_MON_RAMP`); as
-  outras ficam na cor do elemento, que diz contra quem ele é forte.
-- **O corpo dos monstrinhos** (16/11/2026): o volume (`petVol`) tem o contorno, a sombra com o miolo mais fundo, o
-  meio-tom pontilhado na virada da luz, a luz rebatida embaixo e o brilho. Cada tipo ganhou o que o identifica: a poça e a
-  gota da gosma, a membrana com os dedos do morcego, a carapaça partida com o reflexo do besouro, a barra em ondas da
-  assombração, as lamelas e o anel do cogumelo, as faixas da carapaça do tatu, a concha em espiral e o rastro da lesma.
+  na bíblia (seção 4), com as fontes. Do código daquela época ficou o traçado reto que vale enquanto a pintura não chega (`petRoad`).
+- **Os monstrinhos das fases** (25/12/2026; o dono: "quero que refaça todos os monstros das fases [...] pode seguir a mesma
+  identidade visual que foi criada" e "hoje também me incomodam que eles não atacam mas dao dano"). As 74 espécies foram pintadas
+  no tom dos cenários, com cinco poses cada, e quem tira vida ataca à vista: sai do caminho, salta no bichinho, o golpe estoura
+  nele e o monstrinho volta. A regra visual está na bíblia (seções 2, 6 e 8), e a produção, em
+  [monstrinhos-producao.md](monstrinhos-producao.md). Na página, tudo mora no `petmonsters.js` (`petMobs`):
+  - **A lista "Os monstrinhos daqui"** usa a miniatura de 48 px com o monstrinho na cor do lugar. Sem elemento (a Praça e o
+    Forte), fica a cor da pintura.
+  - **A folha de cada lugar chega na primeira vez que alguém precisa dela.** Até lá, a cena mostra um vulto escuro de olhos acesos
+    e a lista fica com o espaço vazio, sem pular.
+  - **A barra de vida só aparece em quem já apanhou.** Dentro da bolha do protegido ela sobe três unidades, para não encostar no
+    anel.
 - **O mapa ilustrado e a fronteira** (16/11/2026; o dono: "o mapa e a fronteira ainda precisam de refino"): cada lugar é uma miniatura
   em 3/4 com sombra no chão, nunca um ícone. A fronteira tem o chão da região de cada um (a neve, o brejo, a areia, a rocha roxa) e o
   portão de volta no meio. Desde 25/12/2026 os dois são pinturas, com a mesma ideia; a névoa dos lugares fechados deixa ver o vulto.

@@ -100,6 +100,27 @@ def thief_gift(user_id: int, place: str, ts: float) -> dict[str, int]:
     return dict(got)
 
 
+def _thief_key(ts: float) -> str:
+    return f"natal_ladrao_{datetime.fromtimestamp(ts, TZ).year}"
+
+
+def thief_caught(con: sqlite3.Connection, user_id: int, ts: float) -> int:
+    """Quantas vezes a conta pegou o Ladrão de Presentes neste Natal. O contador nasceu no meio do dia 25/12/2026: sem ele, vale
+    o que o diário conta desde o começo da semana."""
+    row = con.execute("SELECT n FROM pet_mats WHERE user_id = ? AND key = ?", (user_id, _thief_key(ts))).fetchone()
+    if row:
+        return row["n"]
+    w = at(ts)
+    return con.execute("SELECT COUNT(*) FROM pet_events WHERE pet_id IN (SELECT id FROM pets WHERE user_id = ?) AND kind = 'gear' AND at >= ?"
+                       " AND text LIKE 'O % foi pego! O saco dele %'", (user_id, petlook._iso(w[0]))).fetchone()[0] if w else 0
+
+
+def thief_catch(con: sqlite3.Connection, user_id: int, ts: float) -> None:
+    """Mais um pego. Chame antes de escrever a linha do diário."""
+    con.execute("INSERT INTO pet_mats(user_id, key, n) VALUES (?, ?, ?) ON CONFLICT(user_id, key) DO UPDATE SET n = n + 1",
+                (user_id, _thief_key(ts), thief_caught(con, user_id, ts) + 1))
+
+
 def arm_window() -> tuple[float, float]:
     """De quando a quando o presente da arma abre: do dia 25 ao fim da Semana do Natal de `ARM_YEAR`."""
     return datetime(ARM_YEAR, 12, 25, tzinfo=TZ).timestamp(), week(ARM_YEAR)[1]
@@ -154,4 +175,5 @@ def view(con: sqlite3.Connection, user_id: int | None, now: float) -> dict | Non
             "gift": {"key": GIFT, "label": petlook.LOOKS[GIFT]["label"],
                      "owned": user_id is not None and GIFT in petlook.owned(con, user_id)},
             "arm": arm_view(con, user_id, now),
-            "thief": {"label": THIEF, "every_min": round(THIEF_EVERY * 100 / 60), "safe": THIEF_SAFE, "hits": THIEF_HITS}}
+            "thief": {"label": THIEF, "every_min": round(THIEF_EVERY * 100 / 60), "safe": THIEF_SAFE, "hits": THIEF_HITS,
+                      "caught": thief_caught(con, user_id, now) if user_id is not None else 0}}

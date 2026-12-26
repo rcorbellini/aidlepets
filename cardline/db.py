@@ -4,8 +4,11 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import time
 from datetime import datetime
 from pathlib import Path
+
+from . import dbhealth
 
 SCHEMA_VERSION = 99
 
@@ -721,7 +724,7 @@ CREATE TABLE IF NOT EXISTS pet_chests (  -- os baús do lugar (petchest.py): o q
     id      INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     place   TEXT NOT NULL,
-    kind    TEXT NOT NULL,     -- defesa (o caixote, um por lugar) | chefao (o de evento) | covil (o chamado e a Rainha das Doze) | trouxa (a volta de uma expedição, no destino) | liga (o prêmio da liga, na Arena)
+    kind    TEXT NOT NULL,     -- defesa (o caixote, um por lugar) | chefao (o de evento) | covil (o chamado e a Rainha das Doze) | trouxa (a volta de uma expedição, no destino) | liga (o prêmio da liga, na Arena) | ladrao (os sacos do Ladrão de Presentes, um por lugar)
     at      REAL NOT NULL,     -- quando começou a encher (a defesa) ou quando o chefão caiu
     updated REAL NOT NULL,     -- a última coisa que entrou
     opened  REAL,              -- quando a pessoa abriu (vazio: fechado, no chão do lugar)
@@ -875,26 +878,47 @@ CREATE TABLE IF NOT EXISTS idea_votes (  -- gostei (up = 1) ou não gostei (up =
 
 
 def connect(path: Path) -> sqlite3.Connection:
+    start = time.monotonic()
+    try:
+        con = _open(path)
+    except sqlite3.Error as exc:
+        dbhealth.failure("conexao", exc, start)
+        raise
+    dbhealth.opened(time.monotonic() - start)
+    return con
+
+
+def _open(path: Path) -> sqlite3.Connection:
     path.parent.mkdir(parents=True, exist_ok=True)
     con = sqlite3.connect(path, timeout=15)  # o servidor e o processo do pipeline usam o banco juntos
+    try:
+        _prepare(con)
+    except BaseException:
+        con.close()
+        raise
+    return con
+
+
+def _prepare(con: sqlite3.Connection) -> None:
     con.row_factory = sqlite3.Row
     con.execute("PRAGMA foreign_keys = ON")
     con.execute("PRAGMA journal_mode = WAL")
     version = con.execute("PRAGMA user_version").fetchone()[0]
     if version > SCHEMA_VERSION:
         raise SystemExit(f"{path} é de uma versão mais nova do cardline (esquema {version}).")
-    con.executescript(SCHEMA)  # banco novo já nasce no esquema atual
-    if 0 < version < SCHEMA_VERSION:
-        for v in range(version + 1, SCHEMA_VERSION + 1):
-            MIGRATIONS[v](con)
-    for table in OWNED:  # depois das migrações: a coluna pode ter acabado de nascer
-        con.execute(f"CREATE INDEX IF NOT EXISTS {table}_user ON {table}(user_id)")
-    con.execute("CREATE UNIQUE INDEX IF NOT EXISTS users_handle ON users(handle COLLATE NOCASE)")
-    con.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
+    # Mesmo gravar a mesma versão disputa o escritor com as lutas em andamento.
+    if version < SCHEMA_VERSION:
+        con.executescript(SCHEMA)  # banco novo já nasce no esquema atual
+        if 0 < version < SCHEMA_VERSION:
+            for v in range(version + 1, SCHEMA_VERSION + 1):
+                MIGRATIONS[v](con)
+        for table in OWNED:  # depois das migrações: a coluna pode ter acabado de nascer
+            con.execute(f"CREATE INDEX IF NOT EXISTS {table}_user ON {table}(user_id)")
+        con.execute("CREATE UNIQUE INDEX IF NOT EXISTS users_handle ON users(handle COLLATE NOCASE)")
+        con.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
     from . import petmetrics
     petmetrics.install(con)  # o fluxo de tudo o que o bichinho ganha e gasta (o gatilho da conexão)
     con.commit()  # migração com INSERT abre transação; sem isso o banco fica travado para os outros processos
-    return con
 
 
 def _add_column(con: sqlite3.Connection, table: str, column: str, ddl: str) -> None:
@@ -990,7 +1014,6 @@ def _unique_gems(con: sqlite3.Connection) -> None:
 def _equal_gear(con: sqlite3.Connection) -> None:
     """A troca dos pesos dos itens (04/12/2026): o nível de equilíbrio nos vestidos e o covil aberto até perto do muro."""
     import time
-
     from . import petgear, petlair
 
     now = time.time()
@@ -1018,7 +1041,6 @@ def _lair_step(con: sqlite3.Connection) -> None:
 def _pet_restage(con: sqlite3.Connection) -> None:
     """As fases mais longas (07/12/2026, jovem 25, adulto 100, veterano 200): os bichinhos vivos são recalculados uma vez."""
     import time
-
     from . import pet
 
     pet.restage_all(con, time.time())

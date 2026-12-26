@@ -29,8 +29,9 @@ Quando o portão se abre, os Besouros saem das frestas entre as pedras. Andam re
 | Traço | No desenho |
 |---|---|
 | Carapaça dura | Placas sobrepostas com reflexos curtos nas quinas e sombras profundas nas fendas. |
-| Escavador | Cabeça quase de frente, antenas curtas e duas mandíbulas com espaço entre elas. |
-| Firme no chão | Patas grossas e segmentadas. O peso do corpo passa de um lado para o outro quando anda. |
+| Escavador | A cabeça baixa na frente, as antenas curtas e as duas mandíbulas abertas. |
+| Firme no chão | Seis patas grossas e segmentadas, que trocam de passo quando ele anda. |
+| O ataque | Recua, investe com as mandíbulas na frente e morde (`carga`, `mordida`). |
 | Elemento | A cor veste as placas. Os olhos dourados se destacam sob a testa escura. |
 
 ## As âncoras
@@ -42,3 +43,5 @@ Quando o portão se abre, os Besouros saem das frestas entre as pedras. Andam re
 
 - **13/12/2026.** A pintura em três quartos segue a construção dos artrópodes da prancha do dono. Os olhos e as
   mandíbulas ocupam o primeiro plano, com a carapaça arqueada atrás. O corpo oscila em quatro quadros ao andar.
+- **25/12/2026.** Pintado de novo, com o elenco inteiro e no mesmo pixel dos cenários. As placas azuis de junta dourada, as
+  mandíbulas e os olhos dourados ficaram. A pintura sozinha de 13/12 (`besouro-v1.webp`) saiu.

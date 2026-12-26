@@ -424,7 +424,7 @@ monstrinhos e enchendo a sacolinha com o que acha.
 | O tempo da viagem | a estrada é igual por 8 horas | cada sala é meia hora: numa olhada se vê até onde ele foi |
 | Os achados | passam voando para a sacola | cada um numa sala, e a sacola enche quando ele passa |
 | O celular | camadas que se mexem a cada quadro | o fundo da sala parado, pintado uma vez; só ele e uma ou duas coisas mexem |
-| O que reaproveita | pouco (a cena é de lado) | o bichinho, os monstrinhos (`PET_MON`), o estilo das cenas |
+| O que reaproveita | pouco (a cena é de lado) | o bichinho, os monstrinhos (os da defesa), o estilo das cenas |
 
 **Por que o Pitfall:** ele põe a personalidade na tela (o pilar), reaproveita os desenhos de lado que já existem, conta
 o tempo da viagem e pesa menos no celular. E o próprio Pitfall gerava as 255 salas de uma semente, com um contador de

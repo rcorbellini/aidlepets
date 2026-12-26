@@ -35,7 +35,7 @@ from fastapi.exception_handlers import http_exception_handler
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from pydantic import BaseModel, Field
 
-from . import accounts, auth, db, follows, games, google, notify, push
+from . import accounts, auth, db, dbhealth, follows, games, google, notify, push
 from . import ideas as ideas_mod
 from . import botsflag, petchat, petmetrics
 from . import pet as pet_mod
@@ -63,7 +63,7 @@ WEB = Path(__file__).parent / "web"
 # mantém viva no Cloudflare (que corta em 100 s parada), de quanto em quanto tempo ela olha a versão e o lugar
 LIVE_STREAM, LIVE_BEAT, LIVE_TICK, LIVE_PLACE = 600.0, 25.0, .5, 15.0
 ASSETS = ("app.css", "campo.css", "landing.css", "landing.js", "app.js", "petlayers.js", "petbundles.js", "petpacks.js", "petscenery.js",
-          "petsquare.js", "petintent.js", "petnatal.js", "petstalls.js", "petmap.js", "petrooms.js")  # os arquivos da página, que ganham a versão no endereço
+          "petsquare.js", "petintent.js", "petnatal.js", "petstalls.js", "petmap.js", "petrooms.js", "petmonsters.js")  # os arquivos da página, que ganham a versão no endereço
 ICONS = ("/favicon.ico", "/favicon-32.png", "/favicon-64.png", "/icon-180.png", "/icon-192.png", "/icon-512.png",
          "/icon-maskable-192.png", "/icon-maskable-512.png", "/badge-96.png")
 
@@ -1256,6 +1256,8 @@ def create_app(settings: Settings) -> FastAPI:
         turn = 0
         while True:
             try:
+                if turn % 10 == 0:
+                    dbhealth.snapshot(settings.db_path)
                 c, when = con(), time.time()
                 petrupture.reserve(c, when)
                 with c:
@@ -1269,6 +1271,7 @@ def create_app(settings: Settings) -> FastAPI:
                 elif turn % 20:
                     pet_mod.arena_round(con())
             except Exception as e:  # noqa: BLE001 - o laço não pode parar
+                dbhealth.failure("agenda", e)
                 print(f"agenda: {e}", file=sys.stderr, flush=True)
             turn += 1
             if stop.wait(30):

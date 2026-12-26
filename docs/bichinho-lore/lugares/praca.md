@@ -3,7 +3,7 @@
 A lore e a identidade da Praça, para quem for mexer no desenho, no texto ou na regra. O modelo está em
 `docs/bichinho-lore/README.md`. No código: `pet.PLACES['praca']` (o nome e a regra), a pintura com as camadas em `docs/cenas/praca/`,
 as interações finas em `cardline/web/petsquare.js` e o chefão (`chefoes/gosmatriz.md`). As peças do zip do dono, da
-Praça de 30/11 a 25/12/2026, ficaram guardadas em `cardline/web/praca/`, sem uso.
+Praça de 30/11 a 25/12/2026, saíram do repositório em 25/12/2026, com o sim dele: ficam só no histórico do git.
 
 ## O ponto inicial (30/11/2026)
 
