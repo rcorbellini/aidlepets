@@ -81,6 +81,8 @@ def at(con: sqlite3.Connection, place: str, ts: float) -> dict | None:
     if ev is None:
         return None
     boss = petdefense.present(con, place, ts)
+    if boss is None or boss["slot"] != ev["slot"]:
+        return None  # o lugar mudou de luta entre as duas leituras
     lair = boss.get("owner") is not None and (boss.get("tier") or 0) > 0
     queen = bool(boss.get("queen"))  # a chamada com as doze relíquias, a do painel e a da Reunião (a fase 2, sem dono)
     return {"key": f"chefao:{boss['slot']}", "kind": "chefao", "place": place, "start": boss["start"], "end": boss["end"],
@@ -262,7 +264,7 @@ def _room_waves(con: sqlite3.Connection, F: dict, t0: float, now: float, extra: 
     return out
 
 
-def _room(con: sqlite3.Connection, F: dict, t0: float, now: float) -> dict:
+def _room(con: sqlite3.Connection, F: dict, t0: float, now: float) -> dict | None:
     """Quem luta quando a rodada abre (todo bichinho acordado no lugar, na ordem do número dele) e o estado da luta."""
     from . import petrupture_live
     if F["kind"] in petrupture_live.KINDS:
@@ -282,7 +284,11 @@ def _room(con: sqlite3.Connection, F: dict, t0: float, now: float) -> dict:
         for m in members:
             focus.setdefault(str(m["user"]), petreunion.focus_of(con, rv["rslot"], m["user"]))
         return {"pets": members, "focus": focus, "bros": petreunion.brothers(con, rv, t0), "crowd": petdefense.crowd_k(len(members))}
-    ev = petdefense.event_for(con, place, t0) or petdefense.event_for(con, place, now)
+    ev = petdefense.event_for(con, place, t0)
+    if not ev or ev["slot"] != F["boss"]["slot"]:
+        ev = petdefense.event_for(con, place, now)
+    if not ev or ev["slot"] != F["boss"]["slot"]:
+        return None  # acabou enquanto o bichinho chegava. Não abra uma sala com a fase de outro chefão.
     # o chefão sozinho na luta solta: a semana, a fase como fúria e a vida de agora (a barra)
     boss = F["boss"]
     life = petdefense.boss_life(con, boss)
@@ -500,6 +506,8 @@ def forecast(con: sqlite3.Connection, F: dict, row: sqlite3.Row, state: dict, no
     e com os bichinhos de `extra` (que ainda não estão lá), na mesma luta e na mesma conta do fechamento, sem gravar nada."""
     t0, length = bounds(F, index(F, now))
     room = _room(con, F, t0, now)
+    if room is None:
+        return 0.0
     members = list(room["pets"])
     have = {m["pet"] for m in members}
     if row["id"] not in have and _here(state, F["place"], now):
@@ -539,9 +547,11 @@ def left_at(a: dict) -> dict[int, float]:
 
 # --- abrir, fechar e andar ------------------------------------------------------------------------
 
-def _open(con: sqlite3.Connection, F: dict, idx: int, now: float) -> sqlite3.Row:
+def _open(con: sqlite3.Connection, F: dict, idx: int, now: float) -> sqlite3.Row | None:
     t0, length = bounds(F, idx)
     room = _room(con, F, t0, now)
+    if room is None:
+        return None
     if F["kind"] == "reuniao" and idx:
         previous = _get(con, F, idx - 1)
         if previous and previous["result"]:
@@ -576,6 +586,8 @@ def _upto(con: sqlite3.Connection, F: dict, idx: int, now: float) -> sqlite3.Row
         begin = max(begin, idx - int(petdefense.CAP // L))
     for i in range(begin, idx):
         row = _get(con, F, i) or _open(con, F, i, now)
+        if row is None:
+            return None
         _close(con, F, row, now)
         t0, length = bounds(F, i)
         if not _alive(con, F, t0 + length):
