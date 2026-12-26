@@ -37,7 +37,7 @@ from pydantic import BaseModel, Field
 
 from . import accounts, auth, db, dbhealth, follows, games, google, notify, push
 from . import ideas as ideas_mod
-from . import botsflag, petchat, petmetrics
+from . import botsflag, observation, petchat, petmetrics
 from . import pet as pet_mod
 from . import petcall as petcall_mod
 from . import petdefense as pet_defense_mod
@@ -388,6 +388,8 @@ class AuthGate:
                     and auth.is_public(con, int(view))):
                 return await JSONResponse({"detail": "Entre com a sua conta do Google."}, 401)(scope, receive, send)
             user = auth.ANONYMOUS
+        if user.id and (identify := scope.get("observer_identify")):
+            identify(user.id, "session")
         owner = user.id
         if view.isdigit() and int(view) != user.id:
             if scope["method"] not in ("GET", "HEAD"):
@@ -409,6 +411,8 @@ class AuthGate:
             return await JSONResponse({"detail": "Token inválido, vencido ou revogado. Crie outro no Perfil."},
                                       401)(scope, receive, send)
         user, scope_name = found
+        if identify := scope.get("observer_identify"):
+            identify(user.id, "token")
         if not auth.token_allows(scope_name, path):
             return await JSONResponse({"detail": f"Este token é do escopo {scope_name} e não alcança {path}."},
                                       403)(scope, receive, send)
@@ -521,19 +525,30 @@ def create_app(settings: Settings) -> FastAPI:
     # o ensaio da virada (`cardline serve --ensaio`, numa cópia do banco): sem a agenda e sem mandar avisos para os celulares,
     # porque a cópia leva as inscrições de verdade e as rodadas contariam duas vezes
     push_job = _NoPush() if settings.rehearsal else push.PushJob(settings)
+    trial = observation.Trial(settings.data_dir)
+
     @asynccontextmanager
     async def lifespan(_: FastAPI):
         petsessions.refresh(con())  # as sessões de chefão do painel (a agenda dos chefões as lê da memória)
         stop = threading.Event()
         if not settings.rehearsal:  # no ensaio da virada, sem a agenda
             threading.Thread(target=agenda, args=(stop,), name="aidlepets-agenda", daemon=True).start()
-        yield
-        stop.set()
+        done = asyncio.Event()
+        if not settings.rehearsal:
+            trial.start()
+        task = asyncio.create_task(trial.drain(done))
+        try:
+            yield
+        finally:
+            stop.set()
+            done.set()
+            await task
 
     # sem o /openapi.json e o /docs automáticos: eles mostravam a todos as rotas do administrador; o contrato das
     # automações é o recortado, em /api/pet/openapi (petopenapi)
     app = FastAPI(title="aidlepets", lifespan=lifespan, openapi_url=None, docs_url=None, redoc_url=None)
     app.add_middleware(AuthGate, settings=settings)
+    app.add_middleware(observation.Observe, trial=trial)
     app.add_middleware(CacheRules)  # por fora: vale também para as recusas do porteiro
     app.add_middleware(CanonicalHost, settings=settings)
 

@@ -246,3 +246,26 @@ Para medir as tabelas e seus índices, rode `uv run python scripts/saude_banco.p
 Use `--integridade` fora do pico para conferir também as árvores e chaves estrangeiras.
 O relatório usa SQLite com dbstat e abre só para leitura. Uma leitura demorada pode reter páginas no WAL.
 Para tabelas ou índices novos, suba a versão do esquema. Uma conexão na versão atual já não repassa o DDL.
+
+### Observação da API por 72 horas
+
+A primeira inicialização fora de `--ensaio` cria `data/observacao-72h.inicio`. A data desse arquivo
+fixa a janela, inclusive entre publicações. Não o remova. O evento `trial_window` informa o fim em
+segundos Unix. O servidor descarta o arquivo de amostras sete dias após o início, na próxima
+verificação (a cada cinco segundos enquanto estiver no ar). O marcador fica para não reiniciar a coleta.
+
+Rode `uv run python scripts/observacao_api.py --detalhar` antes do descarte. O arquivo local
+`data/observacao-72h.jsonl` traz horário de entrada, método, molde da rota (ou ? antes do roteamento),
+origem, código temporário da conta, tempo até os cabeçalhos em ms, status e motivos simulados.
+Os picos usam segundos e minutos de relógio. Erros incluem 4xx e 5xx. O SSE entra ao fechar.
+O código da conta e os saldos mudam a cada reinício. A sessão e os tokens da mesma pessoa compartilham
+o saldo. A conta visitada não paga pelo visitante. Rotas públicas e recusas sem identidade entram
+como anônimas pelo endereço informado pelo servidor ASGI, que pode agrupar usuários atrás de proxy.
+O endereço não sai no log. A fila comporta 8.192 amostras e o arquivo tem teto de 128 MiB.
+Confira os eventos `trial_overflow`, `trial_full`, `trial_unavailable` e `trial_write_error` antes de interpretar picos.
+
+Não há bloqueio novo. A simulação usa reposição contínua por minuto e capacidade de rajada de
+120/30 para leituras, 60/20 para escritas, 30/10 para cada consulta de bichinho, defesa ou covil,
+15/5 para o treinador e 60/20 para anônimos. A quarta conexão simultânea ao vivo também é marcada.
+O chat conserva seu limite real. Na análise, separe a página dos tokens para dimensionar a reserva da
+página e confira os 429 reais à parte. Não há ativação automática ao final.
