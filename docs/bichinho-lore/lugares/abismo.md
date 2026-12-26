@@ -8,4 +8,4 @@ O Devorador espreita o fundo onde o sol nunca chega.
 
 O violeta das bordas denuncia a altura dos paredões. Costelas e cogumelos aparecem aos poucos quando os olhos se acostumam ao escuro.
 
-No jogo, veja `pet.PLACES["abismo"]` e `PET_SCENES.abismo`.
+No jogo, veja `pet.PLACES["abismo"]`. O desenho é a pintura com as camadas em `docs/cenas/abismo/` (`docs/cenas-modulares.md`).

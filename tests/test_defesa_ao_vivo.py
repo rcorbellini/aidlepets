@@ -201,3 +201,63 @@ def test_the_wall_holds_while_the_strengths_drift_a_little_each_round(world, mon
     walk(con, bia, b, retry + L)
     later = [r["level"] for r in con.execute("SELECT level FROM pet_rounds WHERE place = 'praca' AND at > ? ORDER BY at", (T0 + 13 * L,))]
     assert 40 in later
+
+
+@pytest.mark.parametrize("action", ["descansar", "ir", "acordar"])
+def test_only_accounts_still_in_the_wave_advance_and_earn_xp(world, monkeypatch, action):
+    """A Ana sai no meio. Só recebe se voltar antes do fechamento. A Bia continua defendendo."""
+    con, ana, bia = world
+    rule(monkeypatch, lambda level, pets: True)
+    a = bring(con, ana, "Aninha", "bosque", 5, T0)
+    b = bring(con, bia, "Bibi", "bosque", 3, T0)
+    walk(con, ana, a, T0 + L)
+    walk(con, bia, b, T0 + L)
+    patch_state(con, a, energy=40.0)
+    xp = json.loads(pet.active(con, ana.id)["state"])["xp"]
+    if action == "ir":
+        pet.act(con, ana.id, "ir", "rancho", now=T0 + L + 20)
+    else:
+        pet.act(con, ana.id, "descansar", now=T0 + L + 20)
+        if action == "acordar":
+            pet.act(con, ana.id, "acordar", now=T0 + L + 40)
+    end = T0 + 2 * L
+    assert walk(con, bia, b, end)["level"] == 4
+    walk(con, ana, a, end)
+    back = action == "acordar"
+    assert json.loads(pet.active(con, ana.id)["state"])["xp"] == xp + (pet.XP["defesa"] if back else 0)
+    assert petdefense.load(con, ana.id, "bosque", end)["level"] == 6 + int(back)
+    result = json.loads(con.execute("SELECT result FROM pet_live WHERE place = 'bosque' AND t0 = ?", (T0 + L,)).fetchone()[0])
+    assert (str(ana.id) in result["users"]) == back
+    assert str(a) in result["pets"]
+
+
+@pytest.mark.parametrize("watch", [True, False])
+def test_a_win_on_the_wall_counts_once_even_offline(world, monkeypatch, watch):
+    """No Vulcão a mesma sala perdeu, depois venceu antes das 30 rodadas. A vitória vale mesmo sem abrir a cena."""
+    con, ana, _ = world
+    place = "vulcao"
+    wins = False
+    rule(monkeypatch, lambda level, pets: wins)
+    pid = bring(con, ana, "Aninha", place, 3530, T0)
+    first = walk(con, ana, pid, T0 + L)
+    assert first["state"]["fail"][0] == 3530
+    wins = True
+    if watch:
+        view = petdefense.view(con, ana, T0 + L + 1)["defense"]
+        assert view["room"]["walled"] and view["replay"]["passed"]
+        assert not view["replay"].get("held")
+    rewards = []
+    reward = petdefense._reward
+
+    def pay(con, row, state, d, *args):
+        rewards.append(d["level"])
+        return reward(con, row, state, d, *args)
+
+    monkeypatch.setattr(petdefense, "_reward", pay)
+    for _ in range(2):
+        d = walk(con, ana, pid, T0 + 2 * L)
+        assert (d["level"], d["best"]) == (3531, 3530)
+        assert "fail" not in d["state"] and "fail_res" not in d["state"]
+    assert rewards == [3530]
+    last = con.execute("SELECT level, passed, held FROM pet_rounds WHERE place = ? ORDER BY at DESC LIMIT 1", (place,)).fetchone()
+    assert tuple(last) == (3530, 1, 0)

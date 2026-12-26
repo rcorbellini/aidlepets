@@ -1,18 +1,20 @@
 ---
 name: receber-cena
-description: Use ao importar, atualizar, animar ou validar cenários e peças vindos do Asset Factory para o AIdlePets e conferir interações como as da Praça, inclusive copas, água, gomos, frutos e colisão visual.
+description: Use ao pintar, importar, atualizar, animar ou validar cenários do AIdlePets (os lugares, o mapa, as bancas da Feira e as salas da expedição) e conferir interações como as da Praça, inclusive copas, água, frutos, rotas, nascimentos e colisão visual.
 ---
 
-# Receber uma cena modular
+# Receber um cenário
 
-Comece pelo [ensaio da Praça](../../../docs/cenarios-producao.md) e pelo guia da fábrica indicado nele. Confira a passagem atrás das peças e os contatos fixos, presos a um ramo e móveis.
+Nos cenários a Asset Factory não entra. O dono (25/12/2026): "A fábrica é inútil não olhe pra ela".
 
-1. Leia docs/cenas-modulares.md e a identidade do lugar em docs/bichinho-arte.md. O acabamento de todos os biomas segue as Dunas, Estudo 2. Consulte a [revisão dos 17 lugares](../../../docs/revisao-cenarios/README.md). A Praça orienta as interações. Antes dos recortes, valide com o dono a base de 376 × 600 sem interface e com Mino, Jougofix, Dante e Leiteiro. Use layout só para conferir a página. Nunca envie a interface, o CSS ou as cores dos controles ao ComfyUI.
-2. Identifique o lugar, o lote e a grade. Confira a prancha da fábrica, o terreno vazio e as partes. Se faltar uma peça ou se ela estiver pintada também no chão, volte à receita da fábrica antes de publicar.
-3. Use scripts/import_scene.py com o bundle local. Revise o diff, o tamanho do atlas e os nomes com hash. A fábrica não entra no servidor. Mantenha a Praça em seu render próprio.
-4. Confira o lugar importado no navegador de QA em 320, 390 e 1200 px, nos temas claro e escuro. Teste carga lenta, movimento reduzido, noite, chuva, entrada, ação à toa, defesa, transparência e troca de lugar. O bichinho, o alvo, os golpes e as barras precisam continuar legíveis.
-5. Valide o fluxo de publicação do repositório. Uma animação segue o resultado já calculado pelo jogo. Antes de alterar recompensas, probabilidades, regras de combate ou interações com efeito no banco, consulte bichinho-design. A arte passa por bichinho-arte.
+1. Leia [Cenários: da pintura ao jogo](../../../docs/cenas-modulares.md), o tom de Eastward no começo da [bíblia](../../../docs/bichinho-arte.md) e a lore do lugar em `docs/bichinho-lore/lugares/`. A planta manda: cada marco, contato e saída fica onde está.
+2. Mostre ao dono a base de 376 × 600 sem interface, vazia e com os quatro bichinhos adultos (`scripts/qa_identidade.py PASTA --base pintura.png`), antes de recortar. Decisão de gosto é dele, com o antes e o depois.
+3. Escreva as camadas e a receita em `docs/cenas/<lugar>/`. O lugar mantém os objetos, os contatos, as rotas dos monstrinhos e os nascimentos: ele nunca vira só uma imagem de fundo. Registre a origem da pintura em `docs/cenas/README.md`.
+4. Monte e importe:
+   - um lugar: `scripts/cena_pintada.py`, depois `scripts/import_scene.py`. Refaça a miniatura e o mapa do relógio (`scripts/pacotes_pintados.py miniaturas` e `scripts/relogio_arte.py`);
+   - as bancas, o mapa, as miniaturas e as salas: `scripts/pacotes_pintados.py`.
+5. Olhe as camadas invisíveis por cima da pintura (`scripts/cena_camadas.py`) e rode `uv run -q pytest -q tests/test_scene_bundle.py`.
+6. Confira no navegador com `scripts/qa_scene.py`, em 320, 390 e 1200 px. Teste carga lenta, movimento reduzido, noite, chuva, a neve do Natal, a entrada, a ação à toa, a defesa, a transparência e a troca de lugar. O bichinho, o alvo, os golpes e as barras precisam continuar legíveis. O [ensaio da Praça](../../../docs/cenarios-producao.md) diz o que olhar em cada interação.
+7. Uma animação segue o resultado já calculado pelo jogo. Antes de alterar recompensa, probabilidade, regra de combate ou interação com efeito no banco, consulte o `bichinho-design`. A arte passa pelo `bichinho-arte`.
 
-Na Praia, preserve o centro da sobrevivência. Confira a transparência da palmeira, a aproximação e o banho nos dois pontos de espuma. A maré do pacote já inclui a arrebentação.
-
-Nas pinturas de 1024 × 1536, use scripts/mapas_fabrica.py com as guias locais. Confira os contatos e a máscara de passeio na grade de 188 × 300. Teste os quatro balcões da Feira, o baú e a chocadeira do Rancho e os seis aparelhos do Campo. A espera, o ciclo e a reprise da Arena devem mostrar a mesma pintura.
+Na Praia, preserve o centro da sobrevivência e confira o banho nos dois pontos de espuma. Na Feira, confira os quatro balcões num nível baixo e num alto. No Rancho, o baú e a chocadeira. No Campo, os seis aparelhos. A espera, o ciclo e a reprise da Arena mostram a mesma pintura. Na expedição, cada sala se confere andando: a peça é pulada, contornada ou atravessada, e o que passa na frente dele o cobre.

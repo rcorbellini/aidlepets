@@ -10,6 +10,8 @@ from PIL import Image
 
 WEB = Path(__file__).resolve().parents[1] / "cardline/web"
 KEY = re.compile(r"[a-z][a-z0-9_-]{0,63}")
+CENTER = [188, 300]  # onde as rotas dos monstros se encontram, na grade 376 × 600
+MOUTHS = ("mato", "agua", "pedra", "lava", "neve", "areia", "nuvem", "sombra", "portao")  # de onde um monstro sai
 
 
 def check(ok, message):
@@ -27,11 +29,19 @@ def pair(values, limit=4096):
 
 def validate(doc, images):
     check(
-        doc["format"] == 1 and doc["size"] in ([376, 600], [1024, 1536]),
-        "Use o formato 1 na grade 376 × 600 ou 1024 × 1536.",
+        doc["format"] == 1 and doc["size"] == [376, 600],
+        "Use o formato 1 na grade 376 × 600.",
     )
     check(images[doc["collision"]].size == tuple(doc["size"]), "Confira o piso.")
     check(doc["layers"] and doc["assets"], "Faltam camadas ou objetos.")
+
+    def firm(point):
+        return (
+            pair(point)
+            and all(n < limit for n, limit in zip(point, doc["size"]))
+            and images[doc["collision"]].getpixel(tuple(point))[0] > 128
+        )
+
     for name, obj in doc["assets"].items():
         check(
             KEY.fullmatch(name)
@@ -41,13 +51,23 @@ def validate(doc, images):
             and obj["parts"],
             "Confira o objeto e seu apoio.",
         )
-        if "approach" in obj:
-            check(
-                pair(obj["approach"])
-                and all(n < limit for n, limit in zip(obj["approach"], doc["size"]))
-                and images[doc["collision"]].getpixel(tuple(obj["approach"]))[0] > 128,
-                "Ponha o apoio do bichinho em terra firme.",
-            )
+        for key in ("approach", "hide"):
+            check(key not in obj or firm(obj[key]), "Ponha o apoio do bichinho em terra firme.")
+        if light := obj.get("light"):
+            check(re.fullmatch(r"#[0-9a-f]{6}", light[0]) and 0 < light[1] <= 60, "Confira a cor e o alcance da luz.")
+    if spawns := doc.get("spawns"):
+        monsters, ways = spawns["monsters"], doc["routes"]
+        check(spawns["pets"] and all(firm(p) for p in spawns["pets"]), "Ponha o nascimento dos bichinhos em terra firme.")
+        check(len(monsters) == len(ways), "Cada ponto de nascimento precisa da rota dele.")
+        for spot, way in zip(monsters, ways):
+            check(spot["kind"] in MOUTHS and spot["at"] == way[0], "Confira de onde o monstro sai.")
+            check(way[-1] == CENTER, "A rota termina no meio do campo.")
+            # Só a primeira perna sai de trás da moldura. As curvas ficam no chão livre.
+            check(all(firm(p) for p in way[2:]), "A rota atravessa o que não é chão.")
+    if loot := doc.get("loot"):
+        check(firm(loot["crate"]) and firm(loot["pile"]), "Ponha o caixote e as arcas em terra firme.")
+    for points in doc.get("marks", {}).values():
+        check(all(pair(p) for p in points), "Confira as marcas do lugar.")
     for name, x, y in doc["instances"]:
         check(
             name in doc["assets"]
@@ -63,13 +83,7 @@ def validate(doc, images):
             and all(n < limit for n, limit in zip(contact["point"], doc["size"])),
             "Confira o ponto de contato.",
         )
-        if "approach" in contact:
-            check(
-                pair(contact["approach"])
-                and all(n < limit for n, limit in zip(contact["approach"], doc["size"]))
-                and images[doc["collision"]].getpixel(tuple(contact["approach"]))[0] > 128,
-                "Ponha o apoio do bichinho em terra firme.",
-            )
+        check("approach" not in contact or firm(contact["approach"]), "Ponha o apoio do bichinho em terra firme.")
     for p in doc["layers"] + [p for o in doc["assets"].values() for p in o["parts"]]:
         im = images[p["file"]]
         check(
@@ -86,7 +100,12 @@ def validate(doc, images):
             and type(p["phase"]) is int,
             "Confira a animação.",
         )
-    if s := doc.get("stream"):
+        if "frames" in p:
+            check(
+                p["file"] == p["frames"][0] and len({images[f].size for f in p["frames"]}) == 1,
+                "Confira os quadros da peça.",
+            )
+    for s in doc["streams"]:
         check(
             pair(s["at"]) and 0 < s["fps"] <= 24 and s["frames"],
             "Confira a sequência da água.",
@@ -135,8 +154,7 @@ def compile_scene(source, place, web=WEB):
     import io
 
     buf = io.BytesIO()
-    # A pintura grande usa a qualidade da paisagem. A máscara é lida pelo limiar de 128.
-    atlas.save(buf, "WEBP", lossless=doc["size"] == [376, 600], quality=91, method=4)
+    atlas.save(buf, "WEBP", lossless=True, quality=91, method=4)
     raw = buf.getvalue()
     image = "atlas-" + hashlib.sha256(raw).hexdigest()[:16] + ".webp"
     doc.update(rects=rects, atlas=image)

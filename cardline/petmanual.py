@@ -524,7 +524,8 @@ guaraná. De 10 em 10 níveis vem o **chefão da defesa**, que dá item.
   vê a mesma luta. Quem a sua conta não vê aparece sem nome. Cada conta tem o próprio nível em cada lugar.
 - **O nível da sala:** a sala luta no nível mais alto entre as contas dela que ainda não pararam no muro. Quando ela
   vence, cada conta até esse nível sobe um, com o prêmio do próprio nível; quem está acima segura o dele. Um amigo forte
-  leva você além do seu muro.
+  leva você além do seu muro. Se o bichinho sair ou for dormir durante a rodada, a conta só avança e recebe o
+  prêmio se ele voltar à luta antes do fechamento. Fechar a página mantém o bichinho na defesa.
 - **O objetivo da rodada:** na caça, proteja o Primeiro Ovo. A rodada acaba quando a leva cai ou o tempo passa. Para
   vencer, pelo menos um bichinho precisa ficar de pé e o número de monstros vivos precisa ficar dentro do limite da cena.
   O limite começa em {petdefense.HUNT_LIMIT} e usa a maior Defesa equipada entre os bichinhos de pé. Cada vaga a mais custa
@@ -532,7 +533,8 @@ guaraná. De 10 em 10 níveis vem o **chefão da defesa**, que dá item.
   prevista. No Forte, cada monstrinho que chega tira vida do Ovo, e passa se sobrar vida.
 - **O muro:** quando a sala não passa do seu nível, você **segura o recorde** e continua rendendo um pouco, e a sala desce
   para o próximo nível. Ela tenta o seu de novo quando muda quem está nela e, com a mesma sala, a cada
-  {petdefense.WALL_RETRY} rodadas, para o treino e o item novo valerem.
+  {petdefense.WALL_RETRY} rodadas. Se todos estiverem no muro, a sala enfrenta o maior nível do grupo.
+  Se vencer, o avanço e o prêmio valem na hora, mesmo com a página fechada.
 - **Quem ajuda:** cada nível de outra conta em que seu bichinho estava na sala rende uma moeda (até
   {petdefense.ASSIST_DAY} por dia em cada lugar de cada amigo).
 - **Berrante de reforço:** no muro, use **Chamar reforços** na Defesa. Podem vir até {petdefense.HELPERS} amigos de laço
@@ -552,8 +554,8 @@ guaraná. De 10 em 10 níveis vem o **chefão da defesa**, que dá item.
   (`wall.shut_out` em `GET /api/pet/defense`).
 - **O chefão no lugar:** enquanto um chefão luta lá, as levas param e voltam quando ele sai.
 - **Os marcos:** {_and([_n(m) for m in petdefense.MILESTONES])} em cada lugar dão uma peça a resgatar.
-- **Os baús:** o prêmio da defesa e dos chefões já está no bolso; o baú no chão mostra o que veio. Abra de vez em
-  quando: ele some depois de aberto.
+- **Os baús:** os prêmios da defesa e dos chefões já estão no bolso. Ao abrir vários baús de uma vez, você vê o que
+  veio em cada um. Os baús somem do chão depois de abertos.
 
 ### O conjunto de cada lugar
 Todo item é de um **conjunto**. O que cai na defesa, no covil ou de um chefão num lugar (o da Trombeta e os da Reunião
@@ -950,7 +952,7 @@ trouxinha da expedição vira o saco do Papai Noel. Isso é só enfeite: os prê
 rodada sorteada. Nos primeiros {petnatal.THIEF_SAFE:.0f} segundos nada pega nele. Depois ele cai em {petnatal.THIEF_HITS} acertos, de qualquer força, então todo
 nível consegue. Ele não morde, e a leva espera ele sair de cena. Se ninguém o derruba em {petnatal.THIEF_STAY:.0f} segundos, ele foge. Pego, cada conta com
 bichinho acordado no lugar ganha o saco dele: **{petnatal.THIEF_RARE} comidas raras e, meio a meio, um açaí ou um remédio**. Vale também com
-você fora, e o diário conta. Com um chefão no lugar, as levas param e ele não vem.
+você fora. Os sacos ficam no **baú dele**, verde e peludo, no chão do lugar, até você abrir, e **Lugares → Eventos** conta quantos você já pegou. Com um chefão no lugar, as levas param e ele não vem.
 
 **O presente:** em **Lugares → Eventos**, o botão **Resgatar grátis** dá a aura **{petlook.LOOKS[petnatal.GIFT]['label']}**, uma por conta. Ela
 fica com você depois do evento, para usar ou tirar no ateliê. Quem não resgatou espera o Natal seguinte.

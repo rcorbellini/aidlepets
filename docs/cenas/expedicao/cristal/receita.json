@@ -1,0 +1,7 @@
+{
+ "water": [{"layers": [1]}],
+ "moves": [{"layers": [2], "move": "shine", "every": 3}],
+ "front": [{"layers": [3], "foot": 212, "as": "folha", "loose": true}, {"layers": [4], "foot": 212}],
+ "lights": [[14, 67], [241, 117]],
+ "things": [["crystal", 242, 122]]
+}

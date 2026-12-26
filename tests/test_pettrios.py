@@ -338,7 +338,7 @@ def test_the_trios_tables_migrate(tmp_path):
     old = sqlite3.connect(settings.db_path)
     for t in ("pet_trio_matches", "pet_trio_teams", "pet_trios"):
         old.execute(f"DROP TABLE {t}")
-    old.execute("PRAGMA user_version = 99")
+    old.execute("PRAGMA user_version = 100")
     old.commit()
     old.close()
     con = db.connect(settings.db_path)

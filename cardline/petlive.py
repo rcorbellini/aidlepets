@@ -50,6 +50,7 @@ REPLAYS = 12  # as reprises guardadas na memória (cada visita do lugar pede a m
 _REPRISE = L  # até quanto depois da queda a página ainda recebe a luta que ela pediu e não viu
 _FALL_TAIL = 3.0  # quanto a reprise segue depois da queda: o tombo dele na cena
 
+_WALL_LOSSES: dict[str, tuple[str, str]] = {}  # só a última derrota por lugar
 _LOCK = threading.RLock()  # só para o que fica na memória (as versões, as reprises): o banco cuida das rodadas
 _FALLS: dict[str, float] = {}  # a hora em que o chefão de cada lugar cai na rodada de agora (`ensure`, `due`)
 _VER: dict[str, int] = {}
@@ -81,6 +82,8 @@ def at(con: sqlite3.Connection, place: str, ts: float) -> dict | None:
     if ev is None:
         return None
     boss = petdefense.present(con, place, ts)
+    if boss is None or boss["slot"] != ev["slot"]:
+        return None  # o lugar mudou de luta entre as duas leituras
     lair = boss.get("owner") is not None and (boss.get("tier") or 0) > 0
     queen = bool(boss.get("queen"))  # a chamada com as doze relíquias, a do painel e a da Reunião (a fase 2, sem dono)
     return {"key": f"chefao:{boss['slot']}", "kind": "chefao", "place": place, "start": boss["start"], "end": boss["end"],
@@ -185,8 +188,8 @@ def _in_waves(state: dict, place: str, ts: float) -> bool:
 
 def _room_waves(con: sqlite3.Connection, F: dict, t0: float, now: float, extra: tuple = ()) -> dict:
     """A sala das levas: quem luta, o nível e o que a rodada pode fazer com cada conta. O nível é o mais alto entre as
-    contas da sala que não estão no muro com esta sala (a falha guardada: `fail` com a assinatura dela); sem nenhuma, a sala
-    segura sem lutar. O bichinho da conta que dá o nível vai na frente (no Forte, as vidas a mais do cristal são dele). O
+    contas da sala que não estão no muro com esta sala (a falha guardada: `fail` com a assinatura dela); com todas no muro,
+    vale a vitória no maior nível. O bichinho da conta que dá o nível vai na frente (no Forte, as vidas a mais do cristal são dele). O
     amigo chamado com o Berrante de reforço luta, mas a conta dele não anda aqui. `extra` traz quem está chegando agora (o
     banco ainda guarda o lugar de antes dele)."""
     from . import petrupture_live
@@ -237,7 +240,7 @@ def _room_waves(con: sqlite3.Connection, F: dict, t0: float, now: float, extra: 
 
     open_ = [(u["level"], int(k)) for k, u in users.items() if not walled(u)]
     level, host = (max(open_, key=lambda x: (x[0], -x[1])) if open_ else (None, None))
-    # todos no muro: a sala segura sem lutar, e a cena mostra a luta do muro mais alto (a mesma que ela perdeu)
+    # todos no muro: a vitória no muro mais alto também vale
     show = level if level is not None else max((u["level"] for u in users.values()), default=None)
     if host is None and users:
         host = max(((u["level"], int(k)) for k, u in users.items()), key=lambda x: (x[0], -x[1]))[1]
@@ -262,7 +265,7 @@ def _room_waves(con: sqlite3.Connection, F: dict, t0: float, now: float, extra: 
     return out
 
 
-def _room(con: sqlite3.Connection, F: dict, t0: float, now: float) -> dict:
+def _room(con: sqlite3.Connection, F: dict, t0: float, now: float) -> dict | None:
     """Quem luta quando a rodada abre (todo bichinho acordado no lugar, na ordem do número dele) e o estado da luta."""
     from . import petrupture_live
     if F["kind"] in petrupture_live.KINDS:
@@ -282,7 +285,11 @@ def _room(con: sqlite3.Connection, F: dict, t0: float, now: float) -> dict:
         for m in members:
             focus.setdefault(str(m["user"]), petreunion.focus_of(con, rv["rslot"], m["user"]))
         return {"pets": members, "focus": focus, "bros": petreunion.brothers(con, rv, t0), "crowd": petdefense.crowd_k(len(members))}
-    ev = petdefense.event_for(con, place, t0) or petdefense.event_for(con, place, now)
+    ev = petdefense.event_for(con, place, t0)
+    if not ev or ev["slot"] != F["boss"]["slot"]:
+        ev = petdefense.event_for(con, place, now)
+    if not ev or ev["slot"] != F["boss"]["slot"]:
+        return None  # acabou enquanto o bichinho chegava. Não abra uma sala com a fase de outro chefão.
     # o chefão sozinho na luta solta: a semana, a fase como fúria e a vida de agora (a barra)
     boss = F["boss"]
     life = petdefense.boss_life(con, boss)
@@ -396,12 +403,26 @@ def _run(F: dict, row: sqlite3.Row, record: bool = False) -> dict:
     if F["kind"] in ("levas", "ruptura"):
         if a.get("paused") or a.get("held") or not a["fighters"]:  # o chefão no lugar, ou ninguém: sem luta
             return {"held": True}
-        if a["level"] is None:  # todos no muro: a sala segura sem lutar; a cena (só ela) repete a luta do muro mais alto
-            if (record or a["thief"]) and a.get("show") is not None:  # com o Ladrão de Presentes, a mesma luta diz se ela o pegou
-                res = petdefense.simulate(F["place"], a["show"], a["fighters"], record, seed=a["sig"], inputs=a["inputs"], shared=True,
-                                          thief=a["thief"])
-                return res | {"held": True} if record else {"held": True, "thief": res["thief"]}
-            return {"held": True}
+        if a["level"] is None:
+            if a.get("show") is None:
+                return {"held": True}
+            # A força pode mudar sem trocar os bichinhos. Só reaproveite uma derrota se a sala inteira
+            # (inclusive as fichas e o Ladrão) e as ações forem idênticas. A cena precisa das trilhas.
+            key = (row["room"], row["inputs"])
+            if not record and not a["thief"]:
+                with _LOCK:
+                    if _WALL_LOSSES.get(F["place"]) == key:
+                        return {"held": True}
+            res = petdefense.simulate(F["place"], a["show"], a["fighters"], record, seed=a["sig"], inputs=a["inputs"],
+                                      shared=True, thief=a["thief"])
+            if res["passed"]:
+                return res
+            if not a["thief"]:
+                with _LOCK:
+                    _WALL_LOSSES[F["place"]] = key
+            if record:
+                return res | {"held": True}
+            return {"held": True, "thief": res["thief"]} if a["thief"] else {"held": True}
         # o sorteio é o da sala (o nível e quem estava quando ela abriu): a mesma sala no mesmo nível dá sempre a mesma luta, e
         # a falha guardada vale até a sala mudar
         if F["kind"] == "ruptura":
@@ -500,6 +521,8 @@ def forecast(con: sqlite3.Connection, F: dict, row: sqlite3.Row, state: dict, no
     e com os bichinhos de `extra` (que ainda não estão lá), na mesma luta e na mesma conta do fechamento, sem gravar nada."""
     t0, length = bounds(F, index(F, now))
     room = _room(con, F, t0, now)
+    if room is None:
+        return 0.0
     members = list(room["pets"])
     have = {m["pet"] for m in members}
     if row["id"] not in have and _here(state, F["place"], now):
@@ -539,9 +562,11 @@ def left_at(a: dict) -> dict[int, float]:
 
 # --- abrir, fechar e andar ------------------------------------------------------------------------
 
-def _open(con: sqlite3.Connection, F: dict, idx: int, now: float) -> sqlite3.Row:
+def _open(con: sqlite3.Connection, F: dict, idx: int, now: float) -> sqlite3.Row | None:
     t0, length = bounds(F, idx)
     room = _room(con, F, t0, now)
+    if room is None:
+        return None
     if F["kind"] == "reuniao" and idx:
         previous = _get(con, F, idx - 1)
         if previous and previous["result"]:
@@ -576,6 +601,8 @@ def _upto(con: sqlite3.Connection, F: dict, idx: int, now: float) -> sqlite3.Row
         begin = max(begin, idx - int(petdefense.CAP // L))
     for i in range(begin, idx):
         row = _get(con, F, i) or _open(con, F, i, now)
+        if row is None:
+            return None
         _close(con, F, row, now)
         t0, length = bounds(F, i)
         if not _alive(con, F, t0 + length):
@@ -770,8 +797,8 @@ def _close_reunion(con: sqlite3.Connection, F: dict, row: sqlite3.Row, a: dict, 
 
 
 def _close_waves(con: sqlite3.Connection, F: dict, row: sqlite3.Row, a: dict, res: dict) -> dict:
-    """As levas: o nível de cada conta anda aqui, uma vez, porque a sala da rodada seguinte depende dele. Passou: toda conta
-    até o nível da sala sobe um (o prêmio é o do nível dela, quando ela andar), e quem está acima segura. Falhou: quem deu o
+    """As levas: o nível de cada conta anda aqui, uma vez, porque a sala da rodada seguinte depende dele. Passou: quem ficou
+    até o fim e está até o nível da sala sobe um (o prêmio é o do nível dela, quando ela andar), e quem está acima segura. Falhou: quem deu o
     nível fica no muro com esta sala, e quem estava abaixo segura a rodada. A linha das métricas (`pet_rounds`) sai aqui."""
     place, end = F["place"], row["t0"] + row["length"]
     if a.get("paused"):
@@ -780,12 +807,19 @@ def _close_waves(con: sqlite3.Connection, F: dict, row: sqlite3.Row, a: dict, re
     level, users, sig = room["level"], room["users"], room["sig"]
     held = res.get("held", False)
     passed = None if held else bool(res["passed"])
+    if passed and level is None:  # todos no muro, mas a sala venceu a leva exibida
+        level = room["show"]
     # o troféu da Arena (09/12/2026, o dono escolheu): com o campeão do dia na sala, a cada `TROPHY_EVERY` rodadas vencidas a
     # conta sobe um nível a mais (o ritmo das levas mais curtas de antes, que a sala de relógio único não tem)
     holders = pet.arena_holders(con, end) if passed else set()
-    trophy = bool(holders) and any(f["user"] in holders for f in a["fighters"])
+    # A sala guarda quem começou. Quem saiu só volta a contar se reentrou (com outro índice).
+    left = left_at(a)
+    present = {f["user"] for i, f in enumerate(a["fighters"]) if i not in left}
+    trophy = bool(holders & present)
     outcome: dict[str, dict] = {}
-    for u, info in users.items():
+    for u in users:
+        if int(u) not in present:
+            continue
         d = petdefense.load(con, int(u), place, end)
         mine = d["level"]  # o de agora (a sala guardou o da abertura; entre as duas, só esta rodada mexe)
         if passed and mine <= level:
@@ -849,7 +883,7 @@ def _close_waves(con: sqlite3.Connection, F: dict, row: sqlite3.Row, a: dict, re
 
 
 def _thief(con: sqlite3.Connection, row: sqlite3.Row, state: dict, d: dict, place: str, ts: float, caught: bool) -> None:
-    """O Ladrão de Presentes passou na rodada: pego, o saco dele entra no bolso e no caixote do lugar. O diário conta os dois casos."""
+    """O Ladrão de Presentes passou na rodada: pego, o saco dele entra no bolso e no baú dele, no chão do lugar. O diário conta os dois casos."""
     where = petdefense.IN[place]
     if not caught:
         pet._event(con, row, "gear", f"O {petnatal.THIEF} apareceu {where} e fugiu com o saco. Ele volta.", ts)
@@ -859,7 +893,8 @@ def _thief(con: sqlite3.Connection, row: sqlite3.Row, state: dict, d: dict, plac
     for key, n in gift.items():
         state["items"][key] = state["items"].get(key, 0) + n
         away["items"][key] = away["items"].get(key, 0) + n
-    petchest.defense(con, row["user_id"], place, ts, items=gift)
+    petchest.thief(con, row["user_id"], place, ts, gift)
+    petnatal.thief_catch(con, row["user_id"], ts)
     pet._event(con, row, "gear", f"O {petnatal.THIEF} apareceu {where} e foi pego! O saco dele tinha {pet._names([f"{n}× {pet.ITEMS[k]['label'].lower()}" for k, n in gift.items()])}.", ts)
 
 
@@ -913,7 +948,7 @@ def credit_waves(con: sqlite3.Connection, row: sqlite3.Row, state: dict, d: dict
                 counts |= {"bosses": len(tens), "boss_last": tens[-1]}
         elif mine["outcome"] == "muro" or (result.get("held") and result.get("level") in (None, mine["from"])):
             # o muro da conta: a sala tentou o nível dela e não passou (com o motivo, 11/12/2026, a sugestão #57), ou ficou
-            # parada nele, segurando (todos no muro: a sala vem sem nível, com a luta de mostra, e não tenta de novo)
+            # parada nele, segurando (todos no muro: a sala vem sem nível e não venceu a leva exibida)
             counts |= {"lost_from": mine["from"], "lost_to": mine["from"], "won": 0, "lost": 1}
             if mine["outcome"] == "muro" and team is not None:
                 counts |= {"wall_tries": 1, "wall_secs": team["time"], "wall_wipes": int(team["survival"] and team["lives"] <= 0 < team["lives_max"]),

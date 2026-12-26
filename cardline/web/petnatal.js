@@ -7,7 +7,7 @@ const petXmas = () => !!S.pet?.natal && Date.now() < Date.parse(S.pet.natal.ends
 //    sombra fica, e a água, a lava e o fogo continuam à vista. As manchas saem de um ruído largo, para o chão não virar uma
 //    folha branca. `cell` é quantos pixels da arte cabem num pixel da cena; `amount`, o quanto cobre;
 //    `hot`, o lugar de lava, onde todo laranja fica como está (nos outros, laranja é areia e telhado, que a neve cobre)
-function petSnowOver(c, x0, y0, w, h, cell = 1, amount = 1, hot = false, oasis = false, soft = false) {
+function petSnowOver(c, x0, y0, w, h, cell = 1, amount = 1, hot = false, soft = 0) {
   const img = c.getImageData(x0, y0, w, h), d = img.data, step = 13 * cell, cols = Math.ceil(w / step) + 2, rows = Math.ceil(h / step) + 2;
   const grid = Float32Array.from({ length: cols * rows }, (_, i) => petRcHash(i % cols, Math.floor(i / cols), 25));
   const ease = u => u * u * (3 - 2 * u);
@@ -17,13 +17,11 @@ function petSnowOver(c, x0, y0, w, h, cell = 1, amount = 1, hot = false, oasis =
       const i = (y * w + x) * 4;
       if (d[i + 3] < 8) continue;
       const r = d[i], g = d[i + 1], b = d[i + 2], light = (r * .3 + g * .59 + b * .11) / 255;
-      // No terreno das Dunas a queda e o lago são verdes. Preserve a água sob as ondas.
-      if (oasis && x >= 236 && y >= 488 && g > r && b > r) continue;
       if (b > r + 14 && b > g - 10 && g > r) continue;  // a água e o gelo
       if (hot ? r > 140 && r - b > 80 : r > 235 && b < 80) continue;  // a lava, o fogo e a brasa
-      if (soft) {  // a pintura que já traz a luz dela (o Bosque na névoa): a neve cobre por igual e a sombra pintada vira lilás, sem manchas novas
+      if (soft) {  // a pintura que já traz a luz dela: a neve cobre por igual e a sombra pintada vira lilás, sem manchas novas. `soft` é a luz do chão do lugar
         if (r > 190 && r - b > 70) continue;  // a chama do lampião
-        const k = Math.max(0, Math.min(1, (light - .5) / .19)), a = .8 * amount * Math.max(0, Math.min(1, (light - .4) / .12));
+        const k = Math.max(0, Math.min(1, (light - soft + .06) / .19)), a = .8 * amount * Math.max(0, Math.min(1, (light - soft + .16) / .12));
         d[i] += (142 + 92 * k - r) * a; d[i + 1] += (152 + 82 * k - g) * a; d[i + 2] += (198 + 42 * k - b) * a;
         continue;
       }
@@ -38,19 +36,33 @@ function petSnowOver(c, x0, y0, w, h, cell = 1, amount = 1, hot = false, oasis =
   }
   c.putImageData(img, x0, y0);
 }
-function petSnowSheet(source, rects, cell, amount, hot, oasis, soft) {  // uma cópia da folha de arte com a neve nos recortes pedidos (sem `rects`, nela toda)
+function petSnowSheet(source, rects, cell, amount, hot, soft) {  // uma cópia da folha de arte com a neve nos recortes pedidos (sem `rects`, nela toda)
   const cv = document.createElement('canvas'), c = cv.getContext('2d', { willReadFrequently: true });
   cv.width = source.width; cv.height = source.height; c.drawImage(source, 0, 0);
-  for (const rect of rects || [[0, 0, cv.width, cv.height]]) {
-    petSnowOver(c, ...rect, cell, amount, hot, rect === oasis, soft);
-  }
+  for (const rect of rects || [[0, 0, cv.width, cv.height]]) petSnowOver(c, ...rect, cell, amount, hot, soft);
   return cv;
 }
+function petSnowCaps(c, [x0, y0, w, h], roof = null) {  // a capa de neve no alto de uma peça solta: cada coluna, a partir da primeira fileira pintada. Devolve o alto de cada uma
+  const img = c.getImageData(x0, y0, w, h), d = img.data, tops = new Int16Array(w).fill(-1);
+  for (let x = 0; x < w; x++) for (let y = 0; y < h; y++) if (d[(y * w + x) * 4 + 3] > 200) { tops[x] = y; break; }
+  for (let x = 0; x < w; x++) {
+    if (tops[x] < 0 || (roof && roof(x, tops[x]))) continue;  // o que está debaixo do telhado fica seco
+    const edge = [1, 2, 3].findIndex(k => [x - k, x + k].some(i => !(tops[i] >= 0) || Math.abs(tops[i] - tops[x]) > 6));  // na beira de cada coisa a capa afina
+    const thick = Math.min(edge < 0 ? 9 : edge + 1, 3 + Math.round(1.6 * Math.sin(x * .55) + 1.1 * Math.sin(x * .23 + 2)));
+    for (let k = 0; k < Math.max(1, thick); k++) {
+      const i = ((tops[x] + k) * w + x) * 4;
+      if (tops[x] + k >= h || d[i + 3] < 200) break;
+      const ink = k === 0 ? [255, 255, 255] : k < thick - 1 ? [233, 238, 253] : [176, 186, 224];
+      for (let n = 0; n < 3; n++) d[i + n] = ink[n];
+    }
+  }
+  c.putImageData(img, x0, y0);
+  return tops;
+}
 function petSnowBundle(plan, atlas, key) {  // o pacote de um lugar: o terreno, as copas e as coisas. A luz, a correnteza e a máscara do chão ficam de fora
-  const ids = new Set(plan.layers.map(p => p.file));
-  for (const a of Object.values(plan.assets)) if (a.role !== 'glow' && !(plan.shaded && a.role === 'lamp')) for (const p of a.parts) if (!(plan.shaded && p.role === 'fruit')) ids.add(p.file);
-  return petSnowSheet(atlas, [...ids].map(id => plan.rects[id]), plan.size[0] / 188, 1, key === 'vulcao',
-    key === 'dunas' ? plan.rects.terrain : null, plan.shaded);
+  const ids = new Set(plan.layers.map(p => p.file)), soft = Math.min(.56, plan.light);  // no chão escuro a neve começa mais cedo e cobre menos
+  for (const a of Object.values(plan.assets)) if (a.role !== 'glow' && a.role !== 'lamp') for (const p of a.parts) if (p.role !== 'fruit') ids.add(p.file);
+  return petSnowSheet(atlas, [...ids].map(id => plan.rects[id]), plan.size[0] / 188, soft < .4 ? .62 : 1, key === 'vulcao', soft);
 }
 
 // -- os flocos: três camadas, a de longe miúda e lenta, a de perto maior; cada um balança na vez dele. Muda só o que se vê
@@ -173,6 +185,45 @@ function petThiefArt(f, flash) {  // f: 0 e 1 o passo, 2 e 3 a provocação (os 
     if (flash) { c.globalCompositeOperation = 'source-atop'; c.fillStyle = '#ffffff'; c.fillRect(0, 0, PET_THIEF.W, PET_THIEF.H); c.globalCompositeOperation = 'source-over'; }
   });
 }
+// -- o baú dele (o dono: "não faço a menor ideia se já encontrei e derrotei um ou não, precisa ficar um baú bem diferente dele"): a
+//    cara do ladrão virou a arca, com o pelo, os olhos, o sorriso torto, o gorro e a fita vermelha. Aberto, a boca é a tampa
+function petThiefChestArt(open = false) {
+  return petRcSprite(`thief-bau-${open}`, 30, 32, S => {
+    const c = S.c, fy = S.fy, ink = '#0e2410', up = open ? 6 : 0; S.shadow(13);
+    const Fur = S.part(PET_THIEF.fur, { rough: .28 }), Red = S.part(PET_RC.red, { rough: .08 }), Fluff = S.part(PET_RC.cloud, { rough: .2 }), Gold = S.part(PET_RC.gold);
+    S.box(3, fy - 9, 24, 9, 2, Fur);  // a caixa
+    S.tube([[6, fy - 13 - up, 4.6], [24, fy - 13 - up, 4.6]], Fur);  // a tampa abaulada, que é a cabeça
+    for (const x of [4.5, 25.5]) S.tube([[x, fy - 1.5, 1.6], [x, fy - 5, 1.4]], Gold);  // as quinas
+    S.tube([[8, fy - 18 - up, 1.7], [22, fy - 18 - up, 1.7]], Fluff);  // o gorro
+    S.tube([[15, fy - 20 - up, 4.2], [19, fy - 23 - up, 2.8], [24, fy - 22 - up, 1.5]], Red);
+    S.ball(26, fy - 20 - up, 2.3, 2.3, Fluff);
+    S.render();
+    const y = fy - 14 - up;
+    for (const x of [9, 18]) { petPx(c, ink, x - 1, y - 1, 5, 5); petPx(c, '#f8e05a', x, y, 3, 3); petPx(c, '#fff6b8', x, y); petPx(c, '#a11e22', x === 9 ? x + 2 : x, y + 1, 1, 2); }
+    if (open) {  // a boca aberta, com o ouro aceso dentro
+      petPx(c, ink, 3, fy - 13, 24, 6); petPx(c, '#c0801a', 4, fy - 10, 22, 3); petPx(c, '#ffd84a', 5, fy - 11, 20, 2); petPx(c, '#fff6b8', 9, fy - 11, 10, 1);
+    } else {  // o sorriso torto é a fresta
+      petPx(c, ink, 5, fy - 9, 20, 2); petPx(c, ink, 24, fy - 10, 2, 1); petPx(c, ink, 4, fy - 10, 1, 1);
+    }
+    for (let x = 6; x < 24; x += 3) petPx(c, '#fffbe0', x, open ? fy - 13 : fy - 9, 2, open ? 2 : 1);
+    petPx(c, '#7a1a26', 13, fy - 6, 5, 6); petPx(c, '#d2433f', 14, fy - 6, 3, 6); petPx(c, '#e8b63c', 13, fy - 5, 5, 3); petPx(c, '#fff0a4', 14, fy - 5, 2, 1);  // a fita e o fecho
+  });
+}
+function petThiefCount(c, x, y, n) {  // "×3" numa etiqueta vermelha, com os números de 3×5
+  const D = { '×': ['...', 'x.x', '.x.', 'x.x', '...'], 0: ['xxx', 'x.x', 'x.x', 'x.x', 'xxx'], 1: ['.x.', 'xx.', '.x.', '.x.', 'xxx'], 2: ['xxx', '..x', 'xxx', 'x..', 'xxx'], 3: ['xxx', '..x', '.xx', '..x', 'xxx'], 4: ['x.x', 'x.x', 'xxx', '..x', '..x'],
+    5: ['xxx', 'x..', 'xxx', '..x', 'xxx'], 6: ['xxx', 'x..', 'xxx', 'x.x', 'xxx'], 7: ['xxx', '..x', '..x', '.x.', '.x.'], 8: ['xxx', 'x.x', 'xxx', 'x.x', 'xxx'], 9: ['xxx', 'x.x', 'xxx', '..x', 'xxx'] };
+  const s = [...`×${Math.min(99, n)}`], w = s.length * 4 + 1;
+  petPx(c, '#2e0a14', x - 1, y - 1, w + 2, 9); petPx(c, '#c22a30', x, y, w, 7);
+  s.forEach((ch, i) => D[ch].forEach((row, j) => [...row].forEach((v, k) => { if (v === 'x') petPx(c, '#ffffff', x + 1 + i * 4 + k, y + 1 + j); })));
+}
+function petThiefChest(c, x, y, n, t, open = false) {  // no chão do lugar: sempre aceso, com o pulinho e quantos sacos juntou
+  const calm = calmMotion(), hop = !open && !calm && t % 2.4 < .25 ? 2 : 0;
+  petHalo(c, x, y - 12, 24, '#ffd84a', .34 + (calm ? 0 : .1 * Math.sin(t * 3)), .8);
+  petRcPut(c, petThiefChestArt(open), x, y - hop);
+  if (open) return;
+  for (let i = 0; i < 3; i++) { const k = calm ? 1 : Math.floor(t * 2 + i * 1.4) % 4; if (k < 3) petStar4(c, x + [-15, 14, -9][i], y - [22, 15, 4][i], 1 + k % 2, PET_LOOT_GLOW.lendario, k); }
+  if (n > 1) petThiefCount(c, x + 5, y - 6 - hop, n);
+}
 function petThiefScene(c, W, D, m, road, time, tick, things) {
   if (time < m.keys[0][0]) return;
   const calm = calmMotion(), fell = m.fate === 'caiu', gone = time - m.end, safe = time < m.safe, H = PET_THIEF.H;
@@ -251,7 +302,7 @@ const PET_XMAS_VEIL = { flocos_natal(c, cx, foot, top, k, layer, r = 1) {
 //    de presente, o pino e o aviso do mapa, o cartão de Eventos e o diálogo. A virada da hora sai de `opens_at` (`petXmasTick`)
 const PET_XMAS_ARM = { view: null, pick: null, busy: false, seen: false, was: null, gift: null, t0: 0, timer: null };
 const PET_XMAS_PAPER = { arcano: '#2b5599', golpe: '#a12a32', tanque: '#256a3a' };  // o papel de cada build na janela da arma
-const PET_XMAS_AT = [.645, 27];  // no mapa do vale, na mata vazia entre o Pico e o Vulcão
+const PET_XMAS_AT = [.62, 39];  // no mapa do vale, na serra entre o Pico e o Vulcão
 function petXmasArm() {  // o presente que esta conta ainda vê: só no próprio bichinho, e até o fim da semana
   const A = S.pet?.mine && S.pet.pet && !RO() && S.pet.natal?.arm;
   return A && Date.now() < Date.parse(A.ends_at) ? A : null;
@@ -304,8 +355,8 @@ const petXmasArmImg = key => petGearImg({ kind: 'arma', shape: 0, arm: { key }, 
 function petXmasPin() {
   const A = petXmasArm();
   if (!A || A.taken) return '';
-  const open = petXmasArmOpen(A), [x, y] = PET_XMAS_AT;
-  return `<button type="button" class="petpin petxpin${open ? ' open' : ''}" data-pet-xmas-arm style="left:${(x * 100).toFixed(2)}%;top:${(y / PET_MAP_H * 100).toFixed(2)}%"
+  const open = petXmasArmOpen(A);
+  return `<button type="button" class="petpin petxpin${open ? ' open' : ''}" data-pet-xmas-arm style="${petPinAt(PET_XMAS_AT)}"
     aria-label="${esc(open ? 'Presente de Natal: abra e escolha uma arma' : `Presente de Natal, abre ${petRuptureDate(A.opens_at)}`)}">${petXmasTrunkImg('petxpinimg')}<b>${open ? 'Abra!' : petXmasTimer(A.opens_at)}</b></button>`;
 }
 function petXmasMapNotice() {
@@ -455,6 +506,12 @@ function petXmasArmRow() {
   return `<li>${petXmasTrunkImg('petxrowimg')}<span class="petoptname"><b>Presente de Natal</b><small>${sub}</small></span>${A.taken ? '<button type="button" class="btn ghost" data-pet-chest="arma">Ver no baú</button>'
     : `<button type="button" class="btn${open ? '' : ' ghost'}" data-pet-xmas-arm>${open ? 'Abrir' : 'Espiar'}</button>`}</li>`;
 }
+function petThiefRow(T) {  // quantos você já pegou, e onde tem baú dele para abrir
+  if (!T || T.caught == null) return '';
+  const at = Object.entries(S.pet?.chests || {}).filter(([, q]) => q.thief).map(([k]) => (S.pet?.pet?.places || []).find(x => x.key === k)?.label || k);
+  return `<li><img class="petxrowimg" src="${petXmasUrl('ladrao', 30, 32, c => c.drawImage(petThiefChestArt(), 0, 0))}" alt="" width="30" height="32"><span class="petoptname"><b>${T.caught ? `Você já pegou o ladrão ${nint(T.caught)} ${T.caught > 1 ? 'vezes' : 'vez'}` : 'Você ainda não pegou o ladrão'}</b>
+    <small>${esc(at.length ? `baú dele para abrir: ${petAnd(at)}` : `ele passa uma vez a cada ${T.every_min} minutos em cada lugar da defesa`)}</small></span></li>`;
+}
 function petXmasHtml(N, p) {
   if (!N) return '';
   const g = N.gift, worn = p.sprite.veil === g.key, last = new Date(Date.parse(N.ends_at) - 1000).toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit' });
@@ -463,6 +520,6 @@ function petXmasHtml(N, p) {
     : worn ? '<button type="button" class="btn ghost" data-pet-act="estilo" data-arg="tirar:aura" data-write>Tirar</button>'
     : `<button type="button" class="btn ghost" data-pet-act="estilo" data-arg="usar:${esc(g.key)}" data-write>Usar</button>`;
   return `<section class="panel tradegroup petpane petxmas"><div class="blockhead"><h3>${esc(N.label)}</h3>${infoBtn(`Na semana do dia 25 de dezembro, todo ano, neva em todos os lugares e os baús viram presentes. O tempo de cada lugar e os prêmios de sempre não mudam. O Ladrão de Presentes aparece entre as ondas da defesa, uma vez a cada ${N.thief.every_min} minutos em cada lugar, em hora sorteada: ninguém o acerta nos primeiros ${N.thief.safe} segundos, e depois ele cai em ${N.thief.hits} acertos, de qualquer força. Quem está no lugar ganha o saco: três comidas raras e um açaí ou um remédio. A aura fica com a sua conta depois do evento.`, 'Como funciona a Semana do Natal')}</div>
-    <p class="kvnote">Até ${esc(last)}, neva em todos os lugares e os baús viram presentes. O Ladrão de Presentes anda solto na defesa: pegue o saco dele e ganhe comida rara, açaí ou remédio.</p>
-    <ul class="petshoplist">${petXmasArmRow()}<li>${petVeilImg(g.key)}<span class="petoptname"><b>${esc(g.label)}</b><small>${g.owned ? worn ? 'em uso' : 'é seu' : 'aura do ateliê, um presente por conta'}</small></span>${act}</li></ul></section>`;
+    <p class="kvnote">Até ${esc(last)}, neva em todos os lugares e os baús viram presentes. O Ladrão de Presentes anda solto na defesa: pegue o saco dele e ganhe comida rara, açaí ou remédio. O baú verde no chão é dele.</p>
+    <ul class="petshoplist">${petXmasArmRow()}<li>${petVeilImg(g.key)}<span class="petoptname"><b>${esc(g.label)}</b><small>${g.owned ? worn ? 'em uso' : 'é seu' : 'aura do ateliê, um presente por conta'}</small></span>${act}</li>${petThiefRow(N.thief)}</ul></section>`;
 }
