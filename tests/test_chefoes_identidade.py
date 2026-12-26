@@ -300,15 +300,16 @@ def test_who_leaves_the_scene_takes_no_hit_and_fills_no_claw_and_who_only_shield
     assert not [s for s in landed(dark, 0) if s[0] > start + R.DT]
 
 
-def test_each_boss_meets_the_target_the_agent_set_for_him():
-    """O alvo de cada chefão (o agente `bichinho-chefoes`): a régua confere, nos três contextos, que ele é quem a ficha diz,
-    com o bichinho da árvore de verdade nos níveis 60, 120 e 400 (21/12/2026, o dono: "refazer a régua, mas precisa cobrir o
-    nível 400 também"). A exceção de um nível (a Fúria do golpe, que o dono aceitou, ou um ponto aberto da ficha) passa, desde
-    que não piore além da folga. Os alvos da terça (a Reunião de verdade, no banco de produção) se conferem pela régua, fora dos
-    testes. Os doze nos três níveis rodam em paralelo (um processo por núcleo)."""
-    places = ("praia", "pantano", "praca", "abismo", "gruta", "dunas", "pedreira", "pico", "bosque", "vulcao", "geleira", "cidadela")
-    assert set(places) == set(petdefense.event_places()) and H.LEVELS == (60, 120, 400)
-    # a terça, a manhã de 09/12 e as salas da semana leem o banco de produção: ficam de fora
+BOSS_PLACES = ("praia", "pantano", "praca", "abismo", "gruta", "dunas", "pedreira", "pico", "bosque", "vulcao", "geleira", "cidadela")
+
+
+@pytest.mark.parametrize("places", [BOSS_PLACES[i:i + 3] for i in range(0, len(BOSS_PLACES), 3)],
+                         ids=["praia-praca", "abismo-dunas", "pedreira-bosque", "vulcao-cidadela"])
+def test_each_boss_meets_the_target_the_agent_set_for_him(places):
+    """Os doze chefões nos três níveis são conferidos com oito sementes, em grupos de três para distribuir a simulação
+    entre os jobs da esteira. A exceção aceita de um nível passa desde que não piore além da folga."""
+    assert set(BOSS_PLACES) == set(petdefense.event_places()) and H.LEVELS == (60, 120, 400)
+    # A terça, a manhã de 09/12 e as salas da semana leem o banco de produção: ficam fora da suíte.
     res = H.conferir(list(places), 8, H.LEVELS, skip=("terca", "manha", "semana"))
     failed = {k: [r for r in rows if not r[6]] for k, rows in res.items()}
     assert not any(failed.values()), {k: v for k, v in failed.items() if v}
