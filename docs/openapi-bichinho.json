@@ -378,7 +378,7 @@
      },
      "rancho": {
       "arg": "`capsula` (a grátis), `girar` (2.000 moedas), `capsula:N` ou `girar:N` (de 1 a 10 de uma vez) ou a arrumação de um item",
-      "faz": "A máquina e os itens do rancho. O que saiu vem em `result.capsules`, na ordem (com uma só, também em `result.capsule`). Com `N`, ou dá para pagar todas, ou nenhuma gira.",
+      "faz": "A máquina e os itens do rancho. As cápsulas grátis são da conta (`pet.ranch.capsules`): trocar de bichinho não as muda. O que saiu vem em `result.capsules`, na ordem (com uma só, também em `result.capsule`). Com `N`, ou dá para pagar todas, ou nenhuma gira.",
       "grupo": "rancho"
      },
      "refazer": {

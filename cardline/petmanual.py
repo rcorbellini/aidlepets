@@ -1154,7 +1154,7 @@ A casa dele: lá ele descansa e sara mais depressa, sozinho.
 
 ### A máquina e os itens do rancho
 A máquina sorteia um item do rancho por {_n(petranch.PRICE)} moedas ({odds}). A **cápsula** (dos chefões e das expedições)
-é uma volta grátis. Dá para abrir 1, 5 ou {petranch.SPIN_MAX} de uma vez, com as mesmas chances de abrir uma a uma. O item repetido sobe uma estrela. Os itens postos no rancho dão o efeito deles em casa: descanso,
+é uma volta grátis, e é da conta: qualquer bichinho seu abre. Dá para abrir 1, 5 ou {petranch.SPIN_MAX} de uma vez, com as mesmas chances de abrir uma a uma. O item repetido sobe uma estrela. Os itens postos no rancho dão o efeito deles em casa: descanso,
 comida, alegria, colheita, saúde.
 
 ### Os moradores
@@ -1290,7 +1290,7 @@ def _recursos() -> str:
     return "\n".join(f"- **{label}.** Vem de: {src} Serve para: {use}" for _, label, src, use in pet.RESOURCES) + f"""
 
 As moedas e a sacola são da conta e andam com o ativo. O pó, a pedra, o cristal, o néctar, os
-fragmentos e as barracas da feira são da conta: ficam para os próximos."""
+fragmentos, as cápsulas e as barracas da feira são da conta: ficam para os próximos."""
 
 
 def _automacao() -> str:

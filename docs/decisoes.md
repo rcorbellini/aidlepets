@@ -3551,3 +3551,9 @@ do dono de 25/12/2026.
   remédios, a feira e os objetivos na conta, mas elas só passavam na troca de um ativo por outro. Quem se despedia, ou perdia o
   bichinho, comprava mais três guaranás no mesmo dia e podia fechar de novo os objetivos. Agora o próximo ativo as recebe junto com o
   bolso (`pet.purse_take`), nos três caminhos: o ovo, a troca e a fusão. Ninguém tinha usado isso desde 07/12.
+- **As cápsulas são da conta** (25/12/2026, o dono: "outra coisa que vi que tá pro personagem mas deve ser da conta é as cápsulas").
+  Elas moravam no estado do bichinho: só o ativo abria as dele, e a troca, a despedida e a morte as deixavam para trás. Havia 59
+  presas, em oito bichinhos de cinco contas: 52 com moradores do rancho e 7 com quem já se foi. Agora moram em `pet_mats`, com o
+  pó, o cristal e a pedra (o degrau 2, ligar o que existe): entram por `petgear.give` e saem por `petgear.take`. A migração 100
+  soma as de todos os bichinhos de cada conta; no ensaio, com uma cópia do banco, eram 1.932 e continuaram 1.932. A de presente
+  passa a ser uma por conta: era uma por bichinho novo, enquanto a conta não tivesse girado a máquina. O que cada prêmio dá não mudou.

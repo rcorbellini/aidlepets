@@ -29,7 +29,7 @@ def flow(con, user_id: int) -> dict[tuple[str, str], tuple[int, int]]:
 
 
 def test_every_item_and_the_experience_flow_with_the_source_of_the_change(world):
-    """Cada gravação do bichinho anota a diferença de cada item da sacola, da experiência e das cápsulas, com a origem de
+    """Cada gravação do bichinho anota a diferença de cada item da sacola e da experiência, com a origem de
     agora; a mesma conta somada duas vezes no dia vira uma linha só. Sem origem, é "outro"."""
     con, owner = world
     pid = pet.hatch(con, owner.id, None, "Bolota", now=T0)
@@ -38,7 +38,6 @@ def test_every_item_and_the_experience_flow_with_the_source_of_the_change(world)
     with petmetrics.source("feira"), con:
         state["items"] = dict(state.get("items") or {}, guarana=3, fruta=2)
         state["xp"] = state["xp"] + 40
-        state["capsules"] = state.get("capsules", 0) + 1
         con.execute("UPDATE pets SET state = ? WHERE id = ?", (json.dumps(state), pid))
     with petmetrics.source("treino"), con:
         state["items"]["guarana"] -= 1
@@ -51,11 +50,10 @@ def test_every_item_and_the_experience_flow_with_the_source_of_the_change(world)
     assert got[("item:guarana", "treino")] == (0, 1)
     assert got[("item:fruta", "outro")] == (0, 2)
     assert got[("xp", "feira")] == (40, 0)
-    assert got[("capsulas", "feira")] == (1, 0)
 
 
 def test_the_stored_materials_enter_the_flow_and_the_counters_stay_out(world):
-    """A pedra, o néctar, os fragmentos e os berrantes entram no fluxo pela origem; os contadores guardados na mesma
+    """A pedra, o néctar, os fragmentos, os berrantes e as cápsulas entram no fluxo pela origem; os contadores guardados na mesma
     tabela (a semana, a garantia) não são recurso e ficam de fora."""
     con, owner = world
     with con:
@@ -63,9 +61,10 @@ def test_the_stored_materials_enter_the_flow_and_the_counters_stay_out(world):
         petgear.give(con, owner.id, "frag:dragao", 5, "covil")
         petgear.give(con, owner.id, "pity", 3, "covil")
         assert petgear.take(con, owner.id, "pedra", 1, "refino")
+        petgear.give(con, owner.id, "capsulas", 2, "defesa")
     got = flow(con, owner.id)
     assert got[("pedra", "covil")] == (2, 0) and got[("pedra", "refino")] == (0, 1)
-    assert got[("frag:dragao", "covil")] == (5, 0)
+    assert got[("frag:dragao", "covil")] == (5, 0) and got[("capsulas", "defesa")] == (2, 0)
     assert not any(res == "pity" for res, _ in got)
 
 

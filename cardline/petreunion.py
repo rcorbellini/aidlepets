@@ -2758,7 +2758,7 @@ def _pay(con: sqlite3.Connection, row: sqlite3.Row, state: dict, rv: dict, k: in
     pet.event_xp(state, xp)
     state["items"]["bolo"] = state["items"].get("bolo", 0) + 1
     state["items"][food] = state["items"].get(food, 0) + meal
-    state["capsules"] = state.get("capsules", 0) + 1
+    petgear.give(con, row["user_id"], "capsulas", 1, SRC)
     petgear.give(con, row["user_id"], "pedra", 1)
     petgear.give(con, row["user_id"], f"frag:{key}", frags)
     got = [f"{_br(coins)} moedas", f"{_br(po)} de pó de forja", f"+{xp} de experiência", "um bolo de festa",

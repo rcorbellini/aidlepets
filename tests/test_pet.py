@@ -3623,16 +3623,16 @@ def test_the_island_can_bring_a_crystal_and_a_wild_egg_and_the_sweep_brings_him_
     monkeypatch.setattr(pet, "personality", lambda seed, state: calm)
     monkeypatch.setattr(petgoals, "picks", lambda user_id, now, travel=True: (["expedicao", "treino", "cuidado"], []))
     main = pet.hatch(con, boss.id, None, "Chefe", now=T0)
-    patch_state(con, main, **WELL, xp=pet.xp_for(40), level=40, items={"biscoito": 20}, capsules=0, decor_gift=True)
+    patch_state(con, main, **WELL, xp=pet.xp_for(40), level=40, items={"biscoito": 20})
     viajante = _resident(con, boss.id, main, "Brisa", "folha", T0 + 1)
     patch_state(con, viajante, stats=dict.fromkeys(pet.STATS, 400))  # forte: passa pelo guardião numa sala (a sugestão #7)
     for field in ("crystal", "egg", "capsule"):
         monkeypatch.setitem(pet.TRIPS["ilha"], field, 1.0)
     pet.act(con, boss.id, "expedicao", f"ilha:{viajante}", now=T0 + 2)
     assert "mandar 1 expedição" in diary(con, main, "goal")[-1].lower()
-    crystals, stashed = petgear.mats(con, boss.id).get("cristal", 0), _stashed(con, boss.id)
+    had, stashed = petgear.mats(con, boss.id), _stashed(con, boss.id)
     assert pet.sweep(con, now=T0 + 2 + 8 * HOUR) >= 1
-    assert petgear.mats(con, boss.id)["cristal"] == crystals + 1 and state_of(con, main)["capsules"] == 1
+    assert all(petgear.mats(con, boss.id)[k] == had[k] + 1 for k in ("cristal", "capsulas"))
     # o ovo selvagem fica guardado (03/12/2026, o dono: o ovo precisa ser aberto): ninguém nasce até abrir na chocadeira
     assert _stashed(con, boss.id) == stashed and notes(con, boss.id)[-1] == "Brisa voltou da expedição."
     [laid] = pet.eggs(con, boss.id)
@@ -5955,9 +5955,9 @@ def test_the_monstrodex_counts_species_research_and_pays_milestones_once(setting
     assert petgear.mats(con, boss.id)["cristal"] == before + 10
     # com 48 (75%), as cápsulas e o lugar a mais de item no rancho (desde o prêmio do boticário, a vaga de morador saiu daqui)
     monkeypatch.setattr(petdex, "research", lambda con, uid: {f"x{i}": 1 for i in range(48)})
-    caps = state_of(con, pid).get("capsules", 0)
+    caps = petgear.mats(con, boss.id)["capsulas"]
     pet.view(con, boss.id, boss, now=T0 + 4)
-    assert state_of(con, pid)["capsules"] == caps + 5 and petdex.has(con, boss.id, "vaga")
+    assert petgear.mats(con, boss.id)["capsulas"] == caps + 5 and petdex.has(con, boss.id, "vaga")
     assert petranch.residents_view(con, boss.id, state_of(con, pid))["room"] == petranch.RESIDENTS
     assert petranch.view(con, boss.id, state_of(con, pid), None)["room"] == petranch.SLOTS + 1
     assert not petdex.has(con, boss.id, "amuleto")
@@ -6554,7 +6554,9 @@ def test_the_capsule_machine_counts_for_the_goals_of_the_day_the_week_and_the_li
     monkeypatch.setattr(petranch, "roll", lambda rng, have: "cama")
     monkeypatch.setattr(petgoals, "picks", lambda user_id, now, travel=True: (["girar"], ["girar"]))
     mine = pet.hatch(con, boss.id, None, "Giro", now=T0)
-    patch_state(con, mine, **WELL, capsules=1, coins=petranch.PRICE * 4)
+    patch_state(con, mine, **WELL, coins=petranch.PRICE * 4)
+    with con:
+        petgear.give(con, boss.id, "capsulas", 1)
     coins, po = state_of(con, mine)["coins"], petgear.mats(con, boss.id).get("po", 0)
     pet.act(con, boss.id, "rancho", "capsula", now=T0 + 10)  # a grátis conta
     assert state_of(con, mine)["coins"] == coins + petgoals.DAY_COINS  # a primeira volta já paga o do dia
@@ -6572,16 +6574,17 @@ def test_the_capsule_machine_opens_many_at_once_and_pays_all_or_none(settings, p
     monkeypatch.setattr(petranch, "roll", lambda rng, have: "cama" if "cama" not in have or "forno" in have else "forno")
     monkeypatch.setattr(petgoals, "picks", lambda user_id, now, travel=True: ([], ["girar"]))
     mine = pet.hatch(con, boss.id, None, "Lote", now=T0)
-    patch_state(con, mine, **WELL, capsules=4, coins=petranch.PRICE * 10)
+    patch_state(con, mine, **WELL, coins=petranch.PRICE * 10)
+    with con:
+        petgear.give(con, boss.id, "capsulas", 4)
     for arg, error in (("capsula:5", "4 cápsulas grátis"), ("girar:0", "1 a 10"), ("girar:11", "1 a 10"), ("girar:x", "1 a 10"), ("girar:", "1 a 10")):
         with pytest.raises(ValueError, match=error):
             pet.act(con, boss.id, "rancho", arg, now=T0 + 5)
-    st = state_of(con, mine)
-    assert (st["capsules"], st["coins"]) == (4, petranch.PRICE * 10) and not petranch.owned(con, boss.id)
+    assert (petranch.capsules(con, boss.id), state_of(con, mine)["coins"]) == (4, petranch.PRICE * 10) and not petranch.owned(con, boss.id)
     po = petgear.mats(con, boss.id).get("po", 0)
     got = pet.act(con, boss.id, "rancho", "capsula:4", now=T0 + 10)
     assert [(c["key"], c["new"], c["level"]) for c in got["capsules"]] == [("cama", True, 1), ("forno", True, 1), ("cama", False, 2), ("cama", False, 2)]
-    assert "capsule" not in got and state_of(con, mine)["capsules"] == 0
+    assert "capsule" not in got and petranch.capsules(con, boss.id) == 0
     assert got["text"].startswith("Saíram 4 cápsulas. Novos: ") and "Cama de palha ★★" in got["text"] and "1 cópia" in got["text"]
     assert len([x for x in diary(con, mine, "decor") if "Saíram 4" in x]) == 1
     got = pet.act(con, boss.id, "rancho", "girar:10", now=T0 + 11)  # a primeira fecha o ★★★; as outras nove voltam em moedas
@@ -6600,7 +6603,9 @@ def test_the_life_milestone_girar_replaces_the_seis_and_the_old_mark_no_longer_c
     monkeypatch.setattr(petranch, "roll", lambda rng, have: "cama")
     mine = pet.hatch(con, boss.id, None, "Vida", now=T0)
     st = state_of(con, mine)
-    st.update(capsules=petgoals.LIFE_SPINS, goals={"life": {"seis": T0}})
+    st.update(goals={"life": {"seis": T0}})
+    with con:
+        petgear.give(con, boss.id, "capsulas", petgoals.LIFE_SPINS)
     with con:
         con.execute("UPDATE pets SET state = ? WHERE id = ?", (json.dumps(st), mine))
     assert petgoals.life_count(state_of(con, mine)) == 0  # o "seis" antigo não conta
@@ -6676,6 +6681,58 @@ def test_the_pocket_survives_the_death_and_the_retirement(settings, people):
     nxt = pet.derive(con, boss.id, run, None, "Novo", now=T0 + 2 * HOUR)
     assert not nxt["reserve"] and _pocket(con, nxt["pet"]) == (900, {"fruta": 4})
     assert con.execute("SELECT COUNT(*) FROM pet_purse WHERE user_id = ?", (boss.id,)).fetchone()[0] == 0
+
+
+def test_the_capsules_belong_to_the_account_and_follow_no_pet(settings, people, monkeypatch):
+    """A cápsula é da conta, como o pó e o cristal (25/12/2026, o dono): a de presente é uma por conta, e não uma por bichinho; a
+    troca, a morte e o salão não a levam; e quem abre é o ativo do momento."""
+    from cardline import petranch
+    con, boss, *_ = people
+    monkeypatch.setattr(petranch, "roll", lambda rng, have: "cama")
+    first = pet.hatch(con, boss.id, None, "Primeiro", now=T0)
+    patch_state(con, first, **WELL)
+    ranch = lambda t: pet.view(con, boss.id, boss, now=t)["pet"]["ranch"]["capsules"]  # noqa: E731
+    assert ranch(T0 + 1) == ranch(T0 + 2) == 1  # a de presente, uma vez
+    with con:
+        petgear.give(con, boss.id, "capsulas", 5, "defesa")
+    run = done_run(settings, con, boss.id, [("ruby_1", 1.0), ("ruby_2", 2.0), ("ruby_3", 25.0)])
+    second = pet.derive(con, boss.id, run, None, "Segundo", now=T0 + 10)["pet"]
+    pet.swap(con, boss.id, second, now=T0 + 20)
+    assert ranch(T0 + 21) == 6  # as mesmas seis, sem outra de presente para o segundo
+    pet.act(con, boss.id, "rancho", "capsula:2", now=T0 + 22)
+    assert ranch(T0 + 23) == 4
+    pet.retire(con, boss.id, now=T0 + 30)  # o ativo vai para o salão: as da conta ficam
+    pet.swap(con, boss.id, first, now=T0 + 40)
+    assert ranch(T0 + 41) == 4 and "capsules" not in state_of(con, second)
+
+
+def test_the_capsule_migration_gathers_every_pet_of_the_account(tmp_path):
+    """Migração 100: as cápsulas do ativo, dos moradores e do salão se somam na conta, com as que ela já tiver. Quem ganhou a de
+    presente e a abriu fica com zero, e não ganha outra."""
+    from cardline import petranch
+    path = tmp_path / "old.db"
+    con = db.connect(path)
+    a, b, c = (auth.upsert_user(con, f"{x}@teste.dev", x.upper()) for x in "abc")
+
+    def add(uid, extra, retired=None, stash=None):
+        st = pet._fresh({s: 10 for s in pet.STATS}, T0, 1) | extra
+        con.execute("INSERT INTO pets(user_id, name, element, seed, born_at, state, updated_at, retired_at, stash) VALUES (?, 'X', 'neutro', 1, ?, ?, ?, ?, ?)",
+                    (uid, pet._iso(T0), json.dumps(st), pet._iso(T0), retired, stash))
+        return con.execute("SELECT last_insert_rowid()").fetchone()[0]
+
+    with con:
+        ids = [add(a.id, {"capsules": 7, "decor_gift": True}), add(a.id, {"capsules": 20, "decor_gift": True}, stash=pet._iso(T0)),
+               add(a.id, {"capsules": 3}, retired=pet._iso(T0)), add(b.id, {"capsules": 0, "decor_gift": True}), add(c.id, {})]
+    con.execute("PRAGMA user_version = 99")
+    con.commit()
+    con.close()
+    con = db.connect(path)
+    assert con.execute("PRAGMA user_version").fetchone()[0] == db.SCHEMA_VERSION
+    assert [petranch.capsules(con, u.id) for u in (a, b, c)] == [30, 0, 0]
+    assert all({"capsules", "decor_gift"}.isdisjoint(state_of(con, i)) for i in ids)
+    for u in (a, b, c):
+        petranch.welcome(con, u.id)
+    assert [petranch.capsules(con, u.id) for u in (a, b, c)] == [30, 0, 1]  # a de presente só para quem nunca teve
 
 
 def test_the_pocket_migration_adds_every_pet_of_the_account_once(tmp_path):

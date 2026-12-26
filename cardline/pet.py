@@ -2136,7 +2136,7 @@ def _trips_back(con: sqlite3.Connection, row: sqlite3.Row, state: dict, now: flo
                 state["items"][f["key"]] = state["items"].get(f["key"], 0) + f["n"]
                 bag.setdefault("items", {})[f["key"]] = bag.get("items", {}).get(f["key"], 0) + f["n"]
             elif kind == "capsula":
-                state["capsules"] = state.get("capsules", 0) + 1
+                petgear.give(con, row["user_id"], "capsulas", 1, "expedicao")
                 bag["capsules"] = bag.get("capsules", 0) + 1
             elif kind == "visual":
                 petlook.give(con, row["user_id"], f["key"], now)
@@ -2243,7 +2243,7 @@ def _trip_back(con: sqlite3.Connection, row: sqlite3.Row, state: dict, now: floa
         state["items"][key] = state["items"].get(key, 0) + n
     got = [f"{coins} moedas", f"+{xp} de experiência", *(f"{n} {ITEMS[k]['label'].lower()}" for k, n in found.items())]
     if random.Random(f"{trip['seed']}:capsula").random() < spec.get("capsule", 0) * lucky * scale:
-        state["capsules"] = state.get("capsules", 0) + 1
+        petgear.give(con, row["user_id"], "capsulas", 1, "expedicao")
         got.append("uma cápsula da máquina do rancho")
     if rng.random() < spec["look"] * lucky:
         look = rng.choice(TRIP_LOOKS)
@@ -3238,8 +3238,8 @@ RESOURCES = (  # a mochila (17/11/2026): o que a conta e o bichinho guardam, de 
 def resources(con: sqlite3.Connection, user_id: int, state: dict) -> list[dict]:
     """A mochila para a página: quanto há de cada recurso, de onde vem e para que serve."""
     m = petgear.mats(con, user_id)
-    have = {"moedas": state["coins"], "capsulas": state.get("capsules", 0), "frag": sum(v for k, v in m.items() if k.startswith("frag:")),
-            **{k: m.get(k, 0) for k in ("po", "pedra", "cristal", "nectar")}}
+    have = {"moedas": state["coins"], "frag": sum(v for k, v in m.items() if k.startswith("frag:")),
+            **{k: m.get(k, 0) for k in ("po", "pedra", "cristal", "nectar", "capsulas")}}
     return [{"key": k, "label": label, "n": have[k], "from": src, "use": use} for k, label, src, use in RESOURCES]
 
 
@@ -3896,9 +3896,7 @@ def view(con: sqlite3.Connection, owner_id: int, viewer: auth.User, now: float |
             home = petranch.placed(con, owner_id)
             if state.get("home") != home:  # o que está posto no rancho, para a conta do tempo
                 state["home"], moved = home, True
-            if not state.get("decor_gift") and not petranch.owned(con, owner_id):  # a primeira cápsula da máquina é de presente
-                state["decor_gift"], moved = True, True
-                state["capsules"] = state.get("capsules", 0) + 1
+            petranch.welcome(con, owner_id)  # a primeira cápsula da máquina é de presente
             moved |= _trip_back(con, row, state, now)  # a volta da expedição, se já deu a hora
             moved |= _paths_due(con, row, state, now)  # as escolhas únicas que ele já alcançou
             moved |= _awaken(con, row, state, now)  # a forma rara, se o elemento de agora completa a combinação

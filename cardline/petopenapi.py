@@ -587,7 +587,8 @@ ACTIONS: dict[str, tuple[str, str, str]] = {
     "usar_equipamento": ("equipamento", "o índice do salvo (0, 1, 2)", "Veste o salvo de uma vez."),
     "apagar_equipamento": ("equipamento", "o índice do salvo", "Apaga o salvo."),
     "rancho": ("rancho", "`capsula` (a grátis), `girar` (2.000 moedas), `capsula:N` ou `girar:N` (de 1 a 10 de uma vez) ou a arrumação de um item",
-               "A máquina e os itens do rancho. O que saiu vem em `result.capsules`, na ordem (com uma só, também em `result.capsule`). "
+               "A máquina e os itens do rancho. As cápsulas grátis são da conta (`pet.ranch.capsules`): trocar de bichinho não as muda. "
+               "O que saiu vem em `result.capsules`, na ordem (com uma só, também em `result.capsule`). "
                "Com `N`, ou dá para pagar todas, ou nenhuma gira."),
     "morador": ("rancho", "`por:ID` ou `tirar:ID`", "Põe um da reserva para morar no rancho, ou tira. O morador descansa em casa: "
                 "`pet.residents.list[].energy` sobe de 0 a 100 em `pet.residents.rest_h` horas (8 sem item, até 4 com os itens de descanso); "

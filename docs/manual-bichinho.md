@@ -1096,7 +1096,7 @@ A casa dele: lá ele descansa e sara mais depressa, sozinho.
 
 ### A máquina e os itens do rancho
 A máquina sorteia um item do rancho por 2.000 moedas (comum 50%, incomum 30%, raro 14%, épico 5% e lendário 1%). A **cápsula** (dos chefões e das expedições)
-é uma volta grátis. Dá para abrir 1, 5 ou 10 de uma vez, com as mesmas chances de abrir uma a uma. O item repetido sobe uma estrela. Os itens postos no rancho dão o efeito deles em casa: descanso,
+é uma volta grátis, e é da conta: qualquer bichinho seu abre. Dá para abrir 1, 5 ou 10 de uma vez, com as mesmas chances de abrir uma a uma. O item repetido sobe uma estrela. Os itens postos no rancho dão o efeito deles em casa: descanso,
 comida, alegria, colheita, saúde.
 
 ### Os moradores
@@ -1248,7 +1248,7 @@ _De onde vem e para que serve cada coisa que a conta guarda._
 - **Cápsulas.** Vem de: Os chefões e as expedições de longe. Serve para: Uma volta grátis na máquina do rancho.
 
 As moedas e a sacola são da conta e andam com o ativo. O pó, a pedra, o cristal, o néctar, os
-fragmentos e as barracas da feira são da conta: ficam para os próximos.
+fragmentos, as cápsulas e as barracas da feira são da conta: ficam para os próximos.
 
 **Pelo token:** As moedas em `pet.coins`; o resto em `GET /api/pet/gear`.
 
