@@ -4376,7 +4376,11 @@ def _gear_act(con: sqlite3.Connection, row: sqlite3.Row, state: dict, action: st
     if action == "desmontar" and "," in (arg or ""):  # em lote (19/11/2026, o dono): os ids separados por vírgula
         _scrap_many(con, row, state, arg, out)
         return
-    item_id, _, flag = (arg or "").partition(":")
+    item_id, separator, flag = (arg or "").partition(":")
+    if action == "trocar_pedra":
+        # Só o ID sozinho autoriza arriscar o item sem proteção. Um sufixo vazio também é erro.
+        if not item_id.isascii() or not item_id.isdecimal() or (separator and flag != "proteger" and flag not in petgear.GEMS):
+            raise ValueError("Use ID ou ID:proteger para trocar a pedra. Na tentativa certa, use ID:ELEMENTO com um código de gem.pool.")
     try:
         item = petgear.own(con, row["user_id"], int(item_id))
     except ValueError:
@@ -4418,7 +4422,7 @@ def _gear_act(con: sqlite3.Connection, row: sqlite3.Row, state: dict, action: st
         out.update(pose="happy", fx={"kind": "vestir"},
                    text=f"O cubo juntou três: {label} virou {petgear.name(new)} ({info['to_label'].lower()}), no nível {info['level']}.")
         return
-    if action == "trocar_pedra":  # a pedra do lendário (05/12/2026, a ideia do dono): "ID" ou "ID:proteger"; a pedra nova é sorteada
+    if action == "trocar_pedra":
         _gem_swap(con, row, state, item, label, flag, out)
         return
     if action == "efeito":  # trocar o efeito, por cristais: o lendário vira o outro único do tipo dele; o épico sorteia outro efeito de épico

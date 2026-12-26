@@ -417,7 +417,7 @@
       "grupo": "cuidar"
      },
      "trocar_pedra": {
-      "arg": "`ID` ou `ID:proteger`; com `items[].gem.sure`, `ID:ELEMENTO` (a tentativa certa: não falha, e o elemento, um do `gem.pool`, é escolhido e obrigatório). O custo, as tentativas do item (`tries`) e em qual é certa (`sure_at`) estão em `GET /api/pet/gear`, `items[].gem`; a comida rara de cada elemento, em `gems`",
+      "arg": "`ID` ou `ID:proteger`; com `items[].gem.sure`, `ID:ELEMENTO` (a tentativa certa: não falha, e o elemento, um do `gem.pool`, é escolhido e obrigatório). Formato ou elemento inválido devolve 400 sem gastar recursos, contar tentativa ou arriscar o item. O custo, as tentativas do item (`tries`) e em qual é certa (`sure_at`) estão em `GET /api/pet/gear`, `items[].gem`; a comida rara de cada elemento, em `gems`",
       "faz": "Troca a pedra do lendário por uma sorteada entre as outras (a ressonância segue a pedra), com a comida rara do elemento da pedra de agora, cristais e moedas; pode falhar, e sem a proteção (10 pedras) pode partir o item.",
       "grupo": "equipamento"
      },

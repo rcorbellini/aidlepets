@@ -631,7 +631,7 @@ item seu que saiu para o novo entrar. Refine o que quer guardar: o item refinado
 Até 3 conjuntos salvos, para trocar tudo de uma vez (um para a defesa, outro para a Arena). Os moradores do
 rancho também vestem itens; cada item fica num bichinho só.
 
-**Pelo token:** `GET /api/pet/gear`. `/api/pet/act`: `vestir`/`tirar` (o id; `ID@MORADOR` no morador), `forjar` (`ID`, `ID:pedra`, `ID:volta` do +10 em diante, ou `ID:pedra:volta`), `elevar` (`ID` ou `ID:COMBUSTIVEL`), `cubo`, `assimilar` (`RECEPTOR:DOADOR:ATRIBUTO`), `efeito`, `trocar_pedra` (`ID` ou `ID:proteger`; na tentativa certa, `ID:ELEMENTO`), `limpar_arma` (`ARMA:DOADORA`), `polir_arma` (`ARMA:ID,ID`), `estrela`, `desmontar` (`ID` ou `ID,ID,ID`), `salvar_equipamento`, `usar_equipamento`, `apagar_equipamento`.
+**Pelo token:** `GET /api/pet/gear`. `/api/pet/act`: `vestir`/`tirar` (o id; `ID@MORADOR` no morador), `forjar` (`ID`, `ID:pedra`, `ID:volta` do +10 em diante, ou `ID:pedra:volta`), `elevar` (`ID` ou `ID:COMBUSTIVEL`), `cubo`, `assimilar` (`RECEPTOR:DOADOR:ATRIBUTO`), `efeito`, `trocar_pedra` (`ID` ou `ID:proteger`; na tentativa certa, `ID:ELEMENTO` com o código de `gem.pool`. Erro de formato ou de elemento não gasta nada nem arrisca o item), `limpar_arma` (`ARMA:DOADORA`), `polir_arma` (`ARMA:ID,ID`), `estrela`, `desmontar` (`ID` ou `ID,ID,ID`), `salvar_equipamento`, `usar_equipamento`, `apagar_equipamento`.
 
 ## A feira
 

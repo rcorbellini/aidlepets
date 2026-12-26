@@ -594,7 +594,7 @@ ACTIONS: dict[str, tuple[str, str, str]] = {
                "`items[].elevate`. O épico só sobe o lendário, e só quando escolhido."),
     "cubo": ("equipamento", "o id do item", "Três do mesmo tipo e raridade, com cristais, viram a raridade seguinte."),
     "efeito": ("equipamento", "o id do item", "Troca o efeito único, com cristais."),
-    "trocar_pedra": ("equipamento", "`ID` ou `ID:proteger`; com `items[].gem.sure`, `ID:ELEMENTO` (a tentativa certa: não falha, e o elemento, um do `gem.pool`, é escolhido e obrigatório). O custo, as tentativas do item (`tries`) e em qual é certa (`sure_at`) estão em `GET /api/pet/gear`, `items[].gem`; a comida rara de cada elemento, em `gems`",
+    "trocar_pedra": ("equipamento", "`ID` ou `ID:proteger`; com `items[].gem.sure`, `ID:ELEMENTO` (a tentativa certa: não falha, e o elemento, um do `gem.pool`, é escolhido e obrigatório). Formato ou elemento inválido devolve 400 sem gastar recursos, contar tentativa ou arriscar o item. O custo, as tentativas do item (`tries`) e em qual é certa (`sure_at`) estão em `GET /api/pet/gear`, `items[].gem`; a comida rara de cada elemento, em `gems`",
                      "Troca a pedra do lendário por uma sorteada entre as outras (a ressonância segue a pedra), com a comida rara do elemento da pedra de agora, cristais e moedas; pode falhar, e sem a proteção (10 pedras) pode partir o item."),
     "assimilar": ("equipamento", "`RECEPTOR:DOADOR:ATRIBUTO` (as opções, com a prévia e o custo, em `GET /api/pet/gear`, `items[].assimilate`)",
                   "Passa a qualidade de um atributo de um lendário para o mesmo atributo de outro lendário do mesmo tipo, quando a do doador é maior. "
