@@ -2,6 +2,7 @@
 como a página."""
 
 import json
+import time
 
 import pytest
 from fastapi.testclient import TestClient
@@ -90,3 +91,80 @@ def test_cake_only_covers_the_missing_rare_food(common, rares, cakes, use_cake, 
     cost = {"common": "biscoito", "n": 1, "rare": "amora_noite", "rare_n": 4}
     assert petlair._pay(state, cost, use_cake) == paid
     assert state["items"] == {key: n - (paid or {}).get(key, 0) for key, n in bag.items()}
+
+
+def test_only_new_refuses_a_repeat_tier_without_spending_food(world):
+    # a sugestão #86: a rechamada pensada como grau novo não vira repetição cara se o grau cair no meio do caminho
+    client, con, user = world
+    token, _ = auth.new_token(con, user.id, "Meu agente", "bichinho", 30)
+    headers = {"Authorization": f"Bearer {token}"}
+    pid = pet.hatch(con, user.id, None, "Musgo")
+    assert client.post("/api/pet/act", json={"action": "ir", "arg": "praca"}, headers=headers).status_code == 200
+    with con:
+        con.execute("INSERT INTO pet_lairs(user_id, boss, best, week, won, day, tries) VALUES (?, 'reigosma', 12, NULL, '[]', NULL, 0)",
+                    (user.id,))
+    bag = {"biscoito": 8, "amora_noite": petlair.rare_food(12)}
+    with con:
+        con.execute("UPDATE pets SET state = json_set(state, '$.items', json(?)) WHERE id = ?", (json.dumps(bag), pid))
+    r = client.post("/api/pet/lair", json={"place": "praca", "tier": 12, "only_new": True}, headers=headers)
+    assert r.status_code == 429 and "já foi vencido" in r.text and "13" in r.text
+    after = json.loads(con.execute("SELECT state FROM pets WHERE id = ?", (pid,)).fetchone()[0])
+    assert after["items"] == bag  # nada saiu da sacola
+    # sem a guarda, repetir o grau vencido continua valendo (o farm da beira não muda)
+    r = client.post("/api/pet/lair", json={"place": "praca", "tier": 12}, headers=headers)
+    assert r.status_code == 200, r.text
+    assert r.json()["result"]["spent"] == bag
+
+
+def test_only_new_checks_the_fall_between_preview_and_call_before_paying_with_cake(world):
+    client, con, user = world
+    token, _ = auth.new_token(con, user.id, "Meu agente", "bichinho", 30)
+    headers = {"Authorization": f"Bearer {token}"}
+    pid = pet.hatch(con, user.id, None, "Musgo")
+    assert client.post("/api/pet/act", json={"action": "ir", "arg": "praca"}, headers=headers).status_code == 200
+    bag = {"biscoito": 20, "bolo": 10}
+    with con:
+        con.execute("UPDATE pets SET state = json_set(state, '$.items', json(?)) WHERE id = ?", (json.dumps(bag), pid))
+    body = {"place": "praca", "tier": 1, "only_new": True, "use_cake": True}
+    for invalid in (0, -1):
+        r = client.post("/api/pet/lair", json=body | {"tier": invalid}, headers=headers)
+        assert r.status_code == 429 and "Vença o grau I antes" in r.text
+    called = client.post("/api/pet/lair", json=body, headers=headers)
+    assert called.status_code == 200, called.text
+    preview = client.get("/api/pet/lair", headers=headers).json()
+    assert next(b for b in preview["bosses"] if b["key"] == "reigosma")["best"] == 0
+
+    # A queda já conta, mesmo antes de o prêmio atualizar o melhor grau em pet_lairs.
+    with con:
+        con.execute("UPDATE pet_bosses SET hp = 0, done = ? WHERE owner = ?", (time.time(), user.id))
+
+    def items():
+        return json.loads(con.execute("SELECT state FROM pets WHERE id = ?", (pid,)).fetchone()[0])["items"]
+
+    before = items()
+    r = client.post("/api/pet/lair", json=body, headers=headers)
+    assert r.status_code == 429 and "já foi vencido" in r.text and "grau II" in r.text
+    assert items() == before
+    assert con.execute("SELECT COUNT(*) FROM pet_bosses WHERE owner = ?", (user.id,)).fetchone()[0] == 1
+    jump = client.post("/api/pet/lair", json=body | {"tier": 6}, headers=headers)
+    assert jump.status_code == 200 and jump.json()["result"]["grades"] == 5, jump.text
+
+
+def test_the_token_collects_escape_dust_once_without_opening_the_next_grade(world):
+    client, con, user = world
+    token, _ = auth.new_token(con, user.id, "Meu agente", "bichinho", 30)
+    headers = {"Authorization": f"Bearer {token}"}
+    pid = pet.hatch(con, user.id, None, "Musgo")
+    end = time.time() - 60
+    start = end - petlair.STAY
+    with con:
+        con.execute("INSERT INTO pet_lairs(user_id, boss, best, won, tries) VALUES (?, 'reigosma', 467, '[]', 0)", (user.id,))
+        con.execute("INSERT INTO pet_bosses(slot, place, hp, hp_max, starts_at, ends_at, owner, tier, t0, t1)"
+                    " VALUES (-1, 'praca', 7, 100, ?, ?, ?, 468, ?, ?)",
+                    (petdefense._iso(start), petdefense._iso(end), user.id, start, end))
+        con.execute("INSERT INTO pet_boss_hits(slot, user_id, pet_id, dmg, combos) VALUES (-1, ?, ?, 93, 0)", (user.id, pid))
+    for _ in range(2):
+        assert client.get("/api/pet", headers=headers).status_code == 200
+        assert con.execute("SELECT n FROM pet_mats WHERE user_id = ? AND key = 'po'", (user.id,)).fetchone()[0] == 91
+    bosses = client.get("/api/pet/lair", headers=headers).json()["bosses"]
+    assert next(b for b in bosses if b["key"] == "reigosma")["open"] == 468

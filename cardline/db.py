@@ -10,7 +10,7 @@ from pathlib import Path
 
 from . import dbhealth
 
-SCHEMA_VERSION = 100
+SCHEMA_VERSION = 101
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS sets (
@@ -807,6 +807,40 @@ CREATE TABLE IF NOT EXISTS pet_rupture_farm (  -- o centésimo que ficou para o 
     PRIMARY KEY (rupture_id, user_id, place, source, resource)
 );
 
+CREATE TABLE IF NOT EXISTS pet_trios (  -- o Torneio dos Trios (pettrios.py): cada quinta, da inscrição ao fim
+    start    INTEGER PRIMARY KEY,  -- a hora da primeira rodada (segundos desde 1970)
+    seed     INTEGER NOT NULL,     -- a semente dos sorteios (a ordem de quem não escolheu, os times de robôs): ninguém vê
+    robots   TEXT NOT NULL,        -- JSON: o nível, o item e o Poder dos robôs, fixados quando a inscrição abre
+    warned   INTEGER NOT NULL DEFAULT 0,
+    closed   REAL,                 -- quando a inscrição fechou (a hora da foto dos times)
+    round    INTEGER NOT NULL DEFAULT 0,  -- a última rodada lutada
+    finished REAL
+);
+CREATE TABLE IF NOT EXISTS pet_trio_teams (  -- o time de cada conta
+    start   INTEGER NOT NULL REFERENCES pet_trios(start) ON DELETE CASCADE,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    slots   TEXT NOT NULL,  -- JSON: as três vagas (o número do bichinho, a build do robô ou null)
+    snap    TEXT,           -- JSON: a foto da ficha e dos itens de cada um, quando a inscrição fecha
+    power   REAL,           -- o Poder somado do time (o desempate e os confrontos da primeira rodada)
+    prize   TEXT,           -- JSON: o que o baú paga, fixado quando o torneio acaba (o resultado mostra o de cada conta)
+    paid    REAL,           -- quando o baú saiu
+    PRIMARY KEY (start, user_id)
+);
+CREATE TABLE IF NOT EXISTS pet_trio_matches (  -- cada confronto
+    start   INTEGER NOT NULL REFERENCES pet_trios(start) ON DELETE CASCADE,
+    round   INTEGER NOT NULL,
+    idx     INTEGER NOT NULL,  -- na última rodada, o 0 é a final
+    a_user  INTEGER NOT NULL,
+    b_user  INTEGER NOT NULL,  -- 0: o time de robôs (as builds em `house`), ou a conta que foi excluída
+    a_order TEXT,              -- JSON: as vagas na ordem em que lutam; null: sorteada
+    b_order TEXT,
+    house   TEXT,
+    duels   TEXT,              -- JSON: os três duelos, com o número da luta em pet_battles
+    winner  INTEGER,           -- 0 (a), 1 (b) ou null (empate)
+    done    REAL,
+    PRIMARY KEY (start, round, idx)
+);
+
 CREATE TABLE IF NOT EXISTS pet_eggs (  -- os ovos guardados (pet.lay_egg): o bichinho só nasce quando a pessoa abre na chocadeira do rancho
     id      INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -1170,6 +1204,7 @@ MIGRATIONS = {
     98: lambda con: _add_column(con, "api_tokens", "agent", "TEXT"),  # quem joga com o token, para o ícone da entrada
     99: lambda con: _add_column(con, "pet_gear", "arm", "TEXT"),  # as armas (petarms): o que cada uma sorteou
     100: _trim_catalog,  # os índices de tempo e da chave estrangeira nascem pelo SCHEMA
+    101: lambda con: None,  # o Torneio dos Trios (pet_trios, pet_trio_teams, pet_trio_matches) nasce pelo SCHEMA
 }
 OWNED = ("runs", "collection", "sealed", "jobs", "lists", "storages")  # tabelas com dono (user_id)
 

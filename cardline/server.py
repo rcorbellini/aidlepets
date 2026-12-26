@@ -45,6 +45,7 @@ from . import petdefense as pet_defense_mod
 from . import petintent as pet_intent_mod
 from . import petlair as pet_lair_mod
 from . import petnoite as pet_noite_mod
+from . import pettrios as pet_trios_mod
 from . import petqueen as pet_queen_mod
 from . import petreunion as pet_reunion_mod
 from . import petagenda as pet_agenda_mod
@@ -287,6 +288,14 @@ class PetReunionLineup(BaseModel):
     on: bool = True  # true escala o ativo na Reunião dos Filhos; false tira a escalação
 
 
+class PetTrioTeam(BaseModel):
+    slots: list[int | str | None] = Field(default_factory=list, max_length=3)  # cada vaga: o número do bichinho, a build do robô ou null; a lista vazia tira a inscrição
+
+
+class PetTrioOrder(BaseModel):
+    order: list[int] = Field(max_length=3)  # as vagas do time (0, 1 e 2) na ordem em que lutam
+
+
 class PetFocus(BaseModel):
     focus: str  # auto, escudo, cura ou golpe
 
@@ -295,6 +304,7 @@ class PetLair(BaseModel):
     place: str  # o lugar do chefão (o seu precisa estar lá)
     tier: int  # o grau, até o limite de salto acima do melhor
     use_cake: bool = False  # permite usar Bolos de festa para cobrir as raras que faltarem
+    only_new: bool = False  # a guarda do #86: recusa sem gastar se o grau já foi vencido
 
 
 class PetCall(BaseModel):
@@ -986,7 +996,7 @@ def create_app(settings: Settings) -> FastAPI:
     def pet_lair_fight(body: PetLair):
         """Chama o chefão do lugar onde o seu está, no grau escolhido: ele chega no campo e fica uma hora; devolve a tela de novo."""
         c = con()
-        result = pet_call(pet_lair_mod.summon, c, viewer().user, body.place, body.tier, time.time(), body.use_cake)
+        result = pet_call(pet_lair_mod.summon, c, viewer().user, body.place, body.tier, time.time(), body.use_cake, body.only_new)
         return pet_mod.view(c, me(), viewer().user) | {"result": result}
 
     @app.post("/api/pet/reuniao/foco")
@@ -1172,6 +1182,28 @@ def create_app(settings: Settings) -> FastAPI:
         poderes, os combos, as quedas) e os rankings de quem causou mais dano, quem levou mais e quem curou mais."""
         return pet_call(pet_noite_mod.report, con(), me(), time.time())
 
+    @app.get("/api/pet/trios")
+    def pet_trios():
+        """O Torneio dos Trios inteiro: a inscrição (quem pode ir e os quatro robôs), o seu time, o próximo confronto (os três do
+        outro time, sem a ordem dele), os confrontos que já saíram, com a reprise de cada duelo, e a tabela. Só leitura."""
+        return pet_call(pet_trios_mod.view, con(), me(), time.time())
+
+    @app.post("/api/pet/trios/time")
+    def pet_trios_team(body: PetTrioTeam):
+        """Inscreve ou troca o time do Torneio dos Trios, até quinta às 11h (a lista vazia tira a inscrição)."""
+        c, now = con(), time.time()
+        with c:
+            message = pet_call(pet_trios_mod.enroll, c, me(), body.slots, now)
+        return {"message": message, "trios": pet_trios_mod.view(c, me(), now)}
+
+    @app.post("/api/pet/trios/ordem")
+    def pet_trios_order(body: PetTrioOrder):
+        """A ordem dos três na próxima rodada do Torneio dos Trios, até a hora dela."""
+        c, now = con(), time.time()
+        with c:
+            message = pet_call(pet_trios_mod.set_order, c, me(), body.order, now)
+        return {"message": message, "trios": pet_trios_mod.view(c, me(), now)}
+
     @app.get("/api/pet/reuniao/rainha")
     def pet_queen_result():
         """O desfecho da última Rainha das Doze (uma semana): a colocação, o que cada conta fez e ganhou, a relíquia e o ovo."""
@@ -1291,6 +1323,8 @@ def create_app(settings: Settings) -> FastAPI:
                 petrupture.drive(c, when)  # a escalação: quem vai sozinho para a próxima frente
                 pet_reunion_mod.drive(c, when)  # e o escalado da Reunião dos Filhos, quando ela começa
                 if petrupture.settle_ready(c, when):
+                    push_job.wake()
+                if pet_trios_mod.advance(c, when):  # o Torneio dos Trios: a inscrição, a foto dos times e as rodadas
                     push_job.wake()
                 if turn % 20 == 0 and pet_mod.sweep(c):
                     push_job.wake()

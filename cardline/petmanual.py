@@ -17,7 +17,7 @@ import math
 import re
 
 from . import pet, petarena, petcall, pethora, petlive, petnoite, petreunion, petsessions, petchest, petdefense, petdex, petarms, petgear, petgoals, petlair, petlegacy, petleague, petpower
-from . import petbehavior, petbond, petidentity, petlean, petmind, petlook, petmoments, petnatal, petranch, petreunion, petshop, petskills, petsupport, pettalents, petversions
+from . import petbehavior, petbond, petidentity, petlean, petmind, petlook, petmoments, petnatal, petranch, petreunion, petshop, petskills, petsupport, pettalents, pettrios, petversions
 
 VERSION = petversions.of("manual")  # a publicação dá a nova quando o texto muda (os programas usam para saber que precisam reler)
 PATH = "/api/pet/manual"
@@ -674,8 +674,10 @@ item nasce no máximo em {petgear.CAP_K} vezes o nível do bichinho. A cada {pet
 - **Trocar a pedra (só o lendário):** a pedra é o elemento do item: ela dá os {_pct(petgear.MATCH - 1)} a mais e liga a
   **ressonância** do único no bichinho do mesmo elemento. O único continua o mesmo. A pedra nova **sai sorteada** entre
   as outras cinco. Cada tentativa gasta {petgear.GEM_FOOD} da comida rara do elemento da pedra **de agora** (a do bichinho
-  ativo), {petgear.GEM_CRYSTALS} cristais e moedas, e dá certo {_pct(petgear.REFINE_CHANCE[petgear.REFINE_BREAK])} das vezes. Na falha, o item **se parte**
+  ativo), {petgear.GEM_CRYSTALS} cristais e moedas, e dá certo {_pct(petgear.GEM_CHANCE)} das vezes. Na falha, o item **se parte**
   {_pct(petgear.BREAK)} das vezes, a não ser com **{petgear.GEM_GUARD} pedras de proteção**, gastas na tentativa.
+  O item **conta as tentativas**, dando certo ou não: a **{petgear.GEM_SURE}ª é certa**, não pede proteção, e nela **você escolhe a
+  pedra**. Escolher zera a conta.
 - **Relíquia:** cada chefão tem a sua; ela sobe até {petgear.STARS_MAX} estrelas com os fragmentos dele
   ({_n(petgear.STAR_FRAG)} vezes as estrelas que ela já tem por estrela).
 - **Desmontar:** vira moedas e pó ({po} de pó pela raridade). O item refinado devolve só metade do pó do refino.
@@ -880,6 +882,10 @@ carapaça dele.
 - Quem ajudou leva fragmentos pela participação e pó: o de um chamado do grau vezes {_n(petlair.HELP_PO[0])} (estar lá) mais
   {_n(petlair.HELP_PO[1])} × a sua parte, nos mesmos chamados que dão os fragmentos. A vida dele cai a soma do que cada
   bichinho tirou, uma vez só.
+- **Se ele fugir** em um grau novo, quem chamou recebe até {_pct(petlair.ESCAPE_PART)} do pó de uma vitória individual
+  nesse grau, na proporção da vida total que seu próprio bichinho tirou. Só o primeiro pagamento por chefão e grau
+  na semana da fuga conta. Se der zero, dá para tentar de novo. A fuga não libera o grau seguinte nem outros prêmios.
+  A vitória depois vale o prêmio normal.
 - Chame com o time forte no lugar: sozinho, o chefão pode ficar de pé a hora inteira.
 
 ### A Rainha das Doze
@@ -902,6 +908,45 @@ Gosmatriz, deixa menos vida), nunca do tamanho da sala: um time mais forte derru
 garantido e {_pct(petlair.QUEEN_RELIC)} de chance de uma das três relíquias lendárias (só dela); na
 {petlair.QUEEN_PITY}ª vitória seguida sem ela, a relíquia vem garantida, uma que você ainda não tem. Quem lutou leva o
 prêmio da fase 2 (na Reunião, abaixo)."""
+
+
+def _trios() -> str:
+    first, last = pettrios.HOUR, pettrios.HOUR + int(pettrios.STAY // 3600)
+    close = pettrios.HOUR - int(pettrios.CLOSE // 3600)
+    return f"""
+Toda quinta, o seu time de três enfrenta o de outra conta em três duelos, um contra um. São {pettrios.ROUNDS} rodadas, de duas em duas horas,
+das {first}h às {last}h (horário de Brasília).
+
+**O time:** monte na Arena, de terça às {close}h a quinta às {close}h. Cada vaga leva o ativo, um morador do rancho ou um robô. Pelo menos um
+é seu, e ninguém se repete. A vaga vazia perde o duelo. Eles lutam com a força e os itens que tinham quando a inscrição fechou,
+com a saúde cheia, e **ninguém sai de onde está**: a defesa, a expedição e o ofício continuam.
+
+**Os Tampinhas:** são os quatro robôs do Professor Apito: Tanque, Golpe, Arcano e Suporte. Têm a força do meio dos
+bichinhos da semana, a mesma para todos, e completam o time de quem tem menos de três.
+
+**A ordem:** antes de cada rodada você vê os três do outro time, mas não a ordem deles, e escolhe a sua até a hora. O seu 1º
+enfrenta o 1º deles, o 2º o 2º e o 3º o 3º. Sem escolher, a ordem é sorteada.
+
+**O confronto:** quem cai perde o duelo, sem voltar. Os três duelos sempre acontecem, e quem leva mais vence.
+
+| O que vale | Pontos |
+|---|---|
+| Um duelo vencido por um bichinho seu | {pettrios.DUEL_POINTS} |
+| Um duelo vencido por um robô | 0, mas conta para vencer o confronto |
+| Vencer o confronto | {pettrios.WIN_POINTS} |
+
+Os adversários são os vizinhos na tabela. Às {last}h, o 1º e o 2º fazem a final, e **quem vence a final é o campeão**. Se sobra uma
+conta sem par, ela enfrenta um time só de robôs, que não entra na tabela.
+
+**O prêmio:** todo time inscrito leva um baú na Arena, até o que perde tudo: de {_n(petreunion.COINS[0])} a {_n(sum(petreunion.COINS))} moedas pela parte
+dos pontos do 1º, pó de forja e uma pedra de proteção. O campeão ganha o título, contado no cartão da Arena.
+
+**O resultado:** por {int(pettrios.BACK // 86400)} dias, o cartão da Arena mostra o pódio, o prêmio de cada conta, os destaques e todos os confrontos. A reprise da
+final e a dos outros duelos abre para todos, também para quem não se inscreveu.
+
+Perder não custa nada: não muda a alegria nem a saúde, não gasta os desafios do dia e não deixa Marca. Cada bichinho aprende um pouco com
+o duelo, como numa rodada da Arena. O torneio não conta na liga nem no placar do dia.
+"""
 
 
 def _natal() -> str:
@@ -1334,14 +1379,14 @@ SECTIONS: list[dict] = [
      "sources": ("pet", "petdefense", "petgear", "petchest", "petreport", "petchat")},
     {"key": "equipamento", "title": "O equipamento", "summary": "Os seis tipos, a qualidade do lendário, a forja, o elevar, o cubo, a assimilação, as armas, as relíquias e o baú.",
      "body": _equipamento, "api": "`GET /api/pet/gear`. `/api/pet/act`: `vestir`/`tirar` (o id; `ID@MORADOR` no morador), "
-     "`forjar` (`ID`, `ID:pedra`, `ID:volta` do +10 em diante, ou `ID:pedra:volta`), `elevar` (`ID` ou `ID:COMBUSTIVEL`), `cubo`, `assimilar` (`RECEPTOR:DOADOR:ATRIBUTO`), `efeito`, `trocar_pedra` (`ID` ou `ID:proteger`), `limpar_arma` (`ARMA:DOADORA`), `polir_arma` (`ARMA:ID,ID`), `estrela`, `desmontar` (`ID` ou `ID,ID,ID`), "
+     "`forjar` (`ID`, `ID:pedra`, `ID:volta` do +10 em diante, ou `ID:pedra:volta`), `elevar` (`ID` ou `ID:COMBUSTIVEL`), `cubo`, `assimilar` (`RECEPTOR:DOADOR:ATRIBUTO`), `efeito`, `trocar_pedra` (`ID` ou `ID:proteger`; na tentativa certa, `ID:ELEMENTO` com o código de `gem.pool`. Erro de formato ou de elemento não gasta nada nem arrisca o item), `limpar_arma` (`ARMA:DOADORA`), `polir_arma` (`ARMA:ID,ID`), `estrela`, `desmontar` (`ID` ou `ID,ID,ID`), "
      "`salvar_equipamento`, `usar_equipamento`, `apagar_equipamento`.", "sources": ("petgear", "petarms", "petunique", "petlegacy", "petshop")},
     {"key": "feira", "title": "A feira", "summary": "As quatro barracas, o que cada nível abre e o ferreiro.", "body": _feira,
      "api": "`GET /api/pet/feira`. Com ele na feira: `comprar`, `vender`, `ferreiro` (o id do estoque), `investir` (a barraca), "
      "`encomenda` (`tipo:gema`), `aposta`, `pedra_ferreiro`, `melhorar_trombeta` (`trombeta_filhos` ou `trombeta_chefes`), `bau` (o tamanho), `berrante`, `berrante_reforco`, `berrante_comando`, `elixir`, `estilo`.",
      "sources": ("petshop", "pet", "petlook")},
     {"key": "chefoes", "title": "Os chefões", "summary": "O de evento, o Berrante, o covil e a Rainha das Doze.", "body": _chefoes,
-     "api": "O de agora em `pet.event`. O covil: `GET /api/pet/lair` e `POST /api/pet/lair` com `place` e `tier`. A Rainha vem só pela "
+     "api": "O de agora em `pet.event`. O covil: `GET /api/pet/lair` e `POST /api/pet/lair` com `place` e `tier` (`only_new: true` recusa sem gastar comida se o grau já foi vencido). A Rainha vem só pela "
      "oferenda na Reunião (`POST /api/pet/reuniao/oferenda`). O Berrante: `GET /api/pet/chamado` (a prévia) e `POST /api/pet/chamado` com o `ver` dela; "
      "`defense=true` na prévia e `defense: true` no corpo chamam reforço para o muro. `voltar_chamado` sai e `dispensar_reforcos` manda os reforços de volta.", "sources": ("petdefense", "petlair", "petcall", "petgear")},
     {"key": "reuniao", "title": "A Reunião dos Filhos", "summary": "Toda terça à noite: três chefões juntos, o foco e o ovo.",
@@ -1359,6 +1404,9 @@ SECTIONS: list[dict] = [
      "body": _arena, "api": "`POST /api/pet/{id}/battle` desafia; `ir` `arena` luta os ciclos; `arena_morador` (`ir:ID`, "
      "`voltar:ID`) põe um morador; `escalar` (o id) e `desescalar` cuidam da Noite (a escala em `arena_board.night.lineup`). A liga em "
      "`GET /api/pet/ranch`.", "sources": ("pet", "petarena", "petleague", "petnoite")},
+    {"key": "trios", "title": "O Torneio dos Trios", "summary": "Toda quinta: o seu time de três contra o de outra conta.",
+     "body": _trios, "api": "`GET /api/pet/trios` (a inscrição, os confrontos e a tabela), `POST /api/pet/trios/time` (`slots`) e "
+     "`POST /api/pet/trios/ordem` (`order`). O resumo fica em `arena_board.trios` de `GET /api/pet`.", "sources": ("pettrios",)},
     {"key": "rancho", "title": "O rancho e as expedições", "summary": "A máquina, os moradores, as viagens e a chocadeira.",
      "body": _rancho, "api": "`/api/pet/act`: `rancho` (`capsula`, `girar`, os dois com `:N` para até 10 de uma vez, ou a arrumação de um item), `morador` (`por:ID`, "
      "`tirar:ID`), `expedicao` (`destino:ID`, ex.: `trilha:12`). Os ovos em `eggs` (a tela); abra com `POST /api/pet/eggs/open` "

@@ -68,7 +68,7 @@ depois de apontar para a cópia nova do commit. Logos e ícones (`/brand/`, `ico
 
 ## Publicar pela issue
 
-Na instalação isolada, os passos 3 e 4 acima (a cópia do commit, a suíte e o contrato nela, a fila, o backup do esquema
+Na instalação isolada, os passos 3 e 4 acima (a cópia do commit, a validação dos testes e do contrato, a fila, o backup do esquema
 e o reinício) estão em `deploy/publicar.sh`. A esteira "Publicar" (`.github/workflows/publicar.yml`) roda esse script
 com o último commit da main quando o rcorbellini abre uma issue com o título começando por `[publicar]` (ou com a
 etiqueta `publicar`). Depois ela comenta o resultado na issue e a fecha. O corpo da issue não é lido.
@@ -84,6 +84,11 @@ etiqueta `publicar`). Depois ela comenta o resultado na issue e a fecha. O corpo
   runner; confira com `deploy/runner-guard.sh --conferir` e uma publicação. Cada publicação confere a trava instalada
   contra a da main e avisa na issue quando ela falta ou ficou para trás. O teste `tests/test_ci_seguranca.py` confere que nenhuma outra esteira pede o runner,
   e a pasta `deploy/` é área do dono no CODEOWNERS (o check "Aprovação do dono" pede a etiqueta).
+- **Testes da publicação:** no PR, a bateria de evento e chefões roda em quatro partes. O check Testes reúne todas
+  as partes e as demais baterias. Na publicação pela issue, antes da troca, a esteira procura o check Testes do push
+  na main para o SHA exato do checkout. Espera até dez minutos se estiver rodando. Se passou, confere as dependências
+  da casa pelo lock e o OpenAPI na cópia; se falhou, interrompe a publicação. Sem confirmação (por exemplo, um push
+  cancelado), roda a suíte inteira na cópia. A publicação manual e o ensaio também rodam a suíte inteira.
 - **Na mão:** `deploy/publicar.sh <commit> --ensaio` faz a cópia, os testes, a fila e o esquema numa pasta temporária,
   sem trocar nada. Sem `--ensaio`, publica.
 - **Se falhar depois da troca,** o script volta para a cópia anterior e a issue diz em que versão a produção ficou.
@@ -101,7 +106,7 @@ etiqueta `publicar`). Depois ela comenta o resultado na issue e a fecha. O corpo
   muda, e lá a versão é `main`. O PR sem o campo, ou editado depois do merge por quem não é o dono, fica de fora, e a issue
   avisa. Publicar na mão, sem o `AIDLEPETS_MUDANCAS`, deixa os PRs para o changelog da próxima.
 - **As dependências:** a cópia usa o `.venv` de `~/aidlepets`. Se o `uv.lock` mudou, rode `git pull --ff-only` e `uv sync`
-  em `~/aidlepets` antes de pedir a publicação. A suíte da cópia acusa um pacote faltando.
+  em `~/aidlepets` antes de pedir a publicação. A conferência das dependências ou a suíte da cópia acusa um pacote faltando.
 
 ## O aidlepets na produção
 

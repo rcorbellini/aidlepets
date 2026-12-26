@@ -610,8 +610,10 @@ item nasce no máximo em 12 vezes o nível do bichinho. A cada 40 itens de chef�
 - **Trocar a pedra (só o lendário):** a pedra é o elemento do item: ela dá os 15% a mais e liga a
   **ressonância** do único no bichinho do mesmo elemento. O único continua o mesmo. A pedra nova **sai sorteada** entre
   as outras cinco. Cada tentativa gasta 20 da comida rara do elemento da pedra **de agora** (a do bichinho
-  ativo), 2 cristais e moedas, e dá certo 50% das vezes. Na falha, o item **se parte**
+  ativo), 2 cristais e moedas, e dá certo 40% das vezes. Na falha, o item **se parte**
   50% das vezes, a não ser com **10 pedras de proteção**, gastas na tentativa.
+  O item **conta as tentativas**, dando certo ou não: a **19ª é certa**, não pede proteção, e nela **você escolhe a
+  pedra**. Escolher zera a conta.
 - **Relíquia:** cada chefão tem a sua; ela sobe até 5 estrelas com os fragmentos dele
   (300 vezes as estrelas que ela já tem por estrela).
 - **Desmontar:** vira moedas e pó (comum 1, incomum 3, raro 8, épico 20 e lendário 50 de pó pela raridade). O item refinado devolve só metade do pó do refino.
@@ -629,7 +631,7 @@ item seu que saiu para o novo entrar. Refine o que quer guardar: o item refinado
 Até 3 conjuntos salvos, para trocar tudo de uma vez (um para a defesa, outro para a Arena). Os moradores do
 rancho também vestem itens; cada item fica num bichinho só.
 
-**Pelo token:** `GET /api/pet/gear`. `/api/pet/act`: `vestir`/`tirar` (o id; `ID@MORADOR` no morador), `forjar` (`ID`, `ID:pedra`, `ID:volta` do +10 em diante, ou `ID:pedra:volta`), `elevar` (`ID` ou `ID:COMBUSTIVEL`), `cubo`, `assimilar` (`RECEPTOR:DOADOR:ATRIBUTO`), `efeito`, `trocar_pedra` (`ID` ou `ID:proteger`), `limpar_arma` (`ARMA:DOADORA`), `polir_arma` (`ARMA:ID,ID`), `estrela`, `desmontar` (`ID` ou `ID,ID,ID`), `salvar_equipamento`, `usar_equipamento`, `apagar_equipamento`.
+**Pelo token:** `GET /api/pet/gear`. `/api/pet/act`: `vestir`/`tirar` (o id; `ID@MORADOR` no morador), `forjar` (`ID`, `ID:pedra`, `ID:volta` do +10 em diante, ou `ID:pedra:volta`), `elevar` (`ID` ou `ID:COMBUSTIVEL`), `cubo`, `assimilar` (`RECEPTOR:DOADOR:ATRIBUTO`), `efeito`, `trocar_pedra` (`ID` ou `ID:proteger`; na tentativa certa, `ID:ELEMENTO` com o código de `gem.pool`. Erro de formato ou de elemento não gasta nada nem arrisca o item), `limpar_arma` (`ARMA:DOADORA`), `polir_arma` (`ARMA:ID,ID`), `estrela`, `desmontar` (`ID` ou `ID,ID,ID`), `salvar_equipamento`, `usar_equipamento`, `apagar_equipamento`.
 
 ## A feira
 
@@ -821,6 +823,10 @@ carapaça dele.
 - Quem ajudou leva fragmentos pela participação e pó: o de um chamado do grau vezes 0,1 (estar lá) mais
   0,4 × a sua parte, nos mesmos chamados que dão os fragmentos. A vida dele cai a soma do que cada
   bichinho tirou, uma vez só.
+- **Se ele fugir** em um grau novo, quem chamou recebe até 50% do pó de uma vitória individual
+  nesse grau, na proporção da vida total que seu próprio bichinho tirou. Só o primeiro pagamento por chefão e grau
+  na semana da fuga conta. Se der zero, dá para tentar de novo. A fuga não libera o grau seguinte nem outros prêmios.
+  A vitória depois vale o prêmio normal.
 - Chame com o time forte no lugar: sozinho, o chefão pode ficar de pé a hora inteira.
 
 ### A Rainha das Doze
@@ -844,7 +850,7 @@ garantido e 10% de chance de uma das três relíquias lendárias (só dela); na
 3ª vitória seguida sem ela, a relíquia vem garantida, uma que você ainda não tem. Quem lutou leva o
 prêmio da fase 2 (na Reunião, abaixo).
 
-**Pelo token:** O de agora em `pet.event`. O covil: `GET /api/pet/lair` e `POST /api/pet/lair` com `place` e `tier`. A Rainha vem só pela oferenda na Reunião (`POST /api/pet/reuniao/oferenda`). O Berrante: `GET /api/pet/chamado` (a prévia) e `POST /api/pet/chamado` com o `ver` dela; `defense=true` na prévia e `defense: true` no corpo chamam reforço para o muro. `voltar_chamado` sai e `dispensar_reforcos` manda os reforços de volta.
+**Pelo token:** O de agora em `pet.event`. O covil: `GET /api/pet/lair` e `POST /api/pet/lair` com `place` e `tier` (`only_new: true` recusa sem gastar comida se o grau já foi vencido). A Rainha vem só pela oferenda na Reunião (`POST /api/pet/reuniao/oferenda`). O Berrante: `GET /api/pet/chamado` (a prévia) e `POST /api/pet/chamado` com o `ver` dela; `defense=true` na prévia e `defense: true` no corpo chamam reforço para o muro. `voltar_chamado` sai e `dispensar_reforcos` manda os reforços de volta.
 
 ## A Reunião dos Filhos
 
@@ -1077,6 +1083,45 @@ veio, o que levou, o que curou, os poderes, as quedas), com a reprise do melhor 
 Os destaques não pagam nada a mais: o prêmio é o do placar.
 
 **Pelo token:** `POST /api/pet/{id}/battle` desafia; `ir` `arena` luta os ciclos; `arena_morador` (`ir:ID`, `voltar:ID`) põe um morador; `escalar` (o id) e `desescalar` cuidam da Noite (a escala em `arena_board.night.lineup`). A liga em `GET /api/pet/ranch`.
+
+## O Torneio dos Trios
+
+_Toda quinta: o seu time de três contra o de outra conta._
+
+Toda quinta, o seu time de três enfrenta o de outra conta em três duelos, um contra um. São 5 rodadas, de duas em duas horas,
+das 13h às 21h (horário de Brasília).
+
+**O time:** monte na Arena, de terça às 11h a quinta às 11h. Cada vaga leva o ativo, um morador do rancho ou um robô. Pelo menos um
+é seu, e ninguém se repete. A vaga vazia perde o duelo. Eles lutam com a força e os itens que tinham quando a inscrição fechou,
+com a saúde cheia, e **ninguém sai de onde está**: a defesa, a expedição e o ofício continuam.
+
+**Os Tampinhas:** são os quatro robôs do Professor Apito: Tanque, Golpe, Arcano e Suporte. Têm a força do meio dos
+bichinhos da semana, a mesma para todos, e completam o time de quem tem menos de três.
+
+**A ordem:** antes de cada rodada você vê os três do outro time, mas não a ordem deles, e escolhe a sua até a hora. O seu 1º
+enfrenta o 1º deles, o 2º o 2º e o 3º o 3º. Sem escolher, a ordem é sorteada.
+
+**O confronto:** quem cai perde o duelo, sem voltar. Os três duelos sempre acontecem, e quem leva mais vence.
+
+| O que vale | Pontos |
+|---|---|
+| Um duelo vencido por um bichinho seu | 1 |
+| Um duelo vencido por um robô | 0, mas conta para vencer o confronto |
+| Vencer o confronto | 1 |
+
+Os adversários são os vizinhos na tabela. Às 21h, o 1º e o 2º fazem a final, e **quem vence a final é o campeão**. Se sobra uma
+conta sem par, ela enfrenta um time só de robôs, que não entra na tabela.
+
+**O prêmio:** todo time inscrito leva um baú na Arena, até o que perde tudo: de 1.000 a 3.000 moedas pela parte
+dos pontos do 1º, pó de forja e uma pedra de proteção. O campeão ganha o título, contado no cartão da Arena.
+
+**O resultado:** por 8 dias, o cartão da Arena mostra o pódio, o prêmio de cada conta, os destaques e todos os confrontos. A reprise da
+final e a dos outros duelos abre para todos, também para quem não se inscreveu.
+
+Perder não custa nada: não muda a alegria nem a saúde, não gasta os desafios do dia e não deixa Marca. Cada bichinho aprende um pouco com
+o duelo, como numa rodada da Arena. O torneio não conta na liga nem no placar do dia.
+
+**Pelo token:** `GET /api/pet/trios` (a inscrição, os confrontos e a tabela), `POST /api/pet/trios/time` (`slots`) e `POST /api/pet/trios/ordem` (`order`). O resumo fica em `arena_board.trios` de `GET /api/pet`.
 
 ## O rancho e as expedições
 

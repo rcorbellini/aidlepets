@@ -49,7 +49,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 from . import auth, feed, games, notify, petart, petbrain, petcall, petchest, petdefense, petgear, petarena, petarms, petdex, petgoals, petlair, petleague, petlegacy, petlook, petmetrics, petshop, petunique, petpower, petranch, petreunion
-from . import petbehavior, petbirth, petbond, petfighter, pethora, petidentity, petlean, petmind, petmoments, petnoite, petreport, petsignature, petskills, pettalents
+from . import petbehavior, petbirth, petbond, petfighter, pethora, petidentity, petlean, petmind, petmoments, petnoite, petreport, petrobo, petsignature, petskills, pettalents, pettrios
 
 STATS = ("vida", "forca", "inteligencia", "destreza", "velocidade", "defesa")
 STAT_LABELS = {"vida": "Vida", "forca": "Força", "inteligencia": "Inteligência", "destreza": "Destreza",
@@ -3865,6 +3865,7 @@ def view(con: sqlite3.Connection, owner_id: int, viewer: auth.User, now: float |
             helped |= petdefense.collect_boss(con, row, state, now)  # o prêmio do chefão de evento
             helped |= petleague.settle(con, row, state, now)  # o prêmio da liga dos dias que passaram
             helped |= petnoite.settle(con, row, state, now)  # o baú da Noite da Arena que acabou
+            helped |= pettrios.settle(con, row, state, now)  # o do Torneio dos Trios
             helped |= pethora.settle(con, row, state, now)  # e o da Hora dos Chefes
             moved |= _grow(con, row, state, before, now)  # o nível que a defesa, a ajuda ou o treino sozinho no campo trouxeram
             if moved or fought or helped or _element(row, state) != row["element"] or fresh or gift:
@@ -4375,7 +4376,11 @@ def _gear_act(con: sqlite3.Connection, row: sqlite3.Row, state: dict, action: st
     if action == "desmontar" and "," in (arg or ""):  # em lote (19/11/2026, o dono): os ids separados por vírgula
         _scrap_many(con, row, state, arg, out)
         return
-    item_id, _, flag = (arg or "").partition(":")
+    item_id, separator, flag = (arg or "").partition(":")
+    if action == "trocar_pedra":
+        # Só o ID sozinho autoriza arriscar o item sem proteção. Um sufixo vazio também é erro.
+        if not item_id.isascii() or not item_id.isdecimal() or (separator and flag != "proteger" and flag not in petgear.GEMS):
+            raise ValueError("Use ID ou ID:proteger para trocar a pedra. Na tentativa certa, use ID:ELEMENTO com um código de gem.pool.")
     try:
         item = petgear.own(con, row["user_id"], int(item_id))
     except ValueError:
@@ -4417,7 +4422,7 @@ def _gear_act(con: sqlite3.Connection, row: sqlite3.Row, state: dict, action: st
         out.update(pose="happy", fx={"kind": "vestir"},
                    text=f"O cubo juntou três: {label} virou {petgear.name(new)} ({info['to_label'].lower()}), no nível {info['level']}.")
         return
-    if action == "trocar_pedra":  # a pedra do lendário (05/12/2026, a ideia do dono): "ID" ou "ID:proteger"; a pedra nova é sorteada
+    if action == "trocar_pedra":
         _gem_swap(con, row, state, item, label, flag, out)
         return
     if action == "efeito":  # trocar o efeito, por cristais: o lendário vira o outro único do tipo dele; o épico sorteia outro efeito de épico
@@ -4514,12 +4519,18 @@ def _gear_act(con: sqlite3.Connection, row: sqlite3.Row, state: dict, action: st
 
 def _gem_swap(con: sqlite3.Connection, row: sqlite3.Row, state: dict, item, label: str, flag: str, out: dict) -> None:
     """Trocar a pedra do lendário (`petgear.gem_info`; docs/bichinho-pedra-lendario.md): gasta a comida rara do elemento da
-    pedra de agora (do bichinho ativo), os cristais e as moedas, e dá certo com a chance do +10 do refino; a pedra nova sai
+    pedra de agora (do bichinho ativo), os cristais e as moedas, e dá certo `petgear.GEM_CHANCE` das vezes; a pedra nova sai
     sorteada entre as outras. Na falha, o item parte metade das vezes, a não ser com as pedras de proteção (`proteger`),
-    que seguram e se gastam só nessa tentativa."""
+    que seguram e se gastam só nessa tentativa. O item conta as tentativas, e a `petgear.GEM_SURE`ª é certa: nela a pessoa
+    escolhe a pedra (`flag` é o elemento), e a proteção não se gasta."""
     info = petgear.gem_info(item)
     if info is None:
         raise ValueError("Só o lendário único troca a pedra.")
+    sure, chosen = info["sure"], flag if flag in petgear.GEMS else None
+    if sure and chosen not in info["pool"]:  # antes de gastar qualquer coisa
+        raise ValueError(f"Esta tentativa é certa: escolha a pedra nova ({', '.join(petgear.OF_ELEMENT[e] for e in info['pool'])}).")
+    if chosen and not sure:
+        raise ValueError(f"A pedra só se escolhe na {info['sure_at']}ª tentativa, e este item está na {info['tries'] + 1}ª. Até lá, ela é sorteada.")
     guard = flag == "proteger"
     food = RARE_OF[info["food_of"]]
     items = state.setdefault("items", {})
@@ -4538,9 +4549,10 @@ def _gem_swap(con: sqlite3.Connection, row: sqlite3.Row, state: dict, item, labe
     items[food] -= info["food"]
     state["coins"] -= info["coins"]
     petgear.flow(con, row["user_id"], "moedas", -info["coins"], "trocar_pedra")
-    if petgear.ROLL() < info["chance"]:
+    petgear.count_gem(con, item, sure)
+    if sure or petgear.ROLL() < info["chance"]:
         pool = info["pool"]
-        to = pool[min(len(pool) - 1, int(petgear.ROLL() * len(pool)))]
+        to = chosen or pool[min(len(pool) - 1, int(petgear.ROLL() * len(pool)))]
         of = petgear.OF_ELEMENT[to]
         con.execute("UPDATE pet_gear SET element = ? WHERE id = ?", (to, item["id"]))
         out.update(pose="happy", fx={"kind": "vestir"}, text=f"A pedra encaixou: {label} agora tem a pedra {of}, e a ressonância vale "
@@ -6932,6 +6944,7 @@ def arena_board(con: sqlite3.Connection, user_id: int, now: float) -> dict:
             "leader": feed._person(con, first, people) if first is not None else None,
             "holders": [feed._person(con, uid, people) for uid in held if uid in seen],
             "night": petnoite.view(con, user_id, now),  # a Noite da Arena de agora ou a próxima
+            "trios": pettrios.brief(con, user_id, now),  # o Torneio dos Trios: em que pé está (inteiro em GET /api/pet/trios)
             "rules": {"points": petarena.POINTS, "respawn": RESPAWN, "close": petarena.CLOSE, "every": ROUND_EVERY, "hour": ARENA_HOUR,
                       "per_point": ARENA_PER_POINT, "cycle_cap": ARENA_CYCLE_CAP, "presence": ARENA_PRESENCE, "league_max": ARENA_LEAGUE_MAX,
                       "pay": ARENA_PAY, "trophy_round": round(petdefense.LEVEL_TIME * petdefense.TROPHY_ROUND), "trophy_pause": round(petdefense.TROPHY_PAUSE),
@@ -7019,10 +7032,10 @@ def _rivalry(winner: sqlite3.Row, won_state: dict, loser: sqlite3.Row, lost_stat
 
 
 def battle_json(con: sqlite3.Connection, battle_id: int, user: auth.User) -> dict:
-    """A luta para a reprise: só as duas contas dela veem."""
+    """A luta para a reprise: só as duas contas dela veem. A do Torneio dos Trios que acabou abre para quem vê as duas (`pettrios.watch`)."""
     row = con.execute("SELECT * FROM pet_battles WHERE id = ?", (battle_id,)).fetchone()
     data = json.loads(row["log"]) if row else {}
-    if row is None or user.id not in {row["a_user"], row["b_user"], *data.get("users", [])}:
+    if row is None or user.id not in {row["a_user"], row["b_user"], *data.get("users", [])} and not pettrios.watch(con, data, user):
         raise LookupError("Essa luta não existe.")
     if data.get("cycle") and "fighters" not in data:
         raise LookupError("A reprise desse ciclo da Arena já saiu: só os dois mais novos ficam guardados.")
@@ -7032,16 +7045,18 @@ def battle_json(con: sqlite3.Connection, battle_id: int, user: auth.User) -> dic
         holders = arena_holders(con, datetime.fromisoformat(row["at"]).timestamp())  # quem tinha o troféu no dia da luta: a aura de ouro na reprise também
         for f in data["fighters"]:
             f["trophy"] = f["user"] in holders
-            f["owner"] = feed._person(con, f.pop("user"), people)
+            uid = f.pop("user")
+            f["owner"] = feed._person(con, uid, people) if uid else None  # 0: o time de robôs do Torneio dos Trios
             f["element_label"] = ELEMENTS[f["element"]]["label"]
             f["power_label"] = petpower.power(f["element"])["label"]
-            f["sprite"] = petart.sprite(f.pop("seed"), f["element"], f["stage"], f["form"], poses, f.get("style"), f.get("form2"),
-                                        f.get("element2"), f.get("body"), f.get("shiny", False), f.pop("gear", None), f.get("rarity", "comum"),
-                                        f.pop("quirks", None), f.pop("marks", None), f.pop("origin", None))
+            look = [f.pop(k, None) for k in ("seed", "gear", "quirks", "marks", "origin")]
+            f["sprite"] = petrobo.sprite(f["robot"]) if f.get("robot") else petart.sprite(
+                look[0], f["element"], f["stage"], f["form"], poses, f.get("style"), f.get("form2"), f.get("element2"), f.get("body"),
+                f.get("shiny", False), look[1], f.get("rarity", "comum"), *look[2:])
         mine = next((i for i, f in enumerate(data["fighters"]) if f["owner"] and f["owner"].get("id") == user.id), 0)
         out = {"id": row["id"], "at": row["at"], "arena": True, "mine": mine, "winner": row["winner"], "place": ARENA, "place_label": PLACES[ARENA]["label"],
                "fighters": data["fighters"], "winners": data["winners"], "why": data.get("why"), "revenge": bool(data.get("revenge")),
-               "round": bool(data.get("round")), "cycle": bool(data.get("cycle")), "scores": data.get("scores"),
+               "round": bool(data.get("round")), "trios": bool(data.get("trios")), "cycle": bool(data.get("cycle")), "scores": data.get("scores"),
                "live": {"start": row["at"], "every": ROUND_EVERY} if data.get("cycle") else None}
         if "replay" in data:  # a luta em tempo real (desde 16/11/2026)
             return out | {"replay": data["replay"]}
@@ -7065,6 +7080,7 @@ def forget(con: sqlite3.Connection, user_id: int) -> None:
     from . import petrupture
 
     petrupture.forget(con, user_id)
+    pettrios.forget(con, user_id)
     petgear.forget(con, user_id)
     petlair.forget(con, user_id)
     petdefense.forget(con, user_id)

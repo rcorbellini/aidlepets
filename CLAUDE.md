@@ -155,6 +155,8 @@ Cardline. O resto deste arquivo é o roteiro de sempre, que veio de lá: onde el
     chefão, sorteio, coleção ou regra, e também para mexer em números de equilíbrio. Ele sobe a escada do
     reaproveitamento (`docs/bichinho-mecanicas.md`: ajustar → ligar → recontextualizar → estender → criar) e mede antes
     e depois. Pedido do dono (18/11/2026): parar de criar algo 100% novo para cada problema.
+  - **Todo evento tem preparação e pós-evento** (regra do dono, 25/12/2026): o anúncio e o que se deixa pronto antes; depois, o
+    resultado com o pódio, o prêmio de cada conta, os destaques e a reprise (`docs/bichinho-mecanicas.md`, seção 6).
   - **O visual do bichinho passa pelo agente `bichinho-arte`** (`docs/bichinho-arte.md`).
   - **Mudança em chefão passa pelo agente `bichinho-chefoes`** (`docs/bichinho-chefoes-identidade.md`): cada chefão leva o
     jeito dele, com todos os golpes, para a defesa, o evento (nivelado), o covil (no nível do grau), a Reunião (o tipo

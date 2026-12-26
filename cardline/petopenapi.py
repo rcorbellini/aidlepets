@@ -122,6 +122,12 @@ começo ele vai sozinho para a primeira da ordem que ainda não foi purificada, 
 vai para a próxima aberta da ordem. Mudar de lugar à mão vale até a próxima purificação. `lineup` traz a sua ordem, `next`,
 a última ida (`last`) e o que impede a ida (`why`); `order: []` tira a escalação.
 
+No Torneio dos Trios (`kind` = `trios`, toda quinta, cinco rodadas das 13h às 21h), o time de três da sua conta enfrenta o de outra, um
+contra um. `GET /api/pet/trios` traz tudo. Com `phase` = `inscricao` (terça às 11h até quinta às 11h), mande o time em
+`POST /api/pet/trios/time`: `slots` tem três vagas, cada uma com o `pet` de `candidates[]`, o `robot` de `robots[]` ou null (a vaga
+vazia perde). Com `phase` = `rodadas`, o último item de `matches[]` traz `foes` (os três do outro time, sem a ordem) e `at`: até essa hora,
+mande a sua em `POST /api/pet/trios/ordem`. `GET /api/pet` traz o resumo em `pet.arena_board.trios`.
+
 ## Sugestões
 `POST /api/ideas` manda uma sugestão de melhoria para a caixa do rancho, e `GET /api/ideas` lê a caixa (leia antes, para
 não repetir). Escreva ideias concretas e curtas, com o porquê; são até 5 por dia por conta. A decisão é da equipe.
@@ -319,7 +325,8 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
                                   "pode ser montada), `places[]` (o lugar e o chefão de cada um), `route` (a rota do ativo, ou null) e, na "
                                   "de agora, `bosses[]` com `hp_pct` e `down` e `mine` com `falls` e `share`. Em `now` e `next`, a Hora vem "
                                   "com `kind` = `hora` e os doze em `bosses[]`, cada um com `place`. "
-                                  "`players` lista a contribuição por conta, com nome e sprite conforme a visibilidade."),
+                                  "`players` lista a contribuição por conta, com nome e sprite conforme a visibilidade. "
+                                  "O Torneio dos Trios vem com `kind` = `trios`, sem chefão."),
     ("POST", "/api/pet/ruptura/escalar"): ("Chefões", "Escalar o bichinho nas frentes da Grande Ruptura",
                                          "Envia `order`, as frentes da edição anunciada ou em andamento, da primeira à última. "
                                          "No começo, o ativo vai sozinho para a primeira que ainda não foi purificada (acordando, "
@@ -333,12 +340,17 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
                                          "ciclos de espera por frente, dentro do mesmo prazo geral. Devolve `message` e `rupture`."),
     ("POST", "/api/pet/lair"): ("Chefões", "Chamar o chefão do lugar num grau",
                                 "Custa comida (a comum do lugar e a rara do elemento do chefão); ele fica uma hora no campo. Chame o grau que o boletim do chefão "
-                                "mostra que o time consegue derrubar. `use_cake` é opcional (padrão `false`). Com `true`, o Bolo de festa completa "
+                                "mostra que o time consegue derrubar. `use_cake` é opcional (padrão `false`). `only_new` também (padrão `false`): com `true`, se o grau já foi vencido "
+                                "na hora da cobrança, devolve 429 sem gastar comida nem bolo. Consulte o melhor grau atualizado em `GET /api/pet/lair`. "
+                                "Com `true` no `use_cake`, o Bolo de festa completa "
                                 "todas as raras que faltarem no custo total, mesmo em salto: cada bolo cobre `cake.rares` raras (3), e a conta arredonda para cima. Sem bolos "
                                 "para completar, nada sai da sacola. A comum é obrigatória. `result.spent` "
                                 "informa o que saiu da sacola, incluindo `bolo` se foi gasto. "
                                 "`tier` vai até `jump` graus acima do "
                                 "melhor (o salto): ele come a comida de cada grau do caminho e, se cair, paga o prêmio de cada um; "
+                                "se fugir em grau novo, só quem chamou pode receber pó, proporcional ao dano próprio sobre a vida total, "
+                                "até 50% do pó da vitória individual no grau chamado. Só um pagamento positivo por chefão e grau na semana "
+                                "da fuga, registrado no diário. Não avança o grau nem reduz o prêmio da vitória seguinte. "
                                 "`GET /api/pet/lair` traz os saltos de cada chefão em `jumps` (a comida e o prêmio somados; `stone`, `relic` e `egg` são a chance de ao menos um). "
                                 "`result.fight` é a luta dele (`chefao:<slot>`): mande em `GET /api/pet/defense?reprise=` para ver a luta "
                                 "mesmo que ele caia antes da busca. "
@@ -425,6 +437,20 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
     ("GET", "/api/pet/looks"): ("Cuidar", "A vitrine do visual", "Só aparência; não muda a força."),
     ("GET", "/api/pet/feira"): ("Cuidar", "A feira", "As barracas, os preços e o estoque do dia do ferreiro. Comprar exige ele na feira (`ir` `feira`)."),
     ("GET", "/api/pet/ranch"): ("Ler", "Os bichinhos que a conta vê, e a liga do dia", "Para achar com quem brincar, a quem presentear e quem desafiar."),
+    ("GET", "/api/pet/trios"): ("Ler", "O Torneio dos Trios", "Só leitura. `phase`: `fechado`, `inscricao`, `rodadas` ou `fim`, com `opens_at`, `closes_at`, "
+                               "`starts_at`, `ends_at` e as horas em `rounds`. Na inscrição, `candidates[]` (o ativo e os moradores, do mais forte para o mais fraco: `pet`, `level`, `power`, `build`), "
+                               "`robots[]` (os quatro robôs, iguais para todos) e `team` (as suas três vagas, ou null). Depois, `team` é a foto do time, `matches[]` os seus "
+                               "confrontos, e `table[]` a tabela (`points`, `wins`, `duels`, `champion`; quem a conta não vê vem com `owner` null). No confronto que falta, `foes` são "
+                               "os três do outro time, sem a ordem dele, `order` a sua (null: será sorteada) e `at` a hora. No que já saiu, `duels[]` traz `mine`, `foe`, `won`, "
+                               "`point` (o duelo que o robô vence não dá ponto) e `battle` (a reprise, em `/api/pet/battles/{id}`); `robots: true` é o time só de robôs. Fora do dia, vem o último torneio, por até 8 dias, "
+                               "com o resumo em `last`. Quando o torneio acaba, vem o pós-evento, igual para todos: `podium[]` (o campeão é quem venceu a final; `team`), `games[]` (todos os "
+                               "confrontos: `round`, `final`, `sides`, `winner` 0 ou 1 e `duels[]` com `names`, `winner` e `battle`, a reprise aberta a todos), `highlights[]` (`vitorias`, `dano` e `rapido`, em "
+                               "segundos), o `prize` de cada conta em `table[]` e, se você lutou, `chest` (`ao_abrir`, `fechado` ou `aberto`). A conta que você não vê vem sem nome, sem bichinho e sem reprise."),
+    ("POST", "/api/pet/trios/time"): ("Lutar", "Inscrever o time no Torneio dos Trios", "`slots` com três vagas: o número de um bichinho (o ativo ou um morador), a build de um robô "
+                                      "(`tanque`, `golpe`, `arcano`, `suporte`) ou null. Pelo menos um é da conta, e ninguém se repete. Mandar de novo troca o time; `[]` tira a inscrição. Vale de terça às 11h a "
+                                      "quinta às 11h, no horário de Brasília. Quem luta é a ficha e os itens dessa hora: ninguém sai da defesa nem da expedição. Todo time inscrito leva o baú. Devolve `message` e `trios`."),
+    ("POST", "/api/pet/trios/ordem"): ("Lutar", "A ordem dos três na próxima rodada", "`order` com as vagas do time (0, 1 e 2) na ordem em que lutam: a primeira enfrenta o 1º do outro time. "
+                                       "Vale até a hora da rodada (`matches[].at`); sem escolher, a ordem é sorteada. Devolve `message` e `trios`."),
     ("GET", "/api/pet/arena/noite"): ("Ler", "O resultado da Noite da Arena", "A última Noite que acabou (até 8 dias): em `players`, o "
                                       "painel de cada conta, somado dos ciclos (`dano`, `levado`, `curado`, `dps`, `por_tipo` (com `habilidade`, a do talento, fora do golpe e do poder), `usos` da habilidade, `poderes`, "
                                       "`combos`, `quedas`, `vivo` em segundos, `pontos`, `rank`); em `ranks`, os rankings `dano`, `levado` e "
@@ -568,7 +594,7 @@ ACTIONS: dict[str, tuple[str, str, str]] = {
                "`items[].elevate`. O épico só sobe o lendário, e só quando escolhido."),
     "cubo": ("equipamento", "o id do item", "Três do mesmo tipo e raridade, com cristais, viram a raridade seguinte."),
     "efeito": ("equipamento", "o id do item", "Troca o efeito único, com cristais."),
-    "trocar_pedra": ("equipamento", "`ID` ou `ID:proteger` (o custo em `GET /api/pet/gear`, `items[].gem`; a comida rara de cada elemento em `gems`)",
+    "trocar_pedra": ("equipamento", "`ID` ou `ID:proteger`; com `items[].gem.sure`, `ID:ELEMENTO` (a tentativa certa: não falha, e o elemento, um do `gem.pool`, é escolhido e obrigatório). Formato ou elemento inválido devolve 400 sem gastar recursos, contar tentativa ou arriscar o item. O custo, as tentativas do item (`tries`) e em qual é certa (`sure_at`) estão em `GET /api/pet/gear`, `items[].gem`; a comida rara de cada elemento, em `gems`",
                      "Troca a pedra do lendário por uma sorteada entre as outras (a ressonância segue a pedra), com a comida rara do elemento da pedra de agora, cristais e moedas; pode falhar, e sem a proteção (10 pedras) pode partir o item."),
     "assimilar": ("equipamento", "`RECEPTOR:DOADOR:ATRIBUTO` (as opções, com a prévia e o custo, em `GET /api/pet/gear`, `items[].assimilate`)",
                   "Passa a qualidade de um atributo de um lendário para o mesmo atributo de outro lendário do mesmo tipo, quando a do doador é maior. "
