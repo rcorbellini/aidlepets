@@ -88,7 +88,7 @@ publicação, a segurança e o banco de produção (nunca rode código novo cont
 - **O visual não é seu:** a mecânica que precisa de desenho, efeito ou tela passa a parte visual para o agente
   `bichinho-arte` (diga o que ele precisa mostrar e por quê).
 - **Implementar, quando pedirem:** cada etapa num commit, com testes em `tests/test_pet.py` (o comportamento, não o
-  número exato), `uv run -q pytest -q` inteiro, o mapa e as decisões atualizados, e a publicação do `CLAUDE.md` (fila
+  número exato), os testes do que mudou (a suíte inteira roda no PR), o mapa e as decisões atualizados, e a publicação do `CLAUDE.md` (fila
   vazia, backup se o esquema mudar).
 - **As ferramentas novas de medir entram no repositório** (`scripts/`), não no scratchpad: a curva da temporada já se
   perdeu uma vez.

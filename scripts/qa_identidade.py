@@ -44,7 +44,7 @@ def render(out, base=None, age="adulto"):
         page.add_script_tag(
             content="const PET_S=24, S={}, calmMotion=()=>false, petFrame=()=>{};"
         )
-        for js in ("petnatal", "petbundles", "petlayers", "petscenery", "petsquare"):
+        for js in ("petnatal", "petbundles", "petpacks", "petlayers", "petscenery", "petsquare"):
             page.add_script_tag(content=(WEB / (js + ".js")).read_text())
         page.evaluate(
             """([actors,points])=>{
@@ -67,14 +67,7 @@ def render(out, base=None, age="adulto"):
               const image=new Image(); image.src='/base.png'; await image.decode();
               if(image.width!==376||image.height!==600) throw Error('Use uma base de 376 × 600.');
               c.drawImage(image,0,0,188,300);
-            }else if(key==='praca'){
-              petSquare.ground(c,188,0,false);
-              for(const o of petSquare.layout(188).sort((a,b)=>a.y-b.y)) petSquare.draw(c,o,188,0,false);
-            }else{
-              const scene=petScenery.get(key);
-              scene.ground(c,0,false);
-              for(const o of scene.props.filter(o=>o.obj).sort((a,b)=>a.y-b.y)) scene.draw(c,o,0,false);
-            }
+            }else petScenery.get(key).still(c);
             if(!drawActors()) throw Error('Falta um personagem.');
             return canvas.toDataURL().split(',')[1];
           };
@@ -85,12 +78,12 @@ def render(out, base=None, age="adulto"):
         places = (
             ["proposta"]
             if base
-            else ["praca", *page.evaluate("Object.keys(PET_BUNDLES)")]
+            else page.evaluate("Object.keys(PET_BUNDLES)")
         )
         for key in places:
             if not base:
                 page.wait_for_function(
-                    "key=>key==='praca'?petSquare.ready():!!petScenery.get(key)",
+                    "key=>!!petScenery.get(key)",
                     arg=key,
                     timeout=10000,
                 )

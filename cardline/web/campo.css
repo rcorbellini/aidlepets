@@ -648,11 +648,11 @@ header.top > nav.tabs { display: none !important; }
 
 /* ---- as etiquetas do mapa: a estaca (o dono escolheu a B, 22/12/2026) ----
    A placa escura de contorno claro, com a pontinha embaixo que aponta o lugar; iguais nos dois temas (o mapa é mídia).
-   O escuro deixa o desenho respirar; o lugar aberto fica âmbar. A ponta soma 6 px embaixo, então o pino sobe 6 px para
-   ela tocar o mesmo ponto de antes. */
-.petpin { transform: translate(-50%, calc(-100% - 2px)); }
-.petpin.l { transform: translate(-4px, calc(-100% - 2px)); }
-.petpin.r { transform: translate(calc(-100% + 4px), calc(-100% - 2px)); }
+   O escuro deixa o desenho respirar; o lugar aberto fica âmbar. No mapa pintado (25/12/2026) a estaca fica fincada na
+   frente do lugar: a placa começa no chão dele e não cobre o desenho, e quem está lá aparece de pé em cima dela. */
+.petpin { transform: translate(-50%, calc(-100% + 23px)); }
+.petpin.l { transform: translate(-4px, calc(-100% + 23px)); }
+.petpin.r { transform: translate(calc(-100% + 4px), calc(-100% + 23px)); }
 .petpin > b { position: relative; gap: 4px; padding: 1px 4px 0; border: 1.5px solid #fffaf0; border-radius: 3px; background: #0c1f27; color: #fffaf0;
   font: 14px/1 var(--pixel); box-shadow: 0 0 0 1.5px #0c1f27, 0 3px 0 1.5px rgb(12 31 39 / .6); }
 .petpin > b::after { content: ""; position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); border: 4px solid transparent;

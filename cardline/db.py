@@ -4,10 +4,13 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import time
 from datetime import datetime
 from pathlib import Path
 
-SCHEMA_VERSION = 99
+from . import dbhealth
+
+SCHEMA_VERSION = 101
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS sets (
@@ -52,14 +55,6 @@ CREATE TABLE IF NOT EXISTS cards (
     finish            TEXT   -- os acabamentos que a impressão tem (`finish_of`): both, foil, normal ou holo
 );
 CREATE INDEX IF NOT EXISTS cards_set_number ON cards(set_code, number);
-
-CREATE TABLE IF NOT EXISTS price_history (
-    card_id  TEXT NOT NULL,
-    day      TEXT NOT NULL,
-    usd      REAL,
-    usd_foil REAL,
-    PRIMARY KEY (card_id, day)
-);
 
 -- uma execução de pipeline para um vídeo
 CREATE TABLE IF NOT EXISTS runs (
@@ -125,6 +120,7 @@ CREATE TABLE IF NOT EXISTS collection (
     list_pin   INTEGER REFERENCES lists(id) ON DELETE SET NULL  -- sem uso desde a 37: a escolha da lista está em copy_lists
 );
 CREATE INDEX IF NOT EXISTS collection_run ON collection(run_id);
+CREATE INDEX IF NOT EXISTS collection_card ON collection(card_id);
 
 CREATE TABLE IF NOT EXISTS copy_media (  -- as fotos e os clipes de um exemplar (media.py); o recorte do scan fica em collection.crop
     id            INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -639,6 +635,7 @@ CREATE TABLE IF NOT EXISTS pet_rounds (  -- cada rodada da defesa ao vivo (petme
     data     TEXT NOT NULL DEFAULT '{}' -- JSON: cada bichinho (o dano por canal, o recebido, as quedas, as abatidas) e cada conta (o nível dela e o que a rodada fez com ele)
 );
 CREATE INDEX IF NOT EXISTS pet_rounds_day ON pet_rounds(day, place);
+CREATE INDEX IF NOT EXISTS pet_rounds_at ON pet_rounds(at);
 
 CREATE TABLE IF NOT EXISTS pet_snapshots (  -- a foto diária de cada bichinho vivo (petmetrics.snapshot): a força, os níveis da conta, o estoque
     day      TEXT NOT NULL,
@@ -721,7 +718,7 @@ CREATE TABLE IF NOT EXISTS pet_chests (  -- os baús do lugar (petchest.py): o q
     id      INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     place   TEXT NOT NULL,
-    kind    TEXT NOT NULL,     -- defesa (o caixote, um por lugar) | chefao (o de evento) | covil (o chamado e a Rainha das Doze) | trouxa (a volta de uma expedição, no destino) | liga (o prêmio da liga, na Arena)
+    kind    TEXT NOT NULL,     -- defesa (o caixote, um por lugar) | chefao (o de evento) | covil (o chamado e a Rainha das Doze) | trouxa (a volta de uma expedição, no destino) | liga (o prêmio da liga, na Arena) | ladrao (os sacos do Ladrão de Presentes, um por lugar)
     at      REAL NOT NULL,     -- quando começou a encher (a defesa) ou quando o chefão caiu
     updated REAL NOT NULL,     -- a última coisa que entrou
     opened  REAL,              -- quando a pessoa abriu (vazio: fechado, no chão do lugar)
@@ -751,6 +748,7 @@ CREATE TABLE IF NOT EXISTS pet_live (  -- a luta ao vivo (petlive.py): cada roda
     result  TEXT,              -- JSON: a parte de cada bichinho, para o diário de cada conta
     PRIMARY KEY (fight, idx)
 );
+CREATE INDEX IF NOT EXISTS pet_live_t0 ON pet_live(t0);
 
 CREATE TABLE IF NOT EXISTS pet_reunion (  -- a Reunião dos Filhos (petreunion.py) de cada conta: o foco, o aviso de uma hora antes e o prêmio dos três
     rslot   INTEGER NOT NULL,  -- a hora em que a Reunião começa (segundos desde 1970 / 3600)
@@ -807,6 +805,40 @@ CREATE TABLE IF NOT EXISTS pet_rupture_farm (  -- o centésimo que ficou para o 
     resource TEXT NOT NULL,
     carry INTEGER NOT NULL,
     PRIMARY KEY (rupture_id, user_id, place, source, resource)
+);
+
+CREATE TABLE IF NOT EXISTS pet_trios (  -- o Torneio dos Trios (pettrios.py): cada quinta, da inscrição ao fim
+    start    INTEGER PRIMARY KEY,  -- a hora da primeira rodada (segundos desde 1970)
+    seed     INTEGER NOT NULL,     -- a semente dos sorteios (a ordem de quem não escolheu, os times de robôs): ninguém vê
+    robots   TEXT NOT NULL,        -- JSON: o nível, o item e o Poder dos robôs, fixados quando a inscrição abre
+    warned   INTEGER NOT NULL DEFAULT 0,
+    closed   REAL,                 -- quando a inscrição fechou (a hora da foto dos times)
+    round    INTEGER NOT NULL DEFAULT 0,  -- a última rodada lutada
+    finished REAL
+);
+CREATE TABLE IF NOT EXISTS pet_trio_teams (  -- o time de cada conta
+    start   INTEGER NOT NULL REFERENCES pet_trios(start) ON DELETE CASCADE,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    slots   TEXT NOT NULL,  -- JSON: as três vagas (o número do bichinho, a build do robô ou null)
+    snap    TEXT,           -- JSON: a foto da ficha e dos itens de cada um, quando a inscrição fecha
+    power   REAL,           -- o Poder somado do time (o desempate e os confrontos da primeira rodada)
+    prize   TEXT,           -- JSON: o que o baú paga, fixado quando o torneio acaba (o resultado mostra o de cada conta)
+    paid    REAL,           -- quando o baú saiu
+    PRIMARY KEY (start, user_id)
+);
+CREATE TABLE IF NOT EXISTS pet_trio_matches (  -- cada confronto
+    start   INTEGER NOT NULL REFERENCES pet_trios(start) ON DELETE CASCADE,
+    round   INTEGER NOT NULL,
+    idx     INTEGER NOT NULL,  -- na última rodada, o 0 é a final
+    a_user  INTEGER NOT NULL,
+    b_user  INTEGER NOT NULL,  -- 0: o time de robôs (as builds em `house`), ou a conta que foi excluída
+    a_order TEXT,              -- JSON: as vagas na ordem em que lutam; null: sorteada
+    b_order TEXT,
+    house   TEXT,
+    duels   TEXT,              -- JSON: os três duelos, com o número da luta em pet_battles
+    winner  INTEGER,           -- 0 (a), 1 (b) ou null (empate)
+    done    REAL,
+    PRIMARY KEY (start, round, idx)
 );
 
 CREATE TABLE IF NOT EXISTS pet_eggs (  -- os ovos guardados (pet.lay_egg): o bichinho só nasce quando a pessoa abre na chocadeira do rancho
@@ -875,26 +907,47 @@ CREATE TABLE IF NOT EXISTS idea_votes (  -- gostei (up = 1) ou não gostei (up =
 
 
 def connect(path: Path) -> sqlite3.Connection:
+    start = time.monotonic()
+    try:
+        con = _open(path)
+    except sqlite3.Error as exc:
+        dbhealth.failure("conexao", exc, start)
+        raise
+    dbhealth.opened(time.monotonic() - start)
+    return con
+
+
+def _open(path: Path) -> sqlite3.Connection:
     path.parent.mkdir(parents=True, exist_ok=True)
-    con = sqlite3.connect(path, timeout=15)  # o servidor e o processo do pipeline usam o banco juntos
+    con = sqlite3.connect(path, timeout=15, factory=dbhealth.Connection)  # o servidor e o processo do pipeline usam o banco juntos
+    try:
+        _prepare(con)
+    except BaseException:
+        con.close()
+        raise
+    return con
+
+
+def _prepare(con: sqlite3.Connection) -> None:
     con.row_factory = sqlite3.Row
     con.execute("PRAGMA foreign_keys = ON")
     con.execute("PRAGMA journal_mode = WAL")
     version = con.execute("PRAGMA user_version").fetchone()[0]
     if version > SCHEMA_VERSION:
         raise SystemExit(f"{path} é de uma versão mais nova do cardline (esquema {version}).")
-    con.executescript(SCHEMA)  # banco novo já nasce no esquema atual
-    if 0 < version < SCHEMA_VERSION:
-        for v in range(version + 1, SCHEMA_VERSION + 1):
-            MIGRATIONS[v](con)
-    for table in OWNED:  # depois das migrações: a coluna pode ter acabado de nascer
-        con.execute(f"CREATE INDEX IF NOT EXISTS {table}_user ON {table}(user_id)")
-    con.execute("CREATE UNIQUE INDEX IF NOT EXISTS users_handle ON users(handle COLLATE NOCASE)")
-    con.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
+    # Mesmo gravar a mesma versão disputa o escritor com as lutas em andamento.
+    if version < SCHEMA_VERSION:
+        con.executescript(SCHEMA)  # banco novo já nasce no esquema atual
+        if 0 < version < SCHEMA_VERSION:
+            for v in range(version + 1, SCHEMA_VERSION + 1):
+                MIGRATIONS[v](con)
+        for table in OWNED:  # depois das migrações: a coluna pode ter acabado de nascer
+            con.execute(f"CREATE INDEX IF NOT EXISTS {table}_user ON {table}(user_id)")
+        con.execute("CREATE UNIQUE INDEX IF NOT EXISTS users_handle ON users(handle COLLATE NOCASE)")
+        con.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
     from . import petmetrics
     petmetrics.install(con)  # o fluxo de tudo o que o bichinho ganha e gasta (o gatilho da conexão)
     con.commit()  # migração com INSERT abre transação; sem isso o banco fica travado para os outros processos
-    return con
 
 
 def _add_column(con: sqlite3.Connection, table: str, column: str, ddl: str) -> None:
@@ -990,7 +1043,6 @@ def _unique_gems(con: sqlite3.Connection) -> None:
 def _equal_gear(con: sqlite3.Connection) -> None:
     """A troca dos pesos dos itens (04/12/2026): o nível de equilíbrio nos vestidos e o covil aberto até perto do muro."""
     import time
-
     from . import petgear, petlair
 
     now = time.time()
@@ -1018,10 +1070,30 @@ def _lair_step(con: sqlite3.Connection) -> None:
 def _pet_restage(con: sqlite3.Connection) -> None:
     """As fases mais longas (07/12/2026, jovem 25, adulto 100, veterano 200): os bichinhos vivos são recalculados uma vez."""
     import time
-
     from . import pet
 
     pet.restage_all(con, time.time())
+
+
+def _trim_catalog(con: sqlite3.Connection) -> None:
+    """Só o catálogo sem vínculo sai. As fichas antigas também guardam cartas fora da coleção."""
+    if not con.in_transaction:
+        con.execute("BEGIN IMMEDIATE")
+    con.execute("""
+        WITH kept(id) AS (
+            SELECT card_id FROM collection
+            UNION SELECT card_id FROM pet_cards
+            UNION SELECT j.value FROM pet_pulls p, json_each(p.cards) j
+            UNION SELECT json_extract(j.value, '$.id') FROM pets p, json_each(p.state, '$.cards') j
+            UNION SELECT card_id FROM list_cards
+            UNION SELECT card_id FROM list_side
+            UNION SELECT card_id FROM run_lists
+            UNION SELECT card_id FROM trade_items
+            UNION SELECT featured FROM lists
+        )
+        DELETE FROM cards WHERE id NOT IN (SELECT id FROM kept WHERE id IS NOT NULL)
+    """)
+    con.execute("DROP TABLE IF EXISTS price_history")
 
 
 MIGRATIONS = {
@@ -1131,6 +1203,8 @@ MIGRATIONS = {
     97: lambda con: _add_column(con, "pet_gear", "fails", "TEXT"),  # a garantia do refino; pet_forge nasce pelo SCHEMA
     98: lambda con: _add_column(con, "api_tokens", "agent", "TEXT"),  # quem joga com o token, para o ícone da entrada
     99: lambda con: _add_column(con, "pet_gear", "arm", "TEXT"),  # as armas (petarms): o que cada uma sorteou
+    100: _trim_catalog,  # os índices de tempo e da chave estrangeira nascem pelo SCHEMA
+    101: lambda con: None,  # o Torneio dos Trios (pet_trios, pet_trio_teams, pet_trio_matches) nasce pelo SCHEMA
 }
 OWNED = ("runs", "collection", "sealed", "jobs", "lists", "storages")  # tabelas com dono (user_id)
 
@@ -1327,6 +1401,8 @@ def _accounts(con: sqlite3.Connection) -> None:
 
 def _value_history(con: sqlite3.Connection) -> None:
     """Os dias de antes do gráfico: o valor das cartas que já estavam na coleção pelo preço de cada dia guardado."""
+    if not con.execute("SELECT 1 FROM sqlite_schema WHERE name = 'price_history'").fetchone():
+        return
     rows = con.execute("SELECT card_id, foil, added_at FROM collection").fetchall()
     for (day,) in con.execute("SELECT DISTINCT day FROM price_history WHERE day <= ? ORDER BY day", (now()[:10],)).fetchall():
         owned = [r for r in rows if (r["added_at"] or "")[:10] <= day]

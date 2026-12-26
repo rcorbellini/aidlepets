@@ -10,9 +10,9 @@ A lore se escreve quando a coisa for trabalhada, não toda de uma vez: um arquiv
 | Pasta | O quê | Onde fica o ponto inicial no código |
 |---|---|---|
 | `bichinhos/` | os corpos, os elementos, as formas raras, as fases e os jeitos | `petart.BODIES` e os `_bolota` a `_anfibio`, `pet.ELEMENTS`, `pet.RARE_FORMS`, `pet.STAGES`, `pet.STYLES` |
-| `lugares/` | os lugares do vale e da fronteira (as áreas do mapa), o rancho e o campo | `pet.PLACES` (o nome e o texto), `PET_SCENES`, `PET_BACKDROPS`, `PET_PATHS` e o mapa (`PET_MAP`, `PET_MAP2`) no `app.js` |
+| `lugares/` | os lugares do vale e da fronteira (as áreas do mapa), o rancho e o campo | `pet.PLACES` (o nome e o texto), a pintura em `docs/cenas/<lugar>/` e o mapa (`PET_MAP`, `PET_MAP2`, no `petmap.js`) |
 | `chefoes/` | o chefão de cada lugar (o da defesa, o do evento e o do covil são o mesmo) | `petdefense.BOSSES`, `petgear.RELICS`, `PET_BOSS_ART` |
-| `monstrinhos/` | os tipos e as espécies de cada lugar | `petdefense.MONSTERS`, `petdefense.SPECIES`, `PET_MON`, `PET_SKINS` |
+| `monstrinhos/` | os tipos e as espécies de cada lugar | `petdefense.MONSTERS`, `petdefense.SPECIES`, a pintura em `docs/cenas/monstros/` e o `petmonsters.js` |
 | `itens/` | os itens com nome: os únicos (os lendários), os berrantes e os elixires | `petunique.UNIQUES`, `petshop.HORNS`, `petshop.POTIONS` |
 | `personagens/` | quem atende nas barracas da feira, os moradores do rancho e o treinador do campo | `petshop` (as barracas), `petranch` (os moradores), `petarena.coach` (o treinador) |
 
@@ -63,14 +63,18 @@ A lore se escreve quando a coisa for trabalhada, não toda de uma vez: um arquiv
 - `itens/elixires.md`: os três elixires do boticário (o do avesso, o do molde e o do esquecimento), cada um com o seu frasco.
 - `personagens/mestra-agulha.md`: a Mestra Agulha, do ateliê da feira (a barraca que cresce do 1 ao 10).
 - `personagens/professor-apito.md`: o Professor Apito, o treinador do campo (o Validar ataque e o Validar defesa).
+- `personagens/tampinhas.md`: os Tampinhas, os quatro robôs reservas do Torneio dos Trios.
 - `lugares/trilha-da-mata.md`: a Trilha da mata, a expedição de perto.
 - `lugares/ruinas-antigas.md`: as Ruínas antigas, a expedição do platô (as cartas entalhadas na pedra).
 - `lugares/ilha-distante.md`: a Ilha distante e o mar até ela, a expedição da noite.
 - `lugares/arena.md`: a Arena e a Noite da Arena (o sábado em que a areia lota e o Professor Apito apita).
 - `lugares/praca.md`: a Praça, onde os bichinhos se encontram (a cena em pé, v4).
-- `monstrinhos/gosma.md`: a Gosma, a cria da Gosmatriz (o primeiro monstrinho, no traço dos personagens novos desde 03/12/2026).
-- `monstrinhos/morcego.md`: o Morcego, o morceguinho travesso da Praça (da prancha do dono, no traço novo desde 04/12/2026).
+- `monstrinhos/gosma.md`: a Gosma, a cria da Gosmatriz (o primeiro monstrinho).
+- `monstrinhos/morcego.md`: o Morcego, o morceguinho travesso da Praça (da prancha do dono).
 - `monstrinhos/besouro.md`: o Besouro da Praça, o escavador de carapaça facetada.
+- `monstrinhos/praca.md`: os outros monstrinhos de sempre (a Assombração, o Cogumelo, a Lesma de cristal, a Curandeira e o Tatu-escudo).
+- `monstrinhos/vulcao.md`, `praia.md`, `bosque.md`, `pico.md`, `gruta.md` e `pedreira.md`: as nove espécies de cada lugar do vale.
+- `monstrinhos/fronteira.md`: quem mora no Pântano, na Geleira, nas Dunas, na Cidadela e no Abismo.
 
 ## O modelo
 

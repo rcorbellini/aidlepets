@@ -1,0 +1,71 @@
+{
+ "gap": 3,
+ "pieces": {
+  "frostpine": {"role": "pine", "foot": [82, 361], "radius": [15, 5], "body": [2], "leaves": [3, 4, 5, 6, 7, 8], "sway": 1, "approach": [106, 370]},
+  "granite": {"role": "boulder", "foot": [284, 297], "radius": [19, 6], "body": [9], "climb": 30, "approach": [282, 310], "hide": [266, 278]},
+  "snowman": {"role": "snowman", "foot": [334, 441], "radius": [15, 4], "body": [10], "approach": [298, 430]},
+  "lamp": {"role": "lamp", "foot": [145, 135], "radius": [4, 3], "body": [11], "approach": [158, 146]},
+  "post_e": {"role": "lamp", "foot": [321, 191], "radius": [4, 3], "body": [12], "approach": [298, 198]},
+  "post_n": {"role": "lamp", "foot": [239, 111], "radius": [4, 3], "body": [13], "approach": [222, 118]},
+  "post_s": {"role": "lamp", "foot": [268, 488], "radius": [4, 3], "body": [14], "approach": [286, 462]},
+  "lamp_w": {"role": "lamp", "foot": [44, 244], "radius": [4, 3], "body": [15], "approach": [58, 250]},
+  "boulder": {"role": "boulder", "foot": [266, 443], "radius": [18, 4], "body": [16], "approach": [238, 418], "hide": [286, 430]},
+  "fir": {"role": "prop", "foot": [240, 459], "radius": [8, 3], "body": [17], "leaves": [18, 19], "sway": 1},
+  "rail": {"role": "railing", "foot": [200, 532], "radius": [1, 1], "body": [20]},
+  "young": {"role": "prop", "foot": [86, 452], "radius": [10, 4], "body": [21], "leaves": [22, 23, 24, 25], "sway": 1}
+ },
+ "edges": [27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81],
+ "moves": [
+  {"move": "calm", "layers": [26], "fps": 5}
+ ],
+ "lights": [
+  [145, 117, "lamp"],
+  [316, 170, "lamp"],
+  [233, 90, "lamp"],
+  [259, 464, "lamp"],
+  [44, 227, "lamp"],
+  [197, 23, "lamp"],
+  [37, 131, "window"],
+  [50, 137, "window"],
+  [81, 138, "window"],
+  [94, 106, "window"],
+  [102, 130, "window"]
+ ],
+ "glows": {
+  "lamp": {"size": [15, 15], "color": [255, 190, 110], "light": ["#ffb45a", 22]},
+  "window": {"size": [13, 11], "color": [255, 190, 110], "light": ["#ffc46a", 18]}
+ },
+ "contacts": [
+  {"role": "cabin", "point": [106, 166], "approach": [114, 186]},
+  {"role": "frozenpond", "point": [188, 330], "approach": [186, 346]}
+ ],
+ "marks": {
+  "smoke": [[76, 52]],
+  "bird": [[318, 406], [321, 158]]
+ },
+ "spawns": {
+  "monsters": [
+   {"at": [346, 262], "kind": "neve"},
+   {"at": [340, 316], "kind": "mato"},
+   {"at": [300, 470], "kind": "neve"},
+   {"at": [252, 512], "kind": "portao"},
+   {"at": [180, 440], "kind": "neve"},
+   {"at": [66, 540], "kind": "neve"},
+   {"at": [112, 408], "kind": "mato"},
+   {"at": [52, 372], "kind": "mato"},
+   {"at": [36, 292], "kind": "neve"},
+   {"at": [40, 232], "kind": "neve"},
+   {"at": [96, 190], "kind": "neve"},
+   {"at": [152, 142], "kind": "mato"},
+   {"at": [196, 66], "kind": "neve"},
+   {"at": [232, 114], "kind": "pedra"},
+   {"at": [300, 142], "kind": "pedra"},
+   {"at": [330, 208], "kind": "neve"}
+  ],
+  "pets": [[130, 230], [246, 230], [98, 290], [246, 330], [150, 398], [226, 398], [186, 178], [118, 338]]
+ },
+ "loot": {
+  "crate": [126, 322],
+  "pile": [254, 354]
+ }
+}

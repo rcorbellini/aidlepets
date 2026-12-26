@@ -10,7 +10,7 @@ na produção"). O que é específico deste PC (endereços, contas) fica em `CLA
    perceber, uma por linha, com `Novo:`, `Mudou:` ou `Consertado:`; ou `nada`. O check "Changelog" confere, e a publicação
    junta os campos. O [bichinho-changelog.json](../cardline/web/bichinho-changelog.json) do git é o histórico até
    23/12/2026: não o edite mais.
-2. **Testes passando e o código no git:** `uv run -q pytest -q`, depois o commit no branch, o `git push` e o PR. A
+2. **Testes passando e o código no git:** os do que mudou aqui, depois o commit no branch, o `git push` e o PR, que roda a suíte inteira. A
    publicação é sempre de um commit que já está na `origin/main` (o merge do PR): confira com
    `git merge-base --is-ancestor <commit> origin/main` antes de preparar a cópia. Branch, commit local e `main` local à
    frente da do GitHub não se publicam (21/12/2026, o dono: o projeto caminha para inner source). Na instalação com
@@ -232,3 +232,34 @@ uma versão mais nova do cardline").
 |---|---|
 | A publicação parou: "o commit não abre com a configuração da produção" | O servidor lê o `cardline.toml` e o `data/config.toml` da casa (`~/aidlepets`), não os da cópia, e recusa chave que o código não conhece. Atualize a casa (`git -C ~/aidlepets pull --ff-only`), tire do `data/config.toml` as chaves que saíram e abra outra issue `[publicar]`. Nada foi trocado |
 | A luta do chefão ou da Reunião não acompanha quem chega | A página escuta `GET /api/pet/ao-vivo` (SSE). Pelo túnel, a conexão fica aberta: o servidor manda um comentário a cada 25 s (o Cloudflare corta a conexão parada em 100 s) e fecha em 10 min, e o navegador volta sozinho. Confira com `curl -N` numa sessão temporária: chega `event: luta` na hora. Sem SSE, a página ainda busca a luta no fim de cada rodada. A versão de cada lugar fica na memória do servidor: depois de reiniciar, ela volta do zero e a página só busca de novo. |
+
+### Saúde do SQLite
+
+Em produção, procure `sqlite_health` em `data/servidor.log` a cada dez voltas da agenda
+(cerca de cinco minutos). O resumo traz o tamanho lógico do banco, as páginas livres em bytes,
+o tamanho do arquivo WAL e a quantidade, média, máximo e aberturas de pelo menos 100 ms
+desde o resumo anterior. O tamanho do WAL sozinho não mede a fila de gravações.
+`sqlite_error` mostra horário, etapa e código do SQLite, sem parâmetros ou texto SQL.
+Uma falha de abertura na agenda pode aparecer nas duas etapas. Não some as duas como incidentes distintos.
+
+Para medir as tabelas e seus índices, rode `uv run python scripts/saude_banco.py`.
+Use `--integridade` fora do pico para conferir também as árvores e chaves estrangeiras.
+O relatório usa SQLite com dbstat e abre só para leitura. Uma leitura demorada pode reter páginas no WAL.
+Para tabelas ou índices novos, suba a versão do esquema. Uma conexão na versão atual já não repassa o DDL.
+
+#### Quem segura a escrita
+
+O resumo de cinco minutos inclui as transações encerradas (`transactions`), as de pelo menos
+100 ms (`held_100ms`), a maior duração (`max_held_ms`), as falhas de disputa (`busy`) e a origem
+da transação em curso (`writer`, `held_ms`). Use os eventos com horário para cruzar uma ocorrência.
+
+- `sqlite_wait` indica onde a operação falhou (`site`) e a transação observada no processo no instante
+  do erro (`writer`). `wait_ms` inclui a execução do comando. Um escritor externo não aparece aqui.
+- `sqlite_slow` indica uma operação de escrita que levou pelo menos 100 ms, incluindo espera.
+- `sqlite_transaction` registra as transações longas e as que chegaram ao fechamento da conexão
+  sem commit ou rollback explícito. O tempo começa ao retornar a primeira escrita ou BEGIN IMMEDIATE.
+  O endereço no código é o módulo, a função e a linha. Não se registra o texto SQL nem seus valores.
+
+O diagnóstico cobre execute, executemany e executescript da conexão do jogo. Não mede comandos de
+cursores avulsos, nem outras aplicações. Os contadores são do processo. Uma falha pode aparecer
+também em sqlite_error e no traceback. Conte uma vez por sqlite_wait.

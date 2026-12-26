@@ -1,7 +1,8 @@
 # Testes
 
-`uv run -q pytest -q` roda tudo (~780 testes, ~6 min). Rode a suíte inteira antes de cada commit, não só o arquivo
-que mudou: as partes se cruzam (as contas, os perfis, o bichinho e o contrato dos bots).
+`uv run -q pytest -q` roda tudo (~780 testes, ~6 min). Aqui, rode os testes do que mudou e a
+bateria `numeros`; a suíte inteira roda no PR, que só junta com ela verde. As partes se cruzam (as contas, os perfis, o
+bichinho e o contrato dos bots), então leia o check que falhar mesmo quando ele parece de outra área.
 
 ## Como os testes entram
 

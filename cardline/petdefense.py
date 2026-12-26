@@ -42,7 +42,7 @@ from collections import Counter
 from functools import lru_cache
 from datetime import datetime
 
-from . import auth, feed, notify, pet, petarms, petchest, petchronicle, petgear, petgoals, petlean, petlegacy, petlook, petmetrics, petpower, petreport, petskills, petsupport, pettalents
+from . import auth, feed, notify, pet, petarms, petchest, petchronicle, petgear, petgoals, petlean, petlegacy, petlook, petmetrics, petnatal, petpower, petreport, petskills, petsupport, pettalents
 
 PATH = 100.0  # o comprimento do caminho
 SLOTS = (16.0, 38.0, 60.0, 82.0)  # os postos ao lado do caminho: o primeiro é o do dono
@@ -501,6 +501,7 @@ def moment_end(key: str) -> str | None:
 
 def _num_pt(n: int) -> str:
     return ("um", "dois", "três", "quatro", "cinco", "seis", "sete", "oito", "nove", "dez")[n - 1] if 1 <= n <= 10 else str(n)
+_THIEF_ID = 9999  # o número dele na reprise, longe do dos monstrinhos
 SPROUT = {"label": "Cogumelinho", "hp": .3, "speed": 9.0}
 MODS = {  # os jeitos das levas de nível alto: a partir de que nível e o que mudam
     "veloz": {"label": "veloz", "from": 50, "speed": 1.3},
@@ -836,7 +837,7 @@ def hunt_limit(defense: float, wave_size: int) -> int:
 
 def simulate(place: str, level: int, fighters: list[dict], record: bool = False, seed: str | None = None, inputs: tuple | list = (),
              shared: bool = False, *, corruption: tuple | list = (), reaction: str | None = None,
-             reinforcements: float = 0.0) -> dict:
+             reinforcements: float = 0.0, thief: dict | None = None) -> dict:
     """Uma rodada: os monstrinhos andam, cada posto bate no mais adiantado que está no alcance dele, e quem chega na casa
     tira vidas. De tantos em tantos golpes sai o poder do elemento (`petpower`), e quem do time está com o poder pela
     metade e alcança o mesmo ponto às vezes solta junto (`petpower.COMBO_CHANCE`): o combo. O chefão do lugar ataca os
@@ -848,6 +849,7 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
     # dele (`by_post`), e o laço do combo é o maior entre quem soltou junto. `seed` fixa o sorteio da rodada (sem ele, o time),
     # e `inputs` traz quem entra (`(t, "entra", i)`, o posto que começou dormindo) e quem sai (`(t, "sai", i)`) no segundo
     # dele: até lá, a luta sai igual à de sem ele
+    # `thief` (`petnatal.thief`): o Ladrão de Presentes entra no segundo `t` pelo lado `lane`. Sem ele, a luta é a mesma de sempre
     if shared:
         fighters = [dict(f) for f in fighters]  # a entrada e a saída mexem no acordado: a sala de quem chamou fica como estava
     queue = roster(place, level)
@@ -940,6 +942,7 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
     shut_out: Counter = Counter()  # os protegidos que passaram, pelo elemento que eles não sentem (o porquê do muro, 15/12/2026)
     tallies: list[petmetrics.BossTally] = []  # a conta de cada chefão da rodada (o do lugar, o de evento)
 
+    prank, late = None, 0.0  # o Ladrão de Presentes, depois que entrou, e quanto a leva esperou por ele
     breath = ENTRY_K * ENTRY_SECS * sum(f["dmg"] * f["rate"] for _, f in posts if f["awake"] and f["dmg"] > 0)
     enter = 0.0 if surv or place == "praca" else ENTER["forte" if fort else "caminho"]
 
@@ -964,6 +967,35 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
         if "breath" in m:  # a página desenha a barra do fôlego: o que sobra em `total` depois de cada acerto
             m["breath"]["hits"].append([round(t, 1), m["over"]])
         return dmg - take
+
+    def thief_in(at: float) -> dict:
+        """O Ladrão de Presentes entra na cena, fora da conta da leva: nada pega nele (`seen` e `hide`) até o fim do intocável. Não gasta
+        sorteio nem número de monstrinho: os outros entram pelos lados de sempre."""
+        one = _monster("gosma", MONSTERS["gosma"], 1.0, at, pet.PLACES.get(place, {}).get("element") or "rocha", None)
+        safe = at + petnatal.THIEF_SAFE
+        one.update(kind="ladrao", species="ladrao", hp=float(petnatal.THIEF_HITS), max=float(petnatal.THIEF_HITS), lives=0, thief=True,
+                   lane=thief["lane"] % len(lanes) if ring else 0, id=_THIEF_ID, x=0.0, f=None, keys=[[round(at, 1), 0.0]], t0=round(at, 1), st={},
+                   fx=[], burned=0.0, healed=0.0, shield_initial=0, seen=False, hide=safe, safe=safe, next_hit=0.0, pace=0.0)
+        active.append(one)
+        if record:
+            tracks.append(one)
+        return one
+
+    def thief_walk(m: dict) -> None:
+        """Ele corre até o meio do caminho, provoca parado, pula de um lado para o outro depois que dá para bater nele e, se
+        ninguém o derruba, foge por onde veio."""
+        loose = t - m["safe"]
+        m["seen"] = loose >= 0
+        if loose >= petnatal.THIEF_STAY:
+            pace = -24.0
+        elif loose >= 0:
+            pace = -7.0 if int(loose / 1.2) % 2 else 7.0
+        else:
+            pace = 14.0 if m["x"] < (84.0 if fort else 55.0) else 0.0  # no Forte os postos não saem do lugar: ele chega perto
+        if record and pace != m["pace"]:
+            m["keys"].append([round(t, 1), round(m["x"], 1)])
+        m["pace"] = pace
+        m["x"] = max(0.0, m["x"] + pace * DT)
 
     def spawn(m: dict, x: float, at: float, lane: int | None = None) -> None:
         nonlocal uid
@@ -1109,7 +1141,7 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
 
     def mend(m: dict, amount: float) -> None:
         """A vida que volta (a ferida que fecha, a curandeira, a sombra comendo, o ent no evento): conta para a reprise."""
-        if on(m, "starve"):  # o mordido pelo Garfo não fecha a ferida
+        if m.get("thief") or on(m, "starve"):  # o mordido pelo Garfo não fecha a ferida
             return
         before = m["hp"]
         m["hp"] = min(m["max"], m["hp"] + amount)
@@ -1173,6 +1205,8 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
 
     def mark(m: dict, kind: str, until: float, value: float = 0.0, src: int = 0) -> None:
         """Um efeito num monstrinho: vale o mais longo e o mais forte."""
+        if m.get("thief"):  # nele só o acerto conta
+            return
         old = m["st"].get(kind)
         if kind in ("root", "stun"):
             m["st"][kind] = max(until, old or 0.0)
@@ -1193,6 +1227,8 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
         if not hunt:  # quem está sem fôlego primeiro
             return max(near, key=lambda m: (over_left(m) <= 0, m["x"], -m["id"]))
         f = posts[i][1]
+        if prank is not None and any(m is prank for m in near):  # o Ladrão de Presentes ao alcance: todos nele
+            return prank
         # Tirar um inimigo ferido da leva reduz as próximas mordidas, mesmo que outro esteja mais perto.
         return min(near, key=lambda m: (over_left(m) > 0, not m.get("regen_break"),
                                        m["hp"] > f["dmg"] * _edge(f, m) * (1 - m["armor"]), pdist(i, m), m["id"]))
@@ -1222,6 +1258,13 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
 
     def hurt(m: dict, dmg: float, i: int, kind: int, through: bool = False) -> float:
         if not m["seen"]:  # ainda fora da cena: o estouro e o raio não pegam
+            return 0.0
+        if m.get("thief"):  # um acerto de qualquer força tira um dos `THIEF_HITS`
+            if dmg > 0 and m["hp"] > 0 and t >= m["next_hit"] - 1e-6:
+                m["hp"] -= 1
+                m["next_hit"] = t + petnatal.THIEF_GAP
+                if record:
+                    shots.append([round(t, 1), i, m["id"], 1, kind])
             return 0.0
         blocked = None  # o tipo do acerto que o protegido segurou (a página desenha o golpe que voa e bate na bolha)
         if kind != 5 and not through and shielded(m, i):  # o protegido: o golpe não pega (a página mostra o acerto sem dano)
@@ -1269,6 +1312,8 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
 
     def jump(m: dict, x: float) -> None:
         """O empurrão e o puxão: o caminho guarda o salto (a página mostra num décimo de segundo)."""
+        if m.get("thief"):
+            return
         if record:
             m["keys"].append([round(t, 1), round(m["x"], 1)])
             m["keys"].append([round(t + .1, 1), round(x, 1)])
@@ -1676,7 +1721,9 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
             posts[e[2]][1]["awake"] = e[1] == "entra"
             if e[1] == "entra":
                 php[e[2]], pdown[e[2]] = php_max[e[2]], None
-        while nxt < len(queue) and queue[nxt]["t"] <= t + 1e-9:
+        if thief and (prank is None or prank in active):  # a leva espera o Ladrão de Presentes sair de cena
+            late = t + DT
+        while nxt < len(queue) and queue[nxt]["t"] + late <= t + 1e-9:
             spawn(dict(queue[nxt], fresh=True), queue[nxt].get("x0", 0.0), t)
             nxt += 1
         if skilled:
@@ -1686,9 +1733,15 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
                 m = next((m for m in active if m["id"] == mid and m["hp"] > 0), None)
                 if m is not None and pdown[i] is None:
                     hurt(m, back, i, 9)
-        if nxt >= len(queue) and not active:
+        if thief and prank is None and t >= thief["t"] - 1e-9:
+            prank = thief_in(t)
+        if nxt >= len(queue) and not active and (not thief or prank is not None):
             break
-        for m in active:  # andar (parado de atordoado ou preso; mais devagar molhado ou na lentidão em volta de um posto)
+        for m in active:
+            if m.get("thief"):
+                thief_walk(m)
+                continue
+            # andar (parado de atordoado ou preso; mais devagar molhado ou na lentidão em volta de um posto)
             if on(m, "stun") or (not m["fly"] and on(m, "root")):
                 f = 0.0
             else:
@@ -1772,7 +1825,7 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
                     def chase_score(m: dict) -> tuple[float, int]:
                         # Divide alvos próximos que caem rápido. Os mais resistentes ainda pedem ajuda do time.
                         crowd = 1.5 * min(2, claims[m["id"]]) if not f.get("taunt") and m["hp"] <= 2 * f["dmg"] else 0
-                        return pdist(i, m) + crowd - (m["id"] == previous), m["id"]
+                        return pdist(i, m) + crowd - (m["id"] == previous) - (PATH if m.get("thief") else 0), m["id"]
 
                     target = min(quarry, key=chase_score)
                     quarry_ids[i] = target["id"]
@@ -1811,7 +1864,7 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
                         path.append([round(t, 1), *(round(v, 2) for v in spots[i])])
         if surv:
             for m in active:
-                if m["hp"] <= 0:
+                if m["hp"] <= 0 or m.get("thief"):
                     continue
                 close = [i for i in standing() if pdist(i, m) <= SURV_STOP + 1e-6] if hunt else None
                 if m["x"] >= PATH - stop or close:
@@ -2057,6 +2110,10 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
                     for m in near[:1 + f.get("chain_add", 0) // 2]:
                         hurt(m, dmg * petpower.BASIC_CHAIN, i, 6)
                 affect(target, fx, dmg, i, _edge(f, target) * f.get("fx_k", 1.0))
+        if prank is not None and prank in active and (prank["hp"] <= 0 or prank["pace"] < -20 and prank["x"] <= 0):  # pego, ou fugiu
+            prank.update(end=round(t + DT, 1), fate="caiu" if prank["hp"] <= 0 else "fugiu")
+            prank["keys"].append([prank["end"], round(prank["x"], 1)])
+            active.remove(prank)
         for m in [m for m in active if m["hp"] <= 0]:  # quem caiu (o cogumelo vira dois pequenos)
             kills += 1
             if m.get("last") is not None:
@@ -2077,6 +2134,10 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
                 spawn(child, max(0.0, m["x"] - 2 * k), t + DT, m["lane"])
         active = [m for m in active if m["hp"] > 0]
         t += DT
+    if prank is not None and prank in active:  # a rodada acabou com ele solto: não conta como monstrinho que passou
+        active.remove(prank)
+        prank.update(end=round(t, 1), fate="fugiu")
+        prank["keys"].append([prank["end"], round(prank["x"], 1)])
     for m in active:  # o tempo acabou: os que ainda andam chegam na casa (no Forte, quem está no cristal já cobrou mordendo)
         if not surv and (not fort or "bite" not in m):
             lives -= m["lives"]
@@ -2103,6 +2164,8 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
            "falls_by": falls_by,
            "time": round(t, 1), "monsters": len(queue), "powers": fired, "combos": dict(made), "combo_pets": first, "shut_out": dict(shut_out),
            "mates": dict(mates), "fort": fort, "survival": surv, "bosses": [b.summary(t) for b in tallies]}
+    if thief:
+        out["thief"] = prank["fate"] if prank is not None else "fugiu"
     if skilled or model:  # as habilidades e a garra da v2: os usos de cada posto, a garra perdida no teto e a sobra que virou estouro (a régua)
         out["skill_uses"] = [dict(st["uses"]) if st else {} for st in sks]
         out["garra_lost"] = [round(st["lost"], 2) if st else 0.0 for st in sks]
@@ -2134,7 +2197,7 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
                           "hp": round(m["max"], 1), "immune": m.get("immune"), "shield_hits": m.get("shield_hits") if m.get("shield_initial") else None,
                           "fly": m["fly"], "keys": m["keys"], "end": m.get("end"), "fate": m.get("fate"), "fx": m["fx"],
                           "lives": m["lives"], "boss": bool(m.get("boss")), "hide": m.get("hides", []), "breath": m.get("breath"),
-                          "lane": m["lane"]}
+                          "lane": m["lane"]} | ({"safe": round(m["safe"], 1)} if m.get("thief") else {})
                          for m in tracks]
         out["boss_log"] = boss_log
         out["bites"] = bites
@@ -3368,7 +3431,7 @@ def view(con: sqlite3.Connection, user: auth.User, now: float, reprise: str | No
         "away": {"levels": away["levels"], "coins": away["coins"],
                  "items": [{"key": k, "label": pet.ITEMS[k]["label"], "n": n} for k, n in away["items"].items()],
                  "capsules": away.get("capsules", 0),
-                 "gear": gear} if away and (away["levels"] or away["coins"] or away["gear"] or away.get("capsules")) else None,
+                 "gear": gear} if away and (away["levels"] or away["coins"] or away["gear"] or away["items"] or away.get("capsules")) else None,
         "bestiary": bestiary(shown, d["place"], row, state),
     }, "records": records(con, user.id, now)}
     if rv:

@@ -8,7 +8,7 @@ dela.
 
 ## Antes de cada commit
 
-- [ ] `uv run -q pytest -q` passou inteiro.
+- [ ] Os testes do que mudou passaram aqui; a suíte inteira roda no PR.
 - [ ] Mudou o `app.js`? A sintaxe confere
       (`node -e "new Function(require('fs').readFileSync('cardline/web/app.js','utf8'))"`) e a tela foi vista
       no navegador, no celular (390 px) e no computador, sem rolagem lateral.
@@ -85,6 +85,13 @@ uv run -q --with playwright python scripts/qa_shots.py "$SCRATCH/qa" "#/inicio/b
 
 `--tabelas` abre os "Ver tabela", `--inteira` captura a página toda e `--conta friend` usa a conta comum (para o
 perfil de outra pessoa, a rota é `/@dono#/inicio/bichinho`).
+
+Para ver os monstrinhos atacando sem esperar uma leva, use `scripts/qa_briga.py`. Ele monta a briga na página de verdade e salva os
+quadros lado a lado (`.png`) ou andando (`.gif`):
+
+```bash
+uv run -q --with playwright python scripts/qa_briga.py "$SCRATCH/qa" bosque bosque.gosma,bosque.morcego:brasa:gigante --saida briga.gif
+```
 
 ## Conferir com dados reais (cópia local)
 

@@ -1,13 +1,14 @@
 """A Semana do Natal (`petnatal`): quando ela é, o registro de cada dia na agenda, o presente de graça e a página."""
 import re
 from collections import Counter
+import json
 from datetime import datetime
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
-from cardline import auth, db, pet, petagenda, petarms, petgear, petlook, petnatal, petsessions
+from cardline import auth, db, pet, petagenda, petarms, petchest, petdefense, petgear, petlive, petlook, petnatal, petsessions
 from cardline.config import Settings
 from cardline.server import create_app
 
@@ -143,3 +144,150 @@ def test_no_page_script_redeclares_a_function_of_another():
     names = Counter(n for f in WEB.glob("*.js") if f.name != "sw.js"
                     for n in set(re.findall(r"^(?:async )?(?:function|const|let) (\w+)", f.read_text(), re.M)))
     assert not [n for n, k in names.items() if k > 1]
+
+
+# --- o Ladrão de Presentes (25/12/2026, a sugestão #85) ---------------------------------------------------------
+
+def fighter_of(con, uid: int, place: str, now: float) -> dict:
+    row, state = pet._living(con, uid, now)
+    return petdefense.fighter(row, state, None, now, True, place) | {"awake": True}
+
+
+def defender(con, now: float, place: str = "praca", name: str = "Ana"):
+    """Uma conta com um bichinho acordado e bem cuidado na defesa do lugar."""
+    u = auth.upsert_user(con, f"{name.lower()}@teste.dev", name)
+    pid = pet.hatch(con, u.id, None, f"Bicho de {name}", now=now)
+    state = json.loads(con.execute("SELECT state FROM pets WHERE id = ?", (pid,)).fetchone()[0])
+    state |= dict(food=90.0, energy=100.0, joy=90.0, spoil=80.0, respect=80.0, place=place)
+    with con:
+        con.execute("UPDATE pets SET state = ?, place = ? WHERE id = ?", (json.dumps(state), place, pid))
+        petdefense.arrive(con, u.id, place, now)
+    return u, pid
+
+
+def test_the_thief_comes_once_in_each_defense_window_of_the_christmas_week():
+    L, start = petdefense.LEVEL_TIME, petnatal.week(2026)[0]
+    first = (int(start // L) // petnatal.THIEF_EVERY + 1) * petnatal.THIEF_EVERY
+    for place in ("praca", "forte"):
+        for w in range(20):
+            window = [petnatal.thief(place, (first + w * petnatal.THIEF_EVERY + i) * L) for i in range(petnatal.THIEF_EVERY)]
+            assert sum(g is not None for g in window) == 1
+    after = petnatal.week(2026)[1]
+    assert not any(petnatal.thief("praca", after + i * L) for i in range(100))
+
+
+@pytest.mark.parametrize("place", ["praca", "forte"])
+@pytest.mark.parametrize("level", [1, 400])
+def test_the_thief_is_untouchable_then_falls_in_a_few_hits_at_any_defense_level(world, place, level):
+    _, con = world
+    now = ts("2026-12-25T12:00")
+    u, _ = defender(con, now, place)
+    f = fighter_of(con, u.id, place, now)
+    plain = petdefense.simulate(place, level, [f], True, seed="x", shared=True)
+    res = petdefense.simulate(place, level, [f], True, seed="x", shared=True, thief={"t": 1.0, "lane": 3})
+    assert "thief" not in plain and not [m for m in plain["tracks"] if m["kind"] == "ladrao"]
+    who, = [m for m in res["tracks"] if m["kind"] == "ladrao"]
+    hits = [s for s in res["shots"] if s[2] == who["id"]]
+    assert res["thief"] == who["fate"] == "caiu" and len(hits) == petnatal.THIEF_HITS
+    assert who["safe"] == 1.0 + petnatal.THIEF_SAFE and min(s[0] for s in hits) >= who["safe"]
+    others = [m for m in res["tracks"] if m["kind"] != "ladrao"]
+    assert min(m["keys"][0][0] for m in others) >= who["end"] - petdefense.DT  # a leva espera ele sair de cena
+    assert res["monsters"] == plain["monsters"] and not [b for b in res["bites"] if b[1] == who["id"]]  # fora da conta, e não morde
+    assert petdefense.simulate(place, level, [f], False, seed="x", shared=True, thief={"t": 1.0, "lane": 3})["thief"] == "caiu"
+
+
+def test_the_thief_nobody_hits_runs_away_and_the_defense_does_not_count_it(world):
+    _, con = world
+    now = ts("2026-12-25T12:00")
+    u, _ = defender(con, now)
+    f = fighter_of(con, u.id, "praca", now) | {"dmg": 0.0}
+    res = petdefense.simulate("praca", 1, [f], True, seed="x", shared=True, thief={"t": 1.0, "lane": 3})
+    assert res["thief"] == "fugiu" and res["kills"] + res["leaks"] <= res["monsters"]
+
+
+@pytest.mark.parametrize("walled", [False, True])
+def test_the_thief_sack_goes_to_every_account_of_the_defense_room(world, monkeypatch, walled):
+    """O fio inteiro: a rodada sorteada, a sala, o fechamento e o bolso; também na sala parada no muro."""
+    _, con = world
+    L = petdefense.LEVEL_TIME
+    now = (int(ts("2026-12-25T12:00") // L) + 1) * L
+    monkeypatch.setattr(petnatal, "thief", lambda place, t0: {"t": 1.0, "lane": 3} if t0 == now + L else None)
+    people = [defender(con, now, name=n)[0] for n in ("Ana", "Bia")]
+    petdefense.view(con, people[0], now + 1)
+    if walled:  # todos no muro: a sala segura sem lutar
+        key = ",".join(str(r[0]) for r in con.execute("SELECT id FROM pets ORDER BY id"))
+        with con:
+            for u in people:
+                d = petdefense.load(con, u.id, "praca", now)
+                d["level"], d["best"] = 300, 299
+                d["state"]["fail"] = [300, key, int((now + L) // L)]
+                petdefense.store(con, d, now)
+        monkeypatch.setattr(petlive, "_close_waves", keep_wall(petlive._close_waves, key))
+    seen = petdefense.view(con, people[0], now + L + 5)["defense"]["replay"]
+    assert [m["kind"] for m in seen["tracks"]].count("ladrao") == 1 and seen["thief"] == "caiu" and bool(seen.get("held")) == walled
+    for u in people:
+        before = pet._living(con, u.id, now)[1]["items"]
+        out = petdefense.view(con, u, now + 2 * L + 1)["defense"]
+        after = pet._living(con, u.id, now + 2 * L + 1)[1]["items"]
+        gift = petnatal.thief_gift(u.id, "praca", now + 2 * L)
+        assert sum(n for k, n in gift.items() if k in pet.RARE_OF.values()) == petnatal.THIEF_RARE and len(set(gift) & {"acai", "remedio"}) == 1
+        assert all(after.get(k, 0) >= before.get(k, 0) + n for k, n in gift.items())
+        assert set(gift) <= {i["key"] for i in out["away"]["items"]}
+        lines = [r[0] for r in con.execute("SELECT text FROM pet_events WHERE user_id = ? AND text LIKE '%Ladrão de Presentes%'", (u.id,))]
+        assert len(lines) == 1 and "foi pego" in lines[0]
+        petdefense.view(con, u, now + 2 * L + 2)  # olhar de novo não paga de novo
+        assert petchest.pending(con, u.id)["praca"]["thief"] == {"n": 1} and petnatal.thief_caught(con, u.id, now + 2 * L) == 1
+        sack = petchest.open_place(con, u.id, "praca", now + 2 * L + 3)[0]  # o baú dele vem primeiro, só com o saco
+        assert sack["kind"] == "ladrao" and sack["n"] == 1 and {r["food"]: r["n"] for r in sack["row"]} == gift
+        assert pet._living(con, u.id, now + 2 * L + 2)[1]["items"] == after
+
+
+def keep_wall(real, key):
+    """A primeira rodada do teste foi aberta antes do muro: o fechamento dela não o derruba."""
+    def close(con, F, row, a, res):
+        out = real(con, F, row, a, res)
+        for r in con.execute("SELECT user_id FROM pet_defense WHERE place = 'praca'").fetchall():
+            d = petdefense.load(con, r[0], "praca", row["t0"])
+            d["level"], d["state"]["fail"] = 300, [300, key, petlive.index(F, row["t0"]) + 1]
+            petdefense.store(con, d, row["t0"])
+        return out
+    return close
+
+
+def test_the_thief_page_draws_him_out_of_the_wave_count():
+    app, art = (WEB / "app.js").read_text(), (WEB / "petnatal.js").read_text()
+    assert "if (m.kind === 'ladrao') { petThiefScene(" in app and "function petThiefScene(" in art
+
+
+def test_a_defense_round_closed_with_the_old_thief_name_still_pays(world):
+    """Quem estava fora na troca do nome (25/12/2026) recebe o saco da rodada fechada com o campo de antes."""
+    _, con = world
+    now = ts("2026-12-25T12:00")
+    u, _ = defender(con, now)
+    row, state = pet._living(con, u.id, now)
+    before, d = dict(state["items"]), petdefense.load(con, u.id, "praca", now)
+    result = {"users": {str(u.id): {"from": 1, "to": 1, "best": 0, "outcome": "segurou"}}, "level": None, "held": True, "grinch": "caiu"}
+    petlive.credit_waves(con, row, state, d, petlive.waves("praca"), result, now)
+    assert all(state["items"][k] == before.get(k, 0) + n for k, n in petnatal.thief_gift(u.id, "praca", now).items())
+
+
+def test_the_thief_chest_piles_up_and_the_count_starts_from_the_diary(world):
+    """O baú junta os sacos do lugar até abrir; a conta de quantos pegou começa do que o diário já dizia."""
+    _, con = world
+    now = ts("2026-12-25T21:00")
+    u, _ = defender(con, now)
+    row, state = pet._living(con, u.id, now)
+    d = petdefense.load(con, u.id, "praca", now)
+    with con:
+        pet._event(con, row, "gear", "O Grinch apareceu na Praça e foi pego! O saco dele tinha mel-trovão e remédio.", now - 60)
+    assert petnatal.view(con, u.id, now)["thief"]["caught"] == 1
+    with con:
+        petlive._thief(con, row, state, d, "praca", now, True)
+        petlive._thief(con, row, state, d, "praca", now + 1800, True)
+        petlive._thief(con, row, state, d, "praca", now + 3600, False)  # fugiu: não conta
+    assert petnatal.view(con, u.id, now)["thief"]["caught"] == 3
+    assert petnatal.thief_caught(con, u.id, ts("2027-12-24T12:00")) == 0  # o Natal seguinte começa do zero
+    assert petchest.pending(con, u.id)["praca"]["thief"] == {"n": 2}
+    got = petchest.open_place(con, u.id, "praca", now + 3700)
+    assert [c["kind"] for c in got] == ["ladrao"] and sum(r["n"] for r in got[0]["row"]) == 2 * (petnatal.THIEF_RARE + 1)
+    assert not petchest.pending(con, u.id)

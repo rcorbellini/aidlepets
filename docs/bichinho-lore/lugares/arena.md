@@ -1,7 +1,7 @@
-# A Arena e a Noite da Arena
+# A Arena, a Noite da Arena e o Torneio dos Trios
 
 A lore da Arena e do evento dela, no modelo de `docs/bichinho-lore/README.md`. No código: `pet.PLACES["arena"]`,
-`petarena` (a luta), `pet.arena_round` (a Arena contínua) e `petnoite` (a Noite).
+`petarena` (a luta), `pet.arena_round` (a Arena contínua), `petnoite` (a Noite) e `pettrios` (o Torneio dos Trios).
 
 ## O ponto inicial
 
@@ -26,6 +26,12 @@ que lutaram: ele não dá prêmio ao mais forte, que já levou a glória, e sim 
 O 1º do placar é o campeão da Noite, e o Professor anota cada vitória num caderno que não sai do bolso do agasalho. Ao
 campeão ele entrega a Trombeta do Desafiante: a corneta de chifre com que, nos tempos de lutador, ele desafiava os
 chefões do vale. Quem a toca num lugar de defesa chama um deles para a luta, na hora, e o vale inteiro ouve e vem junto.
+
+## A lore do Torneio dos Trios
+
+Na quinta, a areia é dos times. O Professor Apito risca três círculos de cada lado e chama os trios um por um: o primeiro
+contra o primeiro, o segundo contra o segundo, o terceiro contra o terceiro. Ele mostra quem vem do outro lado, mas nunca a ordem: "o
+treinador também luta". Quem não fecha o trio leva um dos Tampinhas, que esperam no banco (`personagens/tampinhas.md`).
 
 ## A regra contada pela lore
 

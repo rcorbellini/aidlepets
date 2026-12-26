@@ -1,89 +1,107 @@
-# Revisão visual dos 17 cenários
+# Revisão dos cenários
 
-**Dunas · Estudo 2** é a referência de acabamento para todo cenário novo ou revisto. A [base sem personagens](https://github.com/rcorbellini/asset-factory-aidlepets/blob/main/art/dunas/estudo-2.png) fixa a escala do detalhe, o contraste e a leitura dos planos. A [Praça](../cenarios-producao.md) continua sendo a referência das ações. Cada bioma conserva seus marcos, materiais, clima e cores.
+Desde 25/12/2026 os 17 lugares estão no [tom de Eastward](../bichinho-arte.md#cenários-no-tom-de-eastward-25122026). O Bosque foi o
+piloto aprovado, e o dono juntou os 17 no mesmo dia (PR #135). A planta de cada lugar foi mantida: os marcos, os contatos e as saídas
+continuam onde estavam, e o que mudou foi a pintura. Como se faz está em [Cenários: da pintura ao jogo](../cenas-modulares.md).
 
-Na rodada de 24/12/2026, Dunas e Praia têm base aprovada. Oito cenários já interativos precisam de revisão visual e sete ainda precisam das duas etapas. O [checklist](../checklist-arte.md) mede a parte funcional. Uma base bonita não comprova passagem, movimento ou contato. Ter o tamanho correto também não garante o acabamento.
+Em cada quadro, à esquerda o lugar antes e à direita agora, em 376 × 600. A prancha de baixo mostra as camadas invisíveis que o jogo
+usa: onde se anda, a rota e o nascimento de cada monstrinho, onde os bichinhos aparecem, onde param para usar uma peça e onde ficam
+o caixote e as arcas.
 
-## Como ler as pranchas
+Depois dos 17 lugares vêm as bancas da Feira, o mapa, as salas da expedição, a primeira tela, o carregamento, o esconde-esconde, a luz
+da noite e o fundo do relógio.
 
-As seis pranchas registram a situação antes da troca das Dunas e o estudo escolhido. Abra a imagem no tamanho original. Cada quadro mede 376 × 600. No alto, Mino à esquerda e Jougofix à direita. Embaixo, Dante e Leiteiro. Os quatro adultos aparecem em repouso, por cima da cena, nos mesmos pontos, sem interface. A prova compara cor, tamanho do detalhe e recorte da silhueta. Ela omite efeitos ao vivo e objetos que a página acrescenta, como os balcões. A oclusão e os verbos têm prova separada no navegador.
+## Praça, Rancho e Feira
 
-## Já têm interação e precisam de nova base
+![Praça, Rancho e Feira, antes e agora](antes-depois-1.webp)
 
-| Lugar | O que ajustar na pintura | O que preservar na troca |
-| --- | --- | --- |
-| Praça | Reduzir o contraste das juntas no caminho. Reunir folhas em volumes e reservar o brilho para a fonte. | Recorte lateral de 32 px na guia antiga, fonte, muros, laranjas e insetos. Recalcular os apoios no compositor próprio. |
-| Pântano | Fundir as manchas verdes do chão e simplificar as cortinas de folhas. Separar raízes escuras da margem. | Tronco escalável, juncos, barco, sapo e aproximação pela margem seca. |
-| Pico | Juntar manchas de neve e limitar fissuras às mudanças de plano. Manter a cabana como foco. | Ponte vazada, pinheiro, degelo, pássaro e pontos de aquecimento. |
+![As camadas invisíveis: Praça, Rancho e Feira](camadas-1.webp)
 
-![Praça, Pântano e Pico](lote-1.webp)
+## Campo de treino, Forte e Arena
 
-| Lugar | O que ajustar na pintura | O que preservar na troca |
-| --- | --- | --- |
-| Gruta | Trocar pequenos brilhos repetidos por facetas largas. Abrir a área escura entre os dois cristais. | Duas passagens, poço, tocha, quedas e morcego. |
-| Pedreira | Agrupar cascalho em bancos laterais. Mostrar as faces maiores de cada bloco antes de lascas e riscos. | Cabo preso à grua, carga, picareta, lagartixa e subida no bloco. |
-| Vulcão | Concentrar a luz em faixas de lava e separar topo, lateral e sombra do basalto. Desocupar o piso dos filetes luminosos. | Ponte, mina, obsidiana, moita, mariposa e contato de calor. |
+![Campo de treino, Forte e Arena, antes e agora](antes-depois-2.webp)
 
-![Gruta, Pedreira e Vulcão](lote-2.webp)
+![As camadas invisíveis: Campo de treino, Forte e Arena](camadas-2.webp)
 
-| Lugar | O que ajustar na pintura | O que preservar na troca |
-| --- | --- | --- |
-| Bosque | Refeito em 25/12/2026 no [tom de Eastward](../bichinho-arte.md), como piloto. A base é [bosque-nevoa.png](bosque-nevoa.png). | Carvalho, tronco caído, frutos, queda, libélula e margem do poço. |
-| Geleira | A separação de claros e escuros já ajuda. Simplificar fraturas e fazer o arco dominar a neve ao fundo. | Placas flutuantes, rocha, cristais, cascatas e reação do pinguim. |
+## Vulcão, Praia e Pico
 
-![Bosque, Praia e Geleira](lote-3.webp)
+![Vulcão, Praia e Pico, antes e agora](antes-depois-3.webp)
 
-## Precisam de pintura e de interação
+![As camadas invisíveis: Vulcão, Praia e Pico](camadas-3.webp)
 
-| Lugar | Primeiro ajuste | Restrição para o novo desenho |
-| --- | --- | --- |
-| Rancho | Desenhar gramado em faixas e reduzir marcas de madeira nas cercas. | Deixar baú e chocadeira acessíveis e reservar passagem junto à casa. |
-| Campo de treino | Remover o pontilhado central e usar sombras de contato para apoiar os aparelhos. | Conferir os seis aparelhos e seus percursos antes de recortar. |
-| Feira | Agrupar o calçamento em áreas de valor próximo e limitar juntas às bordas. | Recolocar os quatro balcões na prova funcional e testar a chegada a cada um. |
+## Gruta, Pedreira e Pântano
 
-![Rancho, Campo e Feira](lote-4.webp)
+![Gruta, Pedreira e Pântano, antes e agora](antes-depois-4.webp)
 
-| Lugar | Primeiro ajuste | Restrição para o novo desenho |
-| --- | --- | --- |
-| Cidadela do céu | Diminuir cintilações da balaustrada e unificar os ladrilhos claros. | Preservar bússola, colunas e borda sobre o vazio. |
-| Abismo | Reunir nervuras em grandes arcos e concentrar o violeta nas fendas laterais. | Manter legíveis criaturas escuras e avisos de ataque. |
+![As camadas invisíveis: Gruta, Pedreira e Pântano](camadas-4.webp)
 
-O terceiro quadro mostra as **Dunas anteriores**, para comparar com o último quadro da prancha seguinte.
+## Geleira, Dunas e Bosque
 
-![Cidadela, Abismo e Dunas anteriores](lote-5.webp)
+![Geleira, Dunas e Bosque, antes e agora](antes-depois-5.webp)
 
-| Lugar | Primeiro ajuste | Restrição para o novo desenho |
-| --- | --- | --- |
-| Arena | Agrupar arquibancada e plateia em massas. Reservar o maior contraste para a luta. | Conferir espera, ciclo e reprise, sem ocultar a arena de combate. |
-| Forte | Reduzir a repetição de tijolos e estacas. Separar pedra em faces iluminadas e sombreadas. | Manter entradas, corredores e rotas de defesa livres. |
+![As camadas invisíveis: Geleira, Dunas e Bosque](camadas-5.webp)
 
-## Referência aprovada
+## Cidadela do céu e Abismo
 
-![Arena, Forte e Dunas no Estudo 2](lote-6.webp)
+![Cidadela do céu e Abismo, antes e agora](antes-depois-6.webp)
 
-Nas **Dunas**, a curva da areia orienta o olhar sem disputar espaço com os pés. Os recortes mais fortes ficam no portal, na vegetação e na margem. A luz do alto à esquerda dá volume às ruínas. Levar essa relação de formas para gelo, água e relva, sem repetir a paleta do deserto. A [montagem do oásis](../cenas-modulares.md#dunas) conserva a base em repouso.
+![As camadas invisíveis: Cidadela do céu e Abismo](camadas-6.webp)
 
-## Praia aprovada em 24/12/2026
+## As bancas da Feira, por nível
 
-![Praia no Estudo 2 com os quatro adultos](praia-estudo-2.png)
+O dono (25/12/2026): "na feira cada lvl dos feirante tinha um visual diferente, menos lvl mais simples, mais lvl mais composto, e tinha
+animação de construção quando estava mudando de lvl, precisa retomar". As quatro bancas voltaram a ter dez desenhos cada. A prancha de
+baixo mostra a obra, quadro a quadro.
 
-Compare com o centro da terceira prancha. A areia agora tem faixas de luz e a espuma acompanha a curva da enseada. A sombra do coqueiro foi encurtada junto aos pés do Mino. Preservamos os cinco leques, o barco, a pedra, a estrela, a concha, a gaivota e os 16 quadros da maré. Os dois banhos acompanham a nova espuma. Consulte a [receita e os ensaios](../cenas-modulares.md#reproduzir-a-praia).
+![As quarenta bancas, antes e agora, e a obra](bancas.webp)
 
-## Próxima rodada
+## O mapa
 
-Seguir pela **Praça**, depois Pântano e Pico, onde o excesso de textura compete mais com os pets. Trabalhar um lugar por vez. A ordem sugerida pode mudar.
+O dono (25/12/2026): "precisa da uma geral no mapa do jogo". O vale em cima e a fronteira embaixo; à esquerda o antes e à direita o
+agora. Os lugares são os mesmos, cada um no canto em que já estava, e o nome fica embaixo do marco.
 
-1. Guardar o quadro anterior, listar verbos, apoios e rotas. Desenhar uma nova base com o marco do lugar. Reduzir a pintura anterior em lote mantém o ruído e desloca os contatos.
-2. Comparar anterior, proposta e Dunas em tamanho real. Conferir as quatro idades. Mostrar a base com e sem elenco e esperar aprovação antes de separar peças.
-3. Repor planos, sombras, máscaras e animações. Verificar a recomposição parada, as passagens, os contatos e as interrupções. Seguir o [ensaio no jogo](../cenarios-producao.md).
-4. Acrescentar a prova datada e mudar a situação daquele lugar. Manter as pranchas originais como histórico. Atualizar o gerador do checklist se mudar a parte funcional.
+![O mapa do vale e o da fronteira, antes e agora](mapas.webp)
 
-Na raiz do AIdlePets, com Chrome disponível, o primeiro comando captura os lugares atuais. O segundo grupo testa a proposta sem importar nada e sem abrir o banco. Troque o caminho da base para testar outro lugar.
+## As salas da expedição
 
-```bash
-PYTHONPATH=. uv run --with playwright python scripts/qa_identidade.py /tmp/atuais
-for age in filhote jovem adulto veterano; do
-  PYTHONPATH=. uv run --with playwright python scripts/qa_identidade.py /tmp/estudo \
-    --base ../asset-factory/art/dunas/estudo-2.png --idade "$age"
-done
-```
+As 29 salas das três expedições, cada uma com o antes à esquerda e o agora à direita. A peça que a travessia usa (o tronco que ele pula,
+o riacho que ele salta, a toca) continua no mesmo ponto da estrada.
+
+![As salas da Trilha da mata, antes e agora](expedicao-trilha.webp)
+
+![As salas das Ruínas antigas, antes e agora](expedicao-ruinas.webp)
+
+![As salas da Ilha distante, antes e agora](expedicao-ilha.webp)
+
+## A primeira tela
+
+Quem ainda não tem bichinho vê o ovo no rancho novo. Quem perdeu um vê também a lápide, com a patinha gravada.
+
+![O ovo no rancho, antes e agora, e a lápide](primeira-tela.webp)
+
+## Enquanto o lugar carrega
+
+A pintura demora um instante para chegar. Antes, o desenho antigo aparecia e sumia. Agora, até ela chegar, o lugar é uma mancha com as
+cores dele, e o jogo já anda por cima.
+
+![O Vulcão e a Praça carregando, antes e agora](carregando.webp)
+
+## O esconde-esconde
+
+A moita tem a cor do lugar e cobre o bichinho inteiro. Ela brota do chão, ele some, espia por cima e pula para a frente.
+
+![O esconde-esconde, antes e agora, nas quatro moitas](esconde-esconde.webp)
+
+## A luz da noite
+
+De noite cada bichinho tem uma luz no chão, para não sumir no escuro. A força dela agora vem do tom do chão pintado: diminuiu onde o
+chão é claro e aumentou no Campo.
+
+![A luz de cada bichinho de noite, antes e agora, em quatro lugares](luz-da-noite.webp)
+
+## O relógio
+
+O relógio usa a mesma pintura dos lugares, numa cópia com poucas cores. Aqui estão seis dos 17 fundos: Rancho, Feira, Praça, Vulcão,
+Dunas e Cidadela.
+
+![O fundo do relógio em seis lugares](relogio.webp)
