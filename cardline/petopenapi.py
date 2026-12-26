@@ -283,7 +283,7 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
     ("POST", "/api/pet/defense/claim"): ("Lugares e defesa", "Resgatar a peça de um marco da defesa",
                                          "Os marcos (2.000, 4.000, 6.000) de um lugar já vencidos e não resgatados."),
     ("POST", "/api/pet/chests/open"): ("Lugares e defesa", "Abrir os baús de um lugar",
-                                       "O prêmio já está no bolso; abrir mostra o que veio e tira o baú do chão. "
+                                       "Os prêmios já estão no bolso. Abrir tira os baús do chão e devolve os prêmios de cada baú separadamente em `chests[]`. "
                                        "Com `chest_id`, abre apenas aquele baú no lugar e só se ele for seu. A Grande Ruptura expõe "
                                        "o resultado em `chests[].ruptura`. A Reunião dos Filhos "
                                        "traz `chests[].contributions`, uma lista de `ReunionContribution` igual à do relato no diário; a arca da Rainha da Reunião "

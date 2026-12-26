@@ -1116,7 +1116,7 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
     frente; o brilho é o lendário, e na ficha os feixes saem da boca) e a **medalha do dia** (18×22: o disco de bronze
     com a borda em relevo e as espadas cruzadas gravadas, pendurado na fita azul em V com a listra branca; mais modesta,
     sem ouro, para a taça continuar sendo a maior honra). O azul da fita separa a medalha da corda vermelha da
-    trouxinha. Uma só arte no pino (1:1) e na ficha (2×), e na linha pequena de "De onde veio".
+    trouxinha. Uma só arte no pino (1:1) e na ficha (2×).
   - **O baú da Reunião dos Filhos** (03/12/2026; o dono: "o baú precisa vir um único baú com desenho diferente"). Um só por
     Reunião (`kind 'reuniao'`), no lugar dela, quando ela acaba. A quarta silhueta de arca (`PET_LOOT_ART.reuniao`, 28×28):
     o **relicário de vinho-escuro** (`PET_LOOT_WINE`, a cor da Rainha das Doze, que não é a de nenhum elemento nem de nenhum
@@ -1129,8 +1129,7 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
     para ele); a fresta do brilho é medida da altura do desenho (`cv.height - 12`), porque ele é 2 px mais alto. Na ficha,
     o bloco mostra os três irmãos com o retrato do pino (o ✕ escuro em cima de quem caiu), "você estava lá", a parte do
     dano em barra, o ovo com a chance ("Você estava em 2 das 3 quedas: 67% de chance do ovo") e, quando é da conta, a
-    linha do lendário da Reunião; na linha pequena de "De onde veio", "em N das 3 quedas" (a tela pequena cresce para
-    cima, `.tall`, para a coroa caber).
+    linha do lendário da Reunião.
   - **O cristal de memória no baú** (03/12/2026; o dono: "O cristal que vem é um dos itens mega importante, a experiência
     visual de obter ele deve ser mais próxima de um item lendário do que a que tá hoje"). Ele saiu da fileira de números:
     na abertura (`petLootFly`), voa por último, depois de todo o equipamento, como o lendário (o feixe de ouro, o halo
@@ -1155,9 +1154,9 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
       raridade sai na hora de abrir". No baú da Reunião, o mesmo bloco, com "você estava em N das 3 quedas"; sem ovo, a
       linha de antes (a chance pela presença). O texto solto "Um ovo para abrir na chocadeira" saiu das notas.
     - **O brilho do baú fechado** sobe para o lendário quando traz o ovo lendário (`petchest._tier`).
-  - **A ficha** (`petLootSheet`): com um baú, o bloco dele (o desenho com o brilho, a história, a fileira em ícones e o
-    equipamento); com mais de um, primeiro o total (a fileira somada e o equipamento do pior ao melhor) e embaixo "De
-    onde veio", uma linha curta por baú. O equipamento leva uma seta verde (`.petup`, ▲) quando o nível do item passa o
+  - **A ficha** (`petLootSheet`) mostra um bloco por baú com o desenho, a história e os prêmios daquela origem.
+    O Ladrão de Presentes vem primeiro. Mesmo quando dois baús dão o mesmo item, cada um mostra sua quantidade.
+    O equipamento leva uma seta verde (`.petup`, ▲) quando o nível do item passa o
     do que o bichinho ativo veste no mesmo lugar (o lugar vazio também conta, e a raridade não importa); o `title` e o
     `aria-label` dizem o nível do item vestido. A história da defesa é "do nível X ao Y", os chefões do nível e a coroa; a do
     chefão, a parte do dano em barra, a posição e os combos. O "Guardar" fecha, e o baú sai do chão.
@@ -1369,7 +1368,7 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
 - **O baú dele** (`petThiefChestArt`, 30×32; o dono: "não faço a menor ideia se já encontrei e derrotei um ou não, precisa ficar um
   baú bem diferente dele"): a cara do ladrão virou a arca: o pelo verde, os olhos amarelos, o sorriso torto na fresta, o gorro e a
   fita vermelha. Fica ao lado do caixote, sempre aceso em ouro, e a etiqueta diz quantos sacos juntou (`×3`). No mapa, o pino do lugar
-  mostra ele antes dos outros baús. Na ficha, o bloco dele vem primeiro, fora da soma, com a borda verde.
+  mostra ele antes dos outros baús. Na ficha, o bloco dele vem primeiro, com a borda verde.
 
 ### O presente do primeiro Natal (24/12/2026)
 

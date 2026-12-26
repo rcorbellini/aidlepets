@@ -1161,8 +1161,9 @@ aqui fica a história de cada tela.
   (40 px ou mais: no Forte, no celular, os postos ficam a 42 px um do outro), e a barra de quem vai mover, com o seu
   marcado. Tocar no anel leva quem está marcado; depois da troca, a marca volta para o seu. "Pronto" fecha.
 - **No baú da Reunião e no Diário**, "Seu combate" traz os números da conta. "Contribuição do grupo" abre a lista de
-  participantes, com uma linha por conta e as métricas em texto que quebra no celular. A ficha que junta vários baús
-  também mostra esse relatório.
+  participantes, com uma linha por conta e as métricas em texto que quebra no celular. Esse relatório fica no bloco da Reunião.
+- **Ao abrir vários baús**, cada um mostra seus prêmios logo abaixo da origem. O Ladrão de Presentes vem primeiro e
+  conserva a borda verde. A grade de todos os baús permite que o nome do item quebre linha no celular.
 - **O balão** em cima do bichinho mostra o que ele quer ou sente (fome, sono, carinho), em desenho, sem texto: a frase
   fica embaixo da cena (`.petsay`, com a altura de duas linhas para a tela não pular). É a resposta de cada toque, e
   por isso os cuidados não abrem aviso.
