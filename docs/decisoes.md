@@ -3209,8 +3209,23 @@ acontecer), mas a regra não tinha limite para o azar. A sugestão #74 já pedia
 - **O contador** é por item e por + de destino (`pet_gear.fails`), fica quando o item volta e zera no acerto. Por isso a média
   também vale para quem sobe sem "Não voltar". Quem forja sem a pedra da quebra perde um pouco: o item chega inteiro ao +14
   em 13% das vezes, e não 17%.
-- **A troca de pedra do lendário** continua nos 50% do +10 de antes (`REFINE_CHANCE`).
+- **A troca de pedra do lendário** continuou nos 50% do +10 de antes; desde 24/12 tem a garantia dela (a seção seguinte).
 - **Cada tentativa fica gravada** (`pet_forge`), e `scripts/bichinho_refino.py --real` compara os acertos com a chance.
+
+## A garantia da troca de pedra (24/12/2026, a sugestão #83 da caixa)
+
+- **O pedido:** um teto de azar na troca da pedra do lendário único; na 8ª tentativa, a pessoa escolhe. **O dono escolheu a
+  garantia com o gasto médio de antes**, o critério da garantia da forja.
+- **A regra** (`petgear.GEM_CHANCE`, `GEM_SURE`): a pedra encaixa 40% das vezes (eram 50%), o item conta as tentativas
+  (`pet_gear.fails["pedra"]`), e a 19ª é certa, com a pedra escolhida. Escolher zera a conta.
+- **A medida** (`scripts/bichinho_pedra.py --tabela`): a média até uma pedra escolhida fica em 20 cristais (20,0 → 19,9), 1 em
+  10 gastava 44 ou mais e agora 38, e o pior caso, que não tinha fim, é 38. O preço: a mediana sobe de 14 para 18, quem aceita
+  duas pedras passa de 10 para 12, e quem troca sem a proteção chega ao alvo em 21% das vezes (eram 29%).
+- **Por que não a 8ª:** a média cairia 43% (20 → 11,4), e 48% das buscas acabariam em escolha, contra a decisão de 05/12
+  ("é aleatório"). A escolha fica como exceção, no fim do azar (22%).
+- **A conta soma no acerto também:** o jogo não sabe qual pedra a pessoa quer. O que sobra depois de um acerto adianta a
+  próxima troca do mesmo item.
+- A análise, com o uso e o valor da pedra, em `docs/bichinho-sugestoes/83-garantia-da-pedra.md`.
 
 ## O cristal de memória não vai de presente (22/12/2026, a sugestão #80 da caixa)
 

@@ -4376,7 +4376,11 @@ def _gear_act(con: sqlite3.Connection, row: sqlite3.Row, state: dict, action: st
     if action == "desmontar" and "," in (arg or ""):  # em lote (19/11/2026, o dono): os ids separados por vírgula
         _scrap_many(con, row, state, arg, out)
         return
-    item_id, _, flag = (arg or "").partition(":")
+    item_id, separator, flag = (arg or "").partition(":")
+    if action == "trocar_pedra":
+        # Só o ID sozinho autoriza arriscar o item sem proteção. Um sufixo vazio também é erro.
+        if not item_id.isascii() or not item_id.isdecimal() or (separator and flag != "proteger" and flag not in petgear.GEMS):
+            raise ValueError("Use ID ou ID:proteger para trocar a pedra. Na tentativa certa, use ID:ELEMENTO com um código de gem.pool.")
     try:
         item = petgear.own(con, row["user_id"], int(item_id))
     except ValueError:
@@ -4418,7 +4422,7 @@ def _gear_act(con: sqlite3.Connection, row: sqlite3.Row, state: dict, action: st
         out.update(pose="happy", fx={"kind": "vestir"},
                    text=f"O cubo juntou três: {label} virou {petgear.name(new)} ({info['to_label'].lower()}), no nível {info['level']}.")
         return
-    if action == "trocar_pedra":  # a pedra do lendário (05/12/2026, a ideia do dono): "ID" ou "ID:proteger"; a pedra nova é sorteada
+    if action == "trocar_pedra":
         _gem_swap(con, row, state, item, label, flag, out)
         return
     if action == "efeito":  # trocar o efeito, por cristais: o lendário vira o outro único do tipo dele; o épico sorteia outro efeito de épico
@@ -4515,12 +4519,18 @@ def _gear_act(con: sqlite3.Connection, row: sqlite3.Row, state: dict, action: st
 
 def _gem_swap(con: sqlite3.Connection, row: sqlite3.Row, state: dict, item, label: str, flag: str, out: dict) -> None:
     """Trocar a pedra do lendário (`petgear.gem_info`; docs/bichinho-pedra-lendario.md): gasta a comida rara do elemento da
-    pedra de agora (do bichinho ativo), os cristais e as moedas, e dá certo com a chance do +10 do refino; a pedra nova sai
+    pedra de agora (do bichinho ativo), os cristais e as moedas, e dá certo `petgear.GEM_CHANCE` das vezes; a pedra nova sai
     sorteada entre as outras. Na falha, o item parte metade das vezes, a não ser com as pedras de proteção (`proteger`),
-    que seguram e se gastam só nessa tentativa."""
+    que seguram e se gastam só nessa tentativa. O item conta as tentativas, e a `petgear.GEM_SURE`ª é certa: nela a pessoa
+    escolhe a pedra (`flag` é o elemento), e a proteção não se gasta."""
     info = petgear.gem_info(item)
     if info is None:
         raise ValueError("Só o lendário único troca a pedra.")
+    sure, chosen = info["sure"], flag if flag in petgear.GEMS else None
+    if sure and chosen not in info["pool"]:  # antes de gastar qualquer coisa
+        raise ValueError(f"Esta tentativa é certa: escolha a pedra nova ({', '.join(petgear.OF_ELEMENT[e] for e in info['pool'])}).")
+    if chosen and not sure:
+        raise ValueError(f"A pedra só se escolhe na {info['sure_at']}ª tentativa, e este item está na {info['tries'] + 1}ª. Até lá, ela é sorteada.")
     guard = flag == "proteger"
     food = RARE_OF[info["food_of"]]
     items = state.setdefault("items", {})
@@ -4539,9 +4549,10 @@ def _gem_swap(con: sqlite3.Connection, row: sqlite3.Row, state: dict, item, labe
     items[food] -= info["food"]
     state["coins"] -= info["coins"]
     petgear.flow(con, row["user_id"], "moedas", -info["coins"], "trocar_pedra")
-    if petgear.ROLL() < info["chance"]:
+    petgear.count_gem(con, item, sure)
+    if sure or petgear.ROLL() < info["chance"]:
         pool = info["pool"]
-        to = pool[min(len(pool) - 1, int(petgear.ROLL() * len(pool)))]
+        to = chosen or pool[min(len(pool) - 1, int(petgear.ROLL() * len(pool)))]
         of = petgear.OF_ELEMENT[to]
         con.execute("UPDATE pet_gear SET element = ? WHERE id = ?", (to, item["id"]))
         out.update(pose="happy", fx={"kind": "vestir"}, text=f"A pedra encaixou: {label} agora tem a pedra {of}, e a ressonância vale "

@@ -610,8 +610,10 @@ item nasce no máximo em 12 vezes o nível do bichinho. A cada 40 itens de chef�
 - **Trocar a pedra (só o lendário):** a pedra é o elemento do item: ela dá os 15% a mais e liga a
   **ressonância** do único no bichinho do mesmo elemento. O único continua o mesmo. A pedra nova **sai sorteada** entre
   as outras cinco. Cada tentativa gasta 20 da comida rara do elemento da pedra **de agora** (a do bichinho
-  ativo), 2 cristais e moedas, e dá certo 50% das vezes. Na falha, o item **se parte**
+  ativo), 2 cristais e moedas, e dá certo 40% das vezes. Na falha, o item **se parte**
   50% das vezes, a não ser com **10 pedras de proteção**, gastas na tentativa.
+  O item **conta as tentativas**, dando certo ou não: a **19ª é certa**, não pede proteção, e nela **você escolhe a
+  pedra**. Escolher zera a conta.
 - **Relíquia:** cada chefão tem a sua; ela sobe até 5 estrelas com os fragmentos dele
   (300 vezes as estrelas que ela já tem por estrela).
 - **Desmontar:** vira moedas e pó (comum 1, incomum 3, raro 8, épico 20 e lendário 50 de pó pela raridade). O item refinado devolve só metade do pó do refino.
@@ -629,7 +631,7 @@ item seu que saiu para o novo entrar. Refine o que quer guardar: o item refinado
 Até 3 conjuntos salvos, para trocar tudo de uma vez (um para a defesa, outro para a Arena). Os moradores do
 rancho também vestem itens; cada item fica num bichinho só.
 
-**Pelo token:** `GET /api/pet/gear`. `/api/pet/act`: `vestir`/`tirar` (o id; `ID@MORADOR` no morador), `forjar` (`ID`, `ID:pedra`, `ID:volta` do +10 em diante, ou `ID:pedra:volta`), `elevar` (`ID` ou `ID:COMBUSTIVEL`), `cubo`, `assimilar` (`RECEPTOR:DOADOR:ATRIBUTO`), `efeito`, `trocar_pedra` (`ID` ou `ID:proteger`), `limpar_arma` (`ARMA:DOADORA`), `polir_arma` (`ARMA:ID,ID`), `estrela`, `desmontar` (`ID` ou `ID,ID,ID`), `salvar_equipamento`, `usar_equipamento`, `apagar_equipamento`.
+**Pelo token:** `GET /api/pet/gear`. `/api/pet/act`: `vestir`/`tirar` (o id; `ID@MORADOR` no morador), `forjar` (`ID`, `ID:pedra`, `ID:volta` do +10 em diante, ou `ID:pedra:volta`), `elevar` (`ID` ou `ID:COMBUSTIVEL`), `cubo`, `assimilar` (`RECEPTOR:DOADOR:ATRIBUTO`), `efeito`, `trocar_pedra` (`ID` ou `ID:proteger`; na tentativa certa, `ID:ELEMENTO` com o código de `gem.pool`. Erro de formato ou de elemento não gasta nada nem arrisca o item), `limpar_arma` (`ARMA:DOADORA`), `polir_arma` (`ARMA:ID,ID`), `estrela`, `desmontar` (`ID` ou `ID,ID,ID`), `salvar_equipamento`, `usar_equipamento`, `apagar_equipamento`.
 
 ## A feira
 

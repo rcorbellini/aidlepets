@@ -3,6 +3,7 @@ dela, sem os poderes do administrador, e para de valer na hora em que vence ou �
 
 import json
 import sqlite3
+import time
 
 import pytest
 from fastapi.testclient import TestClient
@@ -368,3 +369,39 @@ def test_failed_trip_does_not_keep_the_writer_until_garbage_collection(world, mo
     with con:
         con.execute("BEGIN IMMEDIATE")
         assert not con.execute("SELECT 1 FROM pet_defense WHERE user_id=?", (friend.id,)).fetchone()
+
+
+def test_gem_swap_typos_never_spend_count_or_break_the_item(world, monkeypatch):
+    from cardline import petgear
+
+    client, con, _, user = world
+    headers = bearer(create(client, con, user)["token"])
+    pid = petmod.hatch(con, user.id, None, "Musgo")
+    with con:
+        bag = {petmod.RARE_OF["brasa"]: 100}
+        con.execute("UPDATE pets SET state = json_set(state, '$.coins', 100000, '$.items', json(?)) WHERE id = ?", (json.dumps(bag), pid))
+        petgear.give(con, user.id, "cristal", 20)
+        petgear.give(con, user.id, "pedra", 30)
+        item = petgear.uniquify({"kind": "luvas", "shape": 0, "rarity": "lendario", "level": 50, "element": None, "seed": 3})
+        gid = petgear.add(con, user.id, item | {"element": "brasa"}, "teste", time.time())
+
+    def snapshot():
+        state = json.loads(con.execute("SELECT state FROM pets WHERE id = ?", (pid,)).fetchone()[0])
+        return state["coins"], state["items"], petgear.mats(con, user.id), dict(petgear.own(con, user.id, gid))
+
+    def swap(suffix):
+        return client.post("/api/pet/act", json={"action": "trocar_pedra", "arg": f"{gid}{suffix}"}, headers=headers)
+
+    monkeypatch.setattr(petgear, "ROLL", lambda: pytest.fail("Um argumento inválido nunca deve sortear a pedra."))
+    for tries in (0, petgear.GEM_SURE - 1):
+        with con:
+            con.execute("UPDATE pet_gear SET fails = ? WHERE id = ?", (json.dumps({"pedra": tries, "14": 3}), gid))
+        before = snapshot()
+        for suffix in (":maré", ":protegerr", ":", ":proteger:mare", ":mare ", ":MARE", ":mare" if not tries else ":brasa"):
+            response = swap(suffix)
+            assert response.status_code == 400, (suffix, response.text)
+            assert snapshot() == before
+
+    assert swap(":mare").status_code == 200
+    assert petgear.own(con, user.id, gid)["element"] == "mare"
+    assert petgear.mats(con, user.id)["pedra"] == 30
