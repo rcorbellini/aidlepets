@@ -98,7 +98,7 @@ a ação `rota_hora`) e, na de agora, as quedas e a parte da conta (`mine`).
 Na Semana do Natal (`kind` = `natal`, a semana do dia 25 de dezembro, todo ano), a agenda traz um item por dia, sem chefão. O Ladrão de Presentes aparece
 numa rodada sorteada da defesa de cada lugar a cada `natal.thief.every_min` minutos: em `GET /api/pet/defense`, ele é o item de `replay.tracks` com `kind` = `ladrao`
 (`safe`: o segundo até quando nada pega nele; `fate`: `caiu` ou `fugiu`), e `replay.thief` traz o desfecho. Pego, a conta recebe três comidas raras e um açaí ou um
-remédio quando a rodada fecha, sem ação nenhuma, com uma linha no diário. O bloco `natal` (também em `GET /api/pet`; null fora da semana) traz `gift`, a aura de presente: com `owned: false`,
+remédio quando a rodada fecha, sem ação nenhuma, com uma linha no diário; `natal.thief.caught` conta quantos a conta já pegou neste Natal. O bloco `natal` (também em `GET /api/pet`; null fora da semana) traz `gift`, a aura de presente: com `owned: false`,
 resgate de graça com a ação `estilo` e `resgatar:CHAVE`. Só no primeiro Natal (2026), `natal.arm` é uma arma à escolha, uma por conta:
 abre em `opens_at` (`open`) e vai até `ends_at`; com `taken: false`, escolha a `key` de uma das `options` e mande a ação `presente_natal`.
 O tempo bom, os ruins, o entalhe, a qualidade e o conjunto saem no sorteio, e a resposta traz a arma em `result.gift`.
@@ -289,7 +289,8 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
                                        "(`reunion_queen: true`, a fase 2) traz a mesma lista para a luta dela, com `heads` (as cabeças na ordem), `fell`, "
                                        "`present` (você estava na queda) e `egg_hatched` (ela chocou o seu ovo da Reunião). `chests[].dusted` lista "
                                        "o que virou pó com o baú de itens cheio (`name`, `rarity`, `rarity_label`, `level` e `new`). `chests[].eggs` traz o ovo "
-                                       "que veio, como em `eggs` do `GET /api/pet`, mais `hatched` (já aberto na chocadeira)."),
+                                       "que veio, como em `eggs` do `GET /api/pet`, mais `hatched` (já aberto na chocadeira). O baú do Ladrão de Presentes "
+                                       "(`kind` = `ladrao`) junta os sacos do lugar, com `n` (quantas vezes ele caiu ali)."),
     ("GET", "/api/pet/lair"): ("Chefões", "O covil", "A mecânica da semana e, de cada chefão, o grau aberto, os vencidos, a relíquia e "
                                   "os graus perto da beira com o custo e o prêmio de cada um (`part`: a parte do prêmio grande inteiro que o grau "
                                   "paga, já aplicada às quantidades e à chance do item; `relic`, `egg` e `stone`, o bônus da semana, vêm inteiros "

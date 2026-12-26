@@ -1706,12 +1706,13 @@ function petLootPile(c, x, y, list, t, open = false, narrow = false) {  // a pil
   }
   for (const [dx, dy, k, from] of narrow ? [[-8, 4, 1, 3], [9, 4, 2, 4], [0, 6, 3, 5]] : [[-16, 3, 1, 5], [17, 3, 2, 6], [0, 5, 3, 7]]) if (n >= from) petRcPut(c, PET_LOOT_ART.ouro(k), x + dx, y + dy);
 }
-const PET_LOOT_SIZE = { crate: [20, 14], pile: [46, 38], torre: [28, 37] };  // a torre estreita mostra duas arcas; o resto vira ouro no pé  // o espaço de cada um no chão (largura e altura do que é sólido, do pé para cima; o brilho pode passar)
+const PET_LOOT_SIZE = { crate: [20, 14], thief: [26, 24], pile: [46, 38], torre: [28, 37] };  // a torre estreita mostra duas arcas; o resto vira ouro no pé  // o espaço de cada um no chão (largura e altura do que é sólido, do pé para cima; o brilho pode passar)
 function petLootSpots(key, W) {  // onde ficam o caixote e a pilha: a receita da cena diz onde o chão espera por eles
   const loot = PET.layout?.key === key && PET.layout.scene?.loot;
   if (!PET_OF[key] || !loot) return null;
   const put = ([x, y], [w, h]) => ({ x: Math.round(x), y: Math.round(y), w, h });
-  return { W, crate: put(loot.crate, PET_LOOT_SIZE.crate), pile: { ...put(loot.pile, loot.narrow ? PET_LOOT_SIZE.torre : PET_LOOT_SIZE.pile), narrow: loot.narrow } };
+  const tx = loot.crate[0] + (loot.crate[0] <= loot.pile[0] ? 25 : -25);  // o baú do Ladrão de Presentes: ao lado do caixote, para dentro, onde o chão é livre (para fora, a árvore da frente o esconde no Pico e na Praça)
+  return { W, crate: put(loot.crate, PET_LOOT_SIZE.crate), thief: put([tx, loot.crate[1] + 3], PET_LOOT_SIZE.thief), pile: { ...put(loot.pile, loot.narrow ? PET_LOOT_SIZE.torre : PET_LOOT_SIZE.pile), narrow: loot.narrow } };
 }
 function petLootThings(c, d, key, W, t) {  // o caixote e a pilha de agora, na ordem da cena (pelo pé); abrindo, a abertura no lugar deles
   const L = petLootSpots(key, W), open = PET.loot?.place === key && PET.loot.t0 ? PET.loot : null, here = open ? open.was : d.mine && d.chests?.[key];
@@ -1723,6 +1724,7 @@ function petLootThings(c, d, key, W, t) {  // o caixote e a pilha de agora, na o
     const cv = PET_LOOT_ART.caixote(here.defense.fill), hop = here.defense.tier === 'lendario' && !calmMotion() && sec % 2 < .25 ? 1 : 0;
     petRcPut(c, cv, L.crate.x, L.crate.y - hop); petLootShine(c, cv, L.crate.x, L.crate.y - hop, here.defense.tier, sec, here.defense.fill ? 11 : 12, 7, !here.defense.fill);
   } });
+  if (here.thief) out.push({ y: L.thief.y, draw: () => petThiefChest(c, L.thief.x, L.thief.y, here.thief.n, sec) });
   if (here.bosses.length) out.push({ y: L.pile.y, draw: () => petLootPile(c, L.pile.x, L.pile.y, here.bosses, sec, false, L.pile.narrow) });
   return out;
 }
@@ -1730,8 +1732,8 @@ const PET_LOOT_T0 = .5;  // a antecipação: o tremor antes de abrir
 function petLootFly(got) {  // o que voa de cada baú na abertura: as comidas e os itens, o melhor por último (com o feixe dele)
   const out = [], rank = g => (PET_LOOT_TIER[g.rarity] || 0) + (petLastSlot(g.kind) ? 4 : 0);
   for (const ch of got) {
-    const from = ch.kind === 'defesa' ? 'crate' : 'pile';
-    for (const r of ch.row.filter(r => r.food).slice(0, 2)) out.push({ from, cv: petFoodCanvas(r.food), rank: -1 });
+    const mine = ch.kind === 'ladrao', from = mine ? 'thief' : ch.kind === 'defesa' ? 'crate' : 'pile';
+    for (const r of ch.row.filter(r => r.food).slice(0, mine ? 4 : 2)) out.push({ from, cv: petFoodCanvas(r.food), rank: mine ? 50 : -1 });
     for (const g of ch.gear) {
       const cv = document.createElement('canvas'), k = cv.getContext('2d'); cv.width = cv.height = 12;
       petGearPaint(k, g);
@@ -1753,15 +1755,18 @@ const petLootLen = open => PET_LOOT_T0 + .35 + open.fly.length * .22 + open.fly.
 function petLootOpening(c, L, open, u) {  // a abertura: treme e a fresta acende, o clarão, a tampa voa, as moedas num leque e as coisas uma a uma
   const here = open.was, spots = [];
   if (here.defense) spots.push(['crate', L.crate]);
+  if (here.thief) spots.push(['thief', L.thief]);
   if (here.bosses.length) spots.push(['pile', L.pile]);
   if (u < PET_LOOT_T0) {
     const k = Math.floor(u * 16), dx = u > .15 ? (k % 2 ? 1 : -1) : 0, hop = u > .4 ? 1 : 0;
     if (here.defense) { const cv = PET_LOOT_ART.caixote(here.defense.fill); petRcPut(c, cv, L.crate.x + dx, L.crate.y - hop); petLootShine(c, cv, L.crate.x + dx, L.crate.y - hop, here.defense.tier || 'raro', u, 12, 7, !here.defense.fill); }
+    if (here.thief) petThiefChest(c, L.thief.x - dx, L.thief.y - hop, here.thief.n, u);
     if (here.bosses.length) petLootPile(c, L.pile.x - dx, L.pile.y - hop, here.bosses, u, false, L.pile.narrow);
     return;
   }
   const v = u - PET_LOOT_T0;
   if (here.defense) petRcPut(c, PET_LOOT_ART.caixote(2, true), L.crate.x, L.crate.y);
+  if (here.thief) petThiefChest(c, L.thief.x, L.thief.y, here.thief.n, u, true);
   if (here.bosses.length) petLootPile(c, L.pile.x, L.pile.y, here.bosses, u, true, L.pile.narrow);
   for (const [, q] of spots) {
     const top = q.y - q.h + 4;
@@ -1782,7 +1787,7 @@ function petLootOpening(c, L, open, u) {  // a abertura: treme e a fresta acende
     at += petLootWait(it);  // o suspense antes do melhor; o cristal e o ovo lendário esperam mais
     const a = v - at; at += .22;
     if (a < 0) return;
-    const q = it.from === 'crate' ? L.crate : L.pile, side = i - (n - 1) / 2, tx = Math.max(6, Math.min(L.W - 6, q.x + side * (open.fly.some(f => f.egg) ? 15 : 12))), ty = Math.min(PET_H - 10, q.y + 6 - (Math.abs(side) < 1 ? 0 : 2));
+    const q = L[it.from], side = i - (n - 1) / 2, tx = Math.max(6, Math.min(L.W - 6, q.x + side * (open.fly.some(f => f.egg) ? 15 : 12))), ty = Math.min(PET_H - 10, q.y + 6 - (Math.abs(side) < 1 ? 0 : 2));
     const fl = .45, k = Math.min(1, a / fl), top = q.y - q.h + 4, px = q.x + (tx - q.x) * k, py = top + (ty - top) * k - Math.sin(k * Math.PI) * (it.best ? 30 : 20);
     const K = PET_LOOT_GLOW[it.tier];
     if (it.best && a > fl && K) {
@@ -1798,17 +1803,17 @@ function petLootOpening(c, L, open, u) {  // a abertura: treme e a fresta acende
   });
 }
 const petLootTop = sum => [sum.defense?.tier, ...sum.bosses.map(b => b.tier), ...(sum.bags || []).map(b => b.tier), ...(sum.prizes || []).map(b => b.tier)].sort((a, b) => (PET_LOOT_TIER[b] || 0) - (PET_LOOT_TIER[a] || 0))[0];  // o melhor brilho que tem no lugar
-const petLootSprite = (sum, top) => top ? PET_LOOT_ART.arca(top.kind) : sum.defense ? PET_LOOT_ART.caixote(sum.defense.fill)
+const petLootSprite = (sum, top) => sum.thief ? petThiefChestArt() : top ? PET_LOOT_ART.arca(top.kind) : sum.defense ? PET_LOOT_ART.caixote(sum.defense.fill)
   : sum.prizes?.length ? PET_LOOT_ART.premio(sum.prizes.some(z => z.cup)) : PET_LOOT_ART.trouxa();  // a taça (o título da Arena) ou a medalha (a liga)
 function petLootSay(sum) {  // os baús fechados de um lugar, numa frase (o pino e o cartão do mapa)
   const reu = sum.bosses.filter(b => b.kind === 'reuniao').length, n = sum.bosses.length - reu, bags = sum.bags || [], prizes = sum.prizes || [], cups = prizes.filter(z => z.cup).length, best = petLootTop(sum);
-  const parts = [...(sum.defense ? ['o caixote da defesa'] : []), ...(reu ? [reu > 1 ? `${reu} baús da Reunião` : 'o baú da Reunião'] : []), ...(n ? [plural(n, 'arca de chefão', 'arcas de chefão')] : []), ...(bags.length ? [plural(bags.length, 'trouxinha da expedição', 'trouxinhas da expedição')] : []),
+  const parts = [...(sum.thief ? [`o baú do Ladrão de Presentes${sum.thief.n > 1 ? ` (${nint(sum.thief.n)} sacos)` : ''}`] : []), ...(sum.defense ? ['o caixote da defesa'] : []), ...(reu ? [reu > 1 ? `${reu} baús da Reunião` : 'o baú da Reunião'] : []), ...(n ? [plural(n, 'arca de chefão', 'arcas de chefão')] : []), ...(bags.length ? [plural(bags.length, 'trouxinha da expedição', 'trouxinhas da expedição')] : []),
     ...(cups ? [cups > 1 ? `${cups} taças da Arena` : 'a taça da Arena'] : []), ...(prizes.length > cups ? [plural(prizes.length - cups, 'medalha da liga', 'medalhas da liga')] : [])];
   return `${petAnd(parts).replace(/^./, ch => ch.toUpperCase())} para abrir${best && best !== 'raro' ? `, com coisa ${{ epico: 'épica', lendario: 'lendária' }[best]}` : ''}`;
 }
 function petLootPinImg(sum, z = 1) {  // o baú no pino do mapa: a arca do melhor chefão ou o caixote, um pixel do desenho por pixel da tela, com o contorno na cor do brilho
-  const top = sum.bosses.length ? petLootBest(sum.bosses)[0] : null, tier = petLootTop(sum);
-  const id = `${petXmas() ? 'natal' : 'loot'}:${top ? top.kind : sum.defense ? `c${sum.defense.fill}` : sum.prizes?.length ? `premio${sum.prizes.some(z => z.cup)}` : 'trouxa'}`;
+  const top = sum.bosses.length ? petLootBest(sum.bosses)[0] : null, tier = sum.thief ? 'lendario' : petLootTop(sum);
+  const id = `${petXmas() ? 'natal' : 'loot'}:${sum.thief ? 'ladrao' : top ? top.kind : sum.defense ? `c${sum.defense.fill}` : sum.prizes?.length ? `premio${sum.prizes.some(z => z.cup)}` : 'trouxa'}`;
   if (!petPlaceUrls.has(id)) {
     const cv = document.createElement('canvas'), k = cv.getContext('2d'), sp = petLootSprite(sum, top);
     cv.width = sp.width; cv.height = sp.height; k.drawImage(sp, 0, 0);
@@ -1820,7 +1825,7 @@ function petLootPinImg(sum, z = 1) {  // o baú no pino do mapa: a arca do melho
 function petLootHit(key, W, x, y) {  // o toque caiu no caixote ou na pilha?
   const L = petLootSpots(key, W), here = S.pet?.chests?.[key];
   if (!L || !here) return false;
-  return [here.defense && L.crate, here.bosses.length && L.pile].some(q => q && Math.abs(x - q.x) < q.w / 2 + 3 && y > q.y - q.h - (q.narrow ? 14 : 6) && y < q.y + 4);
+  return [here.defense && L.crate, here.thief && L.thief, here.bosses.length && L.pile].some(q => q && Math.abs(x - q.x) < q.w / 2 + 3 && y > q.y - q.h - (q.narrow ? 14 : 6) && y < q.y + 4);
 }
 async function petLootOpen(place, chestId = null) {  // abre os baús do lugar: na cena de onde ele está, a abertura; de longe (o mapa), direto a ficha
   if (PET.loot) return;
@@ -1844,11 +1849,11 @@ function petLootDone() {  // o fim da abertura (ou o toque que pula): a ficha
 }
 function petLootImg(ch, small = false) {  // o desenho do baú na ficha, com o brilho parado (pequeno: só o baú, nas linhas de onde veio)
   const cv = document.createElement('canvas'), k = cv.getContext('2d'), bag = ch.kind === 'trouxa' || ch.kind === 'liga', arca = ch.kind !== 'defesa' && !bag, fill = (ch.levels || 0) >= 40 ? 2 : (ch.levels || 0) >= 10 ? 1 : 0;
-  const tall = small && ch.kind === 'reuniao';  // a coroa do baú da Reunião passa da linha pequena: a tela cresce para cima
+  const thief = ch.kind === 'ladrao', tall = small && ch.kind === 'reuniao';  // a coroa do baú da Reunião passa da linha pequena: a tela cresce para cima
   [cv.width, cv.height] = small ? [28, tall ? 27 : 22] : [44, 34];
-  const sp = ch.kind === 'liga' ? PET_LOOT_ART.premio(!!ch.trophies?.length) : bag ? PET_LOOT_ART.trouxa() : arca ? PET_LOOT_ART.arca(ch.kind) : PET_LOOT_ART.caixote(fill), fx = cv.width >> 1, fy = cv.height - (small ? 1 : 3);
+  const sp = thief ? petThiefChestArt() : ch.kind === 'liga' ? PET_LOOT_ART.premio(!!ch.trophies?.length) : bag ? PET_LOOT_ART.trouxa() : arca ? PET_LOOT_ART.arca(ch.kind) : PET_LOOT_ART.caixote(fill), fx = cv.width >> 1, fy = cv.height - (small ? 1 : 3);
   petRcPut(k, sp, fx, fy);
-  if (!small) petLootShine(k, sp, fx, fy, ch.tier, .7, ch.kind === 'liga' ? (ch.trophies?.length ? 5 : 9) : bag ? 9 : arca ? sp.height - 12 : 12, ch.kind === 'liga' ? 5 : bag ? 6 : arca ? 8 : 7, !bag && (arca || !fill));  // a taça brilha da boca
+  if (!small) petLootShine(k, sp, fx, fy, thief ? null : ch.tier, .7, ch.kind === 'liga' ? (ch.trophies?.length ? 5 : 9) : bag ? 9 : arca ? sp.height - 12 : 12, ch.kind === 'liga' ? 5 : bag ? 6 : arca ? 8 : 7, !bag && (arca || !fill));  // a taça brilha da boca
   return `<img class="petlootimg${small ? ' small' : ''}${tall ? ' tall' : ''}" src="${cv.toDataURL()}" alt="" width="${cv.width * 2}" height="${cv.height * 2}">`;
 }
 // o que virou pó com o baú de itens cheio (a sugestão #49 da caixa): o item que chegou, ou o guardado que saiu para ele entrar
@@ -1978,6 +1983,10 @@ function petLootSheet(place, got, selected = null) {  // a ficha do que entrou: 
     let head, story = '';
     if (ch.ruptura) {
       head = ['Baú da Grande Ruptura', `${ch.ruptura.won ? 'Vitória completa' : 'Vitória parcial'} · ${ch.ruptura.rank}º lugar`];
+    } else if (ch.kind === 'ladrao') {
+      head = ['Baú do Ladrão de Presentes', `${where} · ${ch.n > 1 ? 'o último, ' : ''}${petLootWhen(ch.until)}`];
+      const caught = S.pet?.natal?.thief?.caught;
+      story = `<div class="pettriphead"><b>${ch.n > 1 ? `Pego ${nint(ch.n)} vezes aqui` : 'Pego aqui'}</b><small>${esc(`${plural(ch.n, 'saco', 'sacos')} de presentes${caught ? ` · ${nint(caught)} neste Natal, em todos os lugares` : ''}`)}</small></div>`;
     } else if (ch.kind === 'defesa') {
       head = ['Caixote da defesa', `${where} · desde ${petLootWhen(ch.at)} (${petLootSpan(ch.until - ch.at)})`];
       if (ch.levels) story = `<div class="pettriphead"><b>${ch.levels > 1 ? `Do nível ${nint(ch.from)} ao ${nint(ch.to)}` : `O nível ${nint(ch.to)}`}</b><small>${esc([plural(ch.levels, 'nível', 'níveis'),
@@ -2009,10 +2018,11 @@ function petLootSheet(place, got, selected = null) {  // a ficha do que entrou: 
       story = `<div class="pettriphead"><b>Sua participação: ${pct}%</b><small>${esc([`${nint(ch.place_rank)}º de ${nint(ch.of)}`, ...(ch.combos ? [plural(ch.combos, 'combo', 'combos')] : []), ...(ch.repeat ? ['o grau já tinha saído na semana'] : []), ...(ch.cut ? [`${Math.round(ch.cut * 100)}% do prêmio pela sua participação`] : [])].join(' · '))}</small></div>
         <span class="petstatbar" role="meter" aria-label="Sua participação" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></span>`;
     }
-    return `<section class="petloot${petRar(ch.tier || 'comum')}"><div class="petloothead">${petLootImg(ch)}<span class="petoptname"><b>${esc(head[0])}</b><small>${esc(head[1])}</small></span></div>
+    return `<section class="petloot${petRar(ch.tier || 'comum')}${ch.kind === 'ladrao' ? ' petlootthief' : ''}"><div class="petloothead">${petLootImg(ch)}<span class="petoptname"><b>${esc(head[0])}</b><small>${esc(head[1])}</small></span></div>
       ${story}${row(ch)}${gear(ch)}${notes(ch)}${crystal(ch)}${eggBlock(ch)}</section>`;
   };
-  const total = () => {  // o que entrou nos baús todos, somado: a fileira, o equipamento (o melhor por último) e o resto
+  const thieves = got.filter(ch => ch.kind === 'ladrao'), rest = got.filter(ch => ch.kind !== 'ladrao');  // o do Ladrão de Presentes tem o bloco dele, em cima, fora da soma
+  const total = got => {  // o que entrou nos baús todos, somado: a fileira, o equipamento (o melhor por último) e o resto
     const sum = new Map();
     for (const r of got.flatMap(ch => ch.row)) { const id = `${r.icon || ''}:${r.food || ''}:${r.label}`; sum.set(id, { ...r, n: (sum.get(id)?.n || 0) + r.n }); }
     const order = ['comum', 'incomum', 'raro', 'epico', 'lendario'], rk = g => order.indexOf(g.rarity) + (petLastSlot(g.kind) ? 9 : 0);
@@ -2032,9 +2042,9 @@ function petLootSheet(place, got, selected = null) {  // a ficha do que entrou: 
   const dlg = $('#dlg'), body = $('#dlgbody');
   body.innerHTML = `<div class="editcard petlootcard">
     <button class="iconbtn close" type="button" data-close aria-label="Fechar">✕</button>
-    <h2>${esc(league ? (cup ? 'A taça da Arena' : got.length > 1 ? 'As medalhas da liga' : 'A medalha da liga') : bags ? `${got.length > 1 ? 'As trouxinhas' : 'A trouxinha'}` : `${got.length > 1 ? 'Os baús' : got[0]?.kind === 'defesa' ? 'O caixote' : 'O espólio'} ${PET_OF[place] || ''}`.trim())}</h2>
+    <h2>${esc(thieves.length && !rest.length ? 'O baú do ladrão' : league ? (cup ? 'A taça da Arena' : got.length > 1 ? 'As medalhas da liga' : 'A medalha da liga') : bags ? `${got.length > 1 ? 'As trouxinhas' : 'A trouxinha'}` : `${got.length > 1 ? 'Os baús' : got[0]?.kind === 'defesa' ? 'O caixote' : 'O espólio'} ${PET_OF[place] || ''}`.trim())}</h2>
     <p class="kvnote">${league ? `A liga paga os pontos de cada dia (a Arena e os duelos) na manhã seguinte. Já está no seu bolso: ${cup ? 'a taça' : 'a medalha'} só guarda para você ver.` : bags ? 'Já está no seu bolso desde a volta. A trouxinha só guarda para você ver.' : 'Já está no seu bolso desde que entrou. O baú só guarda para você ver.'}</p>
-    ${got.length > 1 ? total() : got.map(block).join('') || '<p class="kvnote">O baú já estava vazio.</p>'}
+    ${thieves.map(block).join('')}${rest.length > 1 ? total(rest) : rest.map(block).join('') || (thieves.length ? '' : '<p class="kvnote">O baú já estava vazio.</p>')}
     ${loose.length ? `<p class="kvnote petlootscrapnote" role="alert" hidden></p>` : ''}
     ${got.some(c => c.queen) && S.pet?.pet?.queen_result ? '<div class="actions"><button type="button" class="btn ghost" data-pet-loot-queen>Ver o desfecho da Rainha</button></div>' : ''}
     ${got.some(c => c.egg) && S.pet?.eggs ? '<div class="actions"><button type="button" class="btn" data-pet-loot-hatch>Abrir na chocadeira</button></div>' : ''}
@@ -10071,8 +10081,11 @@ async function loadDefense(force = false) {  // a rodada de agora (e o que rende
       && (d.boss?.starts_at !== boss?.starts_at || d.boss?.down !== boss?.down);
     if (bossChanged || (d && p && d.place !== p.scene.place) || (prev && d && (prev.best !== d.best || prev.level !== d.level))) loadPet(true);
     if (d?.away) {  // o que rendeu enquanto a pessoa estava fora está no caixote do lugar: o balão aponta para ele, e a página relê o bichinho para desenhá-lo
+      const had = S.pet?.chests?.[d.place]?.thief?.n || 0;
       Object.assign(PET, { say: 'A defesa juntou mais coisa no caixote. Toque nele para ver o que entrou.', sayAt: Date.now() });
-      loadPet(true);
+      loadPet(true).then(() => {  // o Ladrão de Presentes caiu: o balão aponta para o baú dele
+        if ((S.pet?.chests?.[d.place]?.thief?.n || 0) > had) { Object.assign(PET, { say: 'Vocês pegaram o Ladrão de Presentes! O baú verde é dele: toque para abrir.', sayAt: Date.now() }); renderPet(); }
+      });
     }
   } catch (e) { S.def = { error: e.message }; PET.def = null; }
   PET.defBusy = false;

@@ -849,7 +849,7 @@ def _close_waves(con: sqlite3.Connection, F: dict, row: sqlite3.Row, a: dict, re
 
 
 def _thief(con: sqlite3.Connection, row: sqlite3.Row, state: dict, d: dict, place: str, ts: float, caught: bool) -> None:
-    """O Ladrão de Presentes passou na rodada: pego, o saco dele entra no bolso e no caixote do lugar. O diário conta os dois casos."""
+    """O Ladrão de Presentes passou na rodada: pego, o saco dele entra no bolso e no baú dele, no chão do lugar. O diário conta os dois casos."""
     where = petdefense.IN[place]
     if not caught:
         pet._event(con, row, "gear", f"O {petnatal.THIEF} apareceu {where} e fugiu com o saco. Ele volta.", ts)
@@ -859,7 +859,8 @@ def _thief(con: sqlite3.Connection, row: sqlite3.Row, state: dict, d: dict, plac
     for key, n in gift.items():
         state["items"][key] = state["items"].get(key, 0) + n
         away["items"][key] = away["items"].get(key, 0) + n
-    petchest.defense(con, row["user_id"], place, ts, items=gift)
+    petchest.thief(con, row["user_id"], place, ts, gift)
+    petnatal.thief_catch(con, row["user_id"], ts)
     pet._event(con, row, "gear", f"O {petnatal.THIEF} apareceu {where} e foi pego! O saco dele tinha {pet._names([f"{n}× {pet.ITEMS[k]['label'].lower()}" for k, n in gift.items()])}.", ts)
 
 
