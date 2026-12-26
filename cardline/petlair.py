@@ -509,13 +509,13 @@ def _summon(con: sqlite3.Connection, user: auth.User, row: sqlite3.Row, state: d
     if r["week"] != wk:
         r.update(week=wk, won=[])
     best = _best_defeated(con, user.id, place, r["best"], now)
-    if only_new and tier <= best:  # a guarda do #86: nada sai da sacola, como a prévia velha do Berrante
-        raise pet.Limit(f"O grau {roman(tier)} já foi vencido (seu melhor é o {roman(best)}): com `only_new`, nada foi "
-                        f"gasto. Chame o grau {roman(best + 1)} para subir, ou repita sem a guarda pagando a comida inteira.")
     if tier > best + JUMP:  # o salto vai até `JUMP` graus acima do melhor
         raise pet.Limit(f"O salto vai até {JUMP} graus acima do seu melhor: até o grau {roman(best + JUMP)}.")
     if tier < 1:
         raise pet.Limit(f"Vença o grau {roman(max(1, best))} antes.")
+    if only_new and tier <= best:
+        raise pet.Limit(f"O grau {roman(tier)} já foi vencido. Seu melhor é o {roman(best)}. Nenhuma comida foi gasta. "
+                        f"Chame o grau {roman(best + 1)} para subir ou omita only_new para repetir pelo custo inteiro.")
     up = petdefense.called_at(con, place, now)
     # Outro chamado pode ter gravado primeiro usando um horário posterior ao desta requisição.
     overlapping = con.execute("SELECT 1 FROM pet_bosses WHERE place = ? AND owner IS NOT NULL AND tier > 0"
