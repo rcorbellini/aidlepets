@@ -1,185 +1,51 @@
-"""Monta os atlas do Inseto de Folha a partir dos 24 corpos aprovados, com o pé na mesma origem."""
+"""Monta os atlas do Jougofix. Rode na raiz com uv run python -m scripts.bichinho_jougofix."""
 
 import argparse
 import json
-import math
 from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-from scripts.bichinho_jougofix_pixel import body
+from scripts.bichinho_jougofix_pixel import PALETTES, render
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / "cardline/web/pets/jougofix"
-ELEMENTS = ("folha", "brasa", "mare", "rocha", "raio", "sombra")
+ELEMENTS = ("folha", *PALETTES)
 STAGES = ("child", "young", "adult", "veteran")
-PIXEL = (4, 6, 8, 8)
-SKIN = ("#073f45", "#087575", "#119995", "#21c4ac", "#6de5c5")
-SIZE = 384
-GROUND = (192, 365)
-
-# Cada batida desloca o apoio e gira o tronco. A textura das patas tem seu próprio ciclo.
-# (deslocamento horizontal, vertical, rotação em graus)
-REST = ((0, 0, 0),) * 4
-STANCES = {
-    "idle": REST,
-    "walk": ((0, 0, 0), (1, -2, 1), (0, 0, 0), (-1, -2, -1)),
-    "run": ((0, 0, -2), (5, -5, 2), (2, -1, 1), (-2, -5, -1)),
-    "attack": ((0, 0, 0), (-8, 0, -5), (15, -5, 6), (0, 0, 0)),
-    "critical": ((0, 0, 0), (-12, 0, -8), (22, -8, 10), (0, 0, 0)),
-    "power": ((0, 0, 0), (-9, 0, -9), (10, -12, 4), (0, 0, 0)),
-    "hurt": ((0, 0, 0), (-11, -5, -7), (-5, -2, -3), (0, 0, 0)),
-    "dodge": ((0, 0, 0), (-13, -4, -5), (-19, -6, -6), (0, 0, 0)),
-    "guard": ((0, 0, 0), (-2, 0, 2), (-4, 0, 4), (-4, 0, 4)),
-    "sleep": ((0, 0, 1), (0, 0, 2), (0, 0, 2), (0, 0, 1)),
-    "watch": ((0, 0, 0), (0, 0, -2), (0, 0, -3), (0, 0, 0)),
-    "blink": REST,
-    "eat": ((0, 0, 0), (1, 0, 4), (3, 0, 5), (0, 0, 0)),
-    "drink": ((0, 0, 0), (1, 0, 5), (4, 0, 12), (0, 0, 0)),
-    "pick": ((0, 0, 0), (-2, -2, -4), (6, -9, -10), (0, 0, 0)),
-    "happy": ((0, 0, 0), (-1, -5, -3), (2, -10, 1), (0, 0, 0)),
-    "victory": ((0, 0, 0), (-2, -4, -4), (2, -13, -5), (0, 0, 0)),
-    "angry": ((0, 0, 0), (-3, 0, -2), (2, -2, 3), (0, 0, 0)),
-    "sad": ((0, 0, 0), (0, 0, 3), (1, 0, 5), (1, 0, 5)),
-    "defeat": ((0, 0, 0), (-4, -3, -5), (-6, 0, -11), (-7, 1, -15)),
+CLIPS = {
+    "idle": (8, 150),
+    "walk": (8, 100),
+    "run": (8, 72),
+    "attack": (12, 95),
+    "critical": (12, 85),
+    "power": (12, 104),
+    "hurt": (5, 82),
+    "dodge": (8, 78),
+    "eat": (8, 115),
+    "drink": (8, 125),
+    "pick": (8, 125),
+    "sleep": (6, 240),
+    "blink": (4, 72),
+    "victory": (10, 110),
+    "defeat": (8, 130),
+    "guard": (6, 132),
+    "watch": (6, 142),
+    "happy": (8, 110),
+    "angry": (6, 110),
+    "sad": (6, 145),
 }
-LOOPS = {"idle", "walk", "run", "sleep", "watch", "eat", "blink", "happy", "angry"}
-DURATIONS = {
-    "idle": 190,
-    "blink": 90,
-    "walk": 140,
-    "run": 85,
-    "sleep": 260,
-    "pick": 160,
-    "drink": 180,
+LOOPS = {
+    "idle",
+    "walk",
+    "run",
+    "eat",
+    "sleep",
+    "guard",
+    "watch",
+    "happy",
+    "angry",
+    "sad",
 }
-
-
-# Os atlas repetidos compartilham a mesma imagem. A postura e o tempo vêm da ação.
-TRACK = {
-    "run": "walk",
-    "dodge": "walk",
-    "critical": "attack",
-    "drink": "eat",
-    "hurt": "blink",
-    "defeat": "sleep",
-    "happy": "cheer",
-    "victory": "cheer",
-    "watch": "idle",
-    "angry": "guard",
-    "sad": "sleep",
-}
-
-
-def articulation(track, i):
-    """O movimento interno na grade é o mesmo que guia os encaixes da cena."""
-    if track == "walk":
-        return dict(stride=(0, 2, 0, -2)[i], flare=(0, 1, 0, -1)[i], breath=i % 2)
-    if track == "attack":
-        return dict(
-            breath=(0, -2, 1, 0)[i],
-            charge=(0, 1, 2, 0)[i],
-            flare=(0, -2, 2, 1)[i],
-            reach=(0, -2, 2, 0)[i],
-            mood="fierce" if i in (1, 2) else "",
-        )
-    if track == "power":
-        return dict(
-            breath=(0, -1, 1, 0)[i],
-            charge=(0, 2, 3, 1)[i],
-            flare=(0, 1, 2, -1)[i],
-            closed=i == 1,
-        )
-    if track == "pick":
-        return dict(
-            reach=(0, 1, 3, 0)[i], flare=(0, -1, 1, 0)[i], breath=(0, 0, 1, 0)[i]
-        )
-    if track == "blink":
-        return dict(closed=i == 1, breath=(0, 0, 1, 0)[i])
-    if track == "eat":
-        return dict(
-            mood="bite" if i in (1, 2) else "", breath=(0, -1, -2, 0)[i], closed=i == 2
-        )
-    if track == "guard":
-        return dict(breath=(0, -1, -2, -2)[i], mood="fierce", flare=(0, 0, -1, -2)[i])
-    if track == "cheer":
-        return dict(
-            breath=(0, 1, 1, 0)[i],
-            flare=(0, 1, 2, 0)[i],
-            closed=i in (1, 2),
-            reach=(0, 1, 2, 0)[i],
-        )
-    if track == "sleep":
-        return dict(closed=True, breath=(-2, -2, -1, -1)[i], flare=(0, 1, 1, 0)[i])
-    return dict(breath=(0, 0, 1, 1)[i], flare=(0, 1, 0, -1)[i])
-
-
-def textures(row, folder, element):
-    """Conserva o enquadramento da prancha e pinta a animação na grade dos contornos."""
-    rest = body(row, element).getbbox()
-    # A caixa em repouso permanece fixa; o passo pode passar da borda dela.
-    # O pixel quadrado do mestre ocupa um bloco inteiro no atlas.
-    # Adulto e veterano chegam a um pixel por célula no retrato de 48 px.
-    sx = sy = PIXEL[row]
-    for track in sorted({TRACK.get(pose, pose) for pose in STANCES}):
-        atlas = Image.new("RGBA", (SIZE * 4, SIZE))
-        for i in range(4):
-            source = body(row, element, **articulation(track, i))
-            box = source.getbbox()
-            left = round(GROUND[0] + (box[0] - (rest[0] + rest[2]) / 2) * sx)
-            top = round(GROUND[1] + (box[1] - rest[3]) * sy)
-            right = round(GROUND[0] + (box[2] - (rest[0] + rest[2]) / 2) * sx)
-            bottom = round(GROUND[1] + (box[3] - rest[3]) * sy)
-            if not (0 < left < right < SIZE and 0 < top < bottom < SIZE):
-                raise ValueError(
-                    f"Reveja o recorte do Jougofix em {row}, {element}, {track}, quadro {i}."
-                )
-            frame = source.crop(box).resize(
-                (right - left, bottom - top), Image.Resampling.NEAREST
-            )
-            atlas.alpha_composite(frame, (SIZE * i + left, top))
-        atlas.save(folder / f"{track}-{element}.webp", lossless=True, method=4)
-    return rest
-
-
-def frame(row, bounds, pose, stance, i):
-    x0, y0, x1, y1 = bounds
-    scale = PIXEL[row]
-    w, h = (x1 - x0) * scale, (y1 - y0) * scale
-    movement = articulation(TRACK.get(pose, pose), i)
-    breath, reach = movement.get("breath", 0), movement.get("reach", 0)
-    dx, dy, degrees = stance
-    angle = math.radians(degrees)
-    cosine, sine = math.cos(angle), math.sin(angle)
-
-    def at(x, y):
-        return [
-            round(192 + dx + x * cosine - y * sine),
-            round(365 + dy + x * sine + y * cosine),
-        ]
-
-    # O centro da textura muda com o leque. A boca e a luz nascem nas células
-    # desenhadas e passam pela mesma rotação do casco.
-    def pixel(x, y):
-        return at((x + 0.5 - (x0 + x1) / 2) * scale, (y + 0.5 - y1) * scale)
-
-    face = pixel(32, 30 - breath)
-    mouth = pixel(34, 34 - breath)
-    front = pixel(39 + reach, 40 - max(0, reach))
-    anchors = {
-        "root": {"x": 192 + dx, "y": 365 + dy, "rotation": degrees},
-        "head": face,
-        "eyes": face,
-        "torso": at(0, -w * 0.34),
-        "handLeft": at(w * 0.09, -w * 0.06),
-        "handRight": front,
-        "mouth": mouth,
-        "projectile": pixel((21, 20, 19, 19)[row], (18, 14, 9, 9)[row] - breath),
-        "card": at(-w * 0.31, -h * 0.95),
-        "mantle": dict(zip(("x", "y"), at(-w * 0.22, -w * 0.44)), rotation=degrees),
-        "contact": front if pose == "pick" else mouth,
-    }
-    return {"anchors": anchors}
 
 
 def rare_layers(folder):
@@ -259,90 +125,108 @@ def rare_layers(folder):
     return result
 
 
-def manifest(folder, stage, row, sizes):
-    def source(track):
-        return {
-            "src": f"{track}-folha.webp",
-            "elementSources": {e: f"{track}-{e}.webp" for e in ELEMENTS[1:]},
-        }
+def source(pose):
+    return {
+        "src": f"{pose}-folha.webp",
+        "elementSources": {e: f"{pose}-{e}.webp" for e in PALETTES},
+    }
 
-    base = dict(
-        id="base",
-        op="RECOLOR",
-        region="skin",
-        z=40,
-        anchor="root",
-        x=-192,
-        y=-365,
-        atlas=True,
-        **source("idle"),
-    )
-    # O emblema de Folha usa as mesmas medidas de scripts/bichinho_emblemas.py.
-    suffix = ("-child", "-young", "", "")[row]
-    card = {
-        "id": "card",
-        "src": ("../" if stage == "adult" else "../../")
-        + f"emblemas/folha{suffix}.png",
-        "z": 60,
-        "op": "ADD",
-        "anchor": "card",
-        "x": (-65, -78, -89, -89)[row],
-        "y": (-55, -55, -47, -47)[row],
-        "when": {"card": True},
-    }
-    animations = {}
-    for pose, beats in STANCES.items():
-        data = []
-        for i, beat in enumerate(beats):
-            entry = frame(row, sizes["folha"], pose, beat, i)
-            # As silhuetas têm larguras e alturas próprias, inclusive a nadadeira alta de Maré.
-            entry["anchorOverrides"] = {
-                e: frame(row, sizes[e], pose, beat, i)["anchors"] for e in ELEMENTS[1:]
-            }
-            data.append(entry)
-        seq = {
-            "frames": [0, 1, 2, 3],
-            "loop": pose in LOOPS,
-            "frameDurationMs": DURATIONS.get(pose, 125),
-            "frameData": data,
-        }
-        track = TRACK.get(pose, pose)
-        if track != "idle":
-            seq["overrides"] = {"base": source(track)}
-        if pose in {"attack", "critical", "power"}:
-            seq["releaseFrame"] = 2
-        if pose in {"drink", "pick"}:
-            seq["contactFrame"] = 2
-        animations[pose] = seq
-    plan = {
-        "version": 1,
-        "species": "jougofix",
-        "stage": stage,
-        "frameSize": SIZE,
-        "origin": list(GROUND),
-        "frameCount": 4,
-        "atlasColumns": 4,
-        "frameDurationMs": 125,
-        "showEquipment": False,
-        "sceneScale": 1.15,
-        "portraitPad": 0,
-        "skinColors": [[c] for c in SKIN],
-        "layers": [base, card]
-        + (rare_layers(folder) if stage in ("adult", "veteran") else []),
-        "animations": animations,
-        "frames": animations["idle"]["frameData"],
-    }
-    (folder / "manifest.json").write_text(
-        json.dumps(plan, separators=(",", ":")) + "\n"
-    )
+
+def atlas(folder, row, pose, element, count):
+    sheet = Image.new("RGBA", (1536, 384 * ((count + 3) // 4)))
+    frames = []
+    for i in range(count):
+        image, points = render(row, element, pose, i, count)
+        left, top, right, bottom = image.getbbox()
+        if left == 0 or right == 128 or top == 0 or bottom > 127:
+            raise ValueError((row, pose, element, i, image.getbbox()))
+        # A grade de 128 vira a de 384. Duas linhas alinham a sola em 365.
+        sheet.paste(
+            image.resize((384, 384), Image.Resampling.NEAREST),
+            (384 * (i % 4), 384 * (i // 4) + 2),
+        )
+        anchors = {name: [u * 3, v * 3 + 2] for name, (u, v) in points.items()}
+        anchors["root"] = [192, 365]
+        frames.append({"anchors": anchors})
+    sheet.save(folder / f"{pose}-{element}.webp", lossless=True, method=3)
+    return frames
 
 
 def build(target):
     for row, stage in enumerate(STAGES):
         folder = target if stage == "adult" else target / stage
         folder.mkdir(parents=True, exist_ok=True)
-        sizes = {element: textures(row, folder, element) for element in ELEMENTS}
-        manifest(folder, stage, row, sizes)
+        suffix = ("-child", "-young", "", "")[row]
+        layers = [
+            dict(
+                id="base",
+                op="RECOLOR",
+                region="skin",
+                z=40,
+                anchor="root",
+                x=-192,
+                y=-365,
+                atlas=True,
+                **source("idle"),
+            ),
+            dict(
+                id="card",
+                src=("../" if stage == "adult" else "../../")
+                + f"emblemas/folha{suffix}.png",
+                z=60,
+                op="ADD",
+                anchor="card",
+                x=(-65, -78, -89, -89)[row],
+                y=(-55, -55, -47, -47)[row],
+                when={"card": True},
+            ),
+        ]
+        if row >= 2:
+            layers.extend(rare_layers(folder))
+        animations = {}
+        for pose, (count, ms) in CLIPS.items():
+            frames = atlas(folder, row, pose, "folha", count)
+            for element in PALETTES:
+                atlas(folder, row, pose, element, count)
+            seq = dict(
+                frames=list(range(count)),
+                loop=pose in LOOPS,
+                frameDurationMs=ms,
+                frameData=frames,
+            )
+            if pose != "idle":
+                seq["overrides"] = {"base": source(pose)}
+            if pose in ("attack", "critical", "power"):
+                seq["releaseFrame"] = 6
+            if pose in ("pick", "drink"):
+                seq["contactFrame"] = 4
+            animations[pose] = seq
+        plan = dict(
+            version=1,
+            species="jougofix",
+            stage=stage,
+            frameSize=384,
+            origin=[192, 365],
+            frameCount=8,
+            atlasColumns=4,
+            frameDurationMs=150,
+            showEquipment=False,
+            sceneScale=4 / 3,
+            smoothReduction=True,
+            skinColors=[
+                ["#03495a", "#075461"],
+                ["#086b6c", "#088382"],
+                ["#23b7a1"],
+                ["#40d085"],
+                ["#7ef9ce"],
+            ],
+            layers=layers,
+            animations=animations,
+            frames=animations["idle"]["frameData"],
+        )
+        (folder / "manifest.json").write_text(
+            json.dumps(plan, separators=(",", ":")) + "\n"
+        )
 
 
 if __name__ == "__main__":

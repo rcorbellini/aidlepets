@@ -6,7 +6,13 @@ Antes da arte, leia o [guia de produção da Asset Factory](https://github.com/r
 
 Pixel art naturalista de fantasia em 16 bits. Câmera ortográfica em três quartos, luz quente do alto à esquerda, oclusão fria sob as junções. Na escala da cena, o olho e a silhueta precisam sobreviver antes das texturas. Construa planos em grupos de pixels, contorno escuro em sombra e trechos de borda colorida na luz. Use uma anatomia que explique a locomoção e a saída do poder.
 
-No Jougofix, mantenha casco turquesa, gema e antenas. Na próxima pintura, quebre as linhas de ouro contínuas, separe as patas distantes pela sombra, arredonde os élitros com dois planos iluminados e abra espaço em torno do olho. A gema recebe o contraste máximo durante a carga. Compare ao lado do Brotinho no rancho e sem efeitos. A revisão de movimentos do PR 74 ainda usa o desenho de placas e quatro quadros por ação.
+## Jougofix
+
+O [adulto de Folha](cenas/jougofix/adulto.png) é o estudo do viajante aprovado em 26/12/2026. A pintura nasceu no FLUX.2 Klein 4B local (Apache 2.0) com a referência do Bosque do jogo. Os olhos, os brotos das antenas e as patas tiveram acabamento à mão na grade. Preserve os pixels do primeiro quadro. O lenço de cobre cobre a boca. A expressão vem dos olhos âmbar, das pálpebras e da inclinação da cabeça.
+
+Rode `uv run python -m scripts.bichinho_jougofix` na raiz. O gerador [recorta e articula](../scripts/bichinho_jougofix_pixel.py) cauda, três juntas e três pés visíveis, dois braços, duas antenas, elmo e rosto, gema, folhas e corpo. A pata do meio se alterna com as outras duas. Os pés ficam no chão enquanto a junta absorve o peso. A cabeça, a gema, as folhas e as antenas mudam de proporção com a idade. O veterano ganha mechas claras. O leque da afinidade fica atrás da gema e não muda a saída do poder. A tinta atua nas placas turquesa e o lendário guarda o emblema de Folha.
+
+Cada uma das quatro pastas tem 20 ações de 157 quadros no total, nas seis aparências. A origem é [192, 365]. Um pixel do desenho ocupa 3 × 3 pixels na célula de 384. A cena em dobro mostra o adulto com 52 px de largura. A opção `smoothReduction` protege a leitura das antenas e das patas. Compare a [prancha das 24 aparências](cenas/jougofix/familia.png) e [os movimentos](cenas/jougofix/acoes.gif) com a pintura. O relógio usa os dois sentidos de repouso e o sono, como as outras espécies.
 
 ## Mínimos para uma família nova
 
@@ -19,5 +25,5 @@ No Jougofix, mantenha casco turquesa, gema e antenas. Na próxima pintura, quebr
 
 1. Em `cardline/petart.py`, confira o corpo, a fase e os dois elementos. Consulte `MODULAR_SPECIES` e `NURSERY`. Preserve a arte anterior quando faltar uma fase. O nome do pet não seleciona o modelo.
 2. Copie só a pasta da família para `cardline/web/pets`. Confira os caminhos relativos, incluindo os emblemas, o atlas de cada ação e as variantes de `elementSources` ou camadas com `when.element2`. Teste `affinityColors` com tinta, brilho e efeitos desativados. Uma textura em falta pode impedir a pose inteira de aparecer.
-3. Confira a grade de 48 px, o atlas de 384 px por célula em quatro colunas, o apoio em [192, 365] e o espelho. Em `petlayers.js`, valide a mão ou boca em `contactFrame` e a origem da magia em `releaseFrame`. Use 4 e 6 respectivamente no padrão novo. No Jougofix atual, ambos são 2. A animação não determina o dano.
+3. Confira a grade de 48 px, o atlas de 384 px por célula em quatro colunas, o apoio em [192, 365] e o espelho. Em `petlayers.js`, valide a mão ou boca em `contactFrame` e a origem da magia em `releaseFrame`. Use 4 e 6 respectivamente no padrão novo. O Jougofix usa a pata distante na colheita, o punho próximo no ataque e no crítico e a gema no poder. A animação não determina o dano.
 4. Rode `uv run -q pytest -q tests/test_petlayers.py`. Confira o retrato e o movimento no rancho e no combate em 320, 390 e 1200 px, temas claro e escuro. Teste o toque em aparelho real quando disponível. Guarde pranchas, clipes e limites no PR. Siga a pipeline do AIdlePets para a publicação.

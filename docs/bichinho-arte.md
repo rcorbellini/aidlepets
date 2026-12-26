@@ -2727,7 +2727,8 @@ Na Defesa e na Arena, o bichinho vira para o alvo registrado na reprise desde a 
 
 O casco turquesa, a viseira dourada e a gema dorsal identificam a família do Jougofix. A afinidade ocupa o dorso e deixa os olhos visíveis. No veterano de Maré, a nadadeira azul e as mechas claras precisam continuar legíveis na escala do rancho. [Referência das idades e afinidades](bichinho-lore/bichinhos/inseto-de-folha.md)
 
-A miniatura do Jougofix é conferida ao lado de Taku, Bibi e Dante em 48 px. O desenho de cada idade nasce numa grade pequena com pixels quadrados. No adulto e no veterano, cada célula ocupa 8 × 8 px do atlas e volta a um pixel no retrato. O cristal tem poucas faces e a borda dourada da viseira continua inteira na redução.
+O [Jougofix viajante](pets-producao.md#jougofix) tem lenço de cobre, olhos com branco aparente, antenas grossas com botões e patas com dois dedos dourados. O adulto tem 104 px de largura no mestre, 312 no atlas e 52 na cena em dobro. Confira a miniatura em 24 e 48 px e o apoio no movimento.
+
 
 ### Corrupção da Grande Ruptura
 
@@ -2757,6 +2758,6 @@ A [muda da Asset Factory](https://github.com/rcorbellini/asset-factory-aidlepets
 
 A coluna do elemento principal mostra a forma pura. As demais mostram a segunda afinidade. As pranchas da fábrica ficam em [examples/afinidades](https://github.com/rcorbellini/asset-factory-aidlepets/tree/main/examples/afinidades). Mino, Breu e Brotinho compartilham os atlas entre idades, com escala de 68% para filhote e 84% para jovem. Adultos e veteranos usam a escala inteira. As camadas de crescimento acompanham o rosto e continuam visíveis com a tinta do bichinho.
 
-Jougofix tem quatro idades e seis desenhos de casco por idade. O friso e a faceta refletem a afinidade. O leque e as antenas acompanham as patas, o poder carrega a gema e a pata da frente colhe o fruto. Rode `uv run python scripts/bichinho_jougofix.py` para refazer os atlas. O primeiro quadro em repouso preserva o mestre em pixels.
+Jougofix tem quatro idades e seis desenhos de casco por idade. A forma e as cores do leque mostram a afinidade. O leque e as antenas acompanham as patas, o poder carrega a gema e a pata da frente colhe o fruto. Rode `uv run python -m scripts.bichinho_jougofix` para refazer os atlas. O primeiro quadro em repouso preserva o mestre em pixels.
 
 Samambaia é a raposinha filhote de Folha. Tem as patas escondidas entre os fetos e uma fronde enrolada na cauda. Luar é o fantasma filhote de Sombra. Ele flutua com dois pavios e uma cauda curva. A cauda muda de forma a cada afinidade nos dois. As demais idades desses dois corpos seguem com o desenho procedural. Na Asset Factory, rode `uv run python nursery.py DESTINO` com a pasta de espécies como destino.

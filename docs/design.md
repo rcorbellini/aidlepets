@@ -1249,7 +1249,8 @@ aqui fica a história de cada tela.
   escala vem do app.js em variáveis (`--z1`, `--z2`, `--z3`), porque o CSS não arredonda para baixo em todo navegador.
 - **A escala dos bichinhos** separa a resolução da arte do porte na cena. A Bolota de Raio, o Rabo-de-Cuia e o Golem de Brasa
   usam quadros nativos de 48×48 e ocupam uma caixa de 24×24 no mundo. A cena tem dois pixels internos por unidade
-  para conservar o detalhe. Os quadros de 32×32 dos outros lendários conservam o porte deles. Sombra, balões,
+  para conservar o detalhe. O Jougofix ocupa 26 unidades de largura em repouso no adulto. O compositor reduz a pintura
+  com suavização só nos modelos que pedem `smoothReduction`, para as antenas continuarem inteiras. Os quadros de 32×32 dos outros lendários conservam o porte deles. Sombra, balões,
   sobreposição do cenário e toques usam as coordenadas da cena. Ficha e nascimento mostram o quadro nativo.
 - **A ficha** (`.petsheet`) é uma lista de definições: fase, forma, criação, idade, elemento, vantagens e afinidades.
   Os ganhos de experiência e raridade e a origem dos elementos ficam em **Como evolui**.

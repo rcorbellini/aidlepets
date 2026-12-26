@@ -375,15 +375,55 @@ def test_rock_dragon_keeps_affinities_in_the_body_throughout_each_animation():
 
 
 def test_jougofix_portrait_preserves_the_authored_pixels():
-    from scripts.bichinho_jougofix_pixel import body
+    from scripts.bichinho_jougofix_pixel import MASTER, render
+    from scripts.bichinho_jougofix import ELEMENTS, STAGES
 
-    # Um pixel no retrato adulto corresponde a uma célula inteira do desenho.
-    for row, folder in ((2, ART.parent / "jougofix"), (3, ART.parent / "jougofix/veteran")):
-        for element in ("folha", "mare", "brasa", "raio", "rocha", "sombra"):
-            model = body(row, element)
+    with Image.open(MASTER) as master:
+        authored = master.crop(master.getbbox())
+    for row, stage in enumerate(STAGES):
+        folder = ART.parent / "jougofix" / (stage if stage != "adult" else "")
+        outlines = set()
+        for element in ELEMENTS:
+            model, _ = render(row, element, "idle", 0, 8)
             with Image.open(folder / f"idle-{element}.webp") as atlas:
-                tile = atlas.crop((0, 0, 384, 384)).resize((48, 48), Image.Resampling.NEAREST)
-            assert tile.crop(tile.getbbox()).tobytes() == model.crop(model.getbbox()).tobytes()
+                tile = atlas.crop((0, 2, 384, 365)).resize((128, 121), Image.Resampling.NEAREST)
+            assert tile.tobytes() == model.crop((0, 0, 128, 121)).tobytes()
+            outlines.add(tile.getchannel("A").tobytes())
+            if stage == "adult" and element == "folha":
+                assert tile.crop(tile.getbbox()).tobytes() == authored.tobytes()
+        assert len(outlines) == 6
+
+
+def test_jougofix_has_twenty_distinct_clips_and_synchronized_gestures():
+    from scripts.bichinho_jougofix import CLIPS, ELEMENTS, STAGES
+
+    for stage in STAGES:
+        folder = ART.parent / "jougofix" / (stage if stage != "adult" else "")
+        plan = json.loads((folder / "manifest.json").read_text())
+        clips = plan["animations"]
+        assert len(clips) == 20 and set(clips) == set(CLIPS)
+        assert sum(len(c["frames"]) for c in clips.values()) == 157
+        assert plan["smoothReduction"] and plan["sceneScale"] * 48 * 312 / 384 == 52
+        for pose, seq in clips.items():
+            source = seq.get("overrides", {}).get("base", plan["layers"][0])
+            assert seq["frames"] == list(range(CLIPS[pose][0]))
+            assert seq["frameDurationMs"] == CLIPS[pose][1]
+            for element in ELEMENTS:
+                path = source["elementSources"].get(element, source["src"])
+                assert path == f"{pose}-{element}.webp"
+                with Image.open(folder / path) as atlas:
+                    assert atlas.size == (1536, 384 * ((len(seq["frames"]) + 3) // 4))
+            if pose in ("attack", "critical", "power"):
+                assert seq["releaseFrame"] == 6
+                a = seq["frameData"][6]["anchors"]
+                if pose == "power":
+                    assert a["projectile"][1] < a["head"][1]
+                else:
+                    assert a["projectile"] == a["handLeft"]
+            if pose in ("drink", "pick"):
+                assert seq["contactFrame"] == 4
+                a = seq["frameData"][4]["anchors"]
+                assert a["contact"] == a["mouth" if pose == "drink" else "handRight"]
 
 
 def test_the_legend_emblem_is_the_element_of_each_modular_species():

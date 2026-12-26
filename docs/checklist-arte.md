@@ -7,7 +7,7 @@ Em cenários, “Dentro” mede interação e profundidade. O acabamento segue o
 | Grupo | Dentro | Fora | Conferir | Total |
 | --- | ---: | ---: | ---: | ---: |
 | Cenários | 16 | 1 | 0 | 17 |
-| Pets | 0 | 63 | 1 | 64 |
+| Pets | 1 | 62 | 1 | 64 |
 | Monstrinhos | 74 | 0 | 0 | 74 |
 | Chefões | 0 | 0 | 13 | 13 |
 | Personagens de apoio | 0 | 0 | 5 | 5 |
@@ -82,7 +82,7 @@ Em cenários, “Dentro” mede interação e profundidade. O acabamento segue o
 - [ ] **Fantasma de Sem elemento** · `fantasma.neutro` · Fora — Arte procedural. Definir silhueta e separar as quatro idades.
 - [ ] **Inseto de Brasa** · `inseto.brasa` · Fora — Arte procedural. Definir silhueta e separar as quatro idades.
 - [ ] **Inseto de Maré** · `inseto.mare` · Fora — Arte procedural. Definir silhueta e separar as quatro idades.
-- [ ] **Inseto de Folha (jougofix)** · `inseto.folha` · Fora — 4 manifestos, mínimo de 20 ações e 80 quadros. Rever contornos e gema, separar anatomia e alongar clipes.
+- [x] **Inseto de Folha (jougofix)** · `inseto.folha` · Dentro — 4 manifestos, mínimo de 20 ações e 157 quadros. [O viajante](pets-producao.md#jougofix), seis aparências por idade e apoios nos dois sentidos.
 - [ ] **Inseto de Raio** · `inseto.raio` · Fora — Arte procedural. Definir silhueta e separar as quatro idades.
 - [ ] **Inseto de Sombra** · `inseto.sombra` · Fora — Arte procedural. Definir silhueta e separar as quatro idades.
 - [ ] **Inseto de Rocha** · `inseto.rocha` · Fora — Arte procedural. Definir silhueta e separar as quatro idades.

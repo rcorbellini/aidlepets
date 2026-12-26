@@ -362,7 +362,7 @@ const petLayers = (() => {
       cc.save(); cc.setTransform(1, 0, 0, 1, pad, pad); floatingCard(cc); cc.restore();
     }
     const value = { cv: painted, shade, anchors, origin: manifest.origin, size, pad, sceneScale: manifest.sceneScale || 1,
-      portraitPad: Math.min(pad, manifest.portraitPad || 0) };
+      smoothReduction: !!manifest.smoothReduction, portraitPad: Math.min(pad, manifest.portraitPad || 0) };
     // Cada quadro custa cerca de 0,9 MiB. O teto vale para todas as aparências juntas.
     if (composites.size >= 48) {
       let oldest;
@@ -383,7 +383,9 @@ const petLayers = (() => {
     const { cv, shade, origin, size, pad, sceneScale } = result, scale = PET_S * sceneScale / size;
     const left = -(origin[0] + pad) * scale, top = -(origin[1] + pad) * scale;
     const h = rows ? Math.max(0, Math.min(cv.height, (rows - PET_S - top) / scale)) : cv.height;
-    ctx.save(); ctx.imageSmoothingEnabled = false;
+    // A média das cores na redução mantém as patas e as antenas do Jougofix inteiras.
+    ctx.save(); ctx.imageSmoothingEnabled = result.smoothReduction;
+    if (result.smoothReduction) ctx.imageSmoothingQuality = 'medium';
     ctx.translate(Math.round(x) + PET_S / 2, Math.round(y) + PET_S);
     if (flip) ctx.scale(-1, 1);
     if (h) {
@@ -451,7 +453,8 @@ const petLayers = (() => {
             this.replaceChildren(this.art);
           }
           const ctx = this.art.getContext('2d');
-          ctx.imageSmoothingEnabled = false;
+          ctx.imageSmoothingEnabled = picture.smoothReduction;
+          if (picture.smoothReduction) ctx.imageSmoothingQuality = 'medium';
           const side = this.art.width;
           ctx.clearRect(0, 0, side, side);
           const edge = pad - portraitPad, span = size + 2 * portraitPad;

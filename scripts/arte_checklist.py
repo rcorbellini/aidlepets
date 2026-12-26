@@ -148,7 +148,9 @@ def rows():
                 elif model in {"mino", "breu", "brotinho"}:
                     note += "Seis aparências. Desenhar idades próprias em vez de repetir a escala."
                 elif model == "jougofix":
-                    note += "Rever contornos e gema, separar anatomia e alongar clipes."
+                    note += "[O viajante](pets-producao.md#jougofix), seis aparências por idade e apoios nos dois sentidos."
+                    yield "Pets", f"{body}.{element}", name, "Dentro", note
+                    continue
                 elif actions < 20:
                     note += "Completar ações e conferir idades e afinidades."
                 else:
