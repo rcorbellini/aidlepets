@@ -19,6 +19,7 @@ const petMobs = (() => {
   const dot = (c, ink, x, y, w = 1, h = w) => { c.fillStyle = ink; c.fillRect(Math.round(x * 2) / 2, Math.round(y * 2) / 2, w / 2, h / 2); };  // no pixel da pintura
   const canvas = (w, h) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; return cv; };
   const keyOf = (kind, species) => bichos[species] ? species : bichos[kind] ? kind : 'gosma';
+  const flies = key => ['voa', 'flutua'].includes(bichos[key].anda);
   const size = (key, mod) => { const b = bichos[key], k = mod === 'gigante' ? BIG : 1; return [b.largo * k, b.alto * k]; };
 
   // -- as folhas: cada uma chega quando alguém precisa dela, e quem esperava é desenhado de novo
@@ -157,9 +158,9 @@ const petMobs = (() => {
   const NEAR = 5, FAR = 17, CORE = 'ovo';  // a folga até o alvo: de quem salta nele e de quem cospe
   const plans = new WeakMap();
   function plan(D, road, W) {
-    const rp = D.data.replay, got = plans.get(rp);
-    if (got && got.W === W) return got;
-    const P = { W, of: new Map(), kids: new Map() }, tracks = petDefAims(rp).tracks, fights = [];
+    const rp = D.data.replay, got = plans.get(rp), { key: here, scene } = PET.layout || {}, ground = here === D.data.place ? scene?.free : null;  // o chão livre deste lugar
+    if (got && got.W === W && got.ground === ground) return got;
+    const P = { W, ground, of: new Map(), kids: new Map() }, tracks = petDefAims(rp).tracks, fights = [];
     const hits = [...(rp.bites || []).map(([t, id, slot, n]) => [t, id, slot, n]), ...(rp.core_log || []).map(([t, id, n]) => [t, id, CORE, n])];
     for (const [t, id, slot, n] of hits) {
       const m = tracks.get(id);
@@ -173,9 +174,12 @@ const petMobs = (() => {
     const seats = new Map();
     for (const f of fights.sort((a, b) => a.from - b.from)) {
       const [x, , turn] = lane(road, f.m, f.from), at = foot(D, road, W, f.slot, f.from), side = Math.sign(x - (at?.[0] ?? W / 2)) || -turn || (f.m.id % 2 ? 1 : -1);
-      const taken = seats.get(f.slot) || seats.set(f.slot, []).get(f.slot), options = [];
-      for (const ring of [0, 1, 2]) for (const row of [0, 1, -1]) for (const s of [side, -side]) options.push([s, row, ring]);  // primeiro um de cada lado, depois na frente e atrás
-      f.seat = options.find(([s, row, ring]) => !taken.some(o => o.from < f.to + 1 && f.from < o.to + 1 && o.seat[0] === s && o.seat[1] === row && o.seat[2] === ring)) || options[f.m.id % options.length];
+      const taken = seats.get(f.slot) || seats.set(f.slot, []).get(f.slot), now = taken.filter(o => o.from < f.to + 1 && f.from < o.to + 1), load = s => now.filter(o => o.seat[0] === s).length;
+      const key = keyOf(f.m.kind, f.m.species), air = flies(key), options = [], sides = load(side) > load(-side) ? [-side, side] : [side, -side];
+      for (const ring of [0, 1, 2]) for (const row of air ? [0, -1, 1] : [0, 1, -1]) for (const s of sides) options.push([s, row, ring]);  // o lado mais vazio primeiro. Depois quem anda fica na frente, e quem voa, atrás e por cima
+      const empty = options.filter(([s, row, ring]) => !now.some(o => o.seat[0] === s && o.seat[1] === row && o.seat[2] === ring));
+      const lands = o => { const q = spot(at, W, key, f.m.mod, o); return ground(q.x, q.y); };  // quem anda não pisa na pedra nem na água
+      f.seat = (at && ground && !air && empty.find(lands)) || empty[0] || options[f.m.id % options.length];
       taken.push(f);
     }
     // quem cai em dois nas Dunas: a cria da Múmia é uma bola de faixas, e a do Cogumelo continua cogumelinho
@@ -192,11 +196,12 @@ const petMobs = (() => {
   const species = (D, road, W, m) => plan(D, road, W).kids.get(m.id) || keyOf(m.kind, m.species);
   function seat(D, road, W, m, hit) {  // o lugar dele ao lado do alvo, na hora daquela mordida
     const at = foot(D, road, W, hit.slot, hit.t);
-    if (!at) return null;
-    const key = species(D, road, W, m), half = size(key, m.mod)[0] / 2, [s0, row, ring] = hit.fight.seat;
-    const gap = half + 9 + (bichos[key].tiro ? FAR : NEAR) + ring * 12 - Math.abs(row) * 3;
+    return at && spot(at, W, species(D, road, W, m), m.mod, hit.fight.seat);
+  }
+  function spot(at, W, key, mod, [s0, row, ring]) {  // o ponto de um lugar em volta de quem apanha: o lado, a fileira e a volta
+    const half = size(key, mod)[0] / 2, gap = half + 9 + (bichos[key].tiro ? FAR : NEAR) + ring * 12 - Math.abs(row) * 3;
     const s = at[0] + s0 * gap < half - 3 || at[0] + s0 * gap > W - half + 3 ? -s0 : s0;  // na beira da cena, passa para o outro lado
-    return { x: at[0] + s * gap, y: at[1] + row * 11 + (ring ? 3 - ring : 0), dir: -s, reach: gap - half - 2, foe: at };
+    return { x: at[0] + s * gap, y: at[1] + row * (row < 0 ? 15 : 11) + (ring ? 3 - ring : 0), dir: -s, reach: gap - half - 2, foe: at };
   }
   // Onde ele está: no caminho e, na briga, no lugar ao lado do alvo. Os golpes e os poderes miram aqui também.
   function where(D, road, W, m, time) {
@@ -256,7 +261,7 @@ const petMobs = (() => {
   function act(D, road, W, m, time, tick) {  // o que ele faz neste quadro
     const key = species(D, road, W, m), at = where(D, road, W, m, time), hits = plan(D, road, W).of.get(m.id) || [], calm = calmMotion();
     const hit = hits.find(h => time >= h.t - .62 && time < h.t + .42), s = hit && strike(bichos[key].golpe, time - hit.t), S0 = s && seat(D, road, W, m, hit);
-    const air = ['voa', 'flutua'].includes(bichos[key].anda), base = calm ? { pose: STAND, up: air ? 4 : 0 } : gait(key, at.going || (!at.seat && moving(m, time)), tick, m.id);
+    const air = flies(key), base = calm ? { pose: STAND, up: air ? 4 : 0 } : gait(key, at.going || (!at.seat && moving(m, time)), tick, m.id);
     if (!s || !S0) return { ...at, key, pose: base.pose, up: base.up, turn: 0, air };
     if (calm) return { ...at, key, pose: s.pose, up: base.up, turn: 0, air, dir: S0.dir };
     const reach = bichos[key].tiro ? 6 : S0.reach + 5, k = clamp(1 - s.go, 0, 1);

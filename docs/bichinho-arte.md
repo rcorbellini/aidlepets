@@ -909,9 +909,11 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
 - **Quem tira vida ataca à vista** (25/12/2026; o dono: "hoje também me incomodam que eles não atacam mas dao dano"). O dano dos
   monstrinhos sempre veio na reprise (`bites`, com o segundo, quem mordeu, quem levou e quanto; `core_log` no cristal do Forte),
   mas só aparecia como um número no bichinho. Agora cada mordida tem corpo:
-  - **O atacante vai até o alvo.** Cada briga reserva um lugar ao lado do bichinho (`plan` e `seat`, no `petmonsters.js`): um de
-    cada lado, depois na frente e atrás, com onze unidades entre as fileiras, para cada bicho se ver. Ele sai do caminho 1,2 s
-    antes da mordida e volta depois. A regra não muda: na conta, ele continua no mesmo ponto do caminho.
+  - **O atacante vai até o alvo.** Cada briga reserva um lugar ao lado do bichinho (`plan` e `seat`, no `petmonsters.js`): o lado
+    mais vazio primeiro, com três fileiras: a do alvo, a da frente (onze unidades) e a de trás (quinze). Quem anda vai para a da
+    frente, e quem voa, para a de trás, por cima dos outros. Quem anda só fica onde há chão livre na cena (`free`, no
+    `petscenery.js`): não briga em cima da pedra nem da água. Com seis em volta do mesmo bichinho, ainda se vê cada um. Ele sai do
+    caminho 1,2 s antes da mordida e volta depois. A regra não muda: na conta, ele continua no mesmo ponto do caminho.
   - **São três tempos, presos ao segundo do dano.** A antecipação dura de 0,3 a 0,4 s: ele encolhe e recua. O salto dura uns
     0,1 s. No contato, a peça do golpe estoura no alvo, o bichinho dá um passo para trás e o atacante segura a pose por uns 0,2 s
     antes de voltar. O preparo longo é o que se lê; o golpe em si é curto.

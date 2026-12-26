@@ -5,8 +5,9 @@ const { readFileSync } = require('node:fs');
 const read = name => readFileSync(`${process.argv[2]}/${name}`, 'utf8');
 
 let calm = false;
+const stage = {};  // a cena da página: o que o petmonsters.js lê dela é só o chão livre
 const mobs = vm.runInNewContext(`${read('petpacks.js')}\n${read('petmonsters.js')}\npetMobs;`, {
-  PET_BOSS_ART: {}, calmMotion: () => calm,
+  PET: stage, PET_BOSS_ART: {}, calmMotion: () => calm,
   petTrack: (m, t) => Math.max(0, Math.min(1, t / m.end)) * 100,
   petAlong: (road, u) => [20 + u * 1.4, 60, 1],
   petDefAims: rp => ({ tracks: new Map(rp.tracks.map(m => [m.id, m])) }),
@@ -35,6 +36,13 @@ for (const [key, beast] of Object.entries(mobs.bichos)) {
   const spots = pack.map(m => at(D, m, BITE - .55)).map(a => `${Math.round(a.x)}:${Math.round(a.y)}`);
   assert.equal(new Set(spots).size, pack.length, 'dois no mesmo lugar');
 }
+{  // quem anda procura chão livre, e quem voa fica onde quiser: aqui só há chão à direita, e o caminho vem da esquerda
+  stage.layout = { key: 'gruta', scene: { free: x => x > PET[0] } };
+  const pack = ['besouro', 'tatu', 'cogumelo', 'morcego'].map((k, i) => walker(i + 1, k)), D = fight(pack, pack.map(m => [BITE, m.id, 0, 1])), side = m => Math.sign(at(D, m, BITE - .55).x - PET[0]);
+  D.data.place = 'gruta';
+  assert.deepEqual(pack.map(side), [1, 1, 1, -1], 'quem anda pisou onde não há chão');
+  delete stage.layout;
+}
 {  // no Forte, quem apanha é o cristal
   const m = walker(1, 'tatu'), hit = at(fight([m], [], { core_log: [[BITE, 1, 2]] }), m, BITE);
   assert.equal(hit.pose, STRIKE); assert.ok(Math.abs(hit.x - ROAD.center[0]) < 30);
@@ -42,6 +50,12 @@ for (const [key, beast] of Object.entries(mobs.bichos)) {
 {  // a Múmia cai em dois novelos de faixa, e o Cogumelo em dois cogumelinhos
   const kids = [walker(1, 'mumia', { end: 5 }), walker(2, 'cogumelinho', { keys: [[5, 40]] }), walker(3, 'cogumelinho', { keys: [[9, 40]] })], D = fight(kids, []);
   assert.equal(at(D, kids[1], 6).key, 'mumiazinha'); assert.equal(at(D, kids[2], 10).key, 'cogumelinho');
+}
+{  // quem briga fora da leva (a cria da Gosmatriz, o da expedição) usa o mesmo andar e o mesmo golpe
+  const pace = hit => mobs.pace('gosma', 0, { id: 5, hit });
+  assert.equal(pace(null).go, 0); assert.equal(pace(-3).go, 0); assert.equal(pace(-.3).pose, READY);
+  assert.equal(pace(0).pose, STRIKE); assert.equal(pace(0).go, 1);
+  assert.equal(mobs.pace('praia.besouro', 0).key, 'praia.besouro');
 }
 {  // com "reduzir movimento" ninguém salta: só a pose conta quem bateu
   calm = true;
