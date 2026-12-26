@@ -962,3 +962,15 @@ def test_the_defense_route_takes_the_reprise_of_a_lair_fight_only(settings):
         token, _ = auth.new_token(con, ana.id, "bot", "bichinho", 30)  # pelo token do bichinho também
         client.cookies.clear()
         assert client.get("/api/pet/defense", params={"reprise": "chefao:-3"}, headers={"Authorization": f"Bearer {token}"}).status_code == 200
+
+
+@pytest.mark.parametrize("replacement", [None, {"slot": -10}])
+def test_no_room_if_the_fight_ended_during_arrival(settings, monkeypatch, replacement):
+    con = db.connect(settings.db_path)
+    fight = dict(kind="chefao", key="chefao:-9", place="vulcao", start=T0, end=T0 + HOUR, boss={"slot": -9})
+    monkeypatch.setattr(petdefense, "event_for", lambda *a: replacement)
+    with con:
+        assert petlive.ensure(con, fight, T0 + 1) is None
+        assert petlive.ensure(con, fight, T0 + 2 * L) is None
+        assert petlive.forecast(con, fight, None, {}, T0 + 1) == 0
+    assert not con.execute("SELECT 1 FROM pet_live").fetchone()
