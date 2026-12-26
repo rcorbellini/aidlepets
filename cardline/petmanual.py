@@ -1127,6 +1127,10 @@ O 1º do dia entre quem lutou junto (com pelo menos {pet.ARENA_PRESENCE} ciclos)
 defesa dele e a de quem defende junto anda mais depressa.
 
 ### A Noite da Arena
+Na Arena contínua e na Noite, todos os lutadores prontos de contas que se veem entram juntos, um por conta.
+A Noite abre a luta do ativo na cena. O alto mostra quantas contas escalaram alguém e quantos bichinhos estão nessa luta.
+Quem escalou um morador pode tocar na Arena no mapa para acompanhar.
+
 Todo sábado, das {petnoite.HOUR}h às {petnoite.HOUR + int(petnoite.STAY // 3600)}h (horário de Brasília), é a Noite da Arena: a mesma
 Arena contínua, fora da hora do chefão de evento, com um prêmio no fim. Quem lutar pelo menos {petnoite.PRESENCE} dos
 {int(petnoite.STAY // pet.ROUND_EVERY)} ciclos leva o baú da Noite, na Arena: {petreunion.COINS[0]} moedas mais até

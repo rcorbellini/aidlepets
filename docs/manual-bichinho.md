@@ -1028,6 +1028,10 @@ O 1º do dia entre quem lutou junto (com pelo menos 20 ciclos) leva o troféu: n
 defesa dele e a de quem defende junto anda mais depressa.
 
 ### A Noite da Arena
+Na Arena contínua e na Noite, todos os lutadores prontos de contas que se veem entram juntos, um por conta.
+A Noite abre a luta do ativo na cena. O alto mostra quantas contas escalaram alguém e quantos bichinhos estão nessa luta.
+Quem escalou um morador pode tocar na Arena no mapa para acompanhar.
+
 Todo sábado, das 20h às 22h (horário de Brasília), é a Noite da Arena: a mesma
 Arena contínua, fora da hora do chefão de evento, com um prêmio no fim. Quem lutar pelo menos 10 dos
 40 ciclos leva o baú da Noite, na Arena: 1000 moedas mais até
