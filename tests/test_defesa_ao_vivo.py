@@ -229,3 +229,35 @@ def test_only_accounts_still_in_the_wave_advance_and_earn_xp(world, monkeypatch,
     result = json.loads(con.execute("SELECT result FROM pet_live WHERE place = 'bosque' AND t0 = ?", (T0 + L,)).fetchone()[0])
     assert (str(ana.id) in result["users"]) == back
     assert str(a) in result["pets"]
+
+
+@pytest.mark.parametrize("watch", [True, False])
+def test_a_win_on_the_wall_counts_once_even_offline(world, monkeypatch, watch):
+    """No Vulcão a mesma sala perdeu, depois venceu antes das 30 rodadas. A vitória vale mesmo sem abrir a cena."""
+    con, ana, _ = world
+    place = "vulcao"
+    wins = False
+    rule(monkeypatch, lambda level, pets: wins)
+    pid = bring(con, ana, "Aninha", place, 3530, T0)
+    first = walk(con, ana, pid, T0 + L)
+    assert first["state"]["fail"][0] == 3530
+    wins = True
+    if watch:
+        view = petdefense.view(con, ana, T0 + L + 1)["defense"]
+        assert view["room"]["walled"] and view["replay"]["passed"]
+        assert not view["replay"].get("held")
+    rewards = []
+    reward = petdefense._reward
+
+    def pay(con, row, state, d, *args):
+        rewards.append(d["level"])
+        return reward(con, row, state, d, *args)
+
+    monkeypatch.setattr(petdefense, "_reward", pay)
+    for _ in range(2):
+        d = walk(con, ana, pid, T0 + 2 * L)
+        assert (d["level"], d["best"]) == (3531, 3530)
+        assert "fail" not in d["state"] and "fail_res" not in d["state"]
+    assert rewards == [3530]
+    last = con.execute("SELECT level, passed, held FROM pet_rounds WHERE place = ? ORDER BY at DESC LIMIT 1", (place,)).fetchone()
+    assert tuple(last) == (3530, 1, 0)
