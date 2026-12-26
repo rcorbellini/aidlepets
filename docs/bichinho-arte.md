@@ -1378,6 +1378,10 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
 - **O destaque enquanto nada pega nele:** o escuro em volta, o facho de luz e a bolha de ouro, que pisca no último segundo e meio.
   Depois, os cinco quadrados vermelhos em cima dele são os acertos que faltam. Pego, os presentes voam.
 - Com "reduzir movimento", ele e a bolha ficam parados.
+- **O baú dele** (`petThiefChestArt`, 30×32; o dono: "não faço a menor ideia se já encontrei e derrotei um ou não, precisa ficar um
+  baú bem diferente dele"): a cara do ladrão virou a arca: o pelo verde, os olhos amarelos, o sorriso torto na fresta, o gorro e a
+  fita vermelha. Fica ao lado do caixote, sempre aceso em ouro, e a etiqueta diz quantos sacos juntou (`×3`). No mapa, o pino do lugar
+  mostra ele antes dos outros baús. Na ficha, o bloco dele vem primeiro, fora da soma, com a borda verde.
 
 ### O presente do primeiro Natal (24/12/2026)
 

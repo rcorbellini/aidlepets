@@ -911,7 +911,7 @@ trouxinha da expedição vira o saco do Papai Noel. Isso é só enfeite: os prê
 rodada sorteada. Nos primeiros {petnatal.THIEF_SAFE:.0f} segundos nada pega nele. Depois ele cai em {petnatal.THIEF_HITS} acertos, de qualquer força, então todo
 nível consegue. Ele não morde, e a leva espera ele sair de cena. Se ninguém o derruba em {petnatal.THIEF_STAY:.0f} segundos, ele foge. Pego, cada conta com
 bichinho acordado no lugar ganha o saco dele: **{petnatal.THIEF_RARE} comidas raras e, meio a meio, um açaí ou um remédio**. Vale também com
-você fora, e o diário conta. Com um chefão no lugar, as levas param e ele não vem.
+você fora. Os sacos ficam no **baú dele**, verde e peludo, no chão do lugar, até você abrir, e **Lugares → Eventos** conta quantos você já pegou. Com um chefão no lugar, as levas param e ele não vem.
 
 **O presente:** em **Lugares → Eventos**, o botão **Resgatar grátis** dá a aura **{petlook.LOOKS[petnatal.GIFT]['label']}**, uma por conta. Ela
 fica com você depois do evento, para usar ou tirar no ateliê. Quem não resgatou espera o Natal seguinte.
