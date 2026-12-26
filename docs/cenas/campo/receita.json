@@ -1,0 +1,43 @@
+{
+ "gap": 3,
+ "pieces": {
+  "dummy": {"role": "dummy", "foot": [52, 128], "radius": [17, 6], "body": [2], "approach": [78, 134]},
+  "smash": {"role": "smash", "foot": [50, 236], "radius": [13, 4], "body": [3], "approach": [78, 238]},
+  "hurdle_up": {"role": "hurdle", "foot": [55, 403], "radius": [27, 3], "body": [4], "approach": [98, 402]},
+  "hurdle_low": {"role": "hurdle", "foot": [43, 454], "radius": [27, 3], "body": [5], "approach": [90, 454]},
+  "target_0": {"role": "shieldwall", "foot": [344, 216], "radius": [12, 4], "body": [6], "approach": [314, 214]},
+  "target_1": {"role": "shieldwall", "foot": [350, 264], "radius": [12, 4], "body": [7], "approach": [322, 262]},
+  "target_2": {"role": "shieldwall", "foot": [350, 316], "radius": [12, 4], "body": [8], "approach": [322, 314]},
+  "tree": {"role": "fruittree", "foot": [338, 146], "radius": [24, 7], "body": [9], "leaves": [10, 11, 12, 13, 14, 15], "sway": 1, "approach": [294, 154]}
+ },
+ "edges": [23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54],
+ "moves": [
+  {"move": "fall", "layers": [16]},
+  {"move": "calm", "layers": [17]},
+  {"move": "fall", "layers": [18]},
+  {"move": "cloth", "layers": [19]},
+  {"move": "cloth", "layers": [20]},
+  {"move": "cloth", "layers": [21]},
+  {"move": "cloth", "layers": [22]}
+ ],
+ "lights": [
+  [89, 42, "lamp"],
+  [286, 42, "lamp"]
+ ],
+ "glows": {
+  "lamp": {"size": [84, 60], "color": [255, 186, 92], "light": ["#ffb45a", 22]}
+ },
+ "contacts": [
+  {"role": "tiles", "point": [45, 286], "approach": [74, 290]},
+  {"role": "pond", "point": [268, 462], "approach": [206, 462]}
+ ],
+ "spawns": {
+  "monsters": [],
+  "pets": [[130, 218], [246, 218], [110, 330], [266, 330], [150, 418], [210, 418], [186, 170], [186, 498]]
+ },
+ "marks": {
+  "butterflies": [[112, 562], [364, 484], [362, 556], [46, 158]],
+  "leaves": [[318, 60], [346, 50], [18, 26], [26, 92]],
+  "birds": [[147, 513], [104, 442], [223, 516], [214, 402]]
+ }
+}

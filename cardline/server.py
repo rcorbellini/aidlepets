@@ -17,6 +17,7 @@ import re
 import sys
 import threading
 import secrets
+import sqlite3
 import time
 import urllib.parse
 import uuid
@@ -35,7 +36,7 @@ from fastapi.exception_handlers import http_exception_handler
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from pydantic import BaseModel, Field
 
-from . import accounts, auth, db, follows, games, google, notify, push
+from . import accounts, auth, db, dbhealth, follows, games, google, notify, push
 from . import ideas as ideas_mod
 from . import botsflag, petchat, petmetrics
 from . import pet as pet_mod
@@ -44,6 +45,7 @@ from . import petdefense as pet_defense_mod
 from . import petintent as pet_intent_mod
 from . import petlair as pet_lair_mod
 from . import petnoite as pet_noite_mod
+from . import pettrios as pet_trios_mod
 from . import petqueen as pet_queen_mod
 from . import petreunion as pet_reunion_mod
 from . import petagenda as pet_agenda_mod
@@ -62,7 +64,8 @@ WEB = Path(__file__).parent / "web"
 # a luta ao vivo por SSE (`/api/pet/ao-vivo`): quanto uma conexão dura (o navegador volta sozinho), o comentário que a
 # mantém viva no Cloudflare (que corta em 100 s parada), de quanto em quanto tempo ela olha a versão e o lugar
 LIVE_STREAM, LIVE_BEAT, LIVE_TICK, LIVE_PLACE = 600.0, 25.0, .5, 15.0
-ASSETS = ("app.css", "campo.css", "landing.css", "landing.js", "app.js", "petlayers.js", "petbundles.js", "petscenery.js", "petsquare.js", "petintent.js", "petnatal.js")  # os arquivos da página, que ganham a versão no endereço
+ASSETS = ("app.css", "campo.css", "landing.css", "landing.js", "app.js", "petlayers.js", "petbundles.js", "petpacks.js", "petscenery.js",
+          "petsquare.js", "petintent.js", "petnatal.js", "petstalls.js", "petmap.js", "petrooms.js", "petmonsters.js")  # os arquivos da página, que ganham a versão no endereço
 ICONS = ("/favicon.ico", "/favicon-32.png", "/favicon-64.png", "/icon-180.png", "/icon-192.png", "/icon-512.png",
          "/icon-maskable-192.png", "/icon-maskable-512.png", "/badge-96.png")
 
@@ -285,6 +288,14 @@ class PetReunionLineup(BaseModel):
     on: bool = True  # true escala o ativo na Reunião dos Filhos; false tira a escalação
 
 
+class PetTrioTeam(BaseModel):
+    slots: list[int | str | None] = Field(default_factory=list, max_length=3)  # cada vaga: o número do bichinho, a build do robô ou null; a lista vazia tira a inscrição
+
+
+class PetTrioOrder(BaseModel):
+    order: list[int] = Field(max_length=3)  # as vagas do time (0, 1 e 2) na ordem em que lutam
+
+
 class PetFocus(BaseModel):
     focus: str  # auto, escudo, cura ou golpe
 
@@ -293,6 +304,7 @@ class PetLair(BaseModel):
     place: str  # o lugar do chefão (o seu precisa estar lá)
     tier: int  # o grau, até o limite de salto acima do melhor
     use_cake: bool = False  # permite usar Bolos de festa para cobrir as raras que faltarem
+    only_new: bool = False  # a guarda do #86: recusa sem gastar se o grau já foi vencido
 
 
 class PetCall(BaseModel):
@@ -370,6 +382,11 @@ class AuthGate:
     def __init__(self, app, settings: Settings):
         self.app, self.settings = app, settings
 
+    def _lookup(self, fn, *args):
+        # A renovação da sessão pode esperar pelo escritor. Nunca pare o loop dos avisos ao vivo.
+        with contextlib.closing(db.connect(self.settings.db_path)) as con:
+            return fn(con, *args)
+
     async def __call__(self, scope, receive, send):
         path = scope.get("path", "")
         if scope["type"] != "http" or not path.startswith("/api/"):
@@ -379,12 +396,11 @@ class AuthGate:
             return await self.with_token(scope, receive, send, path, headers)
         if path.startswith(("/api/auth/", "/api/profiles/")) or path == petshowcase.PATH:  # a vitrine da página de entrada
             return await self.app(scope, receive, send)
-        con = db.connect(self.settings.db_path)
-        user = auth.request_user(con, self.settings, session_cookie(headers.get("cookie")))
+        user = await run_in_threadpool(self._lookup, auth.request_user, self.settings, session_cookie(headers.get("cookie")))
         view = headers.get("x-cardline-owner", "")
         if user is None:  # sem entrar: só ver um perfil público, e só o que a página dele usa
             if not (view.isdigit() and scope["method"] in ("GET", "HEAD") and PUBLIC_READ.fullmatch(path)
-                    and auth.is_public(con, int(view))):
+                    and await run_in_threadpool(self._lookup, auth.is_public, int(view))):
                 return await JSONResponse({"detail": "Entre com a sua conta do Google."}, 401)(scope, receive, send)
             user = auth.ANONYMOUS
         owner = user.id
@@ -392,7 +408,7 @@ class AuthGate:
             if scope["method"] not in ("GET", "HEAD"):
                 return await JSONResponse({"detail": "Você está vendo a coleção de outra pessoa: só visualização."},
                                           403)(scope, receive, send)
-            if not auth.can_see(con, self.settings, user, int(view)):
+            if not await run_in_threadpool(self._lookup, auth.can_see, self.settings, user, int(view)):
                 return await JSONResponse({"detail": "Essa coleção não foi compartilhada com você."}, 403)(scope, receive, send)
             owner = int(view)
         token = auth.CURRENT.set(auth.Viewer(user, owner))
@@ -403,7 +419,7 @@ class AuthGate:
 
     async def with_token(self, scope, receive, send, path: str, headers: dict):
         """Um programa agindo pela pessoa: só nas rotas do escopo do token, e só na conta dela."""
-        found = auth.token_user(db.connect(self.settings.db_path), headers["authorization"][7:].strip())
+        found = await run_in_threadpool(self._lookup, auth.token_user, headers["authorization"][7:].strip())
         if found is None:
             return await JSONResponse({"detail": "Token inválido, vencido ou revogado. Crie outro no Perfil."},
                                       401)(scope, receive, send)
@@ -416,7 +432,7 @@ class AuthGate:
             return await JSONResponse({"detail": "Um token age só na conta de quem o criou."}, 403)(scope, receive, send)
         if agent := headers.get(auth.AGENT_HEADER.lower()):
             try:
-                auth.declare_agent(db.connect(self.settings.db_path), headers["authorization"][7:].strip(), agent)
+                await run_in_threadpool(self._lookup, auth.declare_agent, headers["authorization"][7:].strip(), agent)
             except ValueError as e:
                 return await JSONResponse({"detail": str(e)}, 400)(scope, receive, send)
         token = auth.CURRENT.set(auth.Viewer(user, user.id, scope_name))
@@ -637,7 +653,13 @@ def create_app(settings: Settings) -> FastAPI:
         if uid:
             petmetrics.visit(uid, name)
         try:
-            return fn(*args)
+            try:
+                return fn(*args)
+            except Exception:
+                # Uma ação pode gravar antes do bloco que salva a ficha. O traceback retém a conexão.
+                if args and isinstance(args[0], sqlite3.Connection) and args[0].in_transaction:
+                    args[0].rollback()
+                raise
         except ValueError as e:
             raise HTTPException(400, str(e)) from e
         except LookupError as e:
@@ -729,9 +751,9 @@ def create_app(settings: Settings) -> FastAPI:
     def pet_act(body: PetAct):
         """Um cuidado (comer, carinho, bronca, brincar, descansar, acordar), uma ida a um lugar ou uma compra na loja.
         Devolve a tela de novo, com o que aconteceu em `result`."""
-        c = con()
-        result = pet_call(pet_mod.act, c, me(), body.action, body.arg)
-        return pet_mod.view(c, me(), viewer().user) | {"result": result}
+        with contextlib.closing(con()) as c:
+            result = pet_call(pet_mod.act, c, me(), body.action, body.arg)
+            return pet_mod.view(c, me(), viewer().user) | {"result": result}
 
     @app.post("/api/pet/train")
     def pet_train(body: PetTrain):
@@ -959,7 +981,7 @@ def create_app(settings: Settings) -> FastAPI:
     def pet_lair_fight(body: PetLair):
         """Chama o chefão do lugar onde o seu está, no grau escolhido: ele chega no campo e fica uma hora; devolve a tela de novo."""
         c = con()
-        result = pet_call(pet_lair_mod.summon, c, viewer().user, body.place, body.tier, time.time(), body.use_cake)
+        result = pet_call(pet_lair_mod.summon, c, viewer().user, body.place, body.tier, time.time(), body.use_cake, body.only_new)
         return pet_mod.view(c, me(), viewer().user) | {"result": result}
 
     @app.post("/api/pet/reuniao/foco")
@@ -1145,6 +1167,28 @@ def create_app(settings: Settings) -> FastAPI:
         poderes, os combos, as quedas) e os rankings de quem causou mais dano, quem levou mais e quem curou mais."""
         return pet_call(pet_noite_mod.report, con(), me(), time.time())
 
+    @app.get("/api/pet/trios")
+    def pet_trios():
+        """O Torneio dos Trios inteiro: a inscrição (quem pode ir e os quatro robôs), o seu time, o próximo confronto (os três do
+        outro time, sem a ordem dele), os confrontos que já saíram, com a reprise de cada duelo, e a tabela. Só leitura."""
+        return pet_call(pet_trios_mod.view, con(), me(), time.time())
+
+    @app.post("/api/pet/trios/time")
+    def pet_trios_team(body: PetTrioTeam):
+        """Inscreve ou troca o time do Torneio dos Trios, até quinta às 11h (a lista vazia tira a inscrição)."""
+        c, now = con(), time.time()
+        with c:
+            message = pet_call(pet_trios_mod.enroll, c, me(), body.slots, now)
+        return {"message": message, "trios": pet_trios_mod.view(c, me(), now)}
+
+    @app.post("/api/pet/trios/ordem")
+    def pet_trios_order(body: PetTrioOrder):
+        """A ordem dos três na próxima rodada do Torneio dos Trios, até a hora dela."""
+        c, now = con(), time.time()
+        with c:
+            message = pet_call(pet_trios_mod.set_order, c, me(), body.order, now)
+        return {"message": message, "trios": pet_trios_mod.view(c, me(), now)}
+
     @app.get("/api/pet/reuniao/rainha")
     def pet_queen_result():
         """O desfecho da última Rainha das Doze (uma semana): a colocação, o que cada conta fez e ganhou, a relíquia e o ovo."""
@@ -1255,6 +1299,8 @@ def create_app(settings: Settings) -> FastAPI:
         turn = 0
         while True:
             try:
+                if turn % 10 == 0:
+                    dbhealth.snapshot(settings.db_path)
                 c, when = con(), time.time()
                 petrupture.reserve(c, when)
                 with c:
@@ -1263,11 +1309,14 @@ def create_app(settings: Settings) -> FastAPI:
                 pet_reunion_mod.drive(c, when)  # e o escalado da Reunião dos Filhos, quando ela começa
                 if petrupture.settle_ready(c, when):
                     push_job.wake()
+                if pet_trios_mod.advance(c, when):  # o Torneio dos Trios: a inscrição, a foto dos times e as rodadas
+                    push_job.wake()
                 if turn % 20 == 0 and pet_mod.sweep(c):
                     push_job.wake()
                 elif turn % 20:
                     pet_mod.arena_round(con())
             except Exception as e:  # noqa: BLE001 - o laço não pode parar
+                dbhealth.failure("agenda", e)
                 print(f"agenda: {e}", file=sys.stderr, flush=True)
             turn += 1
             if stop.wait(30):

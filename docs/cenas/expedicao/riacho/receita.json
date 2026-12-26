@@ -1,0 +1,6 @@
+{
+ "moves": [{"layers": [1], "move": "calm", "every": 2}],
+ "front": [{"layers": [2], "foot": 192}],
+ "lights": [],
+ "things": [["mushroom", 72, 118], ["pond", 288, 150]]
+}

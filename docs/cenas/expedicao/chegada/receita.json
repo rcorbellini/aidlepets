@@ -1,0 +1,6 @@
+{
+ "water": [{"layers": [1]}],
+ "front": [{"layers": [2], "foot": 212, "as": "folha", "loose": true}],
+ "lights": [[370, 32], [401, 17]],
+ "things": []
+}

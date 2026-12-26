@@ -1,0 +1,58 @@
+{
+ "gap": 3,
+ "pieces": {
+  "head": {"role": "statue", "foot": [62, 162], "radius": [28, 6], "body": [2], "approach": [98, 170]},
+  "obelisk_w": {"role": "sign", "foot": [28, 334], "radius": [15, 5], "body": [3], "approach": [62, 338]},
+  "obelisk_e": {"role": "sign", "foot": [346, 234], "radius": [15, 5], "body": [4], "approach": [318, 242]},
+  "column": {"role": "boulder", "foot": [336, 402], "radius": [17, 6], "body": [5], "climb": 50, "approach": [310, 410], "hide": [318, 374]},
+  "palm_w": {"role": "palm", "foot": [236, 536], "radius": [10, 4], "body": [6], "leaves": [7, 8, 9, 10, 11, 12], "sway": 1, "approach": [206, 494]},
+  "palm_e": {"role": "prop", "foot": [350, 488], "radius": [9, 4], "body": [13], "leaves": [14, 15, 16, 17, 18], "sway": 1},
+  "bush": {"role": "flower", "foot": [205, 546], "radius": [18, 5], "body": [19], "leaves": [20, 21, 22], "sway": 1, "approach": [174, 518]},
+  "arch": {"role": "prop", "foot": [54, 526], "radius": [13, 4], "body": [23]},
+  "post": {"role": "prop", "foot": [74, 520], "radius": [10, 4], "body": [24]}
+ },
+ "edges": [28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60],
+ "moves": [
+  {"move": "fall", "layers": [25], "fps": 8},
+  {"move": "foam", "layers": [26], "fps": 8, "water": [60, 130, 160]},
+  {"move": "calm", "layers": [27], "fps": 5}
+ ],
+ "lights": [
+  [302, 26, "sun"]
+ ],
+ "glows": {
+  "sun": {"size": [22, 20], "color": [255, 186, 96], "light": ["#ffb45a", 18]}
+ },
+ "contacts": [
+  {"role": "pond", "point": [276, 526], "approach": [294, 490]}
+ ],
+ "marks": {
+  "scarab": [[176, 500], [150, 470]],
+  "sand": [[130, 200], [240, 330], [160, 430]]
+ },
+ "spawns": {
+  "monsters": [
+   {"at": [360, 300], "kind": "areia"},
+   {"at": [330, 388], "kind": "pedra"},
+   {"at": [312, 452], "kind": "mato"},
+   {"at": [278, 508], "kind": "agua"},
+   {"at": [188, 552], "kind": "areia"},
+   {"at": [120, 560], "kind": "areia"},
+   {"at": [55, 465], "kind": "areia"},
+   {"at": [5, 402], "kind": "areia"},
+   {"at": [14, 346], "kind": "areia"},
+   {"at": [8, 236], "kind": "areia"},
+   {"at": [68, 150], "kind": "areia"},
+   {"at": [116, 85], "kind": "areia"},
+   {"at": [206, 104], "kind": "areia"},
+   {"at": [300, 84], "kind": "portao"},
+   {"at": [308, 150], "kind": "areia"},
+   {"at": [366, 246], "kind": "areia"}
+  ],
+  "pets": [[130, 230], [250, 218], [110, 318], [254, 330], [150, 430], [226, 438], [186, 178], [150, 498]]
+ },
+ "loot": {
+  "crate": [62, 302],
+  "pile": [274, 250]
+ }
+}

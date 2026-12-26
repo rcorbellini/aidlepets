@@ -1,0 +1,6 @@
+{
+ "water": [{"layers": [1]}],
+ "front": [{"layers": [2], "foot": 118}],
+ "lights": [],
+ "things": []
+}

@@ -1,0 +1,18 @@
+<!doctype html>
+<meta charset="utf-8">
+<script>
+  // o lado do celular: o token vem da bancada, e o rádio são duas funções
+  window.Logger = { getLogger: () => Logger, log() {}, info() {}, debug() {}, warn() {}, error: (...a) => console.warn('[zml celular]', ...a) }
+  const ears = [], kept = { token: parent.TOKEN }
+  window.sideService = { appInfo: { app: { appName: 'aidlepets' } } }
+  window.getApp = () => ({ port2: 777 })
+  window.settings = { settingsStorage: { getItem: (k) => kept[k], addListener() {} } }
+  window.messaging = { peerSocket: { addListener: (kind, fn) => { if (kind === 'message') ears.push(fn) }, removeListener() {}, send: (buf) => { parent.fromPhone(buf) } } }
+  window.fromWatch = (buf) => { const own = new Uint8Array(new Uint8Array(buf)).buffer; ears.forEach((fn) => fn(own)) }
+  window.AppSideService = (o) => { o.onInit?.(); o.onRun?.(); parent.phoneReady() }
+  const net = window.fetch.bind(window)
+  window.fetch = async ({ url, ...o }) => { const r = await net(url, o); return { status: r.status, body: await r.json() } }
+</script>
+<script src="/test/tela/buffer.js"></script>
+<script type="importmap">{ "imports": { "@zeppos/zml/": "/zml/" } }</script>
+<script type="module" src="/app-side/index.js"></script>

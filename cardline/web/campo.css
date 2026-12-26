@@ -648,11 +648,11 @@ header.top > nav.tabs { display: none !important; }
 
 /* ---- as etiquetas do mapa: a estaca (o dono escolheu a B, 22/12/2026) ----
    A placa escura de contorno claro, com a pontinha embaixo que aponta o lugar; iguais nos dois temas (o mapa é mídia).
-   O escuro deixa o desenho respirar; o lugar aberto fica âmbar. A ponta soma 6 px embaixo, então o pino sobe 6 px para
-   ela tocar o mesmo ponto de antes. */
-.petpin { transform: translate(-50%, calc(-100% - 2px)); }
-.petpin.l { transform: translate(-4px, calc(-100% - 2px)); }
-.petpin.r { transform: translate(calc(-100% + 4px), calc(-100% - 2px)); }
+   O escuro deixa o desenho respirar; o lugar aberto fica âmbar. No mapa pintado (25/12/2026) a estaca fica fincada na
+   frente do lugar: a placa começa no chão dele e não cobre o desenho, e quem está lá aparece de pé em cima dela. */
+.petpin { transform: translate(-50%, calc(-100% + 23px)); }
+.petpin.l { transform: translate(-4px, calc(-100% + 23px)); }
+.petpin.r { transform: translate(calc(-100% + 4px), calc(-100% + 23px)); }
 .petpin > b { position: relative; gap: 4px; padding: 1px 4px 0; border: 1.5px solid #fffaf0; border-radius: 3px; background: #0c1f27; color: #fffaf0;
   font: 14px/1 var(--pixel); box-shadow: 0 0 0 1.5px #0c1f27, 0 3px 0 1.5px rgb(12 31 39 / .6); }
 .petpin > b::after { content: ""; position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); border: 4px solid transparent;
@@ -717,13 +717,27 @@ header.top > nav.tabs { display: none !important; }
 .petsk[data-st="garra"] { background: #2c3444; color: #aab4c6; }
 .petsk[data-st="garra"] .petskfill { display: block; }
 .petsk[data-st="caido"] { filter: grayscale(1) brightness(.6); }
+.petsk[data-st="espera"] { filter: saturate(.35) brightness(.75); }  /* trocada no meio da luta: entra na próxima */
 .petsk[data-st="vazia"] { background: repeating-linear-gradient(45deg, #1b2c34 0 4px, #263a43 4px 8px); color: #6d828a; }
 .petsk:focus-visible { outline: 3px solid #fff; outline-offset: 7px; }
-.petsktip { position: absolute; left: 50%; bottom: calc(100% + 16px); transform: translateX(-50%); z-index: 3; display: grid; gap: 4px; width: 236px; padding: 10px 12px;
+.petsktip { position: absolute; left: 50%; bottom: calc(100% + 16px); transform: translateX(-50%); z-index: 3; display: grid; gap: 4px; width: 264px; pointer-events: auto; padding: 10px 12px;
   border: 2px solid #0c1f27; border-radius: 6px; background: #fffaf0; color: #0c1f27; box-shadow: 0 3px 0 #0c1f27; font: 500 13px/1.35 var(--body); }
 .petsktip[hidden] { display: none; }
 .petsktip b { font: 22px/1 var(--pixel); }
 .petsktip small { font-size: 12px; color: #5b6b70; }
+.petsktip > div { display: grid; gap: 4px; }
+.petsktip :is(.petsksay, .petskswap):empty { display: none; }
+.petskswap { margin-top: 4px; padding-top: 8px; border-top: 2px solid #0c1f27; }
+.petskopts { display: grid; gap: 4px; max-height: 188px; margin: 0; padding: 0; overflow-y: auto; overscroll-behavior: contain; list-style: none; }
+.petskopt { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 3px 6px; border: 2px solid transparent; border-radius: 4px; background: #efe6d2; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.petskopt:disabled { border-color: #0c1f27; background: #fffaf0; opacity: 1; cursor: default; }
+.petskopt:focus-visible { outline: 3px solid #0c1f27; outline-offset: -5px; }
+.petskopt > span, .petskelixir > span { display: grid; gap: 2px; min-width: 0; }
+.petsktip :is(.petskopt, .petskelixir) b { font: 650 14px/1.15 var(--body); }
+.petskopt .petgearimg, .petskelixir .petgearimg { flex: none; width: 36px; height: 36px; border-radius: 0; background: none; }
+.petskic { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 4px; background: #14343f; color: var(--ic); }
+.petskic .petico { width: 27px; height: 27px; }
+.petskelixir { display: flex; align-items: center; gap: 8px; }
 .petsktip .petsksay { font-weight: 650; font-variant-numeric: tabular-nums; }
 @media (min-width: 561px) {  /* no tablet, o menu redondo fica embaixo da cena: a barra e o balão sobem */
   .petscene:has(.pettallover .petdock) .petskills { bottom: 96px; }

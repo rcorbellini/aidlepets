@@ -38,8 +38,10 @@ Cardline. O resto deste arquivo é o roteiro de sempre, que veio de lá: onde el
    confere no navegador, no celular e no computador (`docs/qa.md`, `scripts/qa_shots.py`).
    Toda função do Bichinho disponível a quem joga pela página também precisa funcionar pelo token do escopo
    `bichinho`. Teste pelo token e documente no OpenAPI junto com a entrega.
-3. Rode `uv run -q pytest -q`: todos passando (são ~780, levam ~6 min; `--bateria arena` roda uma bateria só, e
-   `--bateria todas` lista as 13 de `tests/baterias.py`).
+3. Rode aqui só os testes do que mudou (o arquivo, ou `--bateria arena` para uma bateria; `--bateria todas` lista as 13 de
+   `tests/baterias.py`) e a bateria `numeros`. **A suíte inteira roda no PR**, uma bateria por check, e o merge só sai com ela
+   verde: não rode tudo aqui antes, é repetir a esteira (25/12/2026, combinado com o dono). O teste novo entra sozinho na
+   bateria pelo nome. Falhou um check? Rode aqui a bateria dele, conserte e faça o push.
    Mudou um número ou uma fórmula do bichinho (o balanceamento, a economia de qualquer recurso, o que um prêmio paga ou
    o que um item faz no bichinho)? Criou um recurso ou um evento (pedido do dono, 20/12/2026: só com a autorização dele)?
    O teste `tests/numeros/` quebra e diz o que mudou. Se foi de propósito, grave a fotografia nova
@@ -104,8 +106,8 @@ Cardline. O resto deste arquivo é o roteiro de sempre, que veio de lá: onde el
 - O que ficou das cartas: as tabelas `runs`, `collection` e `cards`, que vieram na cópia do banco do Cardline. O gacha e a
   reserva (`pet.derive`) leem delas, e `games.py` dá o nome de cada jogo de cartas. Nada aqui as escreve.
 - `notify.py` guarda os avisos do sino, e `push.py` os manda para o celular (Web Push, com `web/sw.js`).
-- Para trazer cenários do Asset Factory, use a skill `receber-cena` e [docs/cenas-modulares.md](docs/cenas-modulares.md).
-  O acabamento de todos os biomas segue as Dunas, Estudo 2. Consulte a [revisão dos 17 lugares](docs/revisao-cenarios/README.md). A Praça orienta as interações. Antes dos recortes, valide com o dono a base de 376 × 600 sem interface e com Mino, Jougofix, Dante e Leiteiro. O layout da página orienta só o encaixe e a conferência no navegador.
+- Os cenários são pintura + camadas + receita em `docs/cenas/<lugar>`, no tom de Eastward: siga [docs/cenas-modulares.md](docs/cenas-modulares.md). O dono (25/12/2026): "A fábrica é inútil não olhe pra ela", então nada de Asset Factory nos cenários. O lugar mantém os objetos, as interações, as rotas e os nascimentos. O mapa, as bancas da Feira por nível e as salas da expedição seguem o mesmo caminho (`scripts/pacotes_pintados.py`).
+- Os monstrinhos das fases são pinturas em `docs/cenas/monstros/` (cinco poses por espécie e as peças do golpe), com o andar e o ataque de cada um em `cardline/web/petmonsters.js`: siga [docs/monstrinhos-producao.md](docs/monstrinhos-producao.md). Quem tira vida ataca à vista, e a briga se confere com `scripts/qa_briga.py`. A fábrica também não entra.
 - Para preparar movimentos, poses e efeitos de atores da fábrica, use a skill `receber-ator` e os scripts `qa_actor.mjs` e `qa_actor.py`.
 - O bichinho (a aba Bichinho): `pet.py` (as regras e o banco: nascer de uma abertura, os tipos de cada cuidado, o
   elemento que muda, as formas, o treino com mini jogo, os lugares, as lutas e a morte; o tempo anda quando alguém olha e
@@ -153,6 +155,8 @@ Cardline. O resto deste arquivo é o roteiro de sempre, que veio de lá: onde el
     chefão, sorteio, coleção ou regra, e também para mexer em números de equilíbrio. Ele sobe a escada do
     reaproveitamento (`docs/bichinho-mecanicas.md`: ajustar → ligar → recontextualizar → estender → criar) e mede antes
     e depois. Pedido do dono (18/11/2026): parar de criar algo 100% novo para cada problema.
+  - **Todo evento tem preparação e pós-evento** (regra do dono, 25/12/2026): o anúncio e o que se deixa pronto antes; depois, o
+    resultado com o pódio, o prêmio de cada conta, os destaques e a reprise (`docs/bichinho-mecanicas.md`, seção 6).
   - **O visual do bichinho passa pelo agente `bichinho-arte`** (`docs/bichinho-arte.md`).
   - **Mudança em chefão passa pelo agente `bichinho-chefoes`** (`docs/bichinho-chefoes-identidade.md`): cada chefão leva o
     jeito dele, com todos os golpes, para a defesa, o evento (nivelado), o covil (no nível do grau), a Reunião (o tipo
@@ -168,6 +172,9 @@ Cardline. O resto deste arquivo é o roteiro de sempre, que veio de lá: onde el
   `landing.js`. A marca sai de `scripts/make_brand.py` e o cenário, de `scripts/make_landing.py` (`docs/design.md`, "A marca").
 - A página: `cardline/web/index.html`, `app.js` e `app.css`, sem build e sem framework (veja
   `cardline/web/CLAUDE.md`). `privacidade.html` é a página pública da política.
+- O relógio: `relogio/`, o app do Amazfit GTR Mini (Zepp OS), que joga pelo token como qualquer programa
+  (`relogio/README.md`). Lugar, chefão ou espécie ilustrada nova pede a arte de novo (`scripts/relogio_arte.py`), e golpe
+  novo de chefão, `scripts/relogio_golpes.py`: `tests/test_pet_relogio.py` cobra os dois.
 
 Os detalhes e o fluxo completo estão em `docs/arquitetura.md`.
 

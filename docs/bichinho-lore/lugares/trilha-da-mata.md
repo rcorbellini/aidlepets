@@ -2,8 +2,9 @@
 
 A lore e a identidade dela, para quem for mexer no desenho, no texto ou na regra. O modelo destes arquivos está em
 `docs/bichinho-lore/README.md`, e a regra de fazer a identidade antes da arte, na bíblia (`docs/bichinho-arte.md`, seção
-1). No código: `pet.TRIPS["trilha"]`, `pet.TRIP_ROOMS["trilha"]` e `pet.TRIP_EVENTS` (a regra), `PET_TRIP_DEST.trilha` e
-`PET_TRIP_ROOMS` (as salas, no `app.js`) e o canto esquerdo do mapa do vale (`PET_MAP.trilha`, a placa em `petMapPaint`).
+1). No código: `pet.TRIPS["trilha"]`, `pet.TRIP_ROOMS["trilha"]` e `pet.TRIP_EVENTS` (a regra), `PET_TRIP_ROOMS` (as
+travessias, no `app.js`), as salas pintadas em `docs/cenas/expedicao/` (da `placa` ao `oco`) e o canto esquerdo do mapa do vale
+(`PET_MAP.trilha`, no `petmap.js`).
 
 ## O ponto inicial (20/11/2026)
 
@@ -54,8 +55,8 @@ Quem vai volta antes do almoço, com a sacola cheia e as patas sujas de terra.
 
 | Da identidade | No desenho |
 |---|---|
-| a mata fechada | o fundo da floresta (`PET_BACKDROPS.floresta`) e o chão do Bosque, com as árvores, os pinheiros, as samambaias e os cogumelos dos lados |
-| a trilha de terra | o caminho de terra (`PET_ROAD_MATS.terra`) de ponta a ponta, da esquerda para a direita |
+| a mata fechada | os troncos do Bosque sumindo na névoa azul e o chão de musgo, com os pinheiros, as samambaias e os cogumelos dos lados |
+| a trilha de terra | o caminho de terra de ponta a ponta, da esquerda para a direita, o mesmo nas oito salas |
 | a placa da entrada | a placa de madeira com a seta, como a do mapa, e a porteira de toras |
 | o tronco do temporal | o tronco grande atravessado na diagonal, com a raiz arrancada numa ponta e o musgo em cima; ele pula |
 | o riacho raso | a água que desce do fundo para a frente, com as pedras de pisar; ele pula de pedra em pedra |
@@ -85,6 +86,9 @@ perdidas dos primeiros moradores e o pó das pedras do riacho de cima.
 | o prêmio do fim depois dele | a mata de trás da toca | as salas depois dele, as mesmas da trilha |
 
 O sensível continua dando meia-volta na grota, antes de chegar à toca.
+
+**Falta desenhar** (visto em 25/12/2026): o Ouriço ainda não aparece na sala da toca. A luta segura a viagem, mas a página não mostra a
+bola de espinhos nem os golpes. É o próximo guardião a ganhar desenho, se o dono quiser.
 
 ## As âncoras (o que não muda sem o dono)
 

@@ -2,10 +2,9 @@
 
 A lore e a identidade do rancho (o cenário e os itens que a pessoa põe nele), para quem for mexer no desenho, no texto ou
 na regra. O modelo destes arquivos está em `docs/bichinho-lore/README.md`, e a regra de fazer a identidade antes da arte,
-na bíblia (`docs/bichinho-arte.md`, seção 1, "A identidade vem antes do desenho"). No código: `PET_SCENES.rancho`,
-`PET_FLOORS.rancho` e `PET_BACKDROPS.mata` (o cenário), `PET_PROPS` (a casa, a casinha, o poço, a caixa de correio, a
-horta, o laguinho e a cerca), `PET_DECOR_ART` (os itens, de `bau` a `observatorio`) e `PET_RC` (os materiais); a regra
-dos itens é `petranch.py`, e a dos moradores, `petranch.residents_view`.
+na bíblia (`docs/bichinho-arte.md`, seção 1, "A identidade vem antes do desenho"). No código: a pintura em `docs/cenas/rancho/`
+(o cenário, com a casa, a casinha, o poço, a horta, o laguinho e a cerca), `PET_DECOR_ART` (os itens, de `bau` a `observatorio`) e
+`PET_RC` (os materiais); a regra dos itens é `petranch.py`, e a dos moradores, `petranch.residents_view`.
 
 ## O ponto inicial (de onde ele veio, 20/11/2026)
 

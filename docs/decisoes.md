@@ -3439,6 +3439,28 @@ botão de resgatar gratuito.
   conta, do dia 25 ao domingo. A pessoa escolhe o modelo; o resto é o sorteio de toda arma, então a perfeita continua longe. O
   registro fica na conta (`pet_mats`): gastar a arma não devolve o presente.
 
+### O Ladrão de Presentes entre as ondas (25/12/2026, a sugestão #85 da caixa, issue #138)
+
+A sugestão pedia um monstro especial entre as ondas, com presente. O dono: "deixa ele uns segundos invulnerável pra conseguir
+ver ele, dá um destaque visual e as recompensas ser as coisas limitadas tipo açaí, remédio e comida rara, não se preocupe tanto em
+balancear a recompensa, é evento de Natal curto, pode ser generoso".
+
+- **Quando:** só na Semana do Natal, todo ano: uma rodada sorteada em cada meia hora, em cada lugar da defesa. O teto é o próprio
+  ritmo (até 48 por dia), sem conta por pessoa. Com um chefão no lugar, as levas param e ele não vem.
+- **Ele cai por acertos, não por vida:** 6 s intocável e depois 5 acertos de qualquer força, com 0,4 s entre dois que valem. Com
+  vida, um golpe de nível alto o apagaria antes de alguém ver, e quem está no muro não o pegaria.
+- **A leva espera ele sair:** na primeira versão ele vinha no meio dela, e quem jogava sozinho perto do muro caía antes: pegava em
+  26% das rodadas. Vindo antes da leva, todo bichinho que bate o pega.
+- **A luta não muda:** medido com os bichinhos de verdade em volta do muro, sozinho e na sala (489 rodadas), o time passou em 189
+  com ele e em 191 sem ele (viraram 8: 3 a favor e 5 contra).
+- **O prêmio:** três comidas raras (era uma; o dono, no mesmo dia: "pode fazer ele dar mais comida rara") e, meio a meio, um açaí ou um remédio, para cada conta da sala, também com ela fora. O diário conta.
+- **O nome:** saiu como Grinch e virou Ladrão de Presentes no mesmo dia (o dono: "podemos mudar o nome"), porque Grinch é
+  personagem registrado. O desenho sempre foi nosso. Ele é uma das ações da Semana do Natal e volta com ela todo ano, do primeiro dia.
+- **O baú dele** (o dono, no mesmo dia: "não faço a menor ideia se já encontrei e derrotei um ou não"): os sacos iam para o caixote da
+  defesa e só o diário contava. A conta do dono já tinha pego 9 sem perceber. Agora ficam num baú só dele no lugar (`petchest.thief`,
+  `chests.<lugar>.thief.n`), e Eventos conta quantos a conta pegou no Natal (`natal.thief.caught`, em `pet_mats`; o primeiro valor sai do diário).
+- **Ficou de fora:** o "Adeus ano velho", a outra metade da sugestão.
+
 ## O Avatar mais forte na defesa e nos chefões (24/12/2026, pedido do dono)
 
 O dono: "tô achando o avatar fraco demais"; "ele não pode ser soberano também".
@@ -3454,3 +3476,60 @@ O dono: "tô achando o avatar fraco demais"; "ele não pode ser soberano também
 
 O dono: "talvez falta mais spawn de bicho ou eles precisam puxar o agro pra eles e quebrar a furia". Mais crias para todos esmagava o
 golpe no 60 e no 120, então a cria nasce só em volta de quem abriu a Fúria. A medida: `docs/bichinho-chefoes-identidade.md`, ponto 20.
+
+## O Torneio dos Trios (25/12/2026, pedido do dono)
+
+O dono recusou três eventos para os dias livres e pediu "mais um de arena, esse vai ser de time exemplo 3* e você monta com seus
+personagens que você tem, e aí vai ser estilo 1*1 um time contra um time". Depois pediu os robôs: "bichinhos robos que são medianos
+pra quem quiser usar eles no lugar dos seus [...] ou até mesmo pra quando não tiver dois times pra fechar a batalha um é só de robô".
+
+- **A ordem é escolhida**, sem ver a do outro: dá o que fazer entre as rodadas, e o time mais fraco vence pela ordem. Quem não escolhe tem a
+  ordem sorteada.
+- **Quem cai perde**, sem volta: o duelo dura de 7 a 21 s, em vez de uns 160, e o favorito é o mesmo em 3 de cada 4 casos.
+- **Luta a foto do fechamento**, e ninguém sai da defesa: o torneio não compete com o resto do dia.
+- **O duelo que o robô vence não dá ponto**, e pelo menos um do time é da conta: com ponto, 94% dos campeões teriam robô no time.
+- **Os robôs são medianos e iguais para todos**, fixados quando a inscrição abre. Com as contas de 25/12: nível 68, itens épicos de nível
+  1.377, Poder 492, e vencem perto de metade dos duelos contra bichinhos.
+- **Perder não custa nada:** o duelo é gravado como rodada da Arena, fora da liga. Como desafio, gastaria os do dia e as cinco derrotas
+  seguidas deixariam a Marca do Traumatizado.
+- **O campeão é quem vence a final** das 21h, entre o 1º e o 2º, mesmo que outro time some mais pontos. Os pontos decidem o baú.
+- **O pós-evento é igual para todos** (25/12, o dono: "Pode completar [...] todo evento precisa desses passo de preparação e pós"): o
+  pódio pela final, o prêmio de cada conta, os destaques e todos os confrontos com a reprise. Só abre no fim: durante as rodadas, o time dos
+  outros só aparece para quem vai enfrentá-los. O prêmio é fixado quando o torneio acaba, para ser o mesmo que o resultado mostra.
+- **A semente dos sorteios fica no banco** e não aparece em lugar nenhum: o código é público, e a ordem sorteada não pode ser adivinhada.
+- **Fica em aberto:** com todos bem vestidos, só um terço a metade dos confrontos fica disputado. Conferir depois das duas primeiras quintas.
+
+## Os cenários no tom de Eastward (25/12/2026, pedido do dono)
+
+O dono pediu referências novas sem olhar para o estilo de então: "já fiz uns 5 refactory e nenhum eu gosto". Gostou de Sea of Stars e de
+Eastward, recusou a primeira rodada desenhada por código ("ficou bem inferior") e escolheu o tom de Eastward. O Bosque foi o piloto.
+
+- **O pedido inteiro:** os 17 lugares, "um a um [...] em draft no próximo pr"; depois "fazer em todos mapa", as bancas da Feira por
+  nível com a obra ("precisa retomar") e "uma geral no mapa do jogo".
+- **A condição:** "precisa respeitar os objetos e interações, pra continuar existindo, não pode ser uma imagem de background apenas". Por
+  isso cada lugar é pintura + camadas + receita: as peças têm frente e fundo, os contatos e as rotas são os de antes, e os nascimentos dos
+  monstrinhos e dos bichinhos são camadas que ninguém vê. O servidor não mudou: a luta, as rotas e os prêmios são os mesmos.
+- **Sem a fábrica:** "A fábrica é inútil não olhe pra ela". Nada de Asset Factory nos cenários, nem nos monstrinhos das fases. Ela segue nos pets.
+- **A pintura e a origem:** as pinturas saem de um modelo aberto (FLUX.2 klein 4B, Apache 2.0), no PC do dono, só com referências nossas,
+  e são recortadas e corrigidas à mão. As capturas de outros jogos serviram para estudar e não entram no gerador nem no repositório. A
+  origem de cada uma está em `docs/cenas/README.md`.
+- **O jogo não depende do gerador:** o que está no repositório é a pintura pronta, e montar o pacote não usa placa de vídeo. O teste
+  monta tudo de novo e cobra que seja igual ao que está na página.
+- **O que ficou de fora:** os itens do rancho, os baús e as arcas continuam desenhados em código; o Ouriço da toca, o guardião da Trilha,
+  ainda não tem desenho; e a capa do site ainda é o Bosque antigo. O dono (25/12/2026): "deixa anotado, vamos pegar depois esses pontos".
+  Estão na bíblia, em "Para depois dos cenários pintados".
+- **As peças do zip da Praça** (30 imagens, de 30/11/2026) saíram do repositório: a Praça pintada não as usa. O dono: "sim".
+
+## Os monstrinhos das fases refeitos, e o ataque à vista (25/12/2026, pedido do dono)
+
+O dono: "quero que refaça todos os monstros das fases em outro pra, tem liberdade total pra refazer e ajustar, teve algumas tentativas de
+melhorar uns mas não gostei de nenhuma, pode seguir a mesma identidade visual que foi criada". E depois: "não precisa ser um bloco por
+monstro, pode fazer assets separado, hoje também me incomodam que eles não atacam mas dao dano".
+
+- **O que muda:** as 74 espécies foram pintadas no tom dos cenários, cada uma com cinco poses, e o golpe virou uma peça solta que estoura
+  em quem apanha. Quem tira vida sai do caminho, salta no bichinho no segundo do dano e volta.
+- **O que não muda:** a vida, o passo, a defesa e o dano. O servidor já mandava cada mordida na reprise, e a página passou a mostrá-la.
+  Na conta, o monstrinho continua no mesmo ponto do caminho.
+- **O que ficou de fora:** os chefões. Cada um tem o golpe desenhado dele e passa pelo agente `bichinho-chefoes`.
+- **A arte antiga saiu do código** (os corpos por tipo, as peças por lugar e as versões próprias da Gosma, do Morcego e do Besouro). O que
+  ela era e o que se aprendeu está na bíblia (seção 2) e na lore.

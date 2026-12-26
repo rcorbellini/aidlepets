@@ -345,3 +345,26 @@ def test_the_admin_pauses_the_test_bots_and_a_bot_token_reads_the_signal(world, 
     client.cookies.clear()
     assert client.get("/api/bots/estado", headers=bearer(bot)).json() == {"pausado": False}
     assert client.get("/api/bots/estado").status_code == 401  # sem token nem sessão, não lê
+
+
+def test_failed_trip_does_not_keep_the_writer_until_garbage_collection(world, monkeypatch):
+    """A chegada já escreveu a defesa quando a sala falha. O traceback ainda está vivo na próxima escrita."""
+    from cardline import petlive
+
+    client, con, _, friend = world
+    token = create(client, con, friend)["token"]
+    petmod.hatch(con, friend.id, None, "Folha")
+    monkeypatch.setattr(petmod, "will", lambda state: 0.0)
+
+    def fail(connection, *args, **kwargs):
+        assert connection.in_transaction
+        raise RuntimeError("Sala indisponível")
+
+    monkeypatch.setattr(petlive, "join", fail)
+    with pytest.raises(RuntimeError, match="Sala indisponível") as error:
+        client.post("/api/pet/act", headers=bearer(token), json={"action": "ir", "arg": "praca"})
+    assert error.traceback
+    con.execute("PRAGMA busy_timeout=0")
+    with con:
+        con.execute("BEGIN IMMEDIATE")
+        assert not con.execute("SELECT 1 FROM pet_defense WHERE user_id=?", (friend.id,)).fetchone()

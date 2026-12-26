@@ -1,38 +1,125 @@
-# Cenários modulares no Bichinho
+# Cenários: da pintura ao jogo
 
-Antes de recortar, aprove a base pelo [Estudo 2](revisao-cenarios/README.md) e planeje o [ensaio de interação da Praça](cenarios-producao.md).
+Os 17 lugares seguem o mesmo caminho desde 25/12/2026. Um lugar **não é uma imagem de fundo**: é uma pintura repartida em
+peças que têm frente e fundo, que se mexem e que o bichinho usa, mais as camadas que ninguém vê e que dizem onde ele anda, onde
+aparece e de onde vêm os monstrinhos. O visual segue o [tom de Eastward](bichinho-arte.md#cenários-no-tom-de-eastward-25122026).
+A conferência no jogo está em [Como testar um lugar vivo](cenarios-producao.md), e o antes e o depois de cada um, na
+[revisão dos cenários](revisao-cenarios/README.md).
 
-## Importar
+As bancas da Feira, o mapa, as miniaturas dos cartões e as salas da expedição são pinturas da mesma mão, com um caminho mais curto:
+veja [Os pacotes que não são um lugar](#os-pacotes-que-não-são-um-lugar).
 
-Rode na raiz do AIdlePets. Para conferir a entrega aprovada sem ligar a GPU, use o primeiro comando. Para outro lote, pule a exportação e passe a pasta runs/ID/bundle gerada pelo Asset Factory ao segundo comando.
+## Os três arquivos de cada lugar
+
+Ficam em `docs/cenas/<lugar>/`, na grade de 376 × 600. A cena do jogo mede 188 × 300 unidades, então **cada unidade vale dois
+pixels da pintura**.
+
+| Arquivo | O que é |
+|---|---|
+| `pintura.png` | a pintura aprovada, já com a luz e a sombra. Parado, o lugar tem de ser igual a ela, pixel a pixel |
+| `camadas.png` | a mesma grade, com um número por pixel: 0 barra a passagem, 1 é o chão, e do 2 em diante é uma peça, um cacho, uma água ou uma chama que a receita descreve. As cores da paleta são só para enxergar |
+| `receita.json` | o que cada número é e tudo o que não se vê: os contatos, as rotas, os nascimentos, as luzes e as marcas da fauna |
+
+Nada disso precisa de placa de vídeo nem de outro projeto. Quem edita a receita à mão edita um item por linha.
+
+## As camadas invisíveis
+
+`uv run python scripts/cena_camadas.py PASTA` desenha todas por cima da pintura, para conferir com os olhos. As coordenadas são
+sempre da pintura (376 × 600). O importador e a página dividem por dois.
+
+| Camada | Onde está | Quem usa |
+|---|---|---|
+| **Onde se anda** | o número 1 de `camadas.png`, menos `gap` pixels de folga em volta do que é firme | o passeio, os contatos, as rotas e o lugar de cada monstrinho em volta de quem ele ataca |
+| **Nascimento dos monstrinhos** | `spawns.monsters`: o ponto (`at`) e de onde ele sai (`kind`: `mato`, `agua`, `pedra`, `lava`, `neve`, `areia`, `nuvem`, `sombra` ou `portao`) | a entrada de cada um na defesa, com o efeito do lugar de onde sai |
+| **Rota de cada monstrinho** | não se desenha: sai do nascimento, pelo chão livre, até o meio do campo (`routes`, em `scripts/cena_pintada.py`) | o caminho que ele percorre até o Primeiro Ovo |
+| **Nascimento dos bichinhos** | `spawns.pets`, oito pontos no chão livre | onde cada um aparece quando chega ao lugar |
+| **Onde ele para e usa** | `approach` de cada peça e de cada contato, sempre em chão alcançável a pé. `hide` é atrás da peça, `climb` é a altura da subida | beber, cheirar, explorar, treinar, subir, se esconder |
+| **Caixote e arcas** | `loot`: o pé do caixote da defesa e o das arcas dos chefões, fora das rotas e dos contatos. `narrow` empilha as arcas numa coluna | a recompensa da defesa |
+| **Luzes** | `lights` e `glows` | o halo de dia e a clareira no escuro, de noite |
+| **Marcas** | `marks` | os pousos e os caminhos da fauna, a fumaça, as folhas |
+
+São 16 rotas nos lugares de sobrevivência, uma para cada lado de onde o servidor manda monstrinho (`petdefense.SURV_LANES`), e
+4 no Forte (`LANES`). O Rancho, a Feira, o Campo e a Arena não têm defesa: só o nascimento dos bichinhos. **O servidor continua
+dono da luta.** A rota da página muda por onde o monstrinho é desenhado, nunca quando ele chega nem onde o golpe pega.
+
+## As peças e o que se mexe
+
+- **`pieces`**: o que tem frente e fundo. `role` é o papel que o jogo procura (`tree`, `rock`, `lamp`, `bench`… em
+  `PET_ACT_SPOTS`, no `app.js`), `foot` é a altura do pé, que decide quem passa na frente, e `radius` é a parte que barra o
+  passo. `leaves` são os cachos que balançam, com `sway` de força. `fruits` e `picks` são as frutas que saem do pé.
+- **`edges`**: a folhagem da moldura que ninguém alcança. Balança junto do chão.
+- **`moves`**: o que corre num laço de 16 quadros: `fall` (queda d'água), `foam` (espuma), `calm` (água parada), `sea` (maré),
+  `lava`, `flame` (chama), `shine` (brilho), `flag` (bandeira) e `cloth` (pano). Com `piece`, vai junto da peça e encobre quem
+  passa atrás.
+- **`contacts`**: o que se usa sem ser peça, porque está na moldura: a margem do poço, o carrinho da mina, a porta da cabana.
+
+A vida de cada lugar (o pinguim, a lagartixa, a libélula, as pombas) é código em `cardline/web/petscenery.js`, no objeto `LIFE`,
+desenhada na mesma grade da pintura e guiada pelas marcas. Lugar simples usa `everyday`, que só precisa das marcas.
+
+## Montar, importar e conferir
 
 ```bash
-(cd ../asset-factory && uv run --frozen asset-bundle examples/bosque --recipe scenes/bosque.yaml)
-uv run python scripts/import_scene.py ../asset-factory/examples/bosque/bundle --place bosque
+uv run python scripts/cena_pintada.py vulcao /tmp/vulcao              # a pintura vira o pacote
+uv run python scripts/import_scene.py /tmp/vulcao --place vulcao      # confere e grava em cardline/web/scenes/vulcao
+uv run python scripts/cena_camadas.py /tmp/camadas vulcao             # as camadas invisíveis por cima da pintura
 uv run -q pytest -q tests/test_scene_bundle.py
-node --check cardline/web/petscenery.js
-node --check cardline/web/app.js
 ```
 
-O exportador vive no outro projeto. A receita, o recorte das partes e os parâmetros para regenerar uma única peça estão no guia docs/cenas.md de lá. A entrada para o AIdlePets é um pacote local de produção, com bundle.json no formato 1 e as imagens PNG que ele lista. O importador valida nomes, limites, hashes e pivôs antes de atualizar cardline/web/petbundles.js e cardline/web/scenes/LUGAR. Revise e versione esses arquivos juntos. O nome de cada atlas WebP e do respectivo manifesto inclui um hash do conteúdo. A troca de lote remove apenas a versão anteriormente registrada para o lugar. O servidor não precisa de pesos, ComfyUI, Python da fábrica ou pastas compartilhadas.
+O importador recusa o contato que não se alcança, a rota que atravessa parede, o nascimento fora do lugar e a peça sem apoio.
+Ele grava o atlas em WebP sem perdas e o manifesto com o hash do conteúdo no nome, atualiza `petbundles.js` e tira a versão
+anterior daquele lugar. Versione tudo junto. O teste monta os 17 pacotes de novo a partir de `docs/cenas` e cobra que cada um
+seja igual ao que está na página: mexeu na pintura ou na receita, importe de novo.
 
-## Desenhar
+No navegador, com o servidor de teste no ar (`docs/qa.md`):
 
-O formato atual serve aos campos em pé de 188 × 300 unidades. No Bosque, na Praia e nas Dunas, cada unidade corresponde a dois pixels da pintura. Nos outros pacotes, a tela inteira de 1024 × 1536 ocupa a mesma grade lógica. A Praça tem um desenhista próprio com pontos de intenção e continua reservada. Para outro bioma, reveja o papel dos pontos de interesse e os efeitos específicos antes de cadastrá-lo. O cadastro no registro é automático ao importar.
+```bash
+uv run -q --with playwright python scripts/qa_scene.py PASTA_DO_QA --place vulcao   # ou --place todas
+```
 
-petscenery.js carrega por demanda. Até o atlas decodificar, ou se faltar um arquivo, o lugar usa o desenho anterior. A conclusão solicita um quadro inclusive com movimento reduzido. O terreno e as sombras ficam em memória. Os quadros de água, os grupos de flores e os gomos se movem pelo relógio de oito quadros por segundo. O pivô prende a base de cada parte. A posição da instância menos a âncora define a origem da peça. A profundidade é o y dos pés. Os recortes da máscara usam a grade lógica.
+Ele põe os bichinhos de teste no lugar e confere, em 390, 320 e 1200 px, que o vento mexe a cena, que o movimento reduzido a
+deixa parada, que cada contato se alcança a pé e que beber, colher, subir e espantar a fauna respondem.
 
-O passeio consulta o mapa de piso e as elipses dos obstáculos. As ações que pousam na pedra, os pares, a chegada, o voo e a luta continuam usando seus destinos. A defesa mantém todas as rotas, inclusive quando um monstro atravessa a margem. A máscara da copa protege a leitura dos personagens. O arbusto reage ao sucesso de forragear, sem dar um item novo. Os contatos virtuais mantêm o poço disponível para beber.
+A página carrega por demanda. Até o atlas chegar, ou se ele faltar, o lugar é uma mancha com as cores da pintura (o pacote
+`manchas`). Ficam até quatro lugares na memória.
 
-## Conferência
+## Os pacotes que não são um lugar
 
-Verifique o conjunto sobre fundos claros e escuros. Compare uma peça parada com a união de seus gomos. Observe o pé de uma árvore durante o vento, o rio durante o loop, a sombra sob a pedra, o acesso à fruta e o cruzamento atrás da copa. No navegador de QA, siga docs/qa.md. Teste as seis combinações de tema e largura, movimento reduzido, mudança de lugar durante o carregamento, falha de atlas, clima, levas ativas e intervalo. Confira o console e a largura da página. Ao trocar o formato, atualize a skill receber-cena, os testes dos dois lados e a documentação da fábrica antes da importação.
+```bash
+uv run python scripts/pacotes_pintados.py                      # todos: bancas, chao, manchas, mapas, miniaturas, moitas e salas
+uv run python scripts/pacotes_pintados.py salas miniaturas     # só alguns
+uv run -q pytest -q tests/test_scene_bundle.py                 # cobra que o pacote seja igual à receita
+```
 
-Com o bichinho de teste do dono no lugar e o servidor de QA no ar, rode `uv run --with playwright python scripts/qa_scene.py PASTA_DO_QA --place bosque`. O script confere que os quadros com vento mudam, que os estáticos coincidem e que existe percurso, além de gravar seis capturas em scenes/bosque dentro do QA. Para outra porta defina CARDLINE_QA_PORT.
+O script não usa placa de vídeo. Ele grava os atlas em `cardline/web/scenes/` e o catálogo em `cardline/web/petpacks.js`. Cada atlas
+só é pedido quando alguém olha aquele desenho.
 
-## Virada da Semana do Natal
+| Pacote | A fonte | O que a receita diz | Quem desenha |
+|---|---|---|---|
+| **As bancas da Feira** | `docs/cenas/bancas/`: uma folha por feirante, com os dez níveis lado a lado. Em cima a banca inteira, embaixo o que fica na frente de quem atende. Mais quem atende (`gente.png`, quatro poses) e a obra (`obra.png`) | por nível: o fogo, as luzes da noite e o que se mexe (`vida`: a vela, a bolha, a fumaça, o brilho) | `petstalls.js` |
+| **O mapa** | `docs/cenas/mapas/vale` e `fronteira`: 324 × 288, com as camadas do que se mexe | a água, a lava, o portal e os cristais (`moves`), as luzes (`lights`) e as marcas da fauna e da fumaça (`marks`) | `petmap.js` |
+| **As miniaturas** | `docs/cenas/miniaturas.json`: o canto de cada pintura que mostra o lugar | `de` (a pintura), `canto` (x, y, lado) e `com` (uma peça por cima) | o cartão do mapa e o relógio |
+| **As manchas** | a `pintura.png` de cada lugar, em 24 × 38 quadros de 16 cores | nada | `petScenery.stain`, enquanto a pintura não chega |
+| **O tom do chão** (`chao`) | a `pintura.png` de cada lugar, só onde os pés pisam | nada | `PET_SCENES`: a luz de cada bichinho de noite e a cor atrás da cena |
+| **As moitas** | `docs/cenas/moitas.png`: quatro moitas de 64 × 48, lado a lado | nada | `petScenery.bush`, no esconde-esconde |
+| **As salas da expedição** | `docs/cenas/expedicao/<sala>/`: 480 × 216, com a pintura, as camadas e a receita. As peças soltas (o barco, a ilha no horizonte, a carta do guardião) ficam em `pecas.png` | a água que corre em fileiras (`water`), o que tem quadros (`moves`), o que passa na frente dele, com a linha do pé (`front`), as luzes da noite (`lights`) e o que ele visita à toa (`things`) | `petrooms.js` |
 
-Antes de publicar uma cena ou trocar os efeitos sazonais, simule a entrada e o fim do evento sem recarregar a página. Use o servidor de QA com um pet do dono em um lugar comum, fora de expedição. O ensaio troca o cenário e o horário de fim somente na resposta em memória da página. Use Chrome e rode na raiz do AIdlePets.
+**As salas são mais largas que a cena.** A pintura tem 240 unidades de largura e a cena do celular mostra umas 180. A variante da sala
+(0 a 2) só desloca o enquadramento, e a peça continua inteira. Uma peça da frente tem um papel (`as`): `folha` balança com o vento,
+`oco` esconde quem entra e nunca fica translúcida, e `ripas` são as tábuas que cedem onde ele pisa. Com `loose`, a peça sai também da
+pintura de baixo, e quem aparece atrás dela é o `atras.png` da sala: só os pixels do chão, copiados de um trecho limpo da mesma
+pintura. Espalhar a cor da beirada deixava blocos escuros à vista quando a folha ficava translúcida.
+
+**A tabela dos nomes manda no mapa.** O chão de cada lugar é um ponto em pixels da pintura (`PET_MAP` e `PET_MAP2`, no `petmap.js`):
+quem está lá fica de pé nele, o anel do chefão abre em volta e a placa vem logo embaixo. Mudou a pintura do mapa, confira os pontos.
+O teste cobra que uma placa não caia em cima da outra.
+
+Mudou a pintura ou as camadas de um lugar? Refaça também a miniatura (`pacotes_pintados.py miniaturas`) e o mapa do relógio
+(`scripts/relogio_arte.py`).
+
+### A virada do Natal
+
+A neve cobre a cena por cima da pintura (`petnatal.js`) e poupa a água que se mexe e os contatos. Antes de trocar um lugar ou os
+efeitos da semana, simule a entrada e o fim do evento com a página aberta. O ensaio compara a volta pixel a pixel.
 
 ```bash
 for width in 320 390 1200; do
@@ -42,150 +129,115 @@ for width in 320 390 1200; do
 done
 ```
 
-O ensaio guarda os quadros parados antes, durante e depois da neve. Compara a volta pixel a pixel, as posições, os contatos e, nos pacotes, as máscaras de cobertura e uma rota de passeio. Exercita as visitas disponíveis nos mapas vivos e verifica os alvos da Praça. A largura de 320 usa movimento reduzido. Confira também os PNGs para encontrar um riacho ou sinal de perigo coberto de branco.
+## Pintar um lugar de novo
 
-Quando a Praça troca a folha de arte, a sombra interna de cada copa acompanha o identificador da peça. Isso mantém os alvos já escolhidos pelo pet. Nas Dunas, as cores verdes da queda e do lago ficam protegidas na região do oásis do terreno. Se a água mudar de posição, atualize o recorte em `petnatal.js` e os pontos de prova no ensaio.
+A pintura é feita fora do repositório e entra pronta. A origem de cada uma, com o modelo, a semente e o pedido, está em
+[docs/cenas/README.md](cenas/README.md). O que vale para qualquer pintura nova:
 
-## Dunas
+1. **A planta manda.** Comece da captura do lugar de hoje, sem interface. Cada marco, contato e saída continua onde está. O que
+   muda é a pintura. Assim as interações sobrevivem.
+2. **Duas referências:** a planta e a pintura aprovada do Bosque, que dá o traço. Captura de outro jogo serve para estudar e
+   nunca entra no gerador.
+3. **Reduza para 376 × 600** pela cor do meio de cada célula, com até 240 cores. Não desenhe em 188 × 300 para ampliar.
+4. **Mostre ao dono a base vazia e com os quatro bichinhos adultos** antes de recortar
+   (`scripts/qa_identidade.py PASTA --base pintura.png`).
+5. **Separe as camadas.** Cada peça que tem frente e fundo, cada cacho, cada água. A divisa dos cachos cai nas frestas escuras da
+   folhagem, senão a emenda aparece quando eles balançam. Embaixo do cacho a pintura continua inteira: escurecer ali riscava a
+   copa.
+6. **Escreva a receita e monte.** Confira as camadas invisíveis com os olhos antes do navegador.
 
-A [receita do oásis](https://github.com/rcorbellini/asset-factory-aidlepets/blob/main/scenes/dunas.yaml) separa a coluna, o obelisco e a palmeira de cinco gomos da base de 376 × 600. As sombras já estão no chão. A fábrica recompõe só a área oculta e testa a união dos PNGs contra a imagem aprovada. A montagem em repouso com os quatro pets também deve coincidir com a prova da base.
+O que já deu errado: a queda que rolava inteira mostrava uma faixa na emenda (agora desce em fios, cada coluna no seu tempo). O
+lampião borrado do gerador sumia no chão escuro (usamos o do Bosque, com a poça de luz em degraus). O caixote caía em cima da
+árvore do Forte (o `loot` ganhou lugar próprio). O chão claro demais da primeira Praça apagava os bichinhos.
 
-Na página, o pet explora o obelisco e a estátua, cheira flores, cochila sob a palmeira e bebe na margem seca. Ao chegar, afasta o escaravelho. Ao beber, cria uma onda. O pet sobe pela frente da coluna, esconde-se atrás dela e treina ao lado. O movimento reduzido conserva o repouso. O ensaio de visitas roda nas larguras com movimento normal.
+## Lugar por lugar
 
-```bash
-(cd ../asset-factory && PYTHONPATH=. uv run --frozen python scripts/painted_scene.py scenes/dunas.yaml /tmp/oasis)
-uv run python scripts/import_scene.py /tmp/oasis/bundle --place dunas
-uv run --with playwright python scripts/qa_scene.py PASTA_DO_QA --place dunas
-```
+### Praça
 
-## Reproduzir a Praia
+A fonte, o canal, a laranjeira, a cerejeira, o banco, a pedra do losango e a barraca de frutas. O piso do largo guarda a rosa dos
+ventos. As interações finas (o focinho na bacia, a laranja que sai do ramo, a borboleta que pousa) moram em
+`cardline/web/petsquare.js` e leem as marcas `basin`, `crowns`, `butterflies` e `perches`. É a referência de comportamento.
 
-A [receita aprovada](https://github.com/rcorbellini/asset-factory-aidlepets/blob/main/scenes/praia-estudo-2.yaml) usa uma guia própria de 376 × 600 com 64 cores. A sombra encurtada do coqueiro fica na areia. O casco e a corda formam uma peça. O tronco, os cinco leques, a concha, a estrela e a pedra têm recortes próprios. A maré dura dois segundos, com 16 quadros a 8 Hz. O quadro inicial conserva o desenho da água em repouso.
+### Bosque
 
-```bash
-(cd ../asset-factory && PYTHONPATH=. uv run --frozen python scripts/painted_scene.py scenes/praia-estudo-2.yaml /tmp/enseada)
-uv run python scripts/import_scene.py /tmp/enseada/bundle --place praia
-uv run --with playwright python scripts/qa_scene.py PASTA_DO_QA --place praia
-```
+O carvalho de raízes abertas, a queda no poço escuro, o tronco caído, o arbusto de frutas e os dois lampiões. A libélula alterna
+entre a pedra e o poço e levanta quando o pet vem beber. Os vagalumes rondam os lampiões e a névoa passa só na mata do fundo.
 
-O pacote anterior de seed 813 serve somente para reproduzir a pintura histórica. O barco, a concha e a estrela servem à exploração, a palmeira ao cochilo e a pedra à escalada. Os dois contatos de banho ficam em (140, 120) e (242, 126) na grade da arte. Deixe-os sem apoio fixo para o pet dar o último passo na água. O ensaio de Natal verifica os dois pontos e a faixa turquesa. O bichinho atravessa a última faixa de espuma só no banho. O desenho de reserva conserva a espuma antiga. Não aplique essa segunda faixa sobre a maré do pacote.
+### Rancho
 
-## Pinturas do vale e da fronteira
+A cabana de janelas acesas, a casinha, os montes de feno, o poço, o banco, a horta, a árvore florida e o laguinho com o salgueiro.
+O gramado fica livre para o baú, a chocadeira e os itens que a pessoa põe. A chaminé solta fumaça e as borboletas rondam a horta.
 
-Os 17 lugares usam a tela em pé. A Praça continua em `petSquare`. Bosque e Praia mantêm as peças
-de 376 × 600, as copas, as frutas e a água. As Dunas também usam essa grade. Os outros 13 lugares têm pinturas próprias de 1024 × 1536,
-com o mesmo enquadramento em pé no celular e no computador. O ciclo da Arena, a espera e a reprise
-do ciclo usam a pintura da Arena. Os minijogos, o desafio e a expedição têm telas independentes.
+### Feira
 
-Para montar os pacotes de novo, coloque em GUIAS uma pintura PNG por chave de lugar e a folha
-transparente `bancas.png` de 1254 × 1254. Na primeira linha ficam quitanda e boticário, na segunda,
-ferreiro e ateliê. As guias são locais. Com o Asset Factory ao lado do projeto (revisão de referência
-`5b141b2`), rode na raiz do aidlepets
+O calçamento fica livre: as quatro bancas são desenhos soltos, um por nível de cada feirante, que entram na fila de profundidade
+(`petStalls`). O nível 1 é um balcão de quatro paus e o 10 tem telhado, ouro e prateleiras cheias. Quando a banca sobe, a obra passa
+na cena. Os panos das casas ondulam e os pombos ciscam no calçamento.
 
-```bash
-../asset-factory/.venv/bin/python scripts/mapas_fabrica.py ../asset-factory GUIAS /tmp/mapas
-```
+### Campo de treino
 
-A receita define cada polígono de passeio, os pontos de luz e os contatos em 188 × 300. O exportador
-`bundle.export` da fábrica recebe as coordenadas na escala da pintura. O formato continua sendo o 1.
-Os novos atlas usam WebP com qualidade 91. A máscara em preto e branco usa o limiar de 128. O importador
-mantém a compressão sem perdas para os pacotes de 376 × 600.
+Os seis aparelhos: o poste de golpes, a lenha, os três alvos, as duas barreiras e as placas coloridas. A árvore de frutas dá
+sombra no alto e o laguinho recebe a quedinha d'água. Os panos das bandeirolas ondulam.
 
-As construções e a vegetação distantes estão na pintura. As luzes pulsam separadamente. Os contatos
-indicam aonde ir, sem redesenhar por cima da guia. As quatro bancas da Feira e os objetos do Rancho
-ficam na ordem de profundidade dos atores. A defesa segue a trajetória do servidor mesmo fora do
-polígono de passeio. A página conserva até quatro pacotes em memória e usa o desenho anterior durante
-a carga ou em caso de falha. Confira também uma troca de lugar antes de a imagem chegar.
+### Arena
 
-## Vulcão
+A corda em 13 trechos com frente e fundo, a arquibancada com os toldos vermelho e azul, as duas tendas e os bonecos de treino. A
+espera, o ciclo, a reprise, o treino com o treinador e o desafio usam a mesma pintura (`petScenery.still`).
 
-A [receita da fábrica](https://github.com/rcorbellini/asset-factory-aidlepets/blob/main/scenes/vulcao.yaml) mantém a pintura da mina e da ponte. Acrescenta uma coluna de basalto à esquerda, agulhas de obsidiana à direita e uma moita de cinco gomos. Cada instância tem apoio, sombra, máscara visual e elipse de passeio. O chão sob as três fica livre. A fila de profundidade usa o apoio transformado em 188 × 300, inclusive em pinturas de 1024 × 1536.
+### Forte
 
-O compositor lê as frestas luminosas uma vez, faz a lava descer pelas quedas e anima as cinco chamas e as fagulhas. A mariposa voa da moita à encosta e levanta quando o pet cheira a planta. A observação do carrinho parte da escada. O aquecimento usa a margem interna da lava ou um dos braseiros. O pet pode explorar a obsidiana e subir no basalto. São hábitos espontâneos. Nenhum altera o resultado de uma luta ou dá um item.
+O castelo, os quatro portões e o cruzamento de pedra em volta do Primeiro Ovo. Há arma, alvo, saco de pancada, banco e lampião nos
+quatro cantos do gramado. As rotas dos monstrinhos são só quatro, uma por portão.
 
-Para reproduzir, rode a partir do AIdlePets com os repositórios lado a lado.
+### Vulcão
 
-```bash
-(cd ../asset-factory && PYTHONPATH=. uv run --frozen python scripts/painted_scene.py scenes/vulcao.yaml runs/vulcao)
-uv run python scripts/import_scene.py ../asset-factory/runs/vulcao/bundle --place vulcao
-uv run -q pytest -q tests/test_scene_bundle.py
-uv run --with playwright python scripts/qa_scene.py PASTA_DO_QA --place vulcao
-```
+A mina, a ponte e as duas quedas de lava. A coluna de basalto, a obsidiana e a moita ficam no campo. A lava desce num laço, as
+tochas têm chama e a mariposa voa da moita à flor perto da ponte. O piso é mais claro que o basalto, para o bichinho de Brasa não
+sumir.
 
-O ensaio do navegador verifica as três máscaras, o passeio até os alvos, os gestos e a interrupção, o voo e a imobilidade com movimento reduzido. Compare também com a [lista de materiais](checklist-arte.md) e com a [prévia do Vulcão](https://github.com/rcorbellini/asset-factory-aidlepets/blob/main/examples/vulcao.mp4).
+### Praia
 
-## Bosque
+A maré avança e recua no alto da tela e molha a areia (`sea`). O pet toma banho em dois pontos da espuma, cochila sob o coqueiro,
+sobe na pedra e explora o barco, a estrela e a concha. As gaivotas trocam a pedra pela areia. A faixa clara do meio mantém a tinta
+do Kraken visível.
 
-O ponto de água ocupa (280, 480) na pintura de 376 × 600. A aproximação em (258, 490) tem piso seco. A receita da fábrica usa `shore` para liberar a margem antes de excluir a água da máscara. O pinheiro fica em (219, 421). O importador confere o apoio opcional `approach`. Os contatos sem apoio explícito preservam a aproximação anterior.
+### Pico
 
-A libélula alterna entre a pedra e o poço. Quando o pet chega, ela levanta se estiver perto da água. Dois goles acionam os anéis nos passos 4 e 20 do gesto. Se o passeio for interrompido antes da chegada ou a rota terminar longe da margem, o pet não bebe. Em movimento reduzido a libélula fica pousada e a corrente para. A defesa continua usando os caminhos da simulação.
+O lago gelado é o chão da luta. A cabana, os lampiões, o boneco, o pinheiro solto, o granito e a ponte ficam em volta. O pet bebe
+no degelo e se aquece junto dos lampiões. O passarinho vai do braço do boneco à placa, e a neve solta acompanha a rajada da chaminé.
 
-Com a conta de QA no Bosque, rode `uv run --with playwright python scripts/qa_scene.py PASTA_DO_QA --place bosque`. A prova confere três origens de passeio, dois goles, interrupção, ondulação, voo, máscaras de copa e retirada dos frutos. Veja a [travessia gravada](https://github.com/rcorbellini/asset-factory-aidlepets/blob/main/examples/bosque-agua.mp4).
+### Gruta
 
-## Pico
+A água-marinha e a ametista ficam no campo, com o corredor entre elas. A cascata cai no poço à esquerda. O morcego sai da
+estalactite quando alguém vem beber, e as gotas abrem anéis na pedra. Os lampiões, os cogumelos e os cristais acendem de noite.
 
-A [receita do Pico](https://github.com/rcorbellini/asset-factory-aidlepets/blob/main/scenes/pico.yaml) separa o pinheiro de cinco gomos, o granito e a frente da ponte. O parapeito tem vãos transparentes. O chão contém a neve acumulada e o degelo. As peças de papel `ground` ficam sob os atores e dispensam colisão. O lago conserva o centro livre.
+### Pedreira
 
-A lanterna, o boneco, a cabana e a abertura no gelo usam `approach` para os pés e `point` para o contato. O pássaro alterna entre a lanterna e o braço do boneco. A neve e a fumaça acompanham uma rajada comum. O riacho corre sob a ponte e os dois goles agitam a água do degelo. O modo de movimento reduzido mantém o pássaro pousado.
+A carga pende da grua e balança presa pela corda. A picareta bate duas vezes quando o pet chega para explorar. O bloco com as
+ferramentas serve para subir, o palete amarrado para vasculhar e o lampião para se aquecer. A lagartixa toma sol no bloco e foge na
+escalada.
 
-```bash
-(cd ../asset-factory && PYTHONPATH=. uv run --frozen python scripts/painted_scene.py scenes/pico.yaml runs/pico)
-uv run python scripts/import_scene.py ../asset-factory/runs/pico/bundle --place pico
-uv run --with playwright python scripts/qa_scene.py PASTA_DO_QA --place pico
-```
+### Pântano
 
-O ensaio verifica passagem, repouso, voo, reação, aproximação e interrupção. Compare com a [prévia do Pico](https://github.com/rcorbellini/asset-factory-aidlepets/blob/main/examples/pico.mp4).
+As duas pontes, os salgueiros, a canoa e a ilha de musgo claro no meio. A raiz e os juncos ficam no campo. O sapo pula da pedra
+para a folha, a canoa balança quando alguém chega perto e os peixes sobem para soltar uma bolha. A névoa fica nas margens.
 
-## Gruta
+### Geleira
 
-A [receita da cascata](https://github.com/rcorbellini/asset-factory-aidlepets/blob/main/scenes/gruta.yaml) põe a água-marinha à esquerda e a ametista à direita. As duas têm máscara de oclusão, sombra e colisão só no apoio. Preserve o corredor central. Os cristais da parede continuam na pintura.
+O arco de gelo com as cascatas congeladas, a rocha e os cristais. As quatro placas boiam em ritmos diferentes. O pinguim desliza,
+mergulha e volta quando alguém vem beber, e a onda balança a placa de baixo.
 
-A margem seca recebe os pés em (151, 754). Os anéis de cada gole surgem junto ao contato (99, 737). O morcego sai da estalactite, passa pelas quedas e volta. Com movimento reduzido fica pendurado. O ensaio verifica as duas passagens, os cinco destinos, o voo, o repouso e a interrupção dos gestos. Use uma conta de teste já na Gruta e compare com a [prévia](https://github.com/rcorbellini/asset-factory-aidlepets/blob/main/examples/gruta.mp4).
+### Dunas
 
-```bash
-(cd ../asset-factory && PYTHONPATH=. uv run --frozen python scripts/painted_scene.py scenes/gruta.yaml runs/gruta)
-uv run python scripts/import_scene.py ../asset-factory/runs/gruta/bundle --place gruta
-uv run --with playwright python scripts/qa_scene.py PASTA_DO_QA --place gruta
-```
+O portal do sol, o rosto de pedra, os obeliscos, a coluna e o oásis com a palmeira. O pet bebe na margem seca, cochila sob a
+palmeira e sobe na coluna. O escaravelho passeia na beira da sombra e foge duna acima. O vento risca a areia em rajadas baixas.
 
-## Pedreira
+### Cidadela do céu
 
-A [receita da encosta](https://github.com/rcorbellini/asset-factory-aidlepets/blob/main/scenes/pedreira.yaml) separa o bloco com ferramentas e o palete amarrado. Os dois ficam nas laterais. A máscara cobre quem passa atrás, e a colisão deixa a frente livre para subir ou vasculhar. Os pés param sete pixels lógicos à frente do apoio e sobem 24 até a face superior.
+O altar, as colunas com glicínias, os dois laguinhos e a escadaria sobre as nuvens. As pombas descem do altar para beber, a
+glicínia solta pétalas e as ilhas do fundo derramam água.
 
-O pivô da carga suspensa fica no alto da corda. A picareta gira pelo cabo em dois golpes quando o bichinho chega para explorar. As lascas são visuais. A lagartixa sai do bloco na aproximação e volta depois da escalada. No modo de movimento reduzido ela fica tomando sol e a grua para. Compare com a [prévia](https://github.com/rcorbellini/asset-factory-aidlepets/blob/main/examples/pedreira.mp4).
+### Abismo
 
-Com a conta de QA já na Pedreira, confira os dois volumes, a aproximação ao vagonete, a picareta, a escalada e a busca na carga.
-
-```bash
-(cd ../asset-factory && PYTHONPATH=. uv run --frozen python scripts/painted_scene.py scenes/pedreira.yaml runs/pedreira)
-uv run python scripts/import_scene.py ../asset-factory/runs/pedreira/bundle --place pedreira
-uv run --with playwright python scripts/qa_scene.py PASTA_DO_QA --place pedreira
-```
-
-## Pântano
-
-A [receita do brejo](https://github.com/rcorbellini/asset-factory-aidlepets/blob/main/scenes/pantano.yaml) conserva o caminho entre as pontes. O tronco e os juncos encobrem quem passa atrás. As quatro pontas dos juncos oscilam com períodos diferentes e a base fica fixa. O papel `float` mantém o barco fora da colisão do passeio. Ele balança na água e responde à chegada do pet.
-
-Na margem esquerda os pés param em (166, 365) e a água responde em (111, 359). O sapo salta para a folha acima do baú quando o pet se aproxima. Sem movimento, fica na margem. A [prévia](https://github.com/rcorbellini/asset-factory-aidlepets/blob/main/examples/pantano.mp4) mostra a bebida e a visita ao barco.
-
-Com a conta de QA no Pântano, confira também o tronco, o abrigo nos juncos, a árvore, os cogumelos e a samambaia.
-
-```bash
-(cd ../asset-factory && PYTHONPATH=. uv run --frozen python scripts/painted_scene.py scenes/pantano.yaml runs/pantano)
-uv run python scripts/import_scene.py ../asset-factory/runs/pantano/bundle --place pantano
-uv run --with playwright python scripts/qa_scene.py PASTA_DO_QA --place pantano
-```
-
-## Geleira
-
-A [receita do arco](https://github.com/rcorbellini/asset-factory-aidlepets/blob/main/scenes/geleira.yaml) preserva a pista central. Cristais e granito entram na fila de profundidade. As duas placas flutuam em ritmos diferentes. A placa sul recebe a onda do mergulho do pinguim. As cascatas ficam atrás do arco e a neve atravessa a pista em rajadas.
-
-Na margem direita, os pés ficam em (851, 799) e os goles formam anéis em (908, 800). O pinguim desliza, mergulha e volta ao gelo. Com movimento reduzido, permanece em pé. A rocha tem um ponto para subir pela frente. O campo opcional `approachByAct` indica onde se esconder atrás dela e onde treinar de lado.
-
-Com a conta de QA na Geleira, confira a bebida, o mergulho, os cristais, as três aproximações da rocha e o descanso junto ao pinheiro. Compare com a [prévia](https://github.com/rcorbellini/asset-factory-aidlepets/blob/main/examples/geleira.mp4).
-
-```bash
-(cd ../asset-factory && PYTHONPATH=. uv run --frozen python scripts/painted_scene.py scenes/geleira.yaml runs/geleira)
-uv run python scripts/import_scene.py ../asset-factory/runs/geleira/bundle --place geleira
-uv run --with playwright python scripts/qa_scene.py PASTA_DO_QA --place geleira
-```
+As costelas do Devorador no alto e a ponte em ruínas embaixo, com a chama fria subindo entre os arcos. Os cogumelos azuis e os
+cristais magenta marcam a borda no escuro. O lampião é a única luz quente.
