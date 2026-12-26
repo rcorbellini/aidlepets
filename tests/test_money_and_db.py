@@ -250,3 +250,39 @@ def test_busy_identifies_writer_without_sql_or_parameters(tmp_path, capsys):
     assert events[-1]["writer"] is None and events[-1]["busy"] >= 1
     a.close()
     b.close()
+
+
+def test_schema_100_preserves_linked_cards_and_indexes_expiration(tmp_path):
+    import sqlite3
+
+    path = tmp_path / "legado.db"
+    with sqlite3.connect(path) as old:
+        old.executescript("""
+            PRAGMA user_version = 99;
+            CREATE TABLE price_history(card_id TEXT, day TEXT, usd REAL);
+            INSERT INTO price_history VALUES ('solta','2026-12-21',5);
+            CREATE TABLE cards(id TEXT PRIMARY KEY, set_code TEXT, number TEXT);
+            INSERT INTO cards(id) VALUES ('solta'),('ficha'),('sorteio'),('colecao'),('lista'),('usada');
+            CREATE TABLE pets(id INTEGER PRIMARY KEY, user_id INTEGER, state TEXT, retired_at TEXT, stash TEXT);
+            INSERT INTO pets VALUES(1,1,'{"cards":[{"id":"ficha"}]}','ontem',NULL);
+            CREATE TABLE pet_pulls(run_id INTEGER PRIMARY KEY, user_id INTEGER, cards TEXT);
+            INSERT INTO pet_pulls VALUES(1,1,'["sorteio"]');
+            CREATE TABLE collection(id INTEGER PRIMARY KEY, card_id TEXT REFERENCES cards(id), user_id INTEGER, run_id INTEGER);
+            INSERT INTO collection VALUES(1,'colecao',1,1);
+            CREATE TABLE list_cards(list_id INTEGER, card_id TEXT);
+            INSERT INTO list_cards VALUES(1,'lista');
+            CREATE TABLE pet_cards(user_id INTEGER, card_id TEXT);
+            INSERT INTO pet_cards VALUES(1,'usada');
+        """)
+    con = db.connect(path)
+    with con:
+        db.MIGRATIONS[100](con)
+    assert {r[0] for r in con.execute("SELECT id FROM cards")} == {"ficha", "sorteio", "colecao", "lista", "usada"}
+    assert not con.execute("PRAGMA foreign_key_check").fetchall()
+    assert con.execute("PRAGMA user_version").fetchone()[0] >= 100
+    for current in (con, db.connect(tmp_path / "novo.db")):
+        assert not current.execute("SELECT 1 FROM sqlite_schema WHERE name='price_history'").fetchone()
+        for table, col, index in [("pet_live", "t0", "pet_live_t0"), ("pet_rounds", "at", "pet_rounds_at")]:
+            plan = current.execute(f"EXPLAIN QUERY PLAN DELETE FROM {table} WHERE {col} < ?", (0,)).fetchone()[3]
+            assert index in plan
+        current.close()
