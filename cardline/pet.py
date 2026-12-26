@@ -6576,7 +6576,7 @@ def arena_people(con: sqlite3.Connection, now: float) -> list[tuple[sqlite3.Row,
 
 def arena_round(con: sqlite3.Connection, now: float | None = None) -> list[int]:
     """Os ciclos da arena que estão na hora: fecha os que acabaram (`close_cycles`) e junta quem está na Arena em grupos de
-    contas que se veem (as duas pessoas precisam poder ver uma à outra, como no feed), até `petarena.MAX`; cada grupo com
+    contas que se veem (as duas pessoas precisam poder ver uma à outra, como no feed). Cada grupo com
     duas contas ou mais abre um ciclo se ninguém dele lutou um ciclo há menos de `ROUND_EVERY`. Devolve os ciclos novos."""
     now = _ts(now)
     petnoite.drive(con, now)  # a Noite da Arena: o escalado vai na hora e volta no fim
@@ -6592,8 +6592,7 @@ def arena_round(con: sqlite3.Connection, now: float | None = None) -> list[int]:
     groups: list[list[tuple[sqlite3.Row, dict, bool]]] = []
     for person in here:  # cada um entra no primeiro grupo em que todos se veem
         uid = person[0]["user_id"]
-        home = next((g for g in groups if len(g) < petarena.MAX
-                     and all(uid in seen[r["user_id"]] and r["user_id"] in seen[uid] for r, _, _ in g)), None)
+        home = next((g for g in groups if all(uid in seen[r["user_id"]] and r["user_id"] in seen[uid] for r, _, _ in g)), None)
         if home is None:
             groups.append([person])
         else:
@@ -6673,8 +6672,8 @@ def _arena_store(con: sqlite3.Connection, battle_id: int, live: dict, fight: tup
 
 
 def arena_join(con: sqlite3.Connection, row: sqlite3.Row, state: dict, resident: bool, now: float) -> bool:
-    """Chegou na Arena no meio de um ciclo: entra no ciclo aberto de contas que ele vê e que o veem (um lutador por conta, até
-    `petarena.MAX`), `ARENA_LEAD` segundos à frente, se ainda falta para a areia fechar. Marca o ciclo no estado dele (quem
+    """Chegou na Arena no meio de um ciclo: entra no ciclo aberto de contas que ele vê e que o veem (um por conta),
+    `ARENA_LEAD` segundos à frente, se ainda falta para a areia fechar. Marca o ciclo no estado dele (quem
     chama grava). Devolve se entrou; senão, ele espera o próximo ciclo, como antes."""
     if not _round_ready(state, now):
         return False
@@ -6692,13 +6691,15 @@ def arena_join(con: sqlite3.Connection, row: sqlite3.Row, state: dict, resident:
 
     with _ARENA_LOCK:
         for battle_id, live in sorted(ARENA_LIVE.items()):
+            if night and live["at"] < night["start"]:  # o ciclo comum ainda pode estar terminando
+                continue
             t = round(now - live["at"] + ARENA_LEAD, 1)
             if not 0 < t < ROUND_FIGHT - ARENA_LEAD:
                 continue
             gone = {e[2] for e in live["inputs"] if e[1] == "sai"}
             here = [i for i in range(len(live["fighters"])) if i not in gone]
             users = {live["people"][i][0]["user_id"] for i in here}
-            if uid in users or len(here) >= petarena.MAX or not all(u in vis(uid) and uid in vis(u) for u in users):
+            if uid in users or not all(u in vis(uid) and uid in vis(u) for u in users):
                 continue
             live["fighters"].append(petarena.fighter(row, _arena_fit(state, now), petgear.worn(con, row["id"]), now) | {"state": state, "join": t})
             live["side"].append(max(live["side"]) + 1)  # chega sozinho: as alianças são as do começo
