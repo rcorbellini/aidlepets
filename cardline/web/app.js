@@ -14221,6 +14221,11 @@ $('#home-bichinho').addEventListener('click', async ev => {
   }
 });
 
+function petHealthNote(p, cls, tip = '') {  // a faixa da saúde em palavras; no lugar que tira a saúde dele (`places[].wears`), o conselho é sair, e não a comida
+  if (!p.health_band?.text) return '';
+  const worn = !p.trip && (p.places || []).some(x => x.here && x.wears);
+  return `<p class="${cls}"><b>${esc(p.health_band.label)}:</b> ${esc(p.health_band.text)}.${worn ? ' Este lugar tira a saúde dele: leve-o para outro.' : tip}</p>`;
+}
 function petUnderHtml(d) {  // embaixo da cena: a frase, as barras e o menu
   const p = d.pet, pick = p.scene.others.find(o => o.id === PET.pick);
   const picked = pick ? `<div class="petpick"><span class="petpickname"><b>${esc(pick.name)}</b><small>${petSpans([`de ${petOwner(pick.owner)}`, ...petLine(pick)])}</small></span>
@@ -14233,7 +14238,7 @@ function petUnderHtml(d) {  // embaixo da cena: a frase, as barras e o menu
     ${p.fight_block ? `<p class="kvnote">${esc(p.fight_block)}</p>` : ''}` : '';
   return `${petChatActive() && !PET.say ? petChatLine() : `<p class="petsay${PET.say ? ' response' : ''}" role="status">${esc(PET.say || p.mood.text)}</p>`}${picked}
     <div class="petneeds">${petMeter('Comida', p.needs.food)}${petMeter('Alegria', p.needs.joy)}${petMeter('Energia', p.needs.energy)}${petMeter('Saúde', p.needs.health)}</div>
-    ${p.health_band?.text ? `<p class="kvnote petcommon"><b>${esc(p.health_band.label)}:</b> ${esc(p.health_band.text)}. O energético tira saúde; comida, alegria e remédio devolvem.</p>` : ''}
+    ${petHealthNote(p, 'kvnote petcommon', ' O energético tira saúde; comida, alegria e remédio devolvem.')}
     ${petXpHtml(p, d.mine)}
     ${visit}${d.mine ? petDockHtml(p) : ''}`;
 }
@@ -14253,7 +14258,7 @@ function petTallUnderHtml(d) {  // o painel preso embaixo da cena em pé (celula
       <span class="petstatbar" role="meter" aria-label="Experiência: ${nint(done)} de ${nint(span)}" aria-valuemin="0" aria-valuemax="${span}" aria-valuenow="${done}"><i style="width:${(done / span * 100).toFixed(1)}%"></i></span>` : ''}${learn}
       ${infoBtn(`${petSpans([p.stage_label, ...(p.kind ? [p.kind] : []), petElement(p)]).replace(/<[^>]+>/g, '')} · ${p.rarity_label}. Cuide, treine e explore com o seu bichinho.`, 'Sobre o Bichinho')}</div>
     <div class="petneeds">${petMeter('Comida', p.needs.food)}${petMeter('Alegria', p.needs.joy)}${petMeter('Energia', p.needs.energy)}${petMeter('Saúde', p.needs.health)}</div>
-    ${p.health_band?.text ? `<p class="pettallnote"><b>${esc(p.health_band.label)}:</b> ${esc(p.health_band.text)}.</p>` : ''}</div>`;
+    ${petHealthNote(p, 'pettallnote')}</div>`;
 }
 function petTallSideHtml(d) {  // o cartão do lado da cena em pé (computador): o lugar e a defesa, a hora e as moedas, o bichinho e os botões
   const p = d.pet;
@@ -16025,6 +16030,8 @@ function petMapCardHtml(p) {  // o lugar escolhido: o que tem lá, o tempo, a de
   if (x.text) chip('sobre', 'lugares', 'Sobre', x.text);
   if (w) chip('tempo', '', `${w.label}${w.like > 0 ? ' ♥' : w.like < 0 ? ' ✕' : ''}`,
     `Agora: ${w.label.toLowerCase()}${w.like > 0 ? `, que ${p.name} adora` : w.like < 0 ? `, de que ${p.name} não gosta` : ''}.`);
+  if (x.wears) chip('desgaste', 'bronca', 'Tira saúde',  // o elemento do lugar vence o dele (`pet.wears`): sem o aviso, parecia tristeza (a issue 130)
+    `O elemento daqui vence o de ${p.name}: a saúde dele cai neste lugar, mesmo com comida e alegria, e não volta sozinha. Cheia, ela acaba em ${nint(x.wears)} dias.`);
   if (PET_OF[key]) chip('defesa', 'alvo', x.best ? `Nível ${nint(x.best)}` : 'Sem recorde',
     `${x.map_type ? `${PET_MAP_TYPES[x.map_type][0]}: ${PET_MAP_TYPES[x.map_type][1]} ` : ''}${x.best ? `Defesa: recorde no nível ${nint(x.best)}.` : 'Defesa: nenhum nível ainda.'}`);
   const live = x.live_boss;
@@ -16083,12 +16090,12 @@ function petArenaSheetHtml(x) {  // a ficha de relance: três números grandes (
   const tile = (label, value, sub) => `<div class="petmetertile"><small>${esc(label)}</small><b class="num">${value}</b>${sub ? `<small class="petmetersub">${esc(sub)}</small>` : ''}</div>`;
   const rows = [['Forças', s.top.map(([k, v]) => `${k} ${nint(v)}`).join(', ')], ['Crítico', petShare(s.crit)],
     ['Alcance', petDec(s.reach)], ['Itens', s.gear ? plural(s.gear, 'vestido', 'vestidos') : 'nenhum'], ['Build', s.lean ? PET_BUILDS[s.lean] : 'sem lado']];
-  return `<div class="petarenasheet" aria-live="polite"><div class="pettriphead"><b>${esc(x.name)}</b><small>${esc([...(x.level ? [`nível ${nint(x.level)}`] : []), s.element_label, s.power_label].join(' · '))}</small></div>
+  return `<div class="petarenasheet" aria-live="polite"><div class="pettriphead"><b>${esc(x.name)}</b><small>${esc([...(x.level ? [`nível ${nint(x.level)}`] : []), s.element_label, s.power_label, ...(s.whole ? ['na Noite, luta inteiro'] : [])].join(' · '))}</small></div>
     <div class="petmetertiles">${tile('Vida', nint(s.hp))}${tile('DPS', petDec(s.dps), 'dano por segundo')}${tile('Poder', nint(s.power), s.power_s != null ? `a cada ${petDec(s.power_s)} s` : `a cada ${s.every} golpes`)}</div>
     <dl class="petmeterkv">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div>`;
 }
 function petNightRules(N) {  // como funciona a Noite, para o "i" (o cartão e o bloco)
-  return `Todo sábado, das 20h às 22h, e nas Noites marcadas. Escale quem luta pela conta (o ativo ou um morador): na hora ele sai sozinho de onde estiver (acorda, sai do chefão ou do covil), luta com a saúde cheia, fica preso na Arena até o fim e volta para onde estava, com a saúde de antes. Só os escalados lutam. Quem lutar ${N.presence} dos ${N.cycles} ciclos leva o baú: moedas e pó pela parte do placar e uma pedra, nunca menos que a sua defesa nessas duas horas. Um item é sorteado entre quem levou o baú, pelos ciclos: lendário se a Noite somar ${nint(N.legend_min || 0)} pontos, senão com as chances normais. O 1º do placar é o campeão e leva a Trombeta do Desafiante.`;
+  return `Todo sábado, das 20h às 22h, e nas Noites marcadas. Escale quem luta pela conta (o ativo ou um morador): na hora ele sai sozinho de onde estiver (acorda, sai do chefão ou do covil), luta inteiro (a fome, a tristeza e a doença não contam), fica preso na Arena até o fim e volta para onde estava, com as barras dele. Só os escalados lutam. Quem lutar ${N.presence} dos ${N.cycles} ciclos leva o baú: moedas e pó pela parte do placar e uma pedra, nunca menos que a sua defesa nessas duas horas. Um item é sorteado entre quem levou o baú, pelos ciclos: lendário se a Noite somar ${nint(N.legend_min || 0)} pontos, senão com as chances normais. O 1º do placar é o campeão e leva a Trombeta do Desafiante.`;
 }
 function petArenaNightCardHtml(p) {  // no alto do cartão da Arena, quando a Noite está anunciada ou acontecendo (09/12/2026, o dono: "ao clicar
   // na arena já na primeira tela precisa tá mais claro que vai ter o evento, sem precisar ir em ver a arena")
@@ -16736,7 +16743,7 @@ function petLairHtml(p) {
     ${lair}${A.keys.length ? `${kvHead('Mecânicas da semana')}${affs}` : ''}
     <details class="petmore" data-pet-fold="${foldKey}:lista"><summary>Todos os covis</summary><ul class="petshoplist petlairlist">${list}</ul></details>
     ${petQueenHtml(p, L)}
-    <details class="petmore pethow" data-pet-fold="${foldKey}:regras"><summary>Como funciona</summary><p class="kvnote">O chefão chamado é o mesmo do evento: chega no campo, ataca de longe, muda de fase e cai com o combo, que entra inteiro (o golpe e o poder sozinhos entram em parte). Ele fica uma hora; se não cair, vai embora e o chamado foi gasto. O grau I tem a força do nível ${nint(L.first)} da defesa, e cada grau sobe ${nint(L.step)} níveis, sem fim. A vida é fixa pelo grau: quem segura o muro no nível dele, sozinho, leva meia hora; com amigos no lugar, cai antes.</p>
+    <details class="petmore pethow" data-pet-fold="${foldKey}:regras"><summary>Como funciona</summary><p class="kvnote">O chefão chamado é o mesmo do evento: chega no campo, ataca de longe, muda de fase e cai com o combo, que entra inteiro (o golpe e o poder sozinhos entram em parte). Ele fica uma hora; se não cair, vai embora e o chamado foi gasto. O grau I tem a força do nível ${nint(L.first)} da defesa, e cada grau sobe ${nint(L.step)} níveis, sem fim. A vida é fixa pelo grau: quem segura o muro no nível dele, sozinho, leva meia hora; com amigos no lugar, cai antes. Aqui o estado dele conta: com fome, triste ou doente, ele rende menos (num evento, não).</p>
       <p class="kvnote">Cada chamado custa comida: a comum do lugar (a que cai na defesa e se compra na quitanda) e a rara do elemento do chefão (a que cai nos chefões da defesa); a Gosmatriz come biscoito e qualquer rara. ${L.cake ? `Faltou rara? Ligue "Completar com bolo", ao lado do custo: cada bolo de festa vale ${nint(L.cake.rares)} raras de qualquer elemento, e só sai se faltar. ` : ''}A rara cresce devagar com o grau. Não há limite de chamados por dia.</p>
       <p class="kvnote">O prêmio grande (o item do grau, o pó, às vezes a pedra de proteção, a relíquia e o ovo do elemento do chefão) sai na primeira vitória da semana nos graus perto do seu melhor: ele, o seguinte e os ${nint(L.window)} abaixo. Abaixo disso, só fragmentos. Vencer de novo o seu melhor grau dá outra vez o item, o pó e as moedas, para não ficar sem prêmio no muro, mas subir paga mais: o grau ainda não vencido paga o dobro de um já vencido, e a pedra, a relíquia e o ovo dele saem com uma chance maior que a do grau já vencido. A experiência sai só na primeira vez que você vence cada grau, e para de crescer no grau 46 (o X de antes). A semana é da conta, não do bichinho. O grau novo (ainda não vencido na semana, perto do seu melhor) sempre dá fragmentos. Num grau já vencido, eles saem só nos ${nint(L.frag_calls)} primeiros chamados do dia de cada chefão, para quem chamou e para quem ajudou, conforme a participação no combate. Os fragmentos sobem a relíquia de estrela, e do grau 36 em diante ela já sai com três; do 46 em diante, os fragmentos param de crescer, e o pó continua subindo com o grau, no ritmo do custo de elevar os itens. O grau ainda não vencido custa só a parte da comida dele; nas semanas seguintes, a comida inteira. Os números são do prêmio cheio, de quem faz todo o dano: quem chama leva metade garantida e a outra metade pela participação dele na luta.</p>
       ${L.jump ? `<p class="kvnote">O salto chama direto um grau mais alto, até ${nint(L.jump)} acima do seu melhor (o ×5 e o ×10 na grade). Ele come a comida de cada grau do caminho e, se o chefão cair, paga o prêmio de cada um, como se você vencesse um a um, numa arca só. Se ele não cair na hora, a comida de todos os graus foi gasta.</p>` : ''}</details></section>`;
@@ -17226,7 +17233,7 @@ function petHomeHtml(p) {  // os itens do rancho: os lugares (o que está posto)
     ${p.coins < r.price && !r.capsules ? `<p class="kvnote">Faltam moedas. A cápsula grátis vem dos chefões e das expedições de longe.</p>` : ''}
     ${stored ? `${kvHead('Guardados')}<ul class="petshoplist petstored">${stored}</ul>` : ''}
     <details class="petmore pethow"><summary>Como funciona</summary><p class="kvnote">Só os itens postos no rancho fazem efeito. Eles ajudam no descanso, na fome e na alegria, rendem comida ou puxam um elemento.</p>
-      <p class="kvnote">A máquina sorteia um dos ${nint(r.total)} itens e favorece os que faltam. Os repetidos sobem para ${stars(2)} com 2 cópias e ${stars(3)} com 4.</p>
+      <p class="kvnote">A máquina sorteia um dos ${nint(r.total)} itens e favorece os que faltam. Os repetidos sobem para ${stars(2)} com 2 cópias e ${stars(3)} com 4. As cápsulas são da conta: qualquer bichinho seu abre.</p>
       <p class="kvnote">${esc(r.odds.map(o => `${o.label.toLowerCase()} ${petPct(o.chance)}`).join(' · '))}</p></details></section>`;
 }
 const petMachineCv = (c, x, y, turn = 0, glow = null) => {  // a máquina de cápsulas: o globo de vidro com as cápsulas, a base vermelha e a manivela

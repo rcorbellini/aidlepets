@@ -75,10 +75,8 @@ def settle(con: sqlite3.Connection, row: sqlite3.Row, state: dict, now: float) -
     for need, reward, n, text in MILESTONES:
         if pct >= need and not has(con, row["user_id"], reward):
             petgear.give(con, row["user_id"], f"dex:{reward}", 1)
-            if reward == "cristal":
-                petgear.give(con, row["user_id"], "cristal", n, "dex")
-            elif reward == "capsulas":
-                state["capsules"] = state.get("capsules", 0) + n
+            if reward in ("cristal", "capsulas"):
+                petgear.give(con, row["user_id"], reward, n, "dex")
             pet._event(con, row, "gear", f"O Monstrodex chegou a {need}% das espécies: {text}.", now)
             paid = True
     return paid

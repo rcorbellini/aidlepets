@@ -113,6 +113,12 @@ def _power(con: sqlite3.Connection, boss: dict, row: sqlite3.Row, state: dict, n
     return petreunion.dps(sheet) if sheet and sheet.get("awake", True) else 0.0
 
 
+def _ill(st: dict, boss: dict) -> bool:
+    """Se a doença impede o chamado: no covil e no reforço da defesa, sim; num evento ele entra inteiro (`pet.event_fit`), e o doente
+    também vem."""
+    return st.get("health", 100) < 30 and ("goal" in boss or petdefense.lair(boss))
+
+
 def _why_not(con: sqlite3.Connection, caller: auth.User, friend: sqlite3.Row, st: dict, boss: dict, now: float) -> str | None:
     """Por que o bichinho do amigo não pode vir agora (None se pode). A ordem é a de quem aparece primeiro na vida dele."""
     other = auth.get_user(con, friend["user_id"])
@@ -145,7 +151,7 @@ def _why_not(con: sqlite3.Connection, caller: auth.User, friend: sqlite3.Row, st
         return f"ainda não pode ir {pet._to(boss['place'])}: abre no nível {pet.PLACES[boss['place']]['min']}"
     if pet.asleep(st, now):
         return f"dorme até as {_hhmm(st['sleep_until'])}"
-    if st["health"] < 30:
+    if _ill(st, boss):
         return "está doente"
     return None
 
@@ -726,7 +732,7 @@ def _ranch_why_not(con: sqlite3.Connection, r: sqlite3.Row, st: dict, boss: dict
         return "está na Arena"
     if pet.asleep(st, now):
         return f"dorme até as {_hhmm(st['sleep_until'])}"
-    if st.get("health", 100) < 30:
+    if _ill(st, boss):
         return "está doente"
     return None
 

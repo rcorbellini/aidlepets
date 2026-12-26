@@ -78,7 +78,7 @@ a vaga do rancho ou a Arena: `swap_to`). A primeira troca de cada bichinho no di
 moedas, dobrando (`swap_cost`, em `reserve[]`, em `pet.residents.list[]` e na ficha). Mande sempre `cost` igual ao
 `swap_cost` que você leu: se o preço mudou, a resposta é **409** com o preço novo, e nada é cobrado. As cotas do dia
 (os energéticos e os remédios do boticário, a feira com limite e os objetivos do dia e da semana) são da conta: trocar
-não as renova.
+não as renova, nem a despedida, nem a morte.
 
 ## Chat e publicações
 O token lê o mesmo chat que aparece em **Mais → Chat**. Para escrever, a conta precisa de um bichinho ativo.
@@ -109,6 +109,11 @@ caírem), `aberta` (a oferenda ainda pode ser feita, `POST /api/pet/reuniao/ofer
 fonte da verdade: **antes de anunciar um chefão no chat, leia a agenda**, porque quem caiu sai de `now` na hora. Os
 itens com `experimental: true` são sessões do painel da equipe, para validar o jogo: a `power` muda a luta (2 = o chefão
 aguenta e bate o dobro), e o prêmio sai igual.
+
+**Num evento ele luta inteiro.** No chefão de evento (o da Trombeta e os da Hora também), na Reunião, na Rainha das Doze, na Grande
+Ruptura e na Noite da Arena, a fome, a tristeza, o cansaço e a saúde baixa não tiram força dele, e a experiência do prêmio entra
+inteira: não gaste comida, remédio nem energético só para lutar melhor ali. As barras (`pet.needs`) não mudam, e valem na defesa,
+no covil, na Arena de todo dia, nos desafios e no treino. Com a saúde no zero ele morre do mesmo jeito.
 
 Na Grande Ruptura, `rupture.announced`, `rupture.active` e `rupture.last` trazem a prévia, a luta e o relatório.
 Antes da prévia, `rupture.upcoming` traz `starts_at`, `ends_at` e `preview_at` da edição semanal prevista.
@@ -582,7 +587,8 @@ ACTIONS: dict[str, tuple[str, str, str]] = {
     "usar_equipamento": ("equipamento", "o índice do salvo (0, 1, 2)", "Veste o salvo de uma vez."),
     "apagar_equipamento": ("equipamento", "o índice do salvo", "Apaga o salvo."),
     "rancho": ("rancho", "`capsula` (a grátis), `girar` (2.000 moedas), `capsula:N` ou `girar:N` (de 1 a 10 de uma vez) ou a arrumação de um item",
-               "A máquina e os itens do rancho. O que saiu vem em `result.capsules`, na ordem (com uma só, também em `result.capsule`). "
+               "A máquina e os itens do rancho. As cápsulas grátis são da conta (`pet.ranch.capsules`): trocar de bichinho não as muda. "
+               "O que saiu vem em `result.capsules`, na ordem (com uma só, também em `result.capsule`). "
                "Com `N`, ou dá para pagar todas, ou nenhuma gira."),
     "morador": ("rancho", "`por:ID` ou `tirar:ID`", "Põe um da reserva para morar no rancho, ou tira. O morador descansa em casa: "
                 "`pet.residents.list[].energy` sobe de 0 a 100 em `pet.residents.rest_h` horas (8 sem item, até 4 com os itens de descanso); "
@@ -706,10 +712,10 @@ def spec(app) -> dict:
         "pet": {"type": ["object", "null"], "additionalProperties": True, "properties": {
             k: {"description": v} for k, v in {
                 "id": "o número do ativo", "name": "o nome", "level": "o nível", "place": "onde está", "needs": "as barras",
-                "health_band": "a faixa da saúde", "stats": "as forças; em cada uma, `origin` divide o treino permanente em `born` (o nascimento), `level` (os níveis) e `invested` (o resto), e `tree_bonus` é o que a árvore soma em combate", "coins": "as moedas", "items": "a sacola",
+                "health_band": "a faixa da saúde e o que ela tira dele fora dos eventos (`text`)", "stats": "as forças; em cada uma, `origin` divide o treino permanente em `born` (o nascimento), `level` (os níveis) e `invested` (o resto), e `tree_bonus` é o que a árvore soma em combate", "coins": "as moedas", "items": "a sacola",
                 "talents": "a árvore e o que está oferecido", "gear": "o que veste", "arm_swap": "de cada habilidade de arma que a conta tem, a arma mais melhorada (refino e qualidade) para `vestir`, sem as que os moradores usam",
                 "avesso": "o par de elementos (null sem o segundo): quem lidera, quantos elixires a conta tem (`have`) e, em `next`, o elemento e o poder que passam a valer com um gole", "goals": "os objetivos do dia, da semana e da vida",
-                "places": "os lugares, abertos ou não, com a defesa de cada um; `horn`, se a Trombeta do Desafiante toca ali (a ação `trombeta`, com o ativo no lugar)",
+                "places": "os lugares, abertos ou não, com a defesa de cada um; `wears`, em quantos dias a saúde cheia dele acaba ali, quando o elemento do lugar vence o dele (lá ele não sara; nulo, o lugar não tira saúde); `horn`, se a Trombeta do Desafiante toca ali (a ação `trombeta`, com o ativo no lugar)",
                 "horn_why": "para quem guarda a Trombeta do Desafiante, com o ativo num lugar em que ela toca: por que ela não toca agora (com a hora em que dá, quando é o chefão de evento), ou null se toca", "horns": "as trombetas guardadas, uma por forma (`key`, `label`, `form`, `n`, `calls`), com `why` (por que não toca agora onde ele está, ou null)", "trips": "os destinos de expedição",
                 "arena_board": "o placar da Arena do dia; `alert`, o aviso quando o morador escalado saiu da Arena sem o dono mandar voltar e os ciclos pararam (null sem alerta); `fighter`, quem luta pela conta; `night`, a Noite da Arena de agora ou a próxima (`starts_at`, `ends_at`, `live`, "
                                "`cycles`, `presence`; durante ela, `mine` com os pontos, os ciclos e a parte, e `fighting`; `last`, os campeões da "

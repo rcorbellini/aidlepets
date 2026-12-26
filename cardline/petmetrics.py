@@ -15,8 +15,8 @@ feirante evoluído; da rede neural, onde ela mais está sendo usada na prática"
 
 - **`pet_flow`** (o fluxo, desde 23/11/2026; tudo desde 09/12/2026): o que cada conta ganha e gasta por dia, pela origem.
   As moedas, o pó, o cristal e os itens vêm de `petgear.flow`; os materiais guardados (a pedra, o néctar, os fragmentos, os
-  berrantes) de `petgear.give`/`take`. As comidas, o guaraná, os remédios (`item:<chave>`), a experiência (`xp`) e as
-  cápsulas (`capsulas`) vêm do gatilho da conexão (`install`): cada gravação do bichinho anota a diferença, com a origem
+  berrantes e, desde 25/12/2026, as cápsulas) de `petgear.give`/`take`. As comidas, o guaraná, os remédios (`item:<chave>`)
+  e a experiência (`xp`) vêm do gatilho da conexão (`install`): cada gravação do bichinho anota a diferença, com a origem
   de agora (`source`). A energia gasta entra pelo `energy`.
 - **`pet_rounds`**: cada rodada da defesa ao vivo (`round`), com a sala, o nível, o resultado e o que cada bichinho fez.
 - **`pet_forge`** (desde 22/12/2026): cada tentativa do refino, com a chance sorteada, o resultado e as pedras (`forge`).
@@ -310,8 +310,8 @@ def set_source(name: str) -> None:
     _SOURCE.set(name)
 
 
-# o que o gatilho anota a cada gravação de `pets.state`: a diferença de cada comida e item da sacola, da experiência e das
-# cápsulas. As moedas, o pó e o cristal não entram aqui: cada origem já anota o dela (`petgear.flow`), e contar de novo
+# o que o gatilho anota a cada gravação de `pets.state`: a diferença de cada comida e item da sacola e da experiência. As
+# moedas, o pó, o cristal e as cápsulas não entram aqui: cada origem já anota o dela (`petgear.flow`), e contar de novo
 # dobraria
 _FLOW_SQL = """
 CREATE TEMP TRIGGER IF NOT EXISTS pet_flow_state AFTER UPDATE OF state ON main.pets
@@ -325,9 +325,7 @@ WHEN json_valid(OLD.state) AND json_valid(NEW.state) BEGIN
         ON CONFLICT(day, user_id, res, src) DO UPDATE SET gain = gain + excluded.gain, spend = spend + excluded.spend;
     INSERT INTO pet_flow(day, user_id, res, src, gain, spend)
         SELECT date('now', 'localtime'), NEW.user_id, res, flow_src(), MAX(d, 0), MAX(-d, 0) FROM (
-            SELECT 'xp' AS res, CAST(COALESCE(json_extract(NEW.state, '$.xp'), 0) - COALESCE(json_extract(OLD.state, '$.xp'), 0) AS INTEGER) AS d
-            UNION ALL
-            SELECT 'capsulas', COALESCE(json_extract(NEW.state, '$.capsules'), 0) - COALESCE(json_extract(OLD.state, '$.capsules'), 0))
+            SELECT 'xp' AS res, CAST(COALESCE(json_extract(NEW.state, '$.xp'), 0) - COALESCE(json_extract(OLD.state, '$.xp'), 0) AS INTEGER) AS d)
         WHERE d != 0
         ON CONFLICT(day, user_id, res, src) DO UPDATE SET gain = gain + excluded.gain, spend = spend + excluded.spend;
 END;
@@ -404,7 +402,7 @@ def snapshot(con: sqlite3.Connection, now: float) -> int:
                 "element2": st.get("element2"), "lean": pettalents.lean(st), "place": st["place"], "rarity": st.get("rarity"),
                 "stats": k["stats"], "power": round(k["power"], 3), "talents": len(st.get("talents") or []),
                 "gear": [{"kind": i["kind"], "rarity": i["rarity"], "level": i["level"], "refine": petgear.refine_of(i)} for i in items or ()],
-                "defense": defense, "coins": st.get("coins", 0), "items": st.get("items") or {}, "capsules": st.get("capsules", 0),
+                "defense": defense, "coins": st.get("coins", 0), "items": st.get("items") or {},
                 "mats": petgear.mats(con, row["user_id"]), "food": round(st["food"]), "health": round(st["health"]),
                 "energy": round(st["energy"]), "joy": round(st["joy"]), "age_days": round((now - st["born"]) / 86400, 1)}
         con.execute("INSERT OR IGNORE INTO pet_snapshots(day, pet_id, user_id, ver, data) VALUES (?, ?, ?, ?, ?)",

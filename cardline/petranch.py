@@ -247,12 +247,24 @@ def give(con: sqlite3.Connection, user_id: int, key: str, now: float) -> dict:
     return {"key": key, "new": False, "level": after, "up": after > before, "refund": 0, "copies": row["copies"] + 1}
 
 
+def capsules(con: sqlite3.Connection, user_id: int) -> int:
+    """Quantas cápsulas grátis a conta guarda."""
+    return petgear.mats(con, user_id)["capsulas"]
+
+
+def welcome(con: sqlite3.Connection, user_id: int) -> None:
+    """A primeira cápsula da máquina é de presente, uma por conta: só para quem nunca teve nenhuma (a linha do guardado fica,
+    mesmo zerada) nem girou a máquina."""
+    if con.execute("SELECT 1 FROM pet_mats WHERE user_id = ? AND key = 'capsulas'", (user_id,)).fetchone() or owned(con, user_id):
+        return
+    petgear.give(con, user_id, "capsulas", 1, "presente")
+
+
 def spin(con: sqlite3.Connection, user_id: int, state: dict, free: bool, now: float) -> dict:
-    """Uma volta na máquina: gasta a cápsula grátis ou as moedas, sorteia e dá o item. Devolve o que saiu."""
+    """Uma volta na máquina: gasta a cápsula grátis (da conta) ou as moedas, sorteia e dá o item. Devolve o que saiu."""
     if free:
-        if state.get("capsules", 0) < 1:
+        if not petgear.take(con, user_id, "capsulas", 1, "maquina"):
             raise ValueError("Você não tem cápsula grátis agora. Elas vêm dos chefões e das expedições de longe.")
-        state["capsules"] -= 1
     else:
         if state["coins"] < PRICE:
             raise ValueError(f"Faltam moedas: a cápsula custa {PRICE}.")
@@ -281,8 +293,7 @@ def spins(arg: str) -> tuple[bool, int] | None:
 def spin_many(con: sqlite3.Connection, user_id: int, state: dict, free: bool, n: int, now: float) -> list[dict]:
     """Várias voltas de uma vez: cada uma é igual a uma volta só (a mesma chance, e o que saiu antes já conta para a seguinte).
     Ou paga todas, ou não gira nenhuma."""
-    if n > 1 and free and state.get("capsules", 0) < n:
-        have = state.get("capsules", 0)
+    if n > 1 and free and (have := capsules(con, user_id)) < n:
         raise ValueError(f"Você tem {have} {'cápsula' if have == 1 else 'cápsulas'} grátis: não dá para abrir {n}.")
     if n > 1 and not free and state["coins"] < PRICE * n:
         raise ValueError(f"Faltam moedas: {n} cápsulas custam {PRICE * n}.")
@@ -342,7 +353,7 @@ def view(con: sqlite3.Connection, user_id: int, state: dict, element: str | None
                       for n in range(1, room + 1)],
             "room": room, "room_max": SLOTS + len(SLOTS_MORE) + bonus, "more_at": more,
             "stored": [item(k, level_of(r["copies"]), r) for k, r in mine.items() if not r["slot"] and k in ITEMS],
-            "effects": summary(now_placed, element), "price": PRICE, "capsules": state.get("capsules", 0), "coins": state["coins"],
+            "effects": summary(now_placed, element), "price": PRICE, "capsules": capsules(con, user_id), "coins": state["coins"],
             "found": len(mine), "total": len(ITEMS), "levels": list(LEVELS),
             "odds": [{"rarity": k, "label": RARITIES[k], "chance": v} for k, v in ODDS.items()]}
 

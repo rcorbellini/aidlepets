@@ -12,7 +12,7 @@ import sqlite3
 import pytest
 from fastapi.testclient import TestClient
 
-from cardline import accounts, auth, db, follows, pet, petarena, petchest, petart, petbrain, petdefense, petfighter, petgear, petgoals, petlair, petlean, petlegacy, petpower, petreunion, petshop, petskills, pettalents, petunique
+from cardline import accounts, auth, db, follows, pet, petarena, petchest, petart, petbrain, petdefense, petfighter, petgear, petgoals, petlair, petlean, petlegacy, petlive, petpower, petreunion, petshop, petskills, pettalents, petunique
 from cardline.config import Settings
 from cardline.server import create_app
 from tests.runs import add_cards, add_run
@@ -335,7 +335,7 @@ def test_without_care_the_pet_gets_sick_and_dies_and_the_next_one_inherits(setti
     # a comida chega a zero, e aí a saúde cai; quem olha de fora vê, mas não enterra ninguém
     sick = pet.view(con, boss.id, boss, now=T0 + 3 * DAY)["pet"]
     assert (sick["needs"]["food"], sick["needs"]["joy"]) == (0, 0) and 40 < sick["needs"]["health"] < 70
-    assert "doente" in sick["mood"]["text"] or "faminto" in sick["mood"]["text"]
+    assert "abatido" in sick["mood"]["text"] or "faminto" in sick["mood"]["text"]  # de 30 a 69, o mesmo nome da Ficha
     gone = pet.view(con, boss.id, third, now=T0 + 6 * DAY)
     assert gone["pet"] is None and row_of(con, pet_id)["retired_at"] is None
     # o dono abre: o bichinho morreu de fome, foi para o salão e o dono é avisado
@@ -863,6 +863,14 @@ def test_the_bars_ask_for_care_and_the_coins_are_worth_more(settings, people):
             con.execute("UPDATE pets SET element = 'folha' WHERE id = ?", (pid,))
         health[place] = pet.view(con, boss.id, boss, now=T0 + 12 * HOUR)["pet"]["needs"]["health"]
     assert health["vulcao"] < 80 < health["praca"] < health["bosque"]
+    # e quem joga fica sabendo (a issue 130): o cartão do lugar, a fala dele e o aviso dizem que é o lugar, não a tristeza
+    places = {x["key"]: x["wears"] for x in pet.view(con, boss.id, boss, now=T0 + 12 * HOUR)["pet"]["places"]}
+    assert places["vulcao"] == pet.WORN / pet.DAY and places["praca"] is None and places["bosque"] is None
+    patch_state(con, pid, food=100.0, joy=100.0, health=pet.WARN_HEALTH + 1, place="vulcao", at=T0, warn={})
+    assert pet.sweep(con, T0 + 12 * HOUR) == 1 and "está abatido, e no Vulcão ele não sara" in notes(con, boss.id)[-1]  # o nome da Ficha
+    assert "Leve-o para outro lugar" in pet.view(con, boss.id, boss, now=T0 + 12 * HOUR)["pet"]["mood"]["text"]
+    worn = pet.advance(state_of(con, pid) | {"food": 100.0, "joy": 100.0, "health": 1.0, "at": T0}, T0 + 6 * HOUR, "folha")
+    assert worn["dead"]["cause"] == "desgaste"  # com comida e alegria, foi o lugar
     # o mesmo carinho repetido enjoa por um tempo
     patch_state(con, pid, joy=40.0, place="rancho", at=T0, habit={})
     pet.act(con, boss.id, "carinho", "cafune", now=T0)
@@ -2839,6 +2847,23 @@ def test_the_reach_never_covers_the_screen_but_the_talent_still_counts():
         assert f(plain | {"talents": ["aguia"]})["reach"] > f(plain)["reach"] * 1.1
 
 
+def test_the_extra_lives_say_where_they_count():
+    """A issue 130: "vidas a mais no Primeiro Ovo" só são do Ovo no Forte; na Arena e contra os chefões viram vida dele, e na caça
+    não fazem nada. O texto de cada escolha e item diz isso, e a ficha confere."""
+    row = {"id": 1, "user_id": 1, "name": "A", "element": "rocha", "seed": 7}
+    st = pet._fresh(dict.fromkeys(pet.STATS, 300), T0, 60) | WELL
+    item = [{"id": 1, "kind": "elmo", "shape": 0, "rarity": "lendario", "level": 40, "element": None, "seed": 3, "pet_id": 1, "effect": "muralha"}]
+    bare = [item[0] | {"effect": None}]
+    k = 1 + petarena.LIFE_K * petgear.EFFECTS["muralha"]["mod"]["lives"]
+    for sheet in (lambda i: petarena.fighter(row, st, i, T0), lambda i: petreunion.brawler(row, st, i, T0, "praca", False)):
+        assert sheet(item)["hp_max"] == pytest.approx(sheet(bare)["hp_max"] * k, rel=.01)
+    for place in petdefense.SURVIVAL:
+        assert petdefense.fighter(row, st, item, T0, True, place)["hp"] == petdefense.fighter(row, st, bare, T0, True, place)["hp"]
+    told = [o["text"] for m in petpower.PATHS.values() for o in m["options"].values() if o["mod"].get("lives")]
+    assert len(told) == 4 and all(petpower.LIVES_WHERE in t for t in told + [petgear.EFFECTS["muralha"]["text"], petgear.mod_text({"lives": 2})])
+    assert petgear.mod_text({"lives": 2}, "pve") == "+2 vidas do Ovo (só no Forte)"
+
+
 def test_the_single_fighter_is_the_only_motor_and_the_contexts_differ_only_by_named_profile_fields(tmp_path):
     """O motor único (10 a 14/12/2026, docs/bichinho-motor-unico.md): a defesa, a arena e os chefões montam o bichinho pelo
     lutador (`petfighter`), e os motores de antes saíram (o dono: "quanto mais tempo ficar motor divergente, mais chance de
@@ -3598,16 +3623,16 @@ def test_the_island_can_bring_a_crystal_and_a_wild_egg_and_the_sweep_brings_him_
     monkeypatch.setattr(pet, "personality", lambda seed, state: calm)
     monkeypatch.setattr(petgoals, "picks", lambda user_id, now, travel=True: (["expedicao", "treino", "cuidado"], []))
     main = pet.hatch(con, boss.id, None, "Chefe", now=T0)
-    patch_state(con, main, **WELL, xp=pet.xp_for(40), level=40, items={"biscoito": 20}, capsules=0, decor_gift=True)
+    patch_state(con, main, **WELL, xp=pet.xp_for(40), level=40, items={"biscoito": 20})
     viajante = _resident(con, boss.id, main, "Brisa", "folha", T0 + 1)
     patch_state(con, viajante, stats=dict.fromkeys(pet.STATS, 400))  # forte: passa pelo guardião numa sala (a sugestão #7)
     for field in ("crystal", "egg", "capsule"):
         monkeypatch.setitem(pet.TRIPS["ilha"], field, 1.0)
     pet.act(con, boss.id, "expedicao", f"ilha:{viajante}", now=T0 + 2)
     assert "mandar 1 expedição" in diary(con, main, "goal")[-1].lower()
-    crystals, stashed = petgear.mats(con, boss.id).get("cristal", 0), _stashed(con, boss.id)
+    had, stashed = petgear.mats(con, boss.id), _stashed(con, boss.id)
     assert pet.sweep(con, now=T0 + 2 + 8 * HOUR) >= 1
-    assert petgear.mats(con, boss.id)["cristal"] == crystals + 1 and state_of(con, main)["capsules"] == 1
+    assert all(petgear.mats(con, boss.id)[k] == had[k] + 1 for k in ("cristal", "capsulas"))
     # o ovo selvagem fica guardado (03/12/2026, o dono: o ovo precisa ser aberto): ninguém nasce até abrir na chocadeira
     assert _stashed(con, boss.id) == stashed and notes(con, boss.id)[-1] == "Brisa voltou da expedição."
     [laid] = pet.eggs(con, boss.id)
@@ -5618,6 +5643,93 @@ def test_low_health_takes_experience_and_strength(settings, people):
     strong = petdefense.fighter(row, state_of(con, pid) | {"health": 100.0, "place": "praca"}, None, T0, True, "praca")
     tired = petdefense.fighter(row, state_of(con, pid) | {"health": 50.0, "place": "praca"}, None, T0, True, "praca")
     assert tired["dmg"] == pytest.approx(strong["dmg"] * .9, rel=.01)
+    # o doente luta, com metade da força, na defesa e no covil; só não entra na Arena nem em desafio (o texto dizia "não luta", a
+    # issue 130). Num evento ele luta inteiro (o teste de baixo)
+    ill = state_of(con, pid) | {"health": 20.0, "place": "praca"}
+    assert petlive._in_waves(ill, "praca", T0 + 2) and petlive._here(ill, "praca", T0 + 2) and not pet._round_ready(ill, T0 + 2)
+    well = ill | {"health": 100.0}
+    assert petreunion.brawler(row, ill, [], T0, "praca")["dmg"] == pytest.approx(petreunion.brawler(row, well, [], T0, "praca")["dmg"] * .5, rel=.01)
+    assert petdefense.kit(row, ill, None, T0, "praca")["cond"] == petdefense.kit(row, well, None, T0, "praca")["cond"] * .5  # e o humor da dor pesa por cima
+    assert "não luta" not in pet.HEALTH_BANDS[-1][4] and "Arena" in pet.HEALTH_BANDS[-1][4]
+    assert all("Num evento, ele luta inteiro" in b[4] for b in pet.HEALTH_BANDS if b[4])
+
+
+def test_an_event_takes_him_whole_and_everything_else_takes_him_as_he_is(settings, people):
+    """Num evento ele entra como se tivesse 100% em tudo (25/12/2026, o dono: "pra não ser prejudicado e depois volta a ficar como estava
+    porque no restante deveria valer"): a fome, a tristeza, o cansaço e a doença não pesam na ficha nem no que a rede sente. A
+    defesa e o covil continuam lendo o estado dele, e o que ele tem guardado não muda."""
+    from cardline import petlive, petrupture_live
+    con, boss, *_ = people
+    pid = pet.hatch(con, boss.id, None, "Gota", now=T0)
+    patch_state(con, pid, **WELL, place="praca")
+    row = row_of(con, pid)
+    whole = state_of(con, pid) | pet.EVENT_BARS
+    worn_out = whole | {"food": 0.0, "joy": 5.0, "energy": 3.0, "health": 20.0}
+    fight = {"kind": "chefao", "place": "praca", "lair": False, "queen": False}
+    events = {"o chefão de evento": fight, "a Reunião": fight | {"kind": "reuniao"}, "a Rainha": fight | {"queen": True},
+              "as levas da Ruptura": fight | {"kind": petrupture_live.WAVE}, "o chefe da Ruptura": fight | {"kind": petrupture_live.BOSS}}
+    for name, F in events.items():
+        assert petlive._member(con, F, row, worn_out, T0) == petlive._member(con, F, row, whole, T0), name
+    for name, F in {"o covil": fight | {"lair": True}, "a defesa": fight | {"kind": "levas"}}.items():
+        assert petlive._member(con, F, row, worn_out, T0)["dmg"] < petlive._member(con, F, row, whole, T0)["dmg"] * .3, name
+    assert (worn_out["food"], worn_out["joy"], worn_out["energy"], worn_out["health"]) == (0.0, 5.0, 3.0, 20.0)
+    # o que é covil: alguém chamou, num grau. O chefão do relógio, a Rainha chamada (o grau 0) e a da Reunião (sem dono) são eventos
+    assert petdefense.lair({"owner": 1, "tier": 3})
+    assert not any(petdefense.lair(b) for b in ({"slot": 7}, {"owner": 1, "tier": 0}, {"owner": None, "tier": 0}))
+
+
+def test_the_event_prize_gives_all_its_experience_even_to_a_run_down_pet(settings, people, monkeypatch):
+    """O prêmio de um evento diz "+N de experiência" e entra N: a saúde baixa não tira um pedaço dele (25/12/2026, a regra do evento).
+    O resto do que ele aprendeu no mesmo dia continua com o corte, e a volta rápida continua dobrando os dois."""
+    con, boss_user, _, third = people
+    mine, theirs = pet.hatch(con, boss_user.id, None, "Fogo", now=T0), pet.hatch(con, third.id, None, "Raio", now=T0)
+    fixed = {"slot": 7, "place": "praca", "start": T0, "end": T0 + 3 * HOUR, **petdefense.BOSSES["praca"]}
+    monkeypatch.setattr(petdefense, "boss_at", lambda ts: fixed if T0 <= ts < T0 + 3 * HOUR else None)
+    con.execute("INSERT INTO pet_bosses(slot, place, hp, hp_max, starts_at, ends_at) VALUES (?, ?, 1000, 1000, ?, ?)",
+                (fixed["slot"], fixed["place"], petdefense._iso(fixed["start"]), petdefense._iso(fixed["end"])))
+    with con:
+        boss_hit(con, row_of(con, mine), "praca", 500.0, 2, T0 + 60)
+        boss_hit(con, row_of(con, theirs), "praca", 500.0, 9, T0 + 120)
+    prize = petdefense.event_prize(0, .5, 120, 2)["xp"]
+    for catchup, twice in ((0, 1), (50, 2)):
+        with con:
+            con.execute("UPDATE pet_boss_hits SET paid = 0")
+        row, st = row_of(con, mine), state_of(con, mine) | {"health": 50.0, "catchup": catchup}  # abatido: 25% menos experiência
+        st["xp_seen"] = xp = st["xp"]
+        before = pet.stage_of(xp)[0]
+        with con:
+            st["xp"] += 40  # o que veio de fora do evento
+            assert petdefense.collect_boss(con, row, st, T0 + 121)
+            pet._grow(con, row, st, before, T0 + 121)
+        assert st["xp"] == xp + prize * twice + round(40 * .75 * twice) == st["xp_seen"]
+
+
+def test_tiredness_and_sadness_do_not_take_him_out_of_an_event(settings, people, monkeypatch):
+    """No meio de um evento ele não cochila de cansaço nem volta para casa triste (a Noite da Arena já era assim); fora dele, e no
+    covil, o dorminhoco cansado cochila e o sensível triste volta, como sempre."""
+    con, boss, *_ = people
+    pid = pet.hatch(con, boss.id, None, "Gota", now=T0)
+    monkeypatch.setattr(pet, "personality", lambda seed, state=None: dict.fromkeys(pet.PERSONAS, 0.0) | {"dorminhoco": 1.0, "sensivel": 1.0})
+    monkeypatch.setattr(petlean, "night_roam", lambda st, ts: 0.0)  # sem passear à toa: o que se mede é o cansaço e a tristeza
+    long = {"slot": 7, "place": "praca", "start": T0, "end": T0 + 13 * HOUR, **petdefense.BOSSES["praca"]}  # as doze horas da conta
+
+    def day(what: str | None, **bars) -> dict:
+        monkeypatch.setattr(petdefense, "boss_at", lambda ts: long if what == "evento" else None)
+        with con:
+            con.execute("DELETE FROM pet_bosses")
+            if what == "covil":  # o chefão chamado, num grau: não é um evento
+                con.execute("INSERT INTO pet_bosses(slot, place, hp, hp_max, starts_at, ends_at, owner, tier, t0, t1) VALUES (-5, 'praca', 1e9, 1e9, '', '', ?, 1, ?, ?)",
+                            (boss.id, T0, T0 + 13 * HOUR))
+        assert petlive.event_at(con, "praca", T0 + HOUR) == (what == "evento")
+        st = state_of(con, pid) | {"place": "praca", "xp": 10 ** 6, "food": 90.0, "sleep_until": 0, "will_at": T0, "birth": {}} | bars
+        with con:
+            pet.autonomy(con, row_of(con, pid), st, T0 + 12 * HOUR)
+        return st
+
+    tired, sad = {"joy": 90.0, "energy": 5.0}, {"joy": 5.0, "energy": 90.0}
+    assert day("evento", **tired)["sleep_until"] == 0 and day("evento", **sad)["place"] == "praca"
+    for elsewhere in (None, "covil"):
+        assert day(elsewhere, **tired)["sleep_until"] > 0 and day(elsewhere, **sad)["place"] == "rancho", elsewhere
 
 
 def test_the_market_grows_with_levels_capped_by_the_pet_and_the_smith_gamble(settings, people):
@@ -5843,9 +5955,9 @@ def test_the_monstrodex_counts_species_research_and_pays_milestones_once(setting
     assert petgear.mats(con, boss.id)["cristal"] == before + 10
     # com 48 (75%), as cápsulas e o lugar a mais de item no rancho (desde o prêmio do boticário, a vaga de morador saiu daqui)
     monkeypatch.setattr(petdex, "research", lambda con, uid: {f"x{i}": 1 for i in range(48)})
-    caps = state_of(con, pid).get("capsules", 0)
+    caps = petgear.mats(con, boss.id)["capsulas"]
     pet.view(con, boss.id, boss, now=T0 + 4)
-    assert state_of(con, pid)["capsules"] == caps + 5 and petdex.has(con, boss.id, "vaga")
+    assert petgear.mats(con, boss.id)["capsulas"] == caps + 5 and petdex.has(con, boss.id, "vaga")
     assert petranch.residents_view(con, boss.id, state_of(con, pid))["room"] == petranch.RESIDENTS
     assert petranch.view(con, boss.id, state_of(con, pid), None)["room"] == petranch.SLOTS + 1
     assert not petdex.has(con, boss.id, "amuleto")
@@ -6442,7 +6554,9 @@ def test_the_capsule_machine_counts_for_the_goals_of_the_day_the_week_and_the_li
     monkeypatch.setattr(petranch, "roll", lambda rng, have: "cama")
     monkeypatch.setattr(petgoals, "picks", lambda user_id, now, travel=True: (["girar"], ["girar"]))
     mine = pet.hatch(con, boss.id, None, "Giro", now=T0)
-    patch_state(con, mine, **WELL, capsules=1, coins=petranch.PRICE * 4)
+    patch_state(con, mine, **WELL, coins=petranch.PRICE * 4)
+    with con:
+        petgear.give(con, boss.id, "capsulas", 1)
     coins, po = state_of(con, mine)["coins"], petgear.mats(con, boss.id).get("po", 0)
     pet.act(con, boss.id, "rancho", "capsula", now=T0 + 10)  # a grátis conta
     assert state_of(con, mine)["coins"] == coins + petgoals.DAY_COINS  # a primeira volta já paga o do dia
@@ -6460,16 +6574,17 @@ def test_the_capsule_machine_opens_many_at_once_and_pays_all_or_none(settings, p
     monkeypatch.setattr(petranch, "roll", lambda rng, have: "cama" if "cama" not in have or "forno" in have else "forno")
     monkeypatch.setattr(petgoals, "picks", lambda user_id, now, travel=True: ([], ["girar"]))
     mine = pet.hatch(con, boss.id, None, "Lote", now=T0)
-    patch_state(con, mine, **WELL, capsules=4, coins=petranch.PRICE * 10)
+    patch_state(con, mine, **WELL, coins=petranch.PRICE * 10)
+    with con:
+        petgear.give(con, boss.id, "capsulas", 4)
     for arg, error in (("capsula:5", "4 cápsulas grátis"), ("girar:0", "1 a 10"), ("girar:11", "1 a 10"), ("girar:x", "1 a 10"), ("girar:", "1 a 10")):
         with pytest.raises(ValueError, match=error):
             pet.act(con, boss.id, "rancho", arg, now=T0 + 5)
-    st = state_of(con, mine)
-    assert (st["capsules"], st["coins"]) == (4, petranch.PRICE * 10) and not petranch.owned(con, boss.id)
+    assert (petranch.capsules(con, boss.id), state_of(con, mine)["coins"]) == (4, petranch.PRICE * 10) and not petranch.owned(con, boss.id)
     po = petgear.mats(con, boss.id).get("po", 0)
     got = pet.act(con, boss.id, "rancho", "capsula:4", now=T0 + 10)
     assert [(c["key"], c["new"], c["level"]) for c in got["capsules"]] == [("cama", True, 1), ("forno", True, 1), ("cama", False, 2), ("cama", False, 2)]
-    assert "capsule" not in got and state_of(con, mine)["capsules"] == 0
+    assert "capsule" not in got and petranch.capsules(con, boss.id) == 0
     assert got["text"].startswith("Saíram 4 cápsulas. Novos: ") and "Cama de palha ★★" in got["text"] and "1 cópia" in got["text"]
     assert len([x for x in diary(con, mine, "decor") if "Saíram 4" in x]) == 1
     got = pet.act(con, boss.id, "rancho", "girar:10", now=T0 + 11)  # a primeira fecha o ★★★; as outras nove voltam em moedas
@@ -6488,7 +6603,9 @@ def test_the_life_milestone_girar_replaces_the_seis_and_the_old_mark_no_longer_c
     monkeypatch.setattr(petranch, "roll", lambda rng, have: "cama")
     mine = pet.hatch(con, boss.id, None, "Vida", now=T0)
     st = state_of(con, mine)
-    st.update(capsules=petgoals.LIFE_SPINS, goals={"life": {"seis": T0}})
+    st.update(goals={"life": {"seis": T0}})
+    with con:
+        petgear.give(con, boss.id, "capsulas", petgoals.LIFE_SPINS)
     with con:
         con.execute("UPDATE pets SET state = ? WHERE id = ?", (json.dumps(st), mine))
     assert petgoals.life_count(state_of(con, mine)) == 0  # o "seis" antigo não conta
@@ -6522,6 +6639,8 @@ def test_the_life_milestones_with_a_count_show_the_way_until_done(settings, peop
     assert petgoals._life_label("vitorias", "Vencer 50 lutas na arena", g, st, 0) == "Vencer 50 lutas na arena (ainda não, 15/50)"
     assert petgoals._life_label("girar", "Girar a máquina no rancho 250 vezes", g, st, 0) == "Girar a máquina no rancho 250 vezes (ainda não, 21/250)"
     assert petgoals._life_label("abismo", "Descobrir o Abismo", g, st, 0) == "Descobrir o Abismo"  # sem quantidade
+    g["n_life"]["vitoria"] = 33  # o último em pé da Arena também conta, e o desafio, que está nos dois contadores, não soma dobrado
+    assert petgoals._life_label("vitorias", "Vencer 50 lutas na arena", g, st, 0) == "Vencer 50 lutas na arena (ainda não, 33/50)"
     g["life"]["vitorias"] = 1
     assert petgoals._life_label("vitorias", "Vencer 50 lutas na arena", g, st, 0) == "Vencer 50 lutas na arena"  # já saiu
 
@@ -6562,6 +6681,58 @@ def test_the_pocket_survives_the_death_and_the_retirement(settings, people):
     nxt = pet.derive(con, boss.id, run, None, "Novo", now=T0 + 2 * HOUR)
     assert not nxt["reserve"] and _pocket(con, nxt["pet"]) == (900, {"fruta": 4})
     assert con.execute("SELECT COUNT(*) FROM pet_purse WHERE user_id = ?", (boss.id,)).fetchone()[0] == 0
+
+
+def test_the_capsules_belong_to_the_account_and_follow_no_pet(settings, people, monkeypatch):
+    """A cápsula é da conta, como o pó e o cristal (25/12/2026, o dono): a de presente é uma por conta, e não uma por bichinho; a
+    troca, a morte e o salão não a levam; e quem abre é o ativo do momento."""
+    from cardline import petranch
+    con, boss, *_ = people
+    monkeypatch.setattr(petranch, "roll", lambda rng, have: "cama")
+    first = pet.hatch(con, boss.id, None, "Primeiro", now=T0)
+    patch_state(con, first, **WELL)
+    ranch = lambda t: pet.view(con, boss.id, boss, now=t)["pet"]["ranch"]["capsules"]  # noqa: E731
+    assert ranch(T0 + 1) == ranch(T0 + 2) == 1  # a de presente, uma vez
+    with con:
+        petgear.give(con, boss.id, "capsulas", 5, "defesa")
+    run = done_run(settings, con, boss.id, [("ruby_1", 1.0), ("ruby_2", 2.0), ("ruby_3", 25.0)])
+    second = pet.derive(con, boss.id, run, None, "Segundo", now=T0 + 10)["pet"]
+    pet.swap(con, boss.id, second, now=T0 + 20)
+    assert ranch(T0 + 21) == 6  # as mesmas seis, sem outra de presente para o segundo
+    pet.act(con, boss.id, "rancho", "capsula:2", now=T0 + 22)
+    assert ranch(T0 + 23) == 4
+    pet.retire(con, boss.id, now=T0 + 30)  # o ativo vai para o salão: as da conta ficam
+    pet.swap(con, boss.id, first, now=T0 + 40)
+    assert ranch(T0 + 41) == 4 and "capsules" not in state_of(con, second)
+
+
+def test_the_capsule_migration_gathers_every_pet_of_the_account(tmp_path):
+    """Migração 100: as cápsulas do ativo, dos moradores e do salão se somam na conta, com as que ela já tiver. Quem ganhou a de
+    presente e a abriu fica com zero, e não ganha outra."""
+    from cardline import petranch
+    path = tmp_path / "old.db"
+    con = db.connect(path)
+    a, b, c = (auth.upsert_user(con, f"{x}@teste.dev", x.upper()) for x in "abc")
+
+    def add(uid, extra, retired=None, stash=None):
+        st = pet._fresh({s: 10 for s in pet.STATS}, T0, 1) | extra
+        con.execute("INSERT INTO pets(user_id, name, element, seed, born_at, state, updated_at, retired_at, stash) VALUES (?, 'X', 'neutro', 1, ?, ?, ?, ?, ?)",
+                    (uid, pet._iso(T0), json.dumps(st), pet._iso(T0), retired, stash))
+        return con.execute("SELECT last_insert_rowid()").fetchone()[0]
+
+    with con:
+        ids = [add(a.id, {"capsules": 7, "decor_gift": True}), add(a.id, {"capsules": 20, "decor_gift": True}, stash=pet._iso(T0)),
+               add(a.id, {"capsules": 3}, retired=pet._iso(T0)), add(b.id, {"capsules": 0, "decor_gift": True}), add(c.id, {})]
+    con.execute("PRAGMA user_version = 99")
+    con.commit()
+    con.close()
+    con = db.connect(path)
+    assert con.execute("PRAGMA user_version").fetchone()[0] == db.SCHEMA_VERSION
+    assert [petranch.capsules(con, u.id) for u in (a, b, c)] == [30, 0, 0]
+    assert all({"capsules", "decor_gift"}.isdisjoint(state_of(con, i)) for i in ids)
+    for u in (a, b, c):
+        petranch.welcome(con, u.id)
+    assert [petranch.capsules(con, u.id) for u in (a, b, c)] == [30, 0, 1]  # a de presente só para quem nunca teve
 
 
 def test_the_pocket_migration_adds_every_pet_of_the_account_once(tmp_path):
@@ -8471,6 +8642,51 @@ def test_the_day_quotas_go_with_the_active_on_the_swap(settings, people, monkeyp
     assert state["coins"] == coins  # o de hoje já foi pago com o outro
 
 
+@pytest.mark.parametrize("gone", ["despedida", "morte"])
+@pytest.mark.parametrize("comes", ["ovo", "troca", "fusao"])
+def test_the_day_quotas_survive_the_farewell_and_the_death(settings, people, monkeypatch, gone, comes):
+    """As cotas são da conta também quando o ativo vai para o salão (a issue 130): elas só passavam na troca, e o próximo comprava
+    mais energéticos no mesmo dia e fechava de novo os objetivos. No dia seguinte, começam do zero, como sempre."""
+    con, boss, *_ = people
+    monkeypatch.setattr(petgoals, "picks", lambda user_id, now, travel=True: (["treino", "cuidado", "luta"], ["treino", "cuidado", "pipeline"]))
+    main = pet.hatch(con, boss.id, None, "Chefe", now=T0)
+    patch_state(con, main, **WELL, xp=pet.xp_for(40), level=40, items={"biscoito": 50}, coins=1_000_000)
+    others = [_resident(con, boss.id, main, name, "raio", T0 + 1, seed) for seed, name in ((1, "Faísca"), (2, "Trovão"))] if comes != "ovo" else []
+    patch_state(con, main, place="feira")
+    for i in range(pet.BOOST_DAY):
+        pet.act(con, boss.id, "comprar", "guarana", now=T0 + 2 + i)
+    row, state = row_of(con, main), state_of(con, main)
+    with con:
+        for _ in range(3):
+            petgoals.tick(con, row, state, "treino", T0 + 5)
+        pet._save(con, row, state, T0 + 5)
+    if gone == "despedida":
+        pet.retire(con, boss.id, now=T0 + 6)
+    else:
+        patch_state(con, main, health=0.0, dead={"at": T0 + 6, "cause": "tristeza"})
+    if comes == "ovo":
+        new = pet.hatch(con, boss.id, None, "Novo", now=T0 + 10)
+    elif comes == "troca":
+        new = others[0]
+        pet.swap(con, boss.id, new, now=T0 + 10)
+    else:
+        with con:
+            petgear.give(con, boss.id, "frag:kraken", 5_000)
+        new = petlegacy.fuse(con, boss.id, *others, "Filho", now=T0 + 10)["pet"]
+    assert row_of(con, main)["retired_at"] and row_of(con, new)["stash"] is None  # ele é o ativo agora
+    patch_state(con, new, place="feira", coins=1_000_000)
+    with pytest.raises(pet.Limit):
+        pet.act(con, boss.id, "comprar", "guarana", now=T0 + 11)
+    row, state = row_of(con, new), state_of(con, new)
+    coins = state["coins"]
+    with con:
+        for _ in range(3):
+            petgoals.tick(con, row, state, "treino", T0 + 12)
+    assert state["coins"] == coins  # o de hoje já foi pago com o outro
+    patch_state(con, new, **WELL, place="feira", coins=1_000_000, at=T0 + DAY)
+    pet.act(con, boss.id, "comprar", "guarana", now=T0 + DAY + 20)  # no outro dia, a cota é nova
+
+
 def test_the_own_pet_sheet_reads_the_resident_and_the_reserve_without_swapping(settings, people):
     """A etapa 0 da #44: tocar no morador ou num da reserva abre a ficha dele (a energia, o XP, as forças), só para ler, pela
     página e pelo token, e o ativo não sai do lugar. O de outra conta continua com as ações; o de outra conta fora do
@@ -8536,6 +8752,8 @@ def test_the_last_one_standing_in_an_arena_cycle_counts_as_a_win_in_the_goals(se
     won = {pid: petgoals._goals(state_of(con, pid), T0 + 60 + pet.ROUND_EVERY)["n_day"].get("vitoria", 0) for pid in ids}
     assert won == {pid: 1 if pid == champ else 0 for pid in ids}
     assert petgoals._goals(state_of(con, champ), T0 + 60 + pet.ROUND_EVERY)["n_week"]["vitoria"] == 1
+    best = state_of(con, champ)  # e a do marco da vida, que lia só os desafios (a issue 130)
+    assert best["wins"] == 0 and petgoals._life_progress(best, petgoals._goals(best, T0 + 60 + pet.ROUND_EVERY), T0)["vitorias"] == (1, 50)
 
 
 def test_a_sleeping_pet_wakes_by_itself_when_the_energy_stops_rising():

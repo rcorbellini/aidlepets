@@ -260,6 +260,12 @@
  "pet.ENERGY_ASLEEP": 21600.0,
  "pet.ENERGY_AWAKE": 57600.0,
  "pet.EPIC_FIND": 0.1,
+ "pet.EVENT_BARS": {
+  "energy": 100.0,
+  "food": 100.0,
+  "health": 100.0,
+  "joy": 100.0
+ },
  "pet.FAT": 75.0,
  "pet.FED_TAU": 172800.0,
  "pet.FOOD_SPAN": 172800.0,
@@ -297,14 +303,14 @@
    0.75,
    0.9,
    "Abatido",
-   "25% menos experiência e 10% menos força na luta"
+   "25% menos experiência e 10% menos força. Num evento, ele luta inteiro"
   ],
   [
    0,
    0.5,
    1.0,
    "Doente",
-   "metade da experiência, a defesa pela metade e não luta"
+   "metade da experiência e da força, e não entra na Arena nem em desafio. Num evento, ele luta inteiro"
   ]
  ],
  "pet.HEAL_FOOD": 40.0,
@@ -5142,7 +5148,7 @@
       "lives": 3,
       "slow": 1.6
      },
-     "text": "Segura 5% do dano, quem bate anda e bate mais devagar, a lentidão em volta cresce 60% (na defesa, só no movimento; na arena, no movimento e no ataque) e a casa ganha três vidas."
+     "text": "Segura 5% do dano, quem bate anda e bate mais devagar, a lentidão em volta cresce 60% (na defesa, só no movimento; na arena, no movimento e no ataque) e três vidas a mais (do Ovo, no Forte; na Arena e contra os chefões, vida do bichinho)."
     }
    }
   },
@@ -5205,7 +5211,7 @@
       "lives": 6,
       "thorns": 0.06
      },
-     "text": "12% mais vida, devolve 6% do dano que leva e seis vidas a mais no Primeiro Ovo."
+     "text": "12% mais vida, devolve 6% do dano que leva e seis vidas a mais (do Ovo, no Forte; na Arena e contra os chefões, vida do bichinho)."
     },
     "tomar_frente": {
      "build": "suporte",
@@ -5256,7 +5262,7 @@
       "lives": 5,
       "slow": 1.5
      },
-     "text": "Segura 7% do dano, 8% mais vida, cinco vidas a mais no Primeiro Ovo e a lentidão em volta cresce 50% (na defesa, só no movimento; na arena, no movimento e no ataque)."
+     "text": "Segura 7% do dano, 8% mais vida, cinco vidas a mais (do Ovo, no Forte; na Arena e contra os chefões, vida do bichinho) e a lentidão em volta cresce 50% (na defesa, só no movimento; na arena, no movimento e no ataque)."
     }
    }
   },
@@ -5328,7 +5334,7 @@
       "slow": 2.0,
       "thorns": 0.08
      },
-     "text": "Segura 8% do dano, devolve 8%, 10% mais vida, oito vidas a mais no Primeiro Ovo e a lentidão em volta dobra (na defesa, só no movimento; na arena, no movimento e no ataque)."
+     "text": "Segura 8% do dano, devolve 8%, 10% mais vida, oito vidas a mais (do Ovo, no Forte; na Arena e contra os chefões, vida do bichinho) e a lentidão em volta dobra (na defesa, só no movimento; na arena, no movimento e no ataque)."
     },
     "oraculo": {
      "build": "arcano",
@@ -5420,7 +5426,7 @@
      "lives": 6,
      "thorns": 0.06
     },
-    "text": "12% mais vida, devolve 6% do dano que leva e seis vidas a mais no Primeiro Ovo."
+    "text": "12% mais vida, devolve 6% do dano que leva e seis vidas a mais (do Ovo, no Forte; na Arena e contra os chefões, vida do bichinho)."
    }
   ],
   "cupula_emergencia": [
@@ -5525,7 +5531,7 @@
      "lives": 3,
      "slow": 1.6
     },
-    "text": "Segura 5% do dano, quem bate anda e bate mais devagar, a lentidão em volta cresce 60% (na defesa, só no movimento; na arena, no movimento e no ataque) e a casa ganha três vidas."
+    "text": "Segura 5% do dano, quem bate anda e bate mais devagar, a lentidão em volta cresce 60% (na defesa, só no movimento; na arena, no movimento e no ataque) e três vidas a mais (do Ovo, no Forte; na Arena e contra os chefões, vida do bichinho)."
    }
   ],
   "lua": [
@@ -5563,7 +5569,7 @@
      "slow": 2.0,
      "thorns": 0.08
     },
-    "text": "Segura 8% do dano, devolve 8%, 10% mais vida, oito vidas a mais no Primeiro Ovo e a lentidão em volta dobra (na defesa, só no movimento; na arena, no movimento e no ataque)."
+    "text": "Segura 8% do dano, devolve 8%, 10% mais vida, oito vidas a mais (do Ovo, no Forte; na Arena e contra os chefões, vida do bichinho) e a lentidão em volta dobra (na defesa, só no movimento; na arena, no movimento e no ataque)."
    }
   ],
   "oraculo": [
@@ -5610,7 +5616,7 @@
      "lives": 5,
      "slow": 1.5
     },
-    "text": "Segura 7% do dano, 8% mais vida, cinco vidas a mais no Primeiro Ovo e a lentidão em volta cresce 50% (na defesa, só no movimento; na arena, no movimento e no ataque)."
+    "text": "Segura 7% do dano, 8% mais vida, cinco vidas a mais (do Ovo, no Forte; na Arena e contra os chefões, vida do bichinho) e a lentidão em volta cresce 50% (na defesa, só no movimento; na arena, no movimento e no ataque)."
    }
   ],
   "tomar_frente": [

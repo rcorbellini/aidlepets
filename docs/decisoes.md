@@ -1008,6 +1008,7 @@ acesso, nada adianta".
   - **Bem** (70 ou mais): nada.
   - **Abatido** (30 a 69): 25% menos experiência e 10% menos força na luta e na defesa.
   - **Doente** (abaixo de 30): metade da experiência, a defesa pela metade e não luta.
+  - Desde 25/12/2026, nada disso vale num evento ("Num evento, ele luta inteiro", no fim deste arquivo).
 
   A experiência é contada em `_grow`, junto da volta rápida. A página mostra a faixa embaixo das barras.
 - **A mochila:** a Ficha (Itens) mostra os recursos (moedas, pó, pedras, cristais, néctar, fragmentos, cápsulas), cada
@@ -2768,7 +2769,8 @@ experiência das três contas que chamam (35 mil a 103 mil na semana), contra 80
   o escalado lutando entra nos ciclos com qualquer saúde (o morto continua fora) e a força dele é contada com a saúde cheia
   (`pet._arena_fit`: a faixa da saúde e o "doente" da condição; a fome, ×0,6, e a tristeza, ×0,8, continuam valendo: juntas
   deixam 0,48 da força, e ele ainda luta). A saúde guardada não muda: nem cura de graça, nem apagar o que as 2 h fazem.
-  Fora da Noite, nada muda.
+  Fora da Noite, nada muda. **Desde 25/12/2026** a regra é a mesma em todo evento e vale para as quatro barras: a fome e a
+  tristeza também não pesam mais na Noite ("Num evento, ele luta inteiro", no fim deste arquivo).
 
 ## A defesa ao vivo, a caça em todo lugar e as métricas do equilíbrio (09/12/2026, pedido e decisões do dono)
 
@@ -3497,3 +3499,61 @@ Eastward, recusou a primeira rodada desenhada por código ("ficou bem inferior")
   ainda não tem desenho; e a capa do site ainda é o Bosque antigo. O dono (25/12/2026): "deixa anotado, vamos pegar depois esses pontos".
   Estão na bíblia, em "Para depois dos cenários pintados".
 - **As peças do zip da Praça** (30 imagens, de 30/11/2026) saíram do repositório: a Praça pintada não as usa. O dono: "sim".
+
+## O que o jogo diz e o que ele faz (24/12/2026, a auditoria pedida pelo dono)
+
+O dono: "procure por algo que é pra ser de uma forma e é informado que funciona dessa forma mas isso só funciona em determinada
+situação ficando inconsistente". A lista inteira está na issue 130. Aqui ficam só os pontos que mudaram o código, no menor conserto
+de cada um: uns acertam o texto, e outros completam uma regra já combinada. O único que mexe na força é a regra do evento, um pedido
+do dono de 25/12/2026.
+
+- **O lugar que tira a saúde passa a avisar.** A regra é a de 11/11/2026 e não mudou: no lugar do elemento que vence o de quem
+  lidera, a saúde acaba em oito dias, e lá ele não sara. O que faltava era contar: nenhum texto dizia, e quem morria disso com a
+  comida e a alegria cheias aparecia como morto "de tristeza". Agora o cartão do lugar traz a etiqueta **Tira saúde**, a fala dele e o
+  aviso mandam sair de lá, e a causa é "de desgaste". A conta é uma só (`pet.wears`): o tempo, a página, o aviso e o contrato leem
+  dela.
+- **O doente luta, e o texto agora diz onde.** A Ficha dizia "a defesa pela metade e não luta". A regra: ele defende e vai ao chefão com
+  metade da força, e só não entra na Arena nem em desafio. O aviso e a fala dele usam o nome da faixa da Ficha: "abatido" de 30 a 69,
+  "doente" abaixo de 30 (o sino chamava de doente desde os 50).
+- **Num evento, ele luta inteiro** (25/12/2026, o dono: "em eventos em geral ele deveria entrar no evento como se tivesse 100% em tudo
+  pra não ser prejudicado e depois volta a ficar como estava porque no restante deveria valer"). O degrau é o 3, recontextualizar: a
+  Noite da Arena já fazia isso com a saúde desde 09/12, e a mesma cópia do estado (`pet.event_fit`, agora com as quatro barras) entra
+  em todo evento: o chefão de evento (o do relógio, o da Trombeta e os da Hora), a Reunião, a Rainha, a Grande Ruptura (as levas e o
+  chefe) e a Noite. O covil, a defesa, a Arena de todo dia, os desafios, as expedições e o treino leem o estado dele, como antes.
+  - **A força** (a média de três bichinhos reais, em % da força inteira):
+
+    | Contexto | Abatido, antes → agora | Doente, com fome e triste, antes → agora |
+    |---|---|---|
+    | Chefão de evento, Reunião, Rainha | 90% → 100% | 24% → 100% |
+    | Levas da Grande Ruptura | 90% → 100% | 22% → 100% |
+    | Noite da Arena | 100% → 100% | 48% → 100% |
+    | Covil, defesa e Arena de todo dia | 90%, não muda | 22% a 24%, não muda (na Arena, o doente nem entra) |
+
+  - **O tamanho:** de 23 a 25/12, 152 das 1.141 participações em chefão de evento (13%) lutavam com 10% menos força, todas de
+    abatidos: a sala ganha perto de 1,3% de dano. No covil, que não muda, eram 85 de 1.891.
+  - **O resto da regra:** a rede dele também sente as barras cheias (a fome e a dor mudavam as jogadas); no meio do evento ele não
+    cochila de cansaço nem volta para casa triste (na Noite já era assim); os dois Berrantes levam o doente a um evento, e só o covil e o
+    reforço da defesa o recusam; e a experiência do prêmio entra inteira (`pet.event_xp`): o baú dizia "+60 de experiência" e entravam
+    45 para o abatido. No cartão da Arena, com a escalação da Noite aberta, a ficha de cada um já é a de lá, e diz "na Noite, luta
+    inteiro" quando hoje ele renderia menos: a escolha de quem vai saía de um número que não valia na Noite.
+  - **O que não muda:** as barras guardadas. Ninguém ganha energia, comida ou saúde (a trava da energia continua): elas andam com o
+    tempo durante o evento, e com a saúde no zero ele morre do mesmo jeito.
+- **As vidas a mais dizem onde valem.** "Vidas a mais no Primeiro Ovo" (Guarda, Colosso, Titã, Montanha, Muralha viva) e "vidas do
+  cristal" (o conjunto do Forte e quatro únicos, com o nome antigo) só são do Ovo no Forte, o único lugar em que ele tem vidas. Na
+  Arena e contra os chefões cada uma já virava 1,5% de vida do bichinho, sem o texto contar, e nos doze lugares de caça não faz
+  nada. Só o texto mudou; dar a elas um efeito na caça fica para o dono.
+- **O marco das 50 vitórias segue a regra de 07/12/2026.** Naquele dia o dono pediu que a vitória dos objetivos contasse "não só os X1
+  mas também se o personagem foi o último a ficar vivo na arena". A do dia e a da semana mudaram, e o marco da vida ficou lendo só os
+  desafios. Agora ele lê o maior dos dois contadores. Ninguém ganha o marco na virada, mas quem domina a Arena passa a fazê-lo em
+  menos de um dia (os três primeiros somaram de 2.500 a 2.900 vitórias em dezessete dias); ele vale 2 cristais, uma vez por
+  bichinho, na despedida. O objetivo do dia "Lutar 2 vezes na arena" só conta o desafio, e agora diz "Desafiar 2 vezes na arena".
+- **As cotas do dia são da conta também na despedida e na morte.** A decisão de 07/12/2026 (a sugestão 44) pôs os energéticos, os
+  remédios, a feira e os objetivos na conta, mas elas só passavam na troca de um ativo por outro. Quem se despedia, ou perdia o
+  bichinho, comprava mais três guaranás no mesmo dia e podia fechar de novo os objetivos. Agora o próximo ativo as recebe junto com o
+  bolso (`pet.purse_take`), nos três caminhos: o ovo, a troca e a fusão. Ninguém tinha usado isso desde 07/12.
+- **As cápsulas são da conta** (25/12/2026, o dono: "outra coisa que vi que tá pro personagem mas deve ser da conta é as cápsulas").
+  Elas moravam no estado do bichinho: só o ativo abria as dele, e a troca, a despedida e a morte as deixavam para trás. Havia 59
+  presas, em oito bichinhos de cinco contas: 52 com moradores do rancho e 7 com quem já se foi. Agora moram em `pet_mats`, com o
+  pó, o cristal e a pedra (o degrau 2, ligar o que existe): entram por `petgear.give` e saem por `petgear.take`. A migração 100
+  soma as de todos os bichinhos de cada conta; no ensaio, com uma cópia do banco, eram 1.932 e continuaram 1.932. A de presente
+  passa a ser uma por conta: era uma por bichinho novo, enquanto a conta não tivesse girado a máquina. O que cada prêmio dá não mudou.

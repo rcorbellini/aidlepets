@@ -2521,6 +2521,12 @@ def called_at(con: sqlite3.Connection, place: str, at: float) -> dict | None:
             "power": power, **spec}
 
 
+def lair(boss: dict) -> bool:
+    """Se este chefão é um chamado do covil (alguém chamou, num grau). Os outros são eventos: o do relógio, o da Trombeta, os da Hora, a
+    Reunião e a Rainha (o grau 0). No evento o bichinho entra inteiro (`pet.event_fit`); no covil, como está."""
+    return boss.get("owner") is not None and (boss.get("tier") or 0) > 0
+
+
 def present(con: sqlite3.Connection, place: str, at: float) -> dict | None:
     """O chefão que está neste lugar nessa hora: o de evento, se for a vez dele aqui; senão, o chamado no covil."""
     boss = boss_here(at, place)
@@ -2795,9 +2801,9 @@ def collect_boss(con: sqlite3.Connection, row: sqlite3.Row, state: dict, now: fl
             state["coins"] += coins
             from . import pethora  # o chefão da Hora dos Chefes paga igual, com a origem dele no fluxo (o painel separa o ouro da Hora)
             petgear.flow(con, row["user_id"], "moedas", coins, pethora.SRC_BOSSES if pethora.of_slot(hit["slot"]) else "chefao_lugar")
-            state["xp"] += xp
+            pet.event_xp(state, xp)
             state["items"]["bolo"] = state["items"].get("bolo", 0) + 1
-            state["capsules"] = state.get("capsules", 0) + 1
+            petgear.give(con, row["user_id"], "capsulas", 1, "chefao_lugar")
             petgear.give(con, row["user_id"], "pedra", 1)  # a pedra de proteção da forja
             frags = 3 + round(12 * share)  # os fragmentos da relíquia dele (petlair), pela parte do dano
             petgear.give(con, row["user_id"], f"frag:{BOSSES[hit['place']]['key']}", frags)
@@ -3145,7 +3151,7 @@ def _reward(con: sqlite3.Connection, row: sqlite3.Row, state: dict, d: dict, fig
         away["items"][key] = away["items"].get(key, 0) + 1
         chest["items"][key] = chest["items"].get(key, 0) + 1
     if boss and random.Random(zlib.crc32(f"capsula:{row['user_id']}:{place}:{level}".encode())).random() < CAPSULE_BOSS:
-        state["capsules"] = state.get("capsules", 0) + 1  # uma cápsula da máquina do rancho
+        petgear.give(con, row["user_id"], "capsulas", 1, "defesa")  # uma cápsula da máquina do rancho, na conta
         away["capsules"] = away.get("capsules", 0) + 1
         chest["capsules"] += 1
     if boss and level % NECTAR_EVERY == 0 and level > d["best"] and rng.random() < NECTAR_BOSS:  # o recorde da temporada

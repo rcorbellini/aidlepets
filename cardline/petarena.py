@@ -1230,9 +1230,10 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
         ahead = .5 + (me["hp"] / me["hp_max"] - foe["hp"] / foe["hp_max"]) / 2 + .1 * pet.edge(me["element"], foe["element"])
         rivals = me["state"].get("rivals") or {}
         rival = 1.0 if hunt and (i, target) in ((0, 1), (1, 0)) else .6 + .4 * owed(me["state"], foe["row"]["id"]) if str(foe["row"]["id"]) in rivals else .6
-        base = pet.senses(me["state"], now)
+        feel = me.get("feel") or me["state"]  # na Noite da Arena, o que ele sente é o de quem está inteiro (`pet.event_fit`)
+        base = pet.senses(feel, now)
         mate = any(dist(me, fighters[j]) <= MATE_NEAR for j in alive() if j != i and side[j] == side[i])
-        felt = pet.senses(me["state"], now, rival=rival, vantagem=pet._clamp(ahead, 0, 1),
+        felt = pet.senses(feel, now, rival=rival, vantagem=pet._clamp(ahead, 0, 1),
                           dor=max(base["dor"], (1 - me["hp"] / me["hp_max"]) * PAIN), vinculo=1.0 if mate else base["vinculo"])
         gap = foe.get("rating", 0.0) - me.get("rating", 0.0)
         on = petlean.situation(t, len(alive()), mate, str(foe["row"]["id"]) in rivals, gap, me["hp"] / me["hp_max"],

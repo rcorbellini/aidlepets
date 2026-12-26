@@ -72,14 +72,24 @@ bom e a bronca logo depois de uma teima (até 10 minutos depois) são o que mais
 
 ### A saúde
 - **Bem** (saúde a partir de 70): nada pesa.
-- **Abatido** (saúde a partir de 30): 25% menos experiência e 10% menos força na luta.
-- **Doente** (saúde a partir de 0): metade da experiência, a defesa pela metade e não luta.
+- **Abatido** (saúde a partir de 30): 25% menos experiência e 10% menos força. Num evento, ele luta inteiro.
+- **Doente** (saúde a partir de 0): metade da experiência e da força, e não entra na Arena nem em desafio. Num evento, ele luta inteiro.
 
-Ele adoece com fome e com tristeza (alegria abaixo de 20). **Doente e com fome, ele morre.** O remédio
+Ele adoece com fome, com tristeza (alegria abaixo de 20) e **no lugar do elemento que vence o dele**: a Brasa na Gruta,
+a Folha no Vulcão. Lá a saúde cheia acaba em 8 dias, mesmo com a comida e a alegria cheias, e ele não sara: leve-o
+para outro lugar. O cartão do lugar no mapa avisa (**Tira saúde**). Em casa e no lugar do elemento dele, ele sara mais
+depressa. **Com a saúde no zero, ele morre.** O remédio
 comum devolve 40 de saúde. O Boticário vende até 2 comuns por dia e tem uma cota
 separada de 2 compras para o remédio forte e o tônico juntos. A segunda compra de cada cota custa o dobro.
 No nível 8 do Boticário, cada cota ganha uma terceira compra, pelo triplo da segunda
 (6 vezes o preço do remédio).
+
+### Num evento, ele luta inteiro
+No chefão de evento (o da Trombeta e os da Hora dos Chefes também), na Reunião dos Filhos, na Rainha das Doze, na Grande
+Ruptura e na Noite da Arena, ele entra como se tivesse as quatro barras cheias. A fome, a tristeza, o cansaço e a doença não
+tiram força dele nem o fazem cochilar ou voltar para casa no meio, e a experiência do prêmio entra inteira. As barras de
+verdade não mudam: continuam andando com o tempo e valem em todo o resto (a defesa, o covil, a Arena de todo dia, os
+desafios e o treino). Com a saúde no zero, ele morre do mesmo jeito: cuide dele antes e depois.
 
 ### A energia e o energético
 Treinar, brincar e o cuidado agitado gastam energia; dormir recupera. O Guaraná dá pique, mas **tira
@@ -92,7 +102,7 @@ por dia, cada um pelo dobro do anterior (300, 600 e
 ### A personalidade
 Quem decide o que ele faz é uma rede de neurônios que aprende com cada cuidado. Ela fica mais forte no jovem e no
 adulto: ele passa a agir sozinho (comer, cochilar, passear, fazer carinho num amigo) e pode **teimar** no treino. O
-humor do momento (a mente) muda o ritmo na luta: com a energia baixa, ele fica cansado e rende menos.
+humor do momento (a mente) muda o ritmo na luta: com a energia baixa, ele fica cansado e rende menos (num evento, não).
 
 **Quem ele é** (Ficha → Quem ele é): seis eixos, cada um com dois lados, que nascem com ele. A **Coragem** (cauteloso ou
 ousado), o **Laço** (independente ou protetor), a **Curiosidade** (apegado ao que conhece ou experimentador) e a
@@ -457,6 +467,8 @@ guaraná. De 10 em 10 níveis vem o **chefão da defesa**, que dá item.
   O limite começa em 9 e usa a maior Defesa equipada entre os bichinhos de pé. Cada vaga a mais custa
   mais Defesa. Com 10 mil, o limite é 19. Nas levas menores, vale no máximo metade da leva
   prevista. No Forte, cada monstrinho que chega tira vida do Ovo, e passa se sobrar vida.
+- **As vidas a mais** de algumas escolhas únicas e itens de tanque são do Ovo, e só no Forte. Na Arena e contra os chefões,
+  cada uma vira 1,5% de vida do bichinho. Nos lugares de caça, elas não contam.
 - **O muro:** quando a sala não passa do seu nível, você **segura o recorde** e continua rendendo um pouco, e a sala desce
   para o próximo nível. Ela tenta o seu de novo quando muda quem está nela e, com a mesma sala, a cada
   30 rodadas, para o treino e o item novo valerem.
@@ -712,8 +724,8 @@ Todo domingo à noite, na Hora dos Chefes, vêm todos de uma vez, cada um no lug
 chefões chamados no covil que estão no campo. O que tem o selo **Experimental** é uma sessão da equipe para validar o jogo: a
 potência dela pode deixar o chefão mais forte ou mais fraco, e o prêmio sai igual.
 Quando ele visita a fronteira, ela abre para quem ainda não tem o nível. Basta ir ao lugar e ficar: todo bichinho
-acordado lá entra na luta. Ela é a **luta solta**, a mesma da Reunião: cada um anda pelo campo, na distância que a
-personalidade dele escolhe, e o chefão anda pelo papel dele (o Escudo segura e chama todos para perto, o Curandeiro se cura
+acordado lá entra na luta, e entra inteiro (veja **Num evento, ele luta inteiro**, em As barras e os cuidados). Ela é a
+**luta solta**, a mesma da Reunião: cada um anda pelo campo, na distância que a personalidade dele escolhe, e o chefão anda pelo papel dele (o Escudo segura e chama todos para perto, o Curandeiro se cura
 à vista, o Golpe caça quem mais bate). Aos 12 segundos e depois de
 30 em 30 ele faz o **momento** dele, e a resposta certa passa e o
 encerra antes do tempo (a lista acima diz como). As respostas: o tanque (quem provoca), o elemento que vence o dele, o grupo (o combo), o golpe (a build de golpe) e o poder (a build de arcano). Quando ele sai de cena de verdade (a
@@ -751,7 +763,7 @@ e no mapa 48 horas antes. O sino avisa na última hora.
 A edição semanal começa quarta-feira às 20h, no horário de Brasília, quando há espaço na agenda.
 
 Há 40 minutos para vencer 15 levas em cada frente e derrubar o chefão corrompido do último lugar. Os bichinhos
-acordados no mapa lutam com a força nivelada, como no chefão de evento. A leva fecha ao resolver o combate, com teto
+acordados no mapa lutam inteiros e com a força nivelada, como no chefão de evento. A leva fecha ao resolver o combate, com teto
 de 100 segundos. O resultado já conta, e a próxima leva começa três segundos depois. Se a frente estiver vazia, o
 primeiro defensor abre a leva inteira quando chegar. Quem chega durante um combate já em curso ajuda, e conta para
 o baú a partir da primeira leva em que contribui do início ao fim.
@@ -784,9 +796,9 @@ permanecerem corrompidas após o prazo rendem 5% a menos nesse período.
 ### O covil
 Chame o chefão do lugar onde ele está, num **grau** (I, II, III… sem fim). Ele chega no campo e fica
 1 hora; quem está no lugar bate junto. A luta é a luta solta do chefão de evento (o momento, a fúria, a
-defesa dele), e cada bichinho entra **de verdade**, com a força da defesa (o item pesa inteiro, como no muro). Quem cresce
-com o grau é o chefão: a vida, o golpe e a carapaça dele. Abaixo do grau, o seu bichinho tira pouco e cai mais; acima,
-derruba depressa. O jeito do chefão é o mesmo em todo grau, e a vida do grau não segue a força de ninguém. O chamado custa comida: 8 da comida comum do lugar
+defesa dele), e cada bichinho entra **de verdade**, com a força da defesa (o item pesa inteiro, como no muro) e as barras como
+estão: com fome, triste ou doente, ele rende menos (o covil não é um evento). Quem cresce com o grau é o chefão: a vida, o
+golpe e a carapaça dele. Abaixo do grau, o seu bichinho tira pouco e cai mais; acima, derruba depressa. O jeito do chefão é o mesmo em todo grau, e a vida do grau não segue a força de ninguém. O chamado custa comida: 8 da comida comum do lugar
 e a rara do elemento do chefão (1 no grau I, 7 no
 46, 12 no 246; a Gosmatriz come biscoito e qualquer rara). Vencer abre o
 grau seguinte. Cada grau tem 10 níveis de defesa a mais que o anterior: uns duas vezes a vida, o golpe e a
@@ -877,8 +889,8 @@ oferenda, sem relíquia).
 - **Curandeiro:** Enquanto ele está de pé, os irmãos fecham um quarto de cada ferida. Furioso, cura mais, e mais ainda a cada irmão que cai.
 - **Golpe:** O poder dele sai 1,5 vezes mais forte. Furioso, bate mais forte e solta o poder mais vezes.
 
-Cada bichinho luta como na Arena: as forças e os itens de verdade, com o Poder dos itens. O dano de cada um nos irmãos entra
-pela conta côncava do chefão de evento: quem bate mais tira mais, sem decidir sozinho, e a Reunião não depende de uma conta só.
+Cada bichinho luta como na Arena: as forças e os itens de verdade, com o Poder dos itens, e inteiro, como em todo evento. O
+dano de cada um nos irmãos entra pela conta côncava do chefão de evento: quem bate mais tira mais, sem decidir sozinho, e a Reunião não depende de uma conta só.
 O poder estoura ao redor do irmão mirado e também causa dano aos irmãos e às crias dentro da área.
 
 ### A escalação
@@ -1041,9 +1053,9 @@ deu continua contando). Durante a Noite ele fica preso lá: ninguém tira, nem p
 lugar, nem pondo para descansar. Só os escalados lutam: o morador que está no posto da Arena sem escala espera o fim. Entrar
 na Arena durante a Noite é escalar, e o ativo que já estava na Arena quando ela começou é o escalado, se a conta não
 escolheu outro. No fim, ele volta sozinho para onde estava (ou para o rancho, se o lugar não vale mais), e o morador
-volta ao ofício. O morador escalado só vai numa expedição que volte antes do começo da Noite. Na Noite, o escalado luta
-com a saúde cheia: entra nos ciclos mesmo doente, e a doença não tira força dele (a fome e a tristeza continuam pesando).
-A saúde dele não muda por isso: ele volta com a que tinha, com o tempo que passou.
+volta ao ofício. O morador escalado só vai numa expedição que volte antes do começo da Noite. Na Noite, como em
+todo evento, o escalado luta inteiro: entra nos ciclos mesmo doente, e nem a doença, nem a fome, nem a tristeza tiram força
+dele. As barras dele não mudam por isso: ele volta com as que tinha, com o tempo que passou.
 
 **O campeão da Noite** é o 1º do placar entre quem levou o baú, e a conta guarda quantas vezes venceu. Ele leva a
 **Trombeta do Desafiante**, que só sai daqui: tocada num lugar de defesa (toque no lugar no mapa: com o bichinho lá, o
@@ -1084,7 +1096,7 @@ A casa dele: lá ele descansa e sara mais depressa, sozinho.
 
 ### A máquina e os itens do rancho
 A máquina sorteia um item do rancho por 2.000 moedas (comum 50%, incomum 30%, raro 14%, épico 5% e lendário 1%). A **cápsula** (dos chefões e das expedições)
-é uma volta grátis. Dá para abrir 1, 5 ou 10 de uma vez, com as mesmas chances de abrir uma a uma. O item repetido sobe uma estrela. Os itens postos no rancho dão o efeito deles em casa: descanso,
+é uma volta grátis, e é da conta: qualquer bichinho seu abre. Dá para abrir 1, 5 ou 10 de uma vez, com as mesmas chances de abrir uma a uma. O item repetido sobe uma estrela. Os itens postos no rancho dão o efeito deles em casa: descanso,
 comida, alegria, colheita, saúde.
 
 ### Os moradores
@@ -1147,7 +1159,7 @@ ofício do elemento dele) ou na Arena, lutando pela conta. Quem está numa exped
   dobra a cada troca do mesmo bichinho (2.500, 5.000, 10.000…). À
   meia-noite, volta a ser grátis. Pôr para morar, tirar, mandar para a Arena e ler a ficha não custam nada.
 - **As cotas do dia são da conta:** os energéticos e os remédios do boticário, as compras com limite da feira e os
-  objetivos do dia e da semana passam para quem entra. Trocar não as renova.
+  objetivos do dia e da semana passam para quem entra. Trocar não as renova, nem a despedida, nem a morte.
 
 ### A vida e a despedida
 Ele vive de 45 a 80 dias (mais com a raridade e o néctar). Vai embora de velhice, de doença
@@ -1174,7 +1186,7 @@ Cada espécie criada e cada forma despertada entra no Monstrodex (Mais → Álbu
 _Os objetivos do dia, da semana e da vida, e o ritmo do jogo._
 
 ### Os objetivos
-- **Do dia** (3 sorteados entre: Treinar 3 vezes, Cuidar dele 4 vezes, Lutar 2 vezes na arena, Vencer 1 luta na arena, Mandar 1 expedição, Girar a máquina no rancho 1 vez, Elevar o nível de 1 item, Tentar a forja 2 vezes, Lutar contra 1 chefão, Fazer 1 compra na quitanda, Fazer 1 compra no boticário e Fazer 1 compra no ferreiro): 250 moedas e 10 de experiência cada,
+- **Do dia** (3 sorteados entre: Treinar 3 vezes, Cuidar dele 4 vezes, Desafiar 2 vezes na arena, Vencer 1 luta na arena, Mandar 1 expedição, Girar a máquina no rancho 1 vez, Elevar o nível de 1 item, Tentar a forja 2 vezes, Lutar contra 1 chefão, Fazer 1 compra na quitanda, Fazer 1 compra no boticário e Fazer 1 compra no ferreiro): 250 moedas e 10 de experiência cada,
   e 1.000 a mais pelos três.
 - **Da semana** (3 sorteados entre: Treinar 20 vezes, Vencer 8 lutas na arena, Vencer 2 graus do covil (a primeira vez na semana de cada), Cuidar dele 25 vezes, Girar a máquina no rancho 5 vezes, Elevar o nível de 5 itens, Lutar contra 5 chefões e Lutar na Reunião dos Filhos): 30 de pó cada, e uma pedra pelos três.
 - **Da vida:** Chegar a adulto, Chegar ao nível 50, Chegar ao nível 100, Descobrir o Abismo, Vencer 50 lutas na arena, Treinar 100 vezes, Girar a máquina no rancho 250 vezes, Despertar uma forma rara, Vencer o grau 46 de um covil (o nível 1.050) e Viver 30 dias. Cada um vale 2 cristais na despedida.
@@ -1236,7 +1248,7 @@ _De onde vem e para que serve cada coisa que a conta guarda._
 - **Cápsulas.** Vem de: Os chefões e as expedições de longe. Serve para: Uma volta grátis na máquina do rancho.
 
 As moedas e a sacola são da conta e andam com o ativo. O pó, a pedra, o cristal, o néctar, os
-fragmentos e as barracas da feira são da conta: ficam para os próximos.
+fragmentos, as cápsulas e as barracas da feira são da conta: ficam para os próximos.
 
 **Pelo token:** As moedas em `pet.coins`; o resto em `GET /api/pet/gear`.
 

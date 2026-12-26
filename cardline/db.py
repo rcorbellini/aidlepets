@@ -7,7 +7,7 @@ import sqlite3
 from datetime import datetime
 from pathlib import Path
 
-SCHEMA_VERSION = 99
+SCHEMA_VERSION = 100
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS sets (
@@ -1131,6 +1131,7 @@ MIGRATIONS = {
     97: lambda con: _add_column(con, "pet_gear", "fails", "TEXT"),  # a garantia do refino; pet_forge nasce pelo SCHEMA
     98: lambda con: _add_column(con, "api_tokens", "agent", "TEXT"),  # quem joga com o token, para o ícone da entrada
     99: lambda con: _add_column(con, "pet_gear", "arm", "TEXT"),  # as armas (petarms): o que cada uma sorteou
+    100: lambda con: _capsules(con),  # as cápsulas da máquina do rancho são da conta, e não do bichinho
 }
 OWNED = ("runs", "collection", "sealed", "jobs", "lists", "storages")  # tabelas com dono (user_id)
 
@@ -1177,6 +1178,21 @@ def _purse(con: sqlite3.Connection) -> None:
         if target is None and (coins or items):
             con.execute("INSERT OR REPLACE INTO pet_purse(user_id, coins, items) VALUES (?, ?, ?)",
                         (uid, coins, json.dumps({k: n for k, n in items.items() if n})))
+
+
+def _capsules(con: sqlite3.Connection) -> None:
+    """As cápsulas passam a ser da conta (`pet_mats`), como o pó e o cristal: as de todos os bichinhos dela (o ativo, a
+    reserva, os moradores do rancho e o salão) se somam uma vez. Quem já ganhou a de presente fica com a linha, mesmo zerada,
+    para não ganhar outra (`petranch.welcome`)."""
+    total: dict[int, int] = {}
+    for pid, uid, raw in con.execute("SELECT id, user_id, state FROM pets WHERE json_extract(state, '$.capsules') IS NOT NULL"
+                                     " OR json_extract(state, '$.decor_gift') IS NOT NULL").fetchall():
+        st = json.loads(raw)
+        total[uid] = total.get(uid, 0) + int(st.pop("capsules", 0) or 0)
+        st.pop("decor_gift", None)
+        con.execute("UPDATE pets SET state = ? WHERE id = ?", (json.dumps(st), pid))
+    con.executemany("INSERT INTO pet_mats(user_id, key, n) VALUES (?, 'capsulas', ?) ON CONFLICT(user_id, key) DO UPDATE SET n = n + excluded.n",
+                    list(total.items()))
 
 
 def _pulls(con: sqlite3.Connection) -> None:

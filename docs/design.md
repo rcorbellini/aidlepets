@@ -1026,8 +1026,10 @@ aqui fica a história de cada tela.
   escolha, o mapa abre no de onde ele está (`petMapView`). O lugar fechado fica embaixo de uma névoa que passa devagar e deixa ver o
   vulto dele (`PET_MAP_FOG`), e o pino dele leva o cadeado e "nível 30" (`.petpin.locked`); o aberto e ainda não visitado leva um "!"
   dourado (`.petpinnew`). O cartão do lugar diz o que tem lá (os monstrinhos e o chefão), "Abre no nível 30: Rale está
-  no 22 (faltam 8 níveis)" e o botão apagado **Abre no nível 30**. Cada lugar tem a cena dele (`docs/cenas-modulares.md`), os dez
-  monstrinhos (`PET_MON`) e os cinco chefões (`PET_BOSS_ART`).
+  no 22 (faltam 8 níveis)" e o botão apagado **Abre no nível 30**. O lugar do elemento que vence o dele traz a etiqueta "!
+  Tira saúde" (24/12/2026), sem a classe `warn`: ela apaga a etiqueta, o contrário de um aviso, e no claro não vira tinta
+  quando aberta. A nota da saúde é uma função só (`petHealthNote`), para o celular e o computador. Cada lugar tem a cena dele
+  (`docs/cenas-modulares.md`), os dez monstrinhos (`PET_MON`) e os cinco chefões (`PET_BOSS_ART`).
 - **O mapa repintado** (25/12/2026, o dono: "precisa da uma geral no mapa do jogo"). Os nomes ficam embaixo do marco de cada lugar, no
   chão em que quem está lá pisa, e nenhum encosta no outro em 320 px. O cartão do lugar mostra um canto da pintura dele, e o da
   expedição, o canto do destino e o do guardião. O desenho do tempo fica ao lado do nome, nunca em cima.

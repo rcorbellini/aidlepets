@@ -34,7 +34,7 @@ from datetime import datetime
 DAILY = {
     "treino": ("Treinar {n} vezes", 3),
     "cuidado": ("Cuidar dele {n} vezes", 4),
-    "luta": ("Lutar {n} vezes na arena", 2),
+    "luta": ("Desafiar {n} vezes na arena", 2),  # só o desafio: os ciclos da Arena o fechariam sozinhos, em minutos
     "vitoria": ("Vencer {n} luta na arena", 1),  # o desafio vencido ou o último em pé num ciclo da Arena (07/12/2026)
     "pipeline": ("Terminar {n} pipeline", 1),  # saiu do sorteio em `ITEMS_FROM` (`DAILY_UNTIL`): fica para os dias de antes
     "expedicao": ("Mandar {n} expedição", 1),  # 20/11/2026, a ideia do dono: só para quem tem morador no rancho
@@ -185,7 +185,10 @@ def _life_progress(state: dict, g: dict, now: float) -> dict[str, tuple[int, int
     return {
         "nivel60": (lvl, 50),
         "nivel100": (lvl, 100),
-        "vitorias": (state.get("wins", 0), 50),
+        # a mesma regra da vitória do dia e da semana (07/12/2026, o dono: "deveria contar não só os X1 mas também se o personagem
+        # foi o último a ficar vivo na arena"; o marco ficou de fora até 24/12/2026). O maior dos dois, e não a soma: o desafio
+        # vencido está nos dois contadores, e só o `wins` tem o de quem foi desafiado
+        "vitorias": (max(state.get("wins", 0), g["n_life"].get("vitoria", 0)), 50),
         "treinos": (g["n_life"].get("treino", 0), 100),
         "girar": (g["n_life"].get("girar", 0), LIFE_SPINS),
         "dias": (int(pet.age_days(state, state.get("frozen_at") or now)), 30),  # na reserva e no rancho, a idade fica parada
