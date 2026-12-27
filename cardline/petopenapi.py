@@ -736,6 +736,9 @@ def spec(app) -> dict:
         "pet": {"type": ["object", "null"], "additionalProperties": True, "properties": {
             k: {"description": v} for k, v in {
                 "id": "o número do ativo", "name": "o nome", "level": "o nível", "place": "onde está", "needs": "as barras",
+                "life": "Só para o dono. Dias vividos (elapsed) e restantes até a velhice (remaining), com frações. lost conta os dias perdidos, já descontados. Com partial, é o mínimo recuperado do histórico mais as perdas novas.",
+                "scene": "Lugar e tempo. weather dá o clima e until indica a próxima mudança. Para o dono, effects.turn é dia ou noite. effects.clock e effects.weather listam os efeitos de turno e clima com text e sign (1 favorável, −1 desfavorável, 0 comportamento). effects.arm_pct é a variação percentual conjunta da habilidade da arma equipada, nula sem arma.",
+                "chest": "Quantidade de itens guardados no baú da conta. A capacidade é chest_cap e o pó de forja fica em resources (key po, saldo n).",
                 "health_band": "a faixa da saúde", "stats": "as forças; em cada uma, `origin` divide o treino permanente em `born` (o nascimento), `level` (os níveis) e `invested` (o resto), e `tree_bonus` é o que a árvore soma em combate", "coins": "as moedas", "items": "a sacola",
                 "talents": "a árvore e o que está oferecido", "gear": "o que veste", "arm_swap": "de cada habilidade de arma que a conta tem, a arma mais melhorada (refino e qualidade) para `vestir`, sem as que os moradores usam",
                 "avesso": "o par de elementos (null sem o segundo): quem lidera, quantos elixires a conta tem (`have`) e, em `next`, o elemento e o poder que passam a valer com um gole", "goals": "os objetivos do dia, da semana e da vida",

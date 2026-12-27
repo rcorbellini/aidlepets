@@ -816,7 +816,7 @@ def _clamp(value: float, low: float = 0.0, high: float = 100.0) -> float:
 
 
 def _fresh(stats: dict[str, int], now: float, seed: int, aff: dict[str, float] | None = None, body: str | None = None) -> dict:
-    return {"v": 2, "at": now, "body": body or petart.body_of(seed, "neutro"), "shiny": False, "born": now, "span": lifespan(seed), "food": 70.0, "joy": 70.0, "energy": 80.0, "health": 100.0,
+    return {"v": 2, "at": now, "body": body or petart.body_of(seed, "neutro"), "shiny": False, "born": now, "span": lifespan(seed), "lost_days": 0, "food": 70.0, "joy": 70.0, "energy": 80.0, "health": 100.0,
             "spoil": RAISE_START, "respect": RAISE_START, "stats": stats, "xp": 0, "skill": dict.fromkeys(STATS, 0.0),
             "trained": dict.fromkeys(STATS, 0.0), "items": dict(START_ITEMS), "coins": START_COINS, "aff": dict(aff or {}),
             "element2": None, "stim": {}, "habit": {}, "learned": {}, "last": None, "game": None, "expect": .5,
@@ -931,6 +931,11 @@ def _upgrade(row: sqlite3.Row, state: dict, now: float) -> dict:
         state.setdefault("body", petart.body_of(row["seed"], row["element"]))  # o corpo chegou depois (16 bits)
         state.setdefault("shiny", False)
         state.setdefault("rarity", "comum")  # o gacha chegou depois: os de antes são comuns
+        if "lost_days" not in state:
+            # Antes só o saldo ficava gravado. A fonte pode ter devolvido parte de um dia ou mais.
+            bonus = MON_RARITIES[state["rarity"]]["days"] + sum(NECTAR_DAYS[:state.get("nectar_used", 0)])
+            state["lost_days"] = max(0, math.ceil((lifespan(row["seed"]) - state["span"]) / DAY + bonus - 1e-8))
+            state["lost_partial"] = True
         state.setdefault("cards", [])
         if "quirks" not in state:  # o jeito chegou depois: sorteado uma vez, do id e da semente (fica sempre o mesmo)
             state["quirks"] = roll_quirks(random.Random(f"{row['id']}:{row['seed']}:jeito"))
@@ -3795,6 +3800,68 @@ def _talent(value: float) -> str:
     return "alto" if value >= 1.25 else "baixo" if value < .9 else "médio"
 
 
+def _scene_effects(state: dict, element: str, items, place: str, now: float) -> dict:
+    """O que o turno e o clima mudam agora. Cada seta vale só para seu efeito."""
+    sky = weather(place, now)
+    night = petlean.is_night(now)
+    turn = "noite" if night else "dia"
+    clock, climate = [], []
+
+    def add(lines, sign, text):
+        lines.append({"sign": (sign > 0) - (sign < 0), "text": text})
+
+    axes = petlean._axes(state) or {}
+    if night:
+        if c := axes.get("coragem"):
+            add(clock, 0, "Avança mais na luta." if c > 0 else "Hesita mais na luta e pode voltar para casa.")
+        if link := axes.get("laco"):
+            add(clock, 0, "Tende a proteger o parceiro." if link > 0 else "Prefere lutar por conta própria.")
+        if curiosity := axes.get("curiosidade"):
+            add(clock, curiosity, "Acha mais na expedição que sair agora." if curiosity > 0 else "Acha menos na expedição que sair agora.")
+        if emotion := axes.get("emocao"):
+            add(clock, -emotion, "Perde alegria mais rápido e sente mais os golpes." if emotion > 0 else
+                "Perde alegria mais devagar e sente menos os golpes.")
+            add(clock, emotion, "Aprende mais com a derrota." if emotion > 0 else "Aprende menos com a derrota.")
+    else:
+        if plan := axes.get("disciplina"):
+            add(clock, plan, "O treino fica mais fácil." if plan > 0 else "O treino fica mais difícil.")
+        if pride := axes.get("orgulho"):
+            add(clock, 0, "Desafia rivais com mais frequência." if pride > 0 else "Desafia rivais com menos frequência.")
+    roam = petlean.night_roam(state, now)
+    if roam != 1:
+        add(clock, 0, "Tende a sair mais do lugar." if roam > 1 else "Tende a ficar no lugar.")
+
+    like = weather_like(element, sky)
+    feel = weather_feel(state, element, sky)
+    birth = state.get("birth") or {}
+    if like:
+        if place in petdefense.SURVIVAL or place == "forte":
+            add(climate, like, "+15% de dano na defesa." if like > 0 else "−10% de dano na defesa.")
+        add(climate, 0, "Brinca e corre mais." if like > 0 else "Tende a se esconder e cochilar.")
+    if sky == "nevoa":
+        add(climate, 0, "A névoa estimula a exploração.")
+    if birth.get("likes") == sky:
+        add(climate, 0, "Adora esse clima desde que nasceu e tende a ficar.")
+    elif birth.get("hates") == sky:
+        add(climate, 0, "Detesta esse clima desde que nasceu e pode voltar para casa.")
+    if feel:
+        add(climate, feel, "Recupera energia 20% mais rápido e perde alegria 40% mais devagar." if feel > 0 else
+            "Recupera energia 15% mais devagar e perde alegria 40% mais rápido.")
+    elif like:
+        add(climate, 0, "O gosto de nascença e o elemento se compensam na energia e na alegria.")
+
+    arm = next(iter(petgear.arms(items)), None)
+    total = None
+    if arm and arm["effect"] in petarms.ARMS:
+        info = petarms.of(arm)
+        for key, lines in ((turn, clock), (sky, climate)):
+            delta = petarms.SWING.get(key, 0) * ((key == info["good"]) - (key in info["bad"]))
+            if delta:
+                add(lines, delta, f"{delta:+.0%} na habilidade da arma.")
+        total = round(100 * (petarms.sky_k(info, {turn, sky}) - 1))
+    return {"turn": turn, "clock": clock, "weather": climate, "arm_pct": total}
+
+
 def view(con: sqlite3.Connection, owner_id: int, viewer: auth.User, now: float | None = None) -> dict:
     """A tela do bichinho de `owner_id`, para quem olha. O dono vê tudo e a leitura dele absorve as pipelines novas (e
     enterra quem morreu); outra pessoa vê o bichinho, as forças e a rede, sem o diário, e a leitura dela não grava nada."""
@@ -3984,6 +4051,10 @@ def view(con: sqlite3.Connection, owner_id: int, viewer: auth.User, now: float |
         called = _called_view(state, now)
         if called:
             pet["called"] = called  # a faixa "Chamado por @fulano": volta quando o chefão acabar, e dá para tirar de lá
+        pet["scene"]["effects"] = _scene_effects(state, first, item, place, now)
+        lived = max(0, now - state["born"])
+        pet["life"] = {"elapsed": lived / DAY, "remaining": max(0, state["span"] - lived) / DAY,
+                       "lost": state["lost_days"], "partial": bool(state.get("lost_partial"))}
         pet["gear"] = [petgear.describe(i, row["element"]) for i in item]
         pet["loadout"] = {"power": round(petgear.power(item, row["element"]), 2), "rating": petgear.rating(petgear.power(item, row["element"])),
                           "bonus": [{"stat": k, "label": STAT_LABELS[k].lower(), "value": v} for k, v in extra.items()],
@@ -4229,6 +4300,7 @@ def _boost(row: sqlite3.Row, state: dict, spec: dict, article: str, likes: float
     worn_out = state["health"] < BOOST_LIFE  # com a saúde no fim, o pique custa um dia de vida
     if worn_out:
         state["span"] -= DAY
+        state["lost_days"] += 1
     cost = round(BOOST_HEALTH.get(next((key for key, s in ITEMS.items() if s is spec), ""), 6) * (2 - fresh))
     state["health"] = _clamp(state["health"] - cost)
     out["fx"]["energy"] = gained

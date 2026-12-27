@@ -1540,3 +1540,16 @@ Arena. No rancho e com ele dormindo, somem. As cores de cada estado estão em `d
   ele pareceria pronto numa luta que ainda usa o de antes.
 - **Na etiqueta, só a frase do estado muda a cada segundo.** A lista fica num elemento à parte, para o toque e a rolagem não se perderem.
 - **A arma no covil** (`.petlairarm`): o ícone em 36 px e a chance embaixo do nome. Ao lado, no celular, uma cobria a outra.
+
+### Indicadores na borda da fase
+
+A área da luta é oval. Em `.petoval`, a leva, o turno e o clima descem pela esquerda. Moedas e pó
+dividem a primeira linha da direita, com o baú e os objetivos abaixo. A hora de Brasília fica no
+eixo da cena. Use fundo escuro discreto nos dois temas. As setas indicam ganhos e perdas por
+condição. Um traço inclui os casos em que só o comportamento muda. O toque abre o detalhe.
+A leva abre o relato completo da defesa. No computador ele também fica na ficha lateral.
+
+As habilidades fazem um arco. O chat recolhido ocupa o canto esquerdo. A régua de idade atravessa
+a divisão da cena com a ficha, com o retrato sobre a linha, sem uma segunda faixa. O tempo
+perdido aparece hachurado em vermelho e já está descontado dos dias que faltam. O balão acompanha
+o retrato e respeita as duas bordas, inclusive no nascimento e no fim da vida.

@@ -811,3 +811,102 @@ dialog.dlg.petxmasdlg { width: min(900px, calc(100vw - 24px)); background: repea
 @media (max-width: 380px) { .petxmasdlg .petxribbon h2 { font-size: 25px; } .petxribbon { gap: 8px; } .petxbow { width: 26px; height: 22px; } .petxmasdlg #dlgbody { margin: 8px; } .petxpane { padding-inline: 12px; } .petxfoot { margin-inline: -12px; } }
 @media (prefers-reduced-motion: reduce) { .petxpin.open .petxpinimg { animation: none; } }
 @media (max-width: 359px) { .petxmas .petshoplist li { flex-wrap: wrap; } .petxmas .petoptname { flex: 1 1 calc(100% - 72px); } .petxmas .petshoplist .btn { margin-left: auto; } }  /* aos 320 px, o texto partia no meio da palavra ao lado do botão */
+
+/* A fase em pé. As fileiras ficam nas bordas, deixando o oval da luta livre.
+   A hora continua no eixo da cena mesmo com saldos de tamanhos diferentes. */
+.petoval #pet-hud { inset: 7px 7px auto; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 5px; }
+.petovalleft, .petovalright { display: grid; gap: 5px; min-width: 0; max-width: 100%; justify-items: start; }
+.petovalright { grid-column: 3; grid-row: 1; justify-self: end; justify-items: end; }
+.petoval #pet-clock { grid-area: 1 / 2; min-width: 51px; text-align: center; background: #09141bc9; border-color: transparent; box-shadow: none; }
+.petoval .pethudchip, .petoval .petchatline.pettallsay {
+  box-sizing: border-box; max-width: 100%; height: 24px; padding: 0 7px; border: 1px solid #fff3da25; border-radius: 8px;
+  background: #0a151ce0; color: #f2eee2; box-shadow: 0 1px 3px #0003; text-shadow: 0 1px 1px #0008;
+  font: 550 11.5px/22px var(--body); font-variant-numeric: tabular-nums;
+}
+.petoval .petovalwave { min-width: 0; max-width: 100%; }
+.petoval .petovalwave b { font-weight: 650; }
+.petoval .petovalwave .pethuntcount { margin-left: 5px; padding-left: 6px; border-left: 1px solid #ffffff36; }
+.petoval button.pethudchip::after { inset: -2px 0; } /* o toque de uma linha não invade o da outra */
+.petoval button.pethudchip:is(:hover, :focus-visible, [aria-expanded="true"]) { background: #102b35; border-color: #ffdf92; }
+.petoval :is(.petturn, .petweather) { height: 25px; padding-inline: 6px; gap: 4px; }
+.petoval :is(.petturn, .petweather) > svg { width: 16px; height: 16px; shape-rendering: crispEdges; }
+.petoval :is(.petturn, .petweather) > :last-child { width: 22px; border-left: 1px solid #fff3da30; padding-left: 4px; }
+.petoval .petwallet { display: flex; max-width: 100%; }
+.petwallet .pethudchip:first-child { border-radius: 8px 0 0 8px; border-right: 0; }
+.petwallet .pethudchip:last-child { border-radius: 0 8px 8px 0; border-left: 0; }
+.petwallet .pethudchip:last-child::before { content: ""; position: absolute; left: 0; height: 12px; border-left: 1px solid #fff3da40; }
+.petwallet svg { width: 15px; height: 15px; shape-rendering: crispEdges; }
+.petwallet .pethudchip:first-child { color: #fff2d8; }
+.petwallet .pethudchip:first-child .petico { color: #ffbe48; }
+.petwallet .pethudchip:last-child .petico { color: #d4c7e6; }
+.petoval .petchestcount img { width: 19px; height: 19px; image-rendering: pixelated; }
+.petoval .petgoalschip .petico { width: 14px; color: #f2d5a0; }
+.petoval .petgoalschip.all .petico { color: #abe181; }
+.petoval #pet-hud .petrupturehud { justify-self: start; margin-top: 0; background: #492365eb; }
+.petoval .petbossbar { top: 37px; width: min(260px, calc(100% - 208px)); }
+.petoval .petreubars { left: 70px; right: 100px; width: auto; max-width: none; }
+.pettall .petoval .petpostsbtn, .pettall .petoval .petreufocus { top: 97px; bottom: auto; }
+.petoval .petpostbar { bottom: 108px; }
+@media (max-width: 359px) {
+  .petoval #pet-hud { inset: 5px 4px auto; gap: 3px; }
+  .petoval #pet-clock { min-width: 44px; }
+  .petoval #pet-hud .pethudchip { padding-inline: 4px; font-size: 10.5px; gap: 3px; }
+  .petoval .petovalwave .pethuntcount { padding-left: 3px; margin-left: 2px; }
+}
+
+/* Os dois atalhos de fora sobem. O balão da habilidade fica acima do arco. */
+.petoval .petskills { bottom: 37px; gap: 17px; }
+.petoval .petsk { width: 38px; height: 38px; border-radius: 6px; }
+.petoval .petsk:not(:nth-of-type(2)) { bottom: 14px; }
+.petoval .petsktip { bottom: calc(100% + 28px); }
+.petoval .pettallsay { bottom: 103px; }
+.petoval .petchatline.pettallsay { height: auto; max-width: calc(100% - 20px); }
+.petoval .petchatline:has([data-chat-preview][hidden]) { left: 10px; bottom: 21px; transform: none; padding: 0; }
+.petoval .petchatline:has([data-chat-preview][hidden]) [data-chat-toggle] { width: 36px; min-height: 30px; justify-content: center; }
+.petoval .petchatline:has([data-chat-preview][hidden]) b { font-size: 0; width: 18px; height: 15px; background: currentColor;
+  clip-path: polygon(0 0,100% 0,100% 80%,36% 80%,13% 100%,13% 80%,0 80%); }
+.petoval .petchatline:has([data-chat-preview][hidden]) b::before { content: ""; display: block; margin: 5px auto 0; width: 2px; height: 2px;
+  background: #0a151c; box-shadow: -4px 0 #0a151c, 4px 0 #0a151c; }
+@media (min-width: 561px) {
+  .petoval:has(.pettallover .petdock) .petskills { bottom: 105px; }
+  .petoval:has(.pettallover .petdock) .pettallover { bottom: 16px; }
+  .petoval:has(.pettallover .petdock) .petchatline:has([data-chat-preview][hidden]) { bottom: 80px; }
+}
+@media (min-width: 960px) {
+  .pettallwide .petoval #pet-skills { padding-bottom: 37px; }
+  .pettallwide .petoval #pet-skills .petskills { bottom: 37px; }
+}
+
+/* O tempo vivido e a perda encostam nas pontas da régua. O retrato atravessa
+   a divisão sem ser recortado pela máscara do cenário nem à beira da ficha. */
+#pet-age:empty { display: none; }
+#pet-age { position: relative; height: 0; z-index: 3; }
+.pettall #pet-age:not(:empty) ~ #pet-under:not(:empty) { padding-top: 20px; box-shadow: none; }
+.petlifetrack { position: absolute; inset: -5px 0 auto; height: 10px; border-block: 2px solid #06161b; background: #496570; }
+.petlifetrack > i, .petlifetrack > em { position: absolute; inset: 0 auto 0 0; background: #92b955; box-shadow: inset 0 1px #b1d37c; }
+.petlifetrack > em { left: auto; right: 0; background: repeating-linear-gradient(-55deg, #f57468 0 4px, #c94948 4px 7px); box-shadow: none; }
+.petlifepin { position: absolute; top: 50%; transform: translate(-50%, -50%); width: 32px; height: 32px; padding: 0; border: 2px solid #e0c38a;
+  border-radius: 50%; background: #342931; box-shadow: 0 0 0 2px #06161b; cursor: pointer; }
+.petlifepin .petlifeimg { display: block; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; border-radius: 50%; }
+.petlifepin::after { content: ""; position: absolute; inset: -8px; }
+.petlifepin:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.pettallwide #pet-age { height: 18px; }
+.petoval .pethudlow, .petoval .petovalwave:empty { display: none; }
+.petoval .petovalwave { overflow: hidden; white-space: nowrap; gap: 0; }
+.petoval .pethuntcount { margin-right: 3px; }
+.petoval .pethuntcount.down { color: #ffabab; }
+.petoval [data-sky] .petico { color: #acd9ff; }
+.petoval :is([data-sky="dia"], [data-sky="sol"]) .petico { color: #ffbf43; }
+.petoval [data-sky="calor"] .petico { color: #ff874d; }
+#pet-detail { position: absolute; z-index: 12; box-sizing: border-box; width: min(272px, 100% - 12px); padding: 12px; border: 2px solid #08191e;
+  border-radius: 8px; background: #fff9ee; color: #102630; font: 450 13px/1.4 var(--body); box-shadow: 0 3px #06181c; overflow-wrap: anywhere; }
+#pet-detail::before { content: ""; position: absolute; left: clamp(12px, var(--tip), 100% - 12px); top: -8px; width: 12px; height: 12px; background: inherit;
+  transform: translateX(-50%) rotate(45deg); border: solid #08191e; border-width: 2px 0 0 2px; }
+#pet-detail.life { bottom: 28px; }
+#pet-detail.life::before { top: auto; bottom: -8px; transform: translateX(-50%) rotate(225deg); }
+#pet-detail button { float: right; border: 0; padding: 0; margin: -6px -6px 0 4px; background: none; color: inherit; font: 700 20px/30px var(--body); width: 30px; cursor: pointer; }
+#pet-detail p { margin: 6px 0 0; }
+#pet-detail p strong { float: right; }
+#pet-detail small { display: block; border-top: 1px solid #d8cebb; padding-top: 7px; margin-top: 8px; font-size: 12px; }
+#pet-detail .effect1 { color: #116643; }
+#pet-detail :is(.loss, .effect-1) { color: #ac342d; }
