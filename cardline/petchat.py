@@ -87,7 +87,7 @@ def suggest(con: sqlite3.Connection, query: str, user_id: int) -> list[dict]:
 
 
 def recent(con: sqlite3.Connection, user_id: int, admin: bool, *, after: int | None = None, before: int | None = None,
-           limit: int = HISTORY, sprites: bool = True) -> dict:
+           limit: int = HISTORY, sprites: bool = True, read_id: int | None = None) -> dict:
     """As mensagens mais novas. Com `after`, só as que chegaram depois dela: quem lê de novo não recebe o que já leu.
     Com `before`, as anteriores a ela: a página mostra poucas e busca o resto quando a pessoa rola."""
     rows = con.execute("SELECT * FROM pet_chat WHERE text IS NOT NULL AND id > ? AND id < ? ORDER BY id DESC LIMIT ?",
@@ -125,6 +125,11 @@ def recent(con: sqlite3.Connection, user_id: int, admin: bool, *, after: int | N
                          "to_me": not mine and bool(speaker) and any(tag in own for tag in found)})
     last = con.execute("SELECT MAX(id) FROM pet_chat").fetchone()[0] or 0
     view = {"messages": messages, "last_id": max(last, after or 0), "more": more}
+    if read_id is not None:
+        # A conta pode ter ficado fora por mais de uma página de conversa.
+        view["unread"] = con.execute(
+            "SELECT COUNT(*) FROM pet_chat WHERE id > ? AND id <= ? AND user_id != ? AND text IS NOT NULL",
+            (read_id, last, user_id)).fetchone()[0]
     if after is not None:
         # A página já mostra as antigas: avise quais saíram, para ela tirar sem baixar tudo de novo.
         view["removed"] = [row[0] for row in con.execute("SELECT id FROM pet_chat WHERE text IS NULL AND id <= ?",

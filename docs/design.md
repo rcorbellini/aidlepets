@@ -791,7 +791,8 @@ alvo do grupo enquanto o comando vale. O Ferreiro usa o chifre da família ao la
 ### O bichinho (10/11/2026, pedido do dono, em três rodadas; a terceira em 11/11/2026)
 
 - **Chat do Bichinho:** a prévia de uma linha usa o lugar da fala da cena, com o botão Chat sempre à mão e um ×
-  que fecha a prévia. Na Praça em pé, ela fica no balão no celular e na ficha lateral no computador. O histórico
+  que fecha a prévia. O contador de não lidas fica junto do nome ou no canto do ícone compacto.
+  Fechar a prévia mantém o contador. Abrir a conversa zera o número. Na Praça em pé, ela fica no balão no celular e na ficha lateral no computador. O histórico
   abre em **Mais → Chat**, abaixo do seletor de sub-abas, e rola dentro do painel. O atalho da cena abre a mesma aba.
   O campo e a lista ficam fora do HTML que a cena atualiza, e o rascunho fica ao voltar de outra aba. Bichinho, lugar e
   chefão aparecem como menções sublinhadas, com o tipo na sugestão.

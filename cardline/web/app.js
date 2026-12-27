@@ -13237,7 +13237,7 @@ const petChatActive = () => currentView() === 'resumo' && homeTab === 'bichinho'
 const petChatSelected = () => petSees('mais', 'chat') && !PET.pick;
 function petChatLine(tall = false) {
   return `<div class="petchatline${tall ? ' pettallsay' : ''}">
-    <button type="button" data-chat-toggle aria-controls="pet-chat-body" aria-expanded="false"><b>Chat</b><span data-chat-preview hidden></span></button>
+    <button type="button" data-chat-toggle aria-controls="pet-chat-body" aria-expanded="false"><span class="petchatlabel"><b>Chat</b><span class="badge num" data-chat-unread hidden></span></span><span data-chat-preview hidden></span></button>
     <button type="button" data-chat-dismiss aria-label="Fechar a prévia do chat" hidden>×</button></div>`;
 }
 const PET_CHAT_TAG = /(?<![\p{L}\p{N}_@#!%])[@#!%][a-zA-Z0-9][a-zA-Z0-9_-]{0,29}(?![\p{L}\p{N}_-])/gu;
@@ -13273,13 +13273,26 @@ function petChatLog(log, html) {
   const line = anchor && log.querySelector(`[data-chat-entry="${CSS.escape(anchor.dataset.chatEntry || '')}"]`);
   log.scrollTop = line ? log.scrollTop + line.getBoundingClientRect().top - y - offset : scroll > 12 ? scroll : 0;
 }
+const petChatReadKey = user => `chat-read-${user}`;
 function petChatDraw() {
   const host = $('#pet-chat-body');
   if (!host || !petChatActive()) return;
   const C = PET_CHAT, shown = petChatSelected(), preview = C.messages.at(-1);
   const key = preview && String(preview.id);
+  // A primeira visita começa sem cobrar o histórico. Dispensar a prévia não lê a conversa.
+  if (C.loaded && (C.readId == null || (shown && !document.hidden))) {
+    if (C.readId == null || C.last > C.readId) {
+      C.readId = C.last;
+      store.set(petChatReadKey(C.user), C.readId);
+    }
+    C.unread = 0;
+  }
   document.querySelectorAll('[data-chat-toggle]').forEach(button => {
     button.setAttribute('aria-expanded', String(shown));
+    const badge = button.querySelector('[data-chat-unread]');
+    badge.hidden = !C.unread;
+    badge.textContent = C.unread > 99 ? '99+' : String(C.unread);
+    badge.setAttribute('aria-label', plural(C.unread, 'mensagem não lida', 'mensagens não lidas'));
     const show = !shown && !!key && key !== C.dismissed;
     if (show) button.dataset.previewKey = key;
     else delete button.dataset.previewKey;
@@ -13329,8 +13342,11 @@ async function petChatRead() {
   try {
     // A releitura cobre o que já está na tela, até o máximo da rota; o que passa disso fica como está.
     const size = Math.min(200, Math.max(PET_CHAT_PAGE, C.messages.length));
-    const data = await api(step ? `/api/pet-chat?after=${C.last}` : `/api/pet-chat?limit=${size}`);
+    const readId = C.readId;
+    const page = step ? `after=${C.last}` : `limit=${size}`;
+    const data = await api(`/api/pet-chat?${page}${readId == null ? '' : '&read_id=' + readId}`);
     if (C.seq !== seq) return;
+    if (C.readId !== readId) return petChatRead();
     if (step && data.more) { C.fullAt = 0; C.messages = []; return petChatRead(); }
     if (step) {
       const gone = new Set(data.removed);
@@ -13341,6 +13357,7 @@ async function petChatRead() {
       if (!kept.length) C.more = data.more;
       C.fullAt = Date.now();
     }
+    C.unread = data.unread || 0;
     C.last = data.last_id; C.loaded = true; C.readError = '';
   } catch (e) {
     if (C.seq !== seq) return;
@@ -13348,6 +13365,14 @@ async function petChatRead() {
   }
   petChatDraw();
 }
+window.addEventListener('storage', ev => {
+  const C = PET_CHAT;
+  if (ev.key !== 'cardline:' + petChatReadKey(C.user) || !(Number(ev.newValue) > C.readId)) return;
+  C.readId = Number(ev.newValue);
+  if (C.readId >= C.last) C.unread = 0;
+  petChatDraw();
+  petChatRead();
+});
 function petChatSchedule() {
   const C = PET_CHAT;
   if (C.timer) return;
@@ -13377,6 +13402,7 @@ function petChatRender() {
   if (!petChatActive()) { C.shown = false; host.hidden = true; $('#pet-diary-feedback').textContent = ''; return; }
   if (C.user !== S.me.user.id) {
     Object.assign(C, { user: S.me.user.id, shown: false, messages: [], seq: C.seq + 1,
+      readId: store.get(petChatReadKey(S.me.user.id), null), unread: 0,
       loaded: false, readError: '', at: 0, dismissed: '', last: 0, fullAt: 0, more: false, paging: false });
     patch(host, '');
     $('#pet-diary-feedback').textContent = '';

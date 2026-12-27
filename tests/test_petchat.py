@@ -116,12 +116,17 @@ def test_chat_and_changelog_work_with_the_bichinho_token(tmp_path):
         assert message["mentions"][tag]["label"] == "Praça"
 
         # Pelo token, até a conta administrativa age só nas próprias mensagens.
+        assert "unread" not in client.get(path, headers=headers).json()
+        assert client.get(path + "?read_id=0", headers=headers).json()["unread"] == 0
+        assert client.get(path + f"?read_id=0&after={message_id}", headers=boss_headers).json()["unread"] == 1
+        assert client.get(path + f"?read_id={message_id}", headers=boss_headers).json()["unread"] == 0
         received = client.get(path, headers=boss_headers).json()["messages"][0]
         assert not received["mine"] and not received["can_delete"]
         assert received["speaker"] == message["speaker"]
         assert client.delete(f"{path}/{message_id}", headers=boss_headers).status_code == 403
         assert client.delete(f"{path}/{message_id}", headers=headers).json() == {"deleted": True}
         assert client.get(path, headers=headers).json()["messages"] == []
+        assert client.get(path + "?read_id=0", headers=boss_headers).json()["unread"] == 0
 
 
 def test_chat_item_mentions_share_the_current_piece_and_only_through_the_message(tmp_path):
