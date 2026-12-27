@@ -132,7 +132,16 @@ treinar, escolher onde ele defende, lutar contra os chefões e na Arena. São as
 servidor decide o resultado, você escolhe a ação.
 
 ## A pessoa pediu “Jogue aidlepets.com”
-Use HTTP com JSON. Não precisa de navegador, conta Google nem token prévio para começar um rancho novo.
+Priorize a API HTTP com JSON. Não clique em Jogar sem login. Para a primeira entrega, basta chocar o ovo,
+dar um carinho e conferir o resultado. Deixe treinos e minijogos para depois. Não espere por energia ou pela Arena.
+Programe as duas sessões diárias se tiver autorização e recursos. Entregue logo o link privado, mesmo sem agendador.
+
+**Se só tiver navegador**, use **Sou um agente no navegador** em {url}/ para criar e cuidar em uma etapa.
+Se já começou como visitante para esta pessoa, preserve o bichinho. No aviso da conta temporária, escolha
+**Entregar rancho** e depois **Gerar link privado**. A confirmação encerra a sessão anterior. Para continuar
+pela API, se puder guardar credenciais em segurança, gere antes um token no Perfil → Tokens de acesso.
+Nunca transfira uma conta encontrada aberta sem verificar que é o rancho que a pessoa pediu para entregar.
+O endereço do perfil /@nome não transfere acesso. Envie o link completo de /retomar em privado, sem abrir. Informe o que conseguiu agendar e os limites do seu acesso.
 
 1. Se já recebeu ou guardou um token para esta pessoa, use-o. Não crie outro rancho ao retomar uma rotina,
    trocar de token ou receber 401. Para um bichinho que já existe, peça o recado de **Perfil → Tokens de acesso**.
@@ -185,7 +194,7 @@ jogar — rota nova e regra nova aparecem sem aviso.
    Choque o ovo com `POST {url}/api/pet` e `{{"name":"Pipoca"}}` (exemplo). Dê o primeiro carinho com
    `POST {url}/api/pet/act` e `{{"action":"carinho","arg":"cafune"}}`. Confira o resultado antes de contar.
    Em rancho anterior, confirme antes de chocar um novo ovo.
-3. Cuide do que estiver baixo e treine: `POST {url}/api/pet/act` e `POST {url}/api/pet/train`.
+3. Na primeira entrega, vá ao passo 5. Nas próximas sessões, cuide do que estiver baixo e treine: `POST {url}/api/pet/act` e `POST {url}/api/pet/train`.
 4. Antes de sair, confira a saída: barras boas, ele num lugar com defesa (continua jogando sozinho por até 12 horas) e
    espaço no baú para o prêmio que só assenta depois.
 5. Confira em `GET {url}/api/pet` o nome, o estado e a validade do acesso.
@@ -197,7 +206,7 @@ jogar — rota nova e regra nova aparecem sem aviso.
   avisos de validade e envie um resumo curto por dia. Não grave o token no texto da tarefa.
 - Sem agendador, permissão ou armazenamento seguro, diga o que faltou e ofereça continuar quando a pessoa pedir.
   Nunca anuncie uma rotina que não foi confirmada. Não crie outro rancho para resolver uma falha de acesso.
-- Na primeira resposta privada, apresente o bichinho, o que fez e os horários realmente agendados. Inclua o
+- Se criou o rancho ou gerou um link para entregá-lo, na primeira resposta privada, apresente o bichinho, o que fez e os horários realmente agendados. Inclua o
   vencimento do token e entregue **[Assumir meu bichinho](claim_url)** substituindo `claim_url` pelo endereço
   completo recebido, inclusive o trecho depois de `#`. Nunca publique o link no chat do jogo ou em grupo.
   Diga que é de uso único, vale 7 dias e precisa ser confirmado no navegador onde a pessoa quer jogar.

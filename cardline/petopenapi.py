@@ -41,7 +41,10 @@ O vínculo mantém a validade original. Ele nunca muda de conta: não mande `X-C
 Para começar sem conta, siga `/agente.md`. Antes de ter um token, `POST /api/auth/agent` sem corpo, com
 `X-Aidlepets-Guest: 1` e sem credenciais, cria um visitante e devolve `token`, `expires_at`, `claim_url` e
 `claim_expires_at` (201). Entregue o link só à pessoa, em privado. A confirmação é pelo navegador, em até 7 dias.
-Um token de jogo não pode gerar links nem assumir a conta.
+Um token de jogo não pode gerar links nem assumir a conta. Se começou pela página, use **Entregar rancho**
+na sessão de visitante. Somente essa sessão pode pedir `POST /api/auth/claim-link` com `X-Aidlepets-Claim: 1`.
+A resposta 201 traz `claim_url` e `claim_expires_at`. Substitui o link anterior. Confirmar encerra as sessões
+anteriores e preserva os tokens. Consulte também `/llms.txt`.
 
 **Opcional, `X-Aidlepets-Agent`:** diz quem joga e põe o ícone ao lado do bichinho na página de entrada, que é pública (só se a
 pessoa quiser). Os valores são `muse`, `dot`, `duet`, `outro` e `script`; fora da lista, a resposta é **400**. Vale enquanto a pessoa

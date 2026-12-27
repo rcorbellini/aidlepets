@@ -236,7 +236,7 @@ def _insert_guest(con) -> User:
     return by_email(con, key)
 
 
-def bind_guest(con, guest: User, info: dict) -> User:
+def bind_guest(con, guest: User, info: dict, session: str) -> User:
     """Troca só a identidade. O id continua dono do rancho, dos tokens e das preferências."""
     if not guest.guest:
         raise PermissionError("A conta já está vinculada. Recarregue a página.")
@@ -244,8 +244,9 @@ def bind_guest(con, guest: User, info: dict) -> User:
     with con:
         changed = con.execute(
             "UPDATE OR IGNORE users SET email = ?, picture = ?, last_login = ?,"
-            " name = CASE WHEN name_edited THEN name ELSE COALESCE(?, name) END WHERE id = ? AND email = ?",
-            (email, info["picture"], db.now(), clean_name(info["name"]), guest.id, guest.email))
+            " name = CASE WHEN name_edited THEN name ELSE COALESCE(?, name) END WHERE id = ? AND email = ?"
+            " AND EXISTS (SELECT 1 FROM sessions WHERE user_id = users.id AND token_hash = ?)",
+            (email, info["picture"], db.now(), clean_name(info["name"]), guest.id, guest.email, _hash(session)))
         if not changed.rowcount:
             raise PermissionError("Este Google já tem uma conta ou o vínculo mudou. Seu jogo foi preservado. "
                                   "Recarregue e escolha outro Google.")
@@ -505,18 +506,34 @@ def end_session(con, token: str | None) -> None:
             con.execute("DELETE FROM sessions WHERE token_hash = ?", (_hash(token),))
 
 
-# A entrega só nasce junto com o rancho. O agente fica com o token de jogo, sem sessão de navegador.
-def start_agent(con) -> dict:
+def _insert_claim(con, user_id: int) -> dict:
+    """Apenas o último link vale. Quem chama já abriu a transação de escrita."""
     secret = secrets.token_urlsafe(32)
     now = datetime.now().astimezone()
     expires = (now + timedelta(days=CLAIM_DAYS)).isoformat(timespec="seconds")
+    con.execute("DELETE FROM claim_links WHERE user_id = ? OR expires_at <= ?",
+                (user_id, now.isoformat(timespec="seconds")))
+    con.execute("INSERT INTO claim_links(token_hash, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)",
+                (_hash(secret), user_id, now.isoformat(timespec="seconds"), expires))
+    return {"claim_secret": secret, "claim_expires_at": expires}
+
+
+def start_agent(con) -> dict:
     with con:
-        con.execute("DELETE FROM claim_links WHERE expires_at <= ?", (now.isoformat(timespec="seconds"),))
         user = _insert_guest(con)
         token, meta = _insert_token(con, user.id, "Meu agente", "bichinho", GUEST_TOKEN_DAYS, None)
-        con.execute("INSERT INTO claim_links(token_hash, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)",
-                    (_hash(secret), user.id, now.isoformat(timespec="seconds"), expires))
-    return {"token": token, "expires_at": meta["expires_at"], "claim_secret": secret, "claim_expires_at": expires}
+        return {"token": token, "expires_at": meta["expires_at"], **_insert_claim(con, user.id)}
+
+
+def guest_claim_link(con, session: str) -> dict | None:
+    """Confira a sessão dentro da escrita. Outra aba pode ter vinculado ou entregue o rancho."""
+    with con:
+        con.execute("BEGIN IMMEDIATE")
+        row = con.execute("SELECT user_id, expires_at FROM sessions WHERE token_hash = ?", (_hash(session),)).fetchone()
+        if not row or datetime.fromisoformat(row["expires_at"]) <= datetime.now().astimezone():
+            return None
+        user = get_user(con, row["user_id"])
+        return _insert_claim(con, user.id) if user and user.guest else None
 
 
 def redeem_claim_link(con, secret: str) -> str | None:
@@ -529,6 +546,8 @@ def redeem_claim_link(con, secret: str) -> str | None:
         user = get_user(con, row["user_id"])
         if not user or not user.guest:
             return None
+        # Quem entregou pode continuar pelo token de jogo, sem acesso à conta.
+        con.execute("DELETE FROM sessions WHERE user_id = ?", (user.id,))
         return _insert_session(con, user.id, GUEST_SESSION_DAYS)
 
 
