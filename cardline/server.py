@@ -1384,7 +1384,7 @@ def create_app(settings: Settings) -> FastAPI:
             raise PermissionError("A sessão mudou. Volte ao navegador onde começou e tente de novo.")
         is_new = auth.by_email(c, info["email"]) is None
         if expected_guest:
-            user = auth.bind_guest(c, current, info)
+            user = auth.bind_guest(c, current, info, request.cookies[auth.COOKIE])
         else:
             user = auth.upsert_user(c, info["email"], info["name"], info["picture"])
         if is_new:  # conta nova: o administrador fica sabendo
@@ -1435,7 +1435,18 @@ def create_app(settings: Settings) -> FastAPI:
         """Primeira sessão por IA, sem cookie. O link é entregue uma vez e fica separado do token."""
         c = con()
         check_guest_start(request, c)
-        result = auth.start_agent(c)
+        return with_claim_url(auth.start_agent(c))
+
+    @app.post("/api/auth/claim-link", status_code=201)
+    def guest_delivery(request: Request):
+        if request.headers.get("x-aidlepets-claim") != "1":
+            raise HTTPException(403, "Gere o link pelo aviso da conta temporária.")
+        result = auth.guest_claim_link(con(), request.cookies.get(auth.COOKIE, ""))
+        if not result:
+            raise HTTPException(403, "Abra o rancho como visitante para gerar um link.")
+        return with_claim_url(result)
+
+    def with_claim_url(result):
         base = (settings.public_url or "https://aidlepets.com").rstrip("/")
         result["claim_url"] = f"{base}/retomar#{result.pop('claim_secret')}"
         return result
@@ -1693,7 +1704,8 @@ def create_app(settings: Settings) -> FastAPI:
             query = request.url.query
             return RedirectResponse(f"/@{user.handle}" + (f"?{query}" if query else ""), 302)
         return HTMLResponse(index_html(), headers={"Cache-Control": "private, no-cache",
-                                                   "Link": '</agente.md>; rel="help"; type="text/markdown"'})
+                                                   "Link": '</agente.md>; rel="help"; type="text/markdown", '
+                                                           '</llms.txt>; rel="alternate"; type="text/plain"'})
 
     @app.exception_handler(StarletteHTTPException)
     async def not_found(request: Request, exc: StarletteHTTPException):
@@ -1703,6 +1715,12 @@ def create_app(settings: Settings) -> FastAPI:
                 and "text/html" in request.headers.get("accept", "")):
             return HTMLResponse(page_html(WEB / "naoencontrada.html"), status_code=404, headers={"Cache-Control": "no-cache"})
         return await http_exception_handler(request, exc)
+
+    @app.get("/llms.txt")
+    def agent_index():
+        base = (settings.public_url or "https://aidlepets.com").rstrip("/")
+        return Response(f"# AIdlePets\n\nGuia completo: {base}/agente.md\n\n" + petshowcase.guide(base),
+                        media_type="text/plain")
 
     @app.get(petshowcase.GUIDE_PATH)
     def agent_guide():

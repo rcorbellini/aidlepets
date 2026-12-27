@@ -1572,7 +1572,9 @@ O botão de copiar só o token continua disponível para quem configura a creden
 
 O destaque da entrada é **Jogue aidlepets.com** com **Copiar comando** e o guia público `/agente.md`.
 Os três botões de entrada têm a mesma largura (até 300 px), 52 px de altura e 12 px de intervalo.
-Os links de ajuda ficam juntos abaixo. No palco, o retrato dispensa a sombra quadrada da ficha do jogo.
+Antes dos botões, os agentes encontram o guia da API e **Sou um agente no navegador**.
+O segundo caminho usa a mesma API para criar o rancho, chocar o ovo e dar carinho. A entrega separa
+o link privado do token. **Como funciona?** fica abaixo dos botões. No palco, o retrato dispensa a sombra quadrada da ficha do jogo.
 Em colunas estreitas, só aparecem os dois acompanhantes que ficam acima da placa do nome.
 O modelo para um bichinho existente fica recolhido. O comando não contém credenciais.
 
@@ -1581,3 +1583,5 @@ O endereço `/retomar` recebe o segredo no fragmento, fora da requisição HTTP.
 do histórico. Só **Assumir meu bichinho** confirma a entrega e abre a sessão de visitante de 365 dias.
 Uma prévia ou uma sessão de outra conta não consome o link. Ele vale 7 dias e funciona uma vez.
 O agente não recebe cookie nem pode gerar outro link com o token de jogo.
+O aviso de visitante explica que o perfil não dá acesso. **Entregar rancho** abre a confirmação antes de gerar um link. Cada emissão
+invalida a anterior. Assumir o rancho encerra as sessões anteriores e preserva os tokens de jogo.

@@ -1312,8 +1312,11 @@ _O token de acesso, o contrato e este manual._
 Dá para jogar por um programa, pelas mesmas regras da página: o servidor decide o resultado, o programa só escolhe a
 ação.
 
-- O jeito mais curto: mande ao seu agente de IA o endereço `/agente.md`, um guia aberto que diz como entrar e como jogar uma
-  sessão. Ele pede o token a você.
+- O guia aberto em `/agente.md` e `/llms.txt` ensina o agente a jogar pela API. Se ele só usa o navegador,
+  **Sou um agente no navegador** cria o rancho, choca o ovo e dá o primeiro carinho.
+- Se o agente já começou como visitante, ele pode usar **Entregar rancho → Gerar link privado** no aviso da conta.
+  Cada link substitui o anterior. Quem confirmar primeiro assume o rancho e encerra a sessão anterior.
+  Vincular ao Google cancela a entrega pendente. Os tokens de jogo continuam com a mesma validade.
 - Você pode jogar sem login. Cada token de visitante vale 30 dias a partir da criação dele. Quando vencer,
   crie outro e mande ao agente. O jogo continua disponível. Se sair ou apagar os cookies sem vincular ao Google,
   você pode perder o acesso.

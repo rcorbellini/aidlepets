@@ -401,3 +401,32 @@ def test_claim_table_migrates_from_101(tmp_path):
     with db.connect(path) as con:
         assert con.execute("PRAGMA user_version").fetchone()[0] >= 102
         assert con.execute("SELECT COUNT(*) FROM claim_links").fetchone()[0] == 0
+
+
+def test_guest_hands_over_the_same_ranch_and_loses_the_session(settings, monkeypatch):
+    google = FakeGoogle(monkeypatch)
+    path = "/api/auth/claim-link"
+    headers = {"X-Aidlepets-Claim": "1"}
+    with TestClient(create_app(settings)) as browser:
+        assert browser.post(path, headers=headers).status_code == 403
+        guest = enter_guest(browser)
+        assert browser.post("/api/pet", json={"name": "Pipoca"}).status_code == 201
+        token = browser.post("/api/tokens", json={"name": "IA"}).json()["token"]
+        bearer = {"Authorization": f"Bearer {token}"}
+        assert browser.post(path).status_code == 403
+        assert browser.post(path, headers={**headers, **bearer}).status_code == 403
+        first = browser.post(path, headers=headers)
+        assert first.status_code == 201 and first.headers["cache-control"] == "no-store"
+        assert set(first.json()) == {"claim_url", "claim_expires_at"}
+        second = browser.post(path, headers=headers).json()
+        owner = TestClient(browser.app)
+        assert claim(owner, first.json()["claim_url"].split("#")[1]).status_code == 410
+        assert claim(owner, second["claim_url"].split("#")[1]).status_code == 200
+        assert owner.get("/api/auth/me").json()["user"]["id"] == guest["user"]["id"]
+        assert browser.get("/api/auth/me").json()["user"] is None
+        assert browser.post(path, headers=headers).status_code == 403
+        assert browser.get("/api/pet", headers=bearer).json()["pet"]["name"] == "Pipoca"
+        pending = owner.post(path, headers=headers).json()
+        assert login(owner, google, "dona@teste.dev").status_code == 200
+        assert owner.post(path, headers=headers).status_code == 403
+        assert claim(browser, pending["claim_url"].split("#")[1]).status_code == 410
