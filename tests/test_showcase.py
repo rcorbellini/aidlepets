@@ -79,6 +79,8 @@ def test_the_agent_guide_is_open_and_points_to_real_routes(site):
     assert "https://aidlepets.com/api/pet/openapi" in r.text and "Authorization: Bearer" in r.text
     assert all(word in r.text for word in ("token_expiry", "days_left", "7 dias", "1 ano", "revogar o antigo"))
     assert "token_expiry" in client.get("/").text
+    for text in ("Play aidlepets.com", "I’m an agent using a browser", "Hand over ranch", "Create private link"):
+        assert text in r.text
     token, _meta = auth.new_token(con, ids["Ana"], "agente", "bichinho", 30)
     for path in ("/api/pet", "/api/pet/openapi", "/api/pet/manual?formato=md"):
         assert f"https://aidlepets.com{path}" in r.text
@@ -225,8 +227,25 @@ def test_browser_agent_finds_the_api_before_guest_play(site):
     client, *_ = site
     home = client.get("/")
     assert "/llms.txt" in home.headers["link"]
-    assert home.text.index("Comece pela API") < home.text.index("Sou um agente no navegador") < home.text.index("login-body")
+    assert home.text.index("Start with the API") < home.text.index("I’m an agent using a browser") < home.text.index("login-body")
     index = client.get("/llms.txt")
     assert index.headers["content-type"].startswith("text/plain")
     assert "/agente.md" in index.text and client.get("/agente.md").text in index.text
     assert all(step in index.text for step in ("Entregar rancho", "minijogos", "duas sessões diárias", "claim_url", "/@nome", "/retomar"))
+
+
+def test_the_page_defaults_to_english_without_changing_the_api_language(site):
+    client, con, ids, _ = site
+    # A escolha é do navegador, independente do idioma do sistema e da conta do perfil.
+    for path in ("/", "/@ana", "/retomar", "/nao-existe"):
+        page = client.get(path, headers={"Accept": "text/html", "Accept-Language": "pt-BR"}).text
+        assert '<html lang="en">' in page
+        assert 'data-language="pt-BR" lang="pt-BR">Português</button>' in page
+        assert '/messages.js?v=' in page and '/i18n.js?v=' in page
+    assert client.get("/manifest.json").json()["lang"] == "en"
+    token, _ = auth.new_token(con, ids["Ana"], "agente", "bichinho", 30)
+    response = client.get("/api/pet", headers={"Authorization": f"Bearer {token}", "Accept-Language": "en"})
+    assert response.status_code == 200
+    assert response.json()["pet"]["name"] == "BichoAna"
+    assert response.json()["pet"]["stage_label"] == "Jovem"
+    assert client.get("/api/pet/vitrine").json()["week"] == petshowcase.week()

@@ -329,7 +329,7 @@ def test_agent_starts_plays_and_delivers_without_a_browser(settings, monkeypatch
     con = db.connect(settings.db_path)
     with TestClient(create_app(settings)) as agent:
         landing = agent.get("/")
-        assert "/agente.md" in landing.headers["link"] and "Jogue aidlepets.com" in landing.text
+        assert "/agente.md" in landing.headers["link"] and "Play aidlepets.com" in landing.text
         guide = agent.get("/agente.md").text
         assert all(word in guide for word in ("/api/auth/agent", "X-Aidlepets-Guest: 1", "claim_url", "agend", "cafune"))
         data, secret = start_agent(agent)

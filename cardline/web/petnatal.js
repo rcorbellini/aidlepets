@@ -357,12 +357,12 @@ function petXmasPin() {
   if (!A || A.taken) return '';
   const open = petXmasArmOpen(A);
   return `<button type="button" class="petpin petxpin${open ? ' open' : ''}" data-pet-xmas-arm style="${petPinAt(PET_XMAS_AT)}"
-    aria-label="${esc(open ? 'Presente de Natal: abra e escolha uma arma' : `Presente de Natal, abre ${petRuptureDate(A.opens_at)}`)}">${petXmasTrunkImg('petxpinimg')}<b>${open ? 'Abra!' : petXmasTimer(A.opens_at)}</b></button>`;
+    aria-label="${esc(open ? ui('holiday.about') : `Presente de Natal, abre ${petRuptureDate(A.opens_at)}`)}">${petXmasTrunkImg('petxpinimg')}<b>${open ? ui('holiday.open') : petXmasTimer(A.opens_at)}</b></button>`;
 }
 function petXmasMapNotice() {
   const A = petXmasArm();
   if (!A || A.taken) return '';
-  return `<button type="button" class="petmapalert petxalert" data-pet-xmas-arm>${petXmasTrunkImg('petxalertimg')}<span><b>Presente de Natal</b><small>${petXmasArmOpen(A) ? 'Abra e escolha a sua arma' : `Uma arma à sua escolha · abre em ${petXmasTimer(A.opens_at)}`}</small></span><span class="chev" aria-hidden="true">›</span></button>`;
+  return `<button type="button" class="petmapalert petxalert" data-pet-xmas-arm>${petXmasTrunkImg('petxalertimg')}<span><b>${ui('holiday.gift')}</b><small>${petXmasArmOpen(A) ? ui('holiday.choose') : `Uma arma à sua escolha · abre em ${petXmasTimer(A.opens_at)}`}</small></span><span class="chev" aria-hidden="true">›</span></button>`;
 }
 
 // o palco: a noite de neve, as luzinhas e o baú, com a abertura (treme, o clarão, as doze saem em leque) e a arma ganha em cima
@@ -450,7 +450,7 @@ function petXmasShow(view, error = '') {  // desenha o diálogo num dos estados:
   }[view]();
   $('#dlgbody').innerHTML = `<div id="petx" class="petx" style="--petxsnow:url(${snow})"><button class="iconbtn close" type="button" data-close aria-label="Fechar">✕</button>
     <div class="petxstage${view === 'fechado' ? ' tap' : ''}"><canvas id="petx-stage" aria-hidden="true"></canvas></div>
-    <div class="petxribbon">${bow}<h2>Presente de Natal</h2>${bow}</div><div class="petxpane">${body}</div></div>`;
+    <div class="petxribbon">${bow}<h2>${ui('holiday.gift')}</h2>${bow}</div><div class="petxpane">${body}</div></div>`;
   const root = $('#petx'), dlg = $('#dlg');
   root.addEventListener('click', petXmasClick);
   root.addEventListener('change', ev => { if (ev.target.name === 'petxarm') { X.pick = ev.target.value; petXmasFoot(); } });
@@ -503,7 +503,7 @@ function petXmasArmRow() {
   const A = petXmasArm();
   if (!A) return '';
   const open = petXmasArmOpen(A), sub = A.taken ? 'você já escolheu a sua arma' : open ? 'uma arma à sua escolha' : `uma arma à sua escolha · abre em ${petXmasTimer(A.opens_at)}`;
-  return `<li>${petXmasTrunkImg('petxrowimg')}<span class="petoptname"><b>Presente de Natal</b><small>${sub}</small></span>${A.taken ? '<button type="button" class="btn ghost" data-pet-chest="arma">Ver no baú</button>'
+  return `<li>${petXmasTrunkImg('petxrowimg')}<span class="petoptname"><b>${ui('holiday.gift')}</b><small>${sub}</small></span>${A.taken ? '<button type="button" class="btn ghost" data-pet-chest="arma">Ver no baú</button>'
     : `<button type="button" class="btn${open ? '' : ' ghost'}" data-pet-xmas-arm>${open ? 'Abrir' : 'Espiar'}</button>`}</li>`;
 }
 function petThiefRow(T) {  // quantos você já pegou, e onde tem baú dele para abrir
@@ -514,7 +514,7 @@ function petThiefRow(T) {  // quantos você já pegou, e onde tem baú dele para
 }
 function petXmasHtml(N, p) {
   if (!N) return '';
-  const g = N.gift, worn = p.sprite.veil === g.key, last = new Date(Date.parse(N.ends_at) - 1000).toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit' });
+  const g = N.gift, worn = p.sprite.veil === g.key, last = new Date(Date.parse(N.ends_at) - 1000).toLocaleDateString(uiLocale, { weekday: 'long', day: '2-digit', month: '2-digit' });
   const arm = petXmasArm(), main = arm && !arm.taken && petXmasArmOpen(arm);  // com a arma para abrir, a ação principal é ela
   const act = !g.owned ? `<button type="button" class="btn${main ? ' ghost' : ''}" data-pet-act="estilo" data-arg="resgatar:${esc(g.key)}" data-write>Resgatar grátis</button>`
     : worn ? '<button type="button" class="btn ghost" data-pet-act="estilo" data-arg="tirar:aura" data-write>Tirar</button>'

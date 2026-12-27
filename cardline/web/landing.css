@@ -183,3 +183,10 @@
   .ld-say #ld-command { font-size: clamp(44px, 12.6vw, 66px); }
   .ld-say { gap: 14px; }
 }
+
+/* Troca de idioma ao lado da marca mesmo quando as âncoras não cabem. */
+.ld-top nav { margin-left: auto; }
+.ld-top .language { color: var(--cream); font: 500 15px Rubik, system-ui, sans-serif; min-height: 44px; }
+@media (max-width: 359px) {
+  .ld-top .ld-word { width: 112px; }
+}
