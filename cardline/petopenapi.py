@@ -471,6 +471,9 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
                                         "Quem a conta não vê vem sem `owner` nem `prize`. `pet.queen_result` avisa que há um desfecho (`slot`, `fell`, "
                                         "`fought`, `settled` quando o seu prêmio já saiu). 404 sem Rainha acabada na semana."),
     ("GET", "/api/pet/battles/{battle_id}"): ("Ler", "Uma luta guardada", "A reprise e o placar de uma luta da Arena (o `link` da linha do diário). "
+                                              "Na Arena contínua e na Noite, as contas que se veem lutam juntas, uma vaga por conta. "
+                                              "Em `GET /api/pet`, `pet.arena_board.night.escalated` conta as inscrições quando a escalação "
+                                              "está aberta. `fighters` aqui traz os participantes do ciclo de `pet.arena_round.battle`. "
                                               "No ciclo de agora (`live`), o placar vem vazio até o ciclo acabar, e a reprise "
                                               "traz quem chegou e saiu no meio (`replay.joins`, `replay.leaves`)." + CHARGE_REPLAY),
     ("GET", "/api/pet/{pet_id}"): ("Outras contas", "A ficha de um bichinho: de outra conta ou um seu fora do ativo",

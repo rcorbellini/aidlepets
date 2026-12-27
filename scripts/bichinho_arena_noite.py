@@ -2,8 +2,8 @@
 todos colocarem seus principais na arena"). Lê o banco só para ler (`mode=ro`) e mede, sem mexer no jogo:
 
 - **o uso de hoje:** quem lutou na Arena nos últimos dias, o ativo (o principal) ou um morador, e quantos ciclos;
-- **a Noite simulada:** os ativos de hoje de cada conta (nível 5 ou mais), todos na Arena ao mesmo tempo, nos grupos que
-  o jogo forma (até `petarena.MAX`, um por conta), por `--ciclos` ciclos da arena contínua de verdade (`petarena.brawl`
+- **a Noite simulada:** os ativos de hoje de cada conta (nível 5 ou mais), todos na Arena ao mesmo tempo, no mesmo grupo
+  (um por conta), por `--ciclos` ciclos da arena contínua de verdade (`petarena.brawl`
   com a volta, a areia que fecha e os pontos de `petarena.score`). Mostra os pontos de cada conta, a parte (os pontos
   sobre os do 1º do grupo, a régua do prêmio) e o que cada conta levaria em cada regra (`RULES`);
 - **o custo:** as moedas que a defesa daria ao ativo nas horas da Noite (a média por hora dos últimos 7 dias, `pet_flow`),
@@ -76,22 +76,18 @@ def fighters(con: sqlite3.Connection, now: float) -> list[tuple]:
 
 
 def night(people: list[tuple], cycles: int, now: float) -> list[dict]:
-    """Os grupos de até `petarena.MAX` (na ordem das contas, como o primeiro grupo livre do jogo) e os pontos de cada um."""
-    groups = [people[i:i + petarena.MAX] for i in range(0, len(people), petarena.MAX)]
-    if len(groups) > 1 and len(groups[-1]) < 2:  # o que sobrou sozinho não luta: entra no grupo de antes (o jogo o deixaria esperando)
-        groups[-2].extend(groups.pop())
+    """Todas as contas da simulação se veem e disputam o mesmo ciclo."""
     out = []
-    for gi, group in enumerate(groups):
-        pts = [Counter() for _ in group]
-        for k in range(cycles):
-            fs = [petarena.fighter(r, json.loads(json.dumps(st)), items, now) for r, st, items in group]
-            side = petarena.pacts(fs, 30_000 + 97 * gi + k, None)
-            winners, replay = petarena.brawl(fs, side, now, 30_000 + 97 * gi + k, limit=pet.ROUND_FIGHT, last=True, hunt=False, respawn=pet.RESPAWN)
-            for i, c in enumerate(petarena.score(replay, side, winners[0])):
-                pts[i] += Counter({a: v for a, v in c.items() if a != "pontos"})
-        for i, (r, st, _) in enumerate(group):
-            total = sum(petarena.POINTS[a] * v for a, v in pts[i].items())
-            out.append({"group": gi, "user": r["user_id"], "name": r["name"], "level": pet.level_of(st["xp"]), "pontos": total, "ciclos": cycles})
+    pts = [Counter() for _ in people]
+    for k in range(cycles):
+        fs = [petarena.fighter(r, json.loads(json.dumps(st)), items, now) for r, st, items in people]
+        side = petarena.pacts(fs, 30_000 + k, None)
+        winners, replay = petarena.brawl(fs, side, now, 30_000 + k, limit=pet.ROUND_FIGHT, last=True, hunt=False, respawn=pet.RESPAWN)
+        for i, c in enumerate(petarena.score(replay, side, winners[0])):
+            pts[i] += Counter({a: v for a, v in c.items() if a != "pontos"})
+    for i, (r, st, _) in enumerate(people):
+        total = sum(petarena.POINTS[a] * v for a, v in pts[i].items())
+        out.append({"group": 0, "user": r["user_id"], "name": r["name"], "level": pet.level_of(st["xp"]), "pontos": total, "ciclos": cycles})
     top = max(o["pontos"] for o in out) or 1  # a parte é sobre o 1º da Noite inteira, como no jogo (`petnoite.standing`)
     for o in out:
         o["parte"] = o["pontos"] / top

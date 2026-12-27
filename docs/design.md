@@ -837,7 +837,9 @@ alvo do grupo enquanto o comando vale. O Ferreiro usa o chifre da família ao la
     (`arena_board.sheets`, a mesma conta da luta: `petarena.sheet`). A ação principal muda com o escolhido: **Levar
     Gota** (o ativo), **Mandar Lutador** (o morador), **Trazer Brasinha de volta** (`ghost`) ou desligada com o motivo
     embaixo (um lutador por conta, na expedição, dormindo). Ao lado, **Ver a arena** (`ghost`).
-  - **A Arena na cena** (`petArenaOn`, como `petTripOn`): o "Ver a arena" esconde a `.petscene` e mostra o ciclo de agora
+  - **A Arena na cena** (`petArenaOn`, como `petTripOn`): na Noite, a luta do ativo abre sozinha. O cabeçalho
+    mostra as inscrições e o título do ciclo conta só quem entrou na luta. Acima de seis lutadores, as barras ficam abaixo da luta para ela caber no celular. Voltar vale pelo restante da Noite.
+    Com ciclo em andamento, tocar na Arena no mapa também abre a luta. Como "Ver a arena", o toque esconde a `.petscene` e mostra o ciclo de agora
     no lugar dela (`#pet-arenaview`, a reprise `openArena(f, { host, at })`); sem ciclo, a areia vazia com a frase do
     porquê (`petArenaStill`). O alto do card diz "A Arena" ("Ao vivo" ou "Sem ciclo agora"), e o painel de baixo traz a
     faixa de quem luta com **Voltar para Gota**, os pontos de hoje, o placar do dia (`.petleague`), o "Como funciona" e o

@@ -667,8 +667,8 @@ def go(con: sqlite3.Connection, row: sqlite3.Row, st: dict, role: str, now: floa
         woke, was = went["woke"], went["was"]
         m.update(went=now, **{"from": went["origin"]})
         m.pop("why", None)
-        if not went["moved"]:
-            pet.arena_join(con, row, st, False, now)
+        # Durante a viagem ainda faltava a marca de chegada que libera a luta da Noite.
+        pet.arena_join(con, row, st, False, now)
         text = (f"{row['name']} {'acordou e ' if woke else ''}saiu {pet._from(was)} para a {LABEL}" if was != pet.ARENA
                 else f"{row['name']} começou a {LABEL} na Arena")
     else:

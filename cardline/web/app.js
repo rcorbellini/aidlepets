@@ -15391,14 +15391,30 @@ function petArenaPickHtml(p) {  // no cartão da Arena: quem luta (um por conta)
     ${petArenaSheetHtml(who)}
     <div class="actions">${act}<button type="button" class="btn ghost" data-pet-arenaview>Ver a arena</button></div>${note ? `<p class="kvnote">${esc(note)}</p>` : ''}`;
 }
-function petArenaOn(d = S.pet) {  // a Arena à vista: o lugar escolhido no mapa do vale e o "Ver a arena" tocado (como a expedição)
-  const p = d?.pet;
-  return !!(d?.mine && p?.arena_board && PET.arenaView && !PET.pick && petTab === 'lugares' && petSub.lugares === 'mapa' && petMapView(p) === 'vale' && petMapPick(p) === 'arena');
+function petArenaLiveId(p) {
+  const B = p?.arena_board, R = p?.arena_round;
+  if (!B?.fighter || !R?.battle || !(Date.parse(R.next) > Date.now())) return null;
+  // Enquanto o primeiro grupo se forma, a última luta ainda pode ser do ciclo comum.
+  if (B.night?.live && Date.parse(R.at) < Date.parse(B.night.starts_at)) return null;
+  return R.battle;
 }
-const petArenaLiveId = p => p.arena_board?.fighter && p.arena_round?.battle;
-function petArenaHeadHtml(p) {  // o alto do card com a Arena à vista
-  const B = p.arena_board, live = petArenaLiveId(p);
-  return `<div class="pethead"><div class="petname"><b>A Arena</b><small>${petSpans(['o ciclo contínuo', `um a cada ${nint(B.rules.every / 60)} min`])}</small></div><span class="kindchip">${live ? 'Ao vivo' : 'Sem ciclo agora'}</span></div>`;
+function petArenaOn(d = S.pet) {
+  const p = d?.pet, B = p?.arena_board;
+  if (!d?.mine || !B || PET.pick) return false;
+  const map = petTab === 'lugares' && petSub.lugares === 'mapa';
+  if (map && (petMapView(p) !== 'vale' || petMapPick(p) !== 'arena')) return false;
+  if (map && PET.arenaView) return true;
+  // Na Noite, o ativo chega sozinho. Voltar para ele vale até o fim do evento, inclusive entre ciclos.
+  const pick = B.night?.lineup?.pick;
+  return !!(B.night?.live && PET.arenaClosed !== B.night.starts_at && B.fighter
+    && (petArenaLiveId(p) || (pick?.status === 'lutando' && pick.pet === B.fighter.id))
+    && (map || (p.scene.place === 'arena' && !B.fighter.resident)));
+}
+function petArenaHeadHtml(p) {
+  const B = p.arena_board, N = B.night, live = petArenaLiveId(p);
+  const detail = N?.live ? [`até ${petHour(N.ends_at)}`, ...(N.escalated != null ? [plural(N.escalated, 'conta escalada', 'contas escaladas')] : [])]
+    : ['o ciclo contínuo', `um a cada ${nint(B.rules.every / 60)} min`];
+  return `<div class="pethead"><div class="petname"><b>${N?.live ? esc(N.label) : 'A Arena'}</b><small>${petSpans(detail)}</small></div><span class="kindchip">${live ? 'Ao vivo' : 'Sem ciclo agora'}</span></div>`;
 }
 const petArenaViewHtml = p => petArenaLiveId(p) ? `<div class="petarenalive" id="pet-arenalive" data-battle="${p.arena_round.battle}"></div>` : '<div class="petarenalive" id="pet-arenastill"></div>';
 function petArenaStill(force = false) {  // sem ciclo para ver: a areia vazia, com a frase do porquê (desenhada uma vez)
@@ -15501,7 +15517,8 @@ async function petArenaLive(force = false) {  // o ciclo de agora tocando no car
   let f = null;
   try { f = await api(`/api/pet/battles/${id}`); } catch (e) { host.innerHTML = `<p class="kvnote">${esc(e.message)}</p>`; }
   ARENA_LIVE.busy = false;
-  if (!f || !host.isConnected) return;
+  if (!host.isConnected) { petArenaLive(); return; }
+  if (!f) return;
   Object.assign(ARENA_LIVE, { id, host });
   const from = f.live ? Math.max(0, Date.now() / 1000 - Date.parse(f.live.start) / 1000) : 0;
   const next = () => {  // o próximo ciclo sai na agenda do servidor (a cada 30 s): busca até ele aparecer
@@ -19534,10 +19551,12 @@ function openArena(f, opt = {}) {  // a luta da arena: a reprise em tempo real (
   const F = f.fighters, R = f.replay, sides = F.map(x => x.side), n = F.length, end = R.time, place = opt.place || 'arena';
   // A quebra muda o lado só dos lutadores listados. Reserve as cores dos outros, inclusive de quem ainda vai voltar.
   // Desde 01/12/2026 ela traz o lado novo de cada um (os times refeitos da arena contínua); a de antes era cada um por si.
-  const teams = [{ at: 0, sides, colors: sides.map(j => PET_ARENA_COLORS[j % PET_ARENA_COLORS.length]) }];
+  const palette = [...PET_ARENA_COLORS];
+  while (palette.length < n) palette.push(`hsl(${Math.round(palette.length * 137.508) % 360} 72% 42%)`);
+  const teams = [{ at: 0, sides, colors: sides.map(j => palette[j % palette.length]) }];
   for (const [at, split, fresh] of R.breaks || []) {
     const previous = teams.at(-1), next = [...previous.sides], colors = [...previous.colors];
-    const free = PET_ARENA_COLORS.filter(c => !colors.some((color, i) => color === c && !split.includes(i)));
+    const free = palette.filter(c => !colors.some((color, i) => color === c && !split.includes(i)));
     const to = split.map((i, j) => fresh ? fresh[j] : n + i), color = new Map();
     split.forEach((i, j) => {
       if (!color.has(to[j])) color.set(to[j], free[color.size % free.length]);
@@ -19561,7 +19580,7 @@ function openArena(f, opt = {}) {  // a luta da arena: a reprise em tempo real (
   const root = opt.host || $('#dlgbody');  // no lugar (`host`, o ciclo de agora da Arena) ou no diálogo
   root.innerHTML = `<div class="editcard petfight${opt.host ? ' petarenalivebox' : ''}">
     ${opt.host ? '' : '<button class="iconbtn close" type="button" data-close aria-label="Fechar">✕</button>'}
-    <h2>${opt.title ? esc(opt.title) : opt.host ? `O ciclo de agora <small class="muted">${n} na areia</small>` : f.trios ? `Torneio dos Trios: ${esc(names([0, 1]).replace(' e ', ' × '))}` : f.round ? `Rodada da arena <small class="muted">${n} na areia</small>` : `Arena: ${esc(names([0, 1]).replace(' e ', ' × '))}${n > 2 ? ` <small class="muted">e mais ${n - 2}</small>` : ''}`}</h2>
+    <h2>${opt.title ? esc(opt.title) : opt.host ? `Ciclo atual <small class="muted">${n} nesta luta</small>` : f.trios ? `Torneio dos Trios: ${esc(names([0, 1]).replace(' e ', ' × '))}` : f.round ? `Rodada da arena <small class="muted">${n} na areia</small>` : `Arena: ${esc(names([0, 1]).replace(' e ', ' × '))}${n > 2 ? ` <small class="muted">e mais ${n - 2}</small>` : ''}`}</h2>
     ${opt.hps === false ? '' : `<div class="pethps petarenahps">${F.map((x, i) => x.endless ? '' : `<div class="pethp" data-i="${i}"><span><b><i class="petside" style="--c:${teams[0].colors[i]}"></i> ${esc(x.name)}</b><small class="num"></small></span>
       <span class="petstatbar"><i></i></span>${R.charge?.[i]?.length ? `<span class="petstatbar petchargebar" role="meter" aria-label="Garra de ${esc(x.name)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></span>` : ''}<small class="muted">${esc([petElement(x), x.power_label, ...(x.owner ? [`de ${petOwner(x.owner)}`] : [])].filter(Boolean).join(' · '))}</small></div>`).join('')}</div>`}
     <div class="petlcd petarenabox" style="background:${PET_SCENES[place].ground[0]}"><canvas id="pet-arena" class="petarenacv" role="img" aria-label="${esc(opt.label || `A luta na arena entre ${names(F.map((_, i) => i))}`)}"></canvas>${opt.host ? '<div class="petskillhost"></div>' : ''}</div>
@@ -19572,6 +19591,8 @@ function openArena(f, opt = {}) {  // a luta da arena: a reprise em tempo real (
       ${f.why.tips.length ? `<p class="kvnote"><b>O que tentar:</b> ${esc(f.why.tips.join(' '))}</p>` : ''}</details>` : ''}
     ${opt.host ? '' : `<div class="actions"><button type="button" class="btn ghost" id="pet-fightfast" aria-pressed="false">2×</button><button type="button" class="btn ghost" id="pet-fightskip">Pular</button>${opt.again ? '<button type="button" class="btn ghost" id="pet-fightagain">Outra rodada</button>' : ''}${f.trios && PET_TRIOS.data ? '<button type="button" class="btn ghost" data-trios-back>Voltar</button>' : ''}</div>`}</div>`;
   const $r = q => root.querySelector(q);
+  // Em uma Noite cheia, as barras poderiam empurrar a luta inteira para fora da tela.
+  if (opt.host && n > 6 && $r('.petarenahps')) $r('#pet-fightline').after($r('.petarenahps'));
   if (!opt.host) {
     $('#dlg').className = 'dlg';
     $('#dlgbody').onclick = null;
@@ -20624,7 +20645,13 @@ $('#home-bichinho').addEventListener('click', ev => {
   }
   const pin = hit('[data-pet-pin]'), slot = hit('[data-pet-slot]');
   if (pin && pin.dataset.petPin === S.pet?.pet?.event?.place) { petEncounterOpen(pin.dataset.petPin); return; }
-  if (pin) { PET.mapPick = pin.dataset.petPin; PET.mapChip = null; PET.slotPick = null; PET.arenaView = false; renderPet(); return; }
+  if (pin) {
+    PET.mapPick = pin.dataset.petPin; PET.mapChip = null; PET.slotPick = null;
+    PET.arenaView = PET.mapPick === 'arena' && !!petArenaLiveId(S.pet?.pet);
+    renderPet();
+    if (PET.arenaView) $('#pet-top').scrollIntoView({ block: 'start', behavior: calmMotion() ? 'auto' : 'smooth' });
+    return;
+  }
   const arenaWho = hit('[data-pet-arenawho]');
   if (arenaWho) { PET.arenaWho = +arenaWho.dataset.petArenawho; renderPet(); return; }
   const arenaOpen = hit('[data-pet-arenaopen]');
@@ -20634,7 +20661,11 @@ $('#home-bichinho').addEventListener('click', ev => {
     $('#pet-top').scrollIntoView({ block: 'start', behavior: calmMotion() ? 'auto' : 'smooth' });
     return;
   }
-  if (hit('[data-pet-arenaclose]')) { PET.arenaView = false; renderPet(); return; }
+  if (hit('[data-pet-arenaclose]')) {
+    const night = S.pet.pet.arena_board.night;
+    PET.arenaClosed = night?.live ? night.starts_at : null;
+    PET.arenaView = false; renderPet(); return;
+  }
   const tripWho = hit('[data-pet-tripwho]'), tripOpen = hit('[data-pet-tripopen]');
   if (tripWho) { PET.tripWho = +tripWho.dataset.petTripwho; renderPet(); return; }
   if (tripOpen || hit('[data-pet-tripview]')) {  // abre a viagem: o destino escolhido no mapa do vale, e a cena à vista

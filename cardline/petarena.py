@@ -1,7 +1,6 @@
 """A arena: o lugar do mapa onde as lutas acontecem, em tempo real, como a defesa dos lugares.
 
-- **Quem luta:** quem desafia vai para a arena, e quem foi desafiado é chamado para lá. Os outros bichinhos acordados que
-  estão na arena (das contas que quem desafiou pode ver) entram também, até `MAX`: é todo mundo contra todo mundo.
+- **Quem luta:** o desafio é entre dois. Na Arena contínua, todos os prontos que se veem lutam juntos, um por conta.
 - **As alianças mudam a cada luta** (`pacts`, 19/11/2026, o dono: "quero duelos dinâmicos"): cada dupla tira a sorte, e
   a chance sai da personalidade (o carinhoso se junta, o valente prefere sozinho), do laço, dos rivais e da última luta
   (quem se aliou da última vez quase nunca repete). A aliança é de dois, só com três ou mais na areia, e o filhote luta
@@ -58,7 +57,6 @@ from collections import Counter
 from . import pet, petarms, petbehavior, petbrain, petdefense, petlean, petmetrics, petmind, petmoments, petpower, petskills, petsupport, pettalents
 
 ARENA = "arena"
-MAX = 6  # quantos lutam juntos
 FIELD = (100.0, 30.0)  # a areia: a largura e o fundo
 DT = .2  # o passo da luta, em segundos
 TIME = 60.0  # o tempo máximo
@@ -337,6 +335,10 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
     zoom = max(1.0, max(f["reach"] for f in base) / ZOOM)  # a areia cabe o maior alcance da luta: o número de ninguém muda
     support = petsupport.Support(fighters)
     spots = list(SPOTS)
+    if respawn and len(base) > len(spots):
+        # Espalha a turma na borda. Quem entra depois não muda o sorteio nem as posições do começo.
+        angles = (math.tau * i / len(base) for i in range(len(base)))
+        spots = [(W / 2 + 38 * math.cos(a), H / 2 + 12 * math.sin(a)) for a in angles]
     if not hunt:
         rng.shuffle(spots)
     for i, f in enumerate(fighters):

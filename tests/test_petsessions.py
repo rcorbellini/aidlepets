@@ -757,3 +757,29 @@ def test_the_night_lineup_wakes_the_pet_takes_it_to_the_arena_and_waits_for_the_
     bia_state = state_of(con, bia_pet)
     assert row_of(con, bia_pet)["place"] == "praca"
     assert bia_state[petnoite.MARK]["why"] == "está numa expedição" and "went" not in bia_state[petnoite.MARK]
+
+
+def test_arena_night_nine_together_and_late_arrival_by_token(settings, monkeypatch):
+    """Todos os escalados se veem. O décimo entra no mesmo ciclo e assiste pelo token."""
+    monkeypatch.setattr(pet, "ARENA_LIVE", {})
+    con = db.connect(settings.db_path)
+    start = saturday_night()["start"]
+    people = crowd(con, "praca", ["Ana", "Bia", "Cid", "Duda", "Eva", "Fê", "Gil", "Hugo", "Ivo", "Lia"], start - 600)
+    for user, pid in people[:-1]:
+        pet.act(con, user.id, "escalar", str(pid), now=start - 300)
+    battle, = pet.arena_round(con, start)
+    assert {state_of(con, pid)["arena"]["battle"] for _, pid in people[:-1]} == {battle}
+    first = pet.battle_json(con, battle, people[0][0])
+    assert len({tuple(track[0]) for track in first["replay"]["tracks"]}) == 9
+    user, pid = people[-1]
+    token, _ = auth.new_token(con, user.id, "Agente", "bichinho", 30)
+    monkeypatch.setattr("cardline.server.time.time", lambda: start + 40)
+    with TestClient(create_app(settings)) as client:
+        h = {"Authorization": f"Bearer {token}"}
+        assert client.post("/api/pet/act", json={"action": "escalar", "arg": str(pid)}, headers=h).is_success
+        current = client.get("/api/pet", headers=h).json()["pet"]
+        assert current["arena_round"]["battle"] == battle
+        fight = client.get(f"/api/pet/battles/{battle}", headers=h).json()
+        assert {f["pet"] for f in fight["fighters"]} == {p for _, p in people}
+        assert fight["replay"]["joins"] == [[40 + pet.ARENA_LEAD, 9]]
+        assert [t[0] for t in fight["replay"]["tracks"][:9]] == [t[0] for t in first["replay"]["tracks"]]

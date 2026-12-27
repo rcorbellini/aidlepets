@@ -3548,3 +3548,13 @@ monstro, pode fazer assets separado, hoje também me incomodam que eles não ata
 - **O que ficou de fora:** os chefões. Cada um tem o golpe desenhado dele e passa pelo agente `bichinho-chefoes`.
 - **A arte antiga saiu do código** (os corpos por tipo, as peças por lugar e as versões próprias da Gosma, do Morcego e do Besouro). O que
   ela era e o que se aprendeu está na bíblia (seção 2) e na lore.
+
+## Arena sem divisão por quantidade (26/12/2026)
+
+Na Noite das 20h, o limite de seis separou nove escalados em duas lutas. Esse corte vinha da implementação de
+16/11. Na Arena contínua e na Noite, o grupo passa a reunir todos os prontos que podem se ver, um por conta.
+A entrada durante o ciclo segue a mesma regra. Quem se escala no meio da Noite entra depois de confirmar a chegada
+e nunca entra no ciclo comum anterior. O intervalo entre ciclos e a pontuação continuam iguais.
+
+Com mais de seis no começo, a posição inicial de cada lutador é sorteada na borda da arena. Só contam os que
+começaram juntos, para que a chegada de outro não mude a parte da luta que já passou.
