@@ -242,10 +242,6 @@ details.petmore.petresourcefold > summary { width: 100%; }  /* o `max-content` d
   .pettallwide .petcol { grid-column: auto; grid-row: 2; }  /* em fila, na ordem do menu */
   .pettallwide #pet-tree { grid-row: 3; }
   .pettallwide #pet-diary-feedback { grid-row: 4; }
-  /* o chat aberto desce até o pé da cena (o dono, 24/12/2026); quem rola é a lista */
-  .pettallwide #pet-chat-body:not([hidden]) { height: max(480px, var(--petsceneh, 862px) - 52px); }
-  .pettallwide .petchatpanel { display: flex; flex-direction: column; box-sizing: border-box; height: 100%; margin-block: 0; }
-  .pettallwide #pet-chat-log { flex: 1; min-height: 0; max-height: none; }
   /* a ficha tem a altura da cena, e o menu fica no pé dela. Na janela mais baixa que a cena, a altura é a da janela: presa no
      alto, uma ficha maior esconderia o menu */
   .pettallside { box-sizing: border-box; display: flex; flex-direction: column; min-height: min(var(--petsceneh, 862px), 100vh - 76px); margin-bottom: 0; }
@@ -255,12 +251,9 @@ details.petmore.petresourcefold > summary { width: 100%; }  /* o `max-content` d
   .pettallwide #pet-side .petsidechips { justify-content: flex-start; }
   .pettallwide #pet-side .pethead { flex-wrap: wrap; }
 }
-@media (min-width: 1600px) and (min-height: 860px) {  /* com altura de sobra: uma barra por linha e a última fala do chat inteira */
+@media (min-width: 1600px) and (min-height: 860px) {  /* com altura de sobra: uma barra por linha */
   .pettallside { gap: 18px; }
   .pettallwide #pet-side .petneeds { grid-template-columns: minmax(0, 1fr); gap: 14px; }
-  .pettallside .petchatline { align-items: flex-start; }
-  .pettallside [data-chat-toggle] { align-items: flex-start; flex-direction: column; gap: 4px; padding-block: 8px 10px; }
-  .pettallside [data-chat-preview]:not([hidden]) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; white-space: normal; line-height: 1.4; }
 }
 
 /* ---- a raridade no caderno: a carta cheia (o dono escolheu a C entre três, 23/12/2026) ----
@@ -741,13 +734,12 @@ header.top > nav.tabs { display: none !important; }
 .petskelixir { display: flex; align-items: center; gap: 8px; }
 .petsktip .petsksay { font-weight: 650; font-variant-numeric: tabular-nums; }
 @media (min-width: 561px) {  /* no tablet, o menu redondo fica embaixo da cena: a barra e o balão sobem */
-  .petscene:has(.pettallover .petdock) .petskills { bottom: 96px; }
-  .petscene:has(.pettallover .petdock):has(.petsk) .pettallsay { bottom: 164px; }
+  .petscene:has(.pettallover .petdock):has(.petsk) .petsay.pettallsay { bottom: 164px; }
 }
 @media (min-width: 960px) {  /* a janela baixa corta o pé da cena: a barra gruda no pé da janela (o `clip` corta igual ao `hidden` e deixa grudar) */
   .pettallwide .petcard.pettall, .pettallwide .pettall .petscene { overflow: clip; }
-  .pettallwide #pet-skills { position: absolute; inset: 0; z-index: 2; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 20px; pointer-events: none; }
-  .pettallwide #pet-skills .petskills { position: sticky; left: auto; bottom: 20px; transform: none; }
+  .pettallwide #pet-skills { position: absolute; inset: 0; z-index: 2; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 37px; pointer-events: none; }
+  .pettallwide #pet-skills .petskills { position: sticky; left: auto; bottom: 37px; transform: none; }
 }
 
 /* ---- o presente do primeiro Natal (24/12/2026): o pino e o aviso do mapa, e o diálogo embrulhado. O papel listrado é a
@@ -819,7 +811,7 @@ dialog.dlg.petxmasdlg { width: min(900px, calc(100vw - 24px)); background: repea
 .petovalleft, .petovalright { display: grid; gap: 5px; min-width: 0; max-width: 100%; justify-items: start; }
 .petovalright { width: 100%; grid-template-columns: minmax(0, 1fr); grid-column: 3; grid-row: 1; justify-self: end; justify-items: end; }
 .petoval #pet-clock { grid-area: 1 / 2; min-width: 51px; text-align: center; background: #09141bc9; border-color: transparent; box-shadow: none; }
-.petoval .pethudchip, .petoval .petchatline.pettallsay {
+.petoval .pethudchip, .pettallover .petchatline.pettallsay {
   box-sizing: border-box; max-width: 100%; height: 24px; padding: 0 7px; border: 1px solid #fff3da25; border-radius: 8px;
   background: #0a151ce0; color: #f2eee2; box-shadow: 0 1px 3px #0003; text-shadow: 0 1px 1px #0008;
   font: 550 11.5px/22px var(--body); font-variant-numeric: tabular-nums;
@@ -858,28 +850,24 @@ dialog.dlg.petxmasdlg { width: min(900px, calc(100vw - 24px)); background: repea
 }
 
 /* Os dois atalhos de fora sobem. O balão da habilidade fica acima do arco. */
-.petoval .petskills { bottom: 37px; gap: 17px; }
-.petoval .petsk { width: 38px; height: 38px; border-radius: 6px; }
-.petoval .petsk:not(:nth-of-type(2)) { bottom: 14px; }
-.petoval .petsktip { bottom: calc(100% + 28px); }
+#pet-skills .petskills { bottom: 37px; gap: 17px; }
+#pet-skills .petsk { width: 38px; height: 38px; border-radius: 6px; }
+#pet-skills .petsk:not(:nth-of-type(2)) { bottom: 14px; }
+#pet-skills .petsktip { bottom: calc(100% + 28px); }
 .petoval .pettallsay { bottom: 103px; }
-.petoval .petchatline.pettallsay { height: auto; max-width: calc(100% - 20px); }
-.petoval .petchatline:has([data-chat-preview][hidden]) { left: 10px; bottom: 21px; transform: none; padding: 0; }
-.petoval .petchatline:has([data-chat-preview][hidden]) [data-chat-toggle] { width: 36px; min-height: 30px; justify-content: center; }
-.petoval .petchatline:has([data-chat-preview][hidden]) .petchatlabel { position: relative; }
-.petoval .petchatline:has([data-chat-preview][hidden]) .badge { position: absolute; top: -14px; left: 12px; }
-.petoval .petchatline:has([data-chat-preview][hidden]) b { font-size: 0; width: 18px; height: 15px; background: currentColor;
+
+.pettallover .petchatline.pettallsay { height: auto; left: 10px; bottom: 21px; transform: none; padding: 0; }
+.pettallover .petchatline [data-chat-toggle] { width: 36px; min-height: 30px; justify-content: center; }
+.pettallover .petchatline .petchatlabel { position: relative; }
+.pettallover .petchatline .badge { position: absolute; top: -14px; left: 12px; }
+.pettallover .petchatline b { font-size: 0; width: 18px; height: 15px; background: currentColor;
   clip-path: polygon(0 0,100% 0,100% 80%,36% 80%,13% 100%,13% 80%,0 80%); }
-.petoval .petchatline:has([data-chat-preview][hidden]) b::before { content: ""; display: block; margin: 5px auto 0; width: 2px; height: 2px;
+.pettallover .petchatline b::before { content: ""; display: block; margin: 5px auto 0; width: 2px; height: 2px;
   background: #0a151c; box-shadow: -4px 0 #0a151c, 4px 0 #0a151c; }
 @media (min-width: 561px) {
-  .petoval:has(.pettallover .petdock) .petskills { bottom: 105px; }
-  .petoval:has(.pettallover .petdock) .pettallover { bottom: 16px; }
-  .petoval:has(.pettallover .petdock) .petchatline:has([data-chat-preview][hidden]) { bottom: 80px; }
-}
-@media (min-width: 960px) {
-  .pettallwide .petoval #pet-skills { padding-bottom: 37px; }
-  .pettallwide .petoval #pet-skills .petskills { bottom: 37px; }
+  .petscene:has(.pettallover .petdock) #pet-skills .petskills { bottom: 105px; }
+  .pettall .pettallover:has(.petdock) { bottom: 16px; }
+  .pettallover:has(.petdock) .petchatline.pettallsay { bottom: 80px; }
 }
 
 /* O tempo vivido e a perda encostam nas pontas da régua. O retrato atravessa
