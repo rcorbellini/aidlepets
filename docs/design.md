@@ -1166,6 +1166,9 @@ aqui fica a história de cada tela.
   participantes, com uma linha por conta e as métricas em texto que quebra no celular. Esse relatório fica no bloco da Reunião.
 - **Ao abrir vários baús**, cada um mostra seus prêmios logo abaixo da origem. O Ladrão de Presentes vem primeiro e
   conserva a borda verde. A grade de todos os baús permite que o nome do item quebre linha no celular.
+  Os equipamentos usam a grade do baú. Tocar na peça marca ou desmarca a desmontagem. O “i” ao lado das contagens
+  abre a lista do que virou pó na própria ficha, para caber mesmo com muitos nomes. O aviso “Já está no seu bolso”
+  aparece uma vez, depois do último baú.
 - **O balão** em cima do bichinho mostra o que ele quer ou sente (fome, sono, carinho), em desenho, sem texto: a frase
   fica embaixo da cena (`.petsay`, com a altura de duas linhas para a tela não pular). É a resposta de cada toque, e
   por isso os cuidados não abrem aviso.

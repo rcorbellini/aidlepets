@@ -1760,12 +1760,17 @@ function petLootImg(ch) {  // o desenho do baú na ficha, com o brilho parado
   petLootShine(k, sp, fx, fy, thief ? null : ch.tier, .7, ch.kind === 'liga' ? (ch.trophies?.length ? 5 : 9) : bag ? 9 : arca ? sp.height - 12 : 12, ch.kind === 'liga' ? 5 : bag ? 6 : arca ? 8 : 7, !bag && (arca || !fill));  // a taça brilha da boca
   return `<img class="petlootimg" src="${cv.toDataURL()}" alt="" width="${cv.width * 2}" height="${cv.height * 2}">`;
 }
-// o que virou pó com o baú de itens cheio (a sugestão #49 da caixa): o item que chegou, ou o guardado que saiu para ele entrar
-function petDusted(list) {
-  const top = 8, names = list.slice(0, top).map(g => `${g.name} (${g.rarity_label.toLowerCase()}${g.new ? '' : ', que estava guardado'})`);
-  if (list.length > top) names.push(`mais ${list.length - top}`);
-  const words = names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} e ${names[names.length - 1]}`;
-  return `Com o baú de itens cheio, ${list.length === 1 ? 'virou pó' : 'viraram pó'}: ${words}.`;
+// O descarte por falta de espaço pode incluir peças que já estavam guardadas.
+function petLootLosses(ch) {
+  const lost = ch.dusted || [];
+  const gone = ch.gone ? plural(ch.gone, 'item desmontado', 'itens desmontados') : '';
+  if (!lost.length) return gone ? `<p class="kvnote">${gone}.</p>` : '';
+  const dust = plural(lost.length, 'item virou pó', 'itens viraram pó');
+  return `<details class="petlootlosses kvnote">
+    <summary><span>${gone ? gone + ' · ' : ''}${dust}</span><span class="infobtn" aria-hidden="true">${INFO}</span></summary>
+    <p>O baú estava cheio. Estas peças viraram pó.</p>
+    <ul>${lost.map(g => `<li><b>${esc(g.name)}</b> · ${esc(g.rarity_label.toLowerCase())} · ${g.new ? 'acabou de chegar' : 'estava no baú'}</li>`).join('')}</ul>
+  </details>`;
 }
 
 function petLootWhen(ts) {  // "hoje, 14:20", "ontem, 21:40" ou "22/11, 09:10"
@@ -1873,16 +1878,17 @@ function petLootSheet(place, got, selected = null) {  // a ficha do que entrou: 
     <span class="petoptname"><b>${n > 1 ? `${nint(n)} cristais de memória` : 'Um cristal de memória'}</b><small>Troca o efeito único de um item e sobe a raridade no cubo.</small></span></div>`; };
   const eggBlock = ch => petLootEggs(ch).map(e => petLootEggHtml(e, ch.kind === 'reuniao' && ch.present ? `você estava em ${ch.present} das 3 quedas` : '')).join('');
   const row = ch => ch.row.some(r => r.icon !== 'cristal') ? `<div class="petlairloot petlootrowicons">${ch.row.filter(r => r.icon !== 'cristal').map(r => `<span>${r.food ? `<img class="petico petlootfood" src="${petFoodCanvas(r.food).toDataURL()}" alt="" width="18" height="18">` : petIcon(r.icon)}<b class="num">${r.plus ? '+' : ''}${nint(r.n)}</b><small>${esc(r.label.toLowerCase())}</small></span>`).join('')}</div>` : '';
-  const upMark = g => !g.upgrade ? '' : petUpMark(g.part, g.worn_level);  // a seta: o nível passa o do item vestido no mesmo lugar
-  const gear = ch => ch.gear.length ? `<ul class="petshoplist petchestlist">${ch.gear.map(g => {
-    const item = `${petGearImg(g)}<span class="petoptname"><b>${esc(g.name)}${upMark(g)}</b><small>${petRarChip(g.rarity, g.rarity_label)} ${petSpans([g.kind_label.toLowerCase(), ...(g.level ? [`nível ${nint(g.level)}`] : [])])}</small></span>`;
-    return `<li class="petcardrow prar prar-${petRarKey(g.rarity)}">${canScrap(g) ? `<label class="petchestitem">${item}
-      <input type="checkbox" data-pet-loot-pick="${g.id}"${selected.has(g.id) ? ' checked' : ''} aria-label="Desmanchar ${esc(g.name)}"></label>`
-      : `<span class="petchestitem">${item}</span>`}</li>`;
+  const gear = ch => ch.gear.length ? `<ul class="petchestgrid" aria-label="Equipamentos recebidos">${ch.gear.map(g => {
+    const pick = canScrap(g), tag = pick ? 'label' : 'span';
+    const title = [g.name, g.rarity_label, g.kind_label, g.level ? `nível ${nint(g.level)}` : ''].filter(Boolean).join(' · ');
+    return `<li class="${petRar(g.rarity)}"><${tag} class="petchesttile" title="${esc(title)}">
+      ${petGearImg(g)}${g.upgrade ? petUpMark(g.part, g.worn_level) : ''}
+      <small class="num">${g.level ? nint(g.level) : esc(g.kind_label)}</small>
+      ${pick ? `<input type="checkbox" data-pet-loot-pick="${g.id}"${selected.has(g.id) ? ' checked' : ''} aria-label="Desmanchar ${esc(title)}">` : ''}
+    </${tag}></li>`;
   }).join('')}</ul>` : '';
-  const notes = ch => [...ch.relics.map(r => `Relíquia: ${r}.`), ...ch.looks.map(l => `O visual ${l.toLowerCase()} entrou no guarda-roupa.`), 
-    ...(ch.dusted?.length ? [petDusted(ch.dusted)] : []),
-    ...(ch.gone ? [`${plural(ch.gone, 'item que veio já foi desmontado', 'itens que vieram já foram desmontados')}.`] : [])].map(t => `<p class="kvnote">${esc(t)}</p>`).join('');
+  const notes = ch => [...ch.relics.map(r => `Relíquia: ${r}.`), ...ch.looks.map(l => `O visual ${l.toLowerCase()} entrou no guarda-roupa.`)]
+    .map(t => `<p class="kvnote">${esc(t)}</p>`).join('') + petLootLosses(ch);
   const block = ch => {
     let head, story = '';
     if (ch.ruptura) {
@@ -1936,8 +1942,8 @@ function petLootSheet(place, got, selected = null) {  // a ficha do que entrou: 
   body.innerHTML = `<div class="editcard petlootcard">
     <button class="iconbtn close" type="button" data-close aria-label="Fechar">✕</button>
     <h2>${esc(onlyTrios ? 'O baú do torneio' : onlyThieves ? 'O baú do ladrão' : league ? (cup ? 'A taça da Arena' : got.length > 1 ? 'As medalhas da liga' : 'A medalha da liga') : bags ? `${got.length > 1 ? 'As trouxinhas' : 'A trouxinha'}` : `${got.length > 1 ? 'Os baús' : got[0]?.kind === 'defesa' ? 'O caixote' : 'O espólio'} ${PET_OF[place] || ''}`.trim())}</h2>
-    <p class="kvnote">${onlyTrios ? 'O prêmio já está no seu bolso. O baú só guarda para você ver.' : league ? `A liga paga os pontos de cada dia (a Arena e os duelos) na manhã seguinte. Já está no seu bolso: ${cup ? 'a taça' : 'a medalha'} só guarda para você ver.` : bags ? 'Já está no seu bolso desde a volta. A trouxinha só guarda para você ver.' : 'Já está no seu bolso desde que entrou. O baú só guarda para você ver.'}</p>
     ${got.length ? got.map(block).join('') : '<p class="kvnote">O baú já estava vazio.</p>'}
+    <p class="kvnote">${onlyTrios ? 'O prêmio já está no seu bolso. O baú só guarda para você ver.' : league ? `A liga paga os pontos de cada dia (a Arena e os duelos) na manhã seguinte. Já está no seu bolso: ${cup ? 'a taça' : 'a medalha'} só guarda para você ver.` : bags ? 'Já está no seu bolso desde a volta. A trouxinha só guarda para você ver.' : 'Já está no seu bolso desde que entrou. O baú só guarda para você ver.'}</p>
     ${loose.length ? `<p class="kvnote petlootscrapnote" role="alert" hidden></p>` : ''}
     ${got.some(c => c.queen) && S.pet?.pet?.queen_result ? '<div class="actions"><button type="button" class="btn ghost" data-pet-loot-queen>Ver o desfecho da Rainha</button></div>' : ''}
     ${got.some(c => c.egg) && S.pet?.eggs ? '<div class="actions"><button type="button" class="btn" data-pet-loot-hatch>Abrir na chocadeira</button></div>' : ''}

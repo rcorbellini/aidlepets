@@ -21,8 +21,8 @@ def ts(text: str) -> float:
     return datetime.fromisoformat(f"{text}-03:00").timestamp()
 
 
-START = ts("2027-01-07T13:00")
-OPEN, CLOSE = ts("2027-01-05T11:00"), ts("2027-01-07T11:00")
+START = ts("2026-12-31T13:00")
+OPEN, CLOSE = ts("2026-12-29T11:00"), ts("2026-12-31T11:00")
 
 
 @pytest.fixture
@@ -58,13 +58,14 @@ def account(con, name: str, level: int = 40, extra: int = 0) -> tuple:
     return u, ids
 
 
-def test_the_trios_come_every_thursday_from_the_first_of_2027(world):
+def test_the_trios_come_every_thursday_from_new_years_eve(world):
     _, con = world
-    assert pettrios.start_of(ts("2026-12-31T12:00")) == START  # nada antes da estreia: 31/12 também é quinta
-    assert pettrios.start_of(ts("2027-01-07T23:59")) == START
-    assert pettrios.start_of(ts("2027-01-08T00:00")) == START + pettrios.WEEK
+    assert pettrios.start_of(ts("2026-12-24T12:00")) == START
+    assert pettrios.start_of(ts("2026-12-31T23:59")) == START
+    assert pettrios.start_of(ts("2027-01-01T00:00")) == START + pettrios.WEEK
+    assert START + pettrios.WEEK == ts("2027-01-07T13:00")
     assert [pettrios._clock(pettrios.round_at(START, n)) for n in range(1, 6)] == ["13h", "15h", "17h", "19h", "21h"]
-    ahead = petagenda.view(con, ts("2027-01-05T12:00"))["next"]
+    ahead = petagenda.view(con, ts("2026-12-26T12:00"))["next"]
     assert [(x["starts_at"], x["place"]) for x in ahead if x["kind"] == "trios"] == [(pettrios._iso(START), "arena")]
     assert [x["kind_label"] for x in petagenda.view(con, START + 60)["now"] if x["kind"] == "trios"] == ["Torneio dos Trios"]
 
@@ -73,7 +74,7 @@ def test_the_team_takes_own_pets_and_robots_until_the_enrollment_closes(world):
     _, con = world
     u, ids = account(con, "Ana", extra=1)
     other, theirs = account(con, "Bia")
-    with pytest.raises(ValueError, match="abre na terça, 05/01, às 11h"):
+    with pytest.raises(ValueError, match="abre na terça, 29/12, às 11h"):
         pettrios.enroll(con, u.id, [ids[0], None, None], OPEN - 60)
     pettrios.advance(con, OPEN + 1)
     for slots, why in (([ids[0], ids[0], None], "uma vez só"), ([ids[0], "tanque", "tanque"], "uma vez só"), (["golpe", "tanque", "arcano"], "bichinho seu"),
@@ -189,8 +190,8 @@ def test_a_whole_thursday_counts_points_teaches_and_pays_without_taking_anything
         assert pettrios.titles(con, u.id) == (u.id == pettrios.champion(con, START))
     before_open = pettrios.view(con, ana.id, end)
     assert before_open["chest"] == "fechado" and petchest.open_place(con, ana.id, "arena", end + 60) and pettrios.view(con, ana.id, end + 90)["chest"] == "aberto"
-    late = pettrios.brief(con, ana.id, ts("2027-01-09T12:00"))
-    assert late["phase"] == "fechado" and late["last"]["day"] == "07/01" and late["last"]["of"] == 3
+    late = pettrios.brief(con, ana.id, ts("2027-01-02T12:00"))
+    assert late["phase"] == "fechado" and late["last"]["day"] == "31/12" and late["last"]["of"] == 3
 
 
 def test_after_the_final_everyone_sees_the_podium_the_prizes_and_every_match(world):
@@ -223,7 +224,7 @@ def test_after_the_final_everyone_sees_the_podium_the_prizes_and_every_match(wor
     assert set(tops) == {"vitorias", "dano", "rapido"} and tops["rapido"]["value"] == min(d["s"] for d in duels if d["winner"] is not None)
     assert tops["vitorias"]["value"] == max(Counter(d["ab"[d["winner"]]]["pet"] for d in duels if d["winner"] is not None).values())
     with con:  # o recorde da defesa que sobe depois não muda o que já foi mostrado
-        con.execute("INSERT INTO pet_defense(user_id, place, best, updated_at) VALUES (?, 'bosque', 900, '2027-01-08')", (champ,))
+        con.execute("INSERT INTO pet_defense(user_id, place, best, updated_at) VALUES (?, 'bosque', 900, '2027-01-01')", (champ,))
         con.execute("UPDATE users SET public = 0 WHERE id = ?", (champ,))
     hidden = pettrios.view(con, out.id, end)
     row = next(t for t in hidden["table"] if t["champion"])
