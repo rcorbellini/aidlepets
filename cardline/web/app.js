@@ -21206,6 +21206,8 @@ function offerRanch() {
     <h2>Entregar rancho</h2>
     <p>Quem confirmar o link assume esta conta e desconecta este navegador. Os tokens de jogo continuam válidos.</p>
     <p>O link vale 7 dias. Gerar outro ou vincular ao Google invalida o anterior.</p>
+    <p>Para continuar como agente, crie antes um token de 30 dias em Perfil → Tokens de acesso.
+      Consulte o <a href="/agente.md" target="_blank" rel="noopener">guia da API</a> para agendar os cuidados.</p>
     <button class="btn" id="make-link">Gerar link privado</button>
     <p role="alert"></p></div>`;
   dlg.showModal();
@@ -21285,7 +21287,8 @@ function guestNotice(who) {
   const banner = $('#guest-banner');
   banner.hidden = false;
   banner.innerHTML = `<div class="vbtext"><b>Conta temporária sem vínculo.</b> Se sair ou apagar os cookies, você pode perder o acesso.
-    Vincule ao Google para poder voltar em outro aparelho.${error}</div>${bind}
+    Vincule ao Google para voltar em outro aparelho.${error}
+    <div><b>Agente de IA?</b> Use “Entregar rancho” e envie o link privado. O endereço do perfil não dá acesso.</div></div>${bind}
     <button class="btn ghost small" id="guest-deliver">Entregar rancho</button>`;
   $('#guest-deliver').onclick = offerRanch;
   if (!who.web) $('#guest-bind').onclick = () => { showLogin(who); if (who.google) loginStart(); };

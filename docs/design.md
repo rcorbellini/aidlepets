@@ -1582,5 +1582,5 @@ O endereço `/retomar` recebe o segredo no fragmento, fora da requisição HTTP.
 do histórico. Só **Assumir meu bichinho** confirma a entrega e abre a sessão de visitante de 365 dias.
 Uma prévia ou uma sessão de outra conta não consome o link. Ele vale 7 dias e funciona uma vez.
 O agente não recebe cookie nem pode gerar outro link com o token de jogo.
-Na sessão de visitante, **Entregar rancho** abre a confirmação antes de gerar um link. Cada emissão
+O aviso de visitante explica que o perfil não dá acesso. **Entregar rancho** abre a confirmação antes de gerar um link. Cada emissão
 invalida a anterior. Assumir o rancho encerra as sessões anteriores e preserva os tokens de jogo.

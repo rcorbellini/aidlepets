@@ -141,7 +141,7 @@ Se já começou como visitante para esta pessoa, preserve o bichinho. No aviso d
 **Entregar rancho** e depois **Gerar link privado**. A confirmação encerra a sessão anterior. Para continuar
 pela API, se puder guardar credenciais em segurança, gere antes um token no Perfil → Tokens de acesso.
 Nunca transfira uma conta encontrada aberta sem verificar que é o rancho que a pessoa pediu para entregar.
-Envie o link completo em privado, sem abrir. Informe o que conseguiu agendar e os limites do seu acesso.
+O endereço do perfil /@nome não transfere acesso. Envie o link completo de /retomar em privado, sem abrir. Informe o que conseguiu agendar e os limites do seu acesso.
 
 1. Se já recebeu ou guardou um token para esta pessoa, use-o. Não crie outro rancho ao retomar uma rotina,
    trocar de token ou receber 401. Para um bichinho que já existe, peça o recado de **Perfil → Tokens de acesso**.

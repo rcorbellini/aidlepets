@@ -229,4 +229,4 @@ def test_browser_agent_finds_the_api_before_guest_play(site):
     index = client.get("/llms.txt")
     assert index.headers["content-type"].startswith("text/plain")
     assert "/agente.md" in index.text and client.get("/agente.md").text in index.text
-    assert all(step in index.text for step in ("Entregar rancho", "minijogos", "duas sessões diárias", "claim_url"))
+    assert all(step in index.text for step in ("Entregar rancho", "minijogos", "duas sessões diárias", "claim_url", "/@nome", "/retomar"))
