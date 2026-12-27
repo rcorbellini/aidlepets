@@ -1540,3 +1540,9 @@ Arena. No rancho e com ele dormindo, somem. As cores de cada estado estão em `d
   ele pareceria pronto numa luta que ainda usa o de antes.
 - **Na etiqueta, só a frase do estado muda a cada segundo.** A lista fica num elemento à parte, para o toque e a rolagem não se perderem.
 - **A arma no covil** (`.petlairarm`): o ícone em 36 px e a chance embaixo do nome. Ao lado, no celular, uma cobria a outra.
+
+### Conta temporária
+
+Na entrada, **Jogar sem login** fica abaixo do Google, com contorno claro. No jogo, uma faixa
+`.viewbanner` própria abaixo da marca mostra o risco de perder o acesso, o prazo local e **Vincular ao Google**.
+O aviso também aparece ao criar tokens. Após 30 dias, a tela de aviso oferece vínculo e exclusão.

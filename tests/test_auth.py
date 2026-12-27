@@ -56,7 +56,7 @@ def login(client, google, email):
 def test_login_with_a_google_code_opens_a_session(settings, monkeypatch):
     google = FakeGoogle(monkeypatch)
     with TestClient(create_app(settings)) as client:
-        assert client.get("/api/auth/me").json() == {"user": None, "google": True, "web": False}
+        assert client.get("/api/auth/me").json() == {"user": None, "guests": True, "google": True, "web": False}
         assert client.get("/api/notifications").status_code == 401
         r = login(client, google, "Dono@Teste.dev")
         assert r.json()["user"]["email"] == "dono@teste.dev" and auth.COOKIE in r.cookies
@@ -129,7 +129,7 @@ def test_on_the_public_address_the_google_button_signs_in(settings, monkeypatch)
         lan = "http://192.168.31.51:8000"  # pela rede de casa (http): entra pelo código
         assert client.get(f"{lan}/api/auth/me").json()["web"] is False
         assert client.get(f"{lan}/api/auth/google", follow_redirects=False).status_code == 404
-        assert client.get("/api/auth/me").json() == {"user": None, "google": True, "web": True}
+        assert client.get("/api/auth/me").json() == {"user": None, "guests": True, "google": True, "web": True}
         go = client.get("/api/auth/google", follow_redirects=False)
         to = urlparse(go.headers["location"])
         q = {k: v[0] for k, v in parse_qs(to.query).items()}
@@ -192,3 +192,97 @@ def test_a_new_account_follows_the_official_profile_once_and_can_stop(settings, 
         con.commit()
         assert login(TestClient(client.app), google, "outro@teste.dev").json()["status"] == "done"
         assert follows.status(con, auth.by_email(con, "outro@teste.dev").id, boss.id) is None
+
+
+def enter_guest(client):
+    assert client.post("/api/auth/guest", headers={"X-Aidlepets-Guest": "1"}).status_code == 200
+    return client.get("/api/auth/me").json()
+
+
+def test_guest_plays_by_token_and_can_bind_after_expiry(settings, monkeypatch):
+    from datetime import datetime, timedelta
+
+    google = FakeGoogle(monkeypatch)
+    con = db.connect(settings.db_path)
+    with TestClient(create_app(settings)) as client:
+        who = enter_guest(client)
+        uid = who["user"]["id"]
+        assert not who["admin"] and not who["expired"] and not who["user"]["email"]
+        assert not who["user"]["public"] and not who["user"]["ranked"]
+        assert client.post("/api/auth/guest", headers={"X-Aidlepets-Guest": "1"}).status_code == 409
+        cookie = client.cookies[auth.COOKIE]
+        assert datetime.fromisoformat(who["guest_until"]) < datetime.fromisoformat(
+            con.execute("SELECT expires_at FROM sessions WHERE user_id = ?", (uid,)).fetchone()[0])
+        token = client.post("/api/tokens", json={"name": "IA", "days": 90}).json()["token"]
+        headers = {"Authorization": f"Bearer {token}"}
+        assert client.post("/api/auth/guest", headers=headers).status_code == 403
+        born = client.post("/api/pet", headers=headers, json={"name": "Musgo"})
+        assert born.status_code == 201 and born.json()["pet"]["name"] == "Musgo"
+        with con:
+            con.execute("UPDATE users SET created_at = ? WHERE id = ?",
+                        ((datetime.now().astimezone() - timedelta(days=30)).isoformat(), uid))
+        assert client.get("/api/auth/me").json()["expired"]
+        for extra in ({}, headers):
+            r = client.get("/api/pet", headers=extra)
+            assert r.status_code == 403 and r.json()["code"] == "guest_expired"
+        assert client.post("/api/tokens", json={"name": "IA"}).status_code == 403
+        assert login(client, google, "nova@teste.dev").json()["user"]["id"] == uid
+        assert auth.session_user(con, cookie) is None
+        assert "guest_until" not in client.get("/api/auth/me").json()
+        assert client.get("/api/pet", headers=headers).json()["pet"]["name"] == "Musgo"
+        assert login(TestClient(client.app), google, "nova@teste.dev").json()["user"]["id"] == uid
+
+
+def test_guest_never_replaces_an_existing_login(settings, monkeypatch):
+    google = FakeGoogle(monkeypatch)
+    with TestClient(create_app(settings)) as client:
+        old = login(TestClient(client.app), google, "outra@teste.dev").json()["user"]
+        guest = enter_guest(client)
+        assert login(client, google, "outra@teste.dev").status_code == 403
+        assert client.get("/api/auth/me").json()["user"] == guest["user"]
+        assert login(TestClient(client.app), google, "outra@teste.dev").json()["user"] == old
+
+
+def test_guest_web_login_is_tied_to_the_original_browser(settings, monkeypatch):
+    settings.public_url = "https://teste.dev"
+    auth.save_web_client(settings, "web.apps.googleusercontent.com", "segredo")
+    monkeypatch.setattr(auth, "finish_web_login", lambda *args: dict(email="nova@teste.dev", name="Ana", picture=None))
+    with TestClient(create_app(settings), base_url=settings.public_url) as client:
+        guest = enter_guest(client)
+        cookie = client.cookies[auth.COOKIE]
+        for changed in (True, False):
+            client.get("/api/auth/google", follow_redirects=False)
+            state = client.cookies["cardline_entrada"]
+            if changed:
+                client.cookies.delete(auth.COOKIE)
+            back = client.get(f"/api/auth/google/callback?state={state}&code=x", follow_redirects=False)
+            if changed:
+                assert "login_erro" in back.headers["location"]
+                client.cookies.set(auth.COOKIE, cookie, domain="teste.dev")
+            else:
+                assert back.headers["location"] == "/"
+                user = client.get("/api/auth/me").json()["user"]
+                assert user["id"] == guest["user"]["id"] and user["email"] == "nova@teste.dev"
+
+
+def test_guest_respects_closed_registration_and_never_becomes_admin(settings):
+    settings.allowed_emails = []
+    with TestClient(create_app(settings)) as client:
+        assert not client.get("/api/auth/me").json()["guests"]
+        assert client.post("/api/auth/guest", headers={"X-Aidlepets-Guest": "1"}).status_code == 403
+        settings.admin_email = ""
+        con = db.connect(settings.db_path)
+        guest = auth.new_guest(con)
+        assert not auth.is_admin(con, settings, guest)
+
+
+def test_guest_can_delete_even_when_expired(settings):
+    with TestClient(create_app(settings)) as client:
+        assert client.post("/api/auth/guest").status_code == 403
+        user = enter_guest(client)["user"]
+        con = db.connect(settings.db_path)
+        with con:
+            con.execute("UPDATE users SET created_at = '2020-01-01T00:00:00+00:00' WHERE id = ?", (user["id"],))
+        assert client.get("/api/auth/me").json()["expired"]
+        assert client.request("DELETE", "/api/account", json={"confirm": user["handle"]}).status_code == 200
+        assert auth.get_user(con, user["id"]) is None

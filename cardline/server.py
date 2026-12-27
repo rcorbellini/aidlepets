@@ -21,6 +21,7 @@ import sqlite3
 import time
 import urllib.parse
 import uuid
+from collections import deque
 from contextlib import asynccontextmanager
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -372,6 +373,11 @@ def session_cookie(header: str | None) -> str | None:
 PUBLIC_READ = re.compile(r"/api/(meta|collection|runs|runs/\d+|sealed|history|activity|pet|sets|lists|lists/\d+/browse|cards/[\w.-]+/prices)")
 
 
+def guest_blocked():
+    return JSONResponse({"code": "guest_expired", "detail": "Os 30 dias da conta temporária terminaram. "
+                         "Vincule ao Google no navegador em que começou a jogar."}, 403)
+
+
 class AuthGate:
     """Toda a API, menos /api/auth, exige uma sessão. O cabeçalho X-Cardline-Owner mostra os dados de quem
     compartilhou com o usuário, e aí só leitura: qualquer ação é recusada.
@@ -403,6 +409,8 @@ class AuthGate:
                     and await run_in_threadpool(self._lookup, auth.is_public, int(view))):
                 return await JSONResponse({"detail": "Entre com a sua conta do Google."}, 401)(scope, receive, send)
             user = auth.ANONYMOUS
+        if user.expired and not (path == "/api/account" and scope["method"] == "DELETE"):
+            return await guest_blocked()(scope, receive, send)
         if user.id and (identify := scope.get("observer_identify")):
             identify(user.id, "session")
         owner = user.id
@@ -426,6 +434,8 @@ class AuthGate:
             return await JSONResponse({"detail": "Token inválido, vencido ou revogado. Crie outro no Perfil."},
                                       401)(scope, receive, send)
         user, scope_name = found
+        if user.expired:
+            return await guest_blocked()(scope, receive, send)
         if identify := scope.get("observer_identify"):
             identify(user.id, "token")
         if not auth.token_allows(scope_name, path):
@@ -1344,7 +1354,7 @@ def create_app(settings: Settings) -> FastAPI:
     STATE_COOKIE = "cardline_entrada"
 
     def user_json(u: auth.User) -> dict:
-        return {"id": u.id, "email": u.email, "name": u.name, "picture": u.picture, "photo": u.photo, "handle": u.handle}
+        return {"id": u.id, "email": "" if u.guest_until else u.email, "name": u.name, "picture": u.picture, "photo": u.photo, "handle": u.handle}
 
     def https(request: Request) -> bool:
         return request.headers.get("x-forwarded-proto", request.url.scheme) == "https"
@@ -1356,14 +1366,24 @@ def create_app(settings: Settings) -> FastAPI:
         public = urllib.parse.urlparse(settings.public_url).hostname if settings.public_url else None
         return auth.web_client(settings) is not None and host == public and https(request)
 
-    def welcome(info: dict) -> tuple[auth.User, str]:
+    def guest_id(request: Request):
+        user = auth.session_user(con(), request.cookies.get(auth.COOKIE))
+        return user.id if user and user.guest_until else None
+
+    def welcome(info: dict, request: Request, expected_guest: int | None) -> tuple[auth.User, str]:
         """Confere se a conta pode entrar e abre a sessão: o usuário e o token do cookie."""
         c = con()
         if not auth.allowed(c, settings, info["email"]):
             raise PermissionError(f"A conta {info['email']} não tem acesso a este aidlepets. Peça para quem cuida dele "
                                   "compartilhar a coleção com você.")
+        current = auth.session_user(c, request.cookies.get(auth.COOKIE))
+        if (current.id if current and current.guest_until else None) != expected_guest:
+            raise PermissionError("A sessão mudou. Volte ao navegador onde começou e tente de novo.")
         is_new = auth.by_email(c, info["email"]) is None
-        user = auth.upsert_user(c, info["email"], info["name"], info["picture"])
+        if expected_guest:
+            user = auth.bind_guest(c, current, info)
+        else:
+            user = auth.upsert_user(c, info["email"], info["name"], info["picture"])
         if is_new:  # conta nova: o administrador fica sabendo
             boss = auth.admin(c, settings, create=False)
             if boss is not None:
@@ -1373,10 +1393,36 @@ def create_app(settings: Settings) -> FastAPI:
         auth.adopt(c, settings)  # sem administrador definido, o primeiro a entrar fica com os dados de antes
         return user, auth.new_session(c, user.id)
 
-    def with_session(resp, token: str, request: Request):
-        resp.set_cookie(auth.COOKIE, token, max_age=auth.SESSION_DAYS * 86400, path="/", httponly=True,
+    def with_session(resp, token: str, request: Request, days: int = auth.SESSION_DAYS):
+        resp.set_cookie(auth.COOKIE, token, max_age=days * 86400, path="/", httponly=True,
                         samesite="lax", secure=https(request))
         return resp
+
+    def guests_open(c):
+        # Sem admin configurado, o primeiro login Google precisa vir antes de qualquer visitante.
+        return "*" in settings.allowed_emails and bool(settings.admin_email or auth.admin(c, settings, create=False))
+
+    # A criação é aberta e grava no banco. Limite por processo sem guardar IP nem identificar aparelhos.
+    guest_starts = deque()
+    guest_lock = threading.Lock()
+
+    @app.post("/api/auth/guest")
+    def auth_guest(request: Request):
+        c = con()
+        if not guests_open(c) or request.headers.get("x-aidlepets-guest") != "1":
+            raise HTTPException(403, "Abra a página de entrada para jogar.")
+        if auth.session_user(c, request.cookies.get(auth.COOKIE)):
+            raise HTTPException(409, "Você já entrou. Recarregue a página.")
+        with guest_lock:
+            now = time.monotonic()
+            while guest_starts and guest_starts[0] <= now - 60:
+                guest_starts.popleft()
+            if len(guest_starts) >= 60:
+                raise HTTPException(429, "Muitas contas temporárias agora. Tente de novo em um minuto.")
+            guest_starts.append(now)
+        user = auth.new_guest(c)
+        days = auth.GUEST_SESSION_DAYS
+        return with_session(JSONResponse({"ok": True}), auth.new_session(c, user.id, days), request, days)
 
     @app.get("/api/auth/me")
     def auth_me(request: Request):
@@ -1386,16 +1432,18 @@ def create_app(settings: Settings) -> FastAPI:
         user = auth.request_user(c, settings, session_cookie(request.headers.get("cookie")))
         if user is None:
             public = settings.public_url if settings.public_url and auth.web_client(settings) else None
-            return {"user": None, "google": google.client(settings) is not None, "web": web_ready(request),
+            return {"user": None, "guests": guests_open(c), "google": google.client(settings) is not None, "web": web_ready(request),
                     **({"public": public} if public and not web_ready(request) else {})}
-        return {"user": {**user_json(user), "public": user.public, "ranked": auth.is_ranked(c, user.id), **follows.counts(c, user.id)},
+        guest = {"guest_until": user.guest_until.isoformat(), "expired": user.expired,
+                 "web": web_ready(request), "google": google.client(settings) is not None} if user.guest_until else {}
+        return {**guest, "user": {**user_json(user), "public": user.public, "ranked": auth.is_ranked(c, user.id), **follows.counts(c, user.id)},
                 "admin": auth.is_admin(c, settings, user),
                 "prefs": auth.prefs(c, user.id),
                 "my_shares": share_list(c, user.id),
                 "shared_with_me": [person(c, u.id) for u in auth.shared_with(c, user)]}
 
     @app.post("/api/auth/start")
-    def auth_start():
+    def auth_start(request: Request):
         """Pede o código ao Google: a página mostra o código para digitar em google.com/device."""
         try:
             info = auth.start_login(settings)
@@ -1409,7 +1457,7 @@ def create_app(settings: Settings) -> FastAPI:
         if len(logins) >= 50:  # a entrada é aberta: um teto para ninguém encher a memória (e o Google) de pedidos
             raise HTTPException(429, "Muitas entradas esperando o código. Tente de novo em alguns minutos.")
         login_id = uuid.uuid4().hex
-        logins[login_id] = {"device_code": info["device_code"], "interval": float(info.get("interval", 5)), "next": 0.0,
+        logins[login_id] = {"guest": guest_id(request), "device_code": info["device_code"], "interval": float(info.get("interval", 5)), "next": 0.0,
                             "expires_at": now + float(info.get("expires_in", 1800))}
         return {"id": login_id, "user_code": info["user_code"],
                 "verification_url": info.get("verification_url") or info.get("verification_uri"),
@@ -1439,7 +1487,7 @@ def create_app(settings: Settings) -> FastAPI:
             return {"status": "pending"}
         logins.pop(body.id, None)
         try:
-            user, token = welcome(info)
+            user, token = welcome(info, request, pending["guest"])
         except PermissionError as e:
             raise HTTPException(403, str(e)) from e
         return with_session(JSONResponse({"status": "done", "user": user_json(user)}), token, request)
@@ -1455,7 +1503,7 @@ def create_app(settings: Settings) -> FastAPI:
         if len(web_logins) >= 200:
             raise HTTPException(429, "Muitas entradas em andamento. Tente de novo em alguns minutos.")
         state, verifier = secrets.token_urlsafe(24), secrets.token_urlsafe(48)
-        web_logins[state] = {"verifier": verifier, "at": now}
+        web_logins[state] = {"verifier": verifier, "at": now, "guest": guest_id(request)}
         resp = RedirectResponse(auth.web_login_url(settings, state, verifier), 303)
         # o mesmo navegador que saiu tem de voltar: o state também fica num cookie (contra entrada forjada)
         resp.set_cookie(STATE_COOKIE, state, max_age=600, path="/api/auth/google", httponly=True, samesite="lax",
@@ -1485,7 +1533,7 @@ def create_app(settings: Settings) -> FastAPI:
         except (RuntimeError, OSError) as e:
             return back(str(e))
         try:
-            _, token = welcome(info)
+            _, token = welcome(info, request, pending["guest"])
         except PermissionError as e:
             return back(str(e))
         return with_session(back(), token, request)

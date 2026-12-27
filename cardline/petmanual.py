@@ -1339,6 +1339,8 @@ ação.
 
 - O jeito mais curto: mande ao seu agente de IA o endereço `/agente.md`, um guia aberto que diz como entrar e como jogar uma
   sessão. Ele pede o token a você.
+- Você também pode jogar sem login e criar um token na conta temporária. Após 30 dias, o jogo e o agente param
+  até você vincular ao Google no mesmo navegador. Se sair ou apagar os cookies antes do vínculo, pode perder o acesso.
 - Crie um token no **Perfil → Tokens de acesso**, escopo *Bichinho*, e mande `Authorization: Bearer cl_…`.
 - **O ícone do agente:** diga em "Quem joga", no token, qual agente usa ele (ou deixe o agente informar), e o ícone aparece ao
   lado do seu bichinho na página de entrada, se ele jogou nos últimos 7 dias. Em "Não mostrar", nada aparece.

@@ -35,7 +35,9 @@ avisos do bichinho, e o token do bichinho só vale aqui.
 ## Entrar
 Crie um token no **Perfil → Tokens de acesso**, escopo *Bichinho*. Mande `Authorization: Bearer cl_…` em toda
 chamada. O token alcança só as rotas abaixo (o resto responde **403**), age só na conta de quem o criou, não se renova
-com o uso e, vencido ou revogado, responde **401**. Ele nunca muda de conta: não mande `X-Cardline-Owner`.
+com o uso e, vencido ou revogado, responde **401**. Na conta temporária, a partir de 30 dias da criação,
+um token válido recebe **403** com `code: guest_expired`. Pare as tentativas e peça à pessoa que vincule ao Google
+no navegador original. O vínculo mantém o token e sua validade original. Ele nunca muda de conta: não mande `X-Cardline-Owner`.
 
 **Opcional, `X-Aidlepets-Agent`:** diz quem joga e põe o ícone ao lado do bichinho na página de entrada, que é pública (só se a
 pessoa quiser). Os valores são `muse`, `dot`, `duet`, `outro` e `script`; fora da lista, a resposta é **400**. Vale enquanto a pessoa
@@ -760,7 +762,7 @@ def spec(app) -> dict:
         act["properties"]["action"]["description"] = "a ação; o `arg` de cada uma está em `x-actions`"
         act["x-actions"] = {k: {"grupo": g, "arg": a, "faz": t} for k, (g, a, t) in sorted(ACTIONS.items())}
     errors = {"400": "falta algo ou a regra não deixa", "401": "token inválido, vencido ou revogado",
-              "403": "fora do escopo do token", "404": "não existe para você", "429": "o limite do dia acabou"}
+              "403": "fora do escopo do token ou conta temporária vencida", "404": "não existe para você", "429": "o limite do dia acabou"}
     for path, ops in doc["paths"].items():
         for method, op in ops.items():
             tag, summary, when = GUIDE.get((method.upper(), path), ("Ler", op.get("summary", ""), ""))

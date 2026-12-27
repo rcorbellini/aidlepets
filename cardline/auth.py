@@ -37,6 +37,9 @@ AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
 CALLBACK = "/api/auth/google/callback"
 COOKIE = "cardline_sessao"
 SESSION_DAYS = 30
+GUEST_DAYS = 30
+GUEST_SESSION_DAYS = 365  # depois dos 30 dias, o cookie ainda permite vincular e excluir
+GUEST_PREFIX = "guest:"  # chave interna única sem @, impossível como e-mail do Google
 
 
 @dataclass(frozen=True)
@@ -48,6 +51,11 @@ class User:
     handle: str | None = None  # aidlepets.com/@handle
     public: bool = True  # perfil público (o padrão): qualquer um com o link vê (só ver)
     photo: bool = False  # a foto (picture) foi enviada no aidlepets, e não é a do Google
+    guest_until: datetime | None = None
+
+    @property
+    def expired(self) -> bool:
+        return self.guest_until is not None and datetime.now().astimezone() >= self.guest_until
 
 
 ANONYMOUS = User(0, "")  # quem abriu um perfil público sem entrar
@@ -93,8 +101,10 @@ def api_action_by(user_id: int) -> bool:
 def _user(row) -> User:
     keys = row.keys()
     photo = row["photo"] if "photo" in keys else None
+    guest = row["email"].startswith(GUEST_PREFIX)
+    until = datetime.fromisoformat(row["created_at"]) + timedelta(days=GUEST_DAYS) if guest else None
     return User(row["id"], row["email"], row["name"], photo or row["picture"], row["handle"] if "handle" in keys else None,
-                bool(row["public"]) if "public" in keys else False, bool(photo))
+                bool(row["public"]) if "public" in keys else False, bool(photo), until)
 
 
 def picture_of(row) -> str | None:
@@ -214,12 +224,38 @@ def upsert_user(con, email: str, name: str | None = None, picture: str | None = 
     return by_email(con, email)
 
 
+def new_guest(con) -> User:
+    key = GUEST_PREFIX + secrets.token_hex(16)
+    now = db.now()
+    with con:
+        con.execute("INSERT INTO users(email, handle, name, created_at, last_seen, public, ranked)"
+                    " VALUES (?, ?, 'Visitante', ?, ?, 0, 0)", (key, "visitante-" + secrets.token_hex(6), now, now))
+    return by_email(con, key)
+
+
+def bind_guest(con, guest: User, info: dict) -> User:
+    """Troca só a identidade. O id continua dono do rancho, dos tokens e das preferências."""
+    if not guest.guest_until:
+        raise PermissionError("A conta já está vinculada. Recarregue a página.")
+    email = info["email"].strip().lower()
+    with con:
+        changed = con.execute(
+            "UPDATE OR IGNORE users SET email = ?, picture = ?, last_login = ?,"
+            " name = CASE WHEN name_edited THEN name ELSE COALESCE(?, name) END WHERE id = ? AND email = ?",
+            (email, info["picture"], db.now(), clean_name(info["name"]), guest.id, guest.email))
+        if not changed.rowcount:
+            raise PermissionError("Este Google já tem uma conta ou o vínculo mudou. Seu jogo foi preservado. "
+                                  "Recarregue e escolha outro Google.")
+        con.execute("DELETE FROM sessions WHERE user_id = ?", (guest.id,))
+    return get_user(con, guest.id)
+
+
 def admin(con, settings: Settings, create: bool = True) -> User | None:
     """O administrador: dono dos dados de antes das contas e quem mexe no catálogo (sets). Sem `admin_email`,
     é o primeiro que entrou."""
     if settings.admin_email:
         return by_email(con, settings.admin_email) or (upsert_user(con, settings.admin_email) if create else None)
-    row = con.execute("SELECT * FROM users ORDER BY id LIMIT 1").fetchone()
+    row = con.execute("SELECT * FROM users WHERE email NOT LIKE ? ORDER BY id LIMIT 1", (GUEST_PREFIX + "%",)).fetchone()
     return _user(row) if row else None
 
 
@@ -417,13 +453,13 @@ def _hash(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 
 
-def new_session(con, user_id: int) -> str:
+def new_session(con, user_id: int, days: int = SESSION_DAYS) -> str:
     token = secrets.token_urlsafe(32)
     now = datetime.now().astimezone()
     with con:
         con.execute("INSERT INTO sessions(token_hash, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)",
                     (_hash(token), user_id, now.isoformat(timespec="seconds"),
-                     (now + timedelta(days=SESSION_DAYS)).isoformat(timespec="seconds")))
+                     (now + timedelta(days=days)).isoformat(timespec="seconds")))
     return token
 
 
@@ -440,7 +476,7 @@ def session_user(con, token: str | None) -> User | None:
     if expires < now:
         end_session(con, token)
         return None
-    if expires - now < timedelta(days=SESSION_DAYS - 1):
+    if not row["email"].startswith(GUEST_PREFIX) and expires - now < timedelta(days=SESSION_DAYS - 1):
         with con:
             con.execute("UPDATE sessions SET expires_at = ? WHERE token_hash = ?",
                         ((now + timedelta(days=SESSION_DAYS)).isoformat(timespec="seconds"), _hash(token)))

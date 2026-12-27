@@ -79,6 +79,7 @@ body { background: transparent; }
 .panel { margin-bottom: 4px; }
 .tilecell .tile { background: transparent; box-shadow: none; }
 .viewbanner { border: 1px solid var(--ink); }
+#guest-banner { margin-bottom: 16px; }
 dialog.dlg {
   border: 1px solid var(--ink); border-radius: 10px; background: var(--panel);
   box-shadow: 0 0 0 2px var(--ink), 0 7px 0 var(--ink);
