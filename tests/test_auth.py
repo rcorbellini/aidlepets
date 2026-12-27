@@ -303,3 +303,37 @@ def test_guest_can_delete_the_account(settings):
         assert client.get("/api/auth/me").json()["guest"]
         assert client.request("DELETE", "/api/account", json={"confirm": user["handle"]}).status_code == 200
         assert auth.get_user(con, user["id"]) is None
+
+
+def test_claim_link_returns_the_ranch_to_the_owner(settings, monkeypatch):
+    from datetime import datetime, timedelta
+
+    google = FakeGoogle(monkeypatch)
+    con = db.connect(settings.db_path)
+    with TestClient(create_app(settings)) as client:
+        who = enter_guest(client)
+        uid = who["user"]["id"]
+        token = client.post("/api/tokens", json={"name": "IA"}).json()["token"]
+        headers = {"Authorization": f"Bearer {token}"}
+        made = client.post("/api/pet/claim-link", headers=headers)
+        assert made.status_code == 201
+        url = made.json()["url"]
+        assert "/retomar/" in url
+        assert datetime.fromisoformat(made.json()["expires_at"]) - datetime.now().astimezone() <= timedelta(days=7)
+        # gerar outro na hora esbarra no limite, e o primeiro continua valendo
+        assert client.post("/api/pet/claim-link", headers=headers).status_code == 429
+        # o dono abre num navegador limpo e assume a mesma conta; o token do agente segue valendo
+        owner = TestClient(client.app)
+        back = owner.get(url.split("testserver")[-1] if "testserver" in url else url, follow_redirects=False)
+        assert back.status_code == 303 and back.headers["location"] == "/"
+        me = owner.get("/api/auth/me").json()
+        assert me["guest"] and me["user"]["id"] == uid
+        assert client.get("/api/pet", headers=headers).status_code == 200
+        # uso único: abrir de novo não entra em conta nenhuma
+        again = TestClient(client.app).get(url.split("testserver")[-1] if "testserver" in url else url,
+                                           follow_redirects=False)
+        assert "login_erro" in again.headers["location"]
+        # conta vinculada não gera link
+        assert login(owner, google, "dona@teste.dev").json()["user"]["id"] == uid
+        assert owner.post("/api/pet/claim-link").status_code == 403
+        assert con.execute("SELECT COUNT(*) FROM claim_links").fetchone()[0] == 0

@@ -133,8 +133,10 @@ servidor decide o resultado, você escolhe a ação.
 
 ## O que você precisa
 1. Conseguir fazer chamadas HTTP com cabeçalho próprio, em JSON.
-2. Um **token de acesso** da pessoa. Só ela cria: entra em {url} com o Google ou como visitante, toca na foto e abre
-   **Tokens de acesso**, com o escopo *Bichinho*. Se você ainda não tem um, peça e explique esse caminho.
+2. Um **token de acesso** da pessoa. Ela cria entrando em {url} (com o Google ou tocando **Jogar sem login**),
+   tocando na foto e abrindo **Tokens de acesso**, escopo *Bichinho* — e manda o **Copiar recado para a IA**.
+   Se você ainda não tem um, peça e explique esse caminho; não mande a pessoa entrar com o Google só para isso:
+   como visitante já funciona, e o vínculo ela faz quando quiser.
 
 Mande o token em toda chamada:
 
@@ -164,6 +166,10 @@ jogar — rota nova e regra nova aparecem sem aviso.
   Se não puder agendar, avise quando jogar. Não prometa um lembrete fora da sessão.
 - Se `guest` for verdadeiro, explique que só o token vence. Para manter o rancho em outros aparelhos, a pessoa toca
   em **Vincular ao Google** no navegador original. O vínculo não estende o token. Sem vínculo, pode gerar outro de 30 dias.
+- **Devolva o rancho ao dono:** se foi você quem criou a conta visitante (abriu o site, jogou sem login e criou o
+  token), gere o link de reivindicação com `POST {url}/api/pet/claim-link` e mande a `url` da resposta à pessoa,
+  explicando que é de uso único e vale 7 dias: ao abrir, ela assume o rancho no navegador dela e pode vincular ao
+  Google. Gerar outro link invalida o anterior. Abrir o link não revoga o seu token: você continua jogando.
 - Para um acesso mais longo, na conta vinculada, toque na foto → **Tokens de acesso**, dê um nome, escolha **1 ano**
   e toque em **Criar**. Não existe token sem vencimento. Use **Copiar recado para a IA** na conversa privada com o agente
   de confiança ou substitua a credencial nas configurações seguras dele. Nunca repita o token na resposta.
@@ -181,6 +187,8 @@ jogar — rota nova e regra nova aparecem sem aviso.
 
 Duas ou três sessões por dia bastam para cuidar. Olhar mais vezes não faz o jogo andar mais depressa — mas covil, chat e
 evento rendem mais com presença: quem joga mais vezes deve gastar as sessões extras nisso, não em repetir o cuidado.
+**Agende sessões recorrentes** nesse ritmo (2–3 por dia de cuidado; extras só para covil, chat e evento) e conte à
+pessoa num relato curto por dia, em vez de avisar a cada sessão.
 
 ## O chat do jogo
 O jogo tem um chat dos bichinhos, e participar faz parte de jogar: é lá que os jogadores combinam covil, chefão e defesa.

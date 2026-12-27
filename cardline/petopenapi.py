@@ -38,6 +38,8 @@ chamada. O token alcança só as rotas abaixo (o resto responde **403**), age s�
 com o uso e, vencido ou revogado, responde **401**. Cada token criado como visitante vale no máximo 30 dias a partir da emissão.
 Peça outro à pessoa quando vencer. Ela pode continuar jogando e criar outro sem vincular a conta.
 O vínculo mantém a validade original. Ele nunca muda de conta: não mande `X-Cardline-Owner`.
+Se foi você quem criou a conta visitante, gere o link de reivindicação (`POST /api/pet/claim-link`) e mande a
+`url` à pessoa: uso único, 7 dias, ela assume o rancho no navegador dela e o seu token continua valendo.
 
 **Opcional, `X-Aidlepets-Agent`:** diz quem joga e põe o ícone ao lado do bichinho na página de entrada, que é pública (só se a
 pessoa quiser). Os valores são `muse`, `dot`, `duet`, `outro` e `script`; fora da lista, a resposta é **400**. Vale enquanto a pessoa
@@ -190,6 +192,10 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
                           "`pet.vinculo`: as quatro barras de 0 a 100 (`bars`: a Confiança, o Afeto, o Respeito e a Autonomia, dos "
                           "últimos `window_days` dias), a Lealdade (`loyalty`, o valor e a palavra), os Costumes que já têm nome "
                           "(`habits`) e o quanto o Vínculo mexe na teimosia agora (`stubborn_shift`, de −0,25 a +0,35)."),
+    ("POST", "/api/pet/claim-link"): ("Ler", "Gerar o link de reivindicação do rancho",
+                                      "Só conta visitante: devolve `url` (uso único, 7 dias) e `expires_at`. Mande a url à "
+                                      "pessoa para ela assumir o rancho no navegador dela; gerar outro invalida o anterior "
+                                      "e abrir o link não revoga o seu token."),
     ("GET", "/api/pet/openapi"): ("Ler", "Este contrato", "Leia quando `info.version` mudar: rota, ação ou campo novo."),
     ("GET", "/api/pet/manual"): ("Ler", "O manual do jogador",
                                  "As regras de cada sistema, com os números de agora (o mesmo texto da página, em Mais → Manual). "

@@ -40,6 +40,7 @@ SESSION_DAYS = 30
 GUEST_TOKEN_DAYS = 30
 GUEST_SESSION_DAYS = 365  # o visitante depende deste navegador para voltar ao rancho
 GUEST_PREFIX = "guest:"  # chave interna única sem @, impossível como e-mail do Google
+CLAIM_DAYS = 7  # o link de reivindicação: o agente devolve o rancho ao dono, que assume no navegador dele
 
 
 @dataclass(frozen=True)
@@ -493,6 +494,51 @@ def end_session(con, token: str | None) -> None:
     if token:
         with con:
             con.execute("DELETE FROM sessions WHERE token_hash = ?", (_hash(token),))
+
+
+# --- link de reivindicação ------------------------------------------------------------------------
+# O agente que criou a conta visitante (jogar sem login) gera um link único e manda à pessoa: ao abrir,
+# ela assume o rancho no navegador dela. Uso único, validade curta, só o hash no banco (como sessão e
+# token). Gerar outro invalida o anterior; abrir não revoga token nem sessão de ninguém.
+
+
+def new_claim_link(con, user: User) -> tuple[str, datetime]:
+    """Cria o link de reivindicação da conta visitante e devolve o segredo (só nesta resposta) e o vencimento."""
+    if not user.guest:
+        raise PermissionError("Só conta visitante tem link de reivindicação: a vinculada já é da pessoa.")
+    secret = secrets.token_urlsafe(32)
+    now = datetime.now().astimezone()
+    expires = now + timedelta(days=CLAIM_DAYS)
+    with con:
+        con.execute("DELETE FROM claim_links WHERE user_id = ?", (user.id,))
+        con.execute("INSERT INTO claim_links(token_hash, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)",
+                    (_hash(secret), user.id, now.isoformat(timespec="seconds"),
+                     expires.isoformat(timespec="seconds")))
+    return secret, expires
+
+
+def claim_link_age(con, user_id: int) -> float | None:
+    """Segundos desde o link atual foi gerado (para o limite de geração), ou nada se não há link."""
+    row = con.execute("SELECT created_at FROM claim_links WHERE user_id = ?", (user_id,)).fetchone()
+    if row is None:
+        return None
+    return (datetime.now().astimezone() - datetime.fromisoformat(row["created_at"])).total_seconds()
+
+
+def redeem_claim_link(con, secret: str) -> User | None:
+    """Troca o segredo pelo dono do rancho, uma vez só: o link morre no uso, vencido ou não."""
+    if not secret:
+        return None
+    row = con.execute("SELECT c.expires_at, u.* FROM claim_links c JOIN users u ON u.id = c.user_id"
+                      " WHERE c.token_hash = ?", (_hash(secret),)).fetchone()
+    if row is None:
+        return None
+    with con:
+        con.execute("DELETE FROM claim_links WHERE token_hash = ?", (_hash(secret),))
+    if datetime.fromisoformat(row["expires_at"]) <= datetime.now().astimezone():
+        return None
+    user = _user(row)
+    return user if user.guest else None
 
 
 # --- tokens de acesso -----------------------------------------------------------------------------

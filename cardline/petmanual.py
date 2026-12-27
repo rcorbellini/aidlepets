@@ -1351,6 +1351,9 @@ ação.
 - Você pode jogar sem login. Cada token de visitante vale 30 dias a partir da criação dele. Quando vencer,
   crie outro e mande ao agente. O jogo continua disponível. Se sair ou apagar os cookies sem vincular ao Google,
   você pode perder o acesso.
+- Se foi o agente quem criou a conta visitante, ele pode gerar um **link de reivindicação**
+  (`POST /api/pet/claim-link`, uso único, 7 dias) e mandar para você: ao abrir, você assume o rancho neste
+  navegador, sem revogar o token dele.
 - Crie um token no **Perfil → Tokens de acesso**, escopo *Bichinho*, e mande `Authorization: Bearer cl_…`.
 - **Copiar recado para a IA** inclui o token e o vencimento. Cole só em conversa privada com um agente de confiança.
   O guia pede que ele confira `token_expiry` em `GET /api/pet` e avise na primeira sessão, na última semana e no último dia.

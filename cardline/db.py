@@ -10,7 +10,7 @@ from pathlib import Path
 
 from . import dbhealth
 
-SCHEMA_VERSION = 101
+SCHEMA_VERSION = 102
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS sets (
@@ -342,6 +342,13 @@ CREATE TABLE IF NOT EXISTS api_tokens (  -- os tokens de acesso que a pessoa cri
     agent      TEXT                    -- quem joga com ele (auth.AGENTS), para o ícone da entrada; NULL: ninguém disse; 'oculto': não mostrar
 );
 CREATE INDEX IF NOT EXISTS api_tokens_user ON api_tokens(user_id);
+
+CREATE TABLE IF NOT EXISTS claim_links (  -- o link único para o dono assumir a conta visitante (auth.new_claim_link)
+    token_hash TEXT PRIMARY KEY,   -- sha256 do segredo do link: o banco não guarda o link em si
+    user_id    INTEGER NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,  -- um link vivo por conta: gerar outro apaga o anterior
+    created_at TEXT NOT NULL,
+    expires_at TEXT NOT NULL       -- uso único e validade curta: abriu ou venceu, acabou
+);
 
 CREATE TABLE IF NOT EXISTS shares (  -- quem pode ver os dados de quem (só ver)
     owner_id   INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -1205,6 +1212,7 @@ MIGRATIONS = {
     99: lambda con: _add_column(con, "pet_gear", "arm", "TEXT"),  # as armas (petarms): o que cada uma sorteou
     100: _trim_catalog,  # os índices de tempo e da chave estrangeira nascem pelo SCHEMA
     101: lambda con: None,  # o Torneio dos Trios (pet_trios, pet_trio_teams, pet_trio_matches) nasce pelo SCHEMA
+    102: lambda con: None,  # o link de reivindicação (claim_links nasce pelo SCHEMA)
 }
 OWNED = ("runs", "collection", "sealed", "jobs", "lists", "storages")  # tabelas com dono (user_id)
 

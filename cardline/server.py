@@ -698,6 +698,33 @@ def create_app(settings: Settings) -> FastAPI:
                                       "days_left": max(0, math.ceil(remaining / timedelta(days=1)))}
         return screen
 
+    claim_starts = deque()  # geração de link de reivindicação: limite por processo, como a criação de visitante
+    claim_lock = threading.Lock()
+
+    @app.post("/api/pet/claim-link", status_code=201)
+    def pet_claim_link(request: Request):
+        """O link único para o dono assumir a conta visitante no navegador dele (uso único, 7 dias).
+
+        Quem gera é o agente com o token da conta visitante; gerar outro invalida o anterior. Abrir o link
+        não revoga este token: o agente continua jogando."""
+        who = viewer().user
+        if not who.guest:
+            raise HTTPException(403, "Só conta visitante tem link de reivindicação: a vinculada já é da pessoa.")
+        c = con()
+        age = auth.claim_link_age(c, who.id)
+        if age is not None and age < 60:
+            raise HTTPException(429, "Um link acabou de ser gerado. Espere um minuto para gerar outro.")
+        with claim_lock:
+            now = time.monotonic()
+            while claim_starts and claim_starts[0] <= now - 60:
+                claim_starts.popleft()
+            if len(claim_starts) >= 60:
+                raise HTTPException(429, "Muitos links agora. Tente de novo em um minuto.")
+            claim_starts.append(now)
+        secret, expires = auth.new_claim_link(c, who)
+        base = (settings.public_url or str(request.base_url)).rstrip("/")
+        return {"url": f"{base}/retomar/{secret}", "expires_at": expires.isoformat(timespec="seconds")}
+
     @app.get(petopenapi.PATH)
     def pet_openapi():
         """O contrato das automações do bichinho (OpenAPI 3.1): as rotas que o token do escopo alcança, o que cada uma
@@ -1420,6 +1447,26 @@ def create_app(settings: Settings) -> FastAPI:
         user = auth.new_guest(c)
         days = auth.GUEST_SESSION_DAYS
         return with_session(JSONResponse({"ok": True}), auth.new_session(c, user.id, days), request, days)
+
+    @app.get("/retomar/{secret}")
+    def claim_link(secret: str, request: Request):
+        """O dono abre o link que o agente mandou e assume a conta visitante neste navegador.
+
+        Uso único: o link morre ao abrir, vencido ou não. Não revoga token nem sessão de ninguém; quem já
+        entrou com outra conta não troca de conta por engano — o link não é consumido nesse caso."""
+        c = con()
+        current = auth.session_user(c, request.cookies.get(auth.COOKIE))
+        row = c.execute("SELECT user_id FROM claim_links WHERE token_hash = ?",
+                        (auth._hash(secret),)).fetchone() if secret else None
+        if current is not None and (row is None or row["user_id"] != current.id):
+            problem = "Você já entrou com outra conta neste navegador. Saia dela e abra o link de novo."
+            return RedirectResponse("/?" + urllib.parse.urlencode({"login_erro": problem}), 303)
+        user = auth.redeem_claim_link(c, secret)
+        if user is None:
+            problem = "Este link de reivindicação não vale mais. Peça outro ao seu agente."
+            return RedirectResponse("/?" + urllib.parse.urlencode({"login_erro": problem}), 303)
+        days = auth.GUEST_SESSION_DAYS
+        return with_session(RedirectResponse("/", 303), auth.new_session(c, user.id, days), request, days)
 
     @app.get("/api/auth/me")
     def auth_me(request: Request):

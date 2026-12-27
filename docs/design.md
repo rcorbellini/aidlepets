@@ -1566,3 +1566,12 @@ Ao criar um token, o visitante vê apenas a validade de 30 dias e a orientação
 O modelo da entrada não contém credencial. Ao criar um token no perfil, **Copiar recado para a IA**
 preenche uma cópia privada com o valor e o vencimento. O aviso ao lado explica onde é seguro colar.
 O botão de copiar só o token continua disponível para quem configura a credencial separadamente.
+
+### Link de reivindicação
+
+Quem cria a conta visitante pode ser o agente (abriu o site, jogou sem login, criou o token): sem
+link, o rancho fica preso ao navegador dele. `POST /api/pet/claim-link` (só conta visitante) gera
+`/retomar/<segredo>`, uso único e 7 dias, guardado só como hash; gerar outro invalida o anterior.
+Ao abrir, a pessoa assume a conta visitante no navegador dela (sessão de 365 dias) e cai no jogo,
+com a faixa de vincular ao Google. Abrir não revoga token nem sessão: o agente continua jogando.
+Quem já entrou com outra conta não troca por engano — o link não é consumido nesse caso.
