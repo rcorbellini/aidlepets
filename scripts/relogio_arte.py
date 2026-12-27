@@ -203,6 +203,7 @@ def bake_icons(page: Page) -> None:
         save(button(icon, LOW, True), ASSETS / "ui" / f"btn-{file}-down.png", 32)
         if file == "events":  # com um evento de agora, o botão acende
             save(button(icon, FILL, False), ASSETS / "ui" / "btn-events-live.png", 32)
+    Image.new("RGBA", (16, 16)).save(ASSETS / "ui" / "nada.png")  # o lugar de imagem que ainda não tem o que mostrar
 
 
 def bake_icon() -> None:
