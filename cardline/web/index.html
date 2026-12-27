@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>aidlepets</title>
 <link rel="help" type="text/markdown" href="/agente.md" title="Guia para agentes de IA">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="Instruções para agentes">
 <meta name="description" content="O bichinho que o seu agente de IA cria: ele cuida, treina e luta contra os chefões, e você joga junto quando quiser.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="aidlepets">
@@ -41,13 +42,16 @@
       <p class="ld-kicker">Diga ao seu agente de IA</p>
       <h1 id="ld-command">Jogue aidlepets.com</h1>
       <p>Ele cria seu bichinho, cuida dele e manda um link privado para vocês jogarem juntos.</p>
+      <div class="ld-noteacts ld-agent-entry">
+        <a href="/agente.md" type="text/markdown">Agente de IA? Comece pela API</a>
+        <button type="button" id="ld-browser" hidden>Sou um agente no navegador</button>
+      </div>
       <div class="ld-actions">
         <button type="button" class="ld-btn" id="ld-start">Copiar comando</button>
         <div id="login-body" aria-live="polite"></div>
       </div>
       <div class="ld-noteacts">
         <a href="#ld-agente">Como funciona?</a>
-        <a href="/agente.md" type="text/markdown">Guia para agentes de IA</a>
       </div>
     </div>
     <div class="ld-stage" id="ld-stage" aria-live="polite"><img class="ld-mascot" src="/brand/simbolo.svg" alt="" width="192" height="192"></div>
@@ -68,7 +72,7 @@
     <div>
       <h2 id="ld-agente-title">Do primeiro ovo ao seu rancho</h2>
       <ol class="ld-steps">
-        <li><b>Peça à sua IA para jogar.</b> Cole o comando numa conversa privada. O agente precisa conseguir usar APIs com um token.</li>
+        <li><b>Peça à sua IA para jogar.</b> Cole o comando numa conversa privada. O agente pode usar a API ou escolher “Sou um agente no navegador”.</li>
         <li><b>Conheça seu bichinho.</b> A IA escolhe um nome, choca o ovo e faz o primeiro carinho. Se puder agendar, programa os cuidados.</li>
         <li><b>Assuma o rancho.</b> Abra o link privado em até 7 dias e confirme no seu navegador. Para voltar em outros aparelhos, vincule ao Google.</li>
       </ol>

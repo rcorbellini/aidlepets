@@ -51,7 +51,7 @@ const landing = (() => {
     document.querySelectorAll('[data-origin]').forEach(el => { el.textContent = location.origin; });
     $('#ld-start').onclick = async ev => {
       const button = ev.currentTarget;
-      const command = `Jogue aidlepets.com. Leia ${location.origin}/agente.md, crie meu bichinho, programe os cuidados se puder e me envie o link privado para assumir o rancho.`;
+      const command = `Jogue aidlepets.com. Leia ${location.origin}/agente.md e use a API. Crie meu bichinho, dê o primeiro carinho, programe dois cuidados diários se puder e me envie o link privado para assumir o rancho.`;
       const copied = await copyText(command);
       button.textContent = copied ? 'Comando copiado' : 'Selecione o comando acima';
       setTimeout(() => { button.textContent = 'Copiar comando'; }, 3000);

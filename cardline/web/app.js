@@ -57,7 +57,7 @@ async function api(path, opts = {}) {
   const r = await fetch(path, opts);
   const body = await r.json().catch(() => null);
   if (!r.ok) {
-    if (r.status === 401 && !own && !(PROFILE && !S.me)) showLogin();  // a sessão venceu ou foi encerrada em outra aba
+    if (r.status === 401 && opts.credentials !== 'omit' && !own && !(PROFILE && !S.me)) showLogin();  // a sessão venceu ou foi encerrada em outra aba
     const d = body?.detail;
     const err = new Error(typeof d === 'string' ? d : d?.message || r.statusText);
     err.detail = d;
@@ -21119,6 +21119,8 @@ function showLogin(who) {  // sem sessão: a página vira a tela de entrada
   landing.start();
 }
 function renderLogin() {
+  $('#ld-browser').hidden = !login.guests || login.binding;
+  $('#ld-browser').onclick = browserAgent;
   const box = $('#login-body'), l = login.info;
   const guest = login.guests ? '<button type="button" class="guest-start" data-login="guest">Jogar sem login</button>'
     : login.binding ? '<a class="ld-second" href="/">Voltar ao jogo</a>' : '';
@@ -21185,6 +21187,97 @@ $('#login').addEventListener('click', async ev => {
   if (b.dataset.login === 'copy' && await copyText(login.info.user_code)) b.textContent = 'Copiado';
 });
 
+function deliveryResult(box, data) {
+  box.innerHTML = `<p>Envie o link completo só à pessoa que vai assumir o rancho. Não abra o link.
+    Vale uma vez, até ${dt(data.claim_expires_at)}.</p>
+    <input readonly aria-label="Link privado" value="${esc(data.claim_url)}">
+    <button class="btn" type="button">Copiar link privado</button>`;
+  const button = box.querySelector('button');
+  button.onclick = async () => {
+    if (await copyText(data.claim_url)) button.textContent = 'Link copiado';
+    else box.querySelector('input').select();
+  };
+}
+
+function offerRanch() {
+  const dlg = $('#dlg'), box = $('#dlgbody');
+  box.innerHTML = `<div class="editcard delivery">
+    <button class="iconbtn close" type="button" data-close aria-label="Fechar">✕</button>
+    <h2>Entregar rancho</h2>
+    <p>Quem confirmar o link assume esta conta e desconecta este navegador. Os tokens de jogo continuam válidos.</p>
+    <p>O link vale 7 dias. Gerar outro ou vincular ao Google invalida o anterior.</p>
+    <button class="btn" id="make-link">Gerar link privado</button>
+    <p role="alert"></p></div>`;
+  dlg.showModal();
+  const panel = box.firstElementChild, button = $('#make-link');
+  dlg.addEventListener('close', () => panel.remove(), { once: true });
+  button.onclick = async () => {
+    button.disabled = true;
+    try {
+      const data = await api('/api/auth/claim-link', { method: 'POST', headers: { 'X-Aidlepets-Claim': '1' } });
+      panel.innerHTML = `<button class="iconbtn close" type="button" data-close aria-label="Fechar">✕</button>
+        <h2>Link privado</h2><div class="delivery"></div>`;
+      deliveryResult(panel.querySelector('.delivery'), data);
+    } catch (e) {
+      panel.querySelector('[role=alert]').textContent = e.message;
+      button.disabled = false;
+    }
+  };
+}
+
+function browserAgent() {
+  showNotice(`<h2 class="noticetitle">Novo rancho para entregar</h2>
+    <p>Se puder fazer chamadas HTTP, use o <a href="/agente.md">guia da API</a>.
+    Já tem um bichinho? Volte à sessão dele para evitar outro rancho.</p>
+    <form class="delivery"><label for="agent-name">Nome do bichinho</label>
+      <input id="agent-name" required maxlength="16" value="Pipoca">
+      <button class="btn">Criar e dar carinho</button></form>
+    <p id="agent-status" role="alert"></p><a href="/">Voltar ao início</a>`);
+  const form = $('#notice-body form'), button = form.querySelector('button');
+  form.onsubmit = async ev => {
+    ev.preventDefault();
+    const name = $('#agent-name').value.trim();
+    if (button.disabled) return;
+    if (!name) { $('#agent-status').textContent = 'Escolha um nome para o bichinho.'; return; }
+    button.disabled = true;
+    let data;
+    try {
+      data = await api('/api/auth/agent', { method: 'POST', headers: { 'X-Aidlepets-Guest': '1' } });
+    } catch (e) {
+      $('#agent-status').textContent = e.message;
+      button.disabled = !e.status;
+      return;
+    }
+    // O link fica disponível mesmo se o nascimento ou o cuidado falhar. Nada vai para o armazenamento local.
+    showNotice(`<h2 class="noticetitle">Entregue o rancho</h2>
+      <p id="first-care">Chocando o ovo…</p><div class="delivery" id="agent-link"></div>
+      <p>Avise que o token vence em 30 dias (${dt(data.expires_at)}). Para usar um de 1 ano,
+      vincule ao Google e gere outro em Perfil → Tokens de acesso.</p>
+      <p>Avise de novo quando faltarem 7 dias e 1 dia. Se puder agendar, siga o <a href="/agente.md" target="_blank" rel="noopener">guia da API</a>
+      para cuidar duas vezes por dia. Confirme os horários ou explique o que faltou.</p>
+      <button class="linkbtn" id="agent-token">Copiar token para armazenamento seguro</button>
+      <p>Nunca envie o token na conversa. Só é possível copiá-lo nesta etapa.</p><a href="/">Concluir</a>`);
+    deliveryResult($('#agent-link'), data);
+    $('#agent-token').onclick = async ev => {
+      if (await copyText(data.token)) ev.target.textContent = 'Token copiado';
+    };
+    const status = $('#first-care');
+    const play = (path, body) => {
+      const opts = json(body);
+      opts.headers.Authorization = 'Bearer ' + data.token;
+      return api(path, { ...opts, credentials: 'omit' });
+    };
+    try {
+      const born = await play('/api/pet', { name });
+      status.textContent = born.pet.name + ' nasceu.';
+      await play('/api/pet/act', { action: 'carinho', arg: 'cafune' });
+      status.textContent = born.pet.name + ' nasceu e recebeu o primeiro carinho.';
+    } catch (e) {
+      status.textContent = 'Cuidado inicial incompleto. ' + e.message + ' Entregue este link mesmo assim.';
+    }
+  };
+}
+
 function guestNotice(who) {
   const bind = who.web ? '<a class="btn small" href="/api/auth/google">Vincular ao Google</a>'
     : '<button class="btn small" id="guest-bind">Vincular ao Google</button>';
@@ -21192,7 +21285,9 @@ function guestNotice(who) {
   const banner = $('#guest-banner');
   banner.hidden = false;
   banner.innerHTML = `<div class="vbtext"><b>Conta temporária sem vínculo.</b> Se sair ou apagar os cookies, você pode perder o acesso.
-    Vincule ao Google para poder voltar em outro aparelho.${error}</div>${bind}`;
+    Vincule ao Google para poder voltar em outro aparelho.${error}</div>${bind}
+    <button class="btn ghost small" id="guest-deliver">Entregar rancho</button>`;
+  $('#guest-deliver').onclick = offerRanch;
   if (!who.web) $('#guest-bind').onclick = () => { showLogin(who); if (who.google) loginStart(); };
 }
 
@@ -21745,7 +21840,7 @@ function claimRanch() {
   }
   showNotice(`<h2 class="noticetitle">O rancho está pronto</h2>
     <p>Confirme neste navegador para entrar sem login. O link só funciona uma vez.</p>
-    <p>A IA continua jogando. Você pode revogar o token no perfil ou vincular sua conta ao Google para voltar em outros aparelhos.</p>
+    <p>O navegador anterior será desconectado. Revise os tokens no perfil e revogue os que não reconhecer. Vincule ao Google para voltar em outros aparelhos.</p>
     <button class="btn" id="claim-ranch">Assumir meu bichinho</button>
     <p class="error" id="claim-error" role="alert" hidden></p>${cancel}`);
   $('#claim-ranch').onclick = async ev => {

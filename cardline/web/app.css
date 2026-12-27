@@ -599,6 +599,9 @@ svg .tick.down { fill: var(--down); }
 .sitefoot { text-align: center; margin: 40px 0 24px; overflow-wrap: anywhere; }
 #login-body, #notice-body { display: grid; gap: 14px; justify-items: center; width: 100%; margin-top: 10px; }
 #login-body p, #notice-body p { margin: 0; }
+.delivery { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; width: 100%; min-width: 0; }
+.delivery input { min-width: 0; width: 100%; }
+#notice-body, #notice-body > * { min-width: 0; max-width: 100%; }
 #login-body code { background: var(--panel-2); padding: 1px 6px; border-radius: 6px; }
 .googlebtn { height: 44px; padding: 0 20px; gap: 10px; font-size: 15px; background: #fff; color: #1f1f1f; border: 1px solid #747775; }
 .googlebtn:disabled { opacity: .6; cursor: default; }

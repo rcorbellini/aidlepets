@@ -219,3 +219,14 @@ def test_an_old_bank_gains_the_agent_column(tmp_path):
     con = db.connect(path)
     assert con.execute("PRAGMA user_version").fetchone()[0] == db.SCHEMA_VERSION >= 98
     assert auth.tokens(con, user.id)[0]["agent"] is None
+
+
+def test_browser_agent_finds_the_api_before_guest_play(site):
+    client, *_ = site
+    home = client.get("/")
+    assert "/llms.txt" in home.headers["link"]
+    assert home.text.index("Comece pela API") < home.text.index("Sou um agente no navegador") < home.text.index("login-body")
+    index = client.get("/llms.txt")
+    assert index.headers["content-type"].startswith("text/plain")
+    assert "/agente.md" in index.text and client.get("/agente.md").text in index.text
+    assert all(step in index.text for step in ("Entregar rancho", "minijogos", "duas sessões diárias", "claim_url"))
