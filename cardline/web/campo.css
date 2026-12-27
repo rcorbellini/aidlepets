@@ -816,7 +816,7 @@ dialog.dlg.petxmasdlg { width: min(900px, calc(100vw - 24px)); background: repea
    A hora continua no eixo da cena mesmo com saldos de tamanhos diferentes. */
 .petoval #pet-hud { inset: 7px 7px auto; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 5px; }
 .petovalleft, .petovalright { display: grid; gap: 5px; min-width: 0; max-width: 100%; justify-items: start; }
-.petovalright { grid-column: 3; grid-row: 1; justify-self: end; justify-items: end; }
+.petovalright { width: 100%; grid-template-columns: minmax(0, 1fr); grid-column: 3; grid-row: 1; justify-self: end; justify-items: end; }
 .petoval #pet-clock { grid-area: 1 / 2; min-width: 51px; text-align: center; background: #09141bc9; border-color: transparent; box-shadow: none; }
 .petoval .pethudchip, .petoval .petchatline.pettallsay {
   box-sizing: border-box; max-width: 100%; height: 24px; padding: 0 7px; border: 1px solid #fff3da25; border-radius: 8px;
@@ -831,7 +831,9 @@ dialog.dlg.petxmasdlg { width: min(900px, calc(100vw - 24px)); background: repea
 .petoval :is(.petturn, .petweather) { height: 25px; padding-inline: 6px; gap: 4px; }
 .petoval :is(.petturn, .petweather) > svg { width: 16px; height: 16px; shape-rendering: crispEdges; }
 .petoval :is(.petturn, .petweather) > :last-child { width: 22px; border-left: 1px solid #fff3da30; padding-left: 4px; }
-.petoval .petwallet { display: flex; max-width: 100%; }
+.petoval .petwallet { display: flex; flex-wrap: wrap; justify-content: end; max-width: 100%; row-gap: 4px; }
+.petoval #pet-hud .petwallet button { padding-inline: 4px; gap: 3px; }
+.petoval .petwallet .petico { width: 13px; flex: none; }
 .petwallet .pethudchip:first-child { border-radius: 8px 0 0 8px; border-right: 0; }
 .petwallet .pethudchip:last-child { border-radius: 0 8px 8px 0; border-left: 0; }
 .petwallet .pethudchip:last-child::before { content: ""; position: absolute; left: 0; height: 12px; border-left: 1px solid #fff3da40; }
@@ -893,6 +895,7 @@ dialog.dlg.petxmasdlg { width: min(900px, calc(100vw - 24px)); background: repea
 .pettallwide #pet-age { height: 18px; }
 .petoval .pethudlow, .petoval .petovalwave:empty { display: none; }
 .petoval .petovalwave { overflow: hidden; white-space: nowrap; gap: 0; }
+.petoval .petovalwave:has(.petwavecount) { height: auto; min-height: 24px; flex-wrap: wrap; justify-content: start; }
 .petoval .pethuntcount { margin-right: 3px; }
 .petoval .pethuntcount.down { color: #ffabab; }
 .petoval [data-sky] .petico { color: #acd9ff; }

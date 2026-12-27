@@ -9917,7 +9917,7 @@ function petHud2(text, monsters, limit, level) {  // a linha da defesa na cena e
   const wave = $('.petovalwave');
   if (wave) {
     const lv = level ?? S.pet?.pet?.scene.defense?.level;
-    patch(wave, lv == null ? esc(text) : `<b>Leva ${nint(lv)}</b>${count}`);
+    patch(wave, lv == null ? esc(text) : `<b>Leva ${nint(lv)}</b>${count ? `<span class="petwavecount">${count}</span>` : ''}`);
     if (wave.title !== text) wave.title = text;
   }
   for (const el of document.querySelectorAll('#pet-hud2, .pethud2')) patch(el, (count ? count + ' · ' : '') + esc(text));
@@ -13103,6 +13103,8 @@ function petSkyChip(kind, key, label, lines) {
     (!up && !down ? '<path fill="#ddd" d="M3 8h12v2H3z"/>' : '') + '</g></svg>';
   return `<button type="button" class="pethudchip pet${kind}" data-sky="${esc(key)}" data-pet-detail="${kind}" aria-label="${esc(label)} · ${status}" aria-expanded="false" aria-controls="pet-detail">${petIcon(key, PET_SKY_ICONS[key])}${arrows}</button>`;
 }
+// Dois saldos na mesma linha. A descrição acessível conserva a quantidade exata.
+const petBalance = new Intl.NumberFormat('pt-BR', { notation: 'compact', maximumFractionDigits: 0 });
 function petOvalHud(p) {
   const e = p.scene.effects, w = p.scene.weather, dust = p.resources.find(r => r.key === 'po')?.n || 0;
   return `<span class="petovalleft"><button type="button" class="pethudchip petovalwave num" data-pet-detail="wave" aria-expanded="false" aria-controls="pet-detail"></button>
@@ -13110,8 +13112,8 @@ function petOvalHud(p) {
     ${petSkyChip('weather', w.key, w.label, e.weather)}</span>
     <span class="pethudchip num" id="pet-clock"></span>
     <span class="petovalright"><span class="petwallet">
-      <button type="button" class="pethudchip num" data-pet-shop aria-label="Feira · ${plural(p.coins, 'moeda', 'moedas')}">${petIcon('moeda')}${nbig(p.coins)}</button>
-      <button type="button" class="pethudchip num" data-pet-stall="ferreiro" aria-label="Ferreiro · ${nint(dust)} de pó de forja">${petIcon('po')}${nbig(dust)}</button>
+      <button type="button" class="pethudchip num" data-pet-shop aria-label="Feira · ${plural(p.coins, 'moeda', 'moedas')}">${petIcon('moeda')}${petBalance.format(p.coins)}</button>
+      <button type="button" class="pethudchip num" data-pet-stall="ferreiro" aria-label="Ferreiro · ${nint(dust)} de pó de forja">${petIcon('po')}${petBalance.format(dust)}</button>
     </span><button type="button" class="pethudchip petchestcount num" data-pet-chest aria-label="Baú · ${p.chest} de ${p.chest_cap} espaços ocupados">${petChestImg(petChestOf(p.chest_cap), 19)}${p.chest}/${p.chest_cap}</button>
     ${petGoalsChip(p)}</span>${petRuptureSceneHud(p)}`;
 }
