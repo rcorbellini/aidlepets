@@ -2555,6 +2555,7 @@ function petFit(cv, H = 108, trip = false, crop = false) {  // a cena ocupa a la
   return { W, zoom };
 }
 // a noite do jogo (20/12/2026: ela pesa nos eixos, `petlean.is_night`): das 19h às 6h no horário do jogo (UTC-3), para todos
+const petSceneClock = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' });
 const petNight = () => { const h = (new Date().getUTCHours() + 21) % 24; return h >= 19 || h < 6; };
 const petMidY = () => PET_H > 108 ? 150 : 66;  // o meio do chão: a plataforma e o centro da sobrevivência (na cena em pé, entre o pé do fundo e o de baixo)
 const PET_FLOOR = {  // onde os pés podem pisar (a linha de cima do desenho fica 24 acima); na sala da expedição, só a faixa dela (`zone`)
@@ -9915,11 +9916,17 @@ function petDefenseDraw(c, W, t, things) {  // a rodada na cena: a entrada, a ca
     const mine = d.team.findIndex(f => f.mine), score = rp.post_stats?.[mine]?.apoio;
     if (score > 0) text += ` · ${nint(score)} de apoio`;
   }
-  petHud2(petBannerText() || help?.text || text, over ? rp.leaks : monsters, hunt ? (over ? rp.survivor_limit : status?.[2]) : null);
+  petHud2(petBannerText() || help?.text || text, over ? rp.leaks : monsters, hunt ? (over ? rp.survivor_limit : status?.[2]) : null, lv);
 }
-function petHud2(text, monsters, limit) {  // a linha da defesa na cena e no cartão ao lado, no computador
-  const count = limit == null ? '' : `<span class="pethuntcount${monsters > limit ? ' down' : ''}" title="Monstros vivos / limite">${nint(monsters)}/${nint(limit)}</span> vivos · `;
-  for (const el of document.querySelectorAll('#pet-hud2, .pethud2')) patch(el, count + esc(text));
+function petHud2(text, monsters, limit, level) {  // a linha da defesa na cena e no cartão ao lado, no computador
+  const count = limit == null ? '' : `<span class="pethuntcount${monsters > limit ? ' down' : ''}" title="Monstros vivos / limite">${nint(monsters)}/${nint(limit)}</span> vivos`;
+  const wave = $('.petovalwave');
+  if (wave) {
+    const lv = level ?? S.pet?.pet?.scene.defense?.level;
+    patch(wave, lv == null ? esc(text) : `<b>Leva ${nint(lv)}</b>${count ? `<span class="petwavecount">${count}</span>` : ''}`);
+    if (wave.title !== text) wave.title = text;
+  }
+  for (const el of document.querySelectorAll('#pet-hud2, .pethud2')) patch(el, (count ? count + ' · ' : '') + esc(text));
 }
 function petWallWhy(w, name) {  // o porquê do muro, da última tentativa do nível da conta (11/12/2026, a sugestão #57)
   if (w.survival && !w.lives_max) return `Na última tentativa, no fim da rodada ninguém do time estava acordado na sala (dormiu ou saiu). A sala tenta de novo quando muda quem está nela ou a cada ${nint(w.retry)} rodadas.`;
@@ -10229,7 +10236,7 @@ function petDraw() {  // um quadro da cena: o chão, as coisas e os bichinhos, d
   const dark = (petNight() ? .34 : 0) + (s.dark || 0) + wdark, lamps = [];  // o escuro da cena (a noite, o lugar e o tempo) e a luz de cada bichinho
   const lamp = Math.min(1, (petNight() ? 1 : 0) + ((s.dark || 0) + wdark) * PET_LAMP_DAY) * petLampFloor(s);  // a força da luz dele: de noite e no lugar escuro, menos no chão claro
   const visibleActors = [];  // o seu e quem está no posto (os ajudantes também, 03/12/2026): a copa fica translúcida se passar na frente deles
-  const clock = $('#pet-clock'), now = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  const clock = $('#pet-clock'), now = petSceneClock.format(new Date());
   if (clock && clock.textContent !== now) clock.textContent = now;
   if (!p) {  // o ovo, balançando no rancho
     const egg = petEgg(d), [x, y] = PET_NEST;
@@ -13079,6 +13086,98 @@ function petHeadHtml(d) {
     ${p.arena ? `<span class="kindchip" title="${esc(`${plural(p.arena.trophies, 'troféu', 'troféus')} da Arena da conta`)}">${p.arena.holder ? 'Campeão da Arena' : plural(p.arena.trophies, 'troféu da Arena', 'troféus da Arena')}</span>` : ''}
     ${p.trophies ? `<span class="kindchip">${plural(p.trophies, 'troféu', 'troféus')}</span>` : ''}</div>`;
 }
+// Na fase, as duas bordas acompanham o campo de luta. Os detalhes só aparecem ao toque.
+const PET_SKY_ICONS = {
+  dia: ['....#....','.#.....#.','...###...','..#####..','#.#####.#','..#####..','...###...','.#.....#.','....#....'],
+  noite: PET_ICONS.dormir,
+  sol: ['....#....','.#.....#.','...###...','..#...#..','#.#...#.#','..#...#..','...###...','.#.....#.','....#....'],
+  calor: ['...#.....','...##....','..####.#.','..######.','#.######.','####.####','###...###','.##...##.','..#####..'],
+  nublado: ['...###...','..#####..','.#######.','#########','.#######.'],
+  chuva: ['...###...','..#####..','.#######.','#########','.........','..#..#..#','.#..#..#.','#..#..#..'],
+  tempestade: ['....####','...####.','..####..','.####...','#######.','...###..','..###...','.##.....','#.......'],
+  neve: ['.#..#..#.','#.#.#.#.#','.#.###.#.','..#####..','#########','..#####..','.#.###.#.','#.#.#.#.#','.#..#..#.'],
+  vento: ['....##...','.....#...','######...','.......##','#########','.........','######...','.....#...','....##...'],
+  nevoa: ['####..###','.........','..#####..','.........','###..####','.........','.######..'],
+};
+function petSkyChip(kind, key, label, lines) {
+  const up = lines.some(x => x.sign > 0), down = lines.some(x => x.sign < 0);
+  const status = up && down ? 'vantagens e desvantagens' : up ? 'vantagens' : down ? 'desvantagens' : 'neutro';
+  const offset = up === down ? 0 : up ? 4 : -4;
+  const arrows = `<svg aria-hidden="true" viewBox="0 0 18 18"><g transform="translate(${offset} 0)">` +
+    (up ? '<path fill="#6bd699" d="M4 1h2v2h2v2h2v2H7v8H3V7H0V5h2V3h2z"/>' : '') +
+    (down ? '<path fill="#ff887a" d="M11 3h4v8h3v2h-2v2h-2v2h-2v-2h-2v-2H8v-2h3z"/>' : '') +
+    (!up && !down ? '<path fill="#ddd" d="M3 8h12v2H3z"/>' : '') + '</g></svg>';
+  return `<button type="button" class="pethudchip pet${kind}" data-sky="${esc(key)}" data-pet-detail="${kind}" aria-label="${esc(label)} · ${status}" aria-expanded="false" aria-controls="pet-detail">${petIcon(key, PET_SKY_ICONS[key])}${arrows}</button>`;
+}
+// Dois saldos na mesma linha. A descrição acessível conserva a quantidade exata.
+const petBalance = new Intl.NumberFormat('pt-BR', { notation: 'compact', maximumFractionDigits: 0 });
+function petOvalHud(p) {
+  const e = p.scene.effects, w = p.scene.weather, dust = p.resources.find(r => r.key === 'po')?.n || 0;
+  return `<span class="petovalleft"><button type="button" class="pethudchip petovalwave num" data-pet-detail="wave" aria-expanded="false" aria-controls="pet-detail"></button>
+    ${petSkyChip('turn', e.turn, e.turn === 'dia' ? 'Dia' : 'Noite', e.clock)}
+    ${petSkyChip('weather', w.key, w.label, e.weather)}</span>
+    <span class="pethudchip num" id="pet-clock"></span>
+    <span class="petovalright"><span class="petwallet">
+      <button type="button" class="pethudchip num" data-pet-shop aria-label="Feira · ${plural(p.coins, 'moeda', 'moedas')}">${petIcon('moeda')}${petBalance.format(p.coins)}</button>
+      <button type="button" class="pethudchip num" data-pet-stall="ferreiro" aria-label="Ferreiro · ${nint(dust)} de pó de forja">${petIcon('po')}${petBalance.format(dust)}</button>
+    </span><button type="button" class="pethudchip petchestcount num" data-pet-chest aria-label="Baú · ${p.chest} de ${p.chest_cap} espaços ocupados">${petChestImg(petChestOf(p.chest_cap), 19)}${p.chest}/${p.chest_cap}</button>
+    ${petGoalsChip(p)}</span>${petRuptureSceneHud(p)}`;
+}
+function petAgeHtml(p) {
+  const { elapsed, remaining, lost } = p.life, total = elapsed + remaining + lost || 1;
+  const at = (100 * elapsed / total).toFixed(2);
+  return `<div class="petlifetrack"><i style="width:${at}%"></i><em style="width:${100 * lost / total}%"></em>
+    <button type="button" class="petlifepin" style="left:clamp(18px, ${at}%, 100% - 18px)" aria-label="Dias de vida de ${esc(p.name)}" data-pet-detail="life" aria-controls="pet-detail" aria-expanded="false">${petImg(p.sprite, 'petlifeimg', true)}</button></div>`;
+}
+function petDetailHtml(p, kind) {
+  const e = p.scene.effects, l = p.life;
+  if (kind === 'wave') return `<b>${esc(p.scene.label)}</b><p>${esc($('#pet-hud2').textContent)}</p>`;
+  if (kind === 'life') {
+    const days = v => {
+      const hours = Math.floor(v * 24);
+      if (v > 0 && !hours) return 'Menos de 1 hora';
+      if (hours && hours < 24) return plural(hours, 'hora', 'horas');
+      return plural(Math.floor(v), 'dia', 'dias') + (hours % 24 ? ` e ${hours % 24} h` : '');
+    };
+    return `<b>Vida de ${esc(p.name)}</b>
+      <p>Já viveu <strong>${days(l.elapsed)}</strong></p><p>Até a velhice <strong>${days(l.remaining)}</strong></p>
+      <p class="loss">Perdeu${l.partial ? ' pelo menos' : ''} <strong>${days(l.lost)}</strong></p>
+      <small>O retrato marca a idade de hoje. O tempo em vermelho já foi descontado.${l.partial ? ' A fonte pode ter compensado perdas antigas.' : ''}</small>`;
+  }
+  const turn = kind === 'turn', title = turn ? (e.turn === 'dia' ? 'Dia' : 'Noite') : p.scene.weather.label;
+  const lines = turn ? e.clock : e.weather;
+  return `<b>${esc(title)} · ${esc(p.name)}</b>${lines.map(x => `<p class="effect${x.sign}">${x.sign > 0 ? '↑' : x.sign < 0 ? '↓' : '•'} ${esc(x.text)}</p>`).join('') || '<p>Sem efeito agora.</p>'}
+    ${e.arm_pct == null ? '' : `<small>Turno e clima juntos na habilidade da arma <b>${e.arm_pct > 0 ? '+' : ''}${e.arm_pct}%</b></small>`}`;
+}
+function petCloseDetail() {
+  const box = $('#pet-detail');
+  if (!box || box.hidden) return;
+  box.hidden = true;
+  $('[data-pet-detail][aria-expanded="true"]')?.setAttribute('aria-expanded', 'false');
+}
+document.addEventListener('click', ev => {
+  const btn = ev.target.closest('[data-pet-detail]'), box = $('#pet-detail');
+  if (!btn || !box) {
+    if (!ev.target.closest('#pet-detail') || ev.target.closest('[data-close-detail]')) petCloseDetail();
+    return;
+  }
+  const wasOpen = btn.getAttribute('aria-expanded') === 'true';
+  petCloseDetail();
+  if (wasOpen) return;
+  const kind = btn.dataset.petDetail, life = kind === 'life';
+  box.className = life ? 'life' : 'sky';
+  box.innerHTML = '<button type="button" data-close-detail aria-label="Fechar">×</button>' + petDetailHtml(S.pet.pet, kind);
+  box.hidden = false;
+  btn.setAttribute('aria-expanded', 'true');
+  const rect = btn.getBoundingClientRect(), scene = box.parentElement.getBoundingClientRect();
+  const anchor = rect.left + rect.width / 2 - scene.left;
+  const left = Math.max(6, Math.min(anchor - box.offsetWidth / 2, scene.width - box.offsetWidth - 6));
+  box.style.left = left + 'px';
+  box.style.setProperty('--tip', (anchor - left) + 'px');
+  box.style.top = life ? 'auto' : (rect.bottom - scene.top + 10) + 'px';
+});
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape') petCloseDetail(); });
+
 function petHudHtml(d) {  // por cima da cena: o lugar, a hora e as moedas (que abrem a loja)
   const p = d.pet;
   return `<span class="pethudchip">${esc(p ? `${p.scene.short || p.scene.label}${p.scene.weather ? ` · ${p.scene.weather.label}` : ''}` : 'Rancho')}</span><span class="pethudchip num" id="pet-clock"></span>${petRuptureSceneHud(p)}
@@ -13476,11 +13575,11 @@ function petTallUnderHtml(d) {  // o painel preso embaixo da cena em pé (celula
     <div class="petneeds">${petMeter('Comida', p.needs.food)}${petMeter('Alegria', p.needs.joy)}${petMeter('Energia', p.needs.energy)}${petMeter('Saúde', p.needs.health)}</div>
     ${p.health_band?.text ? `<p class="pettallnote"><b>${esc(p.health_band.label)}:</b> ${esc(p.health_band.text)}.</p>` : ''}</div>`;
 }
-function petTallSideHtml(d) {  // o cartão do lado da cena em pé (computador): o lugar e a defesa, a hora e as moedas, o bichinho e os botões
+function petTallSideHtml(d, oval) {  // o cartão do lado da cena em pé (computador): o lugar e a defesa, a hora e as moedas, o bichinho e os botões
   const p = d.pet;
   return `<section class="panel tradegroup petpane pettallside">${petHeadHtml(d)}
     <div class="petsideplace"><span><b>${esc(`${p.scene.short || p.scene.label}${p.scene.weather ? ` · ${p.scene.weather.label}` : ''}`)}</b><small class="pethud2 num" role="status"></small></span>
-      <span class="petsidechips"><span class="pethudchip num" id="pet-clock"></span>${petRuptureSceneHud(p)}${d.mine ? `<button type="button" class="pethudchip petcoins num" data-pet-shop aria-label="A feira: você tem ${plural(p.coins, 'moeda', 'moedas')}">${petIcon('moeda')}${nint(p.coins)}</button>${petGoalsChip(p)}` : ''}</span></div>
+      ${oval ? '' : `<span class="petsidechips"><span class="pethudchip num" id="pet-clock"></span>${petRuptureSceneHud(p)}${d.mine ? `<button type="button" class="pethudchip petcoins num" data-pet-shop aria-label="A feira: você tem ${plural(p.coins, 'moeda', 'moedas')}">${petIcon('moeda')}${nint(p.coins)}</button>${petGoalsChip(p)}` : ''}</span>`}</div>
     ${petUnderHtml(d)}</section>`;
 }
 function petFocusHeadHtml(o, g) {  // a cabeça do card, com o bichinho de outra pessoa tocado
@@ -17266,7 +17365,7 @@ function petHatchHtml(d) {  // sem bichinho no rancho: derivar de uma pipeline, 
 }
 const PET_CARD = `<section class="panel petcard"><div id="pet-head"></div>
   <div class="petscene"><canvas id="pet-scene" width="96" height="${PET_H}" role="img"></canvas><canvas id="pet-fxl" class="petfxl" aria-hidden="true"></canvas><div class="petstalls" id="pet-stalls"></div><div class="pethud" id="pet-hud"></div><div id="pet-bossbar"></div><div id="pet-posts"></div><div id="pet-skills"></div>
-    <div class="pethud pethudlow"><span class="pethudchip num" id="pet-hud2" role="status"></span></div><div class="pettallover" id="pet-over"></div></div>
+    <div class="pethud pethudlow"><span class="pethudchip num" id="pet-hud2" role="status"></span></div><div class="pettallover" id="pet-over"></div><aside id="pet-detail" hidden></aside></div><div id="pet-age"></div>
   <div id="pet-arenaview" hidden></div><div id="pet-chat-extra"></div><div id="pet-under"></div></section>`;
 function petXpWatch(d) {  // compara a experiência com a última vista: o "+N XP" na cena e o "Nível N!" quando sobe
   const p = d?.mine && d.pet;
@@ -17340,6 +17439,8 @@ function renderPet() {
     patch(top, PET_CARD);
     patch($('#pet-head'), `<div class="pethead"><div class="petname"><b>${d.mine ? 'Choque um ovo' : 'Sem bichinho agora'}</b>
       <small>${d.mine ? 'O bichinho nasce de uma pipeline sua.' : `@${esc(S.viewAs?.handle)} ainda não chocou o próximo ovo.`}</small></div></div>`);
+    $('.petscene').classList.remove('petoval');
+    patch($('#pet-age'), ''); petCloseDetail();
     patch($('#pet-hud'), petHudHtml(d));
     patch($('#pet-chat-extra'), petChatActive() ? petChatLine() : '');
     petChatRender();
@@ -17367,14 +17468,17 @@ function renderPet() {
   $('#pet-arenaview').hidden = !arena;
   patch($('#pet-arenaview'), arena ? petArenaViewHtml(p) : '');
   // a Praça em pé (v4, 30/11/2026): no celular, os botões ficam por cima da cena, embaixo, e o bichinho num painel preso
-  // embaixo dela; no computador, nada fica por cima: o lugar, a defesa e o bichinho vão para o cartão do lado
+  // embaixo dela. No computador a ficha e o relato da defesa vão para o cartão do lado.
   const tall = !trip && !arena && !focus && !!PET_TALL[p.scene.place], wide = tall && matchMedia('(min-width: 960px)').matches;
   card.classList.toggle('pettall', tall); box.classList.toggle('pettallwide', wide);
-  patch($('#pet-side'), wide ? petTallSideHtml(d) : '');
+  const oval = tall && d.mine && !!p.scene.effects && !!p.life;
+  card.querySelector('.petscene').classList.toggle('petoval', !!oval);
+  if (patch($('#pet-age'), oval ? petAgeHtml(p) : '') && $('#pet-detail').classList.contains('life')) petCloseDetail();
+  patch($('#pet-side'), wide ? petTallSideHtml(d, oval) : '');
   patch($('#pet-over'), tall && !wide ? petTallOverHtml(d) : '');
   patch($('#pet-chat-extra'), petChatActive() && (focus || trip || arena) ? petChatLine() : '');
   patch($('#pet-head'), tall ? '' : focus ? petFocusHeadHtml(focus, PET.glance?.id === focus.id ? PET.glance.data : null) : trip ? petTripHeadHtml(d, trip) : arena ? petArenaHeadHtml(p) : petHeadHtml(d));
-  patch($('#pet-hud'), wide ? '' : trip ? petTripHudHtml(trip) : petHudHtml(d));
+  if (patch($('#pet-hud'), oval ? petOvalHud(p) : wide ? '' : trip ? petTripHudHtml(trip) : petHudHtml(d))) petCloseDetail();
   patch($('#pet-bossbar'), trip ? '' : petBossBarHtml(p));
   patch($('#pet-stalls'), trip ? '' : petStallsHtml(d));
   patch($('#pet-under'), wide ? '' : tall ? petTallUnderHtml(d) : focus ? petFocusHtml(d, focus) : trip ? petTripUnderHtml(d, trip) : arena ? petArenaUnderHtml(d) : petUnderHtml(d));
@@ -19099,7 +19203,7 @@ function petTripDraw(c, W, ex) {  // um quadro da sala: o chão guardado, o que 
   if (bag && bag.textContent !== n) bag.textContent = n;
   const chip = $('#pet-hud2'), line = ex.back ? `${ex.pet.name} está voltando` : F.play ? `${spec.label} · sala ${F.i + 1} de ${ex.rooms_total}` : `${spec.label} · agora`;
   if (chip && chip.textContent !== line) chip.textContent = line;
-  const clock = $('#pet-clock'), now = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  const clock = $('#pet-clock'), now = petSceneClock.format(new Date());
   if (clock && clock.textContent !== now) clock.textContent = now;
 }
 // -- a expedição na página: o alto do card, as pílulas por cima da sala, o painel de baixo (quem foi, os gomos das salas,

@@ -280,7 +280,12 @@ cor, a espécie, as formas e o ofício ficam com a natureza.
 
 ### O clima
 Cada lugar tem o seu tempo, que muda a cada 3 horas e é o mesmo para todo mundo. Cada elemento gosta de
-uns tempos e não de outros: gostando, a alegria cai mais devagar, ele descansa melhor e bate mais forte na defesa.
+uns tempos e não de outros. O elemento que lidera determina o efeito no dano da defesa. Para a alegria e o descanso,
+o gosto de nascença também conta e pode compensar o elemento.
+
+Na cena, toque no dia ou na noite e no clima para ver o que muda para o seu bichinho. A seta para cima indica
+vantagem e a para baixo, desvantagem. As duas juntas indicam efeitos diferentes. Um traço indica que não há
+vantagem nem desvantagem. O balão mostra também o resultado do turno e do clima juntos na habilidade da arma.
 
 **Pelo token:** `/api/pet/act` `avesso` bebe o Elixir guardado; `elixir` compra (com ele na feira; `arg` `molde` ou `esquecimento` compra os outros dois).
 
@@ -1201,6 +1206,10 @@ ofício do elemento dele) ou na Arena, lutando pela conta. Quem está numa exped
   objetivos do dia e da semana passam para quem entra. Trocar não as renova.
 
 ### A vida e a despedida
+Na barra da cena, o retrato marca a idade de hoje. Toque nele para ver os dias vividos, os que faltam até a
+velhice e os que perdeu. A ponta vermelha já foi descontada. Para quem nasceu antes desse registro, a barra
+mostra só a perda que dá para confirmar, pois a Fonte da Juventude pode ter devolvido parte do tempo.
+
 Ele vive de 45 a 80 dias (mais com a raridade e o néctar). Vai embora de velhice, de doença
 (fome ou tristeza) ou pela despedida, que você escolhe. Quem se vai fica no **salão** e deixa a herança:
 - **Os cristais de memória**, pela raridade e pelo nível, e 2 por marco da vida cumprido.
