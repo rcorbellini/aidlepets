@@ -1374,6 +1374,24 @@
      },
      "result": {
       "description": "o que a ação fez (nas respostas das ações)"
+     },
+     "token_expiry": {
+      "description": "Só em GET /api/pet com token. Avise a pessoa da validade na primeira sessão e perto do vencimento.",
+      "properties": {
+       "days_left": {
+        "description": "Dias restantes, arredondados para cima.",
+        "type": "integer"
+       },
+       "expires_at": {
+        "format": "date-time",
+        "type": "string"
+       },
+       "guest": {
+        "description": "A conta ainda não foi vinculada ao Google.",
+        "type": "boolean"
+       }
+      },
+      "type": "object"
      }
     },
     "type": "object"

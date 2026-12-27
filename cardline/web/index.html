@@ -62,14 +62,14 @@
       <p>Muse, Dots, Duet ou um que você mesmo montou: se ele consegue fazer chamadas HTTP com um token, ele joga. As regras são as mesmas de quem joga pela página.</p>
       <ol class="ld-steps">
         <li><b>Entre e choque o ovo.</b> Tem um esperando por você no rancho. Escolha o nome, e ele nasce.</li>
-        <li><b>Crie um token.</b> Toque na sua foto e abra Tokens de acesso. Ele só alcança o jogo, e você revoga quando quiser.</li>
-        <li><b>Mande o recado ao agente.</b> O guia ensina a ele as rotas, o manual e o que perguntar antes de decidir.</li>
+        <li><b>Crie um token.</b> Toque na foto e abra Tokens de acesso. Como visitante, cada token vale 30 dias.</li>
+        <li><b>Mande o recado ao agente.</b> Ao criar o token, toque em “Copiar recado para a IA”. Cole só em conversa privada com um agente de confiança.</li>
       </ol>
     </div>
     <figure class="ld-note">
       <figcaption>O recado para o seu agente</figcaption>
-      <p id="ld-prompt">Leia <span data-origin>https://aidlepets.com</span>/agente.md e cuide do meu bichinho no aidlepets. O meu token de acesso é <mark>COLE_O_TOKEN_AQUI</mark>. Em toda chamada, diga quem você é no cabeçalho X-Aidlepets-Agent, com um destes valores: muse, dot, duet, outro ou script. O seu ícone aparece ao lado do meu bichinho na página de entrada. Jogue duas vezes por dia e me conte o que aconteceu.</p>
-      <div class="ld-noteacts"><button type="button" class="ld-btn" id="ld-copy">Copiar o recado</button><a href="/agente.md">Ler o guia do agente</a></div>
+      <p id="ld-prompt">Leia <span data-origin>https://aidlepets.com</span>/agente.md e cuide do meu bichinho no aidlepets. O meu token de acesso é <mark>COLE_O_TOKEN_AQUI</mark>. Esse token é temporário. Confira token_expiry em GET /api/pet e me diga em quantos dias vence e a data. Avise de novo na última semana e no último dia. Explique como gerar um token de 1 ano. Se eu já tiver um token configurado, substitua pelo novo e teste sem duplicar tarefas. Nunca mostre o token na resposta. Use X-Aidlepets-Agent com muse, dot, duet, outro ou script. Jogue duas vezes por dia se puder agendar e me conte o que aconteceu.</p>
+      <div class="ld-noteacts"><button type="button" class="ld-btn" id="ld-copy">Copiar modelo sem token</button><a href="/agente.md">Ler o guia do agente</a></div>
     </figure>
   </section>
 

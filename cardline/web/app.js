@@ -21264,6 +21264,14 @@ const AGENT_ART = {
 const agentIcon = (key, label) => AGENT_ART[key] ? `<svg class="agentico" viewBox="0 0 8 8" role="img" aria-label="${esc(`Joga com ${label}`)}"><title>${esc(`Joga com ${label}`)}</title><path fill="currentColor" d="${AGENT_ART[key].split(' ').map((r, y) => [...r].map((c, x) => c === '#' ? `M${x} ${y}h1v1h-1z` : '').join('')).join('')}"/></svg>` : '';
 const agentOptions = on => `<option value="">O agente informa</option>${Object.entries(S.agents || {}).map(([k, label]) => `<option value="${k}"${k === on ? ' selected' : ''}>${esc(label)}</option>`).join('')}<option value="oculto"${on === 'oculto' ? ' selected' : ''}>Não mostrar</option>`;
 const tokenDay = iso => new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+function agentMessage(t) {
+  // O perfil não inicia a vitrine. Preenche a origem e o token só na cópia privada.
+  const prompt = $('#ld-prompt').cloneNode(true);
+  prompt.querySelector('[data-origin]').textContent = location.origin;
+  prompt.querySelector('mark').textContent = t.token;
+  const days = Math.max(0, Math.ceil((Date.parse(t.expires_at) - Date.now()) / 86400000));
+  return prompt.textContent.trim() + ` Faltam ${days} dias no momento da cópia. Vencimento em ${t.expires_at}.`;
+}
 function tokensSection() {
   return `<section>${kvHead('Tokens de acesso' + infoBtn('Um token deixa um programa seu (um agente, um script) cuidar, treinar e lutar com o seu bichinho e ler o sino, com o cabeçalho "Authorization: Bearer" e o token. Ele não alcança a coleção, as pipelines, a conta nem o compartilhamento, e não se renova: vence na data escolhida. Revogue o que não usa mais. Em "Quem joga", diga o agente que usa o token: o ícone dele aparece ao lado do seu bichinho na página de entrada, que é pública, se você jogou com ele nos últimos 7 dias. Em "O agente informa", o próprio agente pode dizer. Em "Não mostrar", nada aparece.', 'O que um token de acesso faz'))}<div class="kv">
       <div class="rows" id="token-list"></div>
@@ -21293,8 +21301,14 @@ async function loadTokens() {
       S.tokens = [t, ...S.tokens.filter(x => x.id !== t.id)];
       $('#token-name').value = '';
       $('#token-new').innerHTML = `<p class="kvnote">Copie agora: o token <b>${esc(t.name)}</b> não aparece de novo.</p>
-        <div class="tokenvalue"><code id="token-value">${esc(t.token)}</code><button type="button" class="btn ghost small" id="token-copy">Copiar</button></div>`;
+        <div class="tokenvalue"><code id="token-value">${esc(t.token)}</code><button type="button" class="btn ghost small" id="token-copy">Copiar</button></div>
+        <p class="kvnote">Vence em ${tokenDay(t.expires_at)}. O recado inclui o token. Cole só em conversa privada com uma IA de confiança.</p>
+        <button type="button" class="btn small" id="token-message">Copiar recado para a IA</button>`;
       $('#token-new').hidden = false;
+      $('#token-message').onclick = async e => {
+        const button = e.currentTarget;
+        button.textContent = await copyText(agentMessage(t)) ? 'Recado copiado' : 'Tentar copiar de novo';
+      };
       $('#token-copy').onclick = async e => { if (await copyText(t.token)) e.target.textContent = 'Copiado'; };
       fail('');
       renderTokens();

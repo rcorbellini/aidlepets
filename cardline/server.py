@@ -13,6 +13,7 @@ import functools
 import hashlib
 import html
 import json
+import math
 import re
 import sys
 import threading
@@ -422,11 +423,11 @@ class AuthGate:
 
     async def with_token(self, scope, receive, send, path: str, headers: dict):
         """Um programa agindo pela pessoa: só nas rotas do escopo do token, e só na conta dela."""
-        found = await run_in_threadpool(self._lookup, auth.token_user, headers["authorization"][7:].strip())
+        found = await run_in_threadpool(self._lookup, auth.token_viewer, headers["authorization"][7:].strip())
         if found is None:
             return await JSONResponse({"detail": "Token inválido, vencido ou revogado. Crie outro no Perfil."},
                                       401)(scope, receive, send)
-        user, scope_name = found
+        user, scope_name = found.user, found.scope
         if identify := scope.get("observer_identify"):
             identify(user.id, "token")
         if not auth.token_allows(scope_name, path):
@@ -440,7 +441,7 @@ class AuthGate:
                 await run_in_threadpool(self._lookup, auth.declare_agent, headers["authorization"][7:].strip(), agent)
             except ValueError as e:
                 return await JSONResponse({"detail": str(e)}, 400)(scope, receive, send)
-        token = auth.CURRENT.set(auth.Viewer(user, user.id, scope_name))
+        token = auth.CURRENT.set(found)
         acting = auth.API_ACTION.set(scope["method"] not in ("GET", "HEAD"))
         try:
             await self.app(scope, receive, send)
@@ -690,7 +691,12 @@ def create_app(settings: Settings) -> FastAPI:
         petmetrics.set_source("ver")
         if who.id:
             petmetrics.visit(who.id, "ver")
-        return pet_mod.view(con(), owner(), who)
+        screen = pet_mod.view(con(), owner(), who)
+        if expires := viewer().token_expires_at:
+            remaining = expires - datetime.now(timezone.utc)
+            screen["token_expiry"] = {"expires_at": expires.isoformat(), "guest": who.guest,
+                                      "days_left": max(0, math.ceil(remaining / timedelta(days=1)))}
+        return screen
 
     @app.get(petopenapi.PATH)
     def pet_openapi():

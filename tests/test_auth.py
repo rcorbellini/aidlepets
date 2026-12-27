@@ -216,6 +216,9 @@ def test_guest_can_keep_playing_and_replace_each_expired_token(settings, monkeyp
         assert datetime.fromisoformat(first["expires_at"]) - datetime.fromisoformat(first["created_at"]) == timedelta(days=30)
         token = first["token"]
         headers = {"Authorization": f"Bearer {token}"}
+        assert "token_expiry" not in client.get("/api/pet").json()
+        assert client.get("/api/pet", headers=headers).json()["token_expiry"] == {
+            "guest": True, "expires_at": first["expires_at"], "days_left": 30}
         assert client.post("/api/auth/guest", headers=headers).status_code == 403
         born = client.post("/api/pet", headers=headers, json={"name": "Musgo"})
         assert born.status_code == 201 and born.json()["pet"]["name"] == "Musgo"
@@ -237,7 +240,13 @@ def test_guest_can_keep_playing_and_replace_each_expired_token(settings, monkeyp
         assert not client.get("/api/auth/me").json().get("guest")
         assert client.get("/api/tokens").json()["days"] == [30, 90, 365]
         assert client.get("/api/pet", headers=headers).status_code == 401
-        assert client.get("/api/pet", headers=new_headers).json()["pet"]["name"] == "Musgo"
+        screen = client.get("/api/pet", headers=new_headers).json()
+        assert screen["pet"]["name"] == "Musgo"
+        assert screen["token_expiry"] == {"guest": False, "expires_at": fresh["expires_at"], "days_left": 30}
+        with con:
+            con.execute("UPDATE api_tokens SET expires_at = ? WHERE id = ?",
+                        ((now + timedelta(hours=6)).isoformat(), fresh["id"]))
+        assert client.get("/api/pet", headers=new_headers).json()["token_expiry"]["days_left"] == 1
         assert login(TestClient(client.app), google, "nova@teste.dev").json()["user"]["id"] == uid
 
 

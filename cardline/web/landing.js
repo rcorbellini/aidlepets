@@ -51,7 +51,7 @@ const landing = (() => {
     document.querySelectorAll('[data-origin]').forEach(el => { el.textContent = location.origin; });
     $('#ld-copy').onclick = async ev => {
       const b = ev.currentTarget;
-      if (await copyText($('#ld-prompt').textContent.trim())) { b.textContent = 'Recado copiado'; setTimeout(() => { b.textContent = 'Copiar o recado'; }, 2500); }
+      if (await copyText($('#ld-prompt').textContent.trim())) { b.textContent = 'Modelo copiado'; setTimeout(() => { b.textContent = 'Copiar modelo sem token'; }, 2500); }
     };
     try { data = await api('/api/pet/vitrine'); } catch { return; }  // sem a vitrine, a entrada continua inteira, com o símbolo no palco
     week();

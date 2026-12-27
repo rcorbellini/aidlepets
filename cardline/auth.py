@@ -68,6 +68,7 @@ class Viewer:
     user: User
     owner: int
     scope: str | None = None  # veio de um token de acesso: só alcança o que o escopo dele cobre (TOKEN_SCOPES)
+    token_expires_at: datetime | None = None
 
     @property
     def readonly(self) -> bool:
@@ -585,18 +586,27 @@ def revoke_token(con, user_id: int, token_id: int) -> bool:
 
 def token_user(con, token: str | None) -> tuple[User, str] | None:
     """O dono e o escopo de um token válido (existe e não venceu), ou nada."""
+    viewer = token_viewer(con, token)
+    return (viewer.user, viewer.scope) if viewer else None
+
+
+def token_viewer(con, token: str | None) -> Viewer | None:
+    """Reaproveita a validade que a autenticação já leu, sem carregar o segredo para a tela."""
     if not token or not token.startswith(TOKEN_PREFIX):
         return None
     row = con.execute("SELECT t.id AS token_id, t.scope, t.expires_at, t.last_used, u.* FROM api_tokens t"
                       " JOIN users u ON u.id = t.user_id WHERE t.token_hash = ?", (_hash(token),)).fetchone()
     now = datetime.now().astimezone()
-    if row is None or datetime.fromisoformat(row["expires_at"]) <= now:
+    if row is None:
+        return None
+    expires = datetime.fromisoformat(row["expires_at"])
+    if expires <= now:
         return None
     if not row["last_used"] or row["last_used"] < (now - timedelta(minutes=5)).isoformat(timespec="seconds"):
         with con:  # o último uso, de 5 em 5 minutos no máximo, para não gravar a cada chamada
             con.execute("UPDATE api_tokens SET last_used = ? WHERE id = ?",
                         (now.isoformat(timespec="seconds"), row["token_id"]))
-    return _user(row), row["scope"]
+    return Viewer(_user(row), row["id"], row["scope"], expires)
 
 
 def token_allows(scope: str, path: str) -> bool:

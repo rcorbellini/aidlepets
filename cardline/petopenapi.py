@@ -734,6 +734,10 @@ def spec(app) -> dict:
                           "items": {"$ref": "#/components/schemas/ReunionContribution"}}}}
     schemas["PetScreen"] = {"type": "object", "additionalProperties": True,
                             "description": "A tela do bichinho (os campos mais usados; há outros).", "properties": {
+        "token_expiry": {"type": "object", "description": "Só em GET /api/pet com token. Avise a pessoa da validade na primeira sessão e perto do vencimento.",
+                         "properties": {"expires_at": {"type": "string", "format": "date-time"},
+                                        "days_left": {"type": "integer", "description": "Dias restantes, arredondados para cima."},
+                                        "guest": {"type": "boolean", "description": "A conta ainda não foi vinculada ao Google."}}},
         "mine": {"type": "boolean"}, "diary": {"type": "array", "items": {"$ref": "#/components/schemas/DiaryEntry"}},
         "pet": {"type": ["object", "null"], "additionalProperties": True, "properties": {
             k: {"description": v} for k, v in {
