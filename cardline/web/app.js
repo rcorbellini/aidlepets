@@ -21711,7 +21711,39 @@ async function refresh() {
   timer = setTimeout(refresh, 8000);
 }
 
+function claimRanch() {
+  // O segredo só vai ao servidor ao confirmar. Não o guarde no histórico nem nas preferências.
+  const secret = location.hash.slice(1);
+  history.replaceState(null, '', '/retomar');
+  const cancel = '<a class="linkbtn" href="/">Voltar ao início</a>';
+  if (!/^[A-Za-z0-9_-]{43}$/.test(secret)) {
+    showNotice(`<h2 class="noticetitle">Link incompleto</h2><p>Abra o link inteiro na conversa com seu agente, incluindo o trecho depois de #.</p>${cancel}`);
+    return;
+  }
+  showNotice(`<h2 class="noticetitle">O rancho está pronto</h2>
+    <p>Confirme neste navegador para entrar sem login. O link só funciona uma vez.</p>
+    <p>A IA continua jogando. Você pode revogar o token no perfil ou vincular sua conta ao Google para voltar em outros aparelhos.</p>
+    <button class="btn" id="claim-ranch">Assumir meu bichinho</button>
+    <p class="error" id="claim-error" role="alert" hidden></p>${cancel}`);
+  $('#claim-ranch').onclick = async ev => {
+    const button = ev.currentTarget;
+    button.disabled = true;
+    const opts = json({ secret });
+    opts.headers['X-Aidlepets-Claim'] = '1';
+    try {
+      await api('/api/auth/claim', opts);
+      store.set('return', null);
+      location.replace('/');
+    } catch (e) {
+      $('#claim-error').textContent = e.message;
+      $('#claim-error').hidden = false;
+      button.disabled = e.status === 410;
+    }
+  };
+}
+
 (async () => {
+  if (location.pathname === '/retomar') { claimRanch(); return; }
   if (new URLSearchParams(location.search).has('conta_excluida')) {  // acabou de excluir a conta (menu da foto)
     history.replaceState(null, '', '/');
     showNotice(`<h2 class="noticetitle">Conta excluída</h2>

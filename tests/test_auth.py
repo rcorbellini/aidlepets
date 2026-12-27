@@ -303,3 +303,101 @@ def test_guest_can_delete_the_account(settings):
         assert client.get("/api/auth/me").json()["guest"]
         assert client.request("DELETE", "/api/account", json={"confirm": user["handle"]}).status_code == 200
         assert auth.get_user(con, user["id"]) is None
+
+
+def start_agent(client):
+    from urllib.parse import urlsplit
+
+    response = client.post("/api/auth/agent", headers={"X-Aidlepets-Guest": "1"})
+    assert response.status_code == 201 and response.headers["cache-control"] == "no-store"
+    assert auth.COOKIE not in response.cookies
+    data = response.json()
+    link = urlsplit(data["claim_url"])
+    assert link.path == "/retomar" and link.fragment and not link.query
+    assert data["token"] not in data["claim_url"]
+    return data, link.fragment
+
+
+def claim(client, secret):
+    return client.post("/api/auth/claim", json={"secret": secret}, headers={"X-Aidlepets-Claim": "1"})
+
+
+def test_agent_starts_plays_and_delivers_without_a_browser(settings, monkeypatch):
+    from datetime import datetime, timedelta
+
+    google = FakeGoogle(monkeypatch)
+    con = db.connect(settings.db_path)
+    with TestClient(create_app(settings)) as agent:
+        landing = agent.get("/")
+        assert "/agente.md" in landing.headers["link"] and "Jogue aidlepets.com" in landing.text
+        guide = agent.get("/agente.md").text
+        assert all(word in guide for word in ("/api/auth/agent", "X-Aidlepets-Guest: 1", "claim_url", "agend", "cafune"))
+        data, secret = start_agent(agent)
+        now = datetime.now().astimezone()
+        for field, days in (("expires_at", 30), ("claim_expires_at", 7)):
+            assert timedelta(days=days, seconds=-10) < datetime.fromisoformat(data[field]) - now <= timedelta(days=days)
+        assert con.execute("SELECT token_hash FROM claim_links").fetchone()[0] != secret
+        assert agent.get("/api/auth/me").json()["user"] is None
+        headers = {"Authorization": f"Bearer {data['token']}"}
+        assert agent.get("/api/pet/openapi", headers=headers).status_code == 200
+        assert agent.get("/api/pet/manual", headers=headers).status_code == 200
+        assert agent.post("/api/pet", headers=headers, json={"name": "Pipoca"}).status_code == 201
+        assert agent.post("/api/pet/act", headers=headers, json={"action": "carinho", "arg": "cafune"}).status_code == 200
+        assert agent.post("/api/auth/agent", headers=headers).status_code == 403
+        assert agent.post("/api/auth/claim", headers=headers, json={"secret": secret}).status_code == 403
+        assert agent.post("/api/pet/claim-link", headers=headers).status_code in (404, 405)
+        assert agent.get("/api/tokens", headers=headers).status_code == 403
+        owner = TestClient(agent.app)
+        preview = owner.get("/retomar")
+        assert preview.headers["cache-control"] == "no-store" and auth.COOKIE not in preview.cookies
+        assert owner.post("/api/auth/claim", json={"secret": secret}).status_code == 403
+        assert claim(owner, secret).status_code == 200
+        assert claim(TestClient(agent.app), secret).status_code == 410
+        assert owner.get("/api/pet").json()["pet"]["name"] == "Pipoca"
+        assert owner.get("/api/auth/me").json()["guest"]
+        assert login(owner, google, "dona@teste.dev").status_code == 200
+        assert owner.get("/api/tokens").json()["days"] == [30, 90, 365]
+        screen = agent.get("/api/pet", headers=headers).json()
+        assert screen["pet"]["name"] == "Pipoca"
+        assert screen["token_expiry"]["expires_at"] == data["expires_at"]
+        assert not screen["token_expiry"]["guest"]
+
+
+def test_claim_keeps_the_other_ranch_and_respects_the_deadline(settings):
+    with TestClient(create_app(settings)) as client:
+        assert client.post("/api/auth/agent").status_code == 403
+        _, secret = start_agent(client)
+        current = enter_guest(client)
+        assert claim(client, secret).status_code == 409
+        assert client.get("/api/auth/me").json()["user"] == current["user"]
+        assert claim(TestClient(client.app), secret).status_code == 200
+        other = TestClient(client.app)
+        _, expired = start_agent(other)
+        with db.connect(settings.db_path) as con:
+            con.execute("UPDATE claim_links SET expires_at = '2020-01-01T00:00:00+00:00'")
+        assert claim(other, expired).status_code == 410
+        assert auth.COOKIE not in other.cookies
+        settings.allowed_emails = []
+        assert other.post("/api/auth/agent", headers={"X-Aidlepets-Guest": "1"}).status_code == 403
+
+
+def test_only_one_browser_can_confirm_the_same_delivery(settings):
+    from concurrent.futures import ThreadPoolExecutor
+
+    with TestClient(create_app(settings)) as client:
+        _, secret = start_agent(client)
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results = list(pool.map(lambda _: claim(TestClient(client.app), secret).status_code, range(2)))
+        assert sorted(results) == [200, 410]
+        assert db.connect(settings.db_path).execute("SELECT COUNT(*) FROM sessions").fetchone()[0] == 1
+
+
+def test_claim_table_migrates_from_101(tmp_path):
+    import sqlite3
+
+    path = tmp_path / "antes.db"
+    with sqlite3.connect(path) as old:
+        old.executescript("CREATE TABLE users(id INTEGER PRIMARY KEY, handle TEXT); PRAGMA user_version = 101;")
+    with db.connect(path) as con:
+        assert con.execute("PRAGMA user_version").fetchone()[0] >= 102
+        assert con.execute("SELECT COUNT(*) FROM claim_links").fetchone()[0] == 0

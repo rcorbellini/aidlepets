@@ -107,6 +107,10 @@ class IdeaDecision(BaseModel):
     reply: str = ""
 
 
+class ClaimBody(BaseModel):
+    secret: str = Field(min_length=43, max_length=43)
+
+
 class LoginBody(BaseModel):
     id: str  # o pedido de entrada (o código mostrado na página)
 
@@ -469,7 +473,7 @@ class CacheRules:
             return "public, max-age=31536000, immutable"  # uma versão velha ou inventada não fica guardada
         if path.startswith(("/brand/", "/landing/", "/fontes/")) or path in ICONS:
             return "public, max-age=86400"  # a marca, os ícones, as fontes e o cenário da entrada mudam muito raramente: um dia de atraso serve
-        if path.startswith("/api/"):
+        if path.startswith("/api/") or path == "/retomar":
             return "no-store"
         if path == "/":
             return "private, no-cache"  # a raiz leva quem entrou para o endereço dele: nunca num cache compartilhado
@@ -1403,9 +1407,7 @@ def create_app(settings: Settings) -> FastAPI:
     guest_starts = deque()
     guest_lock = threading.Lock()
 
-    @app.post("/api/auth/guest")
-    def auth_guest(request: Request):
-        c = con()
+    def check_guest_start(request: Request, c):
         if not guests_open(c) or request.headers.get("x-aidlepets-guest") != "1":
             raise HTTPException(403, "Abra a página de entrada para jogar.")
         if auth.session_user(c, request.cookies.get(auth.COOKIE)):
@@ -1417,9 +1419,42 @@ def create_app(settings: Settings) -> FastAPI:
             if len(guest_starts) >= 60:
                 raise HTTPException(429, "Muitas contas temporárias agora. Tente de novo em um minuto.")
             guest_starts.append(now)
+
+    @app.post("/api/auth/guest")
+    def auth_guest(request: Request):
+        c = con()
+        check_guest_start(request, c)
         user = auth.new_guest(c)
         days = auth.GUEST_SESSION_DAYS
         return with_session(JSONResponse({"ok": True}), auth.new_session(c, user.id, days), request, days)
+
+    @app.post("/api/auth/agent", status_code=201)
+    def agent_start(request: Request):
+        """Primeira sessão por IA, sem cookie. O link é entregue uma vez e fica separado do token."""
+        c = con()
+        check_guest_start(request, c)
+        result = auth.start_agent(c)
+        base = (settings.public_url or "https://aidlepets.com").rstrip("/")
+        result["claim_url"] = f"{base}/retomar#{result.pop('claim_secret')}"
+        return result
+
+    @app.get("/retomar")
+    def claim_page():
+        # O fragmento não chega ao servidor nem aos logs de acesso. A prévia não assume o rancho.
+        return HTMLResponse(page_html(WEB / "index.html"), headers={
+            "Referrer-Policy": "no-referrer", "X-Frame-Options": "DENY", "X-Robots-Tag": "noindex"})
+
+    @app.post("/api/auth/claim")
+    def claim_link(body: ClaimBody, request: Request):
+        if request.headers.get("x-aidlepets-claim") != "1":
+            raise HTTPException(403, "Abra o link privado e confirme a entrega.")
+        c = con()
+        if auth.session_user(c, request.cookies.get(auth.COOKIE)):
+            raise HTTPException(409, "Já existe uma conta aberta. Abra o link em outro perfil do navegador para preservar este jogo.")
+        token = auth.redeem_claim_link(c, body.secret)
+        if not token:
+            raise HTTPException(410, "O link venceu ou já foi usado. Se você já assumiu o rancho, volte ao navegador usado na entrega.")
+        return with_session(JSONResponse({"ok": True}), token, request, auth.GUEST_SESSION_DAYS)
 
     @app.get("/api/auth/me")
     def auth_me(request: Request):
@@ -1655,7 +1690,8 @@ def create_app(settings: Settings) -> FastAPI:
         if user is not None and user.handle:
             query = request.url.query
             return RedirectResponse(f"/@{user.handle}" + (f"?{query}" if query else ""), 302)
-        return HTMLResponse(index_html(), headers={"Cache-Control": "private, no-cache"})
+        return HTMLResponse(index_html(), headers={"Cache-Control": "private, no-cache",
+                                                   "Link": '</agente.md>; rel="help"; type="text/markdown"'})
 
     @app.exception_handler(StarletteHTTPException)
     async def not_found(request: Request, exc: StarletteHTTPException):

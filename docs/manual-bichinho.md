@@ -1312,6 +1312,11 @@ ação.
 - Você pode jogar sem login. Cada token de visitante vale 30 dias a partir da criação dele. Quando vencer,
   crie outro e mande ao agente. O jogo continua disponível. Se sair ou apagar os cookies sem vincular ao Google,
   você pode perder o acesso.
+- Para começar do zero, diga **“Jogue aidlepets.com”** a um agente com acesso à API. Ele pode criar o rancho,
+  escolher o nome, chocar o ovo e, se puder agendar, programar os cuidados. Ele recebe um token de 30 dias.
+  Abra o link privado em até 7 dias e toque em **Assumir meu bichinho**. Só a primeira confirmação vale.
+  Não compartilhe o link. O agente continua jogando até o token vencer ou você revogá-lo.
+- Para um rancho existente, use o botão **Copiar recado para a IA** ao criar o token.
 - Crie um token no **Perfil → Tokens de acesso**, escopo *Bichinho*, e mande `Authorization: Bearer cl_…`.
 - **Copiar recado para a IA** inclui o token e o vencimento. Cole só em conversa privada com um agente de confiança.
   O guia pede que ele confira `token_expiry` em `GET /api/pet` e avise na primeira sessão, na última semana e no último dia.

@@ -40,6 +40,7 @@ SESSION_DAYS = 30
 GUEST_TOKEN_DAYS = 30
 GUEST_SESSION_DAYS = 365  # o visitante depende deste navegador para voltar ao rancho
 GUEST_PREFIX = "guest:"  # chave interna única sem @, impossível como e-mail do Google
+CLAIM_DAYS = 7  # o link de reivindicação: o agente devolve o rancho ao dono, que assume no navegador dele
 
 
 @dataclass(frozen=True)
@@ -223,11 +224,15 @@ def upsert_user(con, email: str, name: str | None = None, picture: str | None = 
 
 
 def new_guest(con) -> User:
+    with con:
+        return _insert_guest(con)
+
+
+def _insert_guest(con) -> User:
     key = GUEST_PREFIX + secrets.token_hex(16)
     now = db.now()
-    with con:
-        con.execute("INSERT INTO users(email, handle, name, created_at, last_seen, public, ranked)"
-                    " VALUES (?, ?, 'Visitante', ?, ?, 0, 0)", (key, "visitante-" + secrets.token_hex(6), now, now))
+    con.execute("INSERT INTO users(email, handle, name, created_at, last_seen, public, ranked)"
+                " VALUES (?, ?, 'Visitante', ?, ?, 0, 0)", (key, "visitante-" + secrets.token_hex(6), now, now))
     return by_email(con, key)
 
 
@@ -244,6 +249,7 @@ def bind_guest(con, guest: User, info: dict) -> User:
         if not changed.rowcount:
             raise PermissionError("Este Google já tem uma conta ou o vínculo mudou. Seu jogo foi preservado. "
                                   "Recarregue e escolha outro Google.")
+        con.execute("DELETE FROM claim_links WHERE user_id = ?", (guest.id,))
         con.execute("DELETE FROM sessions WHERE user_id = ?", (guest.id,))
     return get_user(con, guest.id)
 
@@ -452,12 +458,16 @@ def _hash(token: str) -> str:
 
 
 def new_session(con, user_id: int, days: int = SESSION_DAYS) -> str:
+    with con:
+        return _insert_session(con, user_id, days)
+
+
+def _insert_session(con, user_id: int, days: int) -> str:
     token = secrets.token_urlsafe(32)
     now = datetime.now().astimezone()
-    with con:
-        con.execute("INSERT INTO sessions(token_hash, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)",
-                    (_hash(token), user_id, now.isoformat(timespec="seconds"),
-                     (now + timedelta(days=days)).isoformat(timespec="seconds")))
+    con.execute("INSERT INTO sessions(token_hash, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)",
+                (_hash(token), user_id, now.isoformat(timespec="seconds"),
+                 (now + timedelta(days=days)).isoformat(timespec="seconds")))
     return token
 
 
@@ -493,6 +503,33 @@ def end_session(con, token: str | None) -> None:
     if token:
         with con:
             con.execute("DELETE FROM sessions WHERE token_hash = ?", (_hash(token),))
+
+
+# A entrega só nasce junto com o rancho. O agente fica com o token de jogo, sem sessão de navegador.
+def start_agent(con) -> dict:
+    secret = secrets.token_urlsafe(32)
+    now = datetime.now().astimezone()
+    expires = (now + timedelta(days=CLAIM_DAYS)).isoformat(timespec="seconds")
+    with con:
+        con.execute("DELETE FROM claim_links WHERE expires_at <= ?", (now.isoformat(timespec="seconds"),))
+        user = _insert_guest(con)
+        token, meta = _insert_token(con, user.id, "Meu agente", "bichinho", GUEST_TOKEN_DAYS, None)
+        con.execute("INSERT INTO claim_links(token_hash, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)",
+                    (_hash(secret), user.id, now.isoformat(timespec="seconds"), expires))
+    return {"token": token, "expires_at": meta["expires_at"], "claim_secret": secret, "claim_expires_at": expires}
+
+
+def redeem_claim_link(con, secret: str) -> str | None:
+    """O consumo e a abertura da sessão são uma única transação, até entre processos."""
+    with con:
+        row = con.execute("DELETE FROM claim_links WHERE token_hash = ? RETURNING user_id, expires_at",
+                          (_hash(secret),)).fetchone()
+        if not row or datetime.fromisoformat(row["expires_at"]) <= datetime.now().astimezone():
+            return None
+        user = get_user(con, row["user_id"])
+        if not user or not user.guest:
+            return None
+        return _insert_session(con, user.id, GUEST_SESSION_DAYS)
 
 
 # --- tokens de acesso -----------------------------------------------------------------------------
@@ -567,13 +604,17 @@ def new_token(con, user_id: int, name: str, scope: str, days: int, agent: str | 
         days = min(days, GUEST_TOKEN_DAYS)
     if con.execute("SELECT COUNT(*) FROM api_tokens WHERE user_id = ?", (user_id,)).fetchone()[0] >= TOKEN_LIMIT:
         raise ValueError(f"Você já tem {TOKEN_LIMIT} tokens. Revogue um que não usa mais para criar outro.")
+    with con:
+        return _insert_token(con, user_id, name, scope, days, agent)
+
+
+def _insert_token(con, user_id: int, name: str, scope: str, days: int, agent: str | None) -> tuple[str, dict]:
     token = TOKEN_PREFIX + secrets.token_urlsafe(32)
     now = datetime.now().astimezone()
-    with con:
-        cur = con.execute("INSERT INTO api_tokens(user_id, name, token_hash, scope, created_at, expires_at, agent)"
-                          " VALUES (?, ?, ?, ?, ?, ?, ?)",
-                          (user_id, name, _hash(token), scope, now.isoformat(timespec="seconds"),
-                           (now + timedelta(days=days)).isoformat(timespec="seconds"), agent))
+    cur = con.execute("INSERT INTO api_tokens(user_id, name, token_hash, scope, created_at, expires_at, agent)"
+                      " VALUES (?, ?, ?, ?, ?, ?, ?)",
+                      (user_id, name, _hash(token), scope, now.isoformat(timespec="seconds"),
+                       (now + timedelta(days=days)).isoformat(timespec="seconds"), agent))
     row = con.execute("SELECT * FROM api_tokens WHERE id = ?", (cur.lastrowid,)).fetchone()
     return token, _token_json(row, now)
 
