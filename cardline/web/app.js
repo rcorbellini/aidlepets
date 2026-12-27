@@ -57,7 +57,6 @@ async function api(path, opts = {}) {
   const r = await fetch(path, opts);
   const body = await r.json().catch(() => null);
   if (!r.ok) {
-    if (body?.code === 'guest_expired' && !S.loggedOut) location.reload();
     if (r.status === 401 && !own && !(PROFILE && !S.me)) showLogin();  // a sessão venceu ou foi encerrada em outra aba
     const d = body?.detail;
     const err = new Error(typeof d === 'string' ? d : d?.message || r.statusText);
@@ -20977,7 +20976,7 @@ const GOOGLE_G = `<svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="t
 const login = { info: null, timer: null, error: null, google: true, web: false, public: null };
 function showLogin(who) {  // sem sessão: a página vira a tela de entrada
   $('#notice').hidden = true;
-  if (who) Object.assign(login, { guests: who.guests, binding: !!who.guest_until, google: who.google, web: who.web, public: who.public || null });
+  if (who) Object.assign(login, { guests: who.guests, binding: !!who.guest, google: who.google, web: who.web, public: who.public || null });
   S.loggedOut = true;
   clearTimeout(timer);
   if ($('#dlg').open) $('#dlg').close();
@@ -21054,27 +21053,13 @@ $('#login').addEventListener('click', async ev => {
 });
 
 function guestNotice(who) {
-  const until = new Date(who.guest_until).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
   const bind = who.web ? '<a class="btn small" href="/api/auth/google">Vincular ao Google</a>'
     : '<button class="btn small" id="guest-bind">Vincular ao Google</button>';
   const error = login.error ? `<p class="error" role="alert">${esc(login.error)}</p>` : '';
-  if (who.expired) {
-    S.me = who;
-    showNotice(`<h2 class="noticetitle">Os 30 dias terminaram</h2>
-      <p>Seu progresso está salvo. Vincule esta conta temporária ao Google para voltar a jogar e liberar os tokens ainda válidos.</p>
-      <p>Se apagar os cookies deste navegador, você pode perder o acesso.</p>${error}${bind}
-      <button class="linkbtn danger" id="guest-delete">Excluir minha conta</button>`);
-    $('#guest-delete').onclick = () => {
-      $('#dlg').className = 'dlg narrow';
-      $('#dlg').showModal();
-      confirmDeleteAccount();
-    };
-  } else {
-    const banner = $('#guest-banner');
-    banner.hidden = false;
-    banner.innerHTML = `<div class="vbtext"><b>Conta temporária sem vínculo.</b> Se sair ou apagar os cookies, você pode perder o acesso.
-      Vincule até ${until} para continuar jogando com ou sem IA.${error}</div>${bind}`;
-  }
+  const banner = $('#guest-banner');
+  banner.hidden = false;
+  banner.innerHTML = `<div class="vbtext"><b>Conta temporária sem vínculo.</b> Se sair ou apagar os cookies, você pode perder o acesso.
+    Vincule ao Google para poder voltar em outro aparelho.${error}</div>${bind}`;
   if (!who.web) $('#guest-bind').onclick = () => { showLogin(who); if (who.google) loginStart(); };
 }
 
@@ -21285,7 +21270,7 @@ function tokensSection() {
       <div class="tokennew" id="token-new" hidden></div>
       <form class="kvform" id="token-form"><input id="token-name" placeholder="nome (onde ele vai rodar)" maxlength="40"
           autocomplete="off" required aria-label="Nome do token"><select id="token-days" aria-label="Validade">
-          <option value="30">30 dias</option><option value="90" selected>90 dias</option><option value="365">1 ano</option></select>
+          <option value="30">30 dias</option>${S.me.guest ? '' : '<option value="90" selected>90 dias</option><option value="365">1 ano</option>'}</select>
         <select id="token-agent" aria-label="Quem joga com este token">${agentOptions()}</select>
         <button class="btn ghost small" id="token-add">Criar</button></form></div>
     <p class="error" id="token-error" hidden></p></section>`;
@@ -21360,7 +21345,7 @@ function openAccount() {
         <span><b>${esc(userName(o))}</b><small class="muted">@${esc(o.handle)} · só visualização</small></span><span class="chev" aria-hidden="true">›</span></a></div>`).join('')}
     </div></section>` : ''}
     ${prefsSection()}
-    ${S.me.guest_until ? '<p class="kvnote">Conta temporária. Após 30 dias da criação da conta, os tokens param até você vincular ao Google.</p>' : ''}
+    ${S.me.guest ? '<p class="kvnote">Cada token de visitante vale 30 dias. Quando vencer, crie outro aqui e entregue à sua IA. Você pode continuar jogando sem login.</p>' : ''}
     ${tokensSection()}
     <section>${kvHead('Conta')}<div class="kv">
       ${S.me.admin ? setRow('Painel', '<a href="#/admin/chefoes" data-close>Chefões ›</a>', 'adminlink') : ''}
@@ -21372,7 +21357,7 @@ function openAccount() {
   $('#dlg').className = 'dlg narrow';
   if (!$('#dlg').open) $('#dlg').showModal();  // "Voltar" da exclusão da conta volta para cá com o diálogo aberto
   $('#logout').onclick = async () => {
-    if (S.me.guest_until && !confirm('Sair sem vincular ao Google pode fazer você perder o acesso ao jogo. Sair mesmo assim?')) return;
+    if (S.me.guest && !confirm('Sair sem vincular ao Google pode fazer você perder o acesso ao jogo. Sair mesmo assim?')) return;
     await pushOff();  // quem sai da conta não recebe mais os avisos dela neste aparelho
     try { await api('/api/auth/logout', { method: 'POST' }); } catch {}
     location.href = '/';
@@ -21524,7 +21509,7 @@ function confirmDeleteAccount() {
   </form>`;
   const typed = () => $('#delete-confirm').value.trim().toLowerCase().replace(/^@/, '');
   $('#delete-confirm').oninput = () => { $('#delete-go').disabled = typed() !== u.handle.toLowerCase(); };
-  $('#delete-back').onclick = S.me.expired ? () => $('#dlg').close() : openAccount;
+  $('#delete-back').onclick = openAccount;
   $('#delete-form').onsubmit = async ev => {
     ev.preventDefault();
     $('#delete-go').disabled = true;
@@ -21614,10 +21599,7 @@ async function refresh() {
   if (problem) { login.error = problem; history.replaceState(null, '', location.pathname + location.hash); }
   let who;
   try { who = await api('/api/auth/me'); } catch (e) { login.error = e.message; showLogin(); return; }
-  if (who.guest_until) {
-    guestNotice(who);
-    if (who.expired) return;
-  }
+  if (who.guest) guestNotice(who);
   if (who.user) {
     const back = store.get('return', null);  // entrou vindo do perfil de outra pessoa: volta para ele
     if (back) {

@@ -373,11 +373,6 @@ def session_cookie(header: str | None) -> str | None:
 PUBLIC_READ = re.compile(r"/api/(meta|collection|runs|runs/\d+|sealed|history|activity|pet|sets|lists|lists/\d+/browse|cards/[\w.-]+/prices)")
 
 
-def guest_blocked():
-    return JSONResponse({"code": "guest_expired", "detail": "Os 30 dias da conta temporária terminaram. "
-                         "Vincule ao Google no navegador em que começou a jogar."}, 403)
-
-
 class AuthGate:
     """Toda a API, menos /api/auth, exige uma sessão. O cabeçalho X-Cardline-Owner mostra os dados de quem
     compartilhou com o usuário, e aí só leitura: qualquer ação é recusada.
@@ -409,8 +404,6 @@ class AuthGate:
                     and await run_in_threadpool(self._lookup, auth.is_public, int(view))):
                 return await JSONResponse({"detail": "Entre com a sua conta do Google."}, 401)(scope, receive, send)
             user = auth.ANONYMOUS
-        if user.expired and not (path == "/api/account" and scope["method"] == "DELETE"):
-            return await guest_blocked()(scope, receive, send)
         if user.id and (identify := scope.get("observer_identify")):
             identify(user.id, "session")
         owner = user.id
@@ -434,8 +427,6 @@ class AuthGate:
             return await JSONResponse({"detail": "Token inválido, vencido ou revogado. Crie outro no Perfil."},
                                       401)(scope, receive, send)
         user, scope_name = found
-        if user.expired:
-            return await guest_blocked()(scope, receive, send)
         if identify := scope.get("observer_identify"):
             identify(user.id, "token")
         if not auth.token_allows(scope_name, path):
@@ -1354,7 +1345,7 @@ def create_app(settings: Settings) -> FastAPI:
     STATE_COOKIE = "cardline_entrada"
 
     def user_json(u: auth.User) -> dict:
-        return {"id": u.id, "email": "" if u.guest_until else u.email, "name": u.name, "picture": u.picture, "photo": u.photo, "handle": u.handle}
+        return {"id": u.id, "email": "" if u.guest else u.email, "name": u.name, "picture": u.picture, "photo": u.photo, "handle": u.handle}
 
     def https(request: Request) -> bool:
         return request.headers.get("x-forwarded-proto", request.url.scheme) == "https"
@@ -1368,7 +1359,7 @@ def create_app(settings: Settings) -> FastAPI:
 
     def guest_id(request: Request):
         user = auth.session_user(con(), request.cookies.get(auth.COOKIE))
-        return user.id if user and user.guest_until else None
+        return user.id if user and user.guest else None
 
     def welcome(info: dict, request: Request, expected_guest: int | None) -> tuple[auth.User, str]:
         """Confere se a conta pode entrar e abre a sessão: o usuário e o token do cookie."""
@@ -1377,7 +1368,7 @@ def create_app(settings: Settings) -> FastAPI:
             raise PermissionError(f"A conta {info['email']} não tem acesso a este aidlepets. Peça para quem cuida dele "
                                   "compartilhar a coleção com você.")
         current = auth.session_user(c, request.cookies.get(auth.COOKIE))
-        if (current.id if current and current.guest_until else None) != expected_guest:
+        if (current.id if current and current.guest else None) != expected_guest:
             raise PermissionError("A sessão mudou. Volte ao navegador onde começou e tente de novo.")
         is_new = auth.by_email(c, info["email"]) is None
         if expected_guest:
@@ -1434,8 +1425,8 @@ def create_app(settings: Settings) -> FastAPI:
             public = settings.public_url if settings.public_url and auth.web_client(settings) else None
             return {"user": None, "guests": guests_open(c), "google": google.client(settings) is not None, "web": web_ready(request),
                     **({"public": public} if public and not web_ready(request) else {})}
-        guest = {"guest_until": user.guest_until.isoformat(), "expired": user.expired,
-                 "web": web_ready(request), "google": google.client(settings) is not None} if user.guest_until else {}
+        guest = {"guest": True,
+                 "web": web_ready(request), "google": google.client(settings) is not None} if user.guest else {}
         return {**guest, "user": {**user_json(user), "public": user.public, "ranked": auth.is_ranked(c, user.id), **follows.counts(c, user.id)},
                 "admin": auth.is_admin(c, settings, user),
                 "prefs": auth.prefs(c, user.id),
@@ -1602,7 +1593,8 @@ def create_app(settings: Settings) -> FastAPI:
     @app.get("/api/tokens")
     def tokens_list():
         """Os tokens de acesso de quem entrou (o nome, o escopo, a validade e o último uso; o valor nunca)."""
-        return {"tokens": auth.tokens(con(), page_only()), "scopes": list(auth.TOKEN_SCOPES), "days": list(auth.TOKEN_DAYS),
+        return {"tokens": auth.tokens(con(), page_only()), "scopes": list(auth.TOKEN_SCOPES),
+                "days": [auth.GUEST_TOKEN_DAYS] if viewer().user.guest else list(auth.TOKEN_DAYS),
                 "agents": auth.AGENTS}
 
     @app.post("/api/tokens", status_code=201)

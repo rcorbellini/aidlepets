@@ -1544,5 +1544,5 @@ Arena. No rancho e com ele dormindo, somem. As cores de cada estado estão em `d
 ### Conta temporária
 
 Na entrada, **Jogar sem login** fica abaixo do Google, com contorno claro. No jogo, uma faixa
-`.viewbanner` própria abaixo da marca mostra o risco de perder o acesso, o prazo local e **Vincular ao Google**.
-O aviso também aparece ao criar tokens. Após 30 dias, a tela de aviso oferece vínculo e exclusão.
+`.viewbanner` própria abaixo da marca mostra o risco de perder o acesso e **Vincular ao Google**.
+Ao criar um token, o visitante vê apenas a validade de 30 dias e a orientação para criar outro ao vencer.

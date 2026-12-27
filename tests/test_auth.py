@@ -199,7 +199,7 @@ def enter_guest(client):
     return client.get("/api/auth/me").json()
 
 
-def test_guest_plays_by_token_and_can_bind_after_expiry(settings, monkeypatch):
+def test_guest_can_keep_playing_and_replace_each_expired_token(settings, monkeypatch):
     from datetime import datetime, timedelta
 
     google = FakeGoogle(monkeypatch)
@@ -207,29 +207,37 @@ def test_guest_plays_by_token_and_can_bind_after_expiry(settings, monkeypatch):
     with TestClient(create_app(settings)) as client:
         who = enter_guest(client)
         uid = who["user"]["id"]
-        assert not who["admin"] and not who["expired"] and not who["user"]["email"]
+        assert not who["admin"] and who["guest"] and not who["user"]["email"]
         assert not who["user"]["public"] and not who["user"]["ranked"]
         assert client.post("/api/auth/guest", headers={"X-Aidlepets-Guest": "1"}).status_code == 409
         cookie = client.cookies[auth.COOKIE]
-        assert datetime.fromisoformat(who["guest_until"]) < datetime.fromisoformat(
-            con.execute("SELECT expires_at FROM sessions WHERE user_id = ?", (uid,)).fetchone()[0])
-        token = client.post("/api/tokens", json={"name": "IA", "days": 90}).json()["token"]
+        assert client.get("/api/tokens").json()["days"] == [30]
+        first = client.post("/api/tokens", json={"name": "IA", "days": 365}).json()
+        assert datetime.fromisoformat(first["expires_at"]) - datetime.fromisoformat(first["created_at"]) == timedelta(days=30)
+        token = first["token"]
         headers = {"Authorization": f"Bearer {token}"}
         assert client.post("/api/auth/guest", headers=headers).status_code == 403
         born = client.post("/api/pet", headers=headers, json={"name": "Musgo"})
         assert born.status_code == 201 and born.json()["pet"]["name"] == "Musgo"
+        now = datetime.now().astimezone()
         with con:
-            con.execute("UPDATE users SET created_at = ? WHERE id = ?",
-                        ((datetime.now().astimezone() - timedelta(days=30)).isoformat(), uid))
-        assert client.get("/api/auth/me").json()["expired"]
-        for extra in ({}, headers):
-            r = client.get("/api/pet", headers=extra)
-            assert r.status_code == 403 and r.json()["code"] == "guest_expired"
-        assert client.post("/api/tokens", json={"name": "IA"}).status_code == 403
+            con.execute("UPDATE users SET created_at = ? WHERE id = ?", ((now - timedelta(days=31)).isoformat(), uid))
+        assert client.get("/api/pet", headers=headers).status_code == 200
+        with con:
+            con.execute("UPDATE api_tokens SET created_at = ?, expires_at = ? WHERE id = ?",
+                        ((now - timedelta(days=30)).isoformat(), now.isoformat(), first["id"]))
+        assert client.get("/api/pet", headers=headers).status_code == 401
+        assert client.get("/api/pet").json()["pet"]["name"] == "Musgo"
+        fresh = client.post("/api/tokens", json={"name": "IA nova"}).json()
+        assert datetime.fromisoformat(fresh["expires_at"]) - datetime.fromisoformat(fresh["created_at"]) == timedelta(days=30)
+        new_headers = {"Authorization": f"Bearer {fresh['token']}"}
+        assert client.get("/api/pet", headers=new_headers).status_code == 200
         assert login(client, google, "nova@teste.dev").json()["user"]["id"] == uid
         assert auth.session_user(con, cookie) is None
-        assert "guest_until" not in client.get("/api/auth/me").json()
-        assert client.get("/api/pet", headers=headers).json()["pet"]["name"] == "Musgo"
+        assert not client.get("/api/auth/me").json().get("guest")
+        assert client.get("/api/tokens").json()["days"] == [30, 90, 365]
+        assert client.get("/api/pet", headers=headers).status_code == 401
+        assert client.get("/api/pet", headers=new_headers).json()["pet"]["name"] == "Musgo"
         assert login(TestClient(client.app), google, "nova@teste.dev").json()["user"]["id"] == uid
 
 
@@ -276,13 +284,13 @@ def test_guest_respects_closed_registration_and_never_becomes_admin(settings):
         assert not auth.is_admin(con, settings, guest)
 
 
-def test_guest_can_delete_even_when_expired(settings):
+def test_guest_can_delete_the_account(settings):
     with TestClient(create_app(settings)) as client:
         assert client.post("/api/auth/guest").status_code == 403
         user = enter_guest(client)["user"]
         con = db.connect(settings.db_path)
         with con:
             con.execute("UPDATE users SET created_at = '2020-01-01T00:00:00+00:00' WHERE id = ?", (user["id"],))
-        assert client.get("/api/auth/me").json()["expired"]
+        assert client.get("/api/auth/me").json()["guest"]
         assert client.request("DELETE", "/api/account", json={"confirm": user["handle"]}).status_code == 200
         assert auth.get_user(con, user["id"]) is None

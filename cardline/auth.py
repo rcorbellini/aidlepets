@@ -37,8 +37,8 @@ AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
 CALLBACK = "/api/auth/google/callback"
 COOKIE = "cardline_sessao"
 SESSION_DAYS = 30
-GUEST_DAYS = 30
-GUEST_SESSION_DAYS = 365  # depois dos 30 dias, o cookie ainda permite vincular e excluir
+GUEST_TOKEN_DAYS = 30
+GUEST_SESSION_DAYS = 365  # o visitante depende deste navegador para voltar ao rancho
 GUEST_PREFIX = "guest:"  # chave interna única sem @, impossível como e-mail do Google
 
 
@@ -51,11 +51,10 @@ class User:
     handle: str | None = None  # aidlepets.com/@handle
     public: bool = True  # perfil público (o padrão): qualquer um com o link vê (só ver)
     photo: bool = False  # a foto (picture) foi enviada no aidlepets, e não é a do Google
-    guest_until: datetime | None = None
 
     @property
-    def expired(self) -> bool:
-        return self.guest_until is not None and datetime.now().astimezone() >= self.guest_until
+    def guest(self) -> bool:
+        return self.email.startswith(GUEST_PREFIX)
 
 
 ANONYMOUS = User(0, "")  # quem abriu um perfil público sem entrar
@@ -101,10 +100,8 @@ def api_action_by(user_id: int) -> bool:
 def _user(row) -> User:
     keys = row.keys()
     photo = row["photo"] if "photo" in keys else None
-    guest = row["email"].startswith(GUEST_PREFIX)
-    until = datetime.fromisoformat(row["created_at"]) + timedelta(days=GUEST_DAYS) if guest else None
     return User(row["id"], row["email"], row["name"], photo or row["picture"], row["handle"] if "handle" in keys else None,
-                bool(row["public"]) if "public" in keys else False, bool(photo), until)
+                bool(row["public"]) if "public" in keys else False, bool(photo))
 
 
 def picture_of(row) -> str | None:
@@ -235,7 +232,7 @@ def new_guest(con) -> User:
 
 def bind_guest(con, guest: User, info: dict) -> User:
     """Troca só a identidade. O id continua dono do rancho, dos tokens e das preferências."""
-    if not guest.guest_until:
+    if not guest.guest:
         raise PermissionError("A conta já está vinculada. Recarregue a página.")
     email = info["email"].strip().lower()
     with con:
@@ -520,7 +517,7 @@ AGENT_HEADER = "X-Aidlepets-Agent"
 def _token_json(row, now: datetime) -> dict:
     return {"id": row["id"], "name": row["name"], "scope": row["scope"], "created_at": row["created_at"],
             "expires_at": row["expires_at"], "last_used": row["last_used"], "agent": row["agent"],
-            "expired": datetime.fromisoformat(row["expires_at"]) < now}
+            "expired": datetime.fromisoformat(row["expires_at"]) <= now}
 
 
 def tokens(con, user_id: int) -> list[dict]:
@@ -565,6 +562,8 @@ def new_token(con, user_id: int, name: str, scope: str, days: int, agent: str | 
         raise ValueError("Esse escopo não existe.")
     if days not in TOKEN_DAYS:
         raise ValueError("A validade é de 30 dias, 90 dias ou 1 ano.")
+    if get_user(con, user_id).guest:
+        days = min(days, GUEST_TOKEN_DAYS)
     if con.execute("SELECT COUNT(*) FROM api_tokens WHERE user_id = ?", (user_id,)).fetchone()[0] >= TOKEN_LIMIT:
         raise ValueError(f"Você já tem {TOKEN_LIMIT} tokens. Revogue um que não usa mais para criar outro.")
     token = TOKEN_PREFIX + secrets.token_urlsafe(32)
@@ -591,7 +590,7 @@ def token_user(con, token: str | None) -> tuple[User, str] | None:
     row = con.execute("SELECT t.id AS token_id, t.scope, t.expires_at, t.last_used, u.* FROM api_tokens t"
                       " JOIN users u ON u.id = t.user_id WHERE t.token_hash = ?", (_hash(token),)).fetchone()
     now = datetime.now().astimezone()
-    if row is None or datetime.fromisoformat(row["expires_at"]) < now:
+    if row is None or datetime.fromisoformat(row["expires_at"]) <= now:
         return None
     if not row["last_used"] or row["last_used"] < (now - timedelta(minutes=5)).isoformat(timespec="seconds"):
         with con:  # o último uso, de 5 em 5 minutos no máximo, para não gravar a cada chamada
