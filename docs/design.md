@@ -1556,3 +1556,13 @@ As habilidades fazem um arco. O chat recolhido ocupa o canto esquerdo. A régua 
 a divisão da cena com a ficha, com o retrato sobre a linha, sem uma segunda faixa. O tempo
 perdido aparece hachurado em vermelho e já está descontado dos dias que faltam. O balão acompanha
 o retrato e respeita as duas bordas, inclusive no nascimento e no fim da vida.
+
+### Conta temporária
+
+Na entrada, **Jogar sem login** fica abaixo do Google, com contorno claro. No jogo, uma faixa
+`.viewbanner` própria abaixo da marca mostra o risco de perder o acesso e **Vincular ao Google**.
+Ao criar um token, o visitante vê apenas a validade de 30 dias e a orientação para criar outro ao vencer.
+
+O modelo da entrada não contém credencial. Ao criar um token no perfil, **Copiar recado para a IA**
+preenche uma cópia privada com o valor e o vencimento. O aviso ao lado explica onde é seguro colar.
+O botão de copiar só o token continua disponível para quem configura a credencial separadamente.

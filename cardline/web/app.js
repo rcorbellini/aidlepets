@@ -17356,7 +17356,7 @@ function petHatchHtml(d) {  // sem bichinho no rancho: derivar de uma pipeline, 
   if ((d.pulls || []).length || (d.reserve || []).length) return petBichosHtml(d);  // o painel do rancho, sem o ativo
   PET.disc = null;
   return `<section class="panel tradegroup petpane"><div class="blockhead"><h3>Ovo do rancho</h3></div>
-      <p class="kvnote petcommon">Sem pipeline ainda: o ovo do rancho dá um monstrinho comum, sem elemento. Com uma abertura ou um cadastro, você escolhe as cartas e a raridade pode subir.</p></section>
+      <p class="kvnote petcommon">Desse ovo nasce um bichinho comum, de elemento neutro.</p></section>
     <form class="panel tradegroup petpane" id="pet-hatch"><div class="blockhead"><h3><label for="pet-name">Nome</label></h3></div>
       <div class="pethatchrow"><input id="pet-name" maxlength="${d.name_max}" required autocomplete="off" value="${esc(d.egg.suggest || '')}">
         <button class="btn">Chocar o ovo</button></div>
@@ -17438,14 +17438,14 @@ function renderPet() {
     const gone = d.hall[0]?.dead ? d.hall[0] : null;
     patch(top, PET_CARD);
     patch($('#pet-head'), `<div class="pethead"><div class="petname"><b>${d.mine ? 'Choque um ovo' : 'Sem bichinho agora'}</b>
-      <small>${d.mine ? 'O bichinho nasce de uma pipeline sua.' : `@${esc(S.viewAs?.handle)} ainda não chocou o próximo ovo.`}</small></div></div>`);
+      <small>${d.mine ? 'Escolha um nome para o seu bichinho.' : `@${esc(S.viewAs?.handle)} ainda não chocou o próximo ovo.`}</small></div></div>`);
     $('.petscene').classList.remove('petoval');
     patch($('#pet-age'), ''); petCloseDetail();
     patch($('#pet-hud'), petHudHtml(d));
     patch($('#pet-chat-extra'), petChatActive() ? petChatLine() : '');
     petChatRender();
     patch($('#pet-under'), `<p class="petsay">${gone ? `${esc(gone.name)} ${petFate(gone)}. ${d.mine ? 'O próximo ovo herda um décimo das forças dele.' : ''}`
-      : 'As cores das cartas dão a natureza dele (o elemento que não muda), e o booster inteiro, as forças do começo.'}</p>`);
+      : 'O ovo está esperando por você no rancho.'}</p>`);
     $('#pet-scene').setAttribute('aria-label', gone ? `O rancho, com a lembrança de ${gone.name}` : 'O ovo escolhido, no rancho');
     if (d.mine) { if (patch(pane, (petTab === 'mais' && petSub.mais === 'changelog' ? petChangelogHtml() : '') + petHatchHtml(d)) && PET.name != null && $('#pet-name')) $('#pet-name').value = PET.name; }  // o nome que a pessoa já digitou fica
     else patch(pane, petHallHtml(d));
@@ -21085,7 +21085,8 @@ const GOOGLE_G = `<svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="t
   <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>`;
 const login = { info: null, timer: null, error: null, google: true, web: false, public: null };
 function showLogin(who) {  // sem sessão: a página vira a tela de entrada
-  if (who) Object.assign(login, { google: who.google, web: who.web, public: who.public || null });
+  $('#notice').hidden = true;
+  if (who) Object.assign(login, { guests: who.guests, binding: !!who.guest, google: who.google, web: who.web, public: who.public || null });
   S.loggedOut = true;
   clearTimeout(timer);
   if ($('#dlg').open) $('#dlg').close();
@@ -21096,13 +21097,15 @@ function showLogin(who) {  // sem sessão: a página vira a tela de entrada
 }
 function renderLogin() {
   const box = $('#login-body'), l = login.info;
+  const guest = login.guests ? '<button type="button" class="guest-start" data-login="guest">Jogar sem login</button>'
+    : login.binding ? '<a class="ld-second" href="/">Voltar ao jogo</a>' : '';
   if (login.web) {  // no endereço público (https): a entrada de sempre, escolhendo a conta no Google
     patch(box, `${login.error ? `<p class="error">${esc(login.error)}</p>` : ''}
-      <a class="btn googlebtn" href="/api/auth/google">${GOOGLE_G}Entrar com o Google</a>`);
+      <a class="btn googlebtn" href="/api/auth/google">${GOOGLE_G}Entrar com o Google</a>${guest}`);
     return;
   }
   if (!login.google) {
-    patch(box, `<p>Para entrar, falta configurar o cliente OAuth do Google. No computador do servidor, rode
+    patch(box, `${guest}${login.error ? `<p class="error">${esc(login.error)}</p>` : ''}<p>Para entrar, falta configurar o cliente OAuth do Google. No computador do servidor, rode
       <code>uv run cardline google</code> (o passo a passo está no README) e recarregue a página.</p>`);
     return;
   }
@@ -21119,7 +21122,7 @@ function renderLogin() {
     return;
   }
   patch(box, `${login.error ? `<p class="error">${esc(login.error)}</p>` : ''}
-    <button class="btn googlebtn" data-login="start">${GOOGLE_G}Entrar com o Google</button>
+    <button class="btn googlebtn" data-login="start">${GOOGLE_G}${login.binding ? 'Vincular ao Google' : 'Entrar com o Google'}</button>${guest}
     <p class="muted small">Por este endereço, sem https, o Google só aceita a entrada por código: ele mostra um código
       para digitar em google.com/device.${login.public ? ` Para entrar pelo botão do Google, abra
       <a href="${esc(login.public)}">${esc(login.public.replace(/^https?:\/\//, ''))}</a>.` : ''}</p>`);
@@ -21146,10 +21149,29 @@ async function loginPoll() {
 $('#login').addEventListener('click', async ev => {
   const b = ev.target.closest('[data-login]');
   if (!b) return;
+  if (b.dataset.login === 'guest') {
+    b.disabled = true;
+    try {
+      await api('/api/auth/guest', { method: 'POST', headers: { 'X-Aidlepets-Guest': '1' } });
+      store.set('return', null);
+      location.replace('/');
+    } catch (e) { b.disabled = false; login.error = e.message; renderLogin(); }
+  }
   if (b.dataset.login === 'start') { b.disabled = true; loginStart(); }
   if (b.dataset.login === 'cancel') { clearTimeout(login.timer); login.info = null; renderLogin(); }
   if (b.dataset.login === 'copy' && await copyText(login.info.user_code)) b.textContent = 'Copiado';
 });
+
+function guestNotice(who) {
+  const bind = who.web ? '<a class="btn small" href="/api/auth/google">Vincular ao Google</a>'
+    : '<button class="btn small" id="guest-bind">Vincular ao Google</button>';
+  const error = login.error ? `<p class="error" role="alert">${esc(login.error)}</p>` : '';
+  const banner = $('#guest-banner');
+  banner.hidden = false;
+  banner.innerHTML = `<div class="vbtext"><b>Conta temporária sem vínculo.</b> Se sair ou apagar os cookies, você pode perder o acesso.
+    Vincule ao Google para poder voltar em outro aparelho.${error}</div>${bind}`;
+  if (!who.web) $('#guest-bind').onclick = () => { showLogin(who); if (who.google) loginStart(); };
+}
 
 const userName = u => u.name || u.email || (u.handle ? `@${u.handle}` : '?');  // de perfil alheio, nunca o e-mail
 function avatar(u, cls = '') {  // a foto da conta do Google, ou a inicial
@@ -21352,13 +21374,21 @@ const AGENT_ART = {
 const agentIcon = (key, label) => AGENT_ART[key] ? `<svg class="agentico" viewBox="0 0 8 8" role="img" aria-label="${esc(`Joga com ${label}`)}"><title>${esc(`Joga com ${label}`)}</title><path fill="currentColor" d="${AGENT_ART[key].split(' ').map((r, y) => [...r].map((c, x) => c === '#' ? `M${x} ${y}h1v1h-1z` : '').join('')).join('')}"/></svg>` : '';
 const agentOptions = on => `<option value="">O agente informa</option>${Object.entries(S.agents || {}).map(([k, label]) => `<option value="${k}"${k === on ? ' selected' : ''}>${esc(label)}</option>`).join('')}<option value="oculto"${on === 'oculto' ? ' selected' : ''}>Não mostrar</option>`;
 const tokenDay = iso => new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+function agentMessage(t) {
+  // O perfil não inicia a vitrine. Preenche a origem e o token só na cópia privada.
+  const prompt = $('#ld-prompt').cloneNode(true);
+  prompt.querySelector('[data-origin]').textContent = location.origin;
+  prompt.querySelector('mark').textContent = t.token;
+  const days = Math.max(0, Math.ceil((Date.parse(t.expires_at) - Date.now()) / 86400000));
+  return prompt.textContent.trim() + ` Faltam ${days} dias no momento da cópia. Vencimento em ${t.expires_at}.`;
+}
 function tokensSection() {
   return `<section>${kvHead('Tokens de acesso' + infoBtn('Um token deixa um programa seu (um agente, um script) cuidar, treinar e lutar com o seu bichinho e ler o sino, com o cabeçalho "Authorization: Bearer" e o token. Ele não alcança a coleção, as pipelines, a conta nem o compartilhamento, e não se renova: vence na data escolhida. Revogue o que não usa mais. Em "Quem joga", diga o agente que usa o token: o ícone dele aparece ao lado do seu bichinho na página de entrada, que é pública, se você jogou com ele nos últimos 7 dias. Em "O agente informa", o próprio agente pode dizer. Em "Não mostrar", nada aparece.', 'O que um token de acesso faz'))}<div class="kv">
       <div class="rows" id="token-list"></div>
       <div class="tokennew" id="token-new" hidden></div>
       <form class="kvform" id="token-form"><input id="token-name" placeholder="nome (onde ele vai rodar)" maxlength="40"
           autocomplete="off" required aria-label="Nome do token"><select id="token-days" aria-label="Validade">
-          <option value="30">30 dias</option><option value="90" selected>90 dias</option><option value="365">1 ano</option></select>
+          <option value="30">30 dias</option>${S.me.guest ? '' : '<option value="90" selected>90 dias</option><option value="365">1 ano</option>'}</select>
         <select id="token-agent" aria-label="Quem joga com este token">${agentOptions()}</select>
         <button class="btn ghost small" id="token-add">Criar</button></form></div>
     <p class="error" id="token-error" hidden></p></section>`;
@@ -21381,8 +21411,14 @@ async function loadTokens() {
       S.tokens = [t, ...S.tokens.filter(x => x.id !== t.id)];
       $('#token-name').value = '';
       $('#token-new').innerHTML = `<p class="kvnote">Copie agora: o token <b>${esc(t.name)}</b> não aparece de novo.</p>
-        <div class="tokenvalue"><code id="token-value">${esc(t.token)}</code><button type="button" class="btn ghost small" id="token-copy">Copiar</button></div>`;
+        <div class="tokenvalue"><code id="token-value">${esc(t.token)}</code><button type="button" class="btn ghost small" id="token-copy">Copiar</button></div>
+        <p class="kvnote">Vence em ${tokenDay(t.expires_at)}. O recado inclui o token. Cole só em conversa privada com uma IA de confiança.</p>
+        <button type="button" class="btn small" id="token-message">Copiar recado para a IA</button>`;
       $('#token-new').hidden = false;
+      $('#token-message').onclick = async e => {
+        const button = e.currentTarget;
+        button.textContent = await copyText(agentMessage(t)) ? 'Recado copiado' : 'Tentar copiar de novo';
+      };
       $('#token-copy').onclick = async e => { if (await copyText(t.token)) e.target.textContent = 'Copiado'; };
       fail('');
       renderTokens();
@@ -21433,6 +21469,7 @@ function openAccount() {
         <span><b>${esc(userName(o))}</b><small class="muted">@${esc(o.handle)} · só visualização</small></span><span class="chev" aria-hidden="true">›</span></a></div>`).join('')}
     </div></section>` : ''}
     ${prefsSection()}
+    ${S.me.guest ? '<p class="kvnote">Cada token de visitante vale 30 dias. Quando vencer, crie outro aqui e entregue à sua IA. Você pode continuar jogando sem login.</p>' : ''}
     ${tokensSection()}
     <section>${kvHead('Conta')}<div class="kv">
       ${S.me.admin ? setRow('Painel', '<a href="#/admin/chefoes" data-close>Chefões ›</a>', 'adminlink') : ''}
@@ -21444,6 +21481,7 @@ function openAccount() {
   $('#dlg').className = 'dlg narrow';
   if (!$('#dlg').open) $('#dlg').showModal();  // "Voltar" da exclusão da conta volta para cá com o diálogo aberto
   $('#logout').onclick = async () => {
+    if (S.me.guest && !confirm('Sair sem vincular ao Google pode fazer você perder o acesso ao jogo. Sair mesmo assim?')) return;
     await pushOff();  // quem sai da conta não recebe mais os avisos dela neste aparelho
     try { await api('/api/auth/logout', { method: 'POST' }); } catch {}
     location.href = '/';
@@ -21685,6 +21723,7 @@ async function refresh() {
   if (problem) { login.error = problem; history.replaceState(null, '', location.pathname + location.hash); }
   let who;
   try { who = await api('/api/auth/me'); } catch (e) { login.error = e.message; showLogin(); return; }
+  if (who.guest) guestNotice(who);
   if (who.user) {
     const back = store.get('return', null);  // entrou vindo do perfil de outra pessoa: volta para ele
     if (back) {

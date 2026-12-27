@@ -37,6 +37,9 @@ AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
 CALLBACK = "/api/auth/google/callback"
 COOKIE = "cardline_sessao"
 SESSION_DAYS = 30
+GUEST_TOKEN_DAYS = 30
+GUEST_SESSION_DAYS = 365  # o visitante depende deste navegador para voltar ao rancho
+GUEST_PREFIX = "guest:"  # chave interna única sem @, impossível como e-mail do Google
 
 
 @dataclass(frozen=True)
@@ -48,6 +51,10 @@ class User:
     handle: str | None = None  # aidlepets.com/@handle
     public: bool = True  # perfil público (o padrão): qualquer um com o link vê (só ver)
     photo: bool = False  # a foto (picture) foi enviada no aidlepets, e não é a do Google
+
+    @property
+    def guest(self) -> bool:
+        return self.email.startswith(GUEST_PREFIX)
 
 
 ANONYMOUS = User(0, "")  # quem abriu um perfil público sem entrar
@@ -61,6 +68,7 @@ class Viewer:
     user: User
     owner: int
     scope: str | None = None  # veio de um token de acesso: só alcança o que o escopo dele cobre (TOKEN_SCOPES)
+    token_expires_at: datetime | None = None
 
     @property
     def readonly(self) -> bool:
@@ -214,12 +222,38 @@ def upsert_user(con, email: str, name: str | None = None, picture: str | None = 
     return by_email(con, email)
 
 
+def new_guest(con) -> User:
+    key = GUEST_PREFIX + secrets.token_hex(16)
+    now = db.now()
+    with con:
+        con.execute("INSERT INTO users(email, handle, name, created_at, last_seen, public, ranked)"
+                    " VALUES (?, ?, 'Visitante', ?, ?, 0, 0)", (key, "visitante-" + secrets.token_hex(6), now, now))
+    return by_email(con, key)
+
+
+def bind_guest(con, guest: User, info: dict) -> User:
+    """Troca só a identidade. O id continua dono do rancho, dos tokens e das preferências."""
+    if not guest.guest:
+        raise PermissionError("A conta já está vinculada. Recarregue a página.")
+    email = info["email"].strip().lower()
+    with con:
+        changed = con.execute(
+            "UPDATE OR IGNORE users SET email = ?, picture = ?, last_login = ?,"
+            " name = CASE WHEN name_edited THEN name ELSE COALESCE(?, name) END WHERE id = ? AND email = ?",
+            (email, info["picture"], db.now(), clean_name(info["name"]), guest.id, guest.email))
+        if not changed.rowcount:
+            raise PermissionError("Este Google já tem uma conta ou o vínculo mudou. Seu jogo foi preservado. "
+                                  "Recarregue e escolha outro Google.")
+        con.execute("DELETE FROM sessions WHERE user_id = ?", (guest.id,))
+    return get_user(con, guest.id)
+
+
 def admin(con, settings: Settings, create: bool = True) -> User | None:
     """O administrador: dono dos dados de antes das contas e quem mexe no catálogo (sets). Sem `admin_email`,
     é o primeiro que entrou."""
     if settings.admin_email:
         return by_email(con, settings.admin_email) or (upsert_user(con, settings.admin_email) if create else None)
-    row = con.execute("SELECT * FROM users ORDER BY id LIMIT 1").fetchone()
+    row = con.execute("SELECT * FROM users WHERE email NOT LIKE ? ORDER BY id LIMIT 1", (GUEST_PREFIX + "%",)).fetchone()
     return _user(row) if row else None
 
 
@@ -417,13 +451,13 @@ def _hash(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 
 
-def new_session(con, user_id: int) -> str:
+def new_session(con, user_id: int, days: int = SESSION_DAYS) -> str:
     token = secrets.token_urlsafe(32)
     now = datetime.now().astimezone()
     with con:
         con.execute("INSERT INTO sessions(token_hash, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)",
                     (_hash(token), user_id, now.isoformat(timespec="seconds"),
-                     (now + timedelta(days=SESSION_DAYS)).isoformat(timespec="seconds")))
+                     (now + timedelta(days=days)).isoformat(timespec="seconds")))
     return token
 
 
@@ -440,7 +474,7 @@ def session_user(con, token: str | None) -> User | None:
     if expires < now:
         end_session(con, token)
         return None
-    if expires - now < timedelta(days=SESSION_DAYS - 1):
+    if not row["email"].startswith(GUEST_PREFIX) and expires - now < timedelta(days=SESSION_DAYS - 1):
         with con:
             con.execute("UPDATE sessions SET expires_at = ? WHERE token_hash = ?",
                         ((now + timedelta(days=SESSION_DAYS)).isoformat(timespec="seconds"), _hash(token)))
@@ -484,7 +518,7 @@ AGENT_HEADER = "X-Aidlepets-Agent"
 def _token_json(row, now: datetime) -> dict:
     return {"id": row["id"], "name": row["name"], "scope": row["scope"], "created_at": row["created_at"],
             "expires_at": row["expires_at"], "last_used": row["last_used"], "agent": row["agent"],
-            "expired": datetime.fromisoformat(row["expires_at"]) < now}
+            "expired": datetime.fromisoformat(row["expires_at"]) <= now}
 
 
 def tokens(con, user_id: int) -> list[dict]:
@@ -529,6 +563,8 @@ def new_token(con, user_id: int, name: str, scope: str, days: int, agent: str | 
         raise ValueError("Esse escopo não existe.")
     if days not in TOKEN_DAYS:
         raise ValueError("A validade é de 30 dias, 90 dias ou 1 ano.")
+    if get_user(con, user_id).guest:
+        days = min(days, GUEST_TOKEN_DAYS)
     if con.execute("SELECT COUNT(*) FROM api_tokens WHERE user_id = ?", (user_id,)).fetchone()[0] >= TOKEN_LIMIT:
         raise ValueError(f"Você já tem {TOKEN_LIMIT} tokens. Revogue um que não usa mais para criar outro.")
     token = TOKEN_PREFIX + secrets.token_urlsafe(32)
@@ -550,18 +586,27 @@ def revoke_token(con, user_id: int, token_id: int) -> bool:
 
 def token_user(con, token: str | None) -> tuple[User, str] | None:
     """O dono e o escopo de um token válido (existe e não venceu), ou nada."""
+    viewer = token_viewer(con, token)
+    return (viewer.user, viewer.scope) if viewer else None
+
+
+def token_viewer(con, token: str | None) -> Viewer | None:
+    """Reaproveita a validade que a autenticação já leu, sem carregar o segredo para a tela."""
     if not token or not token.startswith(TOKEN_PREFIX):
         return None
     row = con.execute("SELECT t.id AS token_id, t.scope, t.expires_at, t.last_used, u.* FROM api_tokens t"
                       " JOIN users u ON u.id = t.user_id WHERE t.token_hash = ?", (_hash(token),)).fetchone()
     now = datetime.now().astimezone()
-    if row is None or datetime.fromisoformat(row["expires_at"]) < now:
+    if row is None:
+        return None
+    expires = datetime.fromisoformat(row["expires_at"])
+    if expires <= now:
         return None
     if not row["last_used"] or row["last_used"] < (now - timedelta(minutes=5)).isoformat(timespec="seconds"):
         with con:  # o último uso, de 5 em 5 minutos no máximo, para não gravar a cada chamada
             con.execute("UPDATE api_tokens SET last_used = ? WHERE id = ?",
                         (now.isoformat(timespec="seconds"), row["token_id"]))
-    return _user(row), row["scope"]
+    return Viewer(_user(row), row["id"], row["scope"], expires)
 
 
 def token_allows(scope: str, path: str) -> bool:
