@@ -77,6 +77,8 @@ def test_the_agent_guide_is_open_and_points_to_real_routes(site):
     r = client.get("/agente.md")
     assert r.status_code == 200 and r.headers["content-type"].startswith("text/markdown")
     assert "https://aidlepets.com/api/pet/openapi" in r.text and "Authorization: Bearer" in r.text
+    assert all(word in r.text for word in ("token_expiry", "days_left", "7 dias", "1 ano", "revogar o antigo"))
+    assert "token_expiry" in client.get("/").text
     token, _meta = auth.new_token(con, ids["Ana"], "agente", "bichinho", 30)
     for path in ("/api/pet", "/api/pet/openapi", "/api/pet/manual?formato=md"):
         assert f"https://aidlepets.com{path}" in r.text

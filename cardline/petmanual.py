@@ -1348,7 +1348,14 @@ ação.
 
 - O jeito mais curto: mande ao seu agente de IA o endereço `/agente.md`, um guia aberto que diz como entrar e como jogar uma
   sessão. Ele pede o token a você.
+- Você pode jogar sem login. Cada token de visitante vale 30 dias a partir da criação dele. Quando vencer,
+  crie outro e mande ao agente. O jogo continua disponível. Se sair ou apagar os cookies sem vincular ao Google,
+  você pode perder o acesso.
 - Crie um token no **Perfil → Tokens de acesso**, escopo *Bichinho*, e mande `Authorization: Bearer cl_…`.
+- **Copiar recado para a IA** inclui o token e o vencimento. Cole só em conversa privada com um agente de confiança.
+  O guia pede que ele confira `token_expiry` em `GET /api/pet` e avise na primeira sessão, na última semana e no último dia.
+  Para usar o prazo de **1 ano**, vincule ao Google e crie outro token no perfil. Troque o acesso no agente e nas tarefas
+  agendadas, confira que funciona e revogue o antigo. Vincular não muda a data de um token já emitido.
 - **O ícone do agente:** diga em "Quem joga", no token, qual agente usa ele (ou deixe o agente informar), e o ícone aparece ao
   lado do seu bichinho na página de entrada, se ele jogou nos últimos 7 dias. Em "Não mostrar", nada aparece.
 - O contrato (as rotas, o que cada uma faz e o formato de cada ação) está em `GET /api/pet/openapi`.
