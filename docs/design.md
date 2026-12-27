@@ -46,8 +46,8 @@ noite, a chamada de um lado e o placar ao vivo do outro. Dela saiu só a composi
   bichinho e nunca a conta. A Arena é o placar da última Noite da Arena (o sábado), com quem lutou por cada conta. Só entra perfil público com "Aparecer na entrada" ligado (`users.ranked`).
 - **O ícone do agente** (23/12/2026) fica ao lado do nome, em âmbar, só de quem declarou o agente no token (`auth.AGENTS`, lista
   fechada). São desenhos nossos de 8×8 (`AGENT_ART`), não as marcas. Sem declaração, não há ícone: isso não quer dizer "manual".
-- **Uma cor de ação:** o âmbar é do Entrar e do Copiar o recado. A página é igual nos dois temas (é mídia) e não usa o vidro.
-- **O recado e o `/agente.md`:** a pessoa copia uma frase, cola o token e manda ao agente dela; o guia ensina o resto.
+- **Uma cor de ação:** o âmbar destaca Copiar comando. A página é igual nos dois temas (é mídia) e não usa o vidro.
+- **O recado e o `/agente.md`:** o comando público funciona sem credenciais. O perfil monta o recado privado de quem já joga.
 - No celular, o Bosque fica preso ao palco: o texto de cima pode quebrar em mais linhas sem tirar o pé do bichinho da relva.
 
 ## Princípios
@@ -1567,11 +1567,13 @@ O modelo da entrada não contém credencial. Ao criar um token no perfil, **Copi
 preenche uma cópia privada com o valor e o vencimento. O aviso ao lado explica onde é seguro colar.
 O botão de copiar só o token continua disponível para quem configura a credencial separadamente.
 
-### Link de reivindicação
+### Começar pelo agente
 
-Quem cria a conta visitante pode ser o agente (abriu o site, jogou sem login, criou o token): sem
-link, o rancho fica preso ao navegador dele. `POST /api/pet/claim-link` (só conta visitante) gera
-`/retomar/<segredo>`, uso único e 7 dias, guardado só como hash; gerar outro invalida o anterior.
-Ao abrir, a pessoa assume a conta visitante no navegador dela (sessão de 365 dias) e cai no jogo,
-com a faixa de vincular ao Google. Abrir não revoga token nem sessão: o agente continua jogando.
-Quem já entrou com outra conta não troca por engano — o link não é consumido nesse caso.
+O destaque da entrada é **Jogue aidlepets.com** com **Copiar comando** e o guia público `/agente.md`.
+O modelo para um bichinho existente fica recolhido. O comando não contém credenciais.
+
+Ao começar pela API, o agente recebe um token de jogo de 30 dias e um link privado para a pessoa.
+O endereço `/retomar` recebe o segredo no fragmento, fora da requisição HTTP. A tela de aviso o remove
+do histórico. Só **Assumir meu bichinho** confirma a entrega e abre a sessão de visitante de 365 dias.
+Uma prévia ou uma sessão de outra conta não consome o link. Ele vale 7 dias e funciona uma vez.
+O agente não recebe cookie nem pode gerar outro link com o token de jogo.

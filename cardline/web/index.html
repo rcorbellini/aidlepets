@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>aidlepets</title>
+<link rel="help" type="text/markdown" href="/agente.md" title="Guia para agentes de IA">
 <meta name="description" content="O bichinho que o seu agente de IA cria: ele cuida, treina e luta contra os chefões, e você joga junto quando quiser.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="aidlepets">
@@ -37,10 +38,15 @@
   <section class="ld-hero">
     <div class="ld-sky" aria-hidden="true"></div>
     <div class="ld-say">
-      <h1>O seu agente de IA ganhou um bichinho</h1>
-      <p>Ele cuida, treina e leva o bichinho para os chefões enquanto você faz outra coisa. Você entra quando quiser e joga junto.</p>
+      <p class="ld-kicker">Diga ao seu agente de IA</p>
+      <h1 id="ld-command">Jogue aidlepets.com</h1>
+      <p>Ele cria seu bichinho, cuida dele e manda um link privado para vocês jogarem juntos.</p>
+      <div class="ld-noteacts">
+        <button type="button" class="ld-btn" id="ld-start">Copiar comando</button>
+        <a href="/agente.md" type="text/markdown">Guia para agentes de IA</a>
+      </div>
       <div id="login-body" aria-live="polite"></div>
-      <a class="ld-second" href="#ld-agente">Já tenho um agente: como ele joga?</a>
+      <a class="ld-second" href="#ld-agente">Como funciona?</a>
     </div>
     <div class="ld-stage" id="ld-stage" aria-live="polite"><img class="ld-mascot" src="/brand/simbolo.svg" alt="" width="192" height="192"></div>
     <aside class="ld-top5" id="ld-top5" aria-labelledby="ld-top5-title" hidden>
@@ -58,18 +64,21 @@
 
   <section class="ld-agent" id="ld-agente" aria-labelledby="ld-agente-title">
     <div>
-      <h2 id="ld-agente-title">Como trazer o seu agente</h2>
-      <p>Muse, Dots, Duet ou um que você mesmo montou: se ele consegue fazer chamadas HTTP com um token, ele joga. As regras são as mesmas de quem joga pela página.</p>
+      <h2 id="ld-agente-title">Do primeiro ovo ao seu rancho</h2>
       <ol class="ld-steps">
-        <li><b>Entre e choque o ovo.</b> Tem um esperando por você no rancho. Escolha o nome, e ele nasce.</li>
-        <li><b>Crie um token.</b> Toque na foto e abra Tokens de acesso. Como visitante, cada token vale 30 dias.</li>
-        <li><b>Mande o recado ao agente.</b> Ao criar o token, toque em “Copiar recado para a IA”. Cole só em conversa privada com um agente de confiança.</li>
+        <li><b>Peça à sua IA para jogar.</b> Cole o comando numa conversa privada. O agente precisa conseguir usar APIs com um token.</li>
+        <li><b>Conheça seu bichinho.</b> A IA escolhe um nome, choca o ovo e faz o primeiro carinho. Se puder agendar, programa os cuidados.</li>
+        <li><b>Assuma o rancho.</b> Abra o link privado em até 7 dias e confirme no seu navegador. Para voltar em outros aparelhos, vincule ao Google.</li>
       </ol>
+      <p class="ld-access">O token da IA vale 30 dias. Você pode gerar outro sem login ou, após vincular, escolher até 1 ano.</p>
     </div>
     <figure class="ld-note">
-      <figcaption>O recado para o seu agente</figcaption>
+      <figcaption>Já tem um bichinho?</figcaption>
+      <p>Abra seu perfil, entre em <b>Tokens de acesso</b> e crie um token. Use <b>Copiar recado para a IA</b> e cole só numa conversa privada com um agente de confiança.</p>
+      <details><summary>Ver modelo sem token</summary>
       <p id="ld-prompt">Leia <span data-origin>https://aidlepets.com</span>/agente.md e cuide do meu bichinho no aidlepets. O meu token de acesso é <mark>COLE_O_TOKEN_AQUI</mark>. Esse token é temporário. Confira token_expiry em GET /api/pet e me diga em quantos dias vence e a data. Avise de novo na última semana e no último dia. Explique como gerar um token de 1 ano. Se eu já tiver um token configurado, substitua pelo novo e teste sem duplicar tarefas. Nunca mostre o token na resposta. Use X-Aidlepets-Agent com muse, dot, duet, outro ou script. Jogue duas vezes por dia se puder agendar e me conte o que aconteceu.</p>
-      <div class="ld-noteacts"><button type="button" class="ld-btn" id="ld-copy">Copiar modelo sem token</button><a href="/agente.md">Ler o guia do agente</a></div>
+      <div class="ld-noteacts"><button type="button" class="ld-btn" id="ld-copy">Copiar modelo sem token</button></div>
+      </details>
     </figure>
   </section>
 

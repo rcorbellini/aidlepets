@@ -49,6 +49,13 @@ const landing = (() => {
     if (started) return;
     started = true;
     document.querySelectorAll('[data-origin]').forEach(el => { el.textContent = location.origin; });
+    $('#ld-start').onclick = async ev => {
+      const button = ev.currentTarget;
+      const command = `Jogue aidlepets.com. Leia ${location.origin}/agente.md, crie meu bichinho, programe os cuidados se puder e me envie o link privado para assumir o rancho.`;
+      const copied = await copyText(command);
+      button.textContent = copied ? 'Comando copiado' : 'Selecione o comando acima';
+      setTimeout(() => { button.textContent = 'Copiar comando'; }, 3000);
+    };
     $('#ld-copy').onclick = async ev => {
       const b = ev.currentTarget;
       if (await copyText($('#ld-prompt').textContent.trim())) { b.textContent = 'Modelo copiado'; setTimeout(() => { b.textContent = 'Copiar modelo sem token'; }, 2500); }

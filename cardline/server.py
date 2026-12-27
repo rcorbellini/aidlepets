@@ -107,6 +107,10 @@ class IdeaDecision(BaseModel):
     reply: str = ""
 
 
+class ClaimBody(BaseModel):
+    secret: str = Field(min_length=43, max_length=43)
+
+
 class LoginBody(BaseModel):
     id: str  # o pedido de entrada (o código mostrado na página)
 
@@ -469,7 +473,7 @@ class CacheRules:
             return "public, max-age=31536000, immutable"  # uma versão velha ou inventada não fica guardada
         if path.startswith(("/brand/", "/landing/", "/fontes/")) or path in ICONS:
             return "public, max-age=86400"  # a marca, os ícones, as fontes e o cenário da entrada mudam muito raramente: um dia de atraso serve
-        if path.startswith("/api/"):
+        if path.startswith("/api/") or path == "/retomar":
             return "no-store"
         if path == "/":
             return "private, no-cache"  # a raiz leva quem entrou para o endereço dele: nunca num cache compartilhado
@@ -697,33 +701,6 @@ def create_app(settings: Settings) -> FastAPI:
             screen["token_expiry"] = {"expires_at": expires.isoformat(), "guest": who.guest,
                                       "days_left": max(0, math.ceil(remaining / timedelta(days=1)))}
         return screen
-
-    claim_starts = deque()  # geração de link de reivindicação: limite por processo, como a criação de visitante
-    claim_lock = threading.Lock()
-
-    @app.post("/api/pet/claim-link", status_code=201)
-    def pet_claim_link(request: Request):
-        """O link único para o dono assumir a conta visitante no navegador dele (uso único, 7 dias).
-
-        Quem gera é o agente com o token da conta visitante; gerar outro invalida o anterior. Abrir o link
-        não revoga este token: o agente continua jogando."""
-        who = viewer().user
-        if not who.guest:
-            raise HTTPException(403, "Só conta visitante tem link de reivindicação: a vinculada já é da pessoa.")
-        c = con()
-        age = auth.claim_link_age(c, who.id)
-        if age is not None and age < 60:
-            raise HTTPException(429, "Um link acabou de ser gerado. Espere um minuto para gerar outro.")
-        with claim_lock:
-            now = time.monotonic()
-            while claim_starts and claim_starts[0] <= now - 60:
-                claim_starts.popleft()
-            if len(claim_starts) >= 60:
-                raise HTTPException(429, "Muitos links agora. Tente de novo em um minuto.")
-            claim_starts.append(now)
-        secret, expires = auth.new_claim_link(c, who)
-        base = (settings.public_url or str(request.base_url)).rstrip("/")
-        return {"url": f"{base}/retomar/{secret}", "expires_at": expires.isoformat(timespec="seconds")}
 
     @app.get(petopenapi.PATH)
     def pet_openapi():
@@ -1430,9 +1407,7 @@ def create_app(settings: Settings) -> FastAPI:
     guest_starts = deque()
     guest_lock = threading.Lock()
 
-    @app.post("/api/auth/guest")
-    def auth_guest(request: Request):
-        c = con()
+    def check_guest_start(request: Request, c):
         if not guests_open(c) or request.headers.get("x-aidlepets-guest") != "1":
             raise HTTPException(403, "Abra a página de entrada para jogar.")
         if auth.session_user(c, request.cookies.get(auth.COOKIE)):
@@ -1444,29 +1419,42 @@ def create_app(settings: Settings) -> FastAPI:
             if len(guest_starts) >= 60:
                 raise HTTPException(429, "Muitas contas temporárias agora. Tente de novo em um minuto.")
             guest_starts.append(now)
+
+    @app.post("/api/auth/guest")
+    def auth_guest(request: Request):
+        c = con()
+        check_guest_start(request, c)
         user = auth.new_guest(c)
         days = auth.GUEST_SESSION_DAYS
         return with_session(JSONResponse({"ok": True}), auth.new_session(c, user.id, days), request, days)
 
-    @app.get("/retomar/{secret}")
-    def claim_link(secret: str, request: Request):
-        """O dono abre o link que o agente mandou e assume a conta visitante neste navegador.
-
-        Uso único: o link morre ao abrir, vencido ou não. Não revoga token nem sessão de ninguém; quem já
-        entrou com outra conta não troca de conta por engano — o link não é consumido nesse caso."""
+    @app.post("/api/auth/agent", status_code=201)
+    def agent_start(request: Request):
+        """Primeira sessão por IA, sem cookie. O link é entregue uma vez e fica separado do token."""
         c = con()
-        current = auth.session_user(c, request.cookies.get(auth.COOKIE))
-        row = c.execute("SELECT user_id FROM claim_links WHERE token_hash = ?",
-                        (auth._hash(secret),)).fetchone() if secret else None
-        if current is not None and (row is None or row["user_id"] != current.id):
-            problem = "Você já entrou com outra conta neste navegador. Saia dela e abra o link de novo."
-            return RedirectResponse("/?" + urllib.parse.urlencode({"login_erro": problem}), 303)
-        user = auth.redeem_claim_link(c, secret)
-        if user is None:
-            problem = "Este link de reivindicação não vale mais. Peça outro ao seu agente."
-            return RedirectResponse("/?" + urllib.parse.urlencode({"login_erro": problem}), 303)
-        days = auth.GUEST_SESSION_DAYS
-        return with_session(RedirectResponse("/", 303), auth.new_session(c, user.id, days), request, days)
+        check_guest_start(request, c)
+        result = auth.start_agent(c)
+        base = (settings.public_url or "https://aidlepets.com").rstrip("/")
+        result["claim_url"] = f"{base}/retomar#{result.pop('claim_secret')}"
+        return result
+
+    @app.get("/retomar")
+    def claim_page():
+        # O fragmento não chega ao servidor nem aos logs de acesso. A prévia não assume o rancho.
+        return HTMLResponse(page_html(WEB / "index.html"), headers={
+            "Referrer-Policy": "no-referrer", "X-Frame-Options": "DENY", "X-Robots-Tag": "noindex"})
+
+    @app.post("/api/auth/claim")
+    def claim_link(body: ClaimBody, request: Request):
+        if request.headers.get("x-aidlepets-claim") != "1":
+            raise HTTPException(403, "Abra o link privado e confirme a entrega.")
+        c = con()
+        if auth.session_user(c, request.cookies.get(auth.COOKIE)):
+            raise HTTPException(409, "Já existe uma conta aberta. Abra o link em outro perfil do navegador para preservar este jogo.")
+        token = auth.redeem_claim_link(c, body.secret)
+        if not token:
+            raise HTTPException(410, "O link venceu ou já foi usado. Se você já assumiu o rancho, volte ao navegador usado na entrega.")
+        return with_session(JSONResponse({"ok": True}), token, request, auth.GUEST_SESSION_DAYS)
 
     @app.get("/api/auth/me")
     def auth_me(request: Request):
@@ -1702,7 +1690,8 @@ def create_app(settings: Settings) -> FastAPI:
         if user is not None and user.handle:
             query = request.url.query
             return RedirectResponse(f"/@{user.handle}" + (f"?{query}" if query else ""), 302)
-        return HTMLResponse(index_html(), headers={"Cache-Control": "private, no-cache"})
+        return HTMLResponse(index_html(), headers={"Cache-Control": "private, no-cache",
+                                                   "Link": '</agente.md>; rel="help"; type="text/markdown"'})
 
     @app.exception_handler(StarletteHTTPException)
     async def not_found(request: Request, exc: StarletteHTTPException):

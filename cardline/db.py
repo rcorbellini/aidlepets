@@ -343,12 +343,14 @@ CREATE TABLE IF NOT EXISTS api_tokens (  -- os tokens de acesso que a pessoa cri
 );
 CREATE INDEX IF NOT EXISTS api_tokens_user ON api_tokens(user_id);
 
-CREATE TABLE IF NOT EXISTS claim_links (  -- o link único para o dono assumir a conta visitante (auth.new_claim_link)
+CREATE TABLE IF NOT EXISTS claim_links (  -- o link único para o dono assumir a conta visitante (auth.start_agent)
     token_hash TEXT PRIMARY KEY,   -- sha256 do segredo do link: o banco não guarda o link em si
-    user_id    INTEGER NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,  -- um link vivo por conta: gerar outro apaga o anterior
+    user_id    INTEGER NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,  -- uma entrega por conta criada pela IA
     created_at TEXT NOT NULL,
-    expires_at TEXT NOT NULL       -- uso único e validade curta: abriu ou venceu, acabou
+    expires_at TEXT NOT NULL       -- uso único e validade curta: confirmou ou venceu, acabou
 );
+
+CREATE INDEX IF NOT EXISTS claim_links_expiry ON claim_links(expires_at);
 
 CREATE TABLE IF NOT EXISTS shares (  -- quem pode ver os dados de quem (só ver)
     owner_id   INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
