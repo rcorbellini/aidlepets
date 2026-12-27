@@ -1499,7 +1499,17 @@ a.petround { text-decoration: none; }
 .petloothead .petoptname { min-width: 0; }
 .petlootimg { flex: none; width: 88px; height: 68px; image-rendering: pixelated; }
 .petlootfood { image-rendering: pixelated; }
-.petlootcard .petchestlist { margin: 0; }
+.petlootcard .petchesttile { height: 100%; align-content: start; }
+.petlootcard span.petchesttile { cursor: default; }
+.petlootcard .petup { position: absolute; left: 0; top: 2px; }
+.petlootcard [data-pet-loot-pick] { position: absolute; top: 3px; right: 3px; width: 17px; height: 17px; margin: 0; cursor: pointer; accent-color: var(--text); }
+.petlootlosses.kvnote { margin: 4px 0; }
+.petlootlosses p { margin-top: 8px; }
+.petlootlosses summary { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.petlootlosses summary::-webkit-details-marker { display: none; }
+.petlootlosses .infobtn { flex: none; }
+.petlootlosses ul { margin: 8px 0 0; padding-left: 18px; overflow-wrap: anywhere; }
+.petlootlosses li + li { margin-top: 5px; }
 .petlootcard .actions { margin-top: 14px; flex-wrap: wrap; }  /* os botões do baú podem quebrar a linha no celular */
 .petlootlist li { align-items: center; }
 /* o baú da Reunião dos Filhos (03/12/2026): os três irmãos com o retrato do pino (o X em cima de quem caiu), a parte do
