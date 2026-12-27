@@ -46,7 +46,7 @@ CLOSE = 2 * 3600.0  # a inscrição fecha tanto antes da primeira rodada: dá te
 OPEN = 48 * 3600.0  # e abre tanto antes de fechar (a terça às 11h)
 WARN = 3600.0  # o aviso de que a inscrição vai fechar
 WEEK = 7 * 86400.0
-FROM = datetime(2027, 1, 7, HOUR, tzinfo=timezone(timedelta(hours=TZ))).timestamp()  # a estreia
+FROM = datetime(2026, 12, 31, HOUR, tzinfo=timezone(timedelta(hours=TZ))).timestamp()  # a estreia
 BACK = 8 * 86400.0  # até quando o prêmio espera e o resultado aparece (as reprises ficam `pet.ROUND_KEEP`)
 SLOTS = 3
 WIN_POINTS = 1  # vencer o confronto; cada duelo vencido por um bichinho da conta vale `DUEL_POINTS`
