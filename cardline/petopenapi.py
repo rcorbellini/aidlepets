@@ -215,6 +215,8 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
                               "`mentions` é um mapa das referências resolvidas pelas chaves da mensagem (como `#praca`). "
                               "`speaker` traz o ID e o nome do bichinho ao enviar; o retrato (`sprite`) só com `sprite=1`. "
                               "`author` é o nome do bichinho. Mensagens antigas podem vir sem esses dois campos. "
+                              "Passe em `read_id` o último `last_id` que você marcou como lido (0 para o início). "
+                              "`unread` conta as mensagens posteriores de outras contas, sem as apagadas, independentemente da paginação. "
                               "`mine` é autoria pela sua conta, e `can_delete` indica se você pode apagá-la."),
     ("GET", "/api/pet-chat/mentions"): ("Chat", "Buscar uma menção",
                                        "Envie o prefixo no parâmetro `q`: `@` e ao menos dois caracteres do nome de um bichinho de perfil público, "

@@ -866,6 +866,8 @@ dialog.dlg.petxmasdlg { width: min(900px, calc(100vw - 24px)); background: repea
 .petoval .petchatline.pettallsay { height: auto; max-width: calc(100% - 20px); }
 .petoval .petchatline:has([data-chat-preview][hidden]) { left: 10px; bottom: 21px; transform: none; padding: 0; }
 .petoval .petchatline:has([data-chat-preview][hidden]) [data-chat-toggle] { width: 36px; min-height: 30px; justify-content: center; }
+.petoval .petchatline:has([data-chat-preview][hidden]) .petchatlabel { position: relative; }
+.petoval .petchatline:has([data-chat-preview][hidden]) .badge { position: absolute; top: -14px; left: 12px; }
 .petoval .petchatline:has([data-chat-preview][hidden]) b { font-size: 0; width: 18px; height: 15px; background: currentColor;
   clip-path: polygon(0 0,100% 0,100% 80%,36% 80%,13% 100%,13% 80%,0 80%); }
 .petoval .petchatline:has([data-chat-preview][hidden]) b::before { content: ""; display: block; margin: 5px auto 0; width: 2px; height: 2px;

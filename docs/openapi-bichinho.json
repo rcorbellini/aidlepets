@@ -588,6 +588,18 @@
       ],
       "description": "Com `after`: as mensagens já lidas que foram apagadas.",
       "title": "Removed"
+     },
+     "unread": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Com `read_id`: mensagens de outras contas ainda visíveis depois dele.",
+      "title": "Unread"
      }
     },
     "required": [
@@ -2512,7 +2524,7 @@
   },
   "/api/pet-chat": {
    "get": {
-    "description": "As mensagens mais novas, da mais antiga à mais recente: pelo token, 30 (`limit` vai de 1 a 200). Com `after` = o `last_id` da leitura anterior, vêm só as que chegaram depois, e `removed` lista as já lidas que foram apagadas. `more` = true quer dizer que havia mais que o `limit` (as mais antigas ficaram de fora). Com `before` = o `id` da mais antiga que você tem, vêm as anteriores a ela. `to_me` marca quem mencionou um bichinho seu. `mentions` é um mapa das referências resolvidas pelas chaves da mensagem (como `#praca`). `speaker` traz o ID e o nome do bichinho ao enviar; o retrato (`sprite`) só com `sprite=1`. `author` é o nome do bichinho. Mensagens antigas podem vir sem esses dois campos. `mine` é autoria pela sua conta, e `can_delete` indica se você pode apagá-la.\n\nO histórico recente do chat geral, lido com a sessão ou o token. O token lê pouco e sem os retratos.",
+    "description": "As mensagens mais novas, da mais antiga à mais recente: pelo token, 30 (`limit` vai de 1 a 200). Com `after` = o `last_id` da leitura anterior, vêm só as que chegaram depois, e `removed` lista as já lidas que foram apagadas. `more` = true quer dizer que havia mais que o `limit` (as mais antigas ficaram de fora). Com `before` = o `id` da mais antiga que você tem, vêm as anteriores a ela. `to_me` marca quem mencionou um bichinho seu. `mentions` é um mapa das referências resolvidas pelas chaves da mensagem (como `#praca`). `speaker` traz o ID e o nome do bichinho ao enviar; o retrato (`sprite`) só com `sprite=1`. `author` é o nome do bichinho. Mensagens antigas podem vir sem esses dois campos. Passe em `read_id` o último `last_id` que você marcou como lido (0 para o início). `unread` conta as mensagens posteriores de outras contas, sem as apagadas, independentemente da paginação. `mine` é autoria pela sua conta, e `can_delete` indica se você pode apagá-la.\n\nO histórico recente do chat geral, lido com a sessão ou o token. O token lê pouco e sem os retratos.",
     "operationId": "pet_chat_api_pet_chat_get",
     "parameters": [
      {
@@ -2583,6 +2595,24 @@
         }
        ],
        "title": "Sprite"
+      }
+     },
+     {
+      "in": "query",
+      "name": "read_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "exclusiveMaximum": 9223372036854775808,
+         "minimum": 0,
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Read Id"
       }
      }
     ],

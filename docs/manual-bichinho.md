@@ -437,6 +437,9 @@ fronteira, que abre com o nível dele. Ir de um lugar a outro não gasta energia
 - **Abismo** (nível 60): As sombras-vivas e os devoradores, e o Devorador do abismo.
 
 ### Chat do Bichinho
+O número ao lado de **Chat** conta as mensagens novas de outras pessoas desde a última leitura neste navegador.
+Abrir a conversa zera o contador. Fechar só a prévia mantém o número.
+
 Abra **Mais → Chat** ou toque em **Chat** junto da cena. Você pode ler sem bichinho ativo. Para escrever, escolha um
 bichinho ou choque um ovo. A conversa mostra o nome e o retrato do bichinho que falou.
 Digite **@** e pelo menos duas letras do nome de um bichinho de perfil público, **#** para um lugar ou **!** para um
