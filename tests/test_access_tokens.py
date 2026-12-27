@@ -155,6 +155,15 @@ def test_the_schema_77_database_gains_the_tokens_table(tmp_path):
     assert con.execute("SELECT COUNT(*) FROM api_tokens").fetchone()[0] == 0
 
 
+def test_goals_are_available_by_token(world):
+    client, con, _, friend = world
+    headers = bearer(create(client, con, friend, scope="bichinho")["token"])
+    assert client.post("/api/pet", json={"name": "Musgo"}, headers=headers).status_code == 201
+    goals = client.get("/api/pet", headers=headers).json()["pet"]["goals"]
+    for period in ("day", "week", "life"):
+        assert goals[period] and all("label" in goal and "done" in goal for goal in goals[period])
+
+
 def test_the_diary_marks_what_the_owner_did_by_token_and_nothing_else(world):
     client, con, boss, friend = world
     made = create(client, con, friend)

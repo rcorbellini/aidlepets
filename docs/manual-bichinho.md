@@ -1234,6 +1234,8 @@ Cada espécie criada e cada forma despertada entra no Monstrodex (Mais → Álbu
 _Os objetivos do dia, da semana e da vida, e o ritmo do jogo._
 
 ### Os objetivos
+Toque no contador de objetivos no topo da cena para consultar o progresso sem sair da aba. Em **Cuidar**, o painel fica abaixo dos cuidados.
+
 - **Do dia** (3 sorteados entre: Treinar 3 vezes, Cuidar dele 4 vezes, Lutar 2 vezes na arena, Vencer 1 luta na arena, Mandar 1 expedição, Girar a máquina no rancho 1 vez, Elevar o nível de 1 item, Tentar a forja 2 vezes, Lutar contra 1 chefão, Fazer 1 compra na quitanda, Fazer 1 compra no boticário e Fazer 1 compra no ferreiro): 250 moedas e 10 de experiência cada,
   e 1.000 a mais pelos três.
 - **Da semana** (3 sorteados entre: Treinar 20 vezes, Vencer 8 lutas na arena, Vencer 2 graus do covil (a primeira vez na semana de cada), Cuidar dele 25 vezes, Girar a máquina no rancho 5 vezes, Elevar o nível de 5 itens, Lutar contra 5 chefões e Lutar na Reunião dos Filhos): 30 de pó cada, e uma pedra pelos três.

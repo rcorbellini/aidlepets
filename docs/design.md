@@ -1460,8 +1460,8 @@ aqui fica a história de cada tela.
     vem depois no arquivo e punha 12,5 px: em 320 px o "tem 103" quebrava em duas linhas. A regra agora tem os dois
     seletores.
 - **Os objetivos e a lembrança (19/11/2026).** O dono pediu as duas telas do sistema de objetivos. O progresso do dia
-  se vê sem abrir nada: o chip "◎ 2/3" por cima da cena, embaixo das moedas, que leva ao painel **Objetivos** no Cuidar
-  (entre os cuidados e "O que aconteceu"). Hoje e A semana são linhas iguais (o quadrado do feito, o nome, a barra, o
+  se vê sem abrir nada: o chip "◎ 2/3" por cima da cena, embaixo das moedas, abre **Objetivos** no mesmo diálogo estreito do Baú e da Feira,
+  no celular e no computador, sem mudar a aba nem a rolagem. O painel continua no Cuidar, entre os cuidados e "O que aconteceu". Hoje e A semana são linhas iguais (o quadrado do feito, o nome, a barra, o
   `n/need` e o prêmio em ícone), com o "viram à meia-noite/na segunda" no canto; os três da semana são três marcas ao lado
   da pedra. A vida são dez medalhas (o nome no toque, como os chips do covil) e a soma dos cristais que já valem. A regra
   longa fica no "Como funciona". A lembrança é um cartão em cima da cena, no destaque da escolha única, com as opções de
