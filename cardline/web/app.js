@@ -13183,11 +13183,11 @@ function petHudHtml(d) {  // por cima da cena: o lugar, a hora e as moedas (que 
   return `<span class="pethudchip">${esc(p ? `${p.scene.short || p.scene.label}${p.scene.weather ? ` · ${p.scene.weather.label}` : ''}` : 'Rancho')}</span><span class="pethudchip num" id="pet-clock"></span>${petRuptureSceneHud(p)}
     ${p && d.mine ? `<span class="pethudside"><button type="button" class="pethudchip petcoins num" data-pet-shop aria-label="A feira: você tem ${plural(p.coins, 'moeda', 'moedas')}">${petIcon('moeda')}${nint(p.coins)}</button>${petGoalsChip(p)}</span>` : '<span></span>'}`;
 }
-function petGoalsChip(p) {  // os objetivos de hoje de relance, por cima da cena: "2/3"; o toque abre o painel no Cuidar
+function petGoalsChip(p) {  // os objetivos de hoje de relance, por cima da cena: "2/3"; o toque abre o diálogo sem trocar de aba
   const day = p.goals?.day;
   if (!day?.length) return '';
   const n = day.filter(g => g.done).length, all = n === day.length;
-  return `<button type="button" class="pethudchip petgoalschip num${all ? ' all' : ''}" data-pet-goals aria-label="Objetivos de hoje: ${n} de ${day.length} feitos">${petIcon(all ? 'feito' : 'alvo')}${n}/${day.length}</button>`;
+  return `<button type="button" class="pethudchip petgoalschip num${all ? ' all' : ''}" data-pet-goals aria-haspopup="dialog" aria-label="Objetivos de hoje: ${n} de ${day.length} feitos">${petIcon(all ? 'feito' : 'alvo')}${n}/${day.length}</button>`;
 }
 function petMenuHtml(p, kind) {  // os tipos do cuidado escolhido: cada comida, carinho, bronca e brincadeira mexe nele de um jeito
   const row = (act, key, label, text, side = '', off = false, icon = '', rar = '') => `<button type="button" class="petopt${petRar(rar)}" data-pet-act="${act}" data-arg="${key}"${off ? ' disabled' : ''}>
@@ -17120,9 +17120,33 @@ async function petFuse() {  // a fusão: escolher dois, ver o preço, dar o nome
 const PET_LIFE_ICONS = { adulto: () => PET_SKILL_ICONS.estrela, nivel60: () => PET_SKILL_ICONS.sol, nivel100: () => PET_ICONS.coroa, abismo: () => PET_SKILL_ICONS.montanha,
   vitorias: () => PET_ICONS.desafiar, treinos: () => PET_ICONS.treino, girar: () => PET_ICONS.item, forma: () => PET_SKILL_ICONS.brilho, covil: () => PET_ICONS.reliquia,
   dias: () => PET_SKILL_ICONS.ampulheta };
+function petGoalsDialog(p) {
+  if (!p?.goals) return;
+  const dlg = $('#dlg'), body = $('#dlgbody');
+  dlg.className = 'dlg narrow';
+  body.innerHTML = `<div class="editcard petgoalspane"><button class="iconbtn close" type="button" data-close aria-label="Fechar">✕</button>
+    <h2>Objetivos</h2>${petGoalBands(p, null)}</div>`;
+  body.onclick = ev => {
+    const btn = ev.target.closest('[data-pet-mark]');
+    if (!btn) return;
+    const show = btn.getAttribute('aria-expanded') !== 'true';
+    body.querySelector('.petmedal[aria-expanded="true"]')?.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-expanded', String(show));
+    body.querySelector('.petmedaltext')?.remove();
+    if (show) btn.closest('.petmedals').insertAdjacentHTML('afterend', petGoalMark(p.goals.life[+btn.dataset.petMark]));
+  };
+  dlg.showModal();
+  body.scrollTop = 0;
+}
+function petGoalMark(m) {
+  return `<p class="kvnote petmedaltext">${m.done ? petIcon('feito') : ''}${esc(m.label)}${m.done || /\(ainda não/.test(m.label) ? '' : ' (ainda não)'}</p>`;
+}
 function petGoalsHtml(p) {
+  return p.goals ? `<section class="panel tradegroup petpane petgoalspane" id="pet-goals"><div class="blockhead"><h3>Objetivos</h3></div>
+    ${petGoalBands(p, PET.goalMark)}</section>` : '';
+}
+function petGoalBands(p, mark) {
   const G = p.goals;
-  if (!G) return '';
   const lines = (list, icon) => `<ul class="petgoals">${list.map(g => {
     const n = Math.min(g.n, g.need), prize = (String(g.prize).match(/^\d+/) || [''])[0];
     return `<li class="${g.done ? 'done' : ''}"><span class="petgoalmark">${g.done ? petIcon('feito') : ''}</span>
@@ -17137,18 +17161,17 @@ function petGoalsHtml(p) {
   const dy = G.day.filter(g => g.done).length;
   const dayBonus = G.day_bonus ? `<p class="petgoalbonus${dy === G.day.length ? ' done' : ''}"><span class="petgoalpips" aria-hidden="true">${G.day.map(g => `<i${g.done ? ' class="on"' : ''}></i>`).join('')}</span>
     <span>Os três: ${esc(G.day_bonus.replace(/ pelos três$/, ''))}</span><span class="petgoalprize">${petIcon('moeda')}<b class="num">${esc(G.day_bonus.replace(/\D/g, ''))}</b></span></p>` : '';
-  const mark = PET.goalMark, life = G.life;
+  const life = G.life;
   const medals = `<div class="petmedals" role="group" aria-label="Os marcos da vida de ${esc(p.name)}">${life.map((m, i) =>
     `<button type="button" class="petmedal${m.done ? ' on' : ''}" data-pet-mark="${i}" aria-expanded="${mark === i}" aria-label="${esc(`${m.label}: ${m.done ? 'feito' : 'ainda não'}`)}">${petIcon(null, (PET_LIFE_ICONS[m.key] || (() => PET_ICONS.alvo))())}</button>`).join('')}</div>
-    ${mark != null && life[mark] ? `<p class="kvnote petmedaltext">${life[mark].done ? petIcon('feito') : ''}${esc(life[mark].label)}${life[mark].done || /\(ainda não/.test(life[mark].label) ? '' : ' (ainda não)'}</p>` : ''}`;
+    ${life[mark] ? petGoalMark(life[mark]) : ''}`;
   const worth = G.life_done * G.life_crystals;
-  return `<section class="panel tradegroup petpane petgoalspane" id="pet-goals"><div class="blockhead"><h3>Objetivos</h3></div>
-    <div class="petgoalband"><div class="petgoalhead"><h4>Hoje</h4>${count(G.day)}<small>viram à meia-noite</small></div>${lines(G.day, 'moeda')}${dayBonus}</div>
+  return `<div class="petgoalband"><div class="petgoalhead"><h4>Hoje</h4>${count(G.day)}<small>viram à meia-noite</small></div>${lines(G.day, 'moeda')}${dayBonus}</div>
     <div class="petgoalband"><div class="petgoalhead"><h4>A semana</h4>${count(G.week)}<small>viram na segunda</small></div>${lines(G.week, 'po')}${bonus}</div>
     <div class="petgoalband"><div class="petgoalhead"><h4>A vida de ${esc(p.name)}</h4><span class="kindchip num">${nint(G.life_done)}/${nint(life.length)}</span></div>${medals}
       <p class="petgoalworth">${petIcon('cristal')}<span>${worth ? `Já valem <b class="num">${plural(worth, 'cristal', 'cristais')}</b> de memória na despedida` : `Cada marco vale ${plural(G.life_crystals, 'cristal', 'cristais')} de memória na despedida`}</span></p></div>
     <details class="petmore pethow"><summary>Como funciona</summary><p class="kvnote">Hoje: três objetivos do que você já faz (treinar, cuidar, lutar, elevar e forjar os itens, enfrentar os chefões, comprar na feira), cada um de ${esc(G.day[0]?.prize || '250 moedas')}, e os três juntos dão ${esc((G.day_bonus || '').replace(/ pelos três$/, ''))}. A semana: três maiores, cada um de ${esc(G.week[0]?.prize || '30 de pó')} de forja, e os três juntos dão uma pedra de proteção. O prêmio chega sozinho quando completa, e a linha vai para o diário.</p>
-      <p class="kvnote">A vida: dez marcos de ${esc(p.name)}, cada um uma vez. Eles não pagam agora: cada um soma ${plural(G.life_crystals, 'cristal', 'cristais')} de memória quando ele for para o salão. Com todos, o próximo ganha a volta rápida até 85% do nível dele, em vez de 70%.</p></details></section>`;
+      <p class="kvnote">A vida: dez marcos de ${esc(p.name)}, cada um uma vez. Eles não pagam agora: cada um soma ${plural(G.life_crystals, 'cristal', 'cristais')} de memória quando ele for para o salão. Com todos, o próximo ganha a volta rápida até 85% do nível dele, em vez de 70%.</p></details>`;
 }
 function petMemoryHtml(p) {  // a lembrança: o bichinho novo escolhe um talento do último que se foi, uma vez só
   const M = p.memory;
@@ -20864,7 +20887,7 @@ $('#home-bichinho').addEventListener('click', ev => {
   if (fight) { petFight(+fight.dataset.petFight, fight); return; }
   const markBtn = hit('[data-pet-mark]');
   if (markBtn) { const i = +markBtn.dataset.petMark; PET.goalMark = PET.goalMark === i ? null : i; renderPet(); return; }
-  if (hit('[data-pet-goals]')) { PET.pick = null; petGo('cuidar'); renderPet(); $('#pet-goals')?.scrollIntoView({ block: 'start', behavior: calmMotion() ? 'auto' : 'smooth' }); return; }
+  if (hit('[data-pet-goals]')) { petGoalsDialog(S.pet?.pet); return; }
   const memBtn = hit('[data-pet-memory]');
   if (memBtn) { petMemory(memBtn); return; }
   const command = hit('[data-pet-command]');

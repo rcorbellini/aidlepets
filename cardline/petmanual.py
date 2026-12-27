@@ -1288,6 +1288,8 @@ def _objetivos() -> str:
     life = _and(list(petgoals.LIFE.values()))
     return f"""\
 ### Os objetivos
+Toque no contador de objetivos no topo da cena para consultar o progresso sem sair da aba. Em **Cuidar**, o painel fica abaixo dos cuidados.
+
 - **Do dia** ({petgoals.PICK} sorteados entre: {daily}): {petgoals.DAY_COINS} moedas e {petgoals.DAY_XP} de experiência cada,
   e {_n(petgoals.DAY_BONUS)} a mais pelos três.
 - **Da semana** ({petgoals.PICK} sorteados entre: {weekly}): {petgoals.WEEK_PO} de pó cada, e uma pedra pelos três.
