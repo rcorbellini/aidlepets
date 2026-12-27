@@ -1570,6 +1570,9 @@ O botão de copiar só o token continua disponível para quem configura a creden
 ### Começar pelo agente
 
 O destaque da entrada é **Jogue aidlepets.com** com **Copiar comando** e o guia público `/agente.md`.
+Os três botões de entrada têm a mesma largura (até 300 px), 52 px de altura e 12 px de intervalo.
+Os links de ajuda ficam juntos abaixo. No palco, o retrato dispensa a sombra quadrada da ficha do jogo.
+Em colunas estreitas, só aparecem os dois acompanhantes que ficam acima da placa do nome.
 O modelo para um bichinho existente fica recolhido. O comando não contém credenciais.
 
 Ao começar pela API, o agente recebe um token de jogo de 30 dias e um link privado para a pessoa.
