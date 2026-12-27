@@ -2544,7 +2544,7 @@ dialog.dlg.petcalldlg { width: min(540px, calc(100vw - 24px)); }
 .petpostbar .petpostsdone { margin-left: 4px; }
 .pettall .petpostbar { top: 72px; bottom: auto; }
 
-/* Na Praça em pé, a prévia ocupa o lugar do balão. Só o histórico fica na coluna de conteúdo. */
+/* O atalho do chat fica na cena mesmo quando o bichinho responde. */
 #pet-chat-extra:empty { display: none; }
 #pet-chat-extra:not(:empty) { padding-inline: 12px; }
 .petchatline { display: flex; align-items: center; min-width: 0; gap: 4px; }
@@ -2554,11 +2554,9 @@ dialog.dlg.petcalldlg { width: min(540px, calc(100vw - 24px)); }
 .petchatlabel { display: inline-flex; flex: none; align-items: center; gap: 5px; }
 .petchatlabel .badge { background: var(--down); font-size: 11px; line-height: 1.4; padding: 1px 5px; }
 .petchatline [data-chat-toggle]:hover b { text-decoration: underline; }
-.petchatline [data-chat-preview] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .86em; }
-.petchatline:not(.pettallsay) [data-chat-preview] { color: var(--muted); }
-.petchatline [data-chat-dismiss] { flex: none; min-width: 36px; min-height: 36px; font-size: 18px; }
-.petchatline.pettallsay { padding: 0 4px; }
-#pet-chat-body { scroll-margin-block: 12px 80px; }
+#pet-chat-body .petchatpanel { display: flex; flex-direction: column; gap: 6px; min-height: 0; height: min(720px, 100dvh - 50px); overflow-y: auto; }
+.petchatpanel h2 { padding-right: 40px; }
+#pet-chat-body #pet-chat-log { flex: 1; min-height: 120px; max-height: none; }
 #pet-diary-feedback { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 #pet-chat-log { display: flex; flex-direction: column; gap: 10px; list-style: none; padding: 10px 5px 2px; margin: 8px 0 0;
   border-top: 1px solid var(--line); max-height: min(340px, 39dvh); overflow: auto; overscroll-behavior: contain; overflow-anchor: none; }
@@ -2580,12 +2578,9 @@ dialog.dlg.petcalldlg { width: min(540px, calc(100vw - 24px)); }
   .petchatentry { max-width: 94%; }
   .petchatavatar { width: 26px; height: 26px; }
 }
-/* No celular, a conversa ocupa a tela entre as sub-abas e a barra flutuante (o dono, 23/12/2026): 64 px das sub-abas em cima
-   e 106 da barra. O título sai, porque a aba já diz Chat. */
 @media (max-width: 560px) {
-  .petchatpanel { display: flex; flex-direction: column; height: calc(100dvh - 170px - env(safe-area-inset-bottom)); min-height: 340px; padding: 10px; }
-  .petchatpanel .petchathead { display: none; }
-  .petchatpanel #pet-chat-log { flex: 1; min-height: 0; max-height: none; margin-top: 4px; padding-inline: 0; }
+  #pet-chat-body .petchatpanel { padding: 14px 10px; }
+  .petchatpanel #pet-chat-log { margin-top: 4px; padding-inline: 0; }
   .petchatpanel .kvnote { margin: 3px 0; font-size: 12px; line-height: 1.35; }
   .petchatentry { max-width: 100%; }
   .petchatbubble p { font-size: 14px; line-height: 1.4; }

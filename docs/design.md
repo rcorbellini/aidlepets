@@ -196,7 +196,7 @@ está (o dono: "a landing page tá boa, não mexe nela").
   pedia "a interface maior"). Entre 960 e 1599 px são duas colunas: em 1440, a terceira deixava o mapa com 436 px. Os
   lugares baixos seguem com 1220 px, para a cena não mudar de escala.
   - **A ficha tem a altura da cena** (o dono, 24/12/2026: "ficar com o tamanho de altura igual ao da sena central"): o menu no
-    pé, uma barra por linha e a última fala do chat em até quatro linhas. A altura vem de `--petsceneh` (o `petFit`). Na
+    pé, uma barra por linha e o atalho do Chat com o contador. A altura vem de `--petsceneh` (o `petFit`). Na
     janela mais baixa que a cena, vale a altura da janela: presa no alto, uma ficha maior esconderia o menu.
   - **Uma coluna por botão aberto** (o dono, 24/12/2026: "transformar os botões ali em toggle podendo selecionar a quantidade
     de coluna que caberia"): cada coluna de conteúdo pede 500 px, então cabem duas a partir de 2004 px, três a partir de
@@ -212,7 +212,7 @@ está (o dono: "a landing page tá boa, não mexe nela").
   - **Todo filho do `#pet-content` precisa de lugar na grade:** no computador ele é `display: contents`, e quem fica sem lugar
     cai na primeira vaga. Foi assim que o Chat subiu para cima da ficha e empurrou a cena (23/12/2026). Tela nova entra numa
     `.petcol`. Confira em 1600, 1920 e 2560 px, com as sub-abas de Mais e a de Talentos.
-  - O chat desce até o pé da cena (o dono, 24/12/2026), e só a lista de mensagens rola.
+  - O diálogo do Chat fica fora da grade. A lista de mensagens rola dentro dele.
 - **As fontes:** [Papaya Plaza Game UI, de Anni Runge](https://dribbble.com/shots/27831571-Papaya-Plaza-Game-UI) (a
   referência do dono: a moldura em duas camadas, a sombra dura, o botão com a faixa de baixo, as abas de fichário e o
   item com ícone num quadrado; não veio a caixa alta pixel em todo o texto, que não aguenta o português longo do jogo),
@@ -790,18 +790,17 @@ alvo do grupo enquanto o comando vale. O Ferreiro usa o chifre da família ao la
 
 ### O bichinho (10/11/2026, pedido do dono, em três rodadas; a terceira em 11/11/2026)
 
-- **Chat do Bichinho:** a prévia de uma linha usa o lugar da fala da cena, com o botão Chat sempre à mão e um ×
-  que fecha a prévia. O contador de não lidas fica junto do nome ou no canto do ícone compacto.
-  Fechar a prévia mantém o contador. Abrir a conversa zera o número. Na Praça em pé, ela fica no balão no celular e na ficha lateral no computador. O histórico
-  abre em **Mais → Chat**, abaixo do seletor de sub-abas, e rola dentro do painel. O atalho da cena abre a mesma aba.
+- **Chat do Bichinho:** o atalho na cena e **Mais → Chat** abrem o mesmo diálogo estreito sem mudar a aba.
+  No computador, o botão fica na ficha lateral. No celular, o ícone fica no canto inferior esquerdo.
+  O contador de não lidas aparece junto ao botão e zera ao abrir. A conversa só aparece no diálogo.
+  A resposta de uma viagem ou cuidado tem seu próprio balão e mantém o atalho à vista.
   O campo e a lista ficam fora do HTML que a cena atualiza, e o rascunho fica ao voltar de outra aba. Bichinho, lugar e
   chefão aparecem como menções sublinhadas, com o tipo na sugestão.
   **Mensagens recentes no topo:** o campo de envio fica logo acima da conversa. Quando entram mensagens novas,
   quem está lendo uma antiga continua na mesma linha. O chat de mesa do Loreforge (spec 074) serviu de referência
   para os avatares fora dos balões, com mensagens próprias à direita, as das outras pessoas à esquerda. Os balões usam preenchimentos rasos e o nome e o sprite do bichinho no envio.
   O histórico anterior ao registro de autoria usa um marcador neutro. Quem está sem ativo pode ler. Os avisos de Sistema aparecem no Diário, com texto e horário.
-  **No celular, a conversa ocupa a tela** (23/12/2026, o dono: "mal dá pra ler dois balões"): o painel vai das sub-abas à
-  barra flutuante, sem o título, e abrir a aba rola até ele. A lista tinha no máximo 39% da altura.
+  **No celular**, a janela aproveita a altura disponível, com o campo acima da lista e o botão de fechar no topo.
   **Vinte por vez:** a página pede 20 mensagens e busca as anteriores perto do fim da lista (ou em "Ver anteriores").
   **Menção de item:** o atalho junto ao campo insere `%` e mostra as peças da conta, com ícone, nível, refino ou
   estrelas. A menção sublinhada abre um diálogo de leitura com o ícone, os dados atuais e os efeitos da peça,
@@ -1553,7 +1552,7 @@ eixo da cena. Use fundo escuro discreto nos dois temas. As setas indicam ganhos 
 condição. Um traço inclui os casos em que só o comportamento muda. O toque abre o detalhe.
 A leva abre o relato completo da defesa. No computador ele também fica na ficha lateral.
 
-As habilidades fazem um arco. O chat recolhido ocupa o canto esquerdo. A régua de idade atravessa
+Na defesa do Vale e da Fronteira, o arco das habilidades depende de `#pet-skills`, mesmo sem os dados de clima e idade. O Chat ocupa o canto esquerdo no celular. A régua de idade atravessa
 a divisão da cena com a ficha, com o retrato sobre a linha, sem uma segunda faixa. O tempo
 perdido aparece hachurado em vermelho e já está descontado dos dias que faltam. O balão acompanha
 o retrato e respeita as duas bordas, inclusive no nascimento e no fim da vida.
