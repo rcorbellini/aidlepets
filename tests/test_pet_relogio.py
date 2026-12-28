@@ -61,7 +61,10 @@ def con(tmp_path):
 
 
 @pytest.mark.contas
-def test_the_watch_reads_the_token_screens_and_the_routes_take_what_it_sends(tmp_path):
+def test_the_watch_reads_the_token_screens_and_the_routes_take_what_it_sends(tmp_path, monkeypatch):
+    # A tela precisa de um lugar fechado por nível. Na Hora dos Chefes, a visita abre todos os lugares.
+    now = quiet_time()
+    monkeypatch.setattr("cardline.server.time.time", lambda: now)
     settings = Settings(root=tmp_path, admin_email="dono@teste.dev")
     c = db.connect(settings.db_path)
     friend = auth.upsert_user(c, "amiga@teste.dev", "Amiga")
