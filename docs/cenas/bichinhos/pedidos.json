@@ -1,0 +1,764 @@
+{
+ "modelo": "FLUX.2 klein 4B (Apache 2.0), no PC do dono",
+ "passos": 8,
+ "tamanho": [
+  640,
+  640
+ ],
+ "praca": "um pedaço da nossa pintura da Praça, que dá o traço, o tamanho do pixel e a luz",
+ "mapa": {
+  "passos": 6,
+  "partiu": [
+   "a pintura da própria espécie"
+  ],
+  "para": "separar as partes que se mexem: uma cor chapada por peça. Este é o do Pavio; nos outros mudam os nomes das peças",
+  "pedido": "Image 1 turned into a flat colour part map for an animator. Exactly the same creature, in exactly the same pose, the same size and the same place on the canvas as image 1, with exactly the same silhouette, but every part is now filled with one single pure flat colour, with no shading, no texture, no outline, no gradient and no face drawing: the whole block of the body together with the face, the cheeks, the nose, the mouth and the belly is one single pure red (255,0,0); the two flame ears and the candle wick with its flame are pure magenta (255,0,255); each of the eyes is one pure white oval; the ribbon with its loose ends is pure cyan (0,255,255); the whole tail is pure yellow (255,255,0); both arms, from the shoulder to the hand, are pure purple (128,0,255); both legs with their feet are pure blue (0,90,255). The background is pure black. Hard clean edges between the parts. No text."
+ },
+ "bichos": {
+  "bolota-brasa": {
+   "nome": "Pavio",
+   "quem": "a brasa redonda que não apaga: orelhas em labareda e um pavio aceso no alto",
+   "semente": 2,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single creature standing alone in the middle of an empty picture. Its whole body is one single big round ball and the face is on the ball itself: no neck and no separate torso. Two short little legs with round feet under the ball, apart from each other, and two tiny arms at the sides. A round ball of soft coral-red fur with a cream face and belly, two ears shaped like little flames with golden tips, a short dark candle wick curling out of the top of its head with one small calm flame burning on it, and a short tail like a glowing ember. It wears a plain cream cotton ribbon tied in a small knot around the base of the wick, with two loose ends flying to the left. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "bolota-mare": {
+   "nome": "Bibi",
+   "quem": "o dragãozinho d'água das barbatanas em leque",
+   "semente": 2,
+   "partiu": [
+    "praca",
+    "o retrato da Bibi jovem que o jogo já tinha"
+   ],
+   "acerto": "a membrana das barbatanas passou do creme para a menta da pele dela",
+   "pedido": "One single creature standing alone in the middle of an empty picture: the same character of image 2, redrawn. It is a little water dragon standing on all four legs, with a long horizontal body: a very big round head at the right end, four short round legs clearly apart from each other with gaps between them and small orange toes, and a long tail that sweeps up at the left end and curls to a point. The same vivid turquoise skin of image 2, the same big open fan-shaped fins with pale rays on both sides of the head like ears, the same dark navy blue curled drop on top of the head, a pale mint belly, and the back of the tail in the same navy blue. It wears a plain cream cotton scarf knotted around its neck, with two short loose ends hanging from the knot. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text.",
+   "filhote": {
+    "quem": "a bolinha de dois pés, antes de virar dragãozinho",
+    "semente": 2,
+    "partiu": [
+     "praca",
+     "o retrato da Bibi filhote que o jogo já tinha"
+    ],
+    "pedido": "One single creature standing alone in the middle of an empty picture: the same baby of image 2, redrawn. Its whole body is one single big smooth round ball and the face is on the ball itself: no neck, no torso, no arms and no front legs. Only two tiny feet with small orange toes peek out under the ball, apart from each other. It has the same vivid turquoise skin as image 2, a pale mint belly, the same two small fan-shaped fins with pale rays, one on each side of the face like ears, the same small curled drop in dark navy blue on top of the head, and a tiny stubby pointed tail at the left. It wears a plain cream cotton ribbon tied in a small bow at the back of the ball, at the base of its tail. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and curious, never scary, with two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed smiling mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language, and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text.",
+    "depois": {
+     "semente": 2,
+     "partiu": [
+      "a pintura do passo anterior"
+     ],
+     "pedido": "Image 1 with only two small changes. Keep exactly the same creature, the same pose, the same round body, the same face, the same eyes, the same feet, the same size and the same place on the canvas as image 1. Change one: the two small fins at the sides of the face are no longer cream cloth. They are real fish fins of the same vivid turquoise skin as the body, fan-shaped, with thin pale mint rays and a darker turquoise edge. Change two: it now wears one plain cream cotton ribbon tied around the base of the dark navy blue drop on top of its head, with a small bow and two short loose ends pointing to the left. There is no other cloth anywhere. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+    }
+   }
+  },
+  "bolota-folha": {
+   "nome": "Brotinho",
+   "quem": "a pera verde com duas folhas na cabeça",
+   "semente": 3,
+   "partiu": [
+    "praca",
+    "o retrato de Brotinho que o jogo já tinha"
+   ],
+   "pedido": "One single creature standing alone in the middle of an empty picture: the same character of image 2, redrawn. Its whole body is one single big round ball and the face is on the ball itself: no neck and no separate torso. Two short little legs with round feet under the ball, apart from each other, and two tiny arms at the sides. The round green pear-shaped plant creature of image 2, with the same two big fresh leaves sprouting from the top of its head, the same light green belly, pink cheeks, short leaf-like arms and round feet. It wears a plain cream cotton ribbon tied in a small knot around the stem of the two leaves, with two loose ends. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "bolota-raio": {
+   "nome": "Taku",
+   "quem": "a crista em V torto que sente a tempestade",
+   "semente": 3,
+   "partiu": [
+    "praca",
+    "o retrato de Taku que o jogo já tinha"
+   ],
+   "pedido": "One single creature standing alone in the middle of an empty picture: the same character of image 2, redrawn. Its whole body is one single big round ball and the face is on the ball itself: no neck and no separate torso. Two short little legs with round feet under the ball, apart from each other, and two tiny arms at the sides. The round golden yellow creature of image 2, with the same tall swept purple crest on top of its head made of one short and one long pointed lock, the same two big purple fists with darker stripes, the same round yellow body and small purple feet, and a determined look. It wears a plain cream cotton ribbon tied in a small knot around the base of the purple crest, with two loose ends flying to the left. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "bolota-sombra": {
+   "nome": "Jupará",
+   "quem": "o jupará da noite: a bola de pelo escuro com a lua na testa",
+   "semente": 3,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single creature standing alone in the middle of an empty picture. Its whole body is one single big round ball and the face is on the ball itself: no neck and no separate torso. Two short little legs with round feet under the ball, apart from each other, and two tiny arms at the sides. A round ball of soft deep violet night fur, inspired by a kinkajou, with a lighter lilac face, two small round ears, a pale golden crescent moon mark on its forehead, tiny star freckles on its back, and a long thick tail curled into a spiral at the left. It wears a plain cream cotton ribbon tied in a small knot around one of its ears, with two loose ends. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "bolota-rocha": {
+   "nome": "Mino",
+   "quem": "a pedra de orelhas compridas e coroa de cristal",
+   "semente": 2,
+   "partiu": [
+    "praca",
+    "o retrato de Mino que o jogo já tinha"
+   ],
+   "pedido": "One single creature standing alone in the middle of an empty picture: the same character of image 2, redrawn. Its whole body is one single big round ball and the face is on the ball itself: no neck and no separate torso. Two short little legs with round feet under the ball, apart from each other, and two tiny arms at the sides. The round grey stone creature of image 2, a boulder ball made of rough rounded grey stones, with the same two short thick stone ears, the same little crown of bright turquoise crystals on its forehead, short stone arms and round stone feet. It wears a plain cream cotton ribbon tied in a small knot around one of its stone ears, with two loose ends. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "bolota-neutro": {
+   "nome": "Tapiti",
+   "quem": "o tapiti de algodão: o coelho do mato que virou floco",
+   "semente": 1,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single creature standing alone in the middle of an empty picture. Its whole body is one single big round ball and the face is on the ball itself: no neck and no separate torso. Two short little legs with round feet under the ball, apart from each other, and two tiny arms at the sides. A round fluffy cotton-white ball of a little wild rabbit, with two long soft floppy light-brown ears, a cream face with a small pink nose, small light-brown paws, and a round cotton-puff tail. It wears a plain cream cotton ribbon tied in a small knot around the base of one ear, with two loose ends. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "bipede-brasa": {
+   "nome": "Dante",
+   "quem": "o saltador de capa e crista em brasa",
+   "semente": 2,
+   "partiu": [
+    "praca",
+    "o retrato de Dante que o jogo já tinha"
+   ],
+   "pedido": "One single creature standing alone in the middle of an empty picture: the same character of image 2, redrawn. It stands upright on two legs like a little person: a very big head, a short narrow torso, two short arms held slightly away from the body, and two legs apart with a clear gap between them. The red creature of image 2 standing upright on two legs, with the same spiky swept-back crest of flame-red and orange fur, the same cream muzzle and chest, the same dark red short cape with a golden lower edge flying behind its back to the left, dark forearms, and a brave determined look. It wears a plain cream cotton scarf knotted around its neck above the cape. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "bipede-mare": {
+   "nome": "Lontrinha",
+   "quem": "a lontra do rio, com a onda no topete e a cauda de remo",
+   "semente": 2,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single creature standing alone in the middle of an empty picture. It stands upright on two legs like a little person: a very big head, a short narrow torso, two short arms held slightly away from the body, and two legs apart with a clear gap between them. A little river otter with smooth teal-blue fur, a cream face, throat and belly, tiny round ears, a curl of hair on its forehead shaped like a small breaking wave with white foam, webbed hands, and a long thick flat paddle tail. It wears a soft plain cream cotton scarf knotted around its neck, with two short loose ends hanging from the knot. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "bipede-folha": {
+   "nome": "Mico-leão",
+   "quem": "o mico-leão da juba de folhas",
+   "semente": 3,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single creature standing alone in the middle of an empty picture. It stands upright on two legs like a little person: a very big head, a short narrow torso, two short arms held slightly away from the body, and two legs apart with a clear gap between them. A little golden lion tamarin monkey with golden-orange fur, a peach face, a big round mane made of layered fresh green leaves around its face, and a long thin tail like a green vine curling into a spiral. It wears a soft plain cream cotton scarf knotted around its neck, with two short loose ends hanging from the knot. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "bipede-raio": {
+   "nome": "Quati",
+   "quem": "o quati do rabo aceso: um anel de cada vez",
+   "semente": 2,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single creature standing alone in the middle of an empty picture. It stands upright on two legs like a little person: a very big head, a short narrow torso, two short arms held slightly away from the body, and two legs apart with a clear gap between them. A little coati with warm golden-brown fur, a cream muzzle with a slightly long upturned nose, small round ears, a dark mask around the eyes, and a very long tail standing straight up like a lightning rod, striped with dark rings and bright glowing electric-yellow rings, with a tiny spark at the tip. It wears a soft plain cream cotton scarf knotted around its neck, with two short loose ends hanging from the knot. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "bipede-sombra": {
+   "nome": "Saruê",
+   "quem": "o gambá da noite, de cara branca em coração",
+   "semente": 1,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single creature standing alone in the middle of an empty picture. It stands upright on two legs like a little person: a very big head, a short narrow torso, two short arms held slightly away from the body, and two legs apart with a clear gap between them. A little opossum of the night with deep indigo-violet fur dotted with a few tiny stars, a white heart-shaped face, a small pink nose, two big round dark ears with pink insides, white hands, and a long bare pinkish-lilac tail curling at the end. It wears a soft plain cream cotton scarf knotted around its neck, with two short loose ends hanging from the knot. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "bipede-rocha": {
+   "nome": "Dragão de Rocha",
+   "quem": "o dragão de placas que se equilibra na cauda",
+   "semente": 2,
+   "partiu": [
+    "praca",
+    "o retrato de Dragão de Rocha que o jogo já tinha"
+   ],
+   "pedido": "One single creature standing alone in the middle of an empty picture: the same character of image 2, redrawn. It stands upright on two legs like a little person: a very big head, a short narrow torso, two short arms held slightly away from the body, and two legs apart with a clear gap between them. The grey stone dragon of image 2 standing upright on two legs, with the same slate-grey scales, the same cream crest swept back on top of its head, the same row of big cream stone plates along its back, a cream limestone belly, small clawed hands and a long heavy tail. It wears a soft plain cream cotton scarf knotted around its neck, with two short loose ends hanging from the knot. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "bipede-neutro": {
+   "nome": "Preguicinha",
+   "quem": "a preguiça que ri de tudo e abraça devagar",
+   "semente": 1,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single creature standing alone in the middle of an empty picture. It stands upright on two legs like a little person: a very big head, a short narrow torso, two short arms held slightly away from the body, and two legs apart with a clear gap between them. A little sloth with soft shaggy beige-brown fur, a round cream face with two brown eye stripes and a wide calm smile, a small dark nose, no visible tail, and two long soft arms with short rounded claws, hanging away from the body. It wears a soft plain cream cotton scarf knotted around its neck, with two short loose ends hanging from the knot. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "quadrupede-brasa": {
+   "nome": "Guará",
+   "quem": "o lobo-guará de patas compridas e cauda de brasa",
+   "semente": 1,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single creature standing alone in the middle of an empty picture. It stands on all four legs, with a horizontal back like a little table: a very big head at the right end, four legs clearly apart from each other with gaps between them, and the tail held up and away from the body at the left end. A young maned wolf with bright orange-red fur, very big upright ears with cream insides, a cream throat, a short black mane on the back of its neck, long slender black legs, and a bushy tail whose tip burns like a soft ember flame. It wears a soft plain cream cotton scarf knotted around its neck, with two short loose ends hanging from the knot. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "quadrupede-mare": {
+   "nome": "Capivara",
+   "quem": "a capivara que anda sempre de poça na cabeça",
+   "semente": 1,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single creature standing alone in the middle of an empty picture. It stands on all four legs, with a horizontal back like a little table: a very big head at the right end, four legs clearly apart from each other with gaps between them. A chubby young capybara with soft river-blue fur standing on four short sturdy legs, a big boxy blunt muzzle with a warm brown nose, tiny round ears, a cream belly, a small puddle of clear water balanced on top of its head with one green lily pad on it. It has no tail at all: its round rump ends smooth at the left. Its body is long, heavy and level, standing on all four feet flat on the ground, never sitting and never upright. It wears a soft plain cream cotton scarf knotted around its neck, with two short loose ends hanging from the knot. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "quadrupede-folha": {
+   "nome": "Samambaia",
+   "quem": "a raposa de cauda de samambaia",
+   "semente": 1,
+   "partiu": [
+    "praca",
+    "o retrato de Samambaia que o jogo já tinha"
+   ],
+   "pedido": "One single creature standing alone in the middle of an empty picture: the same character of image 2, redrawn. It stands on all four legs, with a horizontal back like a little table: a very big head at the right end, four legs clearly apart from each other with gaps between them, and the tail held up and away from the body at the left end. The little green fox of image 2 standing on four legs, with the same bright green fur, the same cream muzzle, chest and belly, the same big pointed ears with orange insides, dark green socks, and a huge bushy tail made of layered fern leaves. It wears a soft plain cream cotton scarf knotted around its neck, with two short loose ends hanging from the knot. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "quadrupede-raio": {
+   "nome": "Oncinha",
+   "quem": "a onça-pintada de rosetas que acendem",
+   "semente": 1,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single creature standing alone in the middle of an empty picture. It stands on all four legs, with a horizontal back like a little table: a very big head at the right end, four legs clearly apart from each other with gaps between them, and the tail held up and away from the body at the left end. A chubby jaguar cub with golden yellow fur, a cream muzzle and belly, small round ears, thick paws, only a few big simple round dark brown spots, widely spaced on its back and sides, with plain golden fur between them and no spots at all on its legs, its belly and its face, one glowing electric yellow zigzag mark on its forehead, and a thick golden tail with three wide dark rings ending in a small zigzag spark. It wears a soft plain cream cotton scarf knotted around its neck, with two short loose ends hanging from the knot. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "quadrupede-sombra": {
+   "nome": "Tamanduá",
+   "quem": "o tamanduá-bandeira que leva a noite na cauda",
+   "semente": 3,
+   "partiu": [
+    "uma pintura anterior dele",
+    "a pintura do Caramelo"
+   ],
+   "depois": "à mão, no fim: o braço de longe foi apagado, e o de perto virou a pata da frente",
+   "pedido": "The young giant anteater of image 1, standing in exactly the same pose as the animal of image 2: on all four legs like a horse, with a horizontal back, all four paws flat on the ground and a clear gap between every two legs. It has exactly four legs and no arms. It keeps everything of image 1: the dark indigo violet fur, the one cream band across the shoulder, the long smooth lilac snout pointing right, two small round ears, the enormous bushy tail full of tiny white stars held up high at the left end, and the cream scarf around its neck with two loose ends. It has a very big head at the right end with two very large round shiny eyes with an amber iris and one white glint, and a small friendly closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1, with a thin outline in a dark tone of the colour of the body itself. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "quadrupede-rocha": {
+   "nome": "Boizinho",
+   "quem": "o boizinho de pedra da festa, com a estrela na testa",
+   "semente": 1,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single creature standing alone in the middle of an empty picture. It stands on all four legs, with a horizontal back like a little table: a very big head at the right end, four legs clearly apart from each other with gaps between them, and the tail held up and away from the body at the left end. A chubby little ox calf made of smooth grey stone plates, with two short thick cream horns, floppy ears, a cream stone muzzle, a turquoise crystal star on its forehead, short sturdy stone legs with dark hooves, a few turquoise crystals growing on its back, and a thin tail with a tuft. It wears a soft plain cream cotton scarf knotted around its neck, with two short loose ends hanging from the knot. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "quadrupede-neutro": {
+   "nome": "Caramelo",
+   "quem": "o vira-lata caramelo, que já era da casa",
+   "semente": 2,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single creature standing alone in the middle of an empty picture. It stands on all four legs, with a horizontal back like a little table: a very big head at the right end, four legs clearly apart from each other with gaps between them, and the tail held up and away from the body at the left end. A little caramel-coloured mutt puppy with short warm caramel fur, a white stripe on the forehead, a white muzzle, chest and paws, one ear standing up and the other folded, and a raised curved tail with a white tip. It wears a soft plain cream cotton scarf knotted around its neck, with two short loose ends hanging from the knot. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "ave-brasa": {
+   "nome": "Arara",
+   "quem": "a arara-vermelha de cauda em chama",
+   "semente": 3,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single creature standing alone in the middle of an empty picture. It is a chubby bird standing on two thin legs, with a very big head, the beak pointing right, both wings slightly open and held away from the body, and the tail sticking out to the left. A chubby young scarlet macaw with bright red feathers, a cream bare face, a big rounded cream and dark beak, wings with golden yellow and blue bands, and a long tail of flame-shaped feathers that turn from red to glowing gold at the tips. It wears a soft plain cream cotton scarf knotted around its neck, with two short loose ends hanging from the knot. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "ave-mare": {
+   "nome": "Martim",
+   "quem": "o martim-pescador que mergulha antes de pensar",
+   "semente": 3,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single creature standing alone in the middle of an empty picture. It is a chubby bird standing on two thin legs, with a very big head, the beak pointing right, both wings slightly open and held away from the body, and the tail sticking out to the left. A chubby kingfisher with shiny teal-blue feathers, a spiky blue crest, a long straight dark beak, a cream throat and an orange belly, wings with white foam-like spots, and a short tail. It wears a soft plain cream cotton scarf knotted around its neck, with two short loose ends hanging from the knot. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "ave-folha": {
+   "nome": "Beija-flor",
+   "quem": "o beija-flor de asas de folha",
+   "semente": 2,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single creature standing alone in the middle of an empty picture. It is a chubby bird standing on two thin legs, with a very big head, the beak pointing right, both wings slightly open and held away from the body, and the tail sticking out to the left. A chubby little hummingbird with emerald green feathers, a very long thin slightly curved beak, a pink flower-petal patch on its throat, two wings made of long fresh green leaves, and a tail of two long leaf feathers. It wears a soft plain cream cotton scarf knotted around its neck, with two short loose ends hanging from the knot. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "ave-raio": {
+   "nome": "Bem-te-vi",
+   "quem": "o bem-te-vi que canta antes do trovão",
+   "semente": 2,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single creature standing alone in the middle of an empty picture. It is a chubby bird standing on two thin legs, with a very big head, the beak pointing right, both wings slightly open and held away from the body, and the tail sticking out to the left. A chubby great kiskadee bird with a bright lemon-yellow belly, a black and white striped head like a mask, a raised golden zigzag crest shaped like a little lightning bolt, warm brown wings with glowing yellow edges, a short strong black beak, and a brown tail. It wears a soft plain cream cotton scarf knotted around its neck, with two short loose ends hanging from the knot. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "ave-sombra": {
+   "nome": "Urutau",
+   "quem": "o urutau, a mãe-da-lua, que vê a noite inteira",
+   "semente": 3,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single creature standing alone in the middle of an empty picture. It is a chubby bird standing on two thin legs, with a very big head, the beak pointing right, both wings slightly open and held away from the body, and the tail sticking out to the left. A chubby potoo bird of the night with soft dark violet and lilac mottled feathers, an enormous round head, a tiny hooked beak over a very wide mouth, two small feather tufts like ears, a pale crescent moon mark on its chest, wings spotted with tiny stars, and a long barred tail. It wears a soft plain cream cotton scarf knotted around its neck, with two short loose ends hanging from the knot. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "ave-rocha": {
+   "nome": "Tucano",
+   "quem": "o tucano de bico de pedra com veio de cristal",
+   "semente": 3,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single creature standing alone in the middle of an empty picture. It is a chubby bird standing on two thin legs, with a very big head, the beak pointing right, both wings slightly open and held away from the body, and the tail sticking out to the left. A chubby toucan with slate-grey feathers, a white throat and cream belly, and a huge heavy curved beak made of grey stone with glowing turquoise crystal cracks running through it, dark wings and a short dark tail. It wears a soft plain cream cotton scarf knotted around its neck, with two short loose ends hanging from the knot. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "ave-neutro": {
+   "nome": "João-de-barro",
+   "quem": "o joão-de-barro que leva a casa nas costas",
+   "semente": 2,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single creature standing alone in the middle of an empty picture. It is a chubby bird standing on two thin legs, with a very big head, the beak pointing right, both wings slightly open and held away from the body, and the tail sticking out to the left. A chubby little rufous hornero bird with warm terracotta-brown feathers, a cream throat and belly, a thin slightly curved beak, a reddish tail, and a tiny round clay oven-shaped nest with a dark little doorway carried on its back like a backpack. It wears a soft plain cream cotton scarf knotted around its neck, with two short loose ends hanging from the knot. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "serpente-brasa": {
+   "nome": "Boitatá",
+   "quem": "o boitatá, a cobra de fogo que cuida do mato",
+   "semente": 3,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single creature standing alone in the middle of an empty picture. It is a limbless snake with absolutely no arms and no legs: the lower half of its thick body lies on the ground in one flat coil like a plate, the neck rises from the coil in an elegant S curve and holds up a very big round head, and the tip of the tail comes out of the coil at the left, lifted up. Its scales are glowing coral red with a golden cream belly, a mane of small soft flames runs along the back of its neck from the head down, little embers glow between its scales, and the tip of its tail is one small flame. It wears a soft plain cream cotton scarf knotted around its neck, with two short loose ends hanging from the knot. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "serpente-mare": {
+   "nome": "Sucuri",
+   "quem": "a sucuri das águas, com barbatana de aguapé",
+   "semente": 1,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single creature standing alone in the middle of an empty picture. It is a limbless snake with absolutely no arms and no legs: the lower half of its thick body lies on the ground in one flat coil like a plate, the neck rises from the coil in an elegant S curve and holds up a very big round head, and the tip of the tail comes out of the coil at the left, lifted up. Its scales are smooth teal-blue with round darker blue spots and a cream belly, it has two fan-shaped fins like ears at the sides of the head, a small translucent fin along the back of its neck, and the tip of its tail is a small fish fin. It wears a soft plain cream cotton scarf knotted around its neck, with two short loose ends hanging from the knot. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "serpente-folha": {
+   "nome": "Jiboia",
+   "quem": "a jiboia do capuz de folhas",
+   "semente": 3,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single creature standing alone in the middle of an empty picture. It is a limbless snake with absolutely no arms and no legs: the lower half of its thick body lies on the ground in one flat coil like a plate, the neck rises from the coil in an elegant S curve and holds up a very big round head, and the tip of the tail comes out of the coil at the left, lifted up. Its scales are fresh leaf green with darker green leaf-shaped patches and a cream belly, a hood made of three broad green leaves opens behind its head like a collar, and one small pink flower bud grows at the tip of its tail. It wears a soft plain cream cotton scarf knotted around its neck, with two short loose ends hanging from the knot. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "serpente-raio": {
+   "nome": "Cascavel",
+   "quem": "a cascavel do guizo que faísca",
+   "semente": 3,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single creature standing alone in the middle of an empty picture. It is a limbless snake with absolutely no arms and no legs: the lower half of its thick body lies on the ground in one flat coil like a plate, the neck rises from the coil in an elegant S curve and holds up a very big round head, and the tip of the tail comes out of the coil at the left, lifted up. Its scales are golden yellow with dark brown zigzag diamonds along the back and a cream belly, it has two small pointed brow horns, and the tip of its tail is a big segmented rattle lifted high, glowing bright electric yellow with tiny sparks. It wears a soft plain cream cotton scarf knotted around its neck, with two short loose ends hanging from the knot. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "serpente-sombra": {
+   "nome": "Silvão",
+   "quem": "o olhar claro na máscara escura",
+   "semente": 3,
+   "partiu": [
+    "praca",
+    "o retrato de Silvão que o jogo já tinha"
+   ],
+   "pedido": "One single creature standing alone in the middle of an empty picture: the same character of image 2, redrawn. It is a limbless snake with absolutely no arms and no legs: the lower half of its thick body lies on the ground in one flat coil like a plate, the neck rises from the coil in an elegant S curve and holds up a very big round head, and the tip of the tail comes out of the coil at the left, lifted up. The purple snake of image 2, with the same smooth purple scales, the same lilac segmented belly, the same round head with a dark face mask, the same two antennae with magenta tips, and the same flat coil. It wears a soft plain cream cotton scarf knotted around its neck, with two short loose ends hanging from the knot. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "serpente-rocha": {
+   "nome": "Calçada",
+   "quem": "a cobra-calçada, de pedrinhas em onda",
+   "semente": 1,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single creature standing alone in the middle of an empty picture. It is a limbless snake with absolutely no arms and no legs: the lower half of its thick body lies on the ground in one flat coil like a plate, the neck rises from the coil in an elegant S curve and holds up a very big round head, and the tip of the tail comes out of the coil at the left, lifted up. Its whole body is paved with small smooth mosaic stones forming big black and white waves like a seaside pavement, with a light grey stone belly, a rounded pale stone head with a turquoise crystal on its forehead, and a pointed turquoise crystal at the tip of its tail. It wears a soft plain cream cotton scarf knotted around its neck, with two short loose ends hanging from the knot. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "serpente-neutro": {
+   "nome": "Retalho",
+   "quem": "a cobrinha de retalho, costurada com sobra de chita",
+   "semente": 1,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single creature standing alone in the middle of an empty picture. It is a limbless snake with absolutely no arms and no legs: the lower half of its thick body lies on the ground in one flat coil like a plate, the neck rises from the coil in an elegant S curve and holds up a very big round head, and the tip of the tail comes out of the coil at the left, lifted up. It is a soft plush snake sewn from a few big plain patches of cotton cloth, each patch one single flat colour with absolutely no print and no flowers on it: warm red, mustard yellow and soft blue, in wide calm bands one after the other along the body, joined by one simple line of thick dark stitches, a plain cream cloth belly, a plain mustard head, a small round red felt nose, and a little red yarn tassel at the tip of its tail. It wears a soft plain cream cotton scarf knotted around its neck, with two short loose ends hanging from the knot. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "fantasma-brasa": {
+   "nome": "Lamparina",
+   "quem": "a chama que mora numa lamparina",
+   "semente": 1,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single creature standing alone in the middle of an empty picture. It is a small floating spirit shaped like one big fat comma, like a tadpole hanging in the air: one single big round ball that is its head and its whole body at the same time, with the face right on the ball, and the bottom of the ball narrows straight into one single curved tail that hangs down and curls to the left, ending in a thin tip. There is no neck, no separate torso, no chest, no legs and no feet anywhere. Two tiny rounded stubby arms stick out from the sides of the ball. Its body is one soft glowing orange flame with a pale golden cream face, a small round brass lamp lid with a ring sits on top of its head like a little hat, two licks of flame rise at the sides of its head, and its tail wisp is a curl of fire turning red at the tip. It wears a plain cream cotton ribbon tied in a small knot around the narrow base of its tail, right below the ball, with two short loose ends. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "fantasma-mare": {
+   "nome": "Pingo",
+   "quem": "o pingo que caiu da onda e resolveu ficar",
+   "semente": 1,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single creature standing alone in the middle of an empty picture. It is a small floating spirit shaped like one big fat comma, like a tadpole hanging in the air: one single big round ball that is its head and its whole body at the same time, with the face right on the ball, and the bottom of the ball narrows straight into one single curved tail that hangs down and curls to the left, ending in a thin tip. There is no neck, no separate torso, no chest, no legs and no feet anywhere. Two tiny rounded stubby arms stick out from the sides of the ball. Its body is one big translucent drop of clear blue water with a pale aqua face, a curl of a small breaking wave with white foam on top of its head, two little fins at the sides, three small bubbles inside its body, and its tail wisp ends in a small fish tail. It wears a plain cream cotton ribbon tied in a small knot around the narrow base of its tail, right below the ball, with two short loose ends. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "fantasma-folha": {
+   "nome": "Redemoinho",
+   "quem": "o redemoinho de folhas com gorro vermelho",
+   "semente": 1,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single creature standing alone in the middle of an empty picture. It is a small floating spirit shaped like one big fat comma, like a tadpole hanging in the air: one single big round ball that is its head and its whole body at the same time, with the face right on the ball, and the bottom of the ball narrows straight into one single curved tail that hangs down and curls to the left, ending in a thin tip. There is no neck, no separate torso, no chest, no legs and no feet anywhere. Two tiny rounded stubby arms stick out from the sides of the ball. Its body is a small whirlwind of layered fresh green leaves with a pale green face, a soft pointed red cap on its head bending backwards, two tiny leaf arms, and its tail wisp is a spiral of spinning leaves getting smaller. It wears a plain cream cotton ribbon tied in a small knot around the narrow base of its tail, right below the ball, with two short loose ends. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "fantasma-raio": {
+   "nome": "Corisco",
+   "quem": "o corisco, a bola de raio que anda pela cerca",
+   "semente": 1,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single creature standing alone in the middle of an empty picture. It is a small floating spirit shaped like one big fat comma, like a tadpole hanging in the air: one single big round ball that is its head and its whole body at the same time, with the face right on the ball, and the bottom of the ball narrows straight into one single curved tail that hangs down and curls to the left, ending in a thin tip. There is no neck, no separate torso, no chest, no legs and no feet anywhere. Two tiny rounded stubby arms stick out from the sides of the ball. Its body is a round ball of soft glowing golden-yellow light with a pale cream face, spiky tufts of light around the head like a little sun made of small lightning bolts, a pale blue glow at the edges, and its tail wisp is a zigzag lightning bolt. It wears a plain cream cotton ribbon tied in a small knot around the narrow base of its tail, right below the ball, with two short loose ends. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "fantasma-sombra": {
+   "nome": "Luar",
+   "quem": "o pedaço de noite com antenas de estrela",
+   "semente": 1,
+   "partiu": [
+    "praca",
+    "o retrato de Luar que o jogo já tinha"
+   ],
+   "pedido": "One single creature standing alone in the middle of an empty picture: the same character of image 2, redrawn. It is a small floating spirit shaped like one big fat comma, like a tadpole hanging in the air: one single big round ball that is its head and its whole body at the same time, with the face right on the ball, and the bottom of the ball narrows straight into one single curved tail that hangs down and curls to the left, ending in a thin tip. There is no neck, no separate torso, no chest, no legs and no feet anywhere. Two tiny rounded stubby arms stick out from the sides of the ball. The little violet night spirit of image 2, with the same deep violet body, the same darker face mask, the same two thin antennae with round lilac tips, and the same long curved tail like a crescent moon, with a few tiny stars on its body. It wears a plain cream cotton ribbon tied in a small knot around the narrow base of its tail, right below the ball, with two short loose ends. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "fantasma-rocha": {
+   "nome": "Carranca",
+   "quem": "a carranquinha de proa, que espanta o mal",
+   "semente": 1,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single creature standing alone in the middle of an empty picture. It is a small floating spirit shaped like one big fat comma, like a tadpole hanging in the air: one single big round ball that is its head and its whole body at the same time, with the face right on the ball, and the bottom of the ball narrows straight into one single curved tail that hangs down and curls to the left, ending in a thin tip. There is no neck, no separate torso, no chest, no legs and no feet anywhere. Two tiny rounded stubby arms stick out from the sides of the ball. Its head is a carved grey stone figurehead mask like the ones on river boats, friendly and round, with thick carved brows, a carved swirling stone mane around the face, two little rounded ears, a turquoise crystal on the forehead, and the chin of the mask narrows straight into a curved tail made of floating stone chips and grey dust. It wears a plain cream cotton ribbon tied in a small knot around the narrow base of its tail, right below the ball, with two short loose ends. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "fantasma-neutro": {
+   "nome": "Dente-de-leão",
+   "quem": "o dente-de-leão que ninguém soprou",
+   "semente": 1,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single creature standing alone in the middle of an empty picture. It is a small floating spirit shaped like one big fat comma, like a tadpole hanging in the air: one single big round ball that is its head and its whole body at the same time, with the face right on the ball, and the bottom of the ball narrows straight into one single curved tail that hangs down and curls to the left, ending in a thin tip. There is no neck, no separate torso, no chest, no legs and no feet anywhere. Two tiny rounded stubby arms stick out from the sides of the ball. Its head is a big perfectly round fluffy white dandelion puff made of many tiny soft seeds, with a small cream face in the front, two tiny green leaf arms, and the bottom of the puff narrows straight into its tail, a thin pale green stem that curves like a comma, with two loose seeds floating beside it. It wears a plain cream cotton ribbon tied in a small knot around the narrow base of its tail, right below the ball, with two short loose ends. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "inseto-brasa": {
+   "nome": "Saúva",
+   "quem": "a saúva que carrega a própria brasa",
+   "semente": 2,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single creature standing alone in the middle of an empty picture. It is a chunky friendly insect seen from the side, low to the ground: a very big round head at the right, a small middle and a bigger round abdomen at the left, six short sturdy legs all touching the ground with gaps between them, and two long antennae. A leafcutter ant with a shiny dark red-orange body, a very big round head with small friendly jaws, a pinched waist, and a big round abdomen glowing from inside like a hot ember with golden cracks. It wears a soft plain cream cotton scarf knotted between its head and its body, with two short loose ends. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "inseto-mare": {
+   "nome": "Libélula",
+   "quem": "a libélula que ouve a água",
+   "semente": 2,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single creature standing alone in the middle of an empty picture. It is a chunky friendly insect seen from the side, low to the ground: a very big round head at the right, a small middle and a bigger round abdomen at the left, six short sturdy legs all touching the ground with gaps between them, and two long antennae. A dragonfly with a teal-blue body, a very big round head, a long segmented tail-like abdomen pointing left with light aqua rings, and two pairs of long translucent pale-aqua wings held up and back. It wears a soft plain cream cotton scarf knotted between its head and its body, with two short loose ends. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "inseto-folha": {
+   "nome": "Jougofix",
+   "quem": "o besouro da gema acesa e da viseira dourada",
+   "semente": 2,
+   "partiu": [
+    "praca",
+    "o retrato de Jougofix que o jogo já tinha"
+   ],
+   "acerto": "o pano do pé da gema virou ouro",
+   "pedido": "One single creature standing alone in the middle of an empty picture: the same character of image 2, redrawn. It is a chunky friendly beetle seen from the side, low to the ground: a big round turquoise head at the right with a golden visor like a cap brim above the eyes, a wide domed turquoise shell with a golden rim and light green streaks that covers its whole back, a copper belly, six short sturdy turquoise legs with small golden claws all touching the ground with gaps between them, and two short antennae with green tips. From the very middle of the top of the shell grows one single big thick rounded crystal of glowing turquoise glass, as tall as the head, with a golden cap on its top like a lantern, set between two green leaves on its left side and one golden thorn on its right side, exactly like in image 2. It wears a soft plain cream cotton scarf knotted between its head and its shell, with two short loose ends. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "inseto-raio": {
+   "nome": "Jataí",
+   "quem": "a abelhinha jataí, de listra que dá choque",
+   "semente": 2,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single creature standing alone in the middle of an empty picture. It is a chunky friendly insect seen from the side, low to the ground: a very big round head at the right, a small middle and a bigger round abdomen at the left, six short sturdy legs all touching the ground with gaps between them, and two long antennae. A small fuzzy golden stingless bee with a cream furry collar, a round abdomen with dark brown stripes and bright glowing electric-yellow zigzag stripes, two pairs of small rounded translucent wings held up, and antennae ending in tiny sparks. It wears a soft plain cream cotton scarf knotted between its head and its body, with two short loose ends. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "inseto-sombra": {
+   "nome": "Grilo",
+   "quem": "o grilo da noite, que toca a asa como viola",
+   "semente": 2,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single creature standing alone in the middle of an empty picture. It is a chunky friendly insect seen from the side, low to the ground: a very big round head at the right, a small middle and a bigger round abdomen at the left, six short sturdy legs all touching the ground with gaps between them, and two long antennae. A cricket of the night with a deep violet body, very long folded hind legs, long dark indigo wings lying on its back like a starry cloak, a pale crescent moon mark on its forehead, and very long antennae curving back. It wears a soft plain cream cotton scarf knotted between its head and its body, with two short loose ends. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "inseto-rocha": {
+   "nome": "Tatuzinho",
+   "quem": "o tatuzinho-de-jardim que vira pedra quando se assusta",
+   "semente": 2,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single creature standing alone in the middle of an empty picture. It is a chunky friendly insect seen from the side, low to the ground: a very big round head at the right, a small middle and a bigger round abdomen at the left, six short sturdy legs all touching the ground with gaps between them, and two long antennae. A chubby pill bug with a domed back made of seven smooth overlapping grey stone plates, a cream soft belly, a round pale grey face, short antennae, and small turquoise crystals growing between the plates. It wears a soft plain cream cotton scarf knotted between its head and its shell, with two short loose ends. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "inseto-neutro": {
+   "nome": "Bicho-da-seda",
+   "quem": "o bicho-da-seda que fia o próprio laço",
+   "semente": 2,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single creature standing alone in the middle of an empty picture. It is a chunky friendly caterpillar seen from the side, low to the ground: a very big round head at the right, round body segments in a row to the left, short legs touching the ground with gaps between them. A chubby soft white silkworm caterpillar with five round puffy segments, a very big round cream head with rosy cheeks, two small feathery antennae like combs, six short round beige legs, and fine silky fuzz on its back. It wears a soft shiny cream silk scarf knotted around its neck, with two short loose ends. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "golem-brasa": {
+   "nome": "Leiteiro",
+   "quem": "a pedra quente de ombros de quartzo",
+   "semente": 1,
+   "partiu": [
+    "praca",
+    "o retrato de Leiteiro que o jogo já tinha"
+   ],
+   "pedido": "One single creature standing alone in the middle of an empty picture: the same character of image 2, redrawn. It is a chunky living statue: one broad block of a body with the face on its upper part and no neck, two very thick heavy arms with big round fists hanging almost to the ground and held away from the body, and two short thick legs apart from each other. The reddish-brown stone golem of image 2, with the same warm terracotta stone body, the same two milky quartz crystals growing from its shoulders, one tall and one shorter, the same huge stone fists, thin glowing orange cracks on the chest, and a calm face. It wears a plain cream cotton ribbon tied around one of its wrists, with two loose ends. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "golem-mare": {
+   "nome": "Concha",
+   "quem": "o golem de concha que guarda a maré",
+   "semente": 1,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single creature standing alone in the middle of an empty picture. It is a chunky living statue: one broad block of a body with the face on its upper part and no neck, two very thick heavy arms with big round fists hanging almost to the ground and held away from the body, and two short thick legs apart from each other. It is a living seashell: its whole body is one single plump round scallop shell in ocean blue with cream stripes, with deep ribs that open like a fan and a wavy scalloped top edge; the two big round shiny eyes and a tiny smile are drawn straight on the blue ribs of the shell itself, like on a cartoon seashell, with no nose, no skin, no human face and no opening in the shell; its thick arms and legs are chunky smooth sea-blue pebbles, a small branch of coral pink grows from the top edge like a crest, and a white pearl sits like a button under the smile. It wears a plain cream cotton ribbon tied around one of its wrists, with two loose ends. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "golem-folha": {
+   "nome": "Jequitibá",
+   "quem": "o toco de jequitibá que brotou de novo",
+   "semente": 3,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single creature standing alone in the middle of an empty picture. It is a chunky living statue: one broad block of a body with the face on its upper part and no neck, two very thick heavy arms with big round fists hanging almost to the ground and held away from the body, and two short thick legs apart from each other. Its body is a thick old tree stump with warm brown bark and patches of bright green moss, its arms are thick wooden logs with mossy fists, a green sprout with a big red bromeliad flower grows on top of its head, and small leaves grow on its shoulders. It wears a plain cream cotton ribbon tied around one of its wrists, with two loose ends. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "golem-raio": {
+   "nome": "Âmbar",
+   "quem": "o golem de âmbar com o raio preso dentro",
+   "semente": 2,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single creature standing alone in the middle of an empty picture. It is a chunky living statue: one broad block of a body with the face on its upper part and no neck, two very thick heavy arms with big round fists hanging almost to the ground and held away from the body, and two short thick legs apart from each other. Its whole body is one single rough block of translucent golden amber with flat chipped facets like a big uncut gemstone, and the face sits on the upper part of the block, with no separate head; a jagged white-yellow spark with thin branches glows frozen deep inside its belly, its arms and legs are chunky pieces of darker honey amber, and three short pointed amber crystals grow on top like a little crown. It wears a plain cream cotton ribbon tied around one of its wrists, with two loose ends. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "golem-sombra": {
+   "nome": "Breu",
+   "quem": "a ametista lapidada que só abraça de noite",
+   "semente": 1,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single creature standing alone in the middle of an empty picture. It is a chunky living statue: one broad block of a body with the face on its upper part and no neck, two very thick heavy arms with big round fists hanging almost to the ground and held away from the body, and two short thick legs apart from each other. Its whole body is one single huge round boulder of shiny dark violet stone, smooth like a river pebble, and the face sits right on the front of this boulder, with no separate head, no neck, no chest and no muscles; each arm is only two round violet stones, a small one and a very big one that is the fist, with a soft magenta glow in the gap between them; two short curved dark horns grow on top of the boulder, and three small round violet stones rest on each shoulder. It wears a plain cream cotton ribbon tied around one of its horns, with two loose ends. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text.",
+   "depois": {
+    "semente": 2,
+    "partiu": [
+     "a pintura do passo anterior"
+    ],
+    "pedido": "Image 1 repainted in another material. Keep exactly the same creature, the same pose, the same face, the same round eyes, the same pink cheeks, the same horns, the same ribbon, the same silhouette, the same size and the same place on the canvas as image 1. Only the material of the body changes: the smooth violet skin becomes a big rough amethyst boulder cut in large flat facets, like a low-poly gemstone, with crisp straight edges between the facets. Bright magenta violet facets face the light at the upper left, violet facets in the middle, deep purple facets in the shade, and thin glowing magenta cracks where the arms and the legs meet the body. The fists are big faceted stones too. The area around the two eyes and the mouth stays clean, so the face reads at once. No chest, no muscles, no neck. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+   }
+  },
+  "golem-rocha": {
+   "nome": "Morro",
+   "quem": "o morro de granito com o mato no topo",
+   "semente": 1,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single creature standing alone in the middle of an empty picture. It is a chunky living statue: one broad block of a body with the face on its upper part and no neck, two very thick heavy arms with big round fists hanging almost to the ground and held away from the body, and two short thick legs apart from each other. Its body is one smooth tall rounded hill of light grey granite, with a little tuft of green bushes and one tiny tree growing on top of its head, a turquoise crystal heart shining in a crack on its chest, and heavy grey boulder arms. It wears a plain cream cotton ribbon tied around one of its wrists, with two loose ends. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "golem-neutro": {
+   "nome": "Moringa",
+   "quem": "a moringa de barro que ganhou braços",
+   "semente": 2,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single creature standing alone in the middle of an empty picture. It is a chunky living statue: one broad block of a body with the face on its upper part and no neck, two very thick heavy arms with big round fists hanging almost to the ground and held away from the body, and two short thick legs apart from each other. Its whole body is one single big round terracotta clay water jug with a narrow neck and a wide round rim on top, and the face sits right on the round belly of the jug, with no separate head and no ears at all; a small clay cup sits upside down on the rim like a little hat; the jug is painted with simple white lines, dots and little flowers, and its arms and legs are thick smooth terracotta clay. It wears a plain cream cotton ribbon tied around the neck of the jug, with two loose ends. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "anfibio-brasa": {
+   "nome": "Sapo-flecha",
+   "quem": "o sapinho-flecha que avisa pela cor",
+   "semente": 2,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single creature standing alone in the middle of an empty picture. It is a low and wide frog sitting on the ground like a flattened letter M: a very wide flat head-body with a very wide mouth, two big round eyes bulging on top of the head, two strong folded hind legs with big feet at the left, and two front legs at the right. Its skin is shiny flame orange-red with round black spots, its legs are dark blue-black with small glowing ember dots, its belly is cream, and a tiny curl of flame stands on its brow. It wears a soft plain cream cotton scarf knotted around its neck, with two short loose ends hanging from the knot. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "anfibio-mare": {
+   "nome": "Rabo-de-Cuia",
+   "quem": "o que leva água na ponta da cauda",
+   "semente": 2,
+   "partiu": [
+    "praca",
+    "o retrato de Rabo-de-Cuia que o jogo já tinha"
+   ],
+   "pedido": "One single creature standing alone in the middle of an empty picture: the same character of image 2, redrawn. It is a low wide amphibian standing on four short legs apart from each other, with a very wide head and big round eyes on top of it. The green amphibian of image 2 standing on four short legs, with the same soft teal-green skin and cream belly, the same big round eyes on top of its wide head, and the same long tail raised high at the left, opening at the tip into a round bowl full of clear blue water. It wears a soft plain cream cotton scarf knotted around its neck, with two short loose ends hanging from the knot. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text.",
+   "filhote": {
+    "quem": "o girino: a cabeça é o corpo inteiro, sem patas, com a cauda de nadar",
+    "semente": 4,
+    "partiu": [
+     "praca",
+     "o girino que o jogo já tinha"
+    ],
+    "pedido": "One single creature alone in the middle of an empty picture: the same tadpole of image 2, redrawn. It is a baby tadpole with no legs, no feet, no arms and no hands: its whole body is one single big smooth round egg-shaped ball resting on its belly, and the face is on that ball itself. It has a soft teal-green skin like image 2, a cream belly along the bottom of the ball, and one long smooth tail that grows from the back of the ball at the left and curves up, with a thin pale turquoise translucent fin along it, ending in a wide open pale turquoise tail fin with two rounded points, a little hollow in the middle like a shallow cup. It wears a soft plain cream cotton ribbon tied in a small bow at the back of the ball, right where the tail begins. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and curious, never scary, with two very large round shiny eyes far apart, each with a coloured iris and one white glint, chubby rosy cheeks and a small closed smiling mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+   }
+  },
+  "anfibio-folha": {
+   "nome": "Perereca",
+   "quem": "a perereca que dorme fingindo de folha",
+   "semente": 3,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single creature standing alone in the middle of an empty picture. It is a low and wide frog sitting on the ground like a flattened letter M: a very wide flat head-body with a very wide mouth, two big round eyes bulging on top of the head, two strong folded hind legs with big feet at the left, and two front legs at the right. Its skin is bright fresh green with a cream belly, blue and yellow stripes on its sides, big round orange toe pads, orange-red eyes, and two broad green leaves growing over its brows like a hat brim. It wears a soft plain cream cotton scarf knotted around its neck, with two short loose ends hanging from the knot. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "anfibio-raio": {
+   "nome": "Pingo-de-ouro",
+   "quem": "o pingo-de-ouro, o menor trovão da serra",
+   "semente": 1,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single creature standing alone in the middle of an empty picture. It is a low and wide frog sitting on the ground like a flattened letter M: a very wide flat head-body with a very wide mouth, two big round eyes bulging on top of the head, two strong folded hind legs with big feet at the left, and two front legs at the right. Its skin is bright smooth golden yellow-orange, very round and chubby, with a cream belly, a glowing zigzag line running along each side of its back, and tiny sparks between its toes. It wears a soft plain cream cotton scarf knotted around its neck, with two short loose ends hanging from the knot. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "anfibio-sombra": {
+   "nome": "Salamandra",
+   "quem": "a salamandra da noite, de guelras em estrela",
+   "semente": 2,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single creature standing alone in the middle of an empty picture. It is a low wide amphibian standing on four short legs apart from each other, with a very wide head and big round eyes on top of it. It is a night salamander with smooth dark violet skin sprinkled with tiny stars, a lilac belly, three feathery magenta gills like a crown at each side of its wide head, four short legs, and a long flat tail with a soft fin, lifted at the left. It wears a soft plain cream cotton scarf knotted around its neck, with two short loose ends hanging from the knot. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "anfibio-rocha": {
+   "nome": "Muiraquitã",
+   "quem": "o muiraquitã, o sapinho de pedra verde que dá sorte",
+   "semente": 2,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single creature standing alone in the middle of an empty picture. It is a low and wide frog sitting on the ground like a flattened letter M: a very wide flat head-body with a very wide mouth, two big round eyes bulging on top of the head, two strong folded hind legs with big feet at the left, and two front legs at the right. It is carved from smooth polished grey-green jade stone, with simple carved spiral lines on its thighs and back, a lighter stone belly, small turquoise crystals along its back, and a rounded friendly shape like a lucky amulet. It wears a soft plain cream cotton scarf knotted around its neck, with two short loose ends hanging from the knot. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "anfibio-neutro": {
+   "nome": "Rã-manteiga",
+   "quem": "a rã-manteiga da beira do brejo",
+   "semente": 1,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single creature standing alone in the middle of an empty picture. It is a low and wide frog sitting on the ground like a flattened letter M: a very wide flat head-body with a very wide mouth, two big round eyes bulging on top of the head, two strong folded hind legs with big feet at the left, and two front legs at the right. Its skin is soft butter-yellow and light brown with darker brown round spots, a cream belly and throat, darker stripes on its legs, and a calm wide smile. It wears a soft plain cream cotton scarf knotted around its neck, with two short loose ends hanging from the knot. It is the hero of a cozy adventure game, a beloved gentle companion that lives with a family: friendly and brave, never scary, with a very big head and two very large round shiny eyes far apart, each with a coloured iris and one white glint, and a small closed mouth. Three-quarter view, facing right, the whole body visible, filling most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  }
+ },
+ "raros": {
+  "asas_chama": {
+   "semente": 1,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single open bird wing made of living fire, seen from the side, floating alone in the middle of the empty picture. The root of the wing is at the lower right, and long rounded feathers of flame fan out up and to the left. It goes from bright yellow near the root to orange and deep red at the tips of the feathers. No bird, no body, only the wing. It fills most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "asas_petala": {
+   "semente": 1,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single open fairy wing made of big soft flower petals, seen from the side, floating alone in the middle of the empty picture. The root of the wing is at the lower right, one big pink petal opens up and to the left and a smaller white and pink petal opens below it, with thin green veins and one drop of dew. No fairy, no body, no flower stem, only the wing. It fills most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "asas_raio": {
+   "semente": 1,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single open bird wing made of solid golden lightning bolts, seen from the side, floating alone in the middle of the empty picture. The root of the wing is at the lower right, and stiff jagged bolt-shaped feathers fan out up and to the left, pale yellow near the root and golden orange at the tips. No bird, no body, only the wing. It fills most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "barbatanas": {
+   "semente": 2,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single tall fan-shaped dorsal fin of a sea dragon, seen from the side, floating alone in the middle of the empty picture. Its long flat base is at the bottom, and five long curved spines fan upwards and to the left, joined by a turquoise membrane that gets darker blue at the edge. No fish, no body, only the fin. It fills most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "cauda_peixe": {
+   "semente": 1,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single big mermaid tail fin, seen from the side, floating alone in the middle of the empty picture. The narrow scaly root is at the lower right, and the wide fan of the fin opens up and to the left in two soft lobes, in turquoise and aqua with pearly scales and thin ribs. No mermaid, no fish, no body, only the tail fin. It fills most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "casca": {
+   "semente": 2,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single domed piece of thick old tree bark with patches of bright green moss, seen from the side, floating alone in the middle of the empty picture. It is shaped like the shell of a tortoise with a flat base at the bottom, and a small crown of five fresh green leaves grows on top of it. No animal, no body, only the bark shell. It fills most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "manto": {
+   "semente": 1,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single long flowing cloak of dark violet shadow, seen from the side, floating alone in the middle of the empty picture. The narrow collar is at the upper right, and the cloth falls down and spreads to the left, with a hem torn into long wavy wisps, and tiny pale stars on the cloth. Nobody is wearing it, there is no hood and no body, only the cloak. It fills most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "placas": {
+   "semente": 1,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single low row of three thick heavy boulders of dark slate stone fused side by side, like the armoured back ridge of a stone giant, seen from the side, floating alone in the middle of the empty picture. The three boulders are broad, blunt, chunky triangles, wider than they are tall, the middle one is the biggest and the two at the sides are smaller. They overlap each other and share one wide flat bottom edge, with no gaps between them. The stone is opaque medium grey with a few big flat facets, a patch of green moss on the left shoulder of the biggest one and one single short glowing turquoise crack on each. No animal, no body, no crown, no crystals, only the stones. The whole row is wide and low and fills most of the width of the picture. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the stone itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "punhos": {
+   "semente": 2,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single giant closed fist made of clear turquoise crystal with big flat facets, seen from the side, floating alone in the middle of the empty picture. It is round and chunky like a boxing glove, the wrist opening is at the upper left and the knuckles are at the lower right, with a thin band of grey stone around the wrist. No arm, no body, only the fist. It fills most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark tone of the colour of the body itself, warm and never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  }
+ },
+ "mimos": {
+  "mao": {
+   "semente": 1,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single friendly hand in a chubby soft brown leather mitten-like glove with a big wide cream cloth cuff, seen from behind: only the smooth rounded back of the hand is visible, with three simple stitched lines, and the short round fingertips point straight down, resting on top of something soft as if petting a small animal. The big cream cuff is at the top of the picture. The palm is not visible. Nothing after the cuff: no arm, no skin, no person, no animal. It fills most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark warm tone, never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "braco": {
+   "semente": 1,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single chubby arm of a cream cloth sleeve that curves like a big letter C open to the right, as if it were hugging a round pillow from the left side: it starts at the upper left, bulges out to the left, and ends at the lower right in one closed round soft brown leather mitten-like glove. The sleeve is puffy and simple with two folds. Nothing else: no person, no body, no pillow. It fills most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark warm tone, never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "manga": {
+   "semente": 1,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single arm bent in a wide hug, seen from the front, floating alone in the middle of the empty picture: a puffy cream cloth sleeve comes in from the left edge side, bends and curves around, and ends in one open hand in a soft brown leather explorer's glove that points to the right, the palm turned towards the viewer's right as if embracing something round. Only this one arm: no body, no person, no animal. It fills most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark warm tone, never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "pena": {
+   "semente": 1,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single long soft feather, white and sky blue with a cream quill, floating alone in the middle of the empty picture. The bare tip of the quill is at the lower right and the fluffy rounded end of the feather is at the upper left. Only the feather. It fills most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark warm tone, never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "bola": {
+   "semente": 2,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single round toy ball sewn from big red and cream leather panels with a few thick visible stitches, floating alone exactly in the middle of the empty picture. Only the ball. It fills most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark warm tone, never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "corda": {
+   "semente": 1,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single straight piece of very thick braided cream and tan toy rope, lying exactly horizontal across the middle of the empty picture from the left side to the right side, with one fat round knot near the left end and one fat round knot with a short red fringe at the right end. It is very long and low. Only the rope. It fills most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark warm tone, never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "pote": {
+   "semente": 2,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single small round clay pot turned upside down, terracotta orange with one painted band of cream and blue triangles around it, floating alone in the middle of the empty picture, seen from the front. Only the pot. It fills most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark warm tone, never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "almofada": {
+   "semente": 1,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single plump square little pillow of plum purple cloth with thick cream stitches along the edges, a tiny cream tassel at each corner and one big simple cream star embroidered in the middle, floating alone and slightly tilted in the middle of the empty picture. Only the pillow. It fills most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark warm tone, never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "nuvem": {
+   "semente": 2,
+   "partiu": [
+    "praca"
+   ],
+   "pedido": "One single small fat rain cloud made of a few big round puffs, dark slate blue at the flat bottom and pale silver blue at the top, floating alone in the middle of the empty picture, wider than tall. No rain, no face, only the cloud. It fills most of the picture with a small empty margin all around. It is painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1. Its colours are clean, bright and luminous, with soft shading in a few clear tones and a thin warm rim of light along the upper left edge. The thin outline is a dark warm tone, never black. The background is one plain flat pale grey-lilac colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  }
+ }
+}

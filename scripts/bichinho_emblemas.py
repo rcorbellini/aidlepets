@@ -1,23 +1,22 @@
-"""Os emblemas dos lendários: o elemento flutuando atrás do bichinho, no traço dos personagens novos (a Bibi, o Dante, o
-Jougofix). Cada um é feito de planos chapados (a sombra, o corpo, a luz e o brilho, com a luz de cima e da esquerda) dentro de
-um contorno escuro, na rampa do próprio elemento. Sai um tamanho por fase, cada um desenhado na sua grade e ampliado por um
-número inteiro.
+"""Os emblemas dos lendários: o elemento flutuando atrás do bichinho (22/12/2026, decisão do dono). Cada um é feito de planos
+chapados (a sombra, o corpo, a luz e o brilho, com a luz de cima e da esquerda) dentro de um contorno escuro, na rampa do próprio
+elemento. Sai um tamanho por fase, cada um desenhado na sua grade, no pixel da pintura.
 
-    uv run python scripts/bichinho_emblemas.py            # grava em cardline/web/pets/emblemas/ e prende em cada modelo
+    uv run python scripts/bichinho_emblemas.py                 # grava docs/cenas/emblemas.png
     uv run python scripts/bichinho_emblemas.py --folha X.png   # a folha de conferência, ampliada
+
+Depois, `uv run python scripts/pacotes_pintados.py emblemas` leva a folha para a página.
 """
 
 from __future__ import annotations
 
 import argparse
-import json
 from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-DEST = Path(__file__).resolve().parent.parent / "cardline" / "web" / "pets" / "emblemas"
-UNIT = 3  # cada ponto da grade vale 3 px do quadro de 384, perto do grão dos personagens
-GRID = {"": 26, "-young": 22, "-child": 18}  # o adulto e o veterano, o jovem e o filhote
+DEST = Path(__file__).resolve().parent.parent / "docs" / "cenas" / "emblemas.png"
+GRID = (18, 21, 25)  # o filhote, o jovem e o adulto (e o veterano), em pixels da pintura: dois por unidade da cena
 SUB = 8  # a amostragem de cada ponto
 
 # o contorno e os tons, do mais escuro ao brilho
@@ -28,6 +27,7 @@ RAMPS = {
     "raio": ("#3b2208", "#b36a10", "#eda31a", "#ffd02e", "#ffec7d", "#fffbe0"),
     "rocha": ("#2b2430", "#6d6070", "#9c8f94", "#cbbcae", "#efe0c8", "#ffffff"),
     "sombra": ("#1c1030", "#4b2a80", "#7646b8", "#a472e0", "#d9b0ff", "#fff0ff"),
+    "neutro": ("#4a2c1c", "#a8763f", "#d9ac68", "#f0d49a", "#fbeecb", "#ffffff"),
 }
 
 # Cada plano: o tom e os pontos, num quadro de 100 por 100. O primeiro é a silhueta; os outros só pintam dentro dela.
@@ -87,25 +87,15 @@ SHAPES = {
         (1, [(92, 70), (80, 86), (60, 95), (38, 93), (28, 86), (48, 84), (72, 80)]),
         (5, [(30, 20), (34, 20), (22, 38), (19, 36)]),
     ],
+    "neutro": [  # a estrela de cinco pontas, redonda como um biscoito
+        (3, [(50, 3), (63, 32), (95, 36), (71, 58), (79, 92), (50, 75), (21, 92), (29, 58), (5, 36), (37, 32)]),
+        (1, [(95, 36), (71, 58), (79, 92), (50, 75), (21, 92), (24, 80), (50, 64), (70, 76), (62, 54), (80, 40)]),
+        (4, [(50, 3), (37, 32), (5, 36), (24, 53), (32, 40), (44, 37), (52, 20)]),
+        (5, [(50, 10), (46, 22), (44, 30), (49, 30), (53, 18)]),
+    ],
 }
 EXTRA = {"sombra": (4, [(72, 24), (77, 38), (91, 43), (77, 48), (72, 62), (67, 48), (53, 43), (67, 38)], 5,
                     [(72, 34), (76, 43), (72, 52), (68, 43)])}
-
-
-# O elemento de cada modelo da página, e o quanto o centro do emblema anda (em px do quadro de 384) a partir de onde ficava
-# a carta, para ele flutuar perto da cabeça sem encostar no corpo: o adulto, o jovem e o filhote.
-MODELS = {
-    "bibi": ("mare", ((0, 0), (0, 0), (0, 0))),
-    "dante": ("brasa", ((-14, -14), (-12, -12), (-10, -10))),
-    "dante-veterano": ("brasa", ((-14, -14), (-12, -12), (-10, -10))),
-    "dragao-rocha": ("rocha", ((0, 0), (0, 0), (0, 0))),
-    "jougofix": ("folha", ((-50, -8), (-45, -22), (-38, -28))),
-    "leiteiro": ("brasa", ((8, -8), (0, 0), (-6, -6))),
-    "silvao": ("sombra", ((-48, -8), (-40, -8), (-32, -8))),
-    "taku": ("raio", ((-24, -8), (-14, -8), (-14, -8))),
-}
-# o centro da carta antiga a partir da âncora: a do Dante tinha a âncora no canto; as outras, no meio
-CENTER = {"dante-veterano": ((24, 36), (21, 31), (17, 26))}
 
 
 def _mask(points: list, n: int) -> Image.Image:
@@ -141,42 +131,27 @@ def emblem(element: str, n: int) -> Image.Image:
     return art
 
 
-def attach() -> None:
-    """Põe o emblema na camada da carta de cada modelo. Rode de novo depois de gerar o `manifest.json` de um deles."""
-    root = DEST.parent
-    for model, (element, moves) in MODELS.items():
-        for i, age in enumerate(GRID):
-            folders = [root / model / age.strip("-")] + ([root / model / "veteran"] if not age else [])
-            for folder in folders:
-                path = folder / "manifest.json"
-                if not path.exists():
-                    continue
-                manifest = json.loads(path.read_text())
-                layer = next(x for x in manifest["layers"] if (x.get("when") or {}).get("card"))
-                cx, cy = CENTER.get(model, ((0, 0),) * 3)[i]
-                half = GRID[age] * UNIT // 2
-                layer["src"] = ("../" if folder.parent == root else "../../") + f"emblemas/{element}{age}.png"
-                layer["x"], layer["y"] = cx + moves[i][0] - half, cy + moves[i][1] - half
-                path.write_text(json.dumps(manifest, separators=(",", ":"), ensure_ascii=False) + "\n")
+def sheet() -> Image.Image:
+    """Uma coluna por elemento, na ordem de `RAMPS`, e uma linha por fase, cada emblema no canto de cima da casa dele."""
+    side = max(GRID)
+    out = Image.new("RGBA", (len(RAMPS) * side, len(GRID) * side))
+    for i, element in enumerate(RAMPS):
+        for j, n in enumerate(GRID):
+            out.paste(emblem(element, n), (i * side, j * side))
+    return out
 
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--folha", type=Path, help="só a folha de conferência, neste arquivo")
     a = p.parse_args()
+    art = sheet()
     if a.folha:
-        sheet = Image.new("RGB", (6 * 220, 3 * 220), "#0c1f27")
-        for i, element in enumerate(RAMPS):
-            for j, n in enumerate(GRID.values()):
-                art = emblem(element, n).resize((n * 8, n * 8), Image.Resampling.NEAREST)
-                sheet.paste(art, (i * 220 + 6, j * 220 + 6), art)
-        sheet.save(a.folha)
+        big = Image.new("RGBA", art.size, "#0c1f27")
+        big.alpha_composite(art)
+        big.resize((art.width * 8, art.height * 8), Image.Resampling.NEAREST).save(a.folha)
         return
-    DEST.mkdir(parents=True, exist_ok=True)
-    for element in RAMPS:
-        for age, n in GRID.items():
-            emblem(element, n).resize((n * UNIT, n * UNIT), Image.Resampling.NEAREST).save(DEST / f"{element}{age}.png", optimize=True)
-    attach()
+    art.save(DEST, optimize=True)
 
 
 if __name__ == "__main__":

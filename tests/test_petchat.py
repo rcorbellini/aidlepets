@@ -202,7 +202,7 @@ def test_chat_token_reads_little_without_portraits_and_only_what_is_new(tmp_path
     # Mais mensagens que o padrão do token, escritas sem o limite por minuto.
     for n in range(petchat.TOKEN_HISTORY + 5):
         con.execute("INSERT INTO pet_chat(user_id, text, created_at, speaker) VALUES (?, ?, ?, ?)",
-                    (bia.id, f"Mensagem {n}", n, '{"id": 1, "name": "Bibi", "sprite": {"modular": {}}}'))
+                    (bia.id, f"Mensagem {n}", n, '{"id": 1, "name": "Bibi", "sprite": {"rig": {}}}'))
     con.commit()
 
     with TestClient(create_app(settings)) as client:
@@ -212,7 +212,7 @@ def test_chat_token_reads_little_without_portraits_and_only_what_is_new(tmp_path
         assert first["messages"][0]["speaker"] == {"id": 1, "name": "Bibi"}
         assert first["last_id"] == first["messages"][-1]["id"]
         portraits = client.get(path, headers=headers, params={"sprite": 1, "limit": 2}).json()["messages"]
-        assert len(portraits) == 2 and portraits[0]["speaker"]["sprite"] == {"modular": {}}
+        assert len(portraits) == 2 and portraits[0]["speaker"]["sprite"] == {"rig": {}}
 
         # As anteriores, de página em página: sem repetir, sem pular, e `more` acaba junto com elas.
         older = client.get(path, headers=headers, params={"before": first["messages"][0]["id"], "limit": 3}).json()

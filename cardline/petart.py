@@ -1997,8 +1997,8 @@ def _emblem_rows(element: str, small: bool) -> list[str]:
 
 
 def _legend_mark(sh: _Sheet, top: int, left: int, rows: list[str]) -> None:
-    """O emblema (22/12/2026), a marca do lendário: o elemento dele, na cor do corpo. Os personagens de 384 px têm o deles em
-    `web/pets/emblemas/` (`scripts/bichinho_emblemas.py`)."""
+    """O emblema (22/12/2026), a marca do lendário: o elemento dele, na cor do corpo. O da pintura sai de
+    `scripts/bichinho_emblemas.py`, e a página o põe atrás da cabeça (`petrig.js`)."""
     for i, row in enumerate(rows):
         for j, ch in enumerate(row):
             if ch != "." and _inner(top + i, left + j):
@@ -2699,18 +2699,43 @@ def uses_native_sprite(body: str, element: str) -> bool:
     return body == petcuia.BODY or (model is not None and element == model.ELEMENT)
 
 
-NURSERY = {("quadrupede", "folha"): "samambaia", ("fantasma", "sombra"): "luar"}
-MODULAR_SPECIES = {
-    ("bolota", "rocha"): "mino",
-    ("golem", "sombra"): "breu",
-    ("bolota", "folha"): "brotinho",
-    ("bipede", "brasa"): "dante-veterano",
-    ("bipede", "rocha"): "dragao-rocha",
-    ("golem", "brasa"): "leiteiro",
-    ("bolota", "mare"): "bibi",
-    ("serpente", "sombra"): "silvao",
-    ("inseto", "folha"): "jougofix",
-}
+def species_key(body: str, element: str) -> str:
+    """O nome da espécie na página (`cardline/web/petmodels.js`): o corpo e o elemento de nascença. O Rabo-de-Cuia é o Anfíbio de Maré."""
+    return f"{'anfibio' if body == petcuia.BODY else body}-{element if element in TONES else 'neutro'}"
+
+
+# Nos corpos que o dono viu redesenhados, o equipamento fica no inventário e no combate também no sprite: a página não o veste em ninguém
+BARE = {"bolota-rocha", "golem-sombra", "bolota-folha", "bipede-brasa", "bipede-rocha", "golem-brasa", "bolota-mare", "serpente-sombra", "inseto-folha"}
+IRIS = ("#d8862e", "#4f9a3c", "#2f86cc", "#9458d0", "#cf4f70", "#2aa08c")  # os olhos: âmbar, verde, azul, violeta, rosa e água
+
+
+def rig(seed: int, body: str, element: str, stage: str, form: str | None, form2: str | None, style: str | None,
+        element2: str | None, shiny: bool, rarity: str, quirks: dict | None, marks: dict | None, rare: str | None) -> dict:
+    """O que é só dele por cima da pintura da espécie, para a página montar o boneco (`cardline/web/petrig.js`): o tom que a
+    semente desvia, a cor dos olhos, a afinidade nas pontas, a raridade no laço, as formas, o estilo no rosto, o jeito e a
+    história. Só vai o que ele tem."""
+    rng = random.Random(seed ^ 0xC0105)  # os mesmos sorteios da `palette`: a pintura desvia para o lado que o sprite desviava
+    tone = [rng.uniform(-18, 18) * .5, rng.uniform(-.1, .1), rng.uniform(-.05, .05)]
+    if shiny:  # o brilhante gira o tom do corpo, como sempre
+        tone[0] += random.Random(seed ^ 0x5417).choice((140, 180, 220))
+        tone[1] += .12
+    iris = GLOWS[rarity][0] if rarity in ("epico", "lendario") else random.Random(seed ^ 0x1215).choice(IRIS)
+    look = {"model": species_key(body, element), "stage": stage if stage in STAGE_SCALE else "filhote", "rarity": rarity, "iris": iris,
+            "tone": [round(tone[0], 1), round(tone[1], 3), round(tone[2], 3)]}
+    if element2 in TONES and element2 not in (element, "neutro"):
+        look["element2"] = element2
+    if forms := list(_forms(form, form2)):
+        look["forms"] = forms
+    quirk = {k: v for k, v in (quirks or {}).items() if v not in (None, False)}
+    if quirk.get("odd"):
+        quirk["odd"] = ODD_EYES[random.Random(seed ^ 0x0DD).randrange(len(ODD_EYES))]
+    if quirk.keys() - {"side"}:
+        look["quirks"] = quirk
+    if marked := {k: v for k, v in (marks or {}).items() if v}:
+        look["marks"] = marked
+    if stage in ("adulto", "veterano"):
+        look |= {k: v for k, v in (("style", style), ("rare", rare)) if v}
+    return look | ({"shiny": True} if shiny else {})
 
 
 def sprite(seed: int, element: str, stage: str, form: str | None = None, poses: tuple[str, ...] = POSES,
@@ -2721,14 +2746,11 @@ def sprite(seed: int, element: str, stage: str, form: str | None = None, poses: 
            trail: str | None = None) -> dict:
     """Todos os quadros que a página anima, por pose, e a paleta. `gear` é o item de gear.py que ele está usando;
     `quirks`, o jeito dele (`pet.quirks`); `marks`, a história (`pet.marks`); `origin`, o tom da arte das cartas de origem.
-    O lendário procedural vem em 32×32. Os bichinhos redesenhados usam quadros nativos de 48×48."""
+    A página desenha a pintura da espécie com o esqueleto (`rig`). Os quadros ficam para quem não roda a página (o relógio, os
+    programas) e para o navegador que não deixa ler a pintura. O lendário vem em 32×32; os redesenhados, em 48×48."""
     if body != petcuia.BODY:
         body = body if body in BODIES else body_of(seed, element)
-    modular = MODULAR_SPECIES.get((body, element))
-    if stage == "filhote" and (body, element) in NURSERY:
-        modular = NURSERY[body, element]
-    # Os itens continuam no inventário e no combate. A ilustração da espécie conserva o corpo livre.
-    if modular:
+    if species_key(body, element) in BARE:
         gear = None
     if uses_native_sprite(body, element):
         result = petcuia.sprite(_canvas(petcuia.SIZE), seed, stage, poses, element2, shiny, gear, rarity, quirks, marks,
@@ -2739,16 +2761,7 @@ def sprite(seed: int, element: str, stage: str, form: str | None = None, poses: 
     else:
         result = _indexed_sprite(seed, element, stage, form, poses, style, form2, element2, body, shiny, gear, rarity,
                                  quirks, marks, origin, talents, rare, paint, hat, hat_colors, trail)
-    if modular:
-        age = {"filhote": "/child", "jovem": "/young", "adulto": "", "veterano": ""}.get(stage, "/child")
-        if modular == "jougofix" and stage == "veterano":
-            age = "/veteran"
-        result["modular"] = {
-            "model": modular + age, "veteran": stage == "veterano", "card": rarity == "lendario",
-            "element2": element2 if element2 in TONES and element2 not in (element, "neutro") else None,
-            "skin": result["palette"][1:6] if paint or shiny else [], "gear": {},
-            "hat": hat, "rare": rare,
-        }
+    result["rig"] = rig(seed, body, element, stage, form, form2, style, element2, shiny, rarity, quirks, marks, rare)
     return result
 
 

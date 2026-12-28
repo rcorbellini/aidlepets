@@ -37,10 +37,7 @@ def _fold(value: str) -> str:
 
 def _portrait(con: sqlite3.Connection, row: sqlite3.Row, state: dict) -> dict:
     sprite = pet._sprite(row, state, ("idle",), petgear.worn(con, row["id"]))
-    if sprite.get("modular"):
-        return {"modular": sprite["modular"]}
-    frames = sprite["frames"]
-    return {"palette": sprite["palette"], "frames": [(frames if isinstance(frames, list) else frames["idle"])[0]]}
+    return {"rig": sprite["rig"], "palette": sprite["palette"], "frames": [sprite["frames"]["idle"][0]]}
 
 
 def _mention(row: sqlite3.Row) -> dict:
