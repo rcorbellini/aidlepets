@@ -974,3 +974,24 @@ def test_no_room_if_the_fight_ended_during_arrival(settings, monkeypatch, replac
         assert petlive.ensure(con, fight, T0 + 2 * L) is None
         assert petlive.forecast(con, fight, None, {}, T0 + 1) == 0
     assert not con.execute("SELECT 1 FROM pet_live").fetchone()
+
+
+def test_fort_keeps_every_awake_fighter_and_late_arrivals(settings, monkeypatch):
+    con = db.connect(settings.db_path)
+    group = crowd(con, "forte", [(name, True) for name in ("Ana", "Bia", "Cid", "Duda", "Eva")], T0)
+    room = petlive._room_waves(con, petlive.waves("forte"), T0, T0)
+    fighters = room["fighters"]
+    assert [f["pet"] for f in fighters] == [pid for _, pid in group]
+    result = petdefense.simulate("forte", 1, fighters, shared=True)
+    assert len(result["by_post"]) == len(result["post_stats"]) == len(result["falls_by"]) == 5
+    result = petdefense.simulate("forte", 1, fighters, shared=True, record=True,
+                                 inputs=[(0.1, "sai", 4), (0.2, "entra", 4)])
+    assert len(result["by_post"]) == 5
+
+    monkeypatch.setattr("time.time", lambda: T0 + 1)
+    token, _ = auth.new_token(con, group[-1][0].id, "Defesa", "bichinho", 30)
+    with TestClient(create_app(settings)) as client:
+        response = client.get("/api/pet/defense", headers={"Authorization": f"Bearer {token}"})
+        assert response.status_code == 200
+        defense = response.json()["defense"]
+        assert len(defense["team"]) == 5 and len(defense["posts"]) == 4

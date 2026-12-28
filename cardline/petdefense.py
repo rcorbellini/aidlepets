@@ -873,7 +873,7 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
     lanes, stop = (SURV_LANES, SURV_STOP) if surv else (LANES, CORE_R)
     hunt = place in SURVIVAL
     # o posto de cada um: o da arrumação da conta (`f["post"]`, só nas levas dos lugares com posto) ou o da ordem do time
-    fixed = [f.get("post", i) if not surv else i for i, f in enumerate(fighters if hunt else fighters[:len(SLOTS)])]
+    fixed = [f.get("post", i) if not surv else i for i, f in enumerate(fighters if ring else fighters[:len(SLOTS)])]
     posts = [(SLOTS[k % len(SLOTS)], f) for k, f in zip(fixed, fighters)]
     spots = [survival_start(i) if surv else FORT_SLOTS[k % len(FORT_SLOTS)] if fort else (SLOTS[k % len(SLOTS)], 0.0) for i, k in enumerate(fixed)]
     paths = [[[0.0, *spot]] for spot in spots] if hunt and record else []
