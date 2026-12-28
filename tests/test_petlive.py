@@ -6,7 +6,7 @@ import sqlite3
 import pytest
 from fastapi.testclient import TestClient
 
-from cardline import auth, db, pet, petchest, petdefense, petgear, petlair, petlive, petreunion as R
+from cardline import accounts, auth, db, pet, petchest, petdefense, petgear, petlair, petlive, petreunion as R
 from cardline.config import Settings
 from cardline.server import create_app
 
@@ -995,3 +995,22 @@ def test_fort_keeps_every_awake_fighter_and_late_arrivals(settings, monkeypatch)
         assert response.status_code == 200
         defense = response.json()["defense"]
         assert len(defense["team"]) == 5 and len(defense["posts"]) == 4
+
+
+def test_arena_releases_writer_when_late_champion_deletes_account(settings, monkeypatch):
+    monkeypatch.setattr(pet, "ARENA_LIVE", {})
+    con = db.connect(settings.db_path)
+    crowd(con, "arena", [("Ana", True), ("Bia", True)], T0)
+    bid, = pet.arena_round(con, T0)
+    (cid, pid), = crowd(con, "arena", [("Cid", True)], T0 + 5)
+    # Quem chega depois pode vencer sem estar nas duas colunas que apagam a luta junto com a conta.
+    fight = pet._arena_fight
+    monkeypatch.setattr(pet, "_arena_fight", lambda live: ([2], fight(live)[1]))
+    with con:
+        assert pet.arena_join(con, row_of(con, pid), state_of(con, pid), False, T0 + 5)
+    accounts.delete(settings, con, cid.id)
+    assert pet.close_cycles(con, T0 + pet.ROUND_EVERY) == []
+    with sqlite3.connect(settings.db_path, timeout=0) as other:
+        other.execute("BEGIN IMMEDIATE")
+        log = json.loads(other.execute("SELECT log FROM pet_battles WHERE id = ?", (bid,)).fetchone()[0])
+        assert "open" not in log and not log["scores"]
