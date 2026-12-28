@@ -1034,8 +1034,10 @@ p.center { text-align: center; margin: -32px 0 40px; }  /* "Excluir a lista", em
 .petodds { margin: 12px 0; font-size: 13.5px; }
 .petgacha .pethatchrow { margin: 0; }
 .petpullico { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; background: color-mix(in srgb, var(--text) 8%, transparent); font-weight: 700; }
-.petrevealcv { width: 192px; height: 144px; image-rendering: pixelated; }
-@media (min-width: 440px) { .petrevealcv { width: 256px; height: 192px; } }
+.petrevealcv { width: 256px; height: 192px; image-rendering: pixelated; }  /* a cápsula e o ovo: 128 × 96 da pintura, em 2 vezes e, onde cabe, em 3 */
+.petreveal .petlcd { padding: 8px 0; }
+@media (max-width: 359px) { .petreveal.editcard { padding-inline: 12px; } }  /* os 256 do visor */
+@media (min-width: 480px) { .pethatchshow .petrevealcv, .petgacha .petrevealcv { width: 384px; height: 288px; } }
 .petreserve .rowacts { gap: 4px 6px; }
 .petbichos .slist.listrows { margin-bottom: 0; }
 .petreserve .rinfo > small > span { white-space: normal; }  /* o ofício é uma frase longa: quebra (o `nowrap` do .rinfo a estendia para fora) */
@@ -1074,9 +1076,9 @@ p.center { text-align: center; margin: -32px 0 40px; }  /* "Excluir a lista", em
 .petcoinamount .petico { width: 13px; height: 13px; flex: none; }
 .petshoptitle .petcoinamount { margin-left: 8px; font-size: 13px; color: var(--muted); vertical-align: middle; }
 .petresources > li > details { width: 100%; min-width: 0; }
-.petresources details.petmore summary { display: grid; grid-template-columns: 8px 16px minmax(0, 1fr) auto; width: auto; gap: 8px; padding: 9px 16px; margin: 0; color: var(--text); }
-.petresources summary .petico { width: 14px; height: 14px; }
-.petresources details .kvnote { margin: 0; padding: 0 16px 10px 48px; }
+.petresources details.petmore summary { display: grid; grid-template-columns: 8px 24px minmax(0, 1fr) auto; width: auto; gap: 8px; padding: 9px 16px; margin: 0; color: var(--text); }
+.petresources summary img { image-rendering: pixelated; }
+.petresources details .kvnote { margin: 0; padding: 0 16px 10px 56px; }
 /* o manual do jogador (Mais → Manual, 04/12/2026): uma linha por seção, o título e o resumo; aberta, o texto em colunas de leitura */
 .petmanuallist > li > details { width: 100%; min-width: 0; }
 .petmanuallist details.petmore > summary { display: flex; width: 100%; margin: 0; padding: 10px 12px; border-radius: 12px; color: var(--text); }
@@ -1107,7 +1109,7 @@ details.petresourcefold > summary { width: 100%; margin: 0; padding: 7px 8px; bo
 .petfuselist { list-style: none; margin: 8px -16px 0; padding: 0; }  /* a lista da fusão, dentro do diálogo: sem o recuo do ul, de borda a borda */
 .petreveal .actions { flex-wrap: wrap; justify-content: center; }
 /* a chocadeira (03/12/2026): a figura parada no painel e no diálogo, a lista dos ovos e o nome depois da abertura */
-.pethatchimg { flex: none; width: 48px; height: 60px; image-rendering: pixelated; }
+.pethatchimg { flex: none; width: 64px; height: 64px; image-rendering: pixelated; }
 .pethatchpanel, .pethatchhead { display: flex; align-items: center; gap: 12px; margin: 8px 0; }
 .pethatchpanel > div { display: grid; gap: 8px; justify-items: start; min-width: 0; }
 .pethatchpanel .kvnote, .pethatchhead .kvnote { margin: 0; }
@@ -1123,7 +1125,7 @@ details.petresourcefold > summary { width: 100%; margin: 0; padding: 7px 8px; bo
 .petlootcrystal { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; }
 .petlootcrystal .petoptname { min-width: 0; }
 .petlootcrystal b { color: color-mix(in srgb, var(--rar) 50%, var(--text)); }  /* mais escuro que o nome do item: no tema claro, o ouro some no fundo dourado */
-.petlootcrystalimg { flex: none; width: 48px; height: 48px; image-rendering: pixelated; filter: drop-shadow(0 0 6px color-mix(in srgb, #b48cff 70%, transparent)); }
+.petlootcrystalimg { flex: none; image-rendering: pixelated; filter: drop-shadow(0 0 6px color-mix(in srgb, #b48cff 70%, transparent)); }
 /* o ovo no baú (11/12/2026): o mesmo bloco aceso, na cor do que se sabe dele (o lendário de ouro; o de sorteio, o piso) */
 .petlootegg { margin-top: 8px; }
 .petlootcrystal.petlootegg .petlooteggimg { filter: drop-shadow(0 0 5px color-mix(in srgb, var(--rar) 75%, transparent)); }
@@ -1302,11 +1304,11 @@ pet-portrait canvas { display: block; width: 100%; height: 100%; image-rendering
 .petlairagain { display: inline-flex; align-items: center; gap: 4px; }
 .petlairloot { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
 .petlairloot > span { display: grid; justify-items: center; align-content: start; gap: 2px; min-width: 0; }
-.petlairloot .petico { width: 18px; height: 18px; margin-bottom: 2px; }
+.petlairloot .petico { width: 18px; height: 18px; margin: 3px 0; }  /* na mesma linha dos desenhos de 24 */
 .petlairloot b { font-size: 13px; line-height: 1.1; }
 .petlairloot small { font-size: 10px; color: var(--muted); white-space: nowrap; }
 .petlairrelic { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; margin: 10px 0 4px; }
-.petlairrelic > .petico { width: 22px; }
+.petlairrelic > .petgearimg { grid-row: 1 / 3; border-radius: 0; background: none; }
 .petlairrelic .petoptname small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .petlairfrags { grid-column: 2 / -1; display: flex; align-items: center; gap: 6px; min-width: 0; color: var(--muted); font-size: 12px; }
 .petlairfrags .petstatbar { flex: 1; min-width: 40px; }
@@ -1507,7 +1509,7 @@ a.petround { text-decoration: none; }
 .petloothead { display: flex; align-items: center; gap: 10px; }
 .petloothead .petoptname { min-width: 0; }
 .petlootimg { flex: none; width: 88px; height: 68px; image-rendering: pixelated; }
-.petlootfood { image-rendering: pixelated; }
+.petlootfood { display: block; image-rendering: pixelated; }
 .petlootcard .petchesttile { height: 100%; align-content: start; }
 .petlootcard span.petchesttile { cursor: default; }
 .petlootcard .petup { position: absolute; left: 0; top: 2px; }
@@ -1594,7 +1596,6 @@ img.petbossface { image-rendering: auto; }
 .petencounterhp > div > span { color: var(--muted); }
 .petencounterhp .petbossline { height: 8px; }
 .petencounteracts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
-.petencounteracts .pethornimg { width: 18px; height: 18px; }
 /* a agenda dos eventos (Lugares → Eventos): uma linha por evento, o dia como título pequeno */
 .petagenda { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .petagendarow { display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0; padding: 8px 10px; border: 0; border-radius: 12px; text-align: left;
@@ -1823,9 +1824,11 @@ img.petqueenportrait { display: block; box-sizing: border-box; width: 288px; max
 /* as linhas com o bichinho pequeno (o rancho, o salão, os ovos): 2 vezes o desenho, sobre a cor da tela */
 .petmini { width: 48px; height: 48px; padding: 0; border-radius: 12px; background: var(--lcd-bg); image-rendering: pixelated; }  /* o desenho de 24 em 2 vezes */
 .petplaceimg { image-rendering: auto; }  /* o canto da pintura do lugar, mais fino que os desenhos de 24 */
-.petfood { display: block; flex: none; width: 24px; height: 24px; image-rendering: pixelated; }
-/* o equipamento: o ícone de 12×12 em 4 vezes, no quadradinho da miniatura */
+/* os itens pintados (petitems.js): o tamanho vem do `<img>`, sempre um dos desenhos inteiro ou em 2 vezes (24, 48, 64 e 96 px). Nunca
+   dê a um deles uma medida no meio: o pixel sai torto */
+.petfood { display: block; flex: none; image-rendering: pixelated; }
 .petgearimg { flex: none; }
+.petveilimg { width: 80px; height: 80px; }  /* a aura, no próprio bichinho: 40 unidades da cena em 2 vezes */
 .petgearrow { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .petshoplist.petchestlist li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 12px; }  /* dois seletores: .petshoplist li vem depois */
 .petchestitem { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
@@ -1864,12 +1867,11 @@ img.petqueenportrait { display: block; box-sizing: border-box; width: 288px; max
 .petsky.bad { color: var(--muted); }
 .petarmpicks { grid-column: 1 / -1; min-width: 0; max-height: 190px; overflow-y: auto; }
 .petlairarm { grid-template-columns: auto minmax(0, 1fr); }  /* a chance embaixo do nome: ao lado, no celular, uma cobria a outra */
-.petlairarm > .petgearimg { grid-row: 1 / 3; width: 36px; height: 36px; border-radius: 0; background: none; }  /* o 12×12 em três vezes */
 .petlairarm > .petgearimg ~ :not(.rowtitle) { grid-column: 2; }
 /* os oito lugares do equipamento, cada um com o
    item (na moldura da raridade) ou o desenho apagado do tipo; tocar abre o baú naquele lugar */
 .petchestbtn { gap: 6px; padding-left: 8px; }
-.petchestbtn .petchestico { width: 24px; height: 24px; margin: -4px 0; flex: none; image-rendering: pixelated; }  /* o baú da conta, no desenho de 24 em 1 vez */
+.petchestico { margin: -4px 0; flex: none; image-rendering: pixelated; }  /* o baú da conta, dentro do botão */
 .petgearslots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 4px 0 6px; }
 @media (min-width: 640px) { .petgearslots { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
 .petgearslot { display: grid; justify-items: center; align-content: start; gap: 3px; min-width: 0; padding: 8px 4px 6px; border: 0; border-radius: 14px;
@@ -1882,7 +1884,7 @@ img.petqueenportrait { display: block; box-sizing: border-box; width: 288px; max
 .petpane .petgearstats { color: var(--text); }
 .petloads .petloadgone { color: var(--text); font-weight: 700; }
 .petgeareffects li > details, .petgeareffectrow { width: 100%; min-width: 0; }
-.petgeareffects .petgearimg { width: 36px; height: 36px; border-radius: 8px; }
+.petgeareffects .petgearimg { border-radius: 8px; }
 .petgeareffects details.petmore > summary, .petgeareffectrow { display: flex; align-items: center; width: 100%; justify-content: flex-start; gap: 10px; }
 .petgeareffects details.petmore > summary { border-radius: 12px; margin: 0; padding: 0; color: var(--text); }
 .petgeareffects details.petmore > summary::before { flex: none; order: 1; margin: 0 4px 0 auto; }
@@ -2180,7 +2182,6 @@ button.runrow.petrow[aria-pressed="true"]::after { content: "✓"; }
   .petreserve .rowacts .btn.small:not(.peticonbtn) { padding-inline: 7px; }
   .petslots { grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); }
   .petslot.empty, .petslot.locked { min-height: 68px; }
-  .petmachine > .petdecorimg { width: 32px; height: 32px; }
   .petsheet > div { grid-template-columns: 76px minmax(0, 1fr); gap: 10px; }
 }
 @media (max-width: 359px) {
@@ -2329,7 +2330,7 @@ button.runrow.petrow[aria-pressed="true"]::after { content: "✓"; }
 /* o bilhete da encomenda do ferreiro: o papel riscado a carvão ao lado do texto, e ele acompanha o tipo e a pedra escolhidos */
 .petorder { display: flex; align-items: center; gap: 12px; }
 .petorder > div { min-width: 0; }
-.petorderimg { flex: none; width: 64px; height: 64px; image-rendering: pixelated; }
+.petorderimg { flex: none; image-rendering: pixelated; }
 
 /* o Monstrodex (17/11/2026): as 63 espécies, uma linha por corpo e uma coluna por elemento. No celular vão quatro por linha, para o nome caber */
 .petdex { list-style: none; margin: 8px 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
@@ -2382,7 +2383,6 @@ button.runrow.petrow[aria-pressed="true"]::after { content: "✓"; }
 .pettriprooms li.now { background: none; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--text) 78%, transparent); }
 .pettriprooms li.now i { position: absolute; inset: 0 auto 0 0; background: color-mix(in srgb, var(--text) 42%, transparent); }
 .pettripbag .petlairaff, .pettripgives .petlairaff { cursor: default; padding-left: 6px; }
-.pettripbag .petfood, .pettripgives .petfood { width: 24px; height: 24px; flex: none; image-rendering: pixelated; }
 .pettripgives .petlairaff small { font-weight: 500; color: var(--muted); }
 .pettripwho[aria-pressed="true"] { background: color-mix(in srgb, var(--text) 12%, transparent); }
 .pettripwho .petoptside .petico { width: 12px; color: var(--text); }
@@ -2441,8 +2441,7 @@ dialog.dlg.petcalldlg { width: min(540px, calc(100vw - 24px)); }
 .petcallfoot .actions > .btn { min-width: 0; height: auto; min-height: 44px; flex-basis: 150px; padding: 6px 10px; text-wrap: balance; }
 @media (max-width: 380px) { .petcallhead, .petcallbody, .petcallfoot { padding-inline: 14px; } }
 .pethorn { display: flex; align-items: center; gap: 8px; }  /* o ícone do berrante junto do texto */
-.pethornimg { width: 24px; height: 24px; flex: none; image-rendering: pixelated; }
-.petlootrow.pethorn .pethornimg { width: 36px; height: 36px; }  /* a Trombeta do Desafiante no cartão do lugar */
+.pethornimg { flex: none; image-rendering: pixelated; }
 .kvhead .pethorn { display: inline-flex; }
 /* o berrante é o botão: o redondo grande ao lado da nota, e o desenho dentro do "Tocar" */
 .pethornrow { display: flex; align-items: center; gap: 14px; margin: 10px 0 4px; padding: 10px; border-radius: 14px; }  /* lendário: a moldura, o brilho e as faíscas vêm do .prar */
@@ -2451,9 +2450,7 @@ dialog.dlg.petcalldlg { width: min(540px, calc(100vw - 24px)); }
 .pethornbtn { flex: none; width: 84px; text-align: center; }
 .pethornbtn small { line-height: 1.2; }
 .pethornbtn .petroundico { flex: none; width: 64px; height: 64px; background: color-mix(in srgb, var(--rar-lendario) 22%, transparent); }
-.pethornbtn .pethornimg { width: 40px; height: 40px; }
 .pethornsend { display: inline-flex; align-items: center; gap: 8px; }
-.pethornsend .pethornimg { width: 20px; height: 20px; }
 .petpane .petcalled { margin: 10px 0; }
 
 /* A Praça em pé (v4, 30/11/2026; docs/bichinho-arte.md, seção 4). No celular, a cena é um retrato com tudo por cima, como
@@ -2608,7 +2605,7 @@ dialog.dlg.petcalldlg { width: min(540px, calc(100vw - 24px)); }
 .petchatsuggestions button:hover { background: color-mix(in srgb, var(--text) 12%, transparent); }
 .petchatsuggestions small { display: block; color: var(--muted); }
 .petchatsuggestions.items:not([hidden]) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
-.petchatsuggestions .petgearimg { width: 28px; height: 28px; flex: none; }
+.petchatsuggestions .petgearimg { width: 24px; height: 24px; }
 #dlg:has(.petchatitemcard) { width: min(500px, calc(100% - 32px)); }
 .petchatitemcard h2 { overflow-wrap: anywhere; padding-right: 32px; }
 .petchatitemhead { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; }
