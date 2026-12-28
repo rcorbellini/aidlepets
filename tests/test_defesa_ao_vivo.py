@@ -28,8 +28,6 @@ def world(tmp_path, monkeypatch):
     con = db.connect(settings.db_path)
     ana = auth.upsert_user(con, "ana@teste.dev", "Ana Teste")
     bia = auth.upsert_user(con, "bia@teste.dev", "Bia Teste")
-    for u in (ana, bia):
-        auth.set_profile(con, u.id, public=True)
     return con, ana, bia
 
 

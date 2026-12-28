@@ -50,7 +50,7 @@ class User:
     name: str | None = None
     picture: str | None = None
     handle: str | None = None  # aidlepets.com/@handle
-    public: bool = True  # perfil público (o padrão): qualquer um com o link vê (só ver)
+    public: bool = True  # perfil público: qualquer um com o link vê (só ver)
     photo: bool = False  # a foto (picture) foi enviada no aidlepets, e não é a do Google
 
     @property
@@ -139,10 +139,9 @@ def make_handle(con, name: str | None) -> str:
     return candidate
 
 
-def set_profile(con, user_id: int, handle: str | None = None, public: bool | None = None, name: str | None = None,
+def set_profile(con, user_id: int, handle: str | None = None, *, name: str | None = None,
                 ranked: bool | None = None) -> None:
-    """Muda o endereço (validado e livre), o nome que aparece, se o perfil é público e/ou se aparece nos rankings. O
-    perfil que fica público aceita os pedidos para seguir que esperavam (agora qualquer um segue na hora)."""
+    """Muda o endereço, o nome ou a participação na página de entrada."""
     with con:
         if name is not None:
             name = " ".join(name.split())
@@ -161,10 +160,6 @@ def set_profile(con, user_id: int, handle: str | None = None, public: bool | Non
             if taken and taken[0] != user_id:
                 raise ValueError("Esse endereço já é de outra pessoa; escolha outro.")
             con.execute("UPDATE users SET handle = ? WHERE id = ?", (handle, user_id))
-        if public is not None:
-            con.execute("UPDATE users SET public = ? WHERE id = ?", (int(public), user_id))
-            if public:
-                con.execute("UPDATE follows SET status = 'ok' WHERE followee_id = ? AND status = 'pending'", (user_id,))
         if ranked is not None:
             con.execute("UPDATE users SET ranked = ? WHERE id = ?", (int(ranked), user_id))
 
@@ -232,7 +227,7 @@ def _insert_guest(con) -> User:
     key = GUEST_PREFIX + secrets.token_hex(16)
     now = db.now()
     con.execute("INSERT INTO users(email, handle, name, created_at, last_seen, public, ranked)"
-                " VALUES (?, ?, 'Visitante', ?, ?, 0, 0)", (key, "visitante-" + secrets.token_hex(6), now, now))
+                " VALUES (?, ?, 'Visitante', ?, ?, 1, 0)", (key, "visitante-" + secrets.token_hex(6), now, now))
     return by_email(con, key)
 
 

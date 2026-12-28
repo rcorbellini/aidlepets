@@ -119,7 +119,6 @@ class LoginBody(BaseModel):
 class ProfileBody(BaseModel):
     handle: str | None = None  # o endereço: aidlepets.com/@handle
     name: str | None = None  # o nome que aparece no perfil
-    public: bool | None = None
     ranked: bool | None = None  # aparecer entre os primeiros na página de entrada
 
 
@@ -1593,8 +1592,7 @@ def create_app(settings: Settings) -> FastAPI:
 
     @app.get("/api/profiles/{handle}")
     def profile(handle: str, request: Request):
-        """O perfil de um endereço (aidlepets.com/@handle): se quem abriu pode ver (é o dono, o perfil é público ou foi
-        compartilhado com ele). O e-mail nunca aparece; de perfil privado, nem o nome."""
+        """O perfil público de @nome, sem e-mail."""
         c = con()
         owner = auth.by_handle(c, handle)
         if owner is None:
@@ -1612,9 +1610,9 @@ def create_app(settings: Settings) -> FastAPI:
 
     @app.patch("/api/profile")
     def profile_edit(body: ProfileBody):
-        """O endereço do perfil e se ele é público (qualquer um com o link vê a coleção e as pipelines, sem ações)."""
+        """Edita o perfil e a participação na página de entrada."""
         try:
-            auth.set_profile(con(), me(), body.handle, body.public, body.name, body.ranked)
+            auth.set_profile(con(), me(), body.handle, name=body.name, ranked=body.ranked)
         except ValueError as e:
             raise HTTPException(400, str(e)) from e
         petshowcase.forget(str(settings.db_path))  # quem saiu da página de entrada sai na hora

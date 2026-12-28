@@ -10,7 +10,7 @@ sem as cartas").
 | `push_subscriptions` | os aparelhos que recebem os avisos com o site fechado (Web Push): o endereço do serviço de push e as chaves de cada um |
 | `runs`, `collection`, `cards` | as aberturas, a coleção e as cartas que vieram na cópia do banco do cardline (22/12/2026): o gacha e a reserva leem delas, e nada aqui as escreve |
 | `notifications` | os avisos de cada conta, até 100 por conta; os não lidos da mesma negociação viram um só (`count`); `pushed_at` marca o que já foi para os celulares |
-| `users`, `sessions`, `shares` | contas (`@nome`, público/privado, `prefs`), sessões (só o hash do cookie) e os compartilhamentos que vieram do cardline |
+| `users`, `sessions`, `shares` | contas (`@nome`, perfil público, `prefs`), sessões (só o hash do cookie) e os compartilhamentos que vieram do cardline |
 | `pet_defense`, `pet_assists` | a defesa de cada lugar, por conta (`petdefense.py`): o nível de agora, o recorde, o começo da rodada (`since`) e, num JSON, a última falha, as últimas rodadas e o que rendeu; e a ajuda de um bichinho na defesa de outra conta, por dia, que vira moedas para ele |
 | `pet_pulls`, `pet_cards` | o gacha (`pet.derive`): cada pipeline que virou monstrinho (as cartas escolhidas, as de fora, a raridade e o brilho) e as cartas travadas de cada conta |
 | `pet_gear` | o baú de equipamentos de cada conta (`petgear.py`): o tipo, o desenho, a raridade, o nível, a pedra, quem usa (`pet_id`) e de onde veio |
@@ -35,8 +35,7 @@ As migrações ficam em `db.MIGRATIONS` e rodam em `db.connect`. Os backups ante
       atende o Brasil pelos EUA ou pela Europa, e revalidar cada arquivo era uma ida e volta até o PC de casa.
     - Logos (`/brand/`) e ícones: um dia.
   - `AuthGate`: toda a `/api` exige sessão, menos `/api/auth/*` e `/api/profiles/*`.
-    - O cabeçalho `X-Cardline-Owner` mostra os dados de outra conta, só com `GET`, se ela for pública ou tiver
-      compartilhado.
+    - O cabeçalho `X-Cardline-Owner` mostra os dados de outra conta, só com `GET` e nos limites da visita ao perfil.
     - Sem sessão, só as rotas de `PUBLIC_READ` de um perfil público.
     - Com `Authorization: Bearer cl_…`, quem entra é um token de acesso (`with_token`, antes até do `/api/auth`):
       só as rotas do escopo (`auth.TOKEN_SCOPES`, uma lista do que pode), só a conta de quem criou, e o `Viewer` leva o
@@ -200,7 +199,8 @@ Veja `cardline/web/CLAUDE.md`.
   - no domínio público, pelo botão do Google (cliente web, PKCE);
   - pelo IP da rede de casa, pelo código em google.com/device;
   - a sessão é um cookie de 30 dias, e o banco guarda só o hash dele.
-- **Perfil:** o endereço `@nome` sai do primeiro nome, nunca do e-mail; público ou privado.
+- **Perfil:** o endereço `@nome` sai do primeiro nome, nunca do e-mail. Todo perfil é público, inclusive o de visitante.
+  A escolha de aparecer na entrada (`ranked`) é independente.
 - **Tokens de acesso** (`auth.TOKEN_SCOPES`): o escopo `bichinho` alcança só as rotas do jogo.
 - **Excluir a conta** (`accounts.py`): apaga tudo o que é dela, o bichinho e as linhas que vieram do cardline. A conta do
   administrador não sai por ali.

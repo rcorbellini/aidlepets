@@ -18,7 +18,7 @@ Os testes não rodam o JavaScript da página.
   na página. O próprio perfil é a página completa; o de outra pessoa é só leitura.
 - **A marca do topo** é o símbolo (`brand/simbolo.svg`) e o nome do tema que está na tela (`renderBrand()`).
 - **A entrada** (`#login`) é a landing: `landing.css` e `landing.js` (`docs/design.md`, "A página de entrada"). O aviso de
-  página inteira (perfil privado, conta excluída) é o `#notice`.
+  página inteira (perfil inexistente, conta excluída) é o `#notice`.
 - **As rotas ficam no hash**, e `currentView()` decide a tela. Só há duas, e qualquer outra rota volta para a primeira:
   - `#/inicio/bichinho` (a view `resumo`): o bichinho (`loadPet` e `renderPet`; a cena é um canvas, `petDraw`, com a
     pintura de cada lugar em `petscenery.js`, a animação de cada cuidado em `PET_FX`, o desenho de cada comida em

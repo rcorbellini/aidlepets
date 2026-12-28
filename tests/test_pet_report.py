@@ -235,7 +235,8 @@ def test_a_lair_call_shows_in_the_diary_of_everyone_at_the_place(world, monkeypa
     con, caller, b = world
     c = auth.upsert_user(con, "terceira@teste.dev", "Terceira Dias")
     d = auth.upsert_user(con, "longe@teste.dev", "Longe Reis")
-    auth.set_profile(con, caller.id, public=False)  # perfil fechado: só quem recebeu o compartilhamento vê quem é
+    with con:  # simula a restrição de um registro legado
+        con.execute("UPDATE users SET public = ? WHERE id = ?", (False, caller.id))  # perfil fechado: só quem recebeu o compartilhamento vê quem é
     auth.share(con, caller.id, b.email)
     monkeypatch.setattr(petdefense, "boss_at", lambda ts: None)  # sem o chefão de evento no meio
     ids = {}
