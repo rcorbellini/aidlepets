@@ -18,12 +18,13 @@ from pathlib import Path
 
 from PIL import Image
 from playwright.sync_api import Page, sync_playwright
-from relogio_arte import ASSETS, BOSS_SIZE, PET_ZOOM, ROOT, ZOOM, image, open_game, save
+from relogio_arte import ASSETS, PET_ZOOM, QUEEN_ZOOM, ROOT, ZOOM, image, open_game, save
 
 from cardline import pet, petdefense, petreunion
 
 STEP = .1  # um quadro a cada batida do relógio na luta (`BEAT`, em page/home/index.js)
 WIDE = 840  # a largura de uma folha: a do mapa, que o relógio já abre
+SIZE = 1.43  # o tamanho dos golpes na cena em pé (`petReuBros`, no app.js)
 
 # As contas do desenho, na página. O pé de quem apanha fica em (X, Y); `q` é o segundo em volta da hora do golpe.
 SETUP = """size => {
@@ -118,7 +119,7 @@ class Book:
 
     def __init__(self, page: Page) -> None:
         self.page, self.sheets = page, {}
-        self.x, self.y = page.evaluate(SETUP, BOSS_SIZE)
+        self.x, self.y = page.evaluate(SETUP, SIZE)
 
     def add(self, name: str, draw: str, frames: list[tuple[float, int]], zoom: int, around: tuple = (90, 130, 50), colors: int = 32, fine: int = 1) -> None:
         """`fine`: em quantas vezes a página pinta. O que vem pintado é mais fino que o desenho: sai no dobro e a redução alisa."""
@@ -166,9 +167,9 @@ def bake(page: Page) -> tuple[dict, dict, dict]:
         book.add(f"poder-{el}", f"() => watchFx.POWER('{el}')", steps(0, 1.1), ZOOM, ON_BOSS)
     for a, b in itertools.combinations(page.evaluate("PET_COMBO_ORDER"), 2):
         book.add(f"combo-{a}-{b}", f"() => watchFx.POWER('{a}', '{b}')", steps(0, 1.1), ZOOM, ON_BOSS)
-    mouths = page.evaluate("""([size, keys]) => Object.fromEntries([...keys.map(k => [k, petBossSrc(k, size, 1, 1)]),
-      ...PET_QUEEN_FORMS.map(k => [`rainha-${k}`, petQueenPoint(size, 1, 0, 1, ['mamute', 'golem', 'ent'].includes(k) ? 'claw' : 'mouth')])]
-      .map(([k, p]) => [k, p.map(Math.round)]))""", [BOSS_SIZE, list(moves)])
+    mouths = page.evaluate("""([keys, less]) => Object.fromEntries([...keys.map(k => [k, petChiefs.muzzle(k, { dir: 1 })]),
+      ...PET_QUEEN_FORMS.map(k => [`rainha-${k}`, petQueenCv({ front: k, back: petQueenHeads({ phase: 1 }, k)[1], phase: 1 }, { dir: 1, atk: 2, rest: true }).at(['mamute', 'golem', 'ent'].includes(k) ? 'garra' : 'boca').map(v => v * less)])]
+      .map(([k, p]) => [k, p.slice(0, 2).map(Math.round)]))""", [list(moves), QUEEN_ZOOM / ZOOM])
     return book.sheets, moves, mouths
 
 

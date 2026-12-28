@@ -300,7 +300,7 @@ def test_the_watch_has_the_map_of_every_place_and_the_sprite_art_of_every_specie
              for body, el in {**petart.NURSERY, **petart.MODULAR_SPECIES} for stage in ("filhote", "jovem", "adulto")} - {""}
     assert drawn <= set(models) and all((art / "pets" / f"{m}{s}.png").exists() for m in models for s in ("", "-l", "-z"))
     bosses = json.loads(re.search(r"BOSSES = (\{.*?\})", data).group(1))
-    known = {b["key"] for b in petdefense.BOSSES.values()} | {f"rainha-{petdefense.BOSSES[p]['key']}" for p in petdefense.QUEEN_FORMS}
+    known = {art for b in petdefense.BOSSES.values() for art in (b["key"], f"rainha-{b['key']}")}  # a Rainha sem a arte da cabeça some da luta no relógio
     assert known <= set(bosses) and all((art / "bosses" / f"{b}{s}.png").exists() for b in bosses for s in ("", "-l", "-a", "-a-l"))
 
 
