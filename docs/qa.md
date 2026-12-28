@@ -117,6 +117,14 @@ uv run -q --with playwright python scripts/qa_vida.py "$SCRATCH/qa"
 uv run -q --with playwright python scripts/qa_vida.py "$SCRATCH/qa" danca.gif --so par:danca --especies golem-mare,inseto-raio
 ```
 
+O item pintado só fica nítido no tamanho do desenho ou no dobro. Mexeu num item ou no CSS de uma tela que mostra itens? Rode a varredura. Ela
+abre o baú, a Feira, a chocadeira, o Covil e as outras nas três larguras, e aponta o esticado, o que não chegou, o que vaza da tela e o erro:
+
+```bash
+uv run -q --with playwright python scripts/qa_itens.py "$SCRATCH/qa"
+uv run -q --with playwright python scripts/qa_itens.py "$SCRATCH/qa" --so bau,feira --larguras 320 --calmo
+```
+
 ## Conferir com dados reais (cópia local)
 
 O servidor de teste tem pouco dado, e certos problemas só aparecem com muito: a praça cheia, o chat longo, nomes

@@ -11,7 +11,7 @@ chocadeira, a pipeline e a fusão), no `petranch.js`. A pintura está em `docs/c
 |---|---|
 | O pedido do dono | "O ovo de recompensa precisa ser um ovo, e ele precisa ser aberto, não pode vir o bichinho se não acaba a experiência de abrir e ver o que veio, precisa mudar isso lá no rancho pra ter uma chocadeira e usar ela pra abrir, algo parecido mas melhorado do giro de lá, e todos bichos precisam nascer dessa forma" |
 | Os ovos de prêmio | o da Reunião dos Filhos (pela presença nas quedas), o do covil (pelo grau), o da Rainha das Doze (lendário) e o ovo selvagem da expedição. Antes, eles nasciam na hora e já iam para a reserva com a raridade escrita no baú ("Ovo raro: Kati, na reserva") |
-| O giro do rancho | a máquina de cápsulas (`petMachineCv`): o globo de vidro com as cápsulas, a base vermelha e a manivela de ouro; a cápsula cai, quica e abre no clarão da cor da raridade |
+| O giro do rancho | a máquina de cápsulas: o globo de vidro com as cápsulas, a base vermelha e a manivela de ouro; a cápsula cai, quica e abre no clarão da cor da raridade |
 | A tela de chocar | a revelação da pipeline (`petReveal`): o ovo balança três vezes, racha e o clarão mostra a raridade |
 | O rancho | "a clareira onde a mata deixou de fechar, e onde o ovo foi achado" (`lugares/rancho.md`) |
 

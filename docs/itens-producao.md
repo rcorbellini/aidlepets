@@ -194,7 +194,11 @@ uv run -q --with playwright python scripts/bichinho_vitrine.py "$SCRATCH/qa" --p
 uv run -q --with playwright python scripts/bichinho_vitrine.py "$SCRATCH/qa" --parte unicos        # também: reliquias, armas, comidas, itens, achados
 uv run -q --with playwright python scripts/bichinho_vitrine.py "$SCRATCH/qa" --parte rancho        # as coisas do rancho, a máquina, os ovos e a chocadeira
 uv run -q --with playwright python scripts/qa_shots.py "$SCRATCH/qa" "#/inicio/bichinho?aba=itens"  # a grade do baú e as cartas, em 390, 320 e 1200 px
+uv run -q --with playwright python scripts/qa_itens.py "$SCRATCH/qa"                               # todas as telas: o esticado, o que não chegou e o que vaza
 ```
+
+O `qa_itens.py` abre as treze telas em que os itens aparecem, nas três larguras. Rode depois de mexer num desenho ou no CSS. Uma medida solta entorta o
+pixel sem avisar: o baú do visor da cena ficou em 19 pixels, com um desenho de 24, e só a varredura viu.
 
 O que olhar:
 

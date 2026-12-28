@@ -1066,7 +1066,7 @@ recebe tratamento mais intenso e conserva a silhueta do chefão local na versão
       0,9 s); depois a redoma sobe e some;
     - o suspense, pela raridade (`PET_HATCH_SUS`: comum e incomum, duas sacudidas em 1,5 a 1,7 s; raro, três em 2,3 s;
       épico, três em 2,9 s; lendário, quatro em 4 s): cada sacudida mais forte, a última com o pulinho; a rachadura cresce
-      em quatro estágios (`PET_HATCH_CRACK`) e, da segunda sacudida em diante, vaza a luz da raridade (`PET_HATCH_RAMP`),
+      em quatro estágios (`PET_HATCH_CRACK`) e, da segunda sacudida em diante, vaza a luz da raridade (`petRarGlow`),
       com o halo em volta; o épico e o lendário soltam os raios da rachadura; o lendário escurece o visor em volta, sobe o
       feixe de ouro com as estrelinhas e para de mexer por meio segundo antes de estourar (o silêncio);
     - o impacto e a dissipação: o clarão branco, depois na cor da raridade, os cacos voando nas cores da casca, ele no
@@ -1883,6 +1883,7 @@ recebe tratamento mais intenso e conserva a silhueta do chefão local na versão
 |---|---|
 | Os bichinhos pintados, por espécie, idade, ação e ficha, em folha ou andando | servidor de teste no ar e `uv run -q --with playwright python scripts/qa_bichinho.py "$SCRATCH/qa" folha.png --especies ave --resumo --acoes walk,attack,eat` (saída `.gif` para ver andando) |
 | Tudo o que ele faz na página (os cuidados, os treinos, as atividades, os encontros), atrás de erro | servidor de teste no ar e `uv run -q --with playwright python scripts/qa_vida.py "$SCRATCH/qa"` (`--so par:danca` com uma saída, para ver) |
+| Os itens nas telas em que aparecem, em 390, 320 e 1200 px, atrás do esticado, do que não chegou e do que vaza | servidor de teste no ar e `uv run -q --with playwright python scripts/qa_itens.py "$SCRATCH/qa"` (`--so bau,feira`, `--calmo`) |
 | O sprite de reserva (corpos, fases, poses, silhuetas, sementes, raridades) | `uv run python scripts/bichinho_folha.py "$SCRATCH/folha" --modo corpos` |
 | Os desenhos da página (cenas, salas das expedições, monstros, espécies, chefões, coisas, rancho, comidas, equipamento, ícones, mapas, as barracas de cada nível e a obra) | servidor de teste no ar e `uv run -q --with playwright python scripts/bichinho_vitrine.py "$SCRATCH/qa" --parte todas` (`--parte poderes` e `--parte combos`: cada poder e os 28 combos, um quadro em cada três na folha e andando juntos num GIF a 24 quadros por segundo, com `--fundo escuro` para a noite; `--parte salas`: as 29 salas das expedições, cada uma nas três variantes, sem ele, na largura de `--largura`; `--parte barracas`: as quatro barracas do 1 ao 10 lado a lado (em outra porta que não a 8765, exporte `CARDLINE_QA_PORT`); `--parte obra`: os quadros da obra) |
 | A aba como a pessoa vê (com outra sessão usando a porta 8765: `--port 8770` no servidor de teste e `CARDLINE_QA_PORT=8770` nos scripts) | `uv run -q --with playwright python scripts/qa_shots.py "$SCRATCH/qa" "#/inicio/bichinho"` (o servidor de teste não cria bichinho; para ver a cena com ele, use a cópia `scripts/qa_copia.py`) |

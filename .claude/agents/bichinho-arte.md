@@ -29,7 +29,8 @@ tom, os testes, o commit, a publicação e a segurança).
      `--ficha`; saída `.gif` para ver andando). `scripts/qa_vida.py` roda os cuidados, os treinos e os encontros atrás de erro. O sprite de
      reserva, dos programas, se vê com `scripts/bichinho_folha.py`.
    - Desenhos da página: com o mesmo servidor, rode `uv run -q --with playwright python scripts/bichinho_vitrine.py "$SCRATCH/qa" --parte cenas|monstros|especies|jeitos|pecas|chefoes|rainha|baus|golpes|coisas|rancho|comidas|equipamento|unicos|icones|mapas|todas`.
-     O ataque de um monstrinho se vê com `scripts/qa_briga.py`, e a luta de um chefão, com `scripts/qa_chefao.py`.
+     O ataque de um monstrinho se vê com `scripts/qa_briga.py`, e a luta de um chefão, com `scripts/qa_chefao.py`. `scripts/qa_itens.py`
+     varre as telas dos itens atrás do desenho esticado.
    - A aba como a pessoa vê: `scripts/qa_shots.py` (390, 320 e 1200 px). O servidor de teste não cria bichinho; para
      a cena com ele, use a cópia com dados reais (`scripts/qa_copia.py`, só para olhar, e apague a pasta no fim).
    - `$SCRATCH` é o scratchpad da sessão. Pare o servidor no fim pelo PID (`ss -ltnp | grep 8765`), nunca com `pkill -f`.

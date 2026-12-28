@@ -834,7 +834,6 @@ dialog.dlg.petxmasdlg { width: min(900px, calc(100vw - 24px)); background: repea
 .petwallet .pethudchip:first-child { color: #fff2d8; }
 .petwallet .pethudchip:first-child .petico { color: #ffbe48; }
 .petwallet .pethudchip:last-child .petico { color: #d4c7e6; }
-.petoval .petchestcount img { width: 19px; height: 19px; image-rendering: pixelated; }
 .petoval .petgoalschip .petico { width: 14px; color: #f2d5a0; }
 .petoval .petgoalschip.all .petico { color: #abe181; }
 .petoval #pet-hud .petrupturehud { justify-self: start; margin-top: 0; background: #492365eb; }
