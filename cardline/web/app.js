@@ -15622,6 +15622,11 @@ async function petAct(action, arg, btn) {  // um cuidado: comer, carinho, bronca
     if (action === 'ir' || action === 'voltar_chamado') petMoved();
     if (action === 'dispensar_reforcos') loadDefense(true);
     if (action === 'rota_hora' || action === 'sem_rota_hora') { PET.horaDraft = null; loadAgenda(true); }
+    if (action === 'abandonar_expedicao') {
+      PET.tv = null;
+      PET.tripWas = petExs(d.pet).map(e => e.pet.name);
+      PET.mapPick = null;
+    }
     if (action === 'expedicao') { PET.tv = null; PET.tripWho = null; }  // mandou: a cena vira a primeira sala, com ele entrando
     if (action === 'rancho') { PET.slotPick = null; if (d.result.capsules) petCapsule(d.result.capsules); }
   } catch (e) {  // "está de barriga cheia": é ele respondendo
@@ -17274,6 +17279,7 @@ function petTripUnderHtml(d, ex) {  // embaixo da sala: quem foi (e a volta para
     <ol class="pettriprooms" role="img" aria-label="${esc(`${plural(ex.room, 'sala passada', 'salas passadas')}, a ${ex.room + 1} agora, ${plural(ex.rooms_total - ex.room - 1, 'falta', 'faltam')} até a volta`)}">${rooms}</ol>
     <div class="pettriphead"><b>Na trouxinha</b><small>chega na volta</small></div>${petTripBagHtml(ex)}
     <p class="kvnote petcommon">${esc(petTripJob(ex, r))}</p>
+    ${d.mine && !ex.back ? `<div class="actions"><button type="button" class="btn ghost small" data-pet-tripabandon>${esc(ui('trip.abandon'))}</button></div>` : ''}
     ${petDockHtml(p)}`;
 }
 function petTripWatch(d) {  // a sala vira na hora certa: a página relê o bichinho quando a primeira sala de agora acaba; na volta, a frase do diário
@@ -18681,7 +18687,7 @@ async function openFight(id, data = null) {
   $('#pet-fightskip').onclick = () => { if (step >= n) play(); else { stop(); step = n; draw(); } };
   play();
 }
-$('#home-bichinho').addEventListener('click', ev => {
+$('#home-bichinho').addEventListener('click', async ev => {
   const hit = sel => ev.target.closest(sel);
   const tab = hit('[data-pettab]'), menu = hit('[data-pet-menu]'), act = hit('[data-pet-act]'), train = hit('[data-pet-train]'), solo = hit('[data-pet-solo]'),
     disc = hit('[data-pet-disc]'), cheer = hit('[data-pet-cheer]'), fight = hit('[data-pet-fight]'), luta = hit('[data-pet-luta]');
@@ -18778,6 +18784,16 @@ $('#home-bichinho').addEventListener('click', ev => {
   if (tripOpen || hit('[data-pet-tripview]')) {  // abre a viagem: o destino escolhido no mapa do vale, e a cena à vista
     if (tripOpen) { PET.mapView = 'vale'; PET.mapPick = tripOpen.dataset.petTripopen; PET.mapChip = null; petGo('lugares', 'mapa'); renderPet(); }
     $('#pet-top').scrollIntoView({ block: 'start', behavior: calmMotion() ? 'auto' : 'smooth' });
+    return;
+  }
+  const abandon = hit('[data-pet-tripabandon]');
+  if (abandon) {
+    const ex = petTripOn();
+    if (!ex || ex.back || PET.busy) return;
+    const id = petTripId(ex);
+    if (await ask(ui('trip.confirm', { name: ex.pet.name }), { text: ui('trip.cost'), ok: ui('trip.leave'), cancel: ui('trip.continue'), danger: true })) {
+      await petAct('abandonar_expedicao', id, abandon);
+    }
     return;
   }
   if (hit('[data-pet-tripclose]')) { PET.mapPick = null; renderPet(); return; }  // de volta para o seu: o mapa volta para onde ele está

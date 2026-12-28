@@ -75,6 +75,7 @@
      "action": {
       "description": "a ação; o `arg` de cada uma está em `x-actions`",
       "enum": [
+       "abandonar_expedicao",
        "acordar",
        "apagar_equipamento",
        "aposta",
@@ -156,6 +157,11 @@
     "title": "PetAct",
     "type": "object",
     "x-actions": {
+     "abandonar_expedicao": {
+      "arg": "`ID:inicio` (junte `pet.id` e `start` de uma entrada de `pet.expeditions` com dois-pontos, sem alterar a data)",
+      "faz": "Traz o morador de volta agora, sem XP nem moedas de conclusão. Perde uma unidade de um achado aleatório das salas já visíveis e traz o restante. `result.lost` indica a perda ou null se a trouxinha estava vazia. Uma viagem encerrada não aceita abandono.",
+      "grupo": "rancho"
+     },
      "acordar": {
       "arg": "—",
       "faz": "Acorda antes da hora.",

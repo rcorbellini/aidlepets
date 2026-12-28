@@ -1160,6 +1160,10 @@ Mande um morador viajar; o ativo continua defendendo. Um por destino, até três
 - **Ruínas antigas** (4 h): Mais longe: o pó de forja das pedras, mais comida rara e, às vezes, uma cápsula ou o visual que não se vende. O guardião: o guardião de pedra.
 - **Ilha distante** (8 h): A noite toda: a que mais rende, e a única que traz, com sorte, um cristal de memória ou um ovo selvagem. O guardião: o Caranguejo das pedras.
 
+Para voltar antes da hora, abra a viagem no mapa e confirme **Abandonar expedição**. O morador retoma o ofício
+na hora, sem ganhar experiência nem as moedas de conclusão. Ele perde uma unidade de um dos achados da trouxinha,
+escolhido ao acaso, e traz os demais. Se ainda não achou nada, volta de mãos vazias. A sacola do ativo fica intacta.
+
 Para um morador de uma estrela sem efeito de personalidade, a chance de trazer uma comida rara é de
 25% na Trilha, 45% nas Ruínas e
 65% na Ilha. A Trilha também tem 20% de chance de
@@ -1182,7 +1186,7 @@ casca de ouro) e o selvagem, sempre comum; o da Reunião e o do covil são de so
 a chance de sair lendário. Esses só contam a raridade quando a casca racha. O ovo da Reunião com a Rainha a caminho fica esquentando: abre quando ela
 cair ou for embora.
 
-**Pelo token:** `/api/pet/act`: `rancho` (`capsula`, `girar`, os dois com `:N` para até 10 de uma vez, ou a arrumação de um item), `morador` (`por:ID`, `tirar:ID`), `expedicao` (`destino:ID`, ex.: `trilha:12`). Os ovos em `eggs` (a tela); abra com `POST /api/pet/eggs/open` (`egg_id`, `name`).
+**Pelo token:** `/api/pet/act`: `rancho` (`capsula`, `girar`, os dois com `:N` para até 10 de uma vez, ou a arrumação de um item), `morador` (`por:ID`, `tirar:ID`), `expedicao` (`destino:ID`, ex.: `trilha:12`), `abandonar_expedicao` (`ID:start` de `pet.expeditions`). Os ovos em `eggs` (a tela); abra com `POST /api/pet/eggs/open` (`egg_id`, `name`).
 
 ## Ovos, reserva e despedida
 

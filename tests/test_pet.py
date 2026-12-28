@@ -3293,6 +3293,63 @@ def _stashed(con, user_id) -> int:
     return con.execute("SELECT COUNT(*) FROM pets WHERE user_id = ? AND retired_at IS NULL AND stash IS NOT NULL", (user_id,)).fetchone()[0]
 
 
+def test_abandon_expedition_by_token(settings, people, monkeypatch):
+    con, boss, friend, _ = people
+    now = pet._ts(None)
+    main = pet.hatch(con, boss.id, None, "Chefe", now=now - 10)
+    patch_state(con, main, **WELL, xp=pet.xp_for(40), level=40, items={"biscoito": 20})
+    who = _resident(con, boss.id, main, "Faísca", "brasa", now - 9)
+    other = _resident(con, boss.id, main, "Onda", "mare", now - 8, seed=2)
+    pet.act(con, boss.id, "expedicao", f"ilha:{who}", now=now - 7)
+    pet.act(con, boss.id, "expedicao", f"trilha:{other}", now=now - 6)
+    trip = state_of(con, who)["trip"]
+    trip.update(train=True, finds=[dict(kind="comida", key="biscoito", n=3, room=0),
+                                   dict(kind="capsula", key=None, n=1, room=0),
+                                   dict(kind="ovo", key=None, n=1, room=1)])
+    patch_state(con, who, trip=trip)
+    before = state_of(con, main)
+    pet.hatch(con, friend.id, None, "Amigo", now=now - 5)
+    token, _ = auth.new_token(con, boss.id, "Teste", "bichinho", 30)
+    headers = {"Authorization": f"Bearer {token}"}
+    with TestClient(create_app(settings)) as client:
+        ex = next(e for e in client.get("/api/pet", headers=headers).json()["pet"]["expeditions"] if e["pet"]["id"] == who)
+        arg = f"{who}:{ex['start']}"
+        with pytest.raises(ValueError):
+            pet.act(con, friend.id, "abandonar_expedicao", arg, now=now)
+        body = {"action": "abandonar_expedicao", "arg": arg}
+        monkeypatch.setattr(pet.secrets, "choice", lambda seq: seq[0])
+        result = client.post("/api/pet/act", json=body, headers=headers).json()
+        assert result["result"]["lost"] == dict(kind="comida", key="biscoito", n=1, room=0)
+        assert [e["pet"]["id"] for e in result["pet"]["expeditions"]] == [other]
+        assert client.post("/api/pet/act", json=body, headers=headers).status_code == 400
+    st = state_of(con, who)
+    assert "trip" not in st and st["xp"] == 0 and st["job"]["at"] >= now
+    after = state_of(con, main)
+    assert after["coins"] == before["coins"] and after["items"]["biscoito"] == before["items"]["biscoito"] + 2
+    bag, = con.execute("SELECT data FROM pet_chests WHERE kind = 'trouxa'")
+    got = json.loads(bag[0])
+    assert got["xp"] == got["coins"] == 0 and got["capsules"] == 1 and "egg" not in got
+
+
+def test_abandon_empty_trip_and_stale_confirmation(people):
+    con, boss, *_ = people
+    main = pet.hatch(con, boss.id, None, "Chefe", now=T0)
+    patch_state(con, main, **WELL, xp=pet.xp_for(40), level=40, items={"biscoito": 20})
+    who = _resident(con, boss.id, main, "Faísca", "brasa", T0 + 1)
+    pet.act(con, boss.id, "expedicao", f"trilha:{who}", now=T0 + 2)
+    arg = f"{who}:{pet._iso(T0 + 2)}"
+    assert pet.act(con, boss.id, "abandonar_expedicao", arg, now=T0 + 2.1)["lost"] is None
+    assert not con.execute("SELECT 1 FROM pet_chests WHERE kind = 'trouxa'").fetchone()
+    pet.act(con, boss.id, "expedicao", f"trilha:{who}", now=T0 + 2.2)
+    trip = state_of(con, who)["trip"]
+    with pytest.raises(ValueError):
+        pet.act(con, boss.id, "abandonar_expedicao", arg, now=T0 + 5)
+    with pytest.raises(ValueError):
+        pet.act(con, boss.id, "abandonar_expedicao", f"{who}:{pet._trip_start(trip)}", now=trip["end"])
+    pet.view(con, boss.id, boss, now=trip["end"])
+    assert state_of(con, who)["xp"] == trip["xp"]
+
+
 def test_a_resident_goes_on_the_expedition_while_the_pet_stays(settings, people, monkeypatch):
     """As expedições (20/11/2026, a sugestão #1 da caixa e as ideias do dono): quem viaja é um morador do rancho, um por
     destino (23/11/2026, a sugestão #8), e o ativo fica onde está. O ofício do morador para na viagem, a página só vê as salas que ele já passou, e a
