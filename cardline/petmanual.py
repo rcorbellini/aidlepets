@@ -1216,6 +1216,10 @@ rodízio de treino. Na expedição e na Arena ele não descansa.
 Mande um morador viajar; o ativo continua defendendo. Um por destino, até três juntos.
 {trips}
 
+Para voltar antes da hora, abra a viagem no mapa e confirme **Abandonar expedição**. O morador retoma o ofício
+na hora, sem ganhar experiência nem as moedas de conclusão. Ele perde uma unidade de um dos achados da trouxinha,
+escolhido ao acaso, e traz os demais. Se ainda não achou nada, volta de mãos vazias. A sacola do ativo fica intacta.
+
 Para um morador de uma estrela sem efeito de personalidade, a chance de trazer uma comida rara é de
 {_pct(pet.TRIPS['trilha']['rare'])} na Trilha, {_pct(pet.TRIPS['ruinas']['rare'])} nas Ruínas e
 {_pct(pet.TRIPS['ilha']['rare'])} na Ilha. A Trilha também tem {_pct(pet.TRIPS['trilha']['remedy'])} de chance de
@@ -1445,7 +1449,7 @@ SECTIONS: list[dict] = [
      "`POST /api/pet/trios/ordem` (`order`). O resumo fica em `arena_board.trios` de `GET /api/pet`.", "sources": ("pettrios",)},
     {"key": "rancho", "title": "O rancho e as expedições", "summary": "A máquina, os moradores, as viagens e a chocadeira.",
      "body": _rancho, "api": "`/api/pet/act`: `rancho` (`capsula`, `girar`, os dois com `:N` para até 10 de uma vez, ou a arrumação de um item), `morador` (`por:ID`, "
-     "`tirar:ID`), `expedicao` (`destino:ID`, ex.: `trilha:12`). Os ovos em `eggs` (a tela); abra com `POST /api/pet/eggs/open` "
+     "`tirar:ID`), `expedicao` (`destino:ID`, ex.: `trilha:12`), `abandonar_expedicao` (`ID:start` de `pet.expeditions`). Os ovos em `eggs` (a tela); abra com `POST /api/pet/eggs/open` "
      "(`egg_id`, `name`).", "sources": ("petranch", "pet")},
     {"key": "ovos", "title": "Ovos, reserva e despedida", "summary": "Nascer, a reserva, a herança, a fusão e o Monstrodex.",
      "body": _ovos, "api": "`GET /api/pet/{id}` lê a ficha de um seu fora do ativo (`mine: true`), sem trocar. "
