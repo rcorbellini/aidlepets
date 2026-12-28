@@ -299,9 +299,9 @@ def test_the_watch_has_the_map_of_every_place_and_the_sprite_art_of_every_specie
     walks = re.findall(r"^  (\w+): \[\[", data, re.MULTILINE)
     assert set(walks) == set(pet.PLACES) == {p.stem for p in (art / "maps").glob("*.png")}
     models = json.loads(re.search(r"MODELS = (\[.*?\])", data).group(1))
-    drawn = {petart.sprite(1, el, stage, body=body).get("modular", {}).get("model", "").replace("/", "-")
-             for body, el in {**petart.NURSERY, **petart.MODULAR_SPECIES} for stage in ("filhote", "jovem", "adulto")} - {""}
-    assert drawn <= set(models) and all((art / "pets" / f"{m}{s}.png").exists() for m in models for s in ("", "-l", "-z"))
+    pages = json.loads((ROOT.parent / "cardline" / "web" / "petmodels.js").read_text(encoding="utf-8").split(" = ", 1)[1].rstrip(";\n"))
+    drawn = {f"{species}-{stage}" for species, plan in pages.items() for stage in plan["idades"]}
+    assert drawn == set(models) and all((art / "pets" / f"{m}{s}.png").exists() for m in models for s in ("", "-l", "-z"))
     bosses = json.loads(re.search(r"BOSSES = (\{.*?\})", data).group(1))
     known = {art for b in petdefense.BOSSES.values() for art in (b["key"], f"rainha-{b['key']}")}  # a Rainha sem a arte da cabeça some da luta no relógio
     assert known <= set(bosses) and all((art / "bosses" / f"{b}{s}.png").exists() for b in bosses for s in ("", "-l", "-a", "-a-l"))

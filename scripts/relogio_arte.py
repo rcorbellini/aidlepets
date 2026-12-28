@@ -24,7 +24,7 @@ from PIL import Image, ImageDraw
 from playwright.sync_api import Page, Playwright, sync_playwright
 from qa_shots import COOKIE
 
-from cardline import pet, petart, petcuia, petdefense
+from cardline import pet, petart, petdefense
 
 ROOT = Path(__file__).resolve().parent.parent / "relogio"
 ASSETS = ROOT / "assets" / "gtr-mini"
@@ -34,7 +34,7 @@ FINE = 2 * ZOOM  # a página pinta no dobro e a redução alisa: a pintura do ch
 QUEEN_ZOOM = 2  # a Rainha com os pescoços passa da tela a 3: a 2 ela cabe inteira
 SCENE = (188, 300)
 CROP = (20, 300)  # sem a faixa do alto, que fica fora da tela mesmo com o bichinho lá em cima
-BOX = 40  # a caixa do bichinho ilustrado, em pixels do desenho; o pé fica em (20, 36)
+BOX = 56  # a caixa do bichinho ilustrado, em pixels do desenho; o pé fica em (28, 52), e o veterano mais alto tem 38
 STAGES = ("filhote", "jovem", "adulto", "veterano")
 ICONS = {"comer": "food", "cuidar": "joy", "energia": "energy", "curandeiro": "health"}  # as quatro barras, em volta da tela
 BUTTONS = {"comer": "food", "lugares": "places", "alvo": "events"}
@@ -77,7 +77,7 @@ DRAW_PET = """async ([sprite, pose, flip, box, fine]) => {
   cv.width = cv.height = box * fine;
   const c = cv.getContext('2d');
   c.scale(fine, fine); c.imageSmoothingEnabled = false;
-  const paint = () => { c.clearRect(0, 0, box, box); return petLayers.draw(c, sprite, pose, 0, box / 2 - 12, box - 4 - 24, flip, 0, false, {}); };
+  const paint = () => { c.clearRect(0, 0, box, box); return petRig.draw(c, sprite, pose, pose === 'sleep' ? 9e3 : 0, box / 2 - 12, box - 4 - 24, flip); };
   for (let i = 0; i < 250; i++) {  // as camadas chegam pela rede: pinta até o desenho parar de mudar
     const ready = paint();  // false: a pose ainda não chegou, e a página pôs a de pé no lugar dela
     const first = cv.toDataURL();
@@ -139,21 +139,21 @@ def bake_places(page: Page) -> tuple[dict, dict]:
 
 
 def bake_pets(page: Page) -> list[str]:
-    models = {}
-    for body, element, stage in itertools.product((*petart.BODIES, petcuia.BODY), petart.TONES, STAGES):
-        if petart.uses_native_sprite(body, element) or (body, element) in {**petart.NURSERY, **petart.MODULAR_SPECIES}:
-            sprite = petart.sprite(1, element, stage, body=body)
-            if "modular" in sprite:
-                models.setdefault(sprite["modular"]["model"], sprite)
-    for model, sprite in sorted(models.items()):
-        name = model.replace("/", "-")
+    names = []
+    for body, element, stage in itertools.product(petart.BODIES, petart.TONES, STAGES):
+        name = f"{body}-{element}-{stage}"
+        look = {"rig": {"model": f"{body}-{element}", "stage": stage}}  # a espécie sem o que é só de um: o tom, a afinidade, a raridade
         for file, pose, flip in ((name, "idle", False), (f"{name}-l", "idle", True), (f"{name}-z", "sleep", False)):
-            url = page.evaluate(DRAW_PET, [sprite, pose, flip, BOX, 2 * PET_ZOOM])
+            url = page.evaluate(DRAW_PET, [look, pose, flip, BOX, 2 * PET_ZOOM])
             if url is None:
-                raise SystemExit(f"A página não desenhou {model} ({pose}).")
-            save(image(url).resize((BOX * PET_ZOOM, BOX * PET_ZOOM), Image.Resampling.BOX), ASSETS / "pets" / f"{file}.png")
-    print(f"  {len(models)} bichinhos ilustrados", flush=True)
-    return sorted(m.replace("/", "-") for m in models)
+                raise SystemExit(f"A página não desenhou {name} ({pose}).")
+            save(image(url).resize((BOX * PET_ZOOM, BOX * PET_ZOOM), Image.Resampling.BOX), ASSETS / "pets" / f"{file}.png", 64)
+        names.append(name)
+    for path in (ASSETS / "pets").glob("*.png"):  # sai a arte de quem não existe mais
+        if path.stem.removesuffix("-l").removesuffix("-z") not in names:
+            path.unlink()
+    print(f"  {len(names)} bichinhos", flush=True)
+    return sorted(names)
 
 
 def bake_bosses(page: Page) -> dict[str, list[int]]:

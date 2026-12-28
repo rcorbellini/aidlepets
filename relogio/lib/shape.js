@@ -16,7 +16,7 @@ const hash = (text) => { let h = 5381; for (let i = 0; i < text.length; i++) h =
 // vai só o `id`.
 export function spriteOf(pet, have) {
   const { sprite } = pet
-  const model = sprite.modular?.model?.replace('/', '-')
+  const model = sprite.rig && `${sprite.rig.model}-${sprite.rig.stage}`
   if (MODELS.includes(model)) return { id: `${model}${pet.asleep ? '-z' : ''}`, model }
   const frame = (pet.asleep && sprite.frames.sleep?.[0]) || sprite.frames.idle[0]
   const id = hash(frame.join() + sprite.palette.join())
