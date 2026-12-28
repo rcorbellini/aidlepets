@@ -70,3 +70,12 @@ def test_the_owner_teaches_on_the_api(tmp_path, monkeypatch):
         assert done.status_code == 200 and "Ele vai firmar isso quando dormir" in done.json()["result"]["text"]
         assert done.json()["pet"]["mind_day"]["draft"]["where"] == {"reprise": 1}
         assert client.post("/api/pet/ensinar", json={"fight": fid, "move": 1, "verdict": "bronca"}).status_code == 400
+        # A página traduz os campos da reprise. Pelo token, a jogada e o veredito seguem no idioma do contrato.
+        token, _ = auth.new_token(con, boss.id, "Reprise", "bichinho", 30)
+        client.cookies.clear()
+        headers = {"Authorization": f"Bearer {token}", "Accept-Language": "en"}
+        response = client.post("/api/pet/ensinar", headers=headers, json={"fight": fid, "move": 0, "verdict": "bronca"})
+        assert response.status_code == 200
+        result = response.json()["result"]["teach"]
+        assert result["move"] == "Avançou" and result["situation"] == "Sozinho na briga"
+        assert result["verdict"] == "bronca" and result["left_today"] == petmind.TEACH_DAY - 2

@@ -105,10 +105,183 @@ def check_lair(page, column, root, tag):
     page.unroute("**/api/pet/lair", at_volcano)
 
 
+def defense_example():
+    # Uma rodada do servidor de verdade, em banco descartável e fora do horário de eventos na Praça.
+    from tempfile import TemporaryDirectory
+
+    from cardline import auth, db, pet, petcall, petdefense
+
+    with TemporaryDirectory() as tmp:
+        con = db.connect(Path(tmp) / "defesa.db")
+        now = 1_800_000_000
+        team = (("Corrente", "raio"), ("Brasa", "mare"), ("Miro", "rocha"), ("Lume", "neutro"))
+        users = []
+        for i, (name, element) in enumerate(team):
+            user = auth.upsert_user(con, f"jogador{i}@teste.dev", f"Jogador{i}")
+            users.append(user)
+            pid = pet.hatch(con, user.id, None, name, now=now - 10)
+            with con:
+                con.execute("UPDATE pets SET element = ? WHERE id = ?", (element, pid))
+                record = petdefense.load(con, user.id, "praca", now)
+                petdefense.store(con, record | {"level": 5094, "best": 5093}, now)
+            pet.act(con, user.id, "ir", "praca", now=now)
+        # As contas que entraram durante a primeira rodada passam a contar na sala na rodada seguinte.
+        at = now + petdefense.LEVEL_TIME + 1
+        reply = petdefense.view(con, users[0], at)
+        profile = pet.view(con, users[0].id, users[0], at)
+        preview = petcall.reinforce_preview(con, users[0].id, at)
+        con.close()
+    data = reply["defense"]
+    for member, mood in zip(data["team"], ("Calmo", "Calmo", "Calmo", "Frustrado"), strict=True):
+        member["mood"] = mood
+    return profile, reply, preview
+
+
+def check_defense(page, url, root, tag, example):
+    profile, reply, preview = example
+    # Primeiro, o painel limpo da rodada. Depois, a última derrota e a prévia sem gastar o berrante.
+    normal = reply | {"defense": reply["defense"] | {"holding": False, "wall": None}}
+    page.route("**/api/pet", lambda route: route.fulfill(json=profile))
+    page.route("**/api/pet/defense", lambda route: route.fulfill(json=normal))
+    page.goto(url + "/@dono#/inicio/bichinho?aba=lugares")
+    page.locator('[data-pettab="lugares"]:visible').first.click()
+    column = page.locator('[data-petcol="lugares"]')
+    column.locator('[data-petsub="defesa"]').first.click()
+    panel = column.locator("section").filter(has=page.locator(".petteam")).last
+    expect(panel).to_contain_text("Defesa da Praça")
+    expect(panel).to_contain_text("Nível 5.094 · 4 contas")
+    expect(panel).to_contain_text("Horda numerosa + Investida rápida + Chefão regenerativo")
+    panel.evaluate("el => el.scrollIntoView({block: 'start'})")
+    check(page, root, "defesa-pt-" + tag)
+    page.locator("#app .language").click()
+    for text in ("Town Square Defense", "level 5,094", "Protect the First Egg", "Level 5,094 · 4 accounts",
+                 "Tier II", "550 levels higher", "Tier III unlocks at level 6,000", "Level 5,100",
+                 "Large horde + Fast charge + Regenerating boss", "Heavy hits interrupt healing", "Level 5,093"):
+        expect(panel).to_contain_text(text)
+    for text in ("Corrente Chain Lightning · calm", "Brasa Wave · calm · by @", "Tremor · calm", "Star · frustrated"):
+        expect(panel.locator(".petteam")).to_contain_text(text)
+    panel.evaluate("el => el.scrollIntoView({block: 'start'})")
+    check(page, root, "defesa-en-" + tag)
+    panel.get_by_role("button", name="About the room", exact=True).click()
+    expect(page.locator(".infopop:visible")).to_contain_text("All awake pets here")
+    panel.get_by_role("button", name="About the room", exact=True).click()
+    monsters = panel.locator('[data-pet-fold="defesa:praca:monstros"]')
+    monsters.locator("summary").click()
+    expect(monsters).to_contain_text("Slime Matriarch")
+    expect(monsters).to_contain_text("immune to their own element")
+    expect(monsters).to_contain_text("Corrente’s strikes")
+    page.locator("#app .language").click()
+    expect(monsters).to_have_attribute("open", "")
+    expect(monsters).to_contain_text("Os protegidos não sentem o próprio elemento")
+    expect(panel.locator(".petteam")).to_contain_text("Corrente Corrente · calmo")
+    page.unroute("**/api/pet/defense")
+    page.route("**/api/pet/defense", lambda route: route.fulfill(json=reply))
+    page.route("**/api/pet/chamado?defense=true", lambda route: route.fulfill(json=preview))
+    page.reload()
+    column.locator('[data-petsub="defesa"]').first.click()
+    expect(panel).to_contain_text("Parou no nível 5.094")
+    page.locator("#app .language").click()
+    expect(panel).to_contain_text("Stuck at level 5,094")
+    expect(panel).to_contain_text("The room tries again")
+    panel.locator('[data-call-open="defense"]').click()
+    dialog = page.locator(".petcall")
+    expect(dialog).to_contain_text("Call reinforcements")
+    expect(dialog).to_contain_text("None of your friends can come right now.")
+    expect(dialog).to_contain_text("Buy a Reinforcement horn")
+    expect(dialog.locator("[data-call-send]")).to_be_disabled()
+    check(page, root, "reforcos-en-" + tag)
+    dialog.locator("[data-close]").click()
+    page.locator("#app .language").click()
+    page.unroute("**/api/pet/defense")
+    page.unroute("**/api/pet/chamado?defense=true")
+    page.unroute("**/api/pet")
+
+
+def mind_example():
+    # Uma conta nova não tem lutas. Monte o mesmo rascunho, as reprises e as decisões que a API devolve.
+    from cardline import petbehavior, petmind
+
+    now = 1_800_000_000
+    state = {"mind": {"habits": {"resultado": .4, "solto": .1, "ferido": .1, "parceiro": .1},
+                      "night": {"why": "sono", "moved": {"calmo>defende": -.01, "foco>defende": -.02}}}}
+    for _ in range(26):
+        petmind.draft(state, {"calmo>defende": .001}, "chefoes", now)
+    moves = [{"move": key, "t": 8 * i, "sit": sit, "trace": {"calmo>" + key: .1}}
+             for i, (key, sit) in enumerate(zip(petmind.BOSS_LABELS, ("solto", "parceiro", "ferido", "solto"), strict=True))]
+    for age in (8, 4, 1):
+        petmind.remember(state, {"moves": moves}, "chefoes", now - age * 3600, "O chefão")
+    petbehavior.note_fight(state, {"arena|defende|ataca|guarda_cansou|1": 2, "arena|hesita|ataca|jeito|0": 1}, now)
+    petbehavior.note_learning(state, "reprise", {}, {"calmo>defende": .02}, 1, now, "Guardou distância")
+    day = petmind.view(state) | {"teach": petmind.teach_view(state, now)}
+    behavior = petbehavior.view(1, None, state, now)
+    fid = day["teach"]["fights"][0]["id"]
+    taught = petmind.teach(state, fid, 0, "elogio", now, "adulto")
+    after = petmind.view(state) | {"teach": petmind.teach_view(state, now)}
+    return day, behavior, taught, after
+
+
+def check_mind(page, url, root, tag, profile, example):
+    day, behavior, taught, after = example
+    before = profile | {"pet": profile["pet"] | {"mind_day": day}}
+    updated = profile | {"pet": profile["pet"] | {"mind_day": after}, "result": {"teach": taught}}
+    page.route("**/api/pet", lambda route: route.fulfill(json=before))
+    page.route("**/api/pet/comportamento", lambda route: route.fulfill(json=behavior))
+    page.route("**/api/pet/ensinar", lambda route: route.fulfill(json=updated))
+    page.goto(url + "/@dono#/inicio/bichinho?aba=treino")
+    column = page.locator('[data-petcol="treino"]')
+    panel = column.locator("section").filter(has=page.locator("[data-pet-brain]")).last
+    expect(panel).to_contain_text("Ensinar pela reprise")
+    page.locator("#app .language").click()
+    for text in ("26 battle lessons", "Calm → Defend grew weaker", "Focused → Defend grew weaker",
+                 "Outcome", "expects to win", "Fighting alone", "Badly hurt", "With a partner nearby",
+                 "usually pays off", "Teach from replays", "You can teach 3 more lessons today."):
+        expect(panel).to_contain_text(text)
+    panel.evaluate("el => el.scrollIntoView({block: 'start'})")
+    check(page, root, "mente-en-" + tag)
+    panel.get_by_role("button", name="How to teach", exact=True).click()
+    expect(page.locator(".infopop:visible")).to_contain_text("last 48 hours")
+    panel.get_by_role("button", name="How to teach", exact=True).click()
+    replays = panel.locator('[data-pet-fold^="reprise:"]')
+    expect(replays.locator("summary").filter(has_text="Boss fight")).to_have_count(3)
+    replay = replays.first
+    replay.locator("summary").click()
+    for text in ("Closed in on the boss", "Kept a distance", "badly hurt · 16 s", "Left the combo"):
+        expect(replay).to_contain_text(text)
+    replay.evaluate("el => el.scrollIntoView({block: 'center'})")
+    check(page, root, "reprise-en-" + tag)
+    page.locator("#app .language").click()
+    expect(replay).to_have_attribute("open", "")
+    expect(replay).to_contain_text("Colou no chefão")
+    expect(replay).to_contain_text("Corrigir")
+    expect(panel).to_contain_text("Calmo leva menos a defender")
+    page.locator("#app .language").click()
+    with page.expect_request("**/api/pet/ensinar") as request:
+        replay.get_by_role("button", name="Praise", exact=True).first.click()
+    assert request.value.post_data_json == {"fight": day["teach"]["fights"][0]["id"], "move": 0, "verdict": "elogio"}
+    expect(replay).to_contain_text("taught")
+    expect(panel).to_contain_text("You can teach 2 more lessons today.")
+    expect(page.locator(".petsay.response").first).to_contain_text("You praised Corrente")
+    panel.locator("[data-pet-brain]").click()
+    expect(panel).to_contain_text("Guard and hold position")
+    expect(panel).to_contain_text("1 due to personality")
+    expect(panel).to_contain_text("Replay Kept a distance")
+    influence = panel.locator('[data-pet-fold="mente-influencia"]')
+    influence.locator("summary").click()
+    expect(influence).to_contain_text("Every eight seconds")
+    page.locator("#app .language").click()
+    expect(page.locator(".petsay.response").first).to_contain_text("Você elogiou Corrente")
+    expect(influence).to_have_attribute("open", "")
+    expect(influence).to_contain_text("O jeito com o chefão")
+    for route in ("**/api/pet", "**/api/pet/comportamento", "**/api/pet/ensinar"):
+        page.unroute(route)
+
+
 def run(root, port):
     url = f"http://127.0.0.1:{port}"
     tokens = json.loads((root / "tokens.json").read_text())
     errors = []
+    example = defense_example()
+    mind = mind_example()
     with sync_playwright() as pw:
         browser = pw.chromium.launch(channel="chrome", headless=True)
         # Com o armazenamento bloqueado ou um idioma desconhecido, comece em inglês e aceite a troca.
@@ -288,6 +461,8 @@ def run(root, port):
                 expect(album).to_contain_text("Cada forma rara")
                 album.locator('[data-pet-fold="album-raio"]').scroll_into_view_if_needed()
                 check(page, root, "album-pt-" + tag)
+                check_defense(page, url, root, tag, example)
+                check_mind(page, url, root, tag, example[0], mind)
                 context.add_cookies([{"name": "cardline_sessao", "value": tokens["friend"], "url": url}])
                 page.goto(url + "/@dono")
                 expect(page.locator("#viewbanner")).to_be_visible()
