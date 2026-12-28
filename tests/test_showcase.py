@@ -248,4 +248,10 @@ def test_the_page_defaults_to_english_without_changing_the_api_language(site):
     assert response.status_code == 200
     assert response.json()["pet"]["name"] == "BichoAna"
     assert response.json()["pet"]["stage_label"] == "Jovem"
+    # Mesmo na página inglesa, um agente continua lendo os dados originais e só as combinações já descobertas.
+    data = response.json()
+    assert data["dex"]["milestones"][-1]["text"] == "o amuleto brilhante: o dobro da chance de brilhante"
+    for element in data["album"]["elements"]:
+        assert element["label"] == pet.ELEMENTS[element["key"]]["label"]
+        assert all(f["label"] == "???" and f["combo"] is None for f in element["forms"])
     assert client.get("/api/pet/vitrine").json()["week"] == petshowcase.week()

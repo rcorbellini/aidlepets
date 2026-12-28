@@ -83,3 +83,56 @@ def test_the_identity_and_training_labels_match_the_game():
     for effect in petbrain.drive_text(dict.fromkeys(petbrain.DRIVE_TEXT, .05) | {"power": 1}):
         key = re.sub(r"[+-]?\d+%", "{percent}", effect)
         assert key in labels and key.count("{percent}") == labels[key].count("{percent}")
+
+
+def test_the_album_covers_species_milestones_and_rare_forms():
+    from cardline import petart, petdex, petgear
+
+    labels = catalog("GAME_LABELS")
+    for items in (petart.BODIES, petgear.OF_ELEMENT, pet.FORMS, pet.STYLES):
+        assert set(items.values()) <= labels.keys()
+    assert {petart.petcuia.LABEL, "sem elemento"} <= labels.keys()
+    for _, _, _, text in petdex.MILESTONES:
+        assert text in labels
+    for form in pet.RARE_FORMS.values():
+        assert form["label"] in labels and form["text"] in labels
+    for element in pet.ELEMENTS.values():
+        assert element["text"] in labels
+
+
+def test_the_map_translates_every_place_boss_and_set_bonus():
+    from cardline import petdefense, petgear
+
+    labels = catalog("GAME_LABELS")
+    messages = catalog("UI_MESSAGES")
+    for key, place in pet.PLACES.items():
+        assert place["text"] in labels
+        assert "map.type." + petdefense.map_type(key) in messages
+    for boss in petdefense.BOSSES.values():
+        assert boss["label"] in labels
+    for monster in petdefense.MONSTERS.values():
+        if monster.get("region"):
+            assert monster["label"] in labels
+    assert set(pet.WEATHERS.values()) <= labels.keys()
+    assert {kind["label"] for kind in petgear.KINDS.values()} <= labels.keys()
+    for gear_set in petgear.SETS.values():
+        for bonus in gear_set["bonus"].values():
+            assert petgear.mod_text(bonus) in labels
+
+
+def test_reunion_text_matches_the_announced_event(tmp_path):
+    from cardline import db, petdefense, petreunion
+
+    labels, messages = catalog("GAME_LABELS"), catalog("UI_MESSAGES")
+    start = petreunion.next_start(1_800_000_000.0)
+    con = db.connect(tmp_path / "reuniao.db")
+    card = petreunion.view(con, None, start - 3600)
+    con.close()
+    assert {b["role"] for b in card["bros"]} == set(petreunion.ROLES)
+    for target in card["focus_options"]:
+        assert target["label"] in labels and target["text"] in labels
+    assert set(petdefense.ANSWERS.values()) <= labels.keys()
+    assert card["prize"]["each"] in labels and card["prize"]["all"] in labels
+    # A hora muda nas sessões avulsas. O restante da explicação acompanha os prêmios do servidor.
+    end = petreunion._hhmm(petreunion.spec(start)["end"])
+    assert messages["reunion.queenPrize"][1].format(time=end) == f'A Rainha das Doze: {card["prize"]["queen"]}.'

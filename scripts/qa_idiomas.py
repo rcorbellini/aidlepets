@@ -5,6 +5,7 @@ uv run -q --with playwright python scripts/qa_idiomas.py /tmp/qa --port 8765
 
 import argparse
 import json
+import re
 from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
@@ -116,6 +117,43 @@ def run(root, port):
                     expect(column).to_contain_text(text)
                     page.locator("#app .language").click()
                     expect(column).to_contain_text({"treino": "Training", "lugares": "Frontier", "ficha": "Stats"}[mode])
+                    if mode == "lugares":
+                        column.locator('[data-pet-mapview="vale"]').click()
+                        column.locator('[data-pet-pin="vulcao"]').click()
+                        card = column.locator(".petmapcard")
+                        expect(card).to_contain_text("Volcano")
+                        expect(card).to_contain_text("Defense rewards")
+                        expect(card.locator('[data-pet-mapchip="set"]')).to_contain_text("Striker set")
+                        expect(card.locator('[data-pet-mapchip="cai"]')).to_contain_text("Gloves")
+                        expect(card.locator('[data-pet-mapchip="defesa"]')).to_have_attribute(
+                            "aria-label", re.compile("Defense record|No defense levels"))
+                        card.locator('[data-pet-mapchip="set"]').click()
+                        expect(card.locator(".petlairafftext")).to_contain_text("pieces")
+                        card.locator('[data-pet-mapchip="set"]').click()
+                        card.evaluate("el => el.scrollIntoView({block: 'start'})")
+                        check(page, root, "vulcao-en-" + tag)
+                        page.locator("#app .language").click()
+                        expect(card).to_contain_text("Set Golpe")
+                        expect(card).to_contain_text("Luvas")
+                        page.locator("#app .language").click()
+                        # O selo aparece em lugares diferentes nas 48 h antes da Reunião.
+                        pin = column.locator("[data-pet-pin]:has(.petpinreu)").first
+                        if pin.count():
+                            pin.click()
+                            reunion = card.locator(".petreunion")
+                            expect(reunion).to_contain_text("Reunion of the Children")
+                            expect(reunion.locator(".petreubros")).to_contain_text("Healer")
+                            expect(reunion).to_contain_text("memory crystal")
+                            expect(reunion.locator('[data-pet-reufocus="auto"]')).to_have_attribute(
+                                "title", re.compile("Personality"))
+                            card.evaluate("el => el.scrollIntoView({block: 'start'})")
+                            check(page, root, "reuniao-en-" + tag)
+                            page.locator("#app .language").click()
+                            expect(reunion).to_contain_text("Reunião dos Filhos")
+                            expect(reunion).to_contain_text("Curandeiro")
+                            card.evaluate("el => el.scrollIntoView({block: 'start'})")
+                            check(page, root, "reuniao-pt-" + tag)
+                            page.locator("#app .language").click()
                     if mode == "ficha":
                         expect(column.locator(".petaxes")).to_contain_text("Courage")
                         expect(column.locator(".petbond")).to_contain_text("Trust")
@@ -124,6 +162,32 @@ def run(root, port):
                     column.scroll_into_view_if_needed()
                     check(page, root, mode + "-en-" + tag)
                     page.locator("#app .language").click()
+                page.locator('[data-pettab="mais"]:visible').first.click()
+                page.locator('[data-petsub="album"]:visible').first.click()
+                album = page.locator('[data-petcol="mais"]')
+                expect(album).to_contain_text("Formas raras")
+                page.locator("#app .language").click()
+                expect(album).to_contain_text("Rare forms")
+                expect(album).to_contain_text("All milestones")
+                expect(album.locator(".petalbumgroup")).to_have_count(6)
+                expect(album.locator('[data-pet-fold="album-folha"] > summary')).to_contain_text("Leaf")
+                expect(album.get_by_role("button", name="About species research")).to_be_visible()
+                album.evaluate("el => el.scrollIntoView({block: 'center'})")
+                check(page, root, "album-en-" + tag)
+                for section in ("dex-especies", "dex-marcos", "album-raio", "album-ajuda"):
+                    album.locator(f'[data-pet-fold="{section}"] > summary').click()
+                expect(album.locator(".petdexcell")).to_have_count(63)
+                expect(album.locator(".petdexcell.made").first).to_have_attribute("aria-label", re.compile("Research"))
+                expect(album.locator('[data-pet-fold="dex-marcos"]')).to_contain_text("Shiny Charm")
+                expect(album.locator('[data-pet-fold="album-ajuda"]')).to_contain_text("An adult pet")
+                check(page, root, "album-aberto-en-" + tag)
+                page.locator("#app .language").click()
+                expect(album.locator('[data-pet-fold="dex-marcos"]')).to_have_attribute("open", "")
+                expect(album).to_contain_text("Todos os marcos")
+                expect(album.locator('[data-pet-fold="album-ajuda"] p')).to_be_visible()
+                expect(album).to_contain_text("Cada forma rara")
+                album.locator('[data-pet-fold="album-raio"]').scroll_into_view_if_needed()
+                check(page, root, "album-pt-" + tag)
                 context.add_cookies([{"name": "cardline_sessao", "value": tokens["friend"], "url": url}])
                 page.goto(url + "/@dono")
                 expect(page.locator("#viewbanner")).to_be_visible()
