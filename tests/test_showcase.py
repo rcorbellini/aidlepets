@@ -205,10 +205,15 @@ def test_the_message_and_the_guide_teach_the_same_list(site):
 
 def test_every_agent_has_its_icon():
     from pathlib import Path
-    art = Path("cardline/web/app.js").read_text(encoding="utf-8").split("const AGENT_ART = {")[1].split("};")[0]
+    from xml.etree import ElementTree
+
+    art = Path("cardline/web/landing.js").read_text(encoding="utf-8").split("const AGENT_ART = {")[1].split("};")[0]
+    icons = set()
     for key in auth.AGENTS:
-        drawn = art.split(f"  {key}: '")[1].split("'")[0].split(" ")
-        assert len(drawn) == 8 and all(len(r) == 8 for r in drawn), key
+        drawn = art.split(f"  {key}: '")[1].split("'")[0]
+        svg = ElementTree.fromstring(f"<svg>{drawn}</svg>")
+        assert svg.find("path") is not None and drawn not in icons, key
+        icons.add(drawn)
 
 
 def test_an_old_bank_gains_the_agent_column(tmp_path):

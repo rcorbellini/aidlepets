@@ -19443,15 +19443,6 @@ function showNotice(html) {  // perfil inexistente: a página vira um aviso, no 
 // ---- os tokens de acesso, no menu da foto: um programa (um agente, um script) joga o bichinho por você, só pelas rotas
 // do jogo. O valor aparece uma vez, na criação; depois, só o nome, a validade e o último uso ----
 const TOKEN_SCOPE = { bichinho: 'pet' };
-// quem joga com o token (`auth.AGENTS`): o ícone em pixel de cada um, nosso, e não a marca do agente. Um caractere por ponto
-const AGENT_ART = {
-  muse: '...##### ...#...# ...##### ...#...# ...#...# .###.### #######. .#...#..',
-  dot: '........ .##..##. .##..##. ........ ........ .##..##. .##..##. ........',
-  duet: '.##..##. .##..##. ........ ######## ######## ######## ######## .##..##.',
-  outro: '...##... ...##... .######. .#.##.#. .######. .##..##. .######. ..#..#..',
-  script: '........ ##...... .##..... ..##.... .##..... ##...... ....#### ........',
-};
-const agentIcon = (key, label) => AGENT_ART[key] ? `<svg class="agentico" viewBox="0 0 8 8" role="img" aria-label="${esc(ui('landing.plays', { agent: label }))}"><title>${esc(ui('landing.plays', { agent: label }))}</title><path fill="currentColor" d="${AGENT_ART[key].split(' ').map((r, y) => [...r].map((c, x) => c === '#' ? `M${x} ${y}h1v1h-1z` : '').join('')).join('')}"/></svg>` : '';
 const agentOptions = on => `<option value="">${ui('token.auto')}</option>${Object.entries(S.agents || {}).map(([k, label]) => `<option value="${k}"${k === on ? ' selected' : ''}>${esc(gameText(label))}</option>`).join('')}<option value="oculto"${on === 'oculto' ? ' selected' : ''}>${ui('token.hide')}</option>`;
 const tokenDay = iso => new Date(iso).toLocaleDateString(uiLocale, { day: '2-digit', month: '2-digit', year: 'numeric' });
 function agentMessage(t) {

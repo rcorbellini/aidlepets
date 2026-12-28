@@ -53,8 +53,9 @@ noite, a chamada de um lado e o placar ao vivo do outro. Dela saiu só a composi
   o bichinho de alguém, com o desenho de agora. Tocar numa linha da lista o põe no palco; sem toque, ele troca a cada 9 s.
 - **Os primeiros do servidor** vêm de `GET /api/pet/vitrine` (`petshowcase.py`), aberta e guardada por um minuto. Mostra o
   bichinho e nunca a conta. A Arena é o placar da última Noite da Arena (o sábado), com quem lutou por cada conta. O endereço do perfil traz a explicação de quem vê o bichinho. Todos os perfis são públicos. Na vitrine só entra quem mantém "Aparecer na entrada" ligado (`users.ranked`).
-- **O ícone do agente** (23/12/2026) fica ao lado do nome, em âmbar, só de quem declarou o agente no token (`auth.AGENTS`, lista
-  fechada). São desenhos nossos de 8×8 (`AGENT_ART`), não as marcas. Sem declaração, não há ícone: isso não quer dizer "manual".
+- **O ícone do agente** ocupa 24 × 24 px ao lado do nome. Os SVGs em `landing.js` usam o M azul do Muse, o Dot de
+  boina azul e a estrela coral do Claude para Duet. O robô de outro agente e o terminal de Script usam o âmbar da página.
+  O título e o nome acessível identificam o agente nos dois idiomas. Sem declaração no token, o espaço fica vazio.
 - **Uma cor de ação:** o âmbar destaca Copiar comando. A página é igual nos dois temas (é mídia) e não usa o vidro.
 - **O recado e o `/agente.md`:** o comando público funciona sem credenciais. O perfil monta o recado privado de quem já joga.
 - No celular, o Bosque fica preso ao palco: o texto de cima pode quebrar em mais linhas sem tirar o pé do bichinho da relva.
