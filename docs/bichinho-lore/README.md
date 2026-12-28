@@ -46,7 +46,8 @@ A lore se escreve quando a coisa for trabalhada, não toda de uma vez: um arquiv
 Têm arquivo próprio [a Bibi](bichinhos/bibi.md), [o Taku](bichinhos/taku.md), [o Dante](bichinhos/dante.md), [o Dragão de Rocha](bichinhos/bipede-de-rocha.md),
 [o Silvão](bichinhos/silvao.md), [o Jougofix](bichinhos/inseto-de-folha.md), [o Leiteiro](bichinhos/leiteiro.md) e [o Rabo-de-Cuia](bichinhos/rabo-de-cuia.md).
 
-O nome da espécie é o da lore. No jogo, o Monstrodex continua dizendo "Bolota de Brasa", e só o Rabo-de-Cuia aparece pelo nome. Mostrar os outros é decisão do dono.
+O nome da espécie é o da lore, e é o que o jogo mostra (28/12/2026, o dono: "sim, mas de forma rápida"): a ficha, o nascimento e o Monstrodex leem
+`petart.SPECIES`. Trocou um nome aqui? Troque lá e em `docs/cenas/bichinhos/pedidos.json`: o teste compara os dois.
 
 **Os lugares, os chefões, os monstrinhos, os itens e os personagens:**
 

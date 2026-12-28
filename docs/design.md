@@ -1282,7 +1282,8 @@ aqui fica a história de cada tela.
   preços com o ícone da moeda e o valor. A máquina do rancho usa o mesmo padrão e guarda as chances em **Como funciona**.
   Na Turma e na reserva, as ações ficam alinhadas à direita também no celular. Os ícones têm nome acessível, e a
   ação Despedir fica por extenso. No Álbum, o progresso do Monstrodex e o próximo prêmio aparecem antes da grade.
-  As espécies, os outros marcos e as combinações de cada elemento abrem ao toque.
+  As espécies, os outros marcos e as combinações de cada elemento abrem ao toque. Cada espécie leva o nome embaixo do retrato
+  (`petart.SPECIES`), e só a que já apareceu para a conta diz como se chama. No celular são quatro por linha, para o nome caber.
 - **O mini jogo é um diálogo** (`.petgame`): o nome, como se joga numa frase, a tela (`.petlcd`, o verde de visor:
   `--lcd-bg`, `--lcd-ink`), uma linha de estado (`role="status"`) e **Começar**. Nada começa sozinho. Cada jogo dura
   poucos segundos, joga-se com um toque (ou dois lados) e também pelo teclado (espaço, setas, 1 a 4). A tela tem

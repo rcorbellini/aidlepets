@@ -1283,6 +1283,7 @@ Dois do salão viram um ovo, com fragmentos de chefões ({petlegacy.FUSE_K} por 
 das forças de cada um e pode subir de raridade.
 
 ### O Monstrodex
+Um corpo e um elemento fazem uma espécie, e cada uma tem nome: o Quadrúpede da Maré é a Capivara, a Serpente da Brasa é o Boitatá.
 Cada espécie criada e cada forma despertada entra no Monstrodex (Mais → Álbum). Os marcos: {dex}."""
 
 

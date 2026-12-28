@@ -1206,8 +1206,8 @@ def _body_family(state: dict) -> str | None:
     return "anfibio" if body == petart.petcuia.BODY else body
 
 
-def _species_label(state: dict) -> str | None:
-    return petart.petcuia.LABEL if state.get("body") == petart.petcuia.BODY else None
+def _species_label(element: str, state: dict) -> str:
+    return petart.species_name(state.get("body") or "bolota", element)
 
 
 def kind_label(state: dict) -> str | None:
@@ -2793,7 +2793,7 @@ def derive(con: sqlite3.Connection, user_id: int, run_id: int | None, cards: lis
                link=f"#/pipelines/{run_id}" if run_id else None)
         _starter(con, row, now) if not living else None
     return {"pet": row["id"], "name": name, "rarity": rarity, "rarity_label": info["label"], "stars": info["stars"], "shiny": shine,
-            "cards": [c["name"] for c in sp["cards"]], "species_label": _species_label(state),
+            "cards": [c["name"] for c in sp["cards"]], "species_label": _species_label(sp["element"], state),
             "pool": pool, "reserve": bool(living), "element": sp["element"], "element_label": ELEMENTS[sp["element"]]["label"],
             "sprite": petart.sprite(sp["seed"], sp["element"], "filhote", poses=("idle", "happy"), body=state["body"], shiny=shine, rarity=rarity, element2=state["element2"],
                                     quirks=state["quirks"], origin=state["origin"]),
@@ -3468,7 +3468,7 @@ def _card(con: sqlite3.Connection, row: sqlite3.Row, state: dict, now: float, pe
     return {"id": row["id"], "name": row["name"], "owner": feed._person(con, row["user_id"], people), "element": row["element"],
             "element_label": ELEMENTS[row["element"]]["label"], "element2": state["element2"],
             "element2_label": ELEMENTS[state["element2"]]["label"] if state["element2"] else None,
-            "stage": stage[0], "stage_label": stage[1], "species_label": _species_label(state), "kind": kind_label(state), "trophies": state["trophies"],
+            "stage": stage[0], "stage_label": stage[1], "species_label": _species_label(row["element"], state), "kind": kind_label(state), "trophies": state["trophies"],
             "arena": _arena_badge(con, row, now),
             "place": place, "place_label": PLACES[place]["label"], "asleep": asleep(state, now), "shiny": state["shiny"],
             "gear": petgear.name(item) if item else None, "sprite": _sprite(row, state, poses, item),
