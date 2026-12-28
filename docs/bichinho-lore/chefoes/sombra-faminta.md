@@ -2,7 +2,8 @@
 
 A lore e a identidade dela, para quem for mexer no desenho, no texto ou na mecânica. O modelo destes arquivos está em
 `docs/bichinho-lore/README.md`, e a regra, na bíblia (`docs/bichinho-arte.md`, seção 1, "A identidade vem antes do
-desenho"). Chave no código: `sombra` (`petdefense.BOSSES["gruta"]`, `PET_BOSS_ART.sombra`).
+desenho"). Chave no código: `sombra` (`petdefense.BOSSES["gruta"]`, a pintura em `docs/cenas/chefes/sombra.png`,
+montada por `petchiefs.js`).
 
 ## O ponto inicial (o que ela já era)
 
@@ -62,7 +63,7 @@ o escuro desce, e o time luta sem enxergar direito.
 | some no escuro (só o poder e o combo acertam) | ela afunda na própria sombra no chão | antes, ela derrete para baixo; escondida, só a sombra no chão andando, com os olhos brilhando nela; depois, sobe de novo |
 | come quem cai perto (e se cura) | a mão da sombra puxa o brilho de quem caiu | a sombra que corre pelo chão até quem caiu, o brilho puxado até a boca e os olhos que acendem no gole |
 | no evento, apaga a luz (o time erra) | ela respira a luz do lugar | os brilhos correndo para a boca dela, o escuro descendo e a sombra sobre os olhos de cada bichinho |
-| as fases (`petBossPhase`) | brava, abre mais olhos e a boca; ferida, a luz escapa | furiosa, cinco olhos vermelhos e a boca aberta; ferida, os furos, os olhos apagados e os brilhos que escapam |
+| as fases (`petBossPhase`) | brava, abre mais olhos e a boca; ferida, a luz escapa | furiosa, os três olhos vermelhos e a boca aberta; ferida, os furos, os olhos apagados e os brilhos que escapam |
 | volta a cada dez níveis | o escuro do fundo da Gruta continua lá | — |
 | a relíquia é do crítico | o véu que esconde o golpe até a hora | o véu que cai e fica no chão na queda |
 
@@ -100,3 +101,9 @@ o escuro desce, e o time luta sem enxergar direito.
   escuro e caça o mais forte; ela espera os fracos caírem e precisa se mostrar para comer.
 - **21/12/2026:** sumir também quebra a Fúria. O golpe que passa por ela no escuro é um erro como outro: zera os acertos
   seguidos de quem vinha juntando a fúria (o dono: todo erro quebra a sequência, de onde vier).
+- **26/12/2026:** a pintura, no mesmo modelo dos cenários e dos monstrinhos (o dono: "vamos fazer um trabalho com os chefes, eles foram
+  trabalhando algumas vezes mas não tão nesse novo modelo"). A identidade é a mesma, e o que mudou foi o jeito de
+  desenhar: cinco poses, as mesmas cinco com ela ferida e o que sobra dela. A onda de escuro com o lilás no alto, os
+  olhos amarelos de tamanhos diferentes e as mãos compridas no chão. No golpe, ela abre a boca e a mão se estica;
+  brava, os olhos ficam vermelhos; ferida, o corpo tem furos de luz lilás; na queda fica o véu na própria sombra. O
+  baú dela é o mesmo escuro, com os dois olhos amarelos acesos na frente e os cristais lilases nas quinas.

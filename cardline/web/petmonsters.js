@@ -11,6 +11,20 @@ const PET_MOB_RAMPS = {  // sete luzes por elemento, da sombra ao brilho. A pér
   perola: ['#2e2458', '#5a48a0', '#8474d0', '#aea6ec', '#d6d4f8', '#fff0f6', '#ffffff'],
 };
 
+function petSheets(atlas, ready) {  // as folhas de um pacote: cada uma chega quando alguém precisa dela, e quem esperava é desenhado de novo
+  const sheets = new Map();
+  return name => {
+    const got = sheets.get(name);
+    if (got) return got.ready ? got : null;
+    const im = new Image();
+    sheets.set(name, im);
+    im.src = atlas[name];
+    im.decode().then(() => { im.ready = true; if ($('#pet-scene')) petFrame(); ready(name); })
+      .catch(() => setTimeout(() => sheets.delete(name), 30000));
+    return null;
+  };
+}
+
 const petMobs = (() => {
   const { atlas, bichos, golpes } = PET_PACKS.monstros;
   const STAND = 0, STEP = 1, READY = 2, STRIKE = 3, HURT = 4;
@@ -22,18 +36,7 @@ const petMobs = (() => {
   const flies = key => ['voa', 'flutua'].includes(bichos[key].anda);
   const size = (key, mod) => { const b = bichos[key], k = mod === 'gigante' ? BIG : 1; return [b.largo * k, b.alto * k]; };
 
-  // -- as folhas: cada uma chega quando alguém precisa dela, e quem esperava é desenhado de novo
-  const sheets = new Map();
-  function sheet(name) {
-    const got = sheets.get(name);
-    if (got) return got.ready ? got : null;
-    const im = new Image();
-    sheets.set(name, im);
-    im.src = atlas[name];
-    im.decode().then(() => { im.ready = true; if ($('#pet-scene')) petFrame(); fill(); })
-      .catch(() => setTimeout(() => sheets.delete(name), 30000));
-    return null;
-  }
+  const sheet = petSheets(atlas, () => fill());
 
   // -- a cor do elemento: a parte principal da espécie troca de rampa na mesma luz, e o resto do corpo puxa um pouco para ela
   const light = (r, g, b) => (r * .3 + g * .59 + b * .11) / 255;
@@ -164,7 +167,7 @@ const petMobs = (() => {
     const hits = [...(rp.bites || []).map(([t, id, slot, n]) => [t, id, slot, n]), ...(rp.core_log || []).map(([t, id, n]) => [t, id, CORE, n])];
     for (const [t, id, slot, n] of hits) {
       const m = tracks.get(id);
-      if (!m || m.event || PET_BOSS_ART[m.kind]) continue;
+      if (!m || m.event || petChiefs.bichos[m.kind]) continue;
       const list = P.of.get(id) || P.of.set(id, []).get(id), last = list.at(-1);
       const fight = last?.fight.slot === slot && t - last.t < 3.6 ? last.fight : { m, slot, from: t, to: t };
       if (fight !== last?.fight) fights.push(fight);
@@ -417,5 +420,5 @@ const petMobs = (() => {
     return `<img class="petmini" src="${src || EMPTY}"${src ? '' : ` data-mob="${key}:${el}"`} alt="" width="48" height="48">`;
   }
 
-  return { act, aim, beat, bichos, clank, draw, flinch, img, keyOf, look, pace, piece, push, shadow, sheet, size, STAND, STEP, READY, STRIKE, HURT };
+  return { act, aim, beat, bichos, clank, draw, flinch, img, keyOf, kit: { canvas, dress, keep }, look, pace, piece, push, shadow, sheet, size, STAND, STEP, READY, STRIKE, HURT };
 })();

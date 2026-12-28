@@ -34,7 +34,7 @@ sempre da pintura (376 × 600). O importador e a página dividem por dois.
 | **Rota de cada monstrinho** | não se desenha: sai do nascimento, pelo chão livre, até o meio do campo (`routes`, em `scripts/cena_pintada.py`) | o caminho que ele percorre até o Primeiro Ovo |
 | **Nascimento dos bichinhos** | `spawns.pets`, oito pontos no chão livre | onde cada um aparece quando chega ao lugar |
 | **Onde ele para e usa** | `approach` de cada peça e de cada contato, sempre em chão alcançável a pé. `hide` é atrás da peça, `climb` é a altura da subida | beber, cheirar, explorar, treinar, subir, se esconder |
-| **Caixote e arcas** | `loot`: o pé do caixote da defesa e o das arcas dos chefões, fora das rotas e dos contatos. `narrow` empilha as arcas numa coluna | a recompensa da defesa |
+| **Caixote e baús** | `loot`: o pé do caixote da defesa e o dos baús dos chefões, fora das rotas e dos contatos. `narrow` empilha os baús numa coluna. Cada chefão tem o baú dele, pintado ([Chefões: da ideia ao jogo](chefoes-producao.md)) | a recompensa da defesa |
 | **Luzes** | `lights` e `glows` | o halo de dia e a clareira no escuro, de noite |
 | **Marcas** | `marks` | os pousos e os caminhos da fauna, a fumaça, as folhas |
 

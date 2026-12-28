@@ -2,7 +2,8 @@
 
 A lore e a identidade dele, para quem for mexer no desenho, no texto ou na mecânica. O modelo destes arquivos está em
 `docs/bichinho-lore/README.md`, e a regra, na bíblia (`docs/bichinho-arte.md`, seção 1, "A identidade vem antes do
-desenho"). Chave no código: `escorpiao` (`petdefense.BOSSES["dunas"]`, `PET_BOSS_ART.escorpiao`).
+desenho"). Chave no código: `escorpiao` (`petdefense.BOSSES["dunas"]`, a pintura em `docs/cenas/chefes/escorpiao.png`,
+montada por `petchiefs.js`).
 
 ## O ponto inicial (o que ele já era)
 
@@ -12,7 +13,7 @@ desenho"). Chave no código: `escorpiao` (`petdefense.BOSSES["dunas"]`, `PET_BOS
 | O lugar | as Dunas, a região da fronteira que abre no nível 30: "a areia que queima, longe do mar: escaravelhos de casca dura e múmias que não caem fácil. Dá pimentas", de sol forte, com o céu quente, o sol grande e as dunas em camadas. Os vizinhos: o Escaravelho e a Múmia |
 | O elemento | brasa |
 | A regra | a vida 14, a casca que segura 40% do golpe (armadura 0,4), rápido para um chefão (4,4), e o fogo não o queima; a cada cinco segundos, o ferrão deixa o bichinho mais perto dois segundos sem bater |
-| No evento | o ferrão pega o bichinho mais forte do time: dois segundos sem bater |
+| No evento | o ferrão pega de longe quem está mais colado nele: um segundo dormente e o veneno, que soma |
 | A relíquia | o Ferrão do Escorpião-rei: o golpe sangra 20% e o crítico bate 20% mais |
 | O desenho | uma bolha dourada de lado, da cor da areia, com uma coluna de bolinhas em pé no lugar do rabo, um risco vermelho de ferrão, duas pinças em bolinhas na frente e oito palitos de perna. Bravo, um pixel vermelho no olho |
 
@@ -54,7 +55,7 @@ volta a cada dez níveis. Do monte de areia sobra o ferrão em pé, o Ferrão do
 | a casca segura 40% do golpe | a casca grossa, cozida no sol | as placas escuras e lisas do corpo, com o brilho do sol nelas |
 | o fogo não o queima | o couro de forno do deserto | a casca escura de brasa, e não dourada |
 | o ferrão deixa o bichinho mais perto dois segundos sem bater | o veneno que esguicha longe, em arco | antes da hora, o rabo arma para trás e a gota acende no ferrão; na hora, o rabo dá o bote, o veneno voa em arco e espirra no bichinho, que fica com as bolhas de veneno ao lado da cabeça |
-| no evento, o mais forte do time | o rei escolhe quem ameaça a coroa | o mesmo esguicho, do ferrão dele no fundo |
+| na luta solta, a cada 8 s, o bichinho mais colado nele: um segundo dormente e o veneno por dezesseis | quem encosta na casca leva a picada funda | o mesmo esguicho de veneno, do ferrão dele |
 | a cada dez níveis | a coroa faz o rei: quem a acha volta | na queda, a coroa rola e fica meio enterrada |
 | as fases (`petBossPhase`) | bravo, o veneno pinga; ferido, a coroa entorta | bravo, os olhos vermelhos, as pinças abertas e a gota pingando; ferido, a coroa torta, a pinça de cá rachada, a casca aberta e o rabo mais baixo |
 | a relíquia (o golpe que sangra e o crítico) | o ferrão que ele deixa | o ferrão em pé no monte de areia, na queda |
@@ -103,3 +104,10 @@ volta a cada dez níveis. Do monte de areia sobra o ferrão em pé, o Ferrão do
   bate nele e a garra não sobe"). Só quem vence a Brasa o acha na areia: esse bate, enche a garra e o arranca. Os outros nem
   batem, e a garra deles não sobe nele; batem em outro alvo, se houver, ou esperam prontos. Antes, todos batiam na areia à toa,
   e a garra enchia.
+- **26/12/2026:** a pintura, no mesmo modelo dos cenários e dos monstrinhos (o dono: "vamos fazer um trabalho com os chefes, eles foram
+  trabalhando algumas vezes mas não tão nesse novo modelo"). A identidade é a mesma, e o que mudou foi o jeito de
+  desenhar: cinco poses, as mesmas cinco com ele ferido e o que sobra dele. A casca castanha com as placas quase
+  pretas de borda dourada, a coroa da tumba com a pedra azul e o rabo maior que o corpo, com a bolsa verde do veneno.
+  No golpe, o rabo inteiro se estica por cima dele até a presa; ferido, a casca racha com o veneno aceso nas fendas;
+  cansado, a bolsa murcha e escurece; na queda ficam o ferrão e a coroa na areia. O baú dele é da tumba, de ouro e
+  lápis-lazúli, com o escorpião e a coroa na tampa e o veneno no fecho.

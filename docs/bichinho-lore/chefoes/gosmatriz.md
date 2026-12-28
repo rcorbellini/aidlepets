@@ -2,7 +2,8 @@
 
 A lore e a identidade dela, para quem for mexer no desenho, no texto ou na mecânica. O modelo destes arquivos está em
 `docs/bichinho-lore/README.md`, e a regra de fazer a identidade antes da arte, na bíblia (`docs/bichinho-arte.md`, seção
-1, "A identidade vem antes do desenho"). Chave no código: `reigosma` (`petdefense.BOSSES["praca"]`, `PET_BOSS_ART.reigosma`).
+1, "A identidade vem antes do desenho"). Chave no código: `reigosma` (`petdefense.BOSSES["praca"]`, a pintura em
+`docs/cenas/chefes/reigosma.png`, montada por `petchiefs.js`).
 
 ## O ponto inicial (o que ele já era)
 
@@ -60,10 +61,10 @@ O nome junta gosma e matriz: a mãe, a origem, e a Praça da Matriz das cidades 
 |---|---|
 | a mãe | as duas bolsas translúcidas com as crias dentro, nas costas |
 | a matriz de onde as gosmas saem | a mesma gelatina das gosmas, só que pesada: o bojo que cede embaixo |
-| calma e orgulhosa | a pálpebra pesada e o sorriso de canto na fase 1 |
+| calma e orgulhosa | a pálpebra pesada e a boca fechada na fase 1, de quem está cansada mas não se dobra |
 | protetora, briga pelas crias | a fúria quando a primeira bolsa estoura (fase 2); o grito ao soltar as crias |
-| vazia e ferida | a fase 3: menor, cedendo, o olho fechado de dor, a pele rasgada onde as bolsas estavam, os pingos |
-| sempre se refaz | a queda vira poça e seca (não explode nem some em faíscas) |
+| vazia e ferida | a fase 3: as duas bolsas abertas, escuras e vazias, e a pele que escorre em pingos |
+| sempre se refaz | a queda vira poça, com a pérola da Geleia no meio (não explode nem some em faíscas) |
 
 ## As âncoras (o que não pode mudar sem o dono)
 
@@ -89,3 +90,10 @@ o chefão já é.
   pele ondula, sem o branco do acerto) e o poder a estoura; com a ninhada de pé, a bolha de gelatina perolada fica em volta
   da mãe, e quando a última cria cai a bolha estoura e as bolsas murcham, escuras e vazias, porque ela gasta as bolsas para
   refazer as crias, e enchem de novo até a próxima ninhada.
+- **26/12/2026:** a pintura, no mesmo modelo dos cenários e dos monstrinhos (o dono: "vamos fazer um trabalho com os chefes, eles foram
+  trabalhando algumas vezes mas não tão nesse novo modelo"). A identidade é a mesma, e o que mudou foi o jeito de
+  desenhar: cinco poses (parada, o passo, a que prepara, a que ataca e a cansada), as mesmas cinco com ela ferida e o
+  que sobra dela. A gelatina é perolada, com as duas bolsas de crias nas costas; no golpe ela se estica inteira e abre
+  a boca; as bolsas se abrem uma por fase, como na divisão, e as duas ficam abertas e escuras enquanto ela está exposta; ferida, a
+  pele escorre em pingos; na queda fica a poça com a pérola (a Geleia). A tristeza da pálpebra pesada tomou o lugar do sorriso de canto. E ela ganhou o baú dela: a gelatina
+  perolada que escorre da tampa, com as moedas à vista por dentro e a pérola em cima.

@@ -7,7 +7,7 @@ const read = name => readFileSync(`${process.argv[2]}/${name}`, 'utf8');
 let calm = false;
 const stage = {};  // a cena da página: o que o petmonsters.js lê dela é só o chão livre
 const mobs = vm.runInNewContext(`${read('petpacks.js')}\n${read('petmonsters.js')}\npetMobs;`, {
-  PET: stage, PET_BOSS_ART: {}, calmMotion: () => calm,
+  PET: stage, petChiefs: { bichos: {} }, calmMotion: () => calm,
   petTrack: (m, t) => Math.max(0, Math.min(1, t / m.end)) * 100,
   petAlong: (road, u) => [20 + u * 1.4, 60, 1],
   petDefAims: rp => ({ tracks: new Map(rp.tracks.map(m => [m.id, m])) }),

@@ -1519,6 +1519,10 @@ a.petround { text-decoration: none; }
 .petlootlosses li + li { margin-top: 5px; }
 .petlootcard .actions { margin-top: 14px; flex-wrap: wrap; }  /* os botões do baú podem quebrar a linha no celular */
 .petlootlist li { align-items: center; }
+/* o baú de um chefão é a pintura dele (26/12/2026): na ficha, um pixel da pintura por pixel do CSS, com o brilho no fundo;
+   no pino do mapa, menor e suave */
+.petlootbox { object-fit: none; object-position: 50% 100%; background-size: 100% 100%; }
+.petpinchest { object-fit: contain; image-rendering: auto; }
 /* o baú da Reunião dos Filhos (03/12/2026): os três irmãos com o retrato do pino (o X em cima de quem caiu), a parte do
    dano em barra, o ovo com a chance e o lendário. */
 .petreulootbros { margin: 0; }
@@ -1541,6 +1545,8 @@ a.petround { text-decoration: none; }
   filter: drop-shadow(1px 0 0 var(--petring)) drop-shadow(-1px 0 0 var(--petring)) drop-shadow(0 1px 0 var(--petring)) drop-shadow(0 -1px 0 var(--petring)); }
 .petpinbossfig.called { --petring: #ffd24a; }
 .petpinbossfig.queen { --petring: #cc7a78; }  /* a Rainha: a luz coral dela, como o anel do mapa */
+/* o retrato pintado de um chefão (96 de lado): nas listas e nos pinos ele encolhe, e o suave guarda o traço fino */
+img.petbossface { image-rendering: auto; }
 .petpintier { min-width: 14px; padding: 0 3px; border-radius: 7px; background: #f2c14e; color: #14161c; font-size: 10px; font-weight: 800; font-style: normal; text-align: center; }
 /* o troféu da Arena (25/11/2026): a tacinha de ouro antes do nome, no lugar onde está a campeã de ontem. É o ícone solto,
    sem pílula, para não se confundir com o baú do prêmio (o desenho de abrir, fora da pílula) nem com o "!" e o grau */
@@ -1679,6 +1685,8 @@ a.petround { text-decoration: none; }
 .petpin[aria-pressed="true"] .petpinreu { color: #fff; }
 .petpinreufig { display: block; margin: 0 -3px -2px; image-rendering: pixelated;
   filter: drop-shadow(1px 0 0 var(--petring)) drop-shadow(-1px 0 0 var(--petring)) drop-shadow(0 1px 0 var(--petring)) drop-shadow(0 -1px 0 var(--petring)); }
+/* no anúncio, só a silhueta: o corpo apagado, com a luz do lugar de cada um no contorno */
+.petpinreufig.shade { filter: brightness(0) drop-shadow(1px 0 0 var(--petring)) drop-shadow(-1px 0 0 var(--petring)) drop-shadow(0 1px 0 var(--petring)) drop-shadow(0 -1px 0 var(--petring)); }
 .petpinreufig.down { opacity: .4; filter: grayscale(1); }
 .petpinqueenshade { --petring: #cc7a78; margin-left: 0; }  /* a Rainha com a oferenda: a silhueta vinho com a luz coral dela */
 .petreunion { margin: 10px 0 0; padding: 10px; border-radius: 14px; background: color-mix(in srgb, var(--text) 6%, transparent); }
@@ -1697,11 +1705,11 @@ a.petround { text-decoration: none; }
 .petbossline { position: relative; display: block; height: 6px; border-radius: 3px; background: rgb(12 14 24 / .72); box-shadow: 0 0 0 1px rgb(255 255 255 / .25); overflow: hidden; }
 .petbossline i { position: absolute; inset: 0 auto 0 0; }
 .petbosstrail { background: #fff1cc; }
-/* a Rainha das Doze: a miniatura no cartão do chefão (64×32 em 2 vezes) e o retrato no covil (96×44 em 3 vezes), no pixel inteiro */
-.petevent .petqueenimg { width: 128px; height: 64px; flex: none; }
-@media (max-width: 359px) { .petevent .petqueenimg { width: 64px; height: 32px; } }
-.petqueenportrait { display: block; width: 288px; height: 132px; margin: 6px auto 8px; border-radius: 12px; background: var(--lcd-bg); image-rendering: pixelated; }
-@media (max-width: 359px) { .petqueenportrait { width: 192px; height: 88px; } }  /* em 320 px, 2 vezes: 288 não cabe no painel */
+/* a Rainha das Doze: o retrato no cartão do chefão e ela inteira no covil, um pixel da pintura por pixel do CSS */
+.petevent img.petqueenimg { width: 96px; height: 96px; flex: none; image-rendering: pixelated; }
+@media (max-width: 359px) { .petevent img.petqueenimg { width: 72px; height: 72px; image-rendering: auto; } }
+img.petqueenportrait { display: block; box-sizing: border-box; width: 288px; max-width: 100%; height: 230px; margin: 6px auto 8px; padding-top: 8px; border-radius: 12px; background: var(--lcd-bg); object-fit: contain; image-rendering: pixelated; }
+@media (max-width: 359px) { img.petqueenportrait { height: auto; image-rendering: auto; } }  /* em 320 px ela encolhe um pouco: 288 não cabe no painel */
 /* os itens do rancho: os lugares numa grade (o item com o nome e as estrelas), o que está escolhido, a máquina e os guardados */
 .petslots { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; margin: 2px 0 8px; }
 .petslot { display: grid; justify-items: center; align-content: start; gap: 2px; min-width: 0; min-height: 96px; padding: 6px 4px; border: 0;

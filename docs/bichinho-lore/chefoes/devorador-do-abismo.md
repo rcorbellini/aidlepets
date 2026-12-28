@@ -2,8 +2,9 @@
 
 A lore e a identidade dele, para quem for mexer no desenho, no texto ou na mecânica. O modelo destes arquivos está em
 `docs/bichinho-lore/README.md`, e a regra, na bíblia (`docs/bichinho-arte.md`, seção 1, "A identidade vem antes do
-desenho"). Chave no código: `devoradorrei` (`petdefense.BOSSES["abismo"]`, `PET_BOSS_ART.devoradorrei`; a chave é a de
-antes: o servidor, a relíquia e o Monstrodex usam ela).
+desenho"). Chave no código: `devoradorrei` (`petdefense.BOSSES["abismo"]`, a pintura em
+`docs/cenas/chefes/devoradorrei.png`, montada por `petchiefs.js`; a chave é a de antes: o servidor, a relíquia e o
+Monstrodex usam ela).
 
 ## O ponto inicial (o que ele já era)
 
@@ -121,3 +122,11 @@ dele fechando, de cima e de baixo, com os dentes. Dentro dela, só a lanterna de
   de alvo bate em outro (o irmão à vista, na Reunião) ou espera pronto até a lanterna voltar. O "só o que é grande demais para
   errar, o poder e o combo" vale agora só na defesa do caminho. O escuro segue curto (1,5 s): ele segura a sala derrubando e se
   fartando. Com isso, o golpe que passava por ele sumido (o erro que quebrava a Fúria) deixa de existir: ninguém bate no escuro.
+- **26/12/2026:** a pintura, no mesmo modelo dos cenários e dos monstrinhos (o dono: "vamos fazer um trabalho com os chefes, eles foram
+  trabalhando algumas vezes mas não tão nesse novo modelo"). A identidade é a mesma, e o que mudou foi o jeito de
+  desenhar: cinco poses, as mesmas cinco com ele ferido e o que sobra dele. O pescador do fundo é quase só a boca, com
+  os dentes que se cruzam, o dorso de placas azul-ardósia e a lanterna de âmbar na haste. No golpe, ele levanta o
+  corpo e abre a boca inteira; bravo, o olho fica vermelho e a lanterna esquenta; ferido, a casca racha (sem sangue);
+  na queda fica a mandíbula com um resto de luz. Sumido no escuro dele, a lanterna apaga na própria pintura; cansado, ela
+  só fraqueja, porque apagada quer dizer que ninguém o acerta. O baú
+  dele é da casca azul-ardósia, com os dentes na beira da tampa e a lanterna acesa.
