@@ -724,6 +724,7 @@ svg .tick.down { fill: var(--down); }
 /* termo de uso dos vídeos pelos parceiros: a página /termos e o popup da chave */
 .termspage { max-width: 780px; margin: 0 auto; padding: 24px 16px 48px; }
 .termspage > header { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+.termspage .language { margin-left: auto; min-height: 44px; }
 .termsbrand { color: var(--text); font-weight: 800; font-size: 18px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
 .termsbrand img { width: 34px; height: 34px; }
 .terms { position: relative; padding: 24px; line-height: 1.55; overflow-wrap: anywhere; }

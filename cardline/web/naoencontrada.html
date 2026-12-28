@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- o endereço que não existe (o servidor devolve esta página com o 404 a quem pede uma página; a API continua em JSON) -->
-<title>Página não encontrada · aidlepets</title>
+<title data-i18n="lost.title">Page not found · aidlepets</title>
 <link rel="icon" href="/favicon-64.png" type="image/png" sizes="64x64">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <meta name="theme-color" content="#0c1f27">
@@ -16,12 +16,14 @@
 <main class="lostpage">
   <div class="panel lostcard">
     <img class="lostart" src="/brand/simbolo.svg" alt="" width="128" height="128">
-    <h1>Aqui não tem nenhum bichinho</h1>
-    <p class="muted">Este endereço não existe no aidlepets. Pode ter um erro de digitação, ou a página mudou de lugar.</p>
-    <a class="btn" href="/">Ir para o aidlepets</a>
-    <p class="muted small lostlinks"><a href="/privacidade">Política de privacidade</a> ·
+    <h1 data-i18n="lost.heading">No pets here</h1>
+    <p class="muted" data-i18n="lost.body">This address doesn’t exist on aidlepets. Check the spelling or try the home page.</p>
+    <a class="btn" href="/" data-i18n="lost.home">Go to aidlepets</a>
+    <p class="muted small lostlinks"><button type="button" class="linkbtn language" data-language="pt-BR" lang="pt-BR">Português</button> · <a href="/privacidade" data-i18n="site.privacy">Privacy policy</a> ·
       <a href="mailto:contato@aidlepets.com">contato@aidlepets.com</a></p>
   </div>
 </main>
+<script src="messages.js"></script>
+<script src="i18n.js"></script>
 </body>
 </html>

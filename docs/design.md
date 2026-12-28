@@ -17,6 +17,15 @@ existem aqui.
 WWDC) e anote aqui a fonte e o que ela diz, em "Fontes das pesquisas". Um controle inventado sem referência (a
 "bolha" de 14/10/2026) foi reprovado pelo dono no mesmo dia.
 
+## Escolha de idioma
+
+O botão de texto mostra o outro idioma no próprio idioma, **Português** ou **English**, com o atributo `lang`
+correspondente. Na entrada fica à direita da marca e continua visível quando a navegação encolhe. Abaixo de 360 px,
+a marca usa 112 px para preservar o alvo de toque. No jogo, fica no rodapé e no menu da foto. Em Preferências, o
+controle segmentado do tema serve de modelo, com `aria-pressed` na escolha ativa. A linha pode quebrar em telas
+estreitas. Avisos, página inexistente e política também oferecem a troca. A [conferência dos idiomas](idiomas.md)
+cobre os dois temas nas três larguras do projeto.
+
 ## A marca
 
 O aidlepets ganhou a marca dele em 22/12/2026, na mudança do cardline (o dono: "rever toda identidade visual e referência a

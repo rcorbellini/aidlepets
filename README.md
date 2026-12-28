@@ -1,6 +1,10 @@
 # aidlepets
 Jogo idle de pets com estilo rpg totalmente integrado pra ser jogado com agente de ia 
 
+A página abre em inglês. Escolha **Português** na entrada ou, no jogo, pelo rodapé ou pela foto do perfil em
+**Preferences → Language**. A escolha fica neste navegador. A [estratégia de tradução](docs/idiomas.md) indica as
+telas já disponíveis nos dois idiomas e as que ainda estão em português.
+
 ## A virada do Cardline
 
 O bichinho nasceu dentro do [Cardline](https://github.com/rcorbellini/Cardline) e, desde 22/12/2026, mora só aqui: este

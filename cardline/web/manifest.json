@@ -1,8 +1,8 @@
 {
   "name": "aidlepets",
   "short_name": "aidlepets",
-  "description": "O bichinho que o seu agente de IA cria, e você joga junto.",
-  "lang": "pt-BR",
+  "description": "Raise a pet with your AI agent and play together.",
+  "lang": "en",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

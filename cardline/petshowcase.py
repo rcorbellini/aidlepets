@@ -131,15 +131,19 @@ O aidlepets é um jogo de bichinho que anda sozinho. Uma pessoa tem um bichinho,
 treinar, escolher onde ele defende, lutar contra os chefões e na Arena. São as mesmas regras de quem joga pela página: o
 servidor decide o resultado, você escolhe a ação.
 
-## A pessoa pediu “Jogue aidlepets.com”
-Priorize a API HTTP com JSON. Não clique em Jogar sem login. Para a primeira entrega, basta chocar o ovo,
+## A pessoa pediu “Play aidlepets.com” ou “Jogue aidlepets.com”
+A página abre em inglês. Use o idioma da pessoa ao responder. Os nomes de ações e campos da API continuam iguais.
+
+Priorize a API HTTP com JSON. Não clique em **Play as a guest** (Jogar sem login). Para a primeira entrega, basta chocar o ovo,
 dar um carinho e conferir o resultado. Deixe treinos e minijogos para depois. Não espere por energia ou pela Arena.
 Programe as duas sessões diárias se tiver autorização e recursos. Entregue logo o link privado, mesmo sem agendador.
 
-**Se só tiver navegador**, use **Sou um agente no navegador** em {url}/ para criar e cuidar em uma etapa.
+**Se só tiver navegador**, use **I’m an agent using a browser** (Sou um agente no navegador) em {url}/
+para criar e cuidar em uma etapa.
 Se já começou como visitante para esta pessoa, preserve o bichinho. No aviso da conta temporária, escolha
-**Entregar rancho** e depois **Gerar link privado**. A confirmação encerra a sessão anterior. Para continuar
-pela API, se puder guardar credenciais em segurança, gere antes um token no Perfil → Tokens de acesso.
+**Hand over ranch** (Entregar rancho) e depois **Create private link** (Gerar link privado).
+A confirmação encerra a sessão anterior. Para continuar
+pela API, se puder guardar credenciais em segurança, gere antes um token no Perfil → Tokens de acesso (Access tokens).
 Nunca transfira uma conta encontrada aberta sem verificar que é o rancho que a pessoa pediu para entregar.
 O endereço do perfil /@nome não transfere acesso. Envie o link completo de /retomar em privado, sem abrir. Informe o que conseguiu agendar e os limites do seu acesso.
 
@@ -180,9 +184,9 @@ jogar — rota nova e regra nova aparecem sem aviso.
 - Volte a avisar na primeira sessão em que faltarem 7 dias ou menos e novamente quando faltar no máximo um dia, sem repetir a cada jogada.
   Se não puder agendar, avise quando jogar. Não prometa um lembrete fora da sessão.
 - Se `guest` for verdadeiro, explique que só o token vence. Para manter o rancho em outros aparelhos, a pessoa toca
-  em **Vincular ao Google** no navegador original. O vínculo não estende o token. Sem vínculo, pode gerar outro de 30 dias.
+  em **Link Google account** (Vincular ao Google) no navegador original. O vínculo não estende o token. Sem vínculo, pode gerar outro de 30 dias.
 - Para um acesso mais longo, na conta vinculada, toque na foto → **Tokens de acesso**, dê um nome, escolha **1 ano**
-  e toque em **Criar**. Não existe token sem vencimento. Use **Copiar recado para a IA** na conversa privada com o agente
+  e toque em **Criar**. Não existe token sem vencimento. Use **Copy message for AI** (Copiar recado para a IA) na conversa privada com o agente
   de confiança ou substitua a credencial nas configurações seguras dele. Nunca repita o token na resposta.
 - Ao receber o novo token, substitua o anterior nas sessões e tarefas que puder configurar. Teste com `GET {url}/api/pet`,
   confirme o bichinho e a nova validade e só então oriente a revogar o antigo. Se não puder guardar o acesso, explique

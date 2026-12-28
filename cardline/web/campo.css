@@ -904,3 +904,6 @@ dialog.dlg.petxmasdlg { width: min(900px, calc(100vw - 24px)); background: repea
 #pet-detail small { display: block; border-top: 1px solid #d8cebb; padding-top: 7px; margin-top: 8px; font-size: 12px; }
 #pet-detail .effect1 { color: #116643; }
 #pet-detail :is(.loss, .effect-1) { color: #ac342d; }
+
+.language.linkbtn { min-height: 44px; }
+.prefs .language-row { flex-wrap: wrap; }
