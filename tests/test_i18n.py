@@ -176,3 +176,19 @@ def test_the_guide_index_and_event_calendar_match_the_server():
     assert set(petagenda.KINDS.values()) <= labels.keys()
     assert petagenda.EXPERIMENTAL in labels
     assert {label for _, label in pet.BONDS} <= labels.keys()
+
+
+def test_lair_covers_every_mechanic_weapon_and_relic_at_each_star_level():
+    from cardline import petarms, petgear, petlair
+
+    labels = catalog("GAME_LABELS")
+    for specs in (petlair.AFFIXES, petlair.bosses(), petarms.ARMS, petgear.RELICS):
+        for spec in specs.values():
+            assert {spec["label"], spec["text"]} <= labels.keys()
+    for element in petlair.WHEEL_LABELS.values():
+        assert f"Imune {element}" in labels
+    for key in petgear.RELICS:
+        for stars in range(2, petgear.STARS_MAX + 1):
+            indexes = iter(range(10))
+            pattern = re.sub(r"\d+(?:,\d+)?", lambda _: "{n%d}" % next(indexes), petgear.relic_text(key, stars))
+            assert set(re.findall(r"{n\d+}", pattern)) == set(re.findall(r"{n\d+}", labels[pattern]))

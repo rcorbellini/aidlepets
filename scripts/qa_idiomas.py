@@ -66,6 +66,45 @@ def check_market(page, root, tag):
     page.unroute("**/api/pet/feira", with_rare_food)
 
 
+def check_lair(page, column, root, tag):
+    # Mostre o covil do Vulcão sem mover o bichinho nem pagar um chamado.
+    from cardline import petgear, petlair
+
+    def at_volcano(route):
+        response = route.fetch()
+        data = response.json()
+        for boss in data["bosses"]:
+            boss["here"] = boss["place"] == "vulcao"
+            if boss["here"]:
+                boss["relic"].update(stars=3, need=petlair.star_cost(3), text=petgear.relic_text(boss["key"], 3))
+        route.fulfill(response=response, json=data)
+
+    page.route("**/api/pet/lair", at_volcano)
+    column.locator('[data-petsub="chefao"]').first.click()
+    lair = column.locator(".petlair")
+    expect(lair.locator(".petlairhead")).to_contain_text("Ember Dragon")
+    expect(lair).to_contain_text("This week’s mechanics")
+    expect(lair).to_contain_text("Queen of the Twelve")
+    expect(lair.locator(".petlairrelic").first.locator("[data-info]")).to_have_attribute("data-info", re.compile("At 3 stars"))
+    lair.locator("[data-pet-aff]").first.click()
+    expect(lair.locator(".petlairafftext")).to_be_visible()
+    lair.locator('[data-pet-fold$=":lista"] summary').click()
+    expect(lair.locator(".petlairlist")).to_contain_text("Slime Matriarch")
+    tier = lair.locator("[data-pet-lair]:enabled").first
+    if tier.count():
+        tier.click()
+        expect(page.locator("#petlair-confirm-title")).to_contain_text("Summon at tier")
+        page.locator("[data-lair-cancel]").click()
+    lair.evaluate("el => el.scrollIntoView({block: 'start'})")
+    check(page, root, "covil-en-" + tag)
+    page.locator("#app .language").click()
+    expect(lair.locator(".petlairhead")).to_contain_text("Dragão de Brasa")
+    expect(lair).to_contain_text("Mecânicas da semana")
+    page.locator("#app .language").click()
+    column.locator('[data-petsub="mapa"]').first.click()
+    page.unroute("**/api/pet/lair", at_volcano)
+
+
 def run(root, port):
     url = f"http://127.0.0.1:{port}"
     tokens = json.loads((root / "tokens.json").read_text())
@@ -205,6 +244,7 @@ def run(root, port):
                             card.evaluate("el => el.scrollIntoView({block: 'start'})")
                             check(page, root, "reuniao-pt-" + tag)
                             page.locator("#app .language").click()
+                        check_lair(page, column, root, tag)
                     if mode == "ficha":
                         expect(column.locator(".petaxes")).to_contain_text("Courage")
                         expect(column.locator(".petbond")).to_contain_text("Trust")
@@ -214,6 +254,15 @@ def run(root, port):
                     check(page, root, mode + "-en-" + tag)
                     page.locator("#app .language").click()
                 page.locator('[data-pettab="mais"]:visible').first.click()
+                page.locator('[data-petsub="diario"]:visible').first.click()
+                diary = page.locator('[data-petcol="mais"] .petdiary')
+                if "Rancho nasceu de um ovo do rancho" in diary.inner_text():
+                    page.locator("#app .language").click()
+                    expect(diary).to_contain_text("Rancho hatched from a ranch egg")
+                    expect(diary).not_to_contain_text("ganhou o primeiro equipamento")
+                    expect(diary).not_to_contain_text("O Monstrodex chegou")
+                    page.locator("#app .language").click()
+                    expect(diary).to_contain_text("Rancho nasceu de um ovo do rancho")
                 page.locator('[data-petsub="album"]:visible').first.click()
                 album = page.locator('[data-petcol="mais"]')
                 expect(album).to_contain_text("Formas raras")
