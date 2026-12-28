@@ -247,7 +247,7 @@ def boss_the(spec: dict, cap: bool = False, before: str = "") -> str:
 
 EVENT_EVERY = {1: 12.0, 2: 8.0, 3: 6.0}  # o ataque de longe do chefão de evento, de quantos em quantos segundos, por fase
 EVENT_TEXT = {  # o que o chefão de evento faz na defesa do lugar dele, de longe
-    "divide": "joga gosmas no caminho", "sopro": "cospe fogo no bichinho mais forte do time (dois segundos sem bater)",
+    "divide": "joga gosmas no caminho", "sopro": "cospe fogo no bichinho mais perto (dois segundos sem bater), três vezes mais forte em quem não provoca",
     "tinta": "cobre o time de tinta (erram metade dos golpes)", "raiz": "cura os monstrinhos do caminho",
     "arrancada": "solta raios num bichinho do time (um segundo e meio sem bater)", "some": "apaga a luz (o time erra metade dos golpes)",
     "pisao": "faz o chão tremer (o time fica um segundo sem bater)"}

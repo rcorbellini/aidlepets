@@ -2,7 +2,8 @@
 
 A lore e a identidade dele, para quem for mexer no desenho, no texto ou na mecânica. O modelo destes arquivos está em
 `docs/bichinho-lore/README.md`, e a regra, na bíblia (`docs/bichinho-arte.md`, seção 1, "A identidade vem antes do
-desenho"). Chave no código: `grifo` (`petdefense.BOSSES["cidadela"]`, `PET_BOSS_ART.grifo`).
+desenho"). Chave no código: `grifo` (`petdefense.BOSSES["cidadela"]`, a pintura em `docs/cenas/chefes/grifo.png`,
+montada por `petchiefs.js`).
 
 ## O ponto inicial (o que ele já era)
 
@@ -64,8 +65,8 @@ espalhar o vento.
 
 | Da identidade | No desenho |
 |---|---|
-| o leão do portão | o corpo e as ancas de leão, castanho-dourado, as patas de trás com os dedos à mostra e a cauda comprida que termina num penacho |
-| a águia do céu | a cabeça e o peito de águia, em creme com sombra lilás, o bico dourado em gancho, o olho âmbar sob a sobrancelha pesada e as garras na frente |
+| o leão do portão | o corpo e as ancas de leão, castanho-dourado, as quatro patas de leão com as garras à mostra e a cauda comprida que termina num penacho |
+| a águia do céu | a cabeça e o peito de águia, em creme com sombra lilás, o bico dourado em gancho e o olho sob a sobrancelha pesada |
 | a tempestade nas asas | as asas de penas grandes no índigo da nuvem carregada, com a ponta clara das penas, o osso do braço na frente e as faíscas azul-claras que estalam entre as pontas; o penacho da cauda é do mesmo índigo |
 | o guardião orgulhoso | a postura alta: o pescoço erguido, a crista de penas varrida para trás |
 | o vento dele | as linhas de vento e as penas que ficam no caminho na arrancada e na rajada do evento |
@@ -89,3 +90,10 @@ espalhar o vento.
   arrancada com o vento e as penas, a rajada do evento e a queda em que fica a pluma. A cor (o corpo castanho-dourado,
   a cabeça creme e as asas índigo) é decisão de gosto, para o dono confirmar. As regras do desenho estão na bíblia
   (seção 2, "O Grifo da tempestade").
+- **26/12/2026:** a pintura, no mesmo modelo dos cenários e dos monstrinhos (o dono: "vamos fazer um trabalho com os chefes, eles foram
+  trabalhando algumas vezes mas não tão nesse novo modelo"). A identidade é a mesma, e o que mudou foi o jeito de
+  desenhar: cinco poses, as mesmas cinco com ele ferido e o que sobra dele. O leão dourado de cabeça e peito de águia
+  em creme, as asas índigo e o penacho da cauda da mesma cor. As quatro patas agora são de leão, com as garras à
+  mostra (antes, as da frente eram de águia): lê melhor no passo. No golpe, ele avança com a pata e o bico aberto;
+  bravo, o olho fica vermelho, e a faísca azul-clara vai de uma asa à outra, como quando ele se prepara; ferido, faltam penas nas asas; na queda fica a pluma sobre a nuvem. O baú dele é de
+  mármore da Cidadela, com as asas índigo na frente e as patas de leão nos pés.

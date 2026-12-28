@@ -170,7 +170,9 @@ def _fill(data: dict) -> int:
 
 
 def pending(con: sqlite3.Connection, user_id: int) -> dict:
-    """Os baús fechados de cada lugar, para a cena e o mapa: o caixote (quanto encheu e o brilho) e as arcas dos chefões."""
+    """Os baús fechados de cada lugar, para a cena e o mapa: o caixote (quanto encheu e o brilho) e as arcas dos chefões, com
+    o dono de cada uma (`boss`): cada chefão tem o baú dele, e "rainha", "reuniao" e "hora" são os da Rainha, da Reunião e da
+    Hora dos Chefes. O da Ruptura não tem dono."""
     out: dict = {}
     for r in con.execute("SELECT * FROM pet_chests WHERE user_id = ? AND opened IS NULL ORDER BY at", (user_id,)):
         data = json.loads(r["data"])
@@ -184,7 +186,7 @@ def pending(con: sqlite3.Connection, user_id: int) -> dict:
         elif r["kind"] == "defesa":
             here["defense"] = {"fill": _fill(data), "tier": _tier(con, user_id, data)}
         else:
-            here["bosses"].append({"kind": r["kind"], "tier": _tier(con, user_id, data)})
+            here["bosses"].append({"kind": r["kind"], "boss": data.get("boss"), "tier": _tier(con, user_id, data)})
     return out
 
 

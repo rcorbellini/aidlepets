@@ -490,7 +490,8 @@ guaraná. De 10 em 10 níveis vem o **chefão da defesa**, que dá item.
 - **O chefão no lugar:** enquanto um chefão luta lá, as levas param e voltam quando ele sai.
 - **Os marcos:** 2.000, 4.000 e 6.000 em cada lugar dão uma peça a resgatar.
 - **Os baús:** os prêmios da defesa e dos chefões já estão no bolso. Ao abrir vários baús de uma vez, você vê o que
-  veio em cada um. Os baús somem do chão depois de abertos.
+  veio em cada um. Os baús somem do chão depois de abertos. Cada chefão deixa um baú só dele: dá para ver de quem é antes de
+  abrir.
 
 ### O conjunto de cada lugar
 Todo item é de um **conjunto**. O que cai na defesa, no covil ou de um chefão num lugar (o da Trombeta e os da Reunião

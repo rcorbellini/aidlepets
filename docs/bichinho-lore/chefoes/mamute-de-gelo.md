@@ -2,7 +2,8 @@
 
 A lore e a identidade dele, para quem for mexer no desenho, no texto ou na mecânica. O modelo destes arquivos está em
 `docs/bichinho-lore/README.md`, e a regra, na bíblia (`docs/bichinho-arte.md`, seção 1, "A identidade vem antes do
-desenho"). Chave no código: `mamute` (`petdefense.BOSSES["geleira"]`, `PET_BOSS_ART.mamute`).
+desenho"). Chave no código: `mamute` (`petdefense.BOSSES["geleira"]`, a pintura em `docs/cenas/chefes/mamute.png`,
+montada por `petchiefs.js`).
 
 ## O ponto inicial (o que ele já era)
 
@@ -86,3 +87,9 @@ ainda dorme na Geleira, e um deles acorda.
 - **11/12/2026:** na luta solta, o pisão (que ele repartia com o Golem) virou as pontas de gelo, o golpe dele: o da
   frente atordoado e o pé de todos em volta no gelo. O Golem segue com o pisão, que racha a pedra; na defesa do caminho, o
   Mamute também segue com o pisão.
+- **26/12/2026:** a pintura, no mesmo modelo dos cenários e dos monstrinhos (o dono: "vamos fazer um trabalho com os chefes, eles foram
+  trabalhando algumas vezes mas não tão nesse novo modelo"). A identidade é a mesma, e o que mudou foi o jeito de
+  desenhar: cinco poses, as mesmas cinco com ele ferido e o que sobra dele. A corcova e a cabeça alta, o pelo escuro,
+  as presas longas e as placas de gelo azul nas costas. No golpe, ele abaixa a cabeça e crava a pata; bravo, o olho
+  fica vermelho; ferido, as placas racham e a presa quebra; na queda fica a presa no monte de neve. O baú dele é de
+  gelo, com o pelo e a neve na tampa e as presas dos lados.

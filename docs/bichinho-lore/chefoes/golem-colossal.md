@@ -2,7 +2,8 @@
 
 A lore e a identidade dele, para quem for mexer no desenho, no texto ou na mecânica. O modelo destes arquivos está em
 `docs/bichinho-lore/README.md`, e a regra, na bíblia (`docs/bichinho-arte.md`, seção 1, "A identidade vem antes do
-desenho"). Chave no código: `golem` (`petdefense.BOSSES["pedreira"]`, `PET_BOSS_ART.golem`).
+desenho"). Chave no código: `golem` (`petdefense.BOSSES["pedreira"]`, a pintura em `docs/cenas/chefes/golem.png`,
+montada por `petchiefs.js`).
 
 ## O ponto inicial (o que ele já era)
 
@@ -93,3 +94,10 @@ Gigante, no evento, ele fica no fundo da Pedreira e bate no chão de lá: o trem
   abre no ponto do acerto com o núcleo das runas aceso por dentro, as lascas de pedra pulam e caem, e em 0,6 s a pedra se
   junta de novo; o número do combo que atravessou sai na cor do núcleo, com a fendinha do lado. O golpe sozinho fica no
   tique cinza, sem fenda. As regras estão na bíblia (seção 8, "A casca do Golem na luta solta: só a rachadura entra").
+- **26/12/2026:** a pintura, no mesmo modelo dos cenários e dos monstrinhos (o dono: "vamos fazer um trabalho com os chefes, eles foram
+  trabalhando algumas vezes mas não tão nesse novo modelo"). A identidade é a mesma, e o que mudou foi o jeito de
+  desenhar: cinco poses, as mesmas cinco com ele ferido e o que sobra dele. Os blocos lavrados com o musgo em cima, a
+  runa verde-água no peito, a cabeça pequena entre os ombros e as braçadeiras de ferro. No golpe, os punhos descem
+  juntos; bravo, a runa e os olhos ficam laranja; ferido, os blocos racham e o núcleo aparece; na queda fica o monte
+  de pedra com o núcleo em cima. O baú dele é de pedra lavrada, com o ferro nos cantos, o musgo e a runa acesa na
+  frente.

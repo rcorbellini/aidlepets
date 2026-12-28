@@ -2,7 +2,8 @@
 
 A lore e a identidade dele, para quem for mexer no desenho, no texto ou na mecânica. O modelo destes arquivos está em
 `docs/bichinho-lore/README.md`, e a regra, na bíblia (`docs/bichinho-arte.md`, seção 1, "A identidade vem antes do
-desenho"). Chave no código: `dragao` (`petdefense.BOSSES["vulcao"]`, `PET_BOSS_ART.dragao`).
+desenho"). Chave no código: `dragao` (`petdefense.BOSSES["vulcao"]`, a pintura em `docs/cenas/chefes/dragao.png`,
+montada por `petchiefs.js`).
 
 ## O ponto inicial (o que ele já era)
 
@@ -12,7 +13,7 @@ desenho"). Chave no código: `dragao` (`petdefense.BOSSES["vulcao"]`, `PET_BOSS_
 | O lugar | o Vulcão, "quente: dá pimentas", com calor quase sempre. Os vizinhos são da cinza, do basalto e do magma: o Magmazinho, o Morcego-de-cinza, o Besouro-de-obsidiana, a Fumarola, o Cogumelo-de-cinza, a Cinzinha, a Lesma-de-magma, a Salamandra e o Tatu-de-basalto |
 | O elemento | brasa |
 | A regra | vida 13, armadura 0,25 e velocidade 4,2 (pesado e de casca, no meio do vale); a cada seis segundos, o sopro: cospe fogo no bichinho mais perto, que fica dois segundos sem bater. O fogo não o queima |
-| No evento | cospe fogo no bichinho mais forte do time, que fica dois segundos sem bater |
+| No evento | cospe fogo no bichinho mais perto, que fica dois segundos sem bater; sem Provocação, o fogo sai triplo |
 | A relíquia | o Coração do Dragão: o golpe sangra 15% e o efeito do elemento dura 20% mais |
 | O desenho | o dragão vermelho-alaranjado, de lado, com a barriga creme, os chifres claros, as asas em triângulo que batem, o rabo de bolinhas com uma chama na ponta e o jato de fogo num triângulo laranja. As três fases eram iguais (só o olho ficava branco) |
 
@@ -52,8 +53,8 @@ Caindo, o fogo apaga. O corpo esfria, fica cinza e desmorona, e no monte de cinz
 pedaço do coração dele. Quem o derruba no covil leva essa brasa, o Coração do Dragão, que faz o golpe de quem a carrega
 queimar por mais tempo. O resto do coração fica no Vulcão, e é dele que o dragão acende de novo.
 
-Gigante, no evento, ele sobe inteiro da cratera, no fundo do lugar, e cospe o fogo de lá no bichinho mais forte do
-time: o dragão velho sabe quem é a ameaça.
+Gigante, no evento, ele sobe inteiro da cratera, no fundo do lugar, e cospe o fogo de lá em quem está mais
+perto: ele não corre atrás de ninguém.
 
 ## A regra contada pela lore
 
@@ -62,7 +63,7 @@ time: o dragão velho sabe quem é a ameaça.
 | a armadura (0,25) | a casca de carvão segura parte do golpe | a casca escura e grossa, com as placas nas costas como lava que esfriou |
 | o fogo não o queima | o fogo é ele | o fogo mora dentro dele: nas rachaduras, na barriga, no coração e na boca |
 | o sopro no bichinho mais perto, dois segundos sem bater | ele puxa o ar e sopra o fogo de dentro | a puxada (o peito acende e as brasas entram na boca), o jato e as chamas no bichinho |
-| no evento, o sopro no mais forte | o dragão velho sabe quem é a ameaça | a bola de fogo sai da boca dele, no fundo, e cai no bichinho |
+| no evento, o sopro no mais perto | ele espera chegar perto e sopra | a bola de fogo sai da boca dele, no fundo, e cai no bichinho |
 | na luta solta (o evento, o covil, a Reunião e a Rainha), a cada 8 s o sopro no mais perto: sem Provocação, o fogo sai triplo (`BOSS_TUNE["dragao"]["bare"]`); com ela, normal (11/12/2026: "pede o tanque") | ele não corre atrás de ninguém: espera chegar perto e sopra. Quem chega sem provocar leva o fogo de dentro inteiro; o tanque que provoca o apara | o fogo triplo: a puxada de mais longe, a bola maior com o miolo branco, o clarão e as brasas maiores, cinco chamas, o número dourado e o bichinho chamuscado por 3,5 s (as chamas no corpo enquanto não bate, a fuligem, as fagulhas e a fumaça). O segurado: a bola estoura no escudo do tanque (o arco de luz do lado do fogo), as brasas desviam para o lado do dragão e o fogo não pega no corpo. A linha: "Fogo triplo em Gota: chegou perto sem provocar." ou "Tufo provocou e segurou o fogo do Dragão." |
 | as fases (dois terços e um terço da vida, `petBossPhase`) | cada golpe racha a casca | furioso, as rachaduras abertas e acesas e o olho branco; ferido, a casca caindo, as asas furadas e o fogo escapando |
 | volta a cada dez níveis | a brasa acende de novo do coração que fica | — |
@@ -101,3 +102,10 @@ time: o dragão velho sabe quem é a ameaça.
 - **11/12/2026:** o fogo triplo na luta solta. A regra (`petreunion`, o sopro no mais perto, triplo em quem não provoca)
   ganhou o desenho e a linha: o fogo triplo maior e mais quente, e o tanque que segura com o escudo. A reprise traz
   `breaths` (bíblia, seção 8, "O fogo triplo do Dragão na luta solta").
+- **26/12/2026:** a pintura, no mesmo modelo dos cenários e dos monstrinhos (o dono: "vamos fazer um trabalho com os chefes, eles foram
+  trabalhando algumas vezes mas não tão nesse novo modelo"). A identidade é a mesma, e o que mudou foi o jeito de
+  desenhar: cinco poses, as mesmas cinco com ele ferido e o que sobra dele. A casca é carvão vermelho-escuro com a
+  cinza assentada em cima, as rachaduras e o coração acesos no peito, e os chifres de obsidiana. No golpe, ele estica
+  o pescoço com o fogo na boca; ferido, as asas têm furos e a casca cai; na queda ficam os chifres e o coração aceso
+  na cinza. A fúria é a mesma pintura com o olho branco e as rachaduras mais quentes. O baú dele é de basalto rachado
+  em brasa, com os chifres nos cantos e o coração aceso na frente.

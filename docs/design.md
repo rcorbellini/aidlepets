@@ -1038,7 +1038,7 @@ aqui fica a história de cada tela.
   vulto dele (`PET_MAP_FOG`), e o pino dele leva o cadeado e "nível 30" (`.petpin.locked`); o aberto e ainda não visitado leva um "!"
   dourado (`.petpinnew`). O cartão do lugar diz o que tem lá (os monstrinhos e o chefão), "Abre no nível 30: Rale está
   no 22 (faltam 8 níveis)" e o botão apagado **Abre no nível 30**. Cada lugar tem a cena dele (`docs/cenas-modulares.md`), os dez
-  monstrinhos (`docs/cenas/monstros/fronteira.png`) e os cinco chefões (`PET_BOSS_ART`).
+  monstrinhos (`docs/cenas/monstros/fronteira.png`) e os cinco chefões (`docs/cenas/chefes/`).
 - **O mapa repintado** (25/12/2026, o dono: "precisa da uma geral no mapa do jogo"). Os nomes ficam embaixo do marco de cada lugar, no
   chão em que quem está lá pisa, e nenhum encosta no outro em 320 px. O cartão do lugar mostra um canto da pintura dele, e o da
   expedição, o canto do destino e o do guardião. O desenho do tempo fica ao lado do nome, nunca em cima.

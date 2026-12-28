@@ -110,8 +110,8 @@ O que olhar:
 ## A origem da pintura
 
 Está em [docs/cenas/README.md](cenas/README.md#os-monstrinhos-das-fases): o modelo, a licença, as referências e o que foi retocado. Nenhum
-desenho de outro jogo entra no gerador nem no repositório. O chefão é outra história: ele se desenha por outro caminho e passa pelo
-agente `bichinho-chefoes`.
+desenho de outro jogo entra no gerador nem no repositório. O chefão tem o caminho dele, em
+[Chefões: da ideia ao jogo](chefoes-producao.md).
 
 ## O relógio
 

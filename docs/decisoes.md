@@ -3545,7 +3545,7 @@ monstro, pode fazer assets separado, hoje também me incomodam que eles não ata
   em quem apanha. Quem tira vida sai do caminho, salta no bichinho no segundo do dano e volta.
 - **O que não muda:** a vida, o passo, a defesa e o dano. O servidor já mandava cada mordida na reprise, e a página passou a mostrá-la.
   Na conta, o monstrinho continua no mesmo ponto do caminho.
-- **O que ficou de fora:** os chefões. Cada um tem o golpe desenhado dele e passa pelo agente `bichinho-chefoes`.
+- **O que ficou de fora:** os chefões, que vieram logo depois (a seção seguinte).
 - **A arte antiga saiu do código** (os corpos por tipo, as peças por lugar e as versões próprias da Gosma, do Morcego e do Besouro). O que
   ela era e o que se aprendeu está na bíblia (seção 2) e na lore.
 
@@ -3558,3 +3558,23 @@ e nunca entra no ciclo comum anterior. O intervalo entre ciclos e a pontuação 
 
 Com mais de seis no começo, a posição inicial de cada lutador é sorteada na borda da arena. Só contam os que
 começaram juntos, para que a chegada de outro não mude a parte da luta que já passou.
+
+## Os chefões pintados, um baú para cada um e a Rainha sem braços (26/12/2026, pedido do dono)
+
+O dono: "vamos fazer um trabalho com os chefes, eles foram trabalhando algumas vezes mas não tão nesse novo modelo [...] os chefões podem
+ter seus próprios baús hoje todos tem um baú especial mas ele é genérico e principalmente a rainha ela não tem nem perto do nível de
+qualidade que precisamos ela é a peça central do jogo". Espera o aval dele no PR.
+
+- **O que muda:** os doze chefões, a Rainha das Doze e os baús foram pintados no tom dos cenários e dos monstrinhos. Cada chefão tem cinco
+  poses, as mesmas cinco com ele ferido, a queda do jeito dele e a relíquia no que sobrou.
+- **O que não muda:** quem cada um é (a lore), a vida, o dano, o alcance, os momentos e o prêmio do baú. Nenhum número do jogo mudou.
+- **Um baú por dono:** 16, um por chefão mais o da Rainha, o da Reunião, o da Hora dos Chefes e o da Grande Ruptura. O selo de cera
+  continua sendo o do evento, e a medalha de ouro, o do covil.
+- **A Rainha não tem braços** (o dono, vendo o primeiro desenho: "Tô achando estranho esses braços musculosos na rainha, não fica melhor
+  sem eles? Ela já tem monte de cabeça"). A garra, que é uma das relíquias dela, foi para a ponta da cauda.
+- **O pescoço vira a cabeça aos poucos** (o dono: "tem detalhes no pescoço da cor da cabeça que faz ela não ficar tão deslocada no
+  contexto, algo que vai adaptando a forma inicial a forma da cabeça"). Saiu a gola de ouro. A referência que ele deu foi a Tiamat: ficou
+  a ideia da passagem, e o desenho é só nosso.
+- **A pintura e a origem** são as mesmas dos cenários (`docs/cenas/README.md`), e a fábrica continua de fora.
+- **A arte antiga saiu do código:** os corpos por código dos doze, a Rainha, a arca genérica e as funções de queda de cada um, umas três mil
+  linhas do `app.js`. O que se aprendeu com ela está na bíblia ("O que ficou para trás nos chefões").

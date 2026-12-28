@@ -11,7 +11,7 @@ respeitar os objetos e interações, pra continuar existindo, não pode ser uma 
 da fronteira, as 40 bancas, as miniaturas e as 29 salas da expedição estão pintados e esperam o aval dele no PR
 ([antes e agora](revisao-cenarios/README.md)).
 
-- **A fábrica não entra nos cenários nem nos monstrinhos.** O dono (25/12/2026): "A fábrica é inútil não olhe pra ela". Nada de Asset Factory, dos guias
+- **A fábrica não entra nos cenários, nos monstrinhos nem nos chefões.** O dono (25/12/2026): "A fábrica é inútil não olhe pra ela". Nada de Asset Factory, dos guias
   dela nem do exportador. O que vale é [este caminho](cenas-modulares.md), que termina sem placa de vídeo.
 - **O lugar é feito de peças.** A pintura se reparte no que tem frente e fundo, no que se mexe e no que se usa, com as rotas e os
   nascimentos em [camadas invisíveis](cenas-modulares.md#as-camadas-invisíveis).
@@ -30,7 +30,8 @@ da fronteira, as 40 bancas, as miniaturas e as 29 salas da expedição estão pi
   desenho antigo no meio dos novos parece erro. Pintou uma coisa, olhe o que está em volta dela.
 - **O pixel é um só.** A arte tem dois pixels por unidade da cena, e a tela mostra um número inteiro de vezes. No computador a
   expedição aparece em 4 vezes, porque em 3 cada pixel da pintura ficaria com largura quebrada.
-- **Os monstrinhos das fases seguem o mesmo tom** (25/12/2026), na mesma grade de pixel: seção 2, "Os monstrinhos das fases".
+- **Os monstrinhos das fases e os chefões seguem o mesmo tom** (25 e 26/12/2026), na mesma grade de pixel: seção 2, "Os
+  monstrinhos das fases" e "Os chefões são pinturas".
 
 As capturas dos dois jogos serviram para estudar cor, luz e altura. Nenhuma entrou no gerador nem neste repositório. Fontes:
 [Eastward no Steam](https://store.steampowered.com/app/977880/Eastward/) e
@@ -123,7 +124,7 @@ marcada como **proposta**.
     a 1,6 vezes a massa do épico da mesma fase; todos trazem o emblema, e nenhum quadro encosta na beira. Contra os moldes
     do comum ele cai menos (a forma muda o contorno de propósito), então a conferência de que cada um ainda é do tipo
     dele (o quadrúpede de quatro, a ave de bico e asa) é de olho, na folha das fases.
-- **A luz:** vem de cima e da esquerda, sempre (`petart.LIGHT_DIR`, `petSculpt`). A sombra fica embaixo e à
+- **A luz:** vem de cima e da esquerda, sempre (`petart.LIGHT_DIR`). A sombra fica embaixo e à
   direita. Peça com a luz do outro lado é defeito.
 - **A cor puxa o tom (hue shifting):** na sombra, a cor gira para o azul ou o roxo, e na luz para o amarelo ou o quente
   (`petart._toward`, `PET_MOB_RAMPS`). Rampa que só escurece e clareia (do preto ao branco) é defeito.
@@ -190,8 +191,9 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
 | Monstrinho | célula de 128×88 px da pintura. Na cena, de 16 a 30 unidades de largura e de 14 a 25 de altura; as crias, de 11 a 16 de largura | (64, 74) da célula | `docs/cenas/monstros/<lugar>.png`, `petMobs` |
 | Monstrinho gigante | célula de 168×116 px: o mesmo desenho, reduzido 1,3 vez maior a partir da pintura grande | (84, 98) da célula | `docs/cenas/monstros/<lugar>-gigante.png` |
 | Peça do golpe (as 13, a fumaça e a chama) | célula de 72×64 px, em quatro quadros | o meio, em (36, 32) | `docs/cenas/monstros/golpes.png`, `petMobs.piece` |
-| Chefão | 56×40 vezes `z` | embaixo, no meio | `PET_BOSS_ART`, `petBossCv`. Na luta, 1,3 vez maior (`PET_BOSS_GROW`, 10/12/2026): no caminho da defesa `z` 1,3 (`PET_TRACK_Z`; a barra de vida a 43 px do pé, 2 acima da cabeça da Ave-trovão, que tem 41), na luta solta 1,43 em pé e 1,365 na cena baixa do celular (1,5 na do computador, com o campo começando em 48: com 1,625 a Ave e a Rainha passavam do alto). As quedas (`pet*Fall`) recebem o `z` de quem cai. O retrato, o pino e o cartão não mudam |
-| A Rainha das Doze | 68×33 vezes `z` (o desenho tem 52×33) | embaixo, 5 unidades atrás do meio | `petQueen`, `petQueenCv` (na luta solta, o `z` dos filhos, 1,1 × 1,3 desde 10/12/2026: uns 78 a 90 px de caixa, contra 68 do Devorador) |
+| Chefão | de 64 a 83 unidades de largura e de 55 a 76 de altura, na luta. A célula muda de um para outro. No caminho da defesa, no pino e nas listas, o retrato pintado | o `pe` da receita | `docs/cenas/chefes/<chave>.png`, `petChiefs.body`, `petChiefs.img` |
+| A Rainha das Doze | uns 118 × 102 unidades, com a roda e os pescoços | o meio da enroscada | `docs/cenas/chefes/rainha/`, `petChiefs.queen`, `petQueenCv`. A barra, o meio e quem ela empurra usam o corpo sem os pescoços (`PET_QUEEN_BODY`) |
+| Baú de chefão | até 36 unidades de largura | o pé da receita | `docs/cenas/chefes/baus.png`, `petChiefs.chest` |
 | Peça do cenário | dois pixels da pintura por unidade | o `foot` da receita | `docs/cenas/<lugar>/`, `petScenery` |
 | Moita do esconde-esconde | 64×48 px da pintura (32×24 unidades) | (32, 46) | `docs/cenas/moitas.png`, `petScenery.bush` |
 | Banca da Feira | célula de 132×128 px da pintura por nível: a banca cresce de uns 60 para uns 100 px de largura | (66, 114) | `petStalls` (`petstalls.js`), `docs/cenas/bancas/` |
@@ -380,208 +382,91 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
   - **Nada cobre a boca.** O tufo de pelo no peito do Morcego virou uma grade de dentes.
   - **O pelo se lê pela beira serrilhada.** Pontinhos espalhados no corpo viram ruído.
   - **Uma densidade só na cena.** O monstrinho com menos pixels que o bichinho ao lado parece de outro jogo.
-- **Os chefões** (`PET_BOSS_ART`) são uma silhueta grande e única por lugar, com fases (ferido, furioso) que mudam os
-  olhos e a pose, e o clarão branco do golpe (`petBossCv` com `flash`). O modelo para os outros é a Gosmatriz (abaixo):
-  a fase se lê na silhueta, a mecânica está desenhada no corpo e a habilidade tem a cena dela, com os três tempos.
-- **A Gosmatriz, o chefão da Praça** (19/11/2026; o dono: "escolha um chefe e trabalhe no visual até ficar o que você
-  considera impecável, trabalhe não só a arte mas trabalhe o que for necessário"). Antes era o Rei Gosma: a gosma verde
-  de coroa de ouro com o rubi, que copiava o rei das gosmas de jogos famosos, sempre verde embora o elemento dele seja
-  sorteado em cada vez, e com a divisão num anel de oito pixels. Aprovada pelo dono no mesmo dia ("gostei bastante do
-  trabalho vamos dar ele com ok"), com a ressalva de que o redesenho trocou a identidade (o rei virou a mãe) em vez de
-  só trocar a coroa: foi daí que saiu a regra da identidade (seção 1). A lore dela está em
-  `docs/bichinho-lore/chefoes/gosmatriz.md`. As regras dela:
+- **Os chefões são pinturas** (26/12/2026, esperam o aval do dono no PR). O dono: "eles foram trabalhando algumas vezes mas não tão
+  nesse novo modelo", "os chefões podem ter seus próprios baús hoje todos tem um baú especial mas ele é genérico" e
+  "principalmente a rainha ela não tem nem perto do nível de qualidade que precisamos ela é a peça central do jogo". Cada um dos
+  doze é uma folha pintada, no tom e na grade dos lugares (dois pixels por unidade). O caminho, do pedido ao jogo, está em
+  [Chefões: da ideia ao jogo](chefoes-producao.md). Quem desenha na página é o `petChiefs` (`petchiefs.js`). As regras:
+  - **O desenho mudou, o bicho não.** A identidade, as âncoras e a relíquia são as da lore (`docs/bichinho-lore/chefoes/`). Mudar
+    uma âncora é decisão do dono, com a proposta antes do desenho.
+  - **Grande de verdade.** O corpo tem de 64 a 83 unidades de largura e de 55 a 76 de altura. O bichinho adulto tem umas 20. Do
+    tamanho de antes (39 a 69 de largura), o chefão lia como mais um monstrinho.
+  - **O golpe está no corpo.** Preparando, ele recua com a arma à vista. Atacando, ele estica. Cansado, ele está no chão, de olho
+    quase fechado: é a hora de bater. As três têm silhuetas diferentes em preto.
+  - **A fase se reconhece sem ler nada.** Furioso, é a mesma pintura com o olho e a luz de dentro em outra cor, e ele solta mais
+    pedaços. Ferido, é outra folha: a peça que faz dele quem é está quebrada.
+  - **Ferido não sangra.** O estrago é na matéria dele: a pena que falta, a casca rachada, a lama, a luz que escapa. O vermelho
+    perto da ferida vira sangue na leitura, mesmo quando a ideia era brasa ou ferrugem. O vermelho fica no olho e na boca.
+  - **O que muda no ferido muda nas cinco poses.** A bolsa estourada da Gosmatriz só existia na pose parada, e andando ela enchia e
+    esvaziava. A cor também: a pose que foge da cor da parada pisca a cada passo.
+  - **O que se mexe por cima é código, no pixel da pintura** (`petChiefs.live`): a luz que pulsa, o raio entre duas pontas, a pena, a
+    bolha. Ande em meia unidade, com `petChiefs.dot` e `petChiefs.ball`. O bloco de uma unidade fica com o dobro do tamanho.
+  - **Só a Gosmatriz veste o elemento do lugar.** A cor dos outros é âncora. O elemento deles aparece na luz e no golpe.
+  - **O acerto clareia, e não apaga.** O clarão vai a 45% por cima da pintura. Branco puro, num corpo deste tamanho, ofuscava a cena.
+  - **Quem está atrás do corpo aparece em vulto** (`petGhost`), com a beira clara. O do seu bichinho é dourado.
+  - **O baú é da matéria do dono** (seção 6, "Os baús"). Reconhece-se fechado, no pino do mapa.
+
+  Os doze de relance:
+
+  | Chefão | O que se lê primeiro | Furioso | Ferido | O que anda nele | Como cai e o que fica |
+  |---|---|---|---|---|---|
+  | **A Gosmatriz** (Praça) | a gota pesada e perolada, com as crias em duas bolsas nas costas e a pálpebra caída | os olhos vermelhos e a bolsa de baixo aberta e vazia | as duas bolsas abertas e a geleia escorrendo | ferida, a geleia que pinga | cede e vira a poça, com a pérola em cima |
+  | **A Ave-trovão Gigante** (Pico) | a rapina azul de asas abertas, com o raio nas pontas das penas e na crista | o raio e o olho quase brancos | as penas que faltam nas duas asas | o raio que estala da crista à ponta da asa; ferida, a pena que cai | se desfaz em penas e deixa um monte delas, com uma azul e dourada em pé |
+  | **O Dragão de Brasa** (Vulcão) | o quadrúpede de carvão vermelho, com os chifres pretos e o coração aceso no peito | a casca mais quente e o coração branco | as asas furadas, com a beira enrolada | a luz do coração, a fumaça da narina, as brasas | se desfaz em cinza e deixa as pedras, com os dois chifres e a chama |
+  | **O Kraken** (Praia) | o polvo roxo na poça do próprio mar, com o olho dourado de pupila deitada e as cracas | o corpo vermelho-escuro | desbotado, cheio de costuras, com a pálpebra a meio | as bolhas da poça; ferido, a tinta do sifão | solta a nuvem de tinta, afunda dentro dela, e fica a ponta de um braço |
+  | **O Golem Colossal** (Pedreira) | os blocos de pedra com o ombro enorme, as braçadeiras de ferro e a runa verde-água | a runa e os olhos laranja | a pedra rachada e o núcleo à vista no lugar da runa | a luz do núcleo; furioso, a poeira dos ombros | cede num monte de blocos, com uma braçadeira e o núcleo redondo |
+  | **A Sombra Faminta** (Gruta) | a onda de escuro com um fio lilás no alto, os olhos de tamanhos diferentes e a mão no chão | os olhos vermelhos | os rasgos com luz lilás | os fiapos; ferida, a luz que foge pelos rasgos | se desfaz, e fica o véu roxo de beira lilás |
+  | **O Ent Ancião** (Bosque) | o velho curvado, com a copa de corcunda e a bengala de galho | os olhos de âmbar aceso | a copa de outono, a bengala lascada e a seiva na casca | a folha que cai, verde ou amarela | cede, e fica o toco com musgo e o broto |
+  | **O Mamute de gelo** (Geleira) | a corcova, as presas longas e as placas de gelo nas costas | o olho vermelho | as placas caídas, os cacos no pelo e a presa quebrada | o vapor da tromba e os flocos | cede no monte de neve, com os cacos e a presa em pé |
+  | **O Escorpião-rei** (Dunas) | o rabo maior que o corpo, com a bolsa verde de veneno, e a coroa de ouro | os olhos vermelhos | as rachaduras verdes e o veneno pingando | a luz da bolsa; furioso, a gota do ferrão | afunda na areia, e ficam o ferrão em pé e a coroa meio enterrada |
+  | **O Grifo da tempestade** (Cidadela) | o leão dourado de cabeça creme e asas índigo | o olho vermelho | a asa rasgada, o tufo caído e os cortes no pelo | na carga e na fúria, a faísca azul-clara de uma asa à outra; ferido, a pena | se desfaz, e fica a pluma índigo numa nuvenzinha |
+  | **O Devorador do abismo** (Abismo) | a boca enorme, as placas azul-ardósia e a lanterna de âmbar na haste | o olho vermelho e a lanterna laranja | as rachaduras na casca e na mandíbula | a luz da lanterna: apaga quando ele some, e ninguém o acerta; cansado, só fraqueja, porque é a hora de bater | afunda, e fica a mandíbula de osso com a brasa pendurada |
+  | **O Sapo-rei** (Pântano) | o sapo verde de papada rosa, com a coroa de folhas | os olhos e a papada vermelhos | as folhas secas e a lama no corpo todo | a lama que pinga da boca | afunda, e ficam a língua e a coroa de folhas na lama |
+
+  O que a página desenha em volta deles, e continua valendo:
+
+  | Chefão | Os efeitos |
+  |---|---|
+  | A Gosmatriz | a divisão: o grito, a bolsa que estoura e as crias voando em arco até onde nascem. Na luta solta, as bolsas têm três estados: cheias, enchendo (a grande primeiro) e abertas, escuras e vazias, que é a hora de bater (`sac`, seção 8). O nome leva o artigo dela (`petdefense.boss_the`), como o da Sombra e o da Ave-trovão |
+  | A Ave-trovão | a arrancada deixa os rastros dela e o raio no caminho (`petAveDash`), e o raio do evento sai da crista (`petAveStrike`) |
+  | O Dragão | o jato da boca (`petDragaoBreath`), a bola de fogo em arco (`petDragaoFireball`) e, na luta solta, o fogo triplo (seção 8). No evento ele olha para a esquerda (`PET_EVENT_DIR`), porque a tocha do Vulcão ficava na frente da cabeça |
+  | O Kraken | a tinta em arco, do sifão (`petKrakenInk`). Quem a tinta grossa pega fica preso pelo braço dele enquanto ela dura: a poça no chão (`PET_INK_POOL`), o braço que dá a volta no tornozelo (`petKrakenArm`, `petKrakenBack`, `PET_GRAB`) e a cor do humor dele (`petKrakenMood`), na ordem da cena por `petKrakenGrab`. O empurrão da onda (`petWaveKick`, `petKrakenCoil`) saiu da regra em 08/12/2026 e só desenha se o `push` voltar |
+  | O Golem | o chão que racha em ziguezague do punho até cada um, com a poeira e as pedrinhas (`petGolemStomp`) |
+  | A Sombra | o sumir na própria poça (`petSombraSunk`), a mão que sobe do chão e leva quem caiu (`petSombraCome`, `petSombraComeAt`), a respiração que puxa os brilhos (`petSombraBreath`), o escuro na cena (`petSombraDark`) e a faixa nos olhos de quem ficou cego (`petSombraBlind`) |
+  | O Ent | a bengala crava e a seiva de âmbar corre até cada monstrinho, que sara (`petEntRaiz`). Verde, ela sumia na grama. "Ent" é a palavra de Tolkien para as árvores que andam. O nome é âncora, e o desenho foge do ent dos filmes |
+  | O Mamute | as pontas de gelo que estouram do chão, uma atrás da outra (`petMamuteShards`, `petMamuteGelo`). É outro pisão que o do Golem |
+  | O Escorpião-rei | o veneno em arco, que espirra em mancha, e não em cruz, porque a cruz é a cura (`petEscorpiaoSpit`), e as bolhas de quem foi picado (`petEscorpiaoVenom`) |
+  | O Grifo | a arrancada de vento (`petGrifoDash`) e as fitas de vento do evento, que viram redemoinho em volta do bichinho (`petGrifoGust`). O raio amarelo é da Ave-trovão; as faíscas dele são claras |
+  | O Devorador | o sumir de lanterna apagada (`petDevoradorHide`), os dentes que sobem do chão em volta de quem caiu (`petDevoradorCome`) e a boca que fecha sobre a cena inteira (`petDevoradorJaws`, `petDevoradorDark`, `petDevoradorBreath`). A Sombra leva com a mão; ele fecha a boca. O dono, sobre esse poder: "era legal e bem único dele, não gosto da ideia de remover". A haste com a luz veio do pescador-abissal de verdade ([Smithsonian](https://ocean.si.edu/ocean-life/fish/meet-tiny-bacteria-give-anglerfishes-their-spooky-glow)); o âmbar é decisão de gosto |
+
+- **O que ficou para trás nos chefões** (para ninguém refazer). Até 25/12/2026, cada um era um desenho em código de 56 × 40, feito
+  entre 19 e 23/11/2026. A história de cada um está na lore dele. O que se aprendeu continua valendo:
+  - **Nada que lembre o chefão de outro jogo.** O Rei Gosma copiava o rei das gosmas, o Dragão tinha a chama na ponta do rabo, a
+    Sombra era a bola roxa de sorriso largo, e o Ent, a árvore de graveto com bolas na ponta. Todos saíram.
+  - **Redesenhar não é trocar o bicho.** A Gosmatriz foi aprovada ("gostei bastante do trabalho vamos dar ele com ok"), com a
+    ressalva de que o rei virou mãe. Foi daí que saiu a regra da identidade (seção 1).
+  - **A cor do chefão não é a do chão.** O Escorpião dourado sumia na areia, o Mamute branco, na neve, e o Dragão laranja, na lava.
+  - **Poucos dentes grandes.** Muitos dentes de um ou dois pixels viram um pente.
+
+- **A Rainha das Doze, a mãe dos chefões** (a ideia é de 23/11/2026: "uma arte única, pra cada uma das formas dele", "tipo uma
+  quimera com partes de vários chefões"; a pintura, de 26/12/2026). É a peça central do jogo e o desenho mais trabalhado dele. A lore
+  está em `docs/bichinho-lore/chefoes/rainha-das-doze.md`, com a tabela "De onde sai cada parte do desenho". As regras dela:
+
   | O quê | Como |
   |---|---|
-  | A ideia | a gosma-mãe: as crias moram em duas bolsas translúcidas nas costas. O nome junta gosma e matriz (a mãe, e a Praça da Matriz das cidades do interior). A chave continua `reigosma`, porque o servidor, os fragmentos e a relíquia (a Geleia da Gosmatriz) usam ela |
-  | A silhueta | a gota pesada que cede embaixo (o bojo a um quinto da altura e a base que recolhe), o alto redondo que vai para a frente (em três quartos, virada para onde anda) e as duas bolsas nas costas. Nada de coroa, ponta ou chifre |
-  | As fases | são a mesma conta da divisão (`petBossPhase`: dois terços e um terço da vida). A bolsa de trás estoura na primeira, e a de cima, que se vê melhor, na segunda; ela encolhe (90% e 82%) e cede, e onde a bolsa estava fica a pele rasgada. A silhueta conta quantas divisões faltam |
-  | O rosto | na calma, a pálpebra pesada e o sorriso de canto (a mãe que não se impressiona); na brava, a pálpebra na diagonal, os olhos vermelhos e os dentes; na ferida, o olho fechado de dor e a gota de suor; e o grito na pose de ataque, quando ela se divide ou arremessa. No tamanho pequeno (a defesa, `z` abaixo de 1,4), o rosto e as crias são desenhados à mão (`PET_GOSMA_FACE`), e a miniatura tem o rosto mínimo |
-  | A cor | a do elemento sorteado, em sete tons mais a luz que atravessa (`PET_GOSMA_RAMPS`, com o tom girando: a sombra para o frio, a luz para o quente). Sem elemento (o evento, o covil e as listas), ela é perolada, que não é a cor de elemento nenhum |
-  | A gelatina | a forma sai de uma conta (`petGosmatriz`: a cúpula e as esferas das bolsas), e a luz de cada pixel vem da inclinação dela (de cima, da esquerda e de frente), então ela sai igual em qualquer tamanho. A luz que atravessa clareia o fundo por dentro e acende a borda de baixo e da frente; o reflexo é um risco branco; o contorno é seletivo, nunca preto. As crias aparecem escuras através da bolsa clara, e o brilho da bolsa fica longe delas |
-  | As cenas | a divisão: o grito, a bolsa que estoura (o clarão, o anel e os pingos) e as três crias voando em arco até onde as gosmas nascem. No evento, ela cospe duas por cima da cabeça até a entrada. A cria pousa achatada e se levanta da poça, recortada no chão, sem esticar o pixel (o `sink` de `petMobs.draw`). No evento, a bolsa estoura quando a fase muda na frente de quem olha, e ferida ela pinga. A queda: o clarão do corpo, ela afundando na poça, os pingos e a poça que seca (`petGosmaFall`). Com "reduzir movimento", nada disso anda: as gosmas aparecem direto e a queda fica na poça |
-  | As medidas | na defesa, de 31 a 39 px de largura e de 18 a 32 de altura, com 4 px de folga até a barra de vida. Na miniatura, `z` 0,56 (os outros chefões usam 0,62), porque as bolsas a deixam mais larga para trás. Nenhum quadro encosta na beira |
-  | As bolsas na luta solta | desde 08/12/2026 (proposta), três estados (`o.sac`, o último parâmetro de `petBossCv`, que entra na chave da tela): cheias (2, o desenho de sempre, com a cria de olhos dentro), enchendo (1: 94% do raio, sem olhos, só o caroço escuro da cria nova no lugar onde ela aparece) e murchas (0: 86% do raio, caídas um pouco, a pele escura e opaca nos tons 2 e 3 da rampa, a dobra escura e sem o brilho). A silhueta das bolsas fica (é a âncora dela): murcha só cede, não some, para não confundir com a bolsa que estoura na fase. Fora da luta solta, sempre cheias. A regra de quando cada uma vale está na seção 8, "A ninhada que guarda a Gosmatriz na luta solta" |
-  | O nome | leva o artigo dele (`BOSSES.art`, `petdefense.boss_the`): a Gosmatriz, a Sombra Faminta e a Ave-trovão são "a", e as frases do covil e do evento seguem ("A Gosmatriz caiu", "furiosa", "nela") |
-- **A Ave-trovão Gigante, a chefona do Pico** (19/11/2026; o dono: "vamos trabalhar no próximo chefe, escolhe um e
-  atua"). Escolhida pelo que o dono mais vê: a defesa dele no Pico passa do nível 1.300 (uns 130 encontros com ela) e o
-  covil dela é o mais lutado. A primeira feita pela regra da identidade (seção 1): o ponto inicial, a identidade e a lore
-  estão em `docs/bichinho-lore/chefoes/ave-trovao.md`, escritos antes do primeiro rascunho, e o nome, o azul, o raio
-  amarelo, a crista, o voo e as habilidades ficaram. Antes, ela era uma bola de frente com duas asas em triângulo, um ovo
-  amarelo na barriga e riscos amarelos soltos em volta das asas, e as três fases eram quase iguais. As regras dela:
-  | O quê | Como |
-  |---|---|
-  | A silhueta | a ave de rapina em voo, em três quartos e virada para onde voa: a envergadura maior que a de qualquer chefão, as asas em V separadas (a de lá à frente e mais escura) e as penas da ponta abertas como dedos |
-  | O raio | só nas pontas das penas grandes, mergulhadas em amarelo (as da asa de lá, menores e mais apagadas), e na crista, um raio deitado para trás. Um detalhe forte em vez dos riscos soltos |
-  | As poses | as asas para cima e planando (os dois quadros do voo), o mergulho da arrancada na defesa e, no evento (tamanho grande), a carga do raio. As asas e a cauda são polígonos por pose (`PET_AVE_POSE`), crescidos e girados em volta do ombro, e o corpo e a cabeça têm a luz pela inclinação, como a Gosmatriz |
-  | As fases | furiosa, o olho branco, o bico aberto no grito e o raio estalando entre as asas e a crista; ferida, a pena que falta na asa, a crista caída, o raio apagado, o voo mais baixo e a pena que cai de tempos em tempos (`petAveLive`, por cima da tela guardada) |
-  | As cenas | a arrancada (um salto de 45 px em 0,1 s, menos que um quadro) vira os rastros dela ao longo do salto e o raio no caminho (`petAveDash`; o Grifo tem a dele, `petGrifoDash`, com o vento); o raio do evento sai da crista dela, e não do alto da tela (`petAveStrike`, pelo `petAvePoint`); na queda, o clarão, ela despenca batendo as asas e as penas se espalham na neve, uma delas de ouro, a pena da relíquia (`petAveFall`) |
-  | As medidas | na defesa, até 31 px acima do pé, com folga até a barra de vida; no evento ela voa alto, no fundo, e só a ponta das asas encosta nas pílulas do topo na batida para cima (voar mais baixo cobria o meio do campo). Na miniatura, `z` 0,55 e o modo mínimo: planando, sem a asa de lá e sem os contornos de dentro, com a crista, o olho e o bico desenhados à mão |
-- **O Dragão de Brasa, o chefão do Vulcão** (19/11/2026; o dono: "Faz o do vulcão agora"). O segundo lugar que o dono
-  mais joga (a defesa dele no Vulcão passa do nível 500) e o covil dele é o melhor do dono (grau 6). A lore está em
-  `docs/bichinho-lore/chefoes/dragao-de-brasa.md`, escrita antes do primeiro rascunho: o dragão que é uma brasa viva,
-  com a casca de carvão por fora e o fogo guardado por dentro. Ficaram o nome, o vermelho, os chifres, as asas que batem
-  e o fogo pela boca. Antes, era um lagarto laranja de lado, com a barriga creme e uma chama na ponta do rabo (a marca de
-  um lagarto de fogo famoso), que sumia no chão aceso do Vulcão, e as três fases eram iguais. As regras dele:
-  | O quê | Como |
-  |---|---|
-  | A silhueta | o dragão pesado de quatro patas, em três quartos: o peito largo, o pescoço curvo, a cabeça alta com a sobrancelha pesada, o rabo comprido que arrasta e a asa de morcego levantada, com o cotovelo, o pulso e três dedos de vãos fundos. Na defesa, só a asa de cá (a de lá embolava com ela); no tamanho grande, as duas |
-  | A cor | a casca vermelho-escura, mais escura que o chão do Vulcão, com a cinza clara assentada em cima (o contorno de cima é cinza, e não preto, e separa ele do fundo escuro) e o fogo de dentro acendendo a borda de baixo (`PET_DRAGAO`). Os chifres de obsidiana e as garras claras. Contra a lava, ele é a silhueta escura |
-  | As fases | calmo, poucas rachaduras, a borda da asa quase apagada e um fio de fumaça na narina; bravo, as rachaduras se espalham e acendem, o coração aparece no peito, o olho fica branco, a pele da asa acende perto da borda e as brasas sobem; ferido, duas placas caíram (o fogo à vista onde estavam, com a chama que escapa), as asas furadas com a borda queimando e a cabeça mais baixa (`petDragaoLive`) |
-  | O sopro | na defesa, a puxada (as brasas entram na boca e o fogo junta nela, antes da hora), o jato da boca até o bichinho no quadro em que a regra o atordoa, e as chamas e a fumaça nele (`petDragaoBreath`). No evento, a bola de fogo em arco, que sai da boca dele no fundo e pega na hora certa (`petDragaoFireball`). Na luta solta, o fogo triplo é maior e mais quente, e o tanque que provoca o segura no escudo (seção 8, "O fogo triplo do Dragão na luta solta"). O bichinho chamuscado solta fumaça ao lado da cabeça, em vez das estrelas (em cima fica o balão) |
-  | A queda | o clarão, o fogo que apaga (o corpo quente some devagar sobre o frio, de cinza), ele desmorona de cima para baixo, e no monte de cinza sobra a brasa do coração, a relíquia, piscando (`petDragaoFall`). Com "reduzir movimento", o monte com a brasa direto |
-  | As medidas | na defesa, até 30 px acima do pé (5 de folga até a barra) e de 50 a 52 de largura, dentro da tela de 56. No evento, ele olha para a esquerda (`PET_EVENT_DIR`), porque a tocha do Vulcão ficava na frente da cabeça. Na miniatura, `z` 0,46 e o modo mínimo: o rabo enrolado para cima, a cabeça maior e o chifre em pé, com um pixel de folga de cada lado |
-- **O Kraken, o chefão da Praia** (19/11/2026; o dono: "Faz o próximo"). O terceiro lugar que o dono mais joga (a defesa
-  dele na Praia passa do nível 460). A lore está em `docs/bichinho-lore/chefoes/kraken.md`, escrita antes do primeiro
-  rascunho: o polvo gigante, velho e esperto, que traz o mar com ele e se defende como todo polvo (a tinta, a cor que
-  muda, o braço que larga para fugir). Ficaram o nome, o roxo, o olho de pupila deitada, as manchas do manto e a tinta.
-  Antes, era um ovo roxo de frente com os tentáculos de quadradinhos soltos dos dois lados, e as fases só mudavam a cor
-  do olho. As regras dele:
-  | O quê | Como |
-  |---|---|
-  | A silhueta | o manto grande, inclinado para trás, em três quartos e virado para onde vai; a cabeça com o olho saltado na frente; os braços saindo de baixo do manto, grossos na base e finos na ponta (tubos, `petSculpt`), dois deles levantados e enrolados, emoldurando a silhueta. Os braços de lá ficam atrás, mais escuros (na miniatura, saem) |
-  | A cor e as fases | a cor é o humor, como no polvo de verdade (`PET_KRAKEN`): calmo, roxo do anil ao lilás, com as manchas claras; bravo, vermelho-escuro, com as manchas escuras pulsando nos dois quadros e a pálpebra em diagonal; ferido, desbotado (ainda mais escuro que a areia), a pálpebra quase fechada e a ponta de um braço largada, com o toco rosado |
-  | O olho | saltado e dourado, com a pupila deitada e a pálpebra da cor do corpo; as cracas claras no manto contam a idade |
-  | A poça | ele anda numa poça do próprio mar, com a espuma em volta e as bolhas que sobem (`petKrakenLive`): é por isso que a lentidão pega nele pela metade. Ela é meio transparente, e o clarão do golpe não a pinta |
-  | A tinta | na defesa, o manto enche e a tinta junta na boca do sifão (antes da hora), três bolas saem em arco e estouram no bichinho, e a mancha escorre e some (`petKrakenInk`); no evento, duas bolas por bichinho, do sifão dele no fundo. Ferido, a tinta vaza do sifão |
-  | A queda | a fuga: o clarão, a maior nuvem de tinta dele, que o cobre e se desfaz, e na poça que seca fica o braço largado, se mexendo, o Tentáculo do Kraken (`petKrakenFall`). Com "reduzir movimento", a poça com o braço direto |
-  | O anti-golpe (03/12/2026; o dono: "a onda que ele joga dá dano e deveria empurrar pra longe todos e deixar bem lento", "eles precisam voltar pro posto pra atacar novamente; a onda já é o golpe em volta dele, talvez só precise fazer ela ir mais longe") | a onda dele vai além dos postos (`R` = o mais longe + `PET_KICK` + 22, os outros param 18 depois do último). Quando a beira passa por um bichinho, ele vai junto (`petWaveKick`, o `push` da reprise): de costas para o Kraken, num pulinho de 6 px com a pose machucada, 28 px para fora (na distância achatada da onda, com 0,6 em vez de 0,42 no alto, para o empurrão para baixo também se ver), e volta andando com o passo na metade até o posto, chegando no fim do segundo. O enroscado dos 4 s (o `slow` que vem com o `push`) não é a geada da Nevasca: a onda deixa uma poça no pé dele, e dela sai a ponta de um braço do Kraken enrolada no tornozelo, que sobe por fora e dobra em gancho, com as ventosas claras (`petKrakenCoil`): o Tentáculo da relíquia, "que agarra quem bate". O laço pega quando ele cai do empurrão e some no pontilhado no fim. Com "reduzir movimento", a reprise não anda. **Saiu em 08/12/2026** com o empurrão e o enrosco da regra (a linha de baixo): o `petWaveKick` e o `petKrakenCoil` só desenham se o `push` voltar ao `BOSS_TUNE` |
-  | Preso nos braços (08/12/2026; o dono: "ele é anti golpe devido ao poder que, quando solta, fica o tempo recebendo quase nada de dano de golpe") | na luta solta (o evento, o covil, a Reunião e a Rainha), quem a tinta grossa pega fica preso pelos braços dele, dentro dela, enquanto ela dura (o `grab` da reprise, `[t, i, "grab", até]`, os mesmos 6 s do `blind`). Embaixo do bichinho, a poça de tinta (`PET_INK_POOL`: escura e lisa, o brilho à esquerda e a beira de lá atrás do pé), com 25 px, mais larga que o anel do foco (raio 10), que vai por cima dela sem sumir. Da poça, do lado do Kraken, sobe o tronco de um braço (largo onde sai da tinta, inclinando para o pé), que dá a volta no tornozelo e sobe por fora em gancho, com as ventosas claras: o laço do enroscado do cerco (`petKrakenArm`), com 13 colunas em vez de 17 e dois pixels acima (`PET_GRAB`; rente ao chão, ele lia como um braço deitado na poça), e a metade de lá do laço atrás do pé (`petKrakenBack`, aparece entre as pernas). A cor é a do humor dele (calmo roxo, bravo vermelho, ferido desbotado; `petKrakenMood`) e a ponta sobe do lado de fora, longe dele. Os três tempos: a poça abre em 0,15 s e o braço enrola em 0,3 s, do tronco à ponta; segurando, a ponta balança; no fim, ele solta (volta da ponta para a poça, 0,35 s) e a poça some no pontilhado (0,3 s). A poça vai embaixo dele e do anel do foco, e o laço logo na frente dele, na ordem da cena (`PET_REU_UNDER`, `PET_REU_FX.grab`, `petKrakenGrab`). Com "reduzir movimento", o braço já enrolado e parado |
-  | Onde se bate nele | no meio do manto (`petKrakenPoint(…, 'mantle')`, no `petDefEventPoint`): o golpe, o poder e o combo caíam 27 px abaixo, nos braços e na poça (o dono, 03/12/2026: "parece que os combos tão acertando fora dele visualmente") |
-  | As medidas | na defesa, até 30 px acima do pé (5 de folga até a barra) e de 6 a 52 na tela de 56. No evento ele olha para a direita: virado, uma pedra da Praia caía no olho. Na miniatura, `z` 0,55, a poça menor e sem os braços de lá |
-- **O Golem Colossal, o chefão da Pedreira** (19/11/2026; o dono: "Próximo"). O quarto lugar que o dono mais joga (a
-  defesa dele na Pedreira passa do nível 270). A lore está em `docs/bichinho-lore/chefoes/golem-colossal.md`, escrita
-  antes do primeiro rascunho: o guardião que a Pedreira fez com os blocos que ninguém quis, preso por um núcleo, pelas
-  runas e por braçadeiras de ferro. Ficaram o nome, o cinza, as runas e os olhos acesos (verde-água; bravo, laranja), o
-  musgo nos ombros e o pisão. Antes, era uma pilha de bolas de frente com a sombra de travesseiro em cada uma, e a runa
-  saía embaixo dos pés. As regras dele:
-  | O quê | Como |
-  |---|---|
-  | A silhueta | o colosso em três quartos: o tronco em V (largo nos ombros, fino na cintura), a cabeça pequena afundada entre os ombros, os braços longos afastados do corpo com os punhos grandes perto do chão e as pernas curtas e separadas. Os vãos entre os braços, o tronco e as pernas é que tiram a cara de caixa |
-  | A pedra | cada parte é um bloco lavrado de cantos cortados (`petGolem`, pelo `petSculpt`): o topo claro, a frente no meio-tom (mais clara do lado da luz, com a quina acesa em cima) e o lado escuro. O vão de um pixel que os cantos deixam entre dois blocos vira junta escura, e não buraco (no chão de areia, o buraco virava pinta bege) |
-  | Os detalhes | a runa da guarda em losango no peito e os dois olhos acesos, as braçadeiras de ferro com os rebites em cada antebraço e o musgo no topo dos ombros e da cabeça |
-  | As fases | bravo, as runas e os olhos laranja, as rachaduras no tronco e a poeira caindo; ferido, a rachadura larga de cima a baixo com o núcleo aceso nela (no lugar da runa), o pedaço do ombro que caiu, a cabeça mais baixa, as pedrinhas caindo e o núcleo pulsando (`petGolemLive`) |
-  | O pisão | os dois tempos no próprio corpo: antes da hora, os punhos no alto (`o.atk` 1); na hora, os punhos no chão e ele agachado (`o.atk` 2). O chão racha em ziguezague do punho até cada bichinho, a poeira abre em volta e as pedrinhas pulam (`petGolemStomp`); no evento, a rachadura vem do fundo |
-  | A queda | o clarão, ele desaba em faixas (a de cima cai mais), vira um monte de blocos e o núcleo rola para o lado, aceso, a relíquia (`petGolemFall`). Com "reduzir movimento", o monte com o núcleo direto |
-  | As medidas | na defesa, de 26 px acima do pé (30 com os punhos no alto) e 31 de largura. Na miniatura, `z` 0,7, sem o braço e a perna de lá |
-- **A Sombra Faminta, a chefona da Gruta** (19/11/2026; o dono: "Estamos trabalhando em refactory dos chefes, já fizemos
-  alguns, análise e faça o próximo"). O quinto lugar que o dono mais joga (a defesa dele na Gruta passa do nível 260). A
-  lore está em `docs/bichinho-lore/chefoes/sombra-faminta.md`, escrita antes do primeiro rascunho: a sombra que ficou sem
-  dono, o escuro do fundo da Gruta que se levanta do chão, com fome de luz (cada olho é um brilho que ela comeu). Ficaram
-  o nome, o escuro, os muitos olhos amarelos (brava, vermelhos), os dentes, o sumir e o comer. Antes, era a bola roxa de
-  frente com espinhos na cabeça e o sorriso de dentes de orelha a orelha, a silhueta de um fantasma famoso de outro
-  jogo, e roxa na Gruta roxa. As regras dela:
-  | O quê | Como |
-  |---|---|
-  | A silhueta | a sombra curvada para a frente, como uma onda que vai quebrar, em três quartos: sobe da própria sombra no chão (sem pés), a beirada da cabeça cobre o rosto, as línguas de sombra escorrem para trás do alto e das costas, e as duas mãos compridas se apoiam no chão à frente, com os dedos abertos (`petSombraShape`, pelo `petSculpt`). Atrás, o véu meio transparente que ela arrasta |
-  | A cor | a coisa mais escura da Gruta: o anil quase preto, chapado (três tons, e não a rampa inteira: com a rampa, ela virava borracha), com o lilás dos cristais só no alto da cabeça e das línguas (`PET_SOMBRA`). Contra o chão da Gruta, ela é a silhueta escura. A sombra no chão é uma elipse só, a 45%: duas, uma por cima da outra, passavam do limite do clarão e ficavam brancas no golpe |
-  | O rosto | no escuro debaixo da beirada (um tom abaixo do corpo), os olhos amarelos, cada um de um tamanho, e a boca torta de lado, com os dentes de cima de dois tamanhos (iguais, viravam um pente) e o fundo aceso da luz engolida quando abre. Nada de sorriso de orelha a orelha |
-  | As fases | calma, três olhos de pálpebra pesada e a boca entreaberta; brava, cinco olhos vermelhos, a pálpebra em diagonal, a boca aberta, ela mais alta, e o olho grande pulsando; ferida, dois olhos apagados (só a fenda), os rasgos compridos no corpo por onde se vê o fundo, as línguas de cima perdidas, a cabeça caída e os brilhos que escapam pelos rasgos e sobem (`petSombraLive`). Calma, ela pisca um olho de cada vez |
-  | O sumir | ela afunda na própria sombra: em 0,3 s o corpo desce recortado no chão, escondida anda só a sombra com três olhos achatados piscando, e nos últimos 0,3 s sobe de novo (`petSombraSunk`, `petSombraSink`). O Devorador do abismo, que também some, apaga a lanterna em vez de afundar (a sua seção, abaixo) |
-  | O comer | a mão de sombra sobe do chão debaixo de quem caiu e fecha os dedos, o rastro no chão a liga a ela, o brilho de quem caiu (na cor do elemento dele) voa em arco até a boca, e o gole acende a boca e solta a cura (`petSombraCome`, `petSombraComeAt`, que acha quem caiu no mesmo instante). O rastro sozinho, preto, sumia nos tijolos do caminho: a mão em pé, com as pontas lilás, é que se lê. Na luta solta, desde 09/12/2026, ela sai do escuro para comer, à vista, e o poder a espanta (seção 8, "A refeição e o susto da Sombra na luta solta") |
-  | O evento | antes da hora, ela abre a boca e o brilho de cada bichinho corre até ela (`petSombraBreath`, pela `PET_BOSS_SKILL`); na hora, o escuro desce na cena inteira e só os olhos dela brilham nele (`petSombraDark`); o bichinho cego fica com a faixa de sombra sobre os olhos, com os fiapos nas pontas (`petSombraBlind`), no lugar das gotas da tinta |
-  | A queda | o clarão, ela some subindo em fiapos, os brilhos que ela comeu fogem para os lados, de volta para os cristais, e o véu cai ondulando e fica deitado no chão, com a beira lilás e o brilho da relíquia (`petSombraFall`, `petSombraVeil`). Com "reduzir movimento", o véu no chão direto |
-  | As medidas | na defesa, até 28 px acima do pé (6 de folga até a barra) e de 1 a 48 na tela de 56; a tela guardada não depende mais do quadro da cena (antes, os olhos piscavam dentro dela e cada quadro gerava uma tela nova). Na miniatura, `z` 0,62, o corpo 4 unidades para trás, sem o véu, a mão de lá e as línguas de baixo |
-- **O Ent Ancião, o chefão do Bosque** (19/11/2026; o dono: "Próximo"). O sexto lugar que o dono mais joga (a defesa
-  dele no Bosque passa do nível 150). A lore está em `docs/bichinho-lore/chefoes/ent-anciao.md`, escrita antes do
-  primeiro rascunho: a árvore mais velha do Bosque, que arrancou as raízes e saiu andando, e volta para a clareira onde
-  ficava. Ficaram o nome, a copa verde, os olhos acesos quando bravo, a copa de outono quando ferido, a lentidão e a cura.
-  Antes, era um ovo de frente com o rosto de retângulos, os braços de graveto com bolas verdes na ponta (a árvore de
-  mentira de outro jogo) e a copa em nuvens que sumia no meio do Bosque. As regras dele:
-  | O quê | Como |
-  |---|---|
-  | A silhueta | o velho curvado em três quartos: o tronco grosso e curto, dobrado para a frente, que se apoia em cinco raízes abertas (não são duas pernas), a copa nas costas como uma corcunda, os galhos secos espetando para cima e a bengala de galho seco na mão da frente, com o cabo curvo (`petEntShape`, pelo `petSculpt`) |
-  | A copa | dez tufos achatados, cada um com a luz dele (uma bola só virava nuvem; bolas iguais, brócolis), e a beira serrilhada: um pixel da beira sai e uma ponta de folha nasce, pelo hash da posição. A cor é velha: verde fundo e apagado, com o claro em cinza de líquen (`PET_ENT.L`); as copas vivas do Bosque são saturadas, e ele se separa delas |
-  | A casca | os sulcos verticais, o claro à esquerda e o escuro à direita, e o nó nas costas |
-  | O rosto | a sobrancelha de casca pesada (com a luz em cima), os olhos fundos acesos de seiva, o nariz de nó de galho e a boca rachada, desenhados à mão em blocos de `k` pixels |
-  | As fases | bravo, os olhos laranja, a sobrancelha desce no meio, a boca abre gritando e a copa eriça (as pontas sobem dois pixels); ferido, a copa de outono (`PET_ENT.A`), os tufos do alto caídos, mais galhos secos à vista, um olho fechado, as costas mais curvadas e as folhas caindo balançando (`petEntLive`). Calmo, uma folha solta de vez em quando |
-  | A cura do evento | antes da hora, a bengala sobe (`o.atk` 1); na hora, ela crava no chão, a terra pula, e a seiva corre em zigue-zague do pé da bengala até cada monstrinho, que sara (`petEntRaiz`). A seiva é âmbar, de resina: verde, sumia na grama |
-  | A queda | o clarão, ele tomba para a frente como árvore cortada (girando em volta do pé), o baque solta as folhas de outono e a poeira de terra, o tronco afunda e fica a raiz, onde o broto cresce: a relíquia, e o porquê de ele voltar (`petEntFall`). Com "reduzir movimento", a raiz com o broto direto |
-  | As medidas | na defesa, até 30 px acima do pé (4 de folga até a barra) e de 15 a 42 na tela de 56. Na miniatura, `z` 0,6, sem as raízes e o braço de lá e com um galho seco só |
-  | O nome | "Ent" é a palavra de Tolkien para as árvores que andam. O nome é âncora (trocar é decisão do dono, anotada na lore); o desenho foge do ent dos filmes (o gigante magro, de pernas compridas e barba de musgo) |
-- **O Mamute de gelo, o chefão da Geleira** (19/11/2026; o dono: "Agora faz o mamute"). A lore está em
-  `docs/bichinho-lore/chefoes/mamute-de-gelo.md`, escrita antes do primeiro rascunho: o mamute que dormiu mil anos dentro
-  da Geleira e acordou com uma casca de gelo presa no pelo. Ficaram o nome, as presas, a tromba, a lentidão, o pisão, o
-  gelo nas costas e o olho vermelho quando bravo. Antes, era um ovo branco de lado com a cabeça redonda de olho
-  arregalado, as pernas de palito e duas pontas de gelo, e branco na neve ele sumia. As regras dele:
-  | O quê | Como |
-  |---|---|
-  | A silhueta | o mamute de verdade em três quartos: a corcova alta nos ombros, as costas que descem até o quadril, a cabeça alta e abaulada, a orelha pequena, a tromba entre as presas, as presas longas que curvam para cima (a de lá mais curta e escura) e as quatro pernas grossas como colunas (`petMamuteShape`, pelo `petSculpt`) |
-  | A cor | o pelo marrom-acinzentado (`PET_MAMUTE.F`): o que é de gelo nele é a casca, e não o pelo; branco, ele sumia na neve (decisão de gosto, para o dono confirmar). O pelo tem a franja que pende da barriga e das pernas (o pixel de baixo da beira desce, pelo hash) e mechas em riscos compridos e raros (riscos curtos e muitos viraram camuflagem e depois tricô) |
-  | A casca | as placas angulosas de gelo azul nas costas e na corcova, com a face de cima clara, a do lado escura e um brilho branco em cada uma (`PET_MAMUTE.I`) |
-  | As fases | bravo, o olho vermelho, a sobrancelha de pelo descendo e o vapor da tromba em jatos; ferido, metade das placas caiu, a ponta da presa de cá quebrou, a cabeça baixa e os cacos de gelo caindo (`petMamuteLive`). Calmo, ele bufa vapor de vez em quando |
-  | O pisão | antes da hora, ele empina: as patas da frente sobem dobradas, o corpo inclina e a tromba vai para o alto (`o.atk` 1); na hora, as patas no chão e a cabeça baixa (`o.atk` 2). Do pé, o anel de geada abre e as pontas de gelo estouram do chão, uma atrás da outra, até o bichinho, e depois viram cacos (`petMamuteShards`); no evento, as pontas vêm do fundo. É outro pisão que o do Golem (o chão que racha). Desde 11/12/2026, na luta solta, ele solta as pontas de gelo (`petMamuteGelo`, seção 8, "As pontas de gelo do Mamute na luta solta"); o pisão fica na defesa do caminho |
-  | A queda | o clarão, ele ajoelha e deita (o corpo desce recortado no chão), a casca estilhaça em cacos que voam e a neve sobe; fica o monte de neve com a sombra azulada (branco sozinho sumia), os cacos em volta e a presa deitada em cima, a relíquia (`petMamuteFall`). Com "reduzir movimento", o monte com a presa direto |
-  | As medidas | na defesa, até 25 px acima do pé (30 empinado, com a tromba) e de 12 a 51 na tela de 56. Na miniatura, `z` 0,5, o corpo 3 unidades para trás, sem as pernas de lá, a franja e as placas (no lugar delas, três pontinhos de gelo) |
-- **O Escorpião-rei, o chefão das Dunas** (19/11/2026; o dono: "faz o refactory e tente encaixar junto uma coroa e um
-  rabo maior"). A lore está em `docs/bichinho-lore/chefoes/escorpiao-rei.md`, escrita antes do primeiro rascunho: o
-  escorpião mais velho das Dunas, que entrou na tumba do rei enterrado e saiu com a coroa enganchada na casca; as múmias o
-  seguem desde então. Ficaram o nome, as pinças, o ferrão, a brasa, a casca dura e o olho vermelho quando bravo. Antes, era
-  uma bolha dourada da cor da areia, com uma coluna de bolinhas no lugar do rabo e um risco de ferrão, e o ataque era o
-  jato de fogo do dragão. As regras dele:
-  | O quê | Como |
-  |---|---|
-  | A silhueta | o escorpião de verdade em três quartos: o corpo baixo e comprido, a cabeça chata na frente (uma peça à parte, com o contorno entre ela e as costas), as quatro pernas de cada lado (as de lá mais escuras), as duas pinças de mão grossa (a de lá mais alta, menor e mais escura) e o rabo de cinco gomos, que sobe das costas num arco alto e para a frente, com a bolsa do ferrão e a ponta curva por cima da cabeça (`petEscorpiaoShape`, pelo `petSculpt`). O rabo é maior que o corpo e é o ponto mais alto do desenho: o que se lê de longe (pedido do dono) |
-  | A cor | a casca de forno, castanho quase preto com o reflexo de âmbar em cima (`PET_ESCORPIAO.K`): dourado, ele sumia na areia (decisão de gosto, para o dono confirmar). As costas em placas (a borda de trás escura e a da frente acesa) e as juntas do rabo escuras, com o meio de cada gomo mais claro. A bolsa do ferrão é o veneno, em verde aceso (`PET_VENENO`; até 09/12/2026, laranja) |
-  | A coroa | a coroa da tumba na frente da cabeça, desenhada à mão (`PET_ESCORPIAO_CROWN`): três pontas (a do meio mais alta) e a pedra de lápis-lazúli no meio, e não o rubi da coroa de jogo. O ouro é da cor da areia das Dunas: o que a separa do chão é o contorno escuro entre as pontas, e não a cor. Na defesa, 9×6; no evento, em 2 vezes; na miniatura, 5×3 |
-  | As fases | bravo, os olhos vermelhos, as pinças abertas e o veneno pingando do ferrão; ferido, a coroa torta para trás, o dedo de cima da pinça de cá quebrado, a rachadura na casca com a beira acesa, o rabo mais baixo e a areia escorrendo da rachadura (`petEscorpiaoLive`). Calmo, a coroa brilha ao sol de tempos em tempos |
-  | O ferrão | antes da hora, o rabo arma para trás, a bolsa acende e a gota junta na ponta (`o.atk` 1); na hora, o bote: o rabo estica para a frente, mais na ponta (`o.atk` 2), e o veneno voa em arco, com o rastro de gotas, e espirra no bichinho numa mancha (e não numa cruz: a cruz é a cura) e em gotas que caem (`petEscorpiaoSpit`). No evento, o arco é mais alto e sai do ferrão dele no fundo. O bichinho picado tem as bolhas de veneno que sobem e estouram ao lado da cabeça (`petEscorpiaoVenom`), no lugar das estrelas, a partir de quando o veneno chega. Alguns escorpiões do deserto de verdade esguicham o veneno (a lore) |
-  | O ferrão na luta solta | desde 09/12/2026, o golpe dele (`ferrao`), e não o sopro do Dragão: a cauda estica de longe até quem está mais colado, crava e deixa o veneno que pinga e soma; o crítico racha a carapaça (seção 8, "O ferrão e o veneno do Escorpião-rei na luta solta") |
-  | A queda | o clarão, a coroa salta e rola na areia, a casca afunda recortada no chão (a fase 4 é ele sem a coroa), a areia sobe, e fica o monte de areia com a sombra, o ferrão em pé (a relíquia, esculpido com a mesma luz do corpo, `petEscorpiaoSting`) e a coroa meio enterrada na frente: o próximo que a achar vira o rei (`petEscorpiaoFall`). Com "reduzir movimento", o monte direto |
-  | As medidas | na defesa, até 29 px acima do pé (5 de folga até a barra) e de 6 a 54 na tela de 56 (o meio vai um pixel para trás, para a pinça não encostar na beira). Na miniatura, `z` 0,54, o rabo mais enrolado e mais grosso por cima das costas, sem as pernas e a pinça de lá |
-- **O Grifo da tempestade, o chefão da Cidadela do céu** (20/11/2026; o dono: "Vamos trabalhar no grifo da tempestade").
-  A lore está em `docs/bichinho-lore/chefoes/grifo-da-tempestade.md`, escrita antes do primeiro rascunho: o guardião
-  das ruínas do céu, o leão do portão e a águia do céu num bicho só, que a tempestade juntou e que patrulha a Cidadela
-  sem parar. Ficaram o nome, o voo, as arrancadas, o raio e a Pluma. Antes, era um ovo dourado com a cabeça redonda e
-  azul de passarinho, pernas de palito e sem asas, com o azul e o raio amarelo da Ave-trovão. As regras dele:
-  | O quê | Como |
-  |---|---|
-  | A silhueta | o grifo de verdade em três quartos, virado para onde voa: o corpo e as ancas de leão (as patas de trás à mostra, as de lá mais escuras), o peito e a cabeça de águia, grande, de bico dourado em gancho e sobrancelha pesada, as garras na frente, as asas de seis penas largas em leque (a de lá mais alta e escura) e a cauda de leão com o penacho de três penas (`petGrifoShape`, pelo `petSculpt`). Ele paira 3 px acima do chão, com a sombra mais fraca e pequena |
-  | A cor | o corpo castanho-dourado, a cabeça e o peito em creme com sombra lilás-rosada, as asas e o penacho no índigo da nuvem carregada (`PET_GRIFO.W`) e o bico e as garras dourados. Não repete a Ave-trovão: o azul e o amarelo do raio são dela, e as faíscas dele são azul-claras (`PET_GRIFO.E`). Contra o chão lilás da Cidadela, o corpo castanho e as asas escuras são a silhueta (decisão de gosto, para o dono confirmar) |
-  | As penas | cada pena é um quadrilátero fino do pé à ponta, com a luz de um lado, a borda escura do lado de trás (separa da pena do lado) e a ponta clara. Com sete ou mais, no tamanho da defesa, as pontas viravam dentes de pente: seis penas largas fazem cachos. A pena da ponta e o osso do braço ficam na frente |
-  | As fases | bravo, os olhos vermelhos, a crista eriçada e a faísca azul que estala entre as pontas das penas; ferido, duas penas faltam em cada asa, ele voa 1 px mais baixo, a cabeça cai, a crista perde um tufo, o flanco tem um corte e as penas caem balançando (`petGrifoLive`). Calmo, uma faísca na ponta da asa de tempos em tempos |
-  | A arrancada | antes da hora, ele arma: as asas para o alto, o corpo para trás e as faíscas juntando nas pontas (`o.atk` 1); na hora, a arrancada: as asas varridas para trás, o pescoço esticado, o bico aberto e as garras na frente (`o.atk` 2). No caminho, o rastro dele (a silhueta branca), as linhas de vento azul-claro e branco e as penas que ficam para trás (`petGrifoDash`, que não usa o raio da Ave-trovão) |
-  | A rajada do evento | antes da hora, ele arma e a faísca junta; na hora, as asas lançam três fitas de vento, com penas, da frente do peito até o bichinho, que gira num redemoinho de dois anéis em volta dele (`petGrifoGust`, pela `PET_BOSS_SKILL`). O bichinho atordoado tem as estrelas de sempre |
-  | A queda | o clarão, ele despenca batendo as asas, a poeira abre e as penas voam para todo lado; fica a pluma comprida (índigo, de ponta clara e cálamo dourado) deitada numa nuvenzinha com a sombra (branco sozinho sumia no chão claro), com uma faísca na ponta: a relíquia (`petGrifoFall`, `petGrifoPlume`). Com "reduzir movimento", a pluma direto |
-  | As medidas | na defesa, até 30 px acima do pé (4 de folga até a barra) e de 3 a 52 na tela de 56; no evento, 60 px (nenhuma pose passa do topo da cena). A miniatura é desenhada à mão em 24 colunas (`PET_GRIFO_MINI`): a 24 px o escultor virava um bloco, e a cabeça de águia só se lê desenhada pixel a pixel |
-- **O Devorador do abismo, o chefão do Abismo** (20/11/2026; o dono: "Vai pro próximo, mas deixa o sapo pro fim").
-  A lore está em `docs/bichinho-lore/chefoes/devorador-do-abismo.md`, escrita antes do primeiro rascunho: o pescador do
-  fundo, o bicho de casca dura que só tem a boca e uma lanterna de âmbar na ponta de uma haste, com que atrai quem anda
-  atrás da única luz do Abismo. Ficaram o nome, a boca de dentes, o sumir, o comer, o olho vermelho quando bravo e a
-  Boca (a relíquia). Antes, era um ovo roxo de frente com a boca de retângulo preto, cinco olhos redondos e pernas de
-  palito, roxo no chão roxo, e o sumir e o comer eram os genéricos. Não é a Sombra Faminta: ela é a silhueta quase preta
-  que se levanta do chão; ele é o bicho de casca azul-ardósia com a lanterna. As regras dele:
-  | O quê | Como |
-  |---|---|
-  | A silhueta | o pescador-abissal em terra, em três quartos, baixo e largo: a casca de placas que cobre as costas, a cabeça enorme de focinho cuneiforme com a mandíbula pálida no chão, as nadadeiras grossas apoiadas (anda de cócoras), o rabo curto e, do alto da cabeça, a haste fina que se curva para a frente e termina na lanterna. A haste é o que se lê primeiro, de longe (`petDevoradorShape`, pelo `petSculpt`). A boca abre como a do crocodilo: a nuca fica e a ponta da cabeça sobe, com a mandíbula no chão |
-  | A cor | a casca em azul-ardósia (`PET_DEVORADOR.K`: a sombra para o violeta, a luz para o verde-água pálido), a mandíbula e a barriga em cinza-lilás pálido, a boca por dentro em vinho com a língua rosada, os dentes em creme e a lanterna de âmbar (`A`; bravo, mais quente, `H`). O azul contra o chão roxo do Abismo e o âmbar contra o azul separam o desenho da Sombra Faminta e do fundo |
-  | A casca | as placas em faixas, com a junta escura (a de trás de cada uma) e a quina da frente acesa só no alto (acesa em toda parte, virava estante de livros), três espinhos grossos nas costas e três pintas de âmbar no flanco, da luz da lanterna |
-  | Os dentes | só três em cima e três embaixo, cada um do tamanho do vão da boca naquele ponto, e a presa grande na ponta da mandíbula. Com muitos dentes de um ou dois pixels, a boca virava um pente: poucos e grandes se leem |
-  | As fases | bravo, o olho vermelho, a lanterna maior e mais quente, os espinhos mais altos e a boca mais aberta; ferido, a lanterna rachada e apagando aos soluços, uma presa a menos, os espinhos quebrados, a rachadura clara na casca e a baba escura que escorre da boca (`petDevoradorLive`). Calmo, a lanterna balança e solta uma faísca de vez em quando, e o brilho dela acende a casca por cima e o chão embaixo |
-  | O sumir | ele apaga a lanterna (`o.atk` 3 é a pose escondida: boca fechada, baixo, a lanterna só uma brasa fria) e a casca fica quase da cor do fundo: o corpo escurece em 0,3 s e volta no fim (`petDevoradorHide`, `petSombraSunk` para o tempo). Não afunda no chão como a Sombra |
-  | O comer | antes e depois da hora, `o.atk` 1 e 2: erguido de boca aberta e a boca que fecha. Em quem caiu, o chão do Abismo se abre (a elipse escura), os dentes sobem em volta e se inclinam para dentro; o brilho de quem caiu corre em arco até a lanterna, que incha, e a cura sobe (`petDevoradorCome`, que a `petSombraComeAt` chama para os dois). É outra coisa que a mão da Sombra: dentes que fecham, e não um punho |
-  | O evento | antes da hora, os dentes de cima e de baixo aparecem nas bordas da cena; na hora, a boca fecha de verdade: duas mandíbulas de sombra, com dentes que se cruzam, cobrem quase toda a cena (um escuro leve fica na fresta) e abrem de novo, e dentro só a lanterna dele continua acesa (`petDevoradorJaws`, `petDevoradorDark`, `petDevoradorBreath`). A Sombra respira a luz e o escuro desce; o Devorador fecha a boca. O bichinho cego tem a faixa de sombra nos olhos, como o da Sombra |
-  | A queda | o clarão, a lanterna falha e apaga, a casca afunda no chão do Abismo (recortada no chão, com a mancha escura em volta) e sobe o escuro; fica a mandíbula pálida de boca aberta, com os dentes para cima e a presa grande, e ao lado a brasa da lanterna, que de vez em quando quase apaga: a Boca, a relíquia (`petDevoradorFall`, `petDevoradorJaw`). Com "reduzir movimento", a mandíbula direto |
-  | As medidas | na defesa, até 28 px acima do pé (6 de folga até a barra) e de 4 a 52 na tela de 56; no evento, 57 px. A miniatura é desenhada à mão em 24 colunas (`PET_DEVORADOR_MINI`): o corpo de placas, a boca de dentes e a lanterna na haste |
-  | O escuro, a boca e a fome (a luta solta) | desde 09/12/2026, na luta contra ele gigante (o evento, o covil, a Rainha e a Reunião) o escuro dele continua e ganha a mordida (o dono: "aquele poder era legal e bem único dele, não gosto da ideia de remover"). A isca sai da lanterna e para em cima de quem ele escolheu, a boca dele fecha sobre a cena inteira (os dentes nas bordas, o escuro, só a lanterna e a luz da isca acesas), a cabeça dele (a casca de placas, a mandíbula pálida, os dentes e a lanterna na haste) abre em volta de quem ele escolheu e fecha, e ele segue sumido, com a lanterna apagada, até o fim do escuro. Quem foi mordido leva a fome: a boquinha dele presa na ponta da vida, que come a cura quando ela sobe. Na luta solta ele não come mais quem cai (é da Sombra); o comer quem cai fica na defesa do caminho. As regras estão na seção 8, "O escuro, a boca e a fome do Devorador na luta solta" |
-  | A fonte | o pescador-abissal de verdade: a *esca* na ponta do *ilício* (um raio da nadadeira dorsal que virou haste), acesa por bactérias, e os da família que andam sobre as nadadeiras (o [Smithsonian, sobre as bactérias que acendem a esca](https://ocean.si.edu/ocean-life/fish/meet-tiny-bacteria-give-anglerfishes-their-spooky-glow); a [Wikipédia, sobre o grupo](https://en.wikipedia.org/wiki/Anglerfish)). Tirou-se só a ideia (a haste com a luz); a lanterna de âmbar, a casca de placas e a boca do chão são dele. A luz de verdade é azul-esverdeada: o âmbar é decisão de gosto (a cor de uma janela de casa, que atrai quem está perdido, e que o separa dos cogumelos verde-água do Abismo) |
-- **A Rainha das Doze, a mãe dos chefões** (23/11/2026; o dono: "uma arte única, pra cada uma das formas dele", "tipo
-  uma quimera com partes de vários chefões"). A lore está em `docs/bichinho-lore/chefoes/rainha-das-doze.md`, com a
-  tabela "De onde sai cada parte do desenho". A referência de tom que o dono deu foi a mãe de monstros de várias cabeças
-  dos mitos; nada de nome, desenho ou personagem de outro jogo. O desenho é `petQueen`, pintado pelo `petSculpt` numa tela
-  só (`petQueenCv`), e vale no lugar do chefão da forma quando `scene.boss.queen` existe. As regras dela:
-  | O quê | Como |
-  |---|---|
-  | A silhueta | a serpente enrolada no chão em duas voltas (a de baixo maior) com a ponta da cauda saindo para trás, o tronco em pé com os dois braços de garra apoiados na frente e o leque de pescoços saindo do peito: o dela, o mais alto, com a coroa, o da cabeça da frente, comprido e para a frente, e dois atrás, menores. A coroa e a cabeça da frente se leem em preto, de longe |
-  | A cor | o corpo em vinho-escuro (`PET_QUEEN.Q`: a sombra para o roxo, a luz para o coral), que não é a cor de elemento nenhum nem a de nenhum filho, com o contorno de cima aceso em coral (separa ela do fundo escuro da Gruta e do Abismo). As escamas em meia-lua esparsas só no meio-tom |
-  | O que é dela | as três relíquias lendárias estão no corpo: as escamas de nácar no peito (a Escama), as garras com a ponta clara (a Garra) e o terceiro olho de âmbar no meio do aro da coroa (o Olho). A coroa tem doze pontas (sete à vista), cada uma com a joia de um filho (`PET_QUEEN.GEM`), e os pescoços dela e da cabeça da frente levam um aro de ouro |
-  | As cabeças | onze, uma por chefão com elemento (`PET_QUEEN_HEADS`), cada uma com a rampa e o traço dele: o chifre de obsidiana e a boca acesa do Dragão, o manto e o olho de pupila deitada do Kraken, a copa e a barba de musgo do Ent, a crista de raio e o bico da Ave-trovão, os olhos e os dentes da Sombra, a coroa de folhas e o papo do Sapo-rei, a tromba, a presa e o gelo do Mamute, a coroa da tumba e a pinça do Escorpião, as orelhas de pena e a juba índigo do Grifo, a lanterna e a mandíbula pálida do Devorador e o bloco de pedra com os olhos e a runa acesos do Golem. A da frente tem 1,45 vez o tamanho; as de trás, 0,85, um tom mais escuras. Bravas, os olhos da cabeça da frente ficam como os do chefão bravo (o branco, o vermelho, as runas quentes); o Kraken e o Ent mudam de cor como eles |
-  | As fases | a fase é a cabeça: a do chamado na fase de agora vem na frente (`queen.heads`, as três do chamado, que o servidor manda; sem a lista, as duas seguintes da roda). Atrás, a que já lutou fica caída, com o olho fechado e o fogo apagado, e a que espera fica em pé: a silhueta conta quantas faltam. O olho dela também conta: calma, fechado; furiosa, aberto em ouro; ferida, meio fechado, e a cabeça da frente mais baixa |
-  | A troca | quando a fase muda na frente de quem olha, o clarão branco no corpo e o anel do elemento que abre em volta da cabeça nova (`PET.evQueenSwap`) |
-  | A imunidade | a bolha na cor do elemento em volta da cabeça da frente enquanto `queen.immune` existe (`petQueenShield`, o mesmo anel em degraus da bolha do protegido), com o brilho que corre pelo alto. O golpe desse elemento (`kind` 10) voa até a cabeça e bate na bolha, no lado virado para quem bateu (`petQueenShieldAt`, `petSealTink`) |
-  | Na luta solta | desde 07/12/2026 ela luta solta como a forma da fase (o papel, o golpe, o momento e a defesa do chefão dela): o desenho dela anda no campo no lugar do sprite do filho. As regras estão na seção 8, "A Rainha das Doze na luta solta"; o poder de 6 em 6 s, logo abaixo, só vale na reprise antiga do cerco |
-  | O poder dela (o cerco) | a cada 6 s, o poder do elemento da cabeça da frente (`petQueenArcane`, das mordidas do monstrinho -1 da reprise): na antecipação, a bola do elemento cresce na boca e as faíscas correm para ela (0,6 s); no impacto, o raio da boca até quem provoca e o poder grande do elemento nele (`petPowerFx`, em 0,55); nos outros, a onda fraca no chão. Fora da sobrevivência, o número do golpe sobe no tanque. O ataque da forma (o sopro, a tinta, o pisão) sai da boca dela, com o desenho genérico: o próprio de cada chefão sai do corpo dele |
-  | As medidas | no evento, o pé dois pixels abaixo do dos outros chefões e o mesmo `z` (2 a partir de 240 de largura, 1,7 abaixo): 52 unidades de largura (104 px), mais larga que qualquer chefão de evento, e 33 de altura, com a coroa encostando no alto da cena. Mais alta não cabe: a cena tem 108 de altura e o fundo dela é o chão do campo |
-  | O retrato | `petQueenImg`: 96×44 em 3 vezes no covil (2 vezes abaixo de 360 px), com a cabeça do Dragão na frente; 64×32 em 2 vezes no cartão do chefão, com a cabeça da fase. As relíquias lendárias são ícones de 12×12 como as outras (`PET_RELIC_ART`): a escama de nácar com as placas, a garra com o aro de ouro e o olho de âmbar |
+  | A silhueta | a serpente enrolada, com ela mesma em pé no meio, a roda de doze pontas atrás e três pescoços saindo da enroscada. O da frente é grande e vai para onde ela ataca. Tem uns 118 de largura e 102 de altura, em unidades |
+  | Sem braços | o dono (26/12/2026): "Tô achando estranho esses braços musculosos na rainha, não fica melhor sem eles? Ela já tem monte de cabeça". Quem ataca é a cabeça da frente. A garra da relíquia fica na ponta da cauda, que desce no chão com quem pisa ou ferroa |
+  | O pescoço vira a cabeça | a pele do filho desce da cabeça e se desfaz em manchas até a escama vinho dela. O dono deu a Tiamat como referência da passagem: "tem detalhes no pescoço da cor da cabeça que faz ela não ficar tão deslocada no contexto, algo que vai adaptando a forma inicial a forma da cabeça". Só a ideia: nenhum desenho de outro jogo entrou. Nada de gola nem de aro de ouro, que faziam a cabeça parecer encaixada |
+  | A cor | o vinho-escuro com a luz coral. Não é a cor de elemento nenhum nem a de nenhum filho. O peito é de nácar |
+  | O que é dela | a escama de nácar no peito, a garra na cauda e o terceiro olho na coroa pequena: as três relíquias. A roda tem doze pontas, uma joia por filho |
+  | As cabeças | doze, uma por filho: as três são os filhos daquela Reunião, na ordem em que caíram, e a cabeça diz qual é a resposta. Cada uma tem quatro pescoços pintados: calmo, no bote, de trás e caído |
+  | As fases | a fase é a cabeça da frente. Atrás, a de quem já lutou pende de olho fechado, e a de quem espera fica em pé: a silhueta conta quantas faltam. O terceiro olho também conta: fechado na calma, aberto em ouro na fúria e a meio na ferida. A joia do filho da fase fica acesa na roda, e a que um pescoço cobre não brilha por cima dele |
+  | O movimento | cada pescoço balança no seu tempo, em faixas, como uma naja. Preparando, a cabeça da frente recua; no bote, avança; cansada, afunda na enroscada |
+  | A imunidade | a bolha do elemento em volta da cabeça da frente (`petQueenShield`, `petQueenShieldAt`), e o golpe desse elemento que bate nela (`petSealTink`) |
+    | A saída | ela não morre: desce por uma cova de terra revirada (`petChiefs.sink`) e deixa o ninho, a pele que ela largou, com o ovo de nácar no meio |
+  | O baú | escama vinho com as doze joias na beira |
+  | Na luta solta | as regras estão na seção 8, "A Rainha das Doze na luta solta" |
+
 - **A linguagem das formas por elemento** (**proposta**, a conferir com o dono antes de refazer o que existe): brasa com
   pontas e chamas (triângulos), maré redonda e em onda, folha orgânica e em folha, raio em ziguezague, sombra em fiapos
   e vazada, rocha em blocos e facetas. Já é assim nos enfeites (`_ornament`) e nos poderes (`PET_POWER_FX`).
@@ -674,8 +559,8 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
     folhas em cachos) num mapa de peça e de luz, e a luz de cada pixel vem da inclinação dele (de cima, da esquerda e de
     frente). O material dá a textura (o veio, o fio da palha, o tijolo, a pedra), o contorno é seletivo e as rampas têm 6
     tons. O parado é esculpido uma vez (`petRcSprite`, em cache) e o que mexe vai por cima.
-  - **O que fica para depois:** os itens, o baú, a chocadeira, o caixote da defesa e as arcas continuam desenhados em código, em cima
-    de um lugar pintado. O pixel deles é o dobro do da pintura, e eles não têm a sombra roxa do lugar (**proposta**, espera o dono).
+  - **O que fica para depois:** os itens, o baú do equipamento, a chocadeira e o caixote da defesa continuam desenhados em código, em cima
+    de um lugar pintado (os baús dos chefões foram pintados em 26/12/2026). O pixel deles é o dobro do da pintura, e eles não têm a sombra roxa do lugar (**proposta**, espera o dono).
 - **A Feira que cresce** (18/11/2026, o dono: "fazer uma versão mais elaborada da loja da feira pra cada lvl, pra ela
   ir evoluindo visualmente conforme sobe lvl"). Na pintura nova do lugar isso se perdeu, e ele cobrou (25/12/2026): "na feira cada
   lvl dos feirante tinha um visual diferente, menos lvl mais simples, mais lvl mais composto, e tinha animação de construção quando
@@ -858,12 +743,12 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
   luz, a luz rebatida embaixo e o brilho.
 - **Sem faixas paralelas** (*banding*): duas fileiras de tons que seguem a mesma borda chamam o olho para a borda. Corte
   em cachos, mude a largura ou deixe a virada da sombra no lugar natural dela.
-- **O chefão se esculpe com o `petSculpt`** (19/11/2026, do Kraken): as peças são bolas (com a inclinação), tubos (um
-  ponto com o raio a cada passo: o braço, o rabo, o pescoço, a pata) e polígonos, num mapa de tom e de peça, e a luz de
-  cada pixel sai da inclinação da peça, então o desenho sai igual em qualquer tamanho. O contorno sai das peças: aceso
-  em cima e do lado da luz, escuro no resto, e onde uma peça passa na frente da outra. O Dragão de Brasa e o Kraken usam
-  ele (o dragão foi passado para ele sem mudar um pixel, conferido nos 160 quadros); chefão novo começa por ele, em vez
-  de outro jeito de pintar.
+- **O chefão se pinta, e não se programa** (26/12/2026). Até ali ele era esculpido por código, com bolas, tubos e polígonos. O volume
+  saía certo, mas o rosto e a matéria (a casca, o pelo, a pedra lavrada) não chegavam no nível dos lugares pintados. O código
+  continua mandando no que se mexe e no guia: a forma e a contagem (doze pontas, três pescoços) saem de um esboço nosso, em cor
+  chapada, que a pintura termina ([Chefões: da ideia ao jogo](chefoes-producao.md)).
+- **O efeito por código anda no pixel da pintura:** meia unidade da cena (`petChiefs.dot`, `petChiefs.ball`). O bloco de uma unidade
+  inteira, em cima da pintura, fica com o dobro do tamanho e destoa.
 - **Pontilhado (*dithering*) com parcimônia:** só como textura (a pedra, a areia), nunca para
   fingir um degradê inteiro.
 - **Antisserrilhado à mão e pouco:** um tom intermediário no degrau da curva, só onde a linha é longa. No contorno de
@@ -899,13 +784,12 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
   pousa (`petGosmaBirths`), meio segundo depois de nascer na regra. O que acontece mais rápido que um quadro (a
   arrancada da Ave-trovão, um salto em 0,1 s) vira rastro: o desenho dele, em branco e transparente, nos pontos do meio
   do caminho, sumindo em meio segundo.
-- **O que anda em cima do chefão fica fora da tela guardada** (`PET_BOSS_LIVE`, 19/11/2026): o desenho de cada quadro e
-  fase é pintado uma vez (`petBossCv`), e o que pisca ou cai (o raio da fúria, a pena da ferida) se pinta por cima, a
-  cada quadro, a partir dos pontos do próprio desenho (`petAvePoint`), para nascer de onde ele está.
-- **O ataque tem dois tempos no corpo** (19/11/2026, do Golem): o chefão recebe `o.atk` 1 antes da hora do golpe (a
-  antecipação) e 2 depois (o golpe), na defesa e no evento, e a tela guardada separa os dois. Quem não precisa trata os
-  dois como "atacando", igual a antes. O desenho do golpe de cada chefão fica em `PET_BOSS_SKILL` (de onde sai e quanto
-  antes começa); o genérico de `PET_BOSS_FX` fica para quem ainda não tem o seu (o sapo-rei).
+- **O que anda em cima do chefão fica fora da tela guardada:** cada pose é montada uma vez (`petChiefs.body`), e o que pulsa ou cai (a
+  luz do coração, o raio, a pena) se pinta por cima, a cada quadro (`petChiefs.live`), a partir dos pontos marcados na receita, para
+  nascer de onde ele está. Ponto fora do corpo é defeito: a fumaça sai ao lado da narina.
+- **O golpe tem três tempos no corpo:** ele prepara (`atk` 1), bate (`atk` 2) e, na janela de castigo, cansa (`atk` 5). Cada um é uma
+  pintura de silhueta diferente, na defesa, no evento, no covil, na Reunião e na Rainha. O `atk` 3 é o golpe de longe de cada um, e o
+  4, o mergulho da Ave-trovão.
 - **O chefão de evento olha para onde a cena deixa** (`PET_EVENT_DIR`, 19/11/2026): ele fica no meio, no fundo, e as
   coisas do lugar se pintam na frente dele. Quando uma delas cai no rosto (a tocha do Vulcão na cabeça do dragão), ele
   vira para o outro lado, e o ataque de longe sai da boca dele já virada.
@@ -1067,7 +951,7 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
   | No mapa (`petMapQueen`, no lugar do anel em `petMapBossRings`) | o chão do lugar afunda no vinho-escuro dela (`PET_QUEEN.Q`), racha em sete fendas com a luz coral por dentro, o anel coral pulsa devagar (o de evento pulsa mais depressa) e as doze joias dos filhos (`PET_QUEEN.GEM`) giram em volta, as de trás apagadas, as da frente com a sombra e o brilho. O contorno do pino é coral (`.petpinbossfig.queen`), não o dourado do chamado |
   | Na Reunião (`petQueenCalled`) | o mesmo desenho no lugar da Reunião, desde a oferenda, por cima do anel dos três: com a oferenda feita, em 60%; na descida (`queen.state` "preparo"), de 70% a 100% (`petQueenComing`), com a roda das joias fechando |
   | A oferenda feita (14/12/2026, a segunda volta; o dono, com a primeira no ar: "quando ele foi feito no mapa não tem destaque algum... não tem nada me indicando que algo muito especial vai acontecer ali") | a primeira, em 25%, sumia embaixo do pino do Bosque, na beira do mapa, e na mata. Agora, três sinais que se veem de longe: a **coluna** coral que sobe do lugar até o céu, por cima das árvores e do pino (`petMapBeacon`: o miolo claro, o coral e o halo vinho, mais forte embaixo, em degraus de 4 px, pulsando), com as doze joias subindo por ela (as relíquias indo para a mãe); a **nuvem vinho** no alto da coluna, girando devagar, com a beira de baixo acesa em coral (contra o branco das montanhas); e a **silhueta dela no pino**, ao lado das dos três filhos (`petQueenPinShade`: o desenho dela em vinho, com o contorno coral). O pino diz no toque que ela desce depois dos três. A coluna e a nuvem saem quando ela desce (aí vale o desenho do chão) |
-  | Na cena (`petQueenVeil`, por cima do tempo e embaixo do escuro da noite e da luz das tochas) | o lugar multiplicado pelo vinho dela (`multiply` pelo `Q[4]`, a 75%: a mistura comum lavava a areia em névoa cinza, e o coral claro quase não escurecia a mata), a beira mais funda (a vinheta suave, pintada uma vez por tamanho; os degraus em retângulo liam como moldura) e catorze brasas coral, com uma dourada a cada cinco, subindo do chão. A tocha, a lava e o cristal continuam acesos por cima (`petGlow`). Na Reunião, o véu chega antes dela, na mesma medida do mapa: 60% com a oferenda feita, de 70% a 100% na descida (`petQueenHere`). Com "reduzir movimento", o véu sem as brasas |
+  | Na cena (`petQueenVeil`, por cima do tempo e embaixo do escuro da noite e da luz das tochas) | o lugar multiplicado pelo vinho dela (`multiply` pelo `Q[4]`, a 75%: a mistura comum lavava a areia em névoa cinza, e o coral claro quase não escurecia a mata), a beira mais funda (a vinheta suave, pintada uma vez por tamanho; os degraus em retângulo liam como moldura), a luz da roda dela (desde 26/12/2026: em volta, ela e quem luta ficam na cor de verdade, e o vinho fecha até 120 unidades) e catorze brasas coral, com uma dourada a cada cinco, subindo do chão. A tocha, a lava e o cristal continuam acesos por cima (`petGlow`). Na Reunião, o véu chega antes dela, na mesma medida do mapa: 60% com a oferenda feita, de 70% a 100% na descida (`petQueenHere`). Com "reduzir movimento", o véu sem as brasas |
 - **A expedição na página** (20/11/2026): o painel de baixo da sala diz quem foi ("Viagem de Fagulha", com o Voltar
   para o seu), a frase da sala de agora, os gomos e a trouxinha. Os gomos são um por sala, com três formas: a passada
   cheia, a de agora com a borda e o quanto ele já andou nela, e as que faltam apagadas; o rótulo ("Sala 3 de 16") e a
@@ -1083,10 +967,33 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
   (`petchest.py`, tabela `pet_chests`); o baú só mostra, e o diário continua com a linha. A frase "Enquanto você estava
   fora" saiu: o balão da cena aponta para o caixote.
   - **Dois baús, duas silhuetas** (`PET_LOOT_ART`): o **caixote de tábuas** da defesa (baixo, de tampa reta, alças de
-    corda; um por lugar, junta tudo desde a última abertura) e a **arca escura** de cada chefão (tampa abaulada, cantos de
-    ferro, o selo de cera vermelho no chefão de evento; ferragem e selo de ouro com a coroa no chamado do covil e na
-    Rainha das Doze). O vermelho e o ouro são os mesmos dos anéis do chefão no mapa. Nenhum dos dois lembra o baú do
-    equipamento do rancho (o de cintas de ferro e fechadura de ouro, que fica lá).
+    corda; um por lugar, junta tudo desde a última abertura) e o **baú do chefão**, que é da matéria do dono (abaixo). O do evento
+    leva o selo de cera vermelho, e o do covil, a medalha de ouro: o vermelho e o ouro dos anéis do chefão no mapa. Nenhum lembra o
+    baú do equipamento do rancho (o de cintas de ferro e fechadura de ouro, que fica lá).
+  - **Um baú por chefão** (26/12/2026; o dono: "os chefões podem ter seus próprios baús hoje todos tem um baú especial mas ele é
+    genérico"; espera o aval dele no PR). Uma pintura de três estados (fechado, abrindo, aberto) por dono, em
+    `docs/cenas/chefes/baus.png`, com 16 donos:
+    | Dono | O baú |
+    |---|---|
+    | A Gosmatriz | a caixa de gelatina que escorre, com as moedas à vista por dentro e a pérola no alto |
+    | O Dragão de Brasa | o basalto rachado em brasa, com dois chifres na tampa e o coração no fecho |
+    | O Kraken | a arca de naufrágio, com cracas, abraçada por dois tentáculos |
+    | O Ent Ancião | o toco de raízes, com o musgo e o broto na tampa |
+    | A Ave-trovão Gigante | o cesto coberto de penas azuis, com o raio no fecho |
+    | A Sombra Faminta | o escuro, com dois olhos amarelos e cristais lilás nas quinas |
+    | O Sapo-rei | a madeira limosa, com o nenúfar em cima e a língua de fora |
+    | O Mamute de gelo | o bloco de gelo, com a tampa de pelo e as duas presas |
+    | O Escorpião-rei | o lápis-lazúli e o ouro da tumba, com a coroa em cima e a gota de veneno no fecho |
+    | O Grifo da tempestade | o mármore com patas de leão, e as asas índigo fechadas na frente |
+    | O Devorador do abismo | a casca de placas, com os dentes na tampa e a lanterna na haste |
+    | O Golem Colossal | a pedra lavrada, com o ferro das braçadeiras e a runa acesa |
+    | A Rainha das Doze | a escama vinho com quinas de nácar, as doze joias na tampa e o pé de ouro |
+    | A Reunião dos Filhos | a mesma escama, menor, com a coroa em cima e três gemas nas cores do Escudo, do Curandeiro e do Golpe |
+    | A Hora dos Chefes | o azul da noite, com o relógio na frente e o sino em cima |
+    | A Grande Ruptura | a pedra escura, rachada de roxo |
+
+    O baú se reconhece fechado, a 24 px, no pino do mapa. Ele sai da mesma lista do prêmio (`petchest`: o `boss` diz de quem é). O
+    prêmio não mudou.
   - **O caixote enche em três estados** pelos níveis que juntou (`petchest.FULL`: até 9, fechado; até 39, as moedas
     aparecendo; de 40 em diante, transbordando, com a tampa caída ao lado e uma maçã em cima).
   - **A pilha cresce de verdade** (o dono, da primeira proposta, que era um "×3": "parece saída preguiçosa, deveria
@@ -1122,18 +1029,11 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
     sem ouro, para a taça continuar sendo a maior honra). O azul da fita separa a medalha da corda vermelha da
     trouxinha. Uma só arte no pino (1:1) e na ficha (2×).
   - **O baú da Reunião dos Filhos** (03/12/2026; o dono: "o baú precisa vir um único baú com desenho diferente"). Um só por
-    Reunião (`kind 'reuniao'`), no lugar dela, quando ela acaba. A quarta silhueta de arca (`PET_LOOT_ART.reuniao`, 28×28):
-    o **relicário de vinho-escuro** (`PET_LOOT_WINE`, a cor da Rainha das Doze, que não é a de nenhum elemento nem de nenhum
-    filho), com a **tampa em degraus** (não a abaulada das arcas: de longe, a pilha diz qual é qual), as quinas e a faixa
-    de **nácar** (`PET_LOOT_NACAR`), a **coroa dela** em cima, de nácar com o coral na frente (o presente é da mãe), e na
-    frente **os três selos dos filhos** nas cores do papel, com a marca gravada: a prata do Escudo (`PET_LOOT_SILVER`, a
-    do escudo em cima da cabeça), o verde do Curandeiro (a cruz) e o vermelho do Golpe (o risco). A coroa é feita à mão,
-    pixel a pixel (aro de 9, três pontas, a do meio mais alta): esculpida, as pontas viravam pixels soltos. Aberto, a tampa
-    vai para trás como nas arcas e o ouro acende entre os selos. Entra na pilha como uma arca (`arca('reuniao')` desvia
-    para ele); a fresta do brilho é medida da altura do desenho (`cv.height - 12`), porque ele é 2 px mais alto. Na ficha,
-    o bloco mostra os três irmãos com o retrato do pino (o ✕ escuro em cima de quem caiu), "você estava lá", a parte do
-    dano em barra, o ovo com a chance ("Você estava em 2 das 3 quedas: 67% de chance do ovo") e, quando é da conta, a
-    linha do lendário da Reunião.
+    Reunião (`kind 'reuniao'`), no lugar dela, quando ela acaba. Desde 26/12/2026 é uma pintura, com o mesmo sentido de antes: a
+    coroa em cima (o presente é da mãe) e três gemas na frente, nas cores dos papéis: a prata do Escudo, o verde do Curandeiro e o
+    vermelho do Golpe. Na ficha, o bloco mostra os três irmãos com o retrato
+    do pino (o ✕ escuro em cima de quem caiu), "você estava lá", a parte do dano em barra, o ovo com a chance ("Você estava em 2 das
+    3 quedas: 67% de chance do ovo") e, quando é da conta, a linha do lendário da Reunião.
   - **O cristal de memória no baú** (03/12/2026; o dono: "O cristal que vem é um dos itens mega importante, a experiência
     visual de obter ele deve ser mais próxima de um item lendário do que a que tá hoje"). Ele saiu da fileira de números:
     na abertura (`petLootFly`), voa por último, depois de todo o equipamento, como o lendário (o feixe de ouro, o halo
@@ -1532,7 +1432,7 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
   pixels do aparelho por pixel da cena, e `petLiveFrame` desenhava sem essa escala: o poder, o combo e o golpe saíam
   encolhidos no canto de cima, e o dono via "o poder do Leiteiro não aparece". Tela nova que recebe desenho em
   coordenadas da cena aplica a densidade dela antes de desenhar.
-  **O clarão do acerto pisca e descansa** (`petHitFlash`, 03/12/2026). O corpo branco (`petBossCv` com `flash`) durava
+  **O clarão do acerto pisca e descansa** (`petHitFlash`, 03/12/2026). O corpo branco durava
   0,1 s depois de cada golpe; com o Taku batendo umas 17 vezes por segundo, um clarão emendava no outro, e a Sombra
   Faminta virou uma silhueta branca o tempo todo ("continua saindo errado"). Agora é um quadro de clarão e 0,6 s de
   descanso, por alvo: o golpe continua se sentindo, e o desenho continua à vista. Vale para o chefão de evento, os chefões
@@ -1631,8 +1531,8 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
     (`petQueenCv`), e o `spreadL` usa a silhueta dela.
   - Nos monstrinhos do caminho, nada muda: o poder é em área, e o lugar dele é o do acerto. Numa rodada medida de seis
     bichinhos, dois poderes caíram juntos (a menos de 0,6 s e 8% do caminho) só 2 vezes em 30.
-- **O clarão do golpe pinta só o corpo** (19/11/2026): o pixel opaco fica branco, e a sombra de contato e a poça no chão
-  ficam como estão (`petBossCv`). Antes, o clarão de todo chefão virava uma mancha branca no chão.
+- **O clarão do golpe pinta só o corpo, a 45%** (19/11/2026; a medida é de 26/12/2026). A sombra de contato e a poça no chão ficam como
+  estão. Com o corpo grande e pintado, o branco cheio ofuscava a cena e escondia a pose.
 - **O protegido e a bolha** (19/11/2026, a regra do nível 1000 em `docs/bichinho-imunes.md`): o monstrinho que não
   sente o próprio elemento anda dentro de uma bolha na cor do elemento a que ele é imune (`bubble`, no `petmonsters.js`).
   Ela abraça o corpo inteiro (o tamanho do monstrinho, mais três unidades), com o miolo clarinho atrás dele (20%), o anel
@@ -1692,7 +1592,7 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
     pequeno que se reaproveita (`petStrikeGather`, a entrega de cada chefão, `petPowerFx`), e não um desenho só que faz
     tudo.
   - **O acerto cai na hora da regra.** A reprise sabe a hora da mordida (`bites`); a entrega começa `lead` antes
-    (`PET_BOSS_STRIKE`), para o número, a barra e o estouro caírem no mesmo quadro. "O acerto fora de hora se acerta
+    (`PET_BOSS_MOVES`), para o número, a barra e o estouro caírem no mesmo quadro. "O acerto fora de hora se acerta
     mudando a chave do acerto para a constante do próprio efeito, não para um tempo de olho." A pose de golpe do chefão
     (`atk` 2) vem quando ele solta, não quando acerta (`D.strikeLead`).
   - **A carga acelera chegando e pulsa antes de soltar:** os riscos correm para o ponto cada vez mais depressa (a
@@ -1706,8 +1606,8 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
     embaixo dos bichinhos; o que ela levanta (`PET_WAVE_BITS`, pelo elemento: fogo, gotas, folhas, faíscas, fumaça,
     pedrinhas) vai na camada dos efeitos, por cima.
   - **O acerto cai no meio do corpo de quem apanha** (03/12/2026): o `petDefEventPoint` devolve o "pé" do chefão como o
-    de um monstrinho (o golpe acerta 8 acima dele), e esse pé sai do meio do corpo de cada um: o manto no Kraken, 13 de
-    `z` acima do pé nos outros (`PET_BOSS_CORE`: 9 no Escorpião e 10 no Sapo-rei, baixos). Era o pé menos 18 para todos,
+    de um monstrinho (o golpe acerta 8 acima dele), e esse pé sai do meio do corpo de cada um (`petChiefs.waist`, a metade da altura da
+    pintura). Era o pé menos 18 para todos,
     e nos altos o golpe, o poder e o combo caíam no chão. Conferido sobre o desenho de cada um, com o retângulo pintado
     (`petOpaqueBox`) ao lado. A Reunião continua no `petReuHit` (o pé menos 10), no tamanho menor dela.
   - **Um acerto precisa de um corpo que reage:** o clarão de um quadro no alvo, o anel no pé, as faíscas que caem
@@ -1743,7 +1643,7 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
   de cada cena. As regras:
   - **O código:** `PET_BOSS_MOVES[chave]` (`kind`, o golpe da regra; `early`, quando a carga começa; `lead`, quando ele
     solta; `len`, quanto fica; `area`, se no covil é a onda em todos) com `draw(c, o, T, q, tk, layer)`. `petBossO` monta
-    quem solta (o pé, o tamanho, a fase, o lado, o ponto do próprio desenho de onde sai, `petBossSrc`, o achatado do chão e
+    quem solta (o pé, o tamanho, a fase, o lado, o ponto da pintura de onde sai, `petChiefs.muzzle`, o achatado do chão e
     a escala `s`: perto de 1 no covil e de 0,55 na Reunião); `T` são os alvos (o pé, o meio do corpo, o principal e a hora
     em que a onda chega em cada um, `petBossAim`); `q` é o segundo em relação à hora da regra (a carga é negativa). As
     camadas: `floor` (a marca no chão embaixo de quem apanha), `far` e `ground` (a metade de lá e a de cá da onda) e `air`
@@ -1858,7 +1758,7 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
   | Reduzir movimento | sem a viagem da isca, o bote e a volta: a boca fechada nele, com a lanterna, de 0,1 s antes a 0,35 s depois; a boca da cena parada (80%) de 0,1 s antes a 0,7 s depois, sem fechar nem abrir; a boquinha fechada parada e os farelos da cura embaixo |
   As capturas saíram de dois servidores de teste com o Abismo e seis contas (o chefão de evento do painel e uma Reunião do
   painel no Abismo: o Golem, a Gosmatriz e o Devorador), com a cena congelada em cada momento da mordida. O que mudou junto:
-  o que anda no corpo dos filhos na luta solta (`PET_BOSS_LIVE`: a lanterna, a chama) acompanha o balanço do corpo (`l.bob`);
+  o que anda no corpo dos filhos na luta solta (`petChiefs.live`: a lanterna, a chama) acompanha o balanço do corpo (`l.bob`);
   sem ele, a lanterna do Devorador ficava até 2 px fora da haste.
 - **A refeição e o susto da Sombra na luta solta** (09/12/2026; a regra, aprovada pelo dono: ela "sai do escuro para comer",
   para ficar diferente do Devorador, que ataca de dentro do escuro; em `petreunion.SKILLS["some"]`, `meal` e `eat`). Na luta
@@ -1927,7 +1827,7 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
   `zaps`, e `petAveDash` no mergulho) faz:
   | O quê | Como |
   |---|---|
-  | A pose | a carga do raio é sempre a do alto (`atk` 3 em `petAveShape`: as asas para cima, o bico aberto e o raio estalando entre as asas e a crista, `petAveLive`), em qualquer tamanho; antes, abaixo de z 1,4, a carga virava a pose do mergulho. O mergulho tem a pose própria (`atk` 4: as asas para trás e o corpo esticado), de 0,2 s antes a 0,15 s depois da chegada, e vence a carga |
+  | A pose | a carga do raio é sempre a do alto (`atk` 3: as asas para cima, o bico aberto e o raio estalando da crista à ponta da asa). O mergulho tem a pose própria (`atk` 4: as asas para trás e o corpo esticado), de 0,2 s antes a 0,15 s depois da chegada, e vence a carga |
   | O mergulho | só deslocamento: o corpo vai do começo ao fim em 0,2 s, com as cópias pelo caminho e o raio que fica no rastro (`petAveDash`; no salto curto, menos de 10 px do fim, a cópia não sai, porque ficava em cima dela e a apagava). Sem a mira vermelha do pulo que bate, sem número e sem o tranco no bichinho. A linha: "Ave-trovão mergulhou até Pingo." |
   | O raio e o mergulho juntos | caem no mesmo segundo às vezes (a cada 9 s e a cada 8 s). A carga e o raio leem a crista de agora a cada quadro (a camada de 30 quadros passa pelo `D.moveRef`): se ela mergulha na carga, a bola da crista vai junto, e o raio sai da crista do mergulho, de onde ela chegou; a pose do mergulho dura só 0,35 s e volta para a do alto |
   | A carga (0,55 s antes) | a crista junta o raio grande (`petStrikeGather`); as pontas das asas acendem, com a faísca pulando |
@@ -1951,7 +1851,7 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
   `petFrostFoot`, `PET_REU_LORE["mamute:gelo"]`, `petReuPrep` com `gelos` e `frosts`) faz:
   | O quê | Como |
   |---|---|
-  | A empinada (0,38 s) | a pose 1 de `petMamute`: as patas da frente no alto e a tromba levantada; a neve cai das patas e o chão embaixo delas acende de geada |
+  | A empinada (0,38 s) | a pose de preparar: as patas da frente no alto e a tromba levantada; a neve cai das patas e o chão embaixo delas acende de geada |
   | As patas no chão (0,22 s antes do dano) | a pose 2; o baque é o anel branco que abre no chão (sem o clarão: o branco sobre a neve lia como um borrão) |
   | O anel de pontas | dois anéis de pontas de gelo em volta dele (6 no de dentro, 10 no de fora, no raio do golpe), que estouram da frente para os lados, ficam 0,3 s e afundam de volta no chão, sem cacos (com sete na cena, os cacos dos anéis viravam chuvisco). A metade de lá vai atrás do corpo; a de cá, na frente. A geada no chão abre com o baque e some em pixel |
   | A fila até cada um | do anel de dentro até o pé de cada um que pega, uma ponta a cada 7 px, uma atrás da outra; a última chega quando o dano chega |
@@ -1974,7 +1874,7 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
   `petEntLeaf`, `petEntSmoke`) faz:
   | O quê | Como |
   |---|---|
-  | A marca | no ponto do acerto (o mesmo `petSpread` do golpe), andando com o corpo: o carvão torto (3, 5 e 3 blocos, em blocos de 2 px no corpo grande) com a fresta em brasa no meio, um fio em zigue-zague. Um ponto aceso no escuro lia como o olho dele (os olhos bravos são laranja): a fresta é o que separa. Na Sombra, a brasa é roxa |
+  | A marca | no ponto do acerto (o mesmo `petSpread` do golpe), andando com o corpo: o carvão torto, de uns 7 por 4 unidades no pixel da pintura (`petStamp`), com a fresta em brasa no meio, um fio em zigue-zague. Um ponto aceso no escuro lia como o olho dele (os olhos bravos são laranja): a fresta é o que separa. Na Sombra, a brasa é roxa |
   | O esfriar (9 s) | no acerto, a beira acesa um instante e a fagulha que sobe; a fresta esfria das pontas para o meio em quatro passos (amarelo, laranja, vermelho, vinho) e respira de vez em quando no fim; fria, vira cinza com a luz em cima e à esquerda, e some no pontilhado no último 1,5 s. Dura mais que os 5 s entre duas curas, então a cura sempre a encontra. As quatro mais novas de cada Ent |
   | A cura no Ent | as folhinhas novas brotam na casca (o caule que sobe e as duas folhas em V, verdes de broto, contra a copa velha dele) em três pontos longe das marcas: em cima da queimada não brota. Por cima, a luz verde e as cruzes de sempre (`petReuMend`) |
   | A fumaça | na cura que deixou queimada (houve queimada nos 5 s antes dela), cada marca solta um fio de fumaça cinza que sobe balançando: a seiva não fecha a queimada, e a marca segue |
@@ -2022,6 +1922,8 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
 | Os sprites do bichinho (corpos, fases, poses, silhuetas, sementes, raridades) | `uv run python scripts/bichinho_folha.py "$SCRATCH/folha" --modo corpos` |
 | Os desenhos da página (cenas, salas das expedições, monstros, espécies, chefões, coisas, rancho, comidas, equipamento, ícones, mapas, as barracas de cada nível e a obra) | servidor de teste no ar e `uv run -q --with playwright python scripts/bichinho_vitrine.py "$SCRATCH/qa" --parte todas` (`--parte poderes` e `--parte combos`: cada poder e os 28 combos, um quadro em cada três na folha e andando juntos num GIF a 24 quadros por segundo, com `--fundo escuro` para a noite; `--parte salas`: as 29 salas das expedições, cada uma nas três variantes, sem ele, na largura de `--largura`; `--parte barracas`: as quatro barracas do 1 ao 10 lado a lado (em outra porta que não a 8765, exporte `CARDLINE_QA_PORT`); `--parte obra`: os quadros da obra) |
 | A aba como a pessoa vê (com outra sessão usando a porta 8765: `--port 8770` no servidor de teste e `CARDLINE_QA_PORT=8770` nos scripts) | `uv run -q --with playwright python scripts/qa_shots.py "$SCRATCH/qa" "#/inicio/bichinho"` (o servidor de teste não cria bichinho; para ver a cena com ele, use a cópia `scripts/qa_copia.py`) |
+| Os chefões, a Rainha com cada cabeça, os baús e os golpes | a mesma vitrine, com `--parte chefoes`, `rainha`, `baus` ou `golpes` |
+| A luta de um chefão, quadro a quadro (o evento, a Reunião e a Rainha com as cabeças que você escolher) | servidor de teste no ar e `uv run -q --with playwright python scripts/qa_chefao.py "$SCRATCH/qa" praia --golpe tinta` (`--momento`, `--segundos`, `--fase`, `--tipo`, `--cabecas`; `--saida` em .gif para ver andando) |
 | A leitura do bichinho na cena (a borda contra o fundo, o quanto fica coberto e o ruído em volta, em cada lugar e elemento, de dia e de noite) | servidor de teste no ar e `uv run -q --with playwright python scripts/bichinho_leitura.py "$SCRATCH/qa" --noite` (`--tempo` com o tempo de cada lugar; `--marcar` pinta de magenta a borda que se funde; `--ajuste "JS"` compara uma afinação sem mexer no app.js) |
 | As réguas das silhuetas e da beira (a forma em 8×8, de relance em 6×6, os quadros que encostam na beira) | `uv run python scripts/bichinho_folha.py "$SCRATCH/folha" --modo regua` |
 | Os testes do desenho, da folha e da leitura | `uv run -q pytest -q tests/test_pet.py tests/test_bichinho_folha.py tests/test_bichinho_leitura.py` |
@@ -2034,7 +1936,7 @@ As folhas se olham com a ferramenta de leitura. Para mostrar ao dono, mande o PN
 2. A luz vem de cima e da esquerda, e o contorno é escuro embaixo.
 3. As rampas puxam o tom (a sombra para o frio, a luz para o quente).
 4. Nenhum pixel solto, serrilhado, dobrado ou em faixa sem querer; a sombra não é de travesseiro.
-5. O tamanho do pixel é um só (nada de escala quebrada nem de meio pixel).
+5. O tamanho do pixel é um só. Em cima da pintura, ele é a meia unidade da cena; nada de escala quebrada.
 6. Lê no 1:1 do celular (2 vezes) e em cima dos chãos claro e escuro (`--fundo` na folha); na cena, a leitura passa
    no padrão da seção 4 (`bichinho_leitura.py`).
 7. Cabe na tela dele, com o pé no lugar certo e sem encostar na borda.
@@ -2044,6 +1946,8 @@ As folhas se olham com a ferramenta de leitura. Para mostrar ao dono, mande o PN
 11. Fica igual na cena, na lista e na miniatura, e o teste do desenho passa.
 12. A identidade vem antes (seção 1): a lore do que foi trabalhado está escrita em `docs/bichinho-lore/`, o desenho sai
     dela e a identidade de antes continua (ou a troca foi aprovada pelo dono antes do desenho).
+13. As poses de uma mesma coisa têm a mesma cor e as mesmas marcas. O que só existe numa delas pisca com ele andando.
+14. Ferido não sangra: o estrago é na matéria dele, e o vermelho fica no olho e na boca.
 
 ### Os problemas conhecidos, por prioridade (a conferência de 18/11/2026)
 
@@ -2164,14 +2068,8 @@ item 8 é o que mais muda a cara do jogo. O que entra na cena com os itens 8 e 9
    23 itens e as coisas fixas do rancho (a cabana, a casinha, o poço, a caixa de correio, a cerca, a horta e o laguinho)
    ganharam o material, o contorno seletivo, a sombra de contato e o tamanho pela raridade. Falta o resto das coisas de uso
    geral do cenário (a barraca de praia, a lâmpada, o banco...), que não são do rancho.
-15. **Os chefões irregulares** (`PET_BOSS_ART`): o sapo-rei
-    é o último ainda desenhado como um disco com a cara em retângulos (o golem, o kraken, a sombra, o ent, o mamute, o escorpião, o grifo e o devorador já foram refeitos). O modelo para refazer cada um é a Gosmatriz (seção 2): a fase na silhueta, a mecânica desenhada no corpo, a
-    habilidade com a cena dela e o rosto desenhado à mão no tamanho da defesa; a Ave-trovão foi a segunda, o Dragão de Brasa o terceiro, o Kraken o quarto, o Golem Colossal o quinto, a Sombra Faminta a sexta, o Ent Ancião o sétimo, o Mamute de gelo o oitavo e o Escorpião-rei o nono, o Grifo da tempestade o décimo e o Devorador do abismo o décimo primeiro. Falta o Sapo-rei (o último, por pedido do dono, 20/11/2026: "deixa o sapo pro fim"). Os de fase 3
-    ainda soltam a mesma fumaça cinza no evento (`petEventBossDraw`), boa para a pedra e estranha no sapo (a
-    Gosmatriz pinga, a Ave-trovão perde penas e o Dragão de Brasa solta o fogo dele). O Escorpião-rei divide o sopro com o
-    dragão na regra, e o texto da habilidade (`petdefense`, "cospe fogo no bichinho mais forte do time") ainda fala em
-    fogo; o desenho já é o esguicho de veneno dele (seção 2). Trocar o texto é da regra (`bichinho-design`). A miniatura dos outros (`petMonImg`, a 0,62) embaralha os detalhes:
-    o modo mínimo da Ave-trovão (a pose que se lê, sem os contornos de dentro, os detalhes à mão) é o caminho.
+15. ~~**Os chefões irregulares**~~ **Refeitos em 26/12/2026**, no PR que espera o aval do dono: os doze, a Rainha e os baús são pinturas
+    (seção 2, "Os chefões são pinturas").
 
 **Prioridade 4: o acabamento e a dívida**
 
@@ -2230,14 +2128,11 @@ item 8 é o que mais muda a cara do jogo. O que entra na cena com os itens 8 e 9
     redesenho, quando o dono pedir.
 
 32. **O chefão sem a queda dele sumia da luta solta** (07/12/2026, resolvido no mesmo dia): o dono viu o Sapo-rei chamado
-    no grau LXV sumir da cena ("o sapo tá sumindo"). A luta solta desenha a queda de cada um por `PET_REU_FALLS`, e o
-    Sapo-rei não tinha a dele (os irmãos da Reunião tinham; ele virou chefão da luta solta em 07/12): no lugar, saía só a
-    sombra cinza. Agora tem `petSapoFall`: o clarão, ele afunda pesado na lama do brejo (o corpo recortado na poça, as
-    bolhas na rampa `PET_MUD`), e boiam a coroa de folhas torta e a língua largada, a relíquia. Com "reduzir movimento",
-    a poça com a coroa e a língua direto. Todo chefão que entra na luta solta precisa da queda em `PET_REU_FALLS` (a
-    Gosmatriz tem a poça à parte). O que fez ele cair tão cedo (no primeiro segundo da rodada, com o Jougofix dando
-    cerca de 50 mil vezes a vida dele) é regra do grau do covil, do `bichinho-design`. Em 08/12 o dono viu o resto: com o sapo
-    caído, a barra continuava caindo e a língua seguia engolindo o bichinho. Eram três relógios: a cena derrubava pela
+    no grau LXV sumir da cena ("o sapo tá sumindo"). Cada chefão tinha a sua função de queda, e a
+    do Sapo-rei faltava: no lugar, saía só a sombra cinza. A queda hoje é uma só para todos (`petChiefs.fall`), com o
+    jeito de cada um na tabela `ENDS`, então chefão novo já entra com ela. O que fez ele cair tão cedo (no primeiro segundo da rodada,
+    com o Jougofix dando cerca de 50 mil vezes a vida dele) é regra do grau do covil, do `bichinho-design`. Em 08/12 o dono viu o
+    resto: com o sapo caído, a barra continuava caindo e a língua seguia engolindo o bichinho. Eram três relógios: a cena derrubava pela
     parte dos pontos (`petlive._cross`, no primeiro golpe), a barra espalha a queda pela rodada (a regra de 30/11) e a
     reprise segue até o fim. Agora a cena e o servidor usam a conta da barra: ele cai no golpe que zera a barra. A regra:
     a cena, a barra e o fim do chefão saem da mesma conta.
@@ -2322,13 +2217,13 @@ item 8 é o que mais muda a cara do jogo. O que entra na cena com os itens 8 e 9
   com o jeito do filho. O que muda da tabela de cima, só quando `scene.boss.queen` existe:
   | O quê | Como |
   |---|---|
-  | O corpo | `petQueenFree`: a cabeça da frente é a `key` da reprise (a fonte de verdade da rodada) e a fase é a posição dela em `queen.heads` (sem a lista, `queen.phase`); a que já lutou fica caída atrás. O `z` é o dos filhos (1,1 nas cenas em pé): ela fica mais larga que qualquer um deles (uns 66 px de caixa contra 52 do Devorador), e o rolo do corpo bate com o tamanho dela na regra (`BOSS_R` de 6, uns 15 px no celular e 22 no computador), com a cabeça indo além, para cima de quem bate |
-  | O bote | ela não tinha pose de ataque. A cabeça da frente recua 2,5 unidades e sobe 1,5 na carga (`atk` 1) e avança 3 e desce 1,5 quando solta (`atk` 2); o pescoço acompanha, mais na ponta (`petQueenShape(f, ph, atk)`). É o mesmo `atk` dos filhos (`petReuAct`, o aviso do momento, a Fome), e a tela guarda o bote no nome (`petQueenCv(..., atk)`). O cerco não passa o `atk` e sai igual |
-  | De onde sai | o golpe da forma (`PET_BOSS_MOVES`) sai da boca da cabeça da frente (`o.src` = `Q.mouth`); o pisão do Mamute e do Golem e a raiz do Ent saem das garras de cá, no chão (`Q.claw`, 15,5 unidades à frente do pé); o jato do Mamute sai da boca (`o.mouth`, a tromba está na cabeça). O momento usa a boca dela (`petReuMomentBox`), e quem a Sombra ou o Devorador come manda o brilho até a boca dela (o `at` de `petSombraCome` e `petDevoradorCome`) |
-  | O que é do filho e não entra | o que anda no corpo do filho (`PET_BOSS_LIVE`: a chama, a lanterna) não é desenhado nela, porque os pontos são do corpo dele. O resto do jeito dele vale com a tela dela: o escuro do Devorador (a casca escura), o afundar da Sombra, a arrancada com as cópias do corpo (a Ave e o Grifo com a silhueta branca dela) e o `body` do momento (sobe, afunda, some na tinta) |
+  | O corpo | `petQueenFree`: a cabeça da frente é a `key` da reprise (a fonte de verdade da rodada) e a fase é a posição dela em `queen.heads` (sem a lista, `queen.phase`). A que já lutou pende atrás. A barra, o meio do corpo e quem ela empurra usam o corpo sem os pescoços (`PET_QUEEN_BODY`), porque eles balançam |
+  | O bote | a cabeça da frente tem duas pinturas, a calma e a do bote. Na carga (`atk` 1), o pescoço recua; quando solta (`atk` 2), a boca abre e ele avança; na janela de castigo (`atk` 5), ele afunda na enroscada. Com quem pisa ou ferroa (o Mamute, o Golem, o Ent e o Escorpião-rei), a garra da cauda desce no chão junto. É o mesmo `atk` dos filhos (`petReuAct`, o aviso do momento, a Fome) |
+  | De onde sai | o golpe da forma (`PET_BOSS_MOVES`) sai da boca da cabeça da frente. O pisão do Mamute e do Golem e a raiz do Ent saem da garra da cauda, no chão, e o ferrão, da ponta dela (`garra` e `ferrao`, na receita). O momento usa a boca dela (`petReuMomentBox`), e quem a Sombra ou o Devorador come manda o brilho até a boca dela (o `at` de `petSombraCome` e `petDevoradorCome`) |
+  | O que é do filho e não entra | o que anda no corpo do filho (`petChiefs.live`) não é desenhado nela, porque os pontos são do corpo dele. Só a lanterna do Devorador continua acesa na cabeça dela. O resto do jeito dele vale com o desenho dela: o escuro do Devorador, o afundar da Sombra, a arrancada com as cópias do corpo (a Ave e o Grifo com a silhueta branca dela) e o `body` do momento (sobe, afunda, some na tinta) |
   | A imunidade | enquanto `queen.immune` vale pela hora de verdade (`replay_since` mais o segundo da rodada, contra `until`), a bolha do cerco em volta da cabeça da frente (`petQueenFreeMark`, `petQueenShield`). No escuro do Devorador ela fica fraca (40%), e some junto com a Sombra afundada (`petVeil`). O combo com o elemento dela (`kind` 5, um dos dois elementos do par igual ao da forma, dentro da janela) não estoura: os dois raios vão até a bolha, no lado virado para quem soltou (`petQueenShieldAt(sx, sy, Q)`), batem com o tink do cerco (`petSealTink`, 0,5 s) e sobe "IMUNE" na cor clara do elemento no lugar do dano, sem o tremor do poder; a linha diz "Imune a Sombra: o combo não pega". Para o "IMUNE", a fonte de pixel ganhou o I e o U (`PET_GLYPHS.dI`, `dU`) |
   | A troca de cabeça | a mesma do cerco: quando a fase sobe na frente de quem olha, o clarão branco de dois quadros e o anel do elemento que abre em volta da cabeça nova (`PET.reuQueenSwap`, 14 quadros) |
-  | A queda | `petQueenFall`: o clarão, ela volta a se enrolar no fundo do vale (afunda recortada no chão, a coroa por último, com a terra pulando dos lados) e fica o ovo que ela sempre deixa (`petQueenEgg`, 9 px: o nácar dela, as pintas de coral e a estrela dourada do lendário, piscando). Com "reduzir movimento", o ovo direto |
+  | A queda | `petQueenFall`: o clarão, o chão se abre numa cova de terra revirada, ela desce com a roda por último, e fica o ninho: a pele que ela largou e o ovo de nácar, com a estrela piscando. Com "reduzir movimento", o ninho direto |
   | No campo | a caixa dela não é simétrica (a cabeça vai longe do pé): ela fica dentro da cena pela caixa de verdade e mais 4 px para a bolha, e os bichinhos se afastam do meio do desenho, não do pé |
   | O cartão | o texto da fase diz que a cabeça da frente luta como o chefão dela e que o combo com o elemento dela não pega nos 20 minutos; o texto do covil também perdeu o poder de 6 em 6 s |
 
@@ -2346,7 +2241,7 @@ vivo). Conta que chega a zero por divisão leva `Math.max(0, …)` antes de vira
 - A oferenda foi conferida com os dados reais (a cópia, o Bosque, no celular e no computador). Ela no campo, só na
   vitrine (a Praia, o Vulcão e a Gruta, e o mapa no Vulcão): na terça, olhar a cena de verdade e a fronteira (a mancha
   ainda não foi vista no chão da fronteira).
-- O véu vai por cima dela também. Se ela ler apagada no Abismo ou na Gruta, ela passa para depois do véu.
+- ~~O véu vai por cima dela também e a apagava.~~ Resolvido em 26/12/2026: a roda das joias abre uma luz no véu (`PET_QUEEN_VEIL.light`).
 
 ### Pendências do ateliê (03/12/2026)
 
@@ -2491,8 +2386,7 @@ vivo). Conta que chega a zero por divisão leva `Math.max(0, …)` antes de vira
 
 ### Pendências do ferrão e do veneno do Escorpião-rei (09/12/2026)
 - **A cor do veneno (resolvido em 09/12/2026, com o dono)**: o dono aprovou o verde-arroxeado (`PET_VENENO`), e ele vale
-  em todo contexto: a bolsa e a ponta do ferrão no corpo (`petEscorpiaoColor`), a gota que pinga dele bravo
-  (`petEscorpiaoLive`), o esguicho da defesa e do evento (`petEscorpiaoSpit`, `PET_BOSS_MOVES.escorpiao`, com o respingo
+  em todo contexto: a bolsa e a gota que pinga dele bravo (`petChiefs.live`), o esguicho da defesa e do evento (`petEscorpiaoSpit`, `PET_BOSS_MOVES.escorpiao`, com o respingo
   nos outros), a marca e a ponta do ferrão do fim do Enterrado (`petEscorpiaoVenom`) e a luta solta. A casca e as faíscas
   da racha seguem em âmbar (`PET_ESCORPIAO.V`). Em âmbar, a gota no bichinho lia como chama num chefão de brasa.
 - **Colado de verdade (resolvido em 09/12/2026, com o dono: fica como está)**: com a sala inteira encostada nele, a cauda
@@ -2544,10 +2438,18 @@ O dono, sobre os três: "deixa anotado, vamos pegar depois esses pontos". Nenhum
 
 - **O Ouriço da toca não tem desenho.** É o guardião da Trilha da mata (`pet.TRIP_GUARD`): a sala mostra a toca vazia, e a luta
   acontece sem ninguém nela. O guardião de pedra, das Ruínas, e o Caranguejo das pedras, da Ilha, têm corpo.
-- **Os itens do rancho, os baús e as arcas** continuam desenhados em código, a 1 pixel por unidade. Em cima da pintura, que tem 2,
+- **Os itens do rancho, o baú do equipamento e o caixote da defesa** continuam desenhados em código, a 1 pixel por unidade. Em cima da pintura, que tem 2,
   o pixel deles aparece maior.
 - **A capa do site** (`scripts/make_landing.py`, `cardline/web/landing/bosque-noite.webp`) ainda é o Bosque de 18/12/2026, e não o
   pintado que está no jogo.
+
+### Para depois dos chefões pintados (26/12/2026)
+
+- **Os ícones das relíquias** (`PET_RELIC_ART`) são de 12×12, em código. A relíquia no chão já é pintada, e as duas aparecem na mesma
+  ficha.
+- **O Golem ferido e cansado** tem o núcleo à vista, mas não a pedra rachada das outras quatro poses.
+- **O Ent quase não se mexe andando:** o passo é o mesmo desenho com o tronco inclinado. Um passo de verdade pede outra pintura das
+  raízes.
 
 ## 10. Como esta bíblia se mantém
 

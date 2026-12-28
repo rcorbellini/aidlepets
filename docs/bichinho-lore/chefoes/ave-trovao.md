@@ -2,7 +2,8 @@
 
 A lore e a identidade dela, para quem for mexer no desenho, no texto ou na mecânica. O modelo destes arquivos está em
 `docs/bichinho-lore/README.md`, e a regra, na bíblia (`docs/bichinho-arte.md`, seção 1, "A identidade vem antes do
-desenho"). Chave no código: `avetrovao` (`petdefense.BOSSES["pico"]`, `PET_BOSS_ART.avetrovao`).
+desenho"). Chave no código: `avetrovao` (`petdefense.BOSSES["pico"]`, a pintura em `docs/cenas/chefes/avetrovao.png`,
+montada por `petchiefs.js`).
 
 ## O ponto inicial (o que ela já era)
 
@@ -87,3 +88,9 @@ deixa quem a leva tão rápido quanto ela.
   bate nele e a garra não sobe"). Lá no alto, ninguém a alcança: nem o golpe, nem o poder, nem o combo, e a garra de ninguém
   enche nela. O bichinho bate em outro alvo, se houver (o irmão à vista, na Reunião), ou espera pronto. A resposta segue o
   tanque, que puxa os raios: ela não depende de bater. Antes, o poder e o combo ainda a achavam lá em cima.
+- **26/12/2026:** a pintura, no mesmo modelo dos cenários e dos monstrinhos (o dono: "vamos fazer um trabalho com os chefes, eles foram
+  trabalhando algumas vezes mas não tão nesse novo modelo"). A identidade é a mesma, e o que mudou foi o jeito de
+  desenhar: cinco poses, as mesmas cinco com ela ferida e o que sobra dela, sempre no ar. A rapina azul de tempestade,
+  com o raio amarelo nas pontas das asas e na crista. No golpe, ela vem de garras abertas; cansada, voa baixo,
+  de asa caída, e não pousa; furiosa, o olho fica branco; ferida, faltam penas nas asas; na queda fica a pena de ouro sobre as penas azuis. O baú dela é um ninho
+  trançado, coberto pelas penas azuis de ponta amarela, com o raio no fecho.

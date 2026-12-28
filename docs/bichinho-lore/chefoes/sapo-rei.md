@@ -2,11 +2,11 @@
 
 A lore e a identidade dele, para quem for mexer no desenho, no texto ou na mecânica. O modelo destes arquivos está em
 `docs/bichinho-lore/README.md`, e a regra, na bíblia (`docs/bichinho-arte.md`, seção 1, "A identidade vem antes do
-desenho"). Chave no código: `saporei` (`petdefense.BOSSES["pantano"]`, `PET_BOSS_ART.saporei`).
+desenho"). Chave no código: `saporei` (`petdefense.BOSSES["pantano"]`, a pintura em `docs/cenas/chefes/saporei.png`,
+montada por `petchiefs.js`).
 
-Escrita em 04/12/2026 para o golpe dele (a lama), que era o único dos doze sem desenho próprio. O corpo ainda é o de
-antes: o dono pediu para deixar o sapo para o fim do redesenho dos chefões (20/11/2026, "deixa o sapo pro fim"), e este
-arquivo não muda o corpo.
+Escrita em 04/12/2026 para o golpe dele (a lama), que era o único dos doze sem desenho próprio. O corpo ficou para o fim
+do redesenho dos chefões (o dono, 20/11/2026: "deixa o sapo pro fim") e chegou com a pintura dos doze, em 26/12/2026.
 
 ## O ponto inicial (o que ele já é)
 
@@ -59,7 +59,7 @@ ameaça mais, ele estica a língua.
   "os golpes dos chefes precisam ser especiais visualmente também, indiferente de onde tá sendo a batalha"). O corpo
   continua o de antes, esperando a vez dele no redesenho.
 - **07/12/2026:** a queda dele, que não existia: na luta solta ele sumia da cena quando caía. O rei pesado afunda na lama
-  do próprio brejo, e na poça boiam a coroa de folhas torta e a língua largada (a relíquia) (`petSapoFall`).
+  do próprio brejo, e na poça boiam a coroa de folhas torta e a língua largada, a relíquia.
 - **08/12/2026:** a língua vira o golpe dele em toda luta contra o chefão gigante (o evento, o covil, a Rainha e a
   Reunião): a cada 12 segundos ele estica a língua no bichinho que mais ameaça, de qualquer distância, e o engole por oito
   segundos; quem provoca se oferece no lugar, e na boca dele nada o alcança. A língua é também o momento dele (A língua).
@@ -70,3 +70,10 @@ ameaça mais, ele estica a língua.
   estica, gruda, volta com o bichinho na ponta e ele entra pela boca, a papada rosa fica cheia e chuta enquanto ele está
   dentro e no fim ele é cuspido de volta no lugar dele, e a onda vira as bolas de lama em arco, que deixam a poça marrom e
   os pés atolados (`petSapoGulps`, `PET_BOSS_ONDA`, `petMudMark`; a bíblia, seção 8).
+- **26/12/2026:** a pintura, no mesmo modelo dos cenários e dos monstrinhos (o dono: "vamos fazer um trabalho com os chefes, eles foram
+  trabalhando algumas vezes mas não tão nesse novo modelo"). A identidade é a mesma, e o que mudou foi o jeito de
+  desenhar: chegou a vez do corpo dele, que esperava o fim do redesenho. São cinco poses, as mesmas cinco com ele
+  ferido e o que sobra dele: o rei sentado, pesado e com preguiça, a pele verde de verrugas, a papada rosa, a coroa de
+  folhas e a lama seca na barriga. No golpe, ele abre a boca inteira, por onde sai a língua; ferido, as folhas da
+  coroa secam e a lama escorre por ele (lama, e não sangue); na queda ficam a coroa e a língua na poça. O baú dele é
+  de madeira limosa, com o nenúfar na tampa e a língua rosa para fora do fecho.

@@ -69,19 +69,31 @@ choca o ovo que mandou aos que acordaram o vale e deixa um filho novo, lendário
 
 ## De onde sai cada parte do desenho (para o `bichinho-arte`)
 
-| Da identidade | No desenho (`petQueen`, 23/11/2026) |
+O desenho é a pintura de 26/12/2026, montada na hora em camadas (`petChiefs.queen`, `docs/cenas/chefes/rainha/`). Espera o aval do
+dono no PR.
+
+| Da identidade | No desenho |
 |---|---|
-| a mãe coroada, maior que qualquer chefão | a serpente enrolada no chão em duas voltas, o tronco em pé e o leque de pescoços; o pescoço mais alto é o dela, com a coroa de doze pontas. A mais larga dos chefões de evento no campo (52 unidades) |
-| enrolada no fundo do vale, dormindo | o corpo de serpente enrolado, e não em pé: ela acordou, mas não saiu do lugar onde dormia |
+| a mãe coroada, maior que qualquer chefão | a serpente em pé no meio da própria enroscada, com a roda das doze pontas atrás e três pescoços em volta. Com tudo, uns 118 por 102 unidades: a maior coisa do jogo |
+| enrolada no fundo do vale, dormindo | o corpo enrolado: ela acordou, mas não saiu do lugar onde dormia. Ela mesma balança devagar, como uma naja |
 | a mãe de todos, de nenhum elemento | o vinho-escuro com a luz coral, que não é a cor de nenhum elemento nem de nenhum filho |
-| os doze pedaços que voltam | uma joia de cada filho nas pontas da coroa, e os aros de ouro nos pescoços |
-| uma cabeça de cada filho | em cada fase, a cabeça do chefão da forma na frente, 1,45 vez maior, com as cores e os traços dele (o chifre do Dragão, o olho do Kraken, a copa do Ent...); as outras duas do chamado atrás, menores e mais escuras |
-| a cabeça que se cansa | a que já lutou fica caída atrás, de olho fechado; a que espera fica em pé |
-| ela testa como testaria um filho | o olho dela fechado na calma, aberto em ouro quando furiosa, meio fechado quando ferida |
-| a cabeça nova, imune | a bolha na cor do elemento em volta da cabeça da frente enquanto ela está presa (até a resposta, no máximo os 40 minutos); o golpe desse elemento bate na bolha. Falta o desenho do "presa" e do "cansou" (o `bichinho-arte`, 12/12/2026) |
-| o poder arcano | a bola do elemento que cresce na boca da cabeça da frente, o raio até o tanque e o poder do elemento estourando nele; uma onda fraca no chão dos outros |
+| os doze pedaços que voltam | uma joia de cada filho em cada ponta da roda. A do filho da vez fica acesa |
+| uma cabeça de cada filho | em cada fase, a cabeça do chefão da forma na frente, grande, com as cores e os traços dele (o chifre do Dragão, o olho do Kraken, a copa do Ent...). As outras duas do chamado ficam atrás |
+| os filhos nasceram dela | a pele do filho desce da cabeça pelo pescoço e se desfaz em manchas até virar a escama dela. Nenhuma cabeça parece encaixada, e não há gola nem aro de ouro |
+| ela não precisa de braços | sem braços (o dono, 26/12/2026: "não fica melhor sem eles? Ela já tem monte de cabeça"). Quem ataca é a cabeça da frente |
+| a cabeça que se cansa | a que já lutou pende atrás, de olho fechado. A que espera fica em pé |
+| ela testa como testaria um filho | o terceiro olho, na coroa pequena, fechado na calma, aberto em ouro quando furiosa e a meio quando ferida |
+| a cabeça nova, imune | a bolha na cor do elemento em volta da cabeça da frente enquanto ela está presa (até a resposta, no máximo os 40 minutos). O golpe desse elemento bate na bolha |
+| ela cansa com a resposta certa | a cabeça da frente afunda na enroscada, e o corpo se deita, de olho fechado |
+| ela luta com o golpe do filho | sai da boca da cabeça da frente, ou da garra da cauda com quem pisa ou ferroa |
 | as relíquias voltam para o corpo dela, e ela sobe do fundo do vale | no mapa, o chão do lugar afunda no vinho dela e racha com a luz coral, e as doze joias dos filhos giram em volta; na cena, o lugar inteiro escurece no vinho, com as brasas coral subindo do chão (14/12/2026). Na Reunião, desde a oferenda, uma coluna coral sobe do lugar até uma nuvem vinho no céu, as joias sobem por ela, a silhueta dela aparece no pino ao lado dos três e o lugar escurece; na descida, a roda fecha |
-| a escama, a garra e o olho | no corpo dela: o peito de nácar, as garras dos braços e o terceiro olho no meio da coroa; e os ícones das três relíquias lendárias |
+| ela volta para o fundo do vale | ela não morre: o chão se abre numa cova de terra revirada e ela desce, com a roda por último |
+| sempre deixa um ovo | o ninho: a pele que ela largou, enrolada, e o ovo de nácar no meio |
+| a escama, a garra e o olho | no corpo dela: o peito de nácar, a garra na ponta da cauda (que desce no chão com os filhos que pisam ou ferroam) e o terceiro olho da coroa; e os ícones das três relíquias lendárias |
+| o prêmio que a mãe guarda | o baú de escama vinho, com quinas de nácar e as doze joias na tampa |
+
+As cabeças são doze, uma por filho. A da Gosmatriz aparece quando ela é um dos três da Reunião: a gelatina escorre pela escama, com as
+duas bolsas de crias na nuca. Ela não tem elemento, e por isso fica sem a bolha.
 
 ## As âncoras (o que não pode mudar sem o dono)
 
@@ -93,6 +105,8 @@ choca o ovo que mandou aos que acordaram o vale e deixa um filho novo, lendário
 - É um teste de time no fim do jogo: inviável sozinho e sem itens lendários.
 - O prêmio único: as relíquias lendárias que só caem dela e o ovo lendário garantido.
 - Na Reunião, as cabeças são sempre os filhos daquela noite, na ordem em que caíram.
+- No desenho: a serpente vinho de luz coral, enrolada, com o peito de nácar, o terceiro olho e as doze joias. Sem braços e sem aro de
+  ouro no pescoço, com a pele de cada filho descendo da cabeça até a escama dela (o dono, 26/12/2026).
 
 ## O que mudou
 
@@ -103,3 +117,7 @@ choca o ovo que mandou aos que acordaram o vale e deixa um filho novo, lendário
   elemento dela, até o time dar a resposta daquele momento; os 20 minutos viram o teto. Para isso os doze momentos acabam
   pela resposta em todo lugar (eram quatro), e a Gosmatriz, a Sombra e o Sapo-rei, presos, fazem o momento deles por cima do
   golpe da lore.
+- **26/12/2026:** o desenho novo, pintado (o dono: "principalmente a rainha ela não tem nem perto do nível de qualidade que precisamos
+  ela é a peça central do jogo"). Quem ela é não mudou. Saíram os dois braços de garra e os aros de ouro. As doze pontas foram da
+  coroa para a roda atrás dela, a garra foi para a ponta da cauda, e o pescoço passou a virar a cabeça aos poucos. A referência da
+  passagem, dada pelo dono, foi a Tiamat: só a ideia.
