@@ -7006,7 +7006,7 @@ def test_each_boss_that_falls_leaves_its_own_chest_with_the_story(settings, peop
     settled = T0 + 120 + petdefense.BOSS_SETTLE + 1
     patch_state(con, mine, **WELL, at=settled)
     view = pet.view(con, boss_user.id, boss_user, now=settled)
-    assert view["chests"]["praca"]["bosses"] == [{"kind": "chefao", "tier": "raro"}]  # o visual novo do chefão brilha como o raro
+    assert view["chests"]["praca"]["bosses"] == [{"kind": "chefao", "boss": "reigosma", "tier": "raro"}]  # o baú é o da Gosmatriz, e o visual novo brilha como o raro
     arca = petchest.open_place(con, boss_user.id, "praca", settled)[0]
     assert arca["kind"] == "chefao" and arca["share"] == 0.7 and arca["place_rank"] == 1 and arca["of"] == 2 and arca["combos"] == 4
     assert {"icon": "moeda", "n": 60 + round(240 * .7), "label": "moedas"} in arca["row"] and arca["looks"]
@@ -7025,7 +7025,7 @@ def test_each_boss_that_falls_leaves_its_own_chest_with_the_story(settings, peop
         boss_hit(con, row_of(con, fid), "praca", 1.0, 1, t + 100)
         boss_hit(con, row_of(con, pid), "praca", 1e40, 3, t + 200)
     later = t + 200 + petdefense.BOSS_SETTLE + 10
-    assert pet.view(con, boss_user.id, boss_user, now=later)["chests"]["praca"]["bosses"] == [{"kind": "covil", "tier": "lendario"}]
+    assert pet.view(con, boss_user.id, boss_user, now=later)["chests"]["praca"]["bosses"] == [{"kind": "covil", "boss": "reigosma", "tier": "lendario"}]
     pet.view(con, friend.id, friend, now=later)
     called = next(c for c in petchest.open_place(con, boss_user.id, "praca", later) if c["kind"] == "covil")
     assert called["grade"] == 1 and called["place_rank"] == 1 and any(g["kind"] == "reliquia" for g in called["gear"])
@@ -7824,7 +7824,7 @@ def test_the_reunion_egg_follows_presence_at_each_fall_and_one_legendary_goes_to
         rows = con.execute("SELECT kind, data FROM pet_chests WHERE user_id = ? AND kind = 'reuniao'", (u.id,)).fetchall()
         assert len(rows) == 1  # um baú só, com os três irmãos
         boxes[u.id] = json.loads(rows[0]["data"])
-        assert petchest.pending(con, u.id)[rv["place"]]["bosses"] == [{"kind": "reuniao", "tier": petchest._tier(con, u.id, boxes[u.id])}]
+        assert petchest.pending(con, u.id)[rv["place"]]["bosses"] == [{"kind": "reuniao", "boss": "reuniao", "tier": petchest._tier(con, u.id, boxes[u.id])}]
     assert boxes[full.id]["present"] == 3 and boxes[full.id]["egg_chance"] == 1 and boxes[full.id]["egg"]
     assert boxes[part.id]["present"] == 1 and boxes[part.id]["egg_chance"] == pytest.approx(1 / 3, abs=.001)
     assert boxes[late.id].get("present", 0) == 0 and not boxes[late.id].get("egg")
