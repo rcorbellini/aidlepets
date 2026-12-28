@@ -255,3 +255,24 @@ def test_the_page_defaults_to_english_without_changing_the_api_language(site):
         assert element["label"] == pet.ELEMENTS[element["key"]]["label"]
         assert all(f["label"] == "???" and f["combo"] is None for f in element["forms"])
     assert client.get("/api/pet/vitrine").json()["week"] == petshowcase.week()
+
+
+def test_the_rare_food_quota_is_the_same_for_an_agent_in_english(site):
+    client, con, ids, _ = site
+    uid = ids["Ana"]
+    token, _ = auth.new_token(con, uid, "agente", "bichinho", 30)
+    row = pet.active(con, uid)
+    state = json.loads(row["state"])
+    state["items"]["pimenta_dragao"] = 31
+    state["shop"] = {"day": pet._day(time.time()), "n": {"pimenta_dragao": 4}}
+    with con:
+        con.execute("INSERT INTO pet_mats(user_id, key, n) VALUES (?, 'loja:quitanda', 9)", (uid,))
+        con.execute("UPDATE pets SET state = ? WHERE id = ?", (json.dumps(state), row["id"]))
+    response = client.get("/api/pet/feira", headers={"Authorization": f"Bearer {token}", "Accept-Language": "en"})
+    assert response.status_code == 200
+    stall = next(st for st in response.json()["stalls"] if st["key"] == "quitanda")
+    foods = {item["key"]: item for item in stall["items"]}
+    pepper = foods["pimenta_dragao"]
+    assert pepper["label"] == "Pimenta-dragão" and pepper["n"] == 31
+    assert pepper["sold"] and pepper["left"] == 0 and pepper["daily"] == 4
+    assert foods["alga_lunar"]["left"] == 4 and not foods["alga_lunar"]["sold"]

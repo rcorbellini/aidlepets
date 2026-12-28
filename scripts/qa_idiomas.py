@@ -16,6 +16,56 @@ def check(page, folder, name):
     page.screenshot(path=folder / f"{name}.png")
 
 
+def check_market(page, root, tag):
+    # A feira de uma conta nova só vende comida comum. Mostre no ensaio também a cota esgotada de nível 9.
+    from cardline import pet
+
+    foods = {
+        "pimenta_dragao": ("Dragon pepper", 31, "gosta"),
+        "alga_lunar": ("Moon seaweed", 55, "adora"),
+        "fruta_estrela": ("Star fruit", 59, "adora"),
+        "mel_trovao": ("Thunder honey", 4, "gosta"),
+    }
+
+    def with_rare_food(route):
+        response = route.fetch()
+        market = response.json()
+        grocer = next(st for st in market["stalls"] if st["key"] == "quitanda")
+        grocer["items"] = [x for x in grocer["items"] if x["key"] not in foods]
+        for key, (_, n, taste) in foods.items():
+            item = pet.ITEMS[key]
+            grocer["items"].append(dict(key=key, label=item["label"], text=item["text"], rarity=item["rarity"],
+                                        n=n, daily=4, left=0, taste=taste, sold=True))
+        route.fulfill(response=response, json=market)
+
+    page.route("**/api/pet/feira", with_rare_food)
+    dlg = page.locator("#dlg")
+    for english in (True, False):
+        page.locator("[data-pet-shop]:visible").first.click()
+        dlg.locator('[data-stall="quitanda"]').click()
+        rows = dlg.locator(".petshoplist").first.locator("li")
+        for key, (name, n, taste) in foods.items():
+            food = rows.filter(has_text=name if english else pet.ITEMS[key]["label"])
+            expect(food).to_have_count(1)
+            preference = "likes it" if taste == "gosta" else "loves it"
+            expect(food).to_contain_text(f"Owned: {n} · {preference}" if english else f"tem {n} · ele {taste}")
+            expect(food).to_contain_text("0 of 4 left today" if english else "0 de 4 hoje")
+            expect(food).to_contain_text("Back tomorrow" if english else "amanhã tem")
+            expect(food.locator("[data-buy]")).to_have_count(0)
+        pepper = rows.filter(has_text="Dragon pepper" if english else "Pimenta-dragão")
+        expect(pepper).to_contain_text("Boosts Ember affinity" if english else "Muita afinidade com a Brasa")
+        pepper.evaluate("el => el.scrollIntoView({block: 'start'})")
+        check(page, root, ("feira-en-" if english else "feira-pt-") + tag)
+        for key, en, pt in (("boticario", "Elixirs", "Elixires"), ("atelie", "Larger chest", "Baú maior"),
+                            ("ferreiro", "Bond horn", "Berrante de laço")):
+            dlg.locator(f'[data-stall="{key}"]').click()
+            expect(dlg).to_contain_text(en if english else pt)
+            assert dlg.evaluate("d => d.scrollWidth <= d.clientWidth + 1"), (key, tag)
+        dlg.locator("[data-close]").click()
+        page.locator("#app .language").click()
+    page.unroute("**/api/pet/feira", with_rare_food)
+
+
 def run(root, port):
     url = f"http://127.0.0.1:{port}"
     tokens = json.loads((root / "tokens.json").read_text())
@@ -98,6 +148,7 @@ def run(root, port):
                 page.locator('[data-pet-menu="carinho"]').click()
                 expect(page.locator(".petcarepane")).to_contain_text("Head rub")
                 check(page, root, "jogo-en-" + tag)
+                check_market(page, root, tag)
                 page.locator("[data-chat-toggle]:visible").first.click()
                 expect(page.get_by_role("dialog", name="Pet chat")).to_be_visible()
                 page.fill("#pet-chat-text", "Rancho")

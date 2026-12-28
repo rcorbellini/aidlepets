@@ -136,3 +136,43 @@ def test_reunion_text_matches_the_announced_event(tmp_path):
     # A hora muda nas sessões avulsas. O restante da explicação acompanha os prêmios do servidor.
     end = petreunion._hhmm(petreunion.spec(start)["end"])
     assert messages["reunion.queenPrize"][1].format(time=end) == f'A Rainha das Doze: {card["prize"]["queen"]}.'
+
+
+def test_market_catalogs_cover_all_four_stalls_and_their_unlocks():
+    from cardline import petgear, petlook, petshop
+
+    labels, messages = catalog("GAME_LABELS"), catalog("UI_MESSAGES")
+    for key, stall in pet.STALLS.items():
+        assert {stall["label"], stall["text"]} <= labels.keys()
+        assert set(petshop.UNLOCKS[key].values()) <= labels.keys()
+        assert set(petshop.PRIZES[key]) <= labels.keys()
+        if material := petshop.MATERIAL[key]:
+            assert material[2] in labels
+    for key, (name, _, _) in petshop.POTIONS.items():
+        assert name in labels and "shop." + key in messages
+    for look in petlook.LOOKS.values():
+        assert look["label"] in labels
+        if look.get("source"):
+            assert look["source"] in labels
+    for kind in petgear.KINDS.values():
+        assert {kind["part"], *kind["shapes"]} <= labels.keys()
+    for materials in petgear.MATERIALS.values():
+        assert all(material[0] in labels for material in materials)
+    for effect in petgear.EFFECTS.values():
+        assert {effect["label"], effect["text"]} <= labels.keys()
+    for gear_set in petgear.SETS.values():
+        assert "Conjunto " + gear_set["label"] in labels
+    for _, label, source, use in pet.RESOURCES:
+        assert {label, source, use} <= labels.keys()
+
+
+def test_the_guide_index_and_event_calendar_match_the_server():
+    from cardline import petagenda, petmanual
+
+    messages, labels = catalog("UI_MESSAGES"), catalog("GAME_LABELS")
+    for section in petmanual.SECTIONS:
+        for field in ("title", "summary"):
+            assert messages[f"guide.{section['key']}.{field}"][1] == section[field]
+    assert set(petagenda.KINDS.values()) <= labels.keys()
+    assert petagenda.EXPERIMENTAL in labels
+    assert {label for _, label in pet.BONDS} <= labels.keys()
