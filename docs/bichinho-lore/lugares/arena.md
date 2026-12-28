@@ -49,7 +49,7 @@ treinador também luta". Quem não fecha o trio leva um dos Tampinhas, que esper
 Pede o `bichinho-arte`: a Arena à noite (a arquibancada cheia, as tochas) e o Professor Apito no banco do juiz enquanto a
 Noite acontece. Até lá, a Noite aparece só pelo nome.
 
-A Trombeta do Desafiante tem desenho desde 09/12/2026 (`PET_ITEM_ART.trombeta`, 12×12, o dono: "precisa ter um desenho
+A Trombeta do Desafiante tem desenho desde 09/12/2026 (pintado em 28/12/2026; o dono: "precisa ter um desenho
 diferente das outras trombetas, pode ser parecido pq elas são meio parecido mesmo"): a corneta de chifre cor de mel, reta
 na diagonal de canto a canto (mais longa que o chifre curvo dos berrantes), com o bocal e a boca larga de ouro, o brilho
 de troféu de quem venceu, e a fita da areia amarrada no pescoço: o nó vermelho e as duas pontas soltas, a vermelha e a

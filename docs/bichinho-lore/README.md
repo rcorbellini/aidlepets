@@ -13,7 +13,7 @@ A lore se escreve quando a coisa for trabalhada, não toda de uma vez: um arquiv
 | `lugares/` | os lugares do vale e da fronteira (as áreas do mapa), o rancho e o campo | `pet.PLACES` (o nome e o texto), a pintura em `docs/cenas/<lugar>/` e o mapa (`PET_MAP`, `PET_MAP2`, no `petmap.js`) |
 | `chefoes/` | o chefão de cada lugar (o da defesa, o do evento e o do covil são o mesmo) | `petdefense.BOSSES`, `petgear.RELICS`, a pintura em `docs/cenas/chefes/` e o `petchiefs.js` |
 | `monstrinhos/` | os tipos e as espécies de cada lugar | `petdefense.MONSTERS`, `petdefense.SPECIES`, a pintura em `docs/cenas/monstros/` e o `petmonsters.js` |
-| `itens/` | os itens com nome: os únicos (os lendários), os berrantes e os elixires | `petunique.UNIQUES`, `petshop.HORNS`, `petshop.POTIONS` |
+| `itens/` | o que se veste, se come, se acha e se guarda: o equipamento, os únicos, as armas, as relíquias, as comidas, os berrantes e os elixires | `petgear.KINDS`, `petunique.UNIQUES`, `petarms.ARMS`, `petgear.RELICS`, `pet.ITEMS`, `petshop.HORNS`, `petshop.POTIONS` |
 | `personagens/` | quem atende nas barracas da feira, os moradores do rancho e o treinador do campo | `petshop` (as barracas), `petranch` (os moradores), `petarena.coach` (o treinador) |
 
 ## O que já tem
@@ -72,6 +72,10 @@ O nome da espécie é o da lore, e é o que o jogo mostra (28/12/2026, o dono: "
 - `chefoes/reuniao-dos-filhos.md`: a Reunião dos Filhos, três chefões juntos uma vez por semana (o evento do sonho da Rainha).
 - `itens/primeiro-ovo.md`: o Primeiro Ovo, o que a defesa guarda (o relicário com as vidas, o que a Rainha quer de volta).
 - `itens/armas.md`: as doze armas, o que cada chefão deixa (a habilidade emprestada e a frase de cada uma).
+- `itens/equipamento.md`: o equipamento comum (os seis tipos, as três formas de cada um e a matéria de cada raridade).
+- `itens/reliquias.md`: as relíquias, o pedaço de cada chefão que ele leva junto.
+- `itens/comidas.md`: as comidas, os remédios e os doces (o gosto de cada elemento e as raras).
+- `itens/achados.md`: o que se acha e o que se ganha (a cápsula, a moeda, a pedra, o pó, os caixotes, a taça e a medalha).
 - `itens/unicos.md`: os únicos, os lendários com nome (de onde vem cada um e a regra que ele traz).
 - `itens/berrantes.md`: os três berrantes (cada um com a sua cor e o seu enfeite) e o bilhete da encomenda do ferreiro.
 - `itens/elixires.md`: os três elixires do boticário (o do avesso, o do molde e o do esquecimento), cada um com o seu frasco.

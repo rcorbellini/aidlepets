@@ -1,7 +1,8 @@
 # A Trombeta do Desafiante e as suas três formas
 
 A corneta do Professor Apito, prêmio do campeão da Noite da Arena, e o que Mestre Bigorna faz dela. O modelo está em
-`docs/bichinho-lore/README.md`. No código: `petsessions.HORN_FORMS`, `petshop.HORN_UP` e `PET_ITEM_ART` no `app.js`.
+`docs/bichinho-lore/README.md`. No código: `petsessions.HORN_FORMS`, `petshop.HORN_UP` e a pintura em
+`docs/cenas/itens/conta.png` (`docs/itens-producao.md`).
 
 ## O ponto inicial (23/12/2026)
 
@@ -30,3 +31,8 @@ pó de forja para o metal não rachar: por isso cada forma pede mais uma trombet
 - As três são a mesma corneta reta na diagonal, com a boca larga de ouro e a fita da Arena. O que muda é o chifre e um enfeite.
 - A fita vermelha e azul é do Professor Apito e fica em todas.
 - A forma 2 nunca chama a Rainha das Doze.
+
+## O que mudou
+
+- **28/12/2026** (o dono: "Nossa próxima prioridade, refactory visual dos itens"): as três viraram pintura, com a mesma corneta reta
+  e a fita vermelha e azul.

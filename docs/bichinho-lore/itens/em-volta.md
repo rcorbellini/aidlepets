@@ -51,3 +51,10 @@ lado**, sem encostar; o halo fica **acima** da cabeça, com a metade de trás at
   uma peça sua, e quem abre leva uma só. Ninguém viu quem deu o laço.
 - **As âncoras:** a tampa abaulada de baú, o papel vermelho de bolinhas, a fita verde, o fecho e o laço de ouro, e a neve em cima.
   As doze armas são as de `armas.md`, sem mudar nada nelas.
+
+## O que mudou
+
+- **28/12/2026**: com os bichinhos pintados, o corpo cresceu e as asas sumiam atrás dele. Agora a volta abre com a largura do corpo de cada
+  um: a asa nasce na beira das costas, o orbe boia do lado de fora do ombro, e as bolhas e os flocos giram mais longe.
+- **28/12/2026**: na loja, em vez de um vulto cinza, aparece **o próprio bichinho com a aura**, do jeito que ela vai ficar na cena. Quem
+  compra escolhe vendo nele.

@@ -2,8 +2,8 @@
 
 A identidade dos elixires lendários que o boticário vende, um de cada por semana por conta: o do avesso, o do molde e o do
 esquecimento. O modelo está em `docs/bichinho-lore/README.md`. No código: `petshop.POTIONS`, `petshop.elixir` e
-`petshop.elixirs` (a venda), `pet._avesso`, `pet.remold` e `pet._respec` (o gole), e o desenho em `PET_FOODS.elixir`,
-`PET_FOODS.molde` e `PET_FOODS.esquecimento`, no `app.js`.
+`petshop.elixirs` (a venda), `pet._avesso`, `pet.remold` e `pet._respec` (o gole), e a pintura em
+`docs/cenas/itens/comidas.png` (`docs/itens-producao.md`).
 
 ## O ponto inicial (14/12/2026)
 
@@ -44,7 +44,7 @@ caminho. Por isso são lendários e saem um por semana: o alambique leva sete di
 
 | Traço | Peça visual |
 |---|---|
-| Os três são da mesma bancada e lendários | a rolha e o anel do gargalo em ouro (a rampa do lendário, `#fff2b0`, `#f6c64a`, `#c0801a`), as três faíscas brancas (`rare: 3`), o brilho dourado no gole (`tier: 'lendaria'`) e o frasco inteiro tomado na cena (`sip: 1`) |
+| Os três são da mesma bancada e lendários | a rolha e o anel do gargalo em ouro, a carta cheia de ouro com as faíscas no fundo, o brilho dourado no gole (`tier: 'lendaria'`) e o frasco inteiro tomado na cena (`sip: 1`) |
 | Cada um se lê sem a cor | a silhueta: o avesso é redondo de gargalo comprido; o molde é a cabaça com a cintura apertada; o esquecimento é o vidro estreito e alto, de lados retos |
 | O avesso: o par que troca de lugar | o laranja e o azul em S, um entrando no outro (cores fixas, nunca as do par do bichinho) |
 | O molde: a argila apertada | o vidro em duas bolhas, a de cima menor, com a cintura de quatro pixels, como o barro que a mão aperta no meio; dentro, o barro cor de terracota, com a luz de cima e da esquerda e a sombra à direita |
@@ -52,7 +52,12 @@ caminho. Por isso são lendários e saem um por semana: o alambique leva sete di
 
 ## As âncoras
 
-- Os três dividem a rolha e o anel de ouro e as três faíscas: é o que diz que são da mesma bancada e lendários.
+- Os três dividem a rolha e o anel de ouro: é o que diz que são da mesma bancada. A carta de ouro diz que são lendários.
 - Cada elixir novo ganha outra silhueta de frasco, não outro jeito de desenhar.
 - As cores são do elixir, nunca as do elemento do bichinho (o elemento é palavra fora da cena).
 - O molde é de barro (terracota); o esquecimento é de névoa (lilás que desbota). Nenhum dos dois leva o laranja e o azul do avesso.
+
+## O que mudou
+
+- **28/12/2026** (o dono: "Nossa próxima prioridade, refactory visual dos itens"): os três viraram pintura, cada um com a silhueta de
+  frasco e as cores que já tinha. As três faíscas saíram de cima do frasco, porque a carta de ouro já as tem no fundo.

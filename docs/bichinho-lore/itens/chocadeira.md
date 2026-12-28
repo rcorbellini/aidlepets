@@ -1,9 +1,9 @@
 # A Chocadeira, onde os ovos do vale nascem
 
 A lore e a identidade da chocadeira do rancho, para quem for mexer no desenho, no texto ou na regra. O modelo está em
-`docs/bichinho-lore/README.md`. No código: `pet_eggs` e as rotas `/api/pet/eggs` (o servidor), `PET_DECOR_ART.chocadeira`,
-`petHatchCv` (a figura da cena e do painel), `petHatchery` (a lista dos ovos) e `petHatchShow` (a abertura de todo
-nascimento: o ovo da chocadeira, a pipeline e a fusão), no `app.js`.
+`docs/bichinho-lore/README.md`. No código: `pet_eggs` e as rotas `/api/pet/eggs` (o servidor), `petHatchery` (a lista dos ovos,
+no `app.js`), `petRanch` (a chocadeira da cena e a casca de cada ovo) e `petHatchShow` (a abertura de todo nascimento: o ovo da
+chocadeira, a pipeline e a fusão), no `petranch.js`. A pintura está em `docs/cenas/itens/pecas.png`.
 
 ## O ponto inicial (03/12/2026)
 
@@ -63,3 +63,5 @@ a lamparina, a manivela, a raridade escondida até a casca abrir e a abertura ig
 - **11/12/2026:** o ovo lendário ganhou a casca de ouro (o dono: "se o ovo for lendário não tem distinção alguma de um ovo
   normal"), e a lista diz o que se sabe de cada ovo (lendário, ou o piso e a chance do lendário). A surpresa continua para
   o ovo de sorteio; a âncora "a raridade escondida até a casca abrir" vale para ele.
+- **28/12/2026** (o dono: "Nossa próxima prioridade, refactory visual dos itens"): o armário, a redoma, o ovo e a máquina de cápsulas
+  viraram pintura. A abertura ficou na grade fina da pintura, com os mesmos três tempos.

@@ -2,7 +2,8 @@
 
 A identidade dos itens que saem da forja do ferreiro e não são equipamento: os quatro berrantes e o bilhete da encomenda.
 O modelo está em `docs/bichinho-lore/README.md`. No código: `petshop.HORNS` e `petshop.berrante` (o servidor),
-`PET_ITEM_ART` e `petItemImg` (os berrantes), `petOrderCanvas` e `petOrderImg` (o bilhete), no `app.js`.
+`petItemImg` (os berrantes) e `petItems.note` (o bilhete, no `petitems.js`). A pintura está em `docs/cenas/itens/conta.png` e
+`bilhete.png` (`docs/itens-producao.md`).
 
 ## O ponto inicial (07/12/2026)
 
@@ -42,11 +43,11 @@ quando a pessoa troca o tipo ou a pedra: é o ferreiro riscando de novo enquanto
 
 | Traço | Peça visual |
 |---|---|
-| O mesmo chifre nos quatro | as mesmas linhas de `PET_ITEM_ART`, só com a paleta e um detalhe trocados |
-| Lendário | as três faíscas brancas, a linha `prar-lendario` e a pílula "Lendário" na loja |
+| O mesmo chifre nos quatro | um molde só: a mesma curva, a mesma boca e o mesmo bocal, na mesma posição. Mudam a matéria e o enfeite |
+| Lendário | a carta cheia de ouro, com as faíscas no fundo, e a pílula "Lendário" na loja. As três faíscas que iam em cima do desenho antigo passaram para a carta |
 | Ler sem depender da cor | o aro de bronze (reforço), a borla de ouro (comando) e a alça em arco (rancho) mudam a forma |
 | A casa (rancho) | a nogueira no chifre, o ferro no bocal (o único sem ouro nem bronze) e a palha trançada da alça, em dois tons alternados, para ler no fundo claro e no escuro |
-| O risco do ferreiro | o desenho do tipo de `PET_GEAR_ART`, passado para os quatro tons de carvão; a pedra escolhida fica na cor dela, e também anotada na margem |
+| O risco do ferreiro | a peça de bronze do tipo, passada para os quatro tons de carvão em cima do papel; a pedra escolhida fica na cor dela, e também anotada na margem |
 | O lacre | o disco de cera vermelha no canto dobrado |
 
 ## As âncoras
@@ -55,3 +56,9 @@ quando a pessoa troca o tipo ou a pedra: é o ferreiro riscando de novo enquanto
 - O do rancho é o único com algo por cima do chifre (a alça); o espaço de baixo à direita é da borla do de comando.
 - Cada berrante é um chifre só, com a sua cor e o seu enfeite: um berrante novo ganha outra cor e outro enfeite, não outro desenho.
 - O bilhete não mostra raridade nem material: a sorte sai na forja.
+
+## O que mudou
+
+- **28/12/2026** (o dono: "Nossa próxima prioridade, refactory visual dos itens"): os quatro e o bilhete viraram pintura. As cores,
+  os enfeites e o lacre são os de antes. Na primeira leva, cada berrante saiu de um chifre diferente, contra a âncora. Os de agora foram
+  pintados em cima do mesmo molde.

@@ -637,7 +637,7 @@ bilhões) não diziam nada.
   o que cada uma faz fica dobrado embaixo, para não voltar à rolagem). A Ficha abre com o desenho das forças: um
   hexágono numa cor só, a do texto, com o treino cheio e o que os itens somam em volta, mais claro, e os números na
   ponta de cada eixo. A forma diz o estilo de relance, e a legenda diz o forte e o fraco (ou "parelhas"). O rancho ganha
-  o baú ao lado da casa (`PET_DECOR_ART.bau`, posto em `petLayout`): tocar nele abre o baú de equipamentos. Tocar no
+  o baú ao lado da casa (posto em `petLayout`): tocar nele abre o baú de equipamentos. Tocar no
   cristal do Forte abre a Defesa. Mais passa a ter Diário, Reserva, Álbum e Salão: antes a Reserva juntava os três. Os
   textos de "como funciona" no fim dos painéis (14) ficam dobrados num "Como funciona"; os avisos de estado e os
   vazios continuam à vista. As telas novas das outras etapas já estavam no lugar: a forja no baú, o covil em Lugares,
