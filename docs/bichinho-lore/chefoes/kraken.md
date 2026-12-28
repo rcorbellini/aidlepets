@@ -2,7 +2,8 @@
 
 A lore e a identidade dele, para quem for mexer no desenho, no texto ou na mecânica. O modelo destes arquivos está em
 `docs/bichinho-lore/README.md`, e a regra, na bíblia (`docs/bichinho-arte.md`, seção 1, "A identidade vem antes do
-desenho"). Chave no código: `kraken` (`petdefense.BOSSES["praia"]`, `PET_BOSS_ART.kraken`).
+desenho"). Chave no código: `kraken` (`petdefense.BOSSES["praia"]`, a pintura em `docs/cenas/chefes/kraken.png`,
+montada por `petchiefs.js`).
 
 ## O ponto inicial (o que ele já era)
 
@@ -109,3 +110,9 @@ Gigante, no evento, ele sobe inteiro do mar no fundo da Praia e cobre o time tod
 - **21/12/2026:** a tinta também quebra a Fúria. O golpe que erra na tinta é um erro como outro: zera os acertos seguidos
   de quem vinha juntando a fúria (o dono: todo erro quebra a sequência, de onde vier). O manto que o golpe não acha volta a
   segurar quem bate com a Fúria.
+- **26/12/2026:** a pintura, no mesmo modelo dos cenários e dos monstrinhos (o dono: "vamos fazer um trabalho com os chefes, eles foram
+  trabalhando algumas vezes mas não tão nesse novo modelo"). A identidade é a mesma, e o que mudou foi o jeito de
+  desenhar: cinco poses, as mesmas cinco com ele ferido e o que sobra dele. O manto roxo com as cracas, o olho dourado
+  de pupila deitada e os braços enrolados na poça. No golpe, dois braços se esticam para a frente; bravo, ele fica
+  vermelho-escuro; ferido, desbota até o lilás claro; na queda, ele solta a nuvem de tinta, foge dentro dela e deixa a ponta de um braço na poça. O baú dele é de
+  madeira de naufrágio, com as cracas e dois braços roxos que descem pelos cantos.

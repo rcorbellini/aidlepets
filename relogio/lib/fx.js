@@ -28,9 +28,9 @@ export const SHEETS = {
   'onda-escorpiao': [300, 186, 147, 93, 2, 9],
   'grifo-golpe': [88, 52, 36, 80, 5, 5],
   'grifo-arrancada': [88, 56, 36, 76, 6, 6],
-  'devoradorrei-golpe': [68, 76, 32, 92, 5, 5],
-  'devoradorrei-arrancada': [128, 108, 60, 84, 6, 6],
-  'devoradorrei-escuro': [192, 224, 68, 200, 4, 8],
+  'devoradorrei-golpe': [128, 120, 64, 116, 5, 5],
+  'devoradorrei-arrancada': [132, 132, 64, 108, 6, 6],
+  'devoradorrei-escuro': [252, 264, 96, 240, 3, 8],
   'golem-onda': [112, 88, 56, 64, 6, 6],
   'golem-pisao': [124, 88, 56, 64, 6, 6],
   'onda-golem': [300, 186, 147, 93, 2, 9],
@@ -90,4 +90,4 @@ export const SHEETS = {
 // quanto tempo separa dois quadros, e os golpes que começam antes da hora em que pegam
 export const STEP = 0.1, STARTS = {"golpe": -0.1, "escuro": -0.3}
 // de onde sai o golpe de cada chefão, a partir do pé dele, virado para a direita
-export const MOUTHS = {"reigosma": [0, -20], "dragao": [32, -24], "kraken": [10, -9], "ent": [20, 1], "avetrovao": [-3, -40], "sombra": [8, -8, NaN], "saporei": [7, -14], "mamute": [6, -0.0], "escorpiao": [-0.0, -30], "grifo": [26, -18], "devoradorrei": [29, -31], "golem": [-9, 0], "rainha-dragao": [39, -19], "rainha-kraken": [39, -19], "rainha-ent": [22, -1], "rainha-avetrovao": [39, -19], "rainha-sombra": [39, -19], "rainha-saporei": [39, -19], "rainha-mamute": [22, -1], "rainha-escorpiao": [39, -19], "rainha-grifo": [39, -19], "rainha-devoradorrei": [39, -19], "rainha-golem": [22, -1]}
+export const MOUTHS = {"reigosma": [0, -27], "dragao": [38, -35], "kraken": [15, -32], "ent": [28, -5], "avetrovao": [5, -57], "sombra": [13, -44], "saporei": [16, -33], "mamute": [2, -2], "escorpiao": [14, -52], "grifo": [35, -67], "devoradorrei": [32, -57], "golem": [-19, -2], "rainha-dragao": [0, -34], "rainha-kraken": [0, -34], "rainha-ent": [0, -34], "rainha-avetrovao": [0, -34], "rainha-sombra": [0, -34], "rainha-saporei": [0, -34], "rainha-mamute": [0, -34], "rainha-escorpiao": [0, -34], "rainha-grifo": [0, -34], "rainha-devoradorrei": [0, -34], "rainha-golem": [0, -34], "rainha-reigosma": [0, -34]}

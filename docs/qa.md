@@ -93,6 +93,14 @@ quadros lado a lado (`.png`) ou andando (`.gif`):
 uv run -q --with playwright python scripts/qa_briga.py "$SCRATCH/qa" bosque bosque.gosma,bosque.morcego:brasa:gigante --saida briga.gif
 ```
 
+Para ver um chefão batendo sem esperar a hora dele, use `scripts/qa_chefao.py`. O golpe ou o momento é o que você escolher, na página de
+verdade, com os números inventados e só na memória da página:
+
+```bash
+uv run -q --with playwright python scripts/qa_chefao.py "$SCRATCH/qa" vulcao --momento --segundos 4 --saida folego.gif
+uv run -q --with playwright python scripts/qa_chefao.py "$SCRATCH/qa" cidadela --tipo rainha --cabecas kraken,ent,grifo --fase 3
+```
+
 ## Conferir com dados reais (cópia local)
 
 O servidor de teste tem pouco dado, e certos problemas só aparecem com muito: a praça cheia, o chat longo, nomes

@@ -1,7 +1,7 @@
 # A origem das pinturas
 
-Cada pasta guarda a pintura, as camadas e a receita de um lugar. As pastas `bancas`, `mapas`, `expedicao` e `monstros` guardam os
-desenhos que não são um lugar inteiro. O que cada arquivo é, como montar e como conferir está em
+Cada pasta guarda a pintura, as camadas e a receita de um lugar. As pastas `bancas`, `mapas`, `expedicao`, `monstros` e
+`chefes` guardam os desenhos que não são um lugar inteiro. O que cada arquivo é, como montar e como conferir está em
 [Cenários: da pintura ao jogo](../cenas-modulares.md).
 
 As pinturas saíram do FLUX.2 klein 4B (licença Apache 2.0), no PC do dono, em 752 × 1200 e 6 passos, e foram reduzidas para
@@ -38,6 +38,24 @@ tamanho de cada uma estão em [monstros/pedidos.json](monstros/pedidos.json), e 
 | O tamanho | reduzidas para a grade das cenas (dois pixels por unidade), com uma paleta só para as cinco poses. A folha gigante saiu da mesma pintura, 1,3 vez maior |
 | Os retoques | o Morcego-de-cinza, o Besouro-de-obsidiana e o Tatu-de-basalto foram clareados, porque sumiam no chão do Vulcão. A sombra pintada embaixo do Iéti foi cortada, porque a página já faz a dela |
 | Os golpes | uma folha por efeito, com os quatro momentos. A mordida e a garra foram montadas com um dente e um risco da própria pintura |
+
+Nenhum desenho de outro jogo entrou no gerador.
+
+## Os chefões
+
+São os doze, a Rainha das Doze, 16 baús e as peças dos momentos. O modelo e a licença são os mesmos dos lugares. O pedido, a semente,
+o tamanho e a origem de cada pintura estão em [chefes/pedidos.json](chefes/pedidos.json), e o caminho até o jogo, em
+[Chefões: da ideia ao jogo](../chefoes-producao.md).
+
+| Passo | Como foi |
+|---|---|
+| O parado | quatro propostas por chefão, a partir da nossa lore. A imagem 1 é um pedaço da pintura do lugar dele, que dá o traço e a luz. Uma foi escolhida |
+| As poses | uma por imagem, a partir do parado. As feridas partem da pose inteira e do parado ferido. O passo do Ent é o próprio desenho, com o tronco inclinado faixa por faixa |
+| A fúria | a mesma pintura, com a tabela de cores da receita |
+| A Rainha | a serpente, a cauda e a roda nasceram de um guia nosso, em cor chapada, com as doze pontas contadas. As cabeças partem do parado de cada filho, com as manchas da pele pintadas por código no pescoço. Seis das doze cabeças caídas são o próprio guia, reduzido |
+| Os baús | quatro propostas por dono, a partir da matéria dele. O aberto parte do fechado. O do meio é o fechado, com a tampa um pouco erguida e a luz na fresta |
+| As peças | a casca, a tinta, a areia, a poça, as raízes, a boca e as presas partem do chefão dono delas |
+| Os retoques | o fundo e a sombra pintada saíram, e a paleta virou uma só por folha. O vermelho das feridas lia como sangue: na Rainha virou luz coral, e nos outros a matéria de cada um (costura no Kraken, lilás na Sombra e na Gosmatriz, seiva no Ent, rachadura no Devorador, lasca no Golem). A Sombra ferida voltou ao anil com o fio lilás, a pupila do Kraken ferido voltou a ser deitada, e as poses de um mesmo chefão ficaram na mesma cor |
 
 Nenhum desenho de outro jogo entrou no gerador.
 

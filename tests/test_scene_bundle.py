@@ -14,7 +14,7 @@ import pytest
 from PIL import Image, ImageDraw
 
 from cardline.pet import ELEMENTS, PLACES, STALLS, TRIP_FIND_ROOMS, TRIP_ROOMS, TRIPS
-from cardline.petdefense import FORTS, LANES, MONSTERS, REGIONS, SURV_LANES, SURVIVAL, species
+from cardline.petdefense import BOSSES, FORTS, LANES, MONSTERS, REGIONS, SURV_LANES, SURVIVAL, species
 from cardline.petshop import TOP
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -365,6 +365,77 @@ def test_every_monster_is_a_painting_with_five_poses_and_a_blow():
         assert inks & set(beast["cor"]), f"{key}: a cor que troca com o elemento não está na pintura"
     for name, blow in blows.items():
         assert len(blow["q"]) == 4 and blow.get("el", "folha") in ELEMENTS, name
+
+
+def test_every_boss_is_a_painting_in_both_moods():
+    """Os doze têm as cinco poses, inteiros e feridos, e a relíquia. O ponto de onde sai o golpe cai em cima do desenho."""
+    pack, code = packs()["chefes"], (WEB / "petchiefs.js").read_text()
+    muzzle = dict(re.findall(r"(\w+): '(\w+)'", code.split("const MUZZLE = {")[1].split("}")[0]))
+    assert set(pack["bichos"]) == {boss["key"] for boss in BOSSES.values()} <= set(pack["retratos"])
+    for key, chief in pack["bichos"].items():
+        sheet = np.array(pack_sheet(pack["atlas"][key]))
+        poses = [sheet[y:y + h, x:x + w] for x, y, w, h, *_ in chief["q"]]
+        bags = chief.get("bolsas", "")  # as cinco poses de novo para cada jeito das bolsas dela: a pequena aberta e as duas
+        assert bags == ("mv" if key == "reigosma" else "") and len(poses) == 11 + 5 * len(bags), key
+        assert len({p.tobytes() for p in poses}) == len(poses), f"{key}: cada pose é um desenho"
+        assert chief["anda"] in {"anda", "voa", "ondula"} and 64 <= chief["largo"] <= 84 and 54 <= chief["alto"] <= 76, key
+        inks = {bytes(ink).hex() for art in poses[:10] for ink in np.unique(art[art[..., 3] > 0][:, :3], axis=0)}
+        assert chief["furia"] and set(chief["furia"]) <= inks, f"{key}: a cor que troca na fúria não está na pintura"
+        assert set(chief["pontos"]) >= {"reliquia", muzzle.get(key, "dorso")}, key
+        for name, spots in chief["pontos"].items():
+            for art, (_, _, _, _, dx, dy), spot in zip(poses, chief["q"], spots, strict=False):
+                for x, y, *_ in (spot if spot and isinstance(spot[0], list) else [spot] if spot else []):
+                    ys, xs = np.nonzero(art[..., 3])
+                    away = np.hypot(xs + dx - x, ys + dy - y).min()
+                    assert away <= 9, f"{key}: o ponto {name} ({x}, {y}) está a {away:.0f} px do corpo"
+
+
+def test_every_boss_has_a_chest_of_its_own():
+    """O dono (25/12/2026): "os chefões podem ter seus próprios baús hoje todos tem um baú especial mas ele é genérico"."""
+    pack = packs()["chefes"]
+    assert set(pack["baus"]) == set(pack["caixas"]) == {boss["key"] for boss in BOSSES.values()} | {"rainha", "reuniao", "hora", "ruptura"}
+    sheet, looks = np.array(pack_sheet(pack["atlas"]["baus"])), set()
+    for key, chest in pack["baus"].items():
+        states = [sheet[y:y + h, x:x + w] for x, y, w, h, *_ in chest["q"]]
+        assert len({art.tobytes() for art in states}) == 3, f"{key}: fechado, abrindo e aberto são três desenhos"
+        assert states[2].shape[0] > states[0].shape[0], f"{key}: a tampa sobe"
+        looks.add(states[0].tobytes())
+        lone, width, height = pack["caixas"][key]
+        assert pack_sheet(lone).size == (width * 2, height * 2) and 20 <= width <= 36, key
+    assert len(looks) == len(pack["baus"])
+
+
+def test_the_queen_has_the_neck_and_the_jewel_of_each_brother():
+    pack = packs()["chefes"]
+    queen, sheet = pack["rainha"], np.array(pack_sheet(pack["atlas"]["rainha"]))
+    assert set(queen["filhos"]) == {boss["key"] for boss in BOSSES.values()}, "filho sem pescoço aparece na Rainha com a cabeça de outro"
+    assert set(queen["joias"]) == set(queen["trono"]["cores"]) == {boss["key"] for boss in BOSSES.values()}
+    for mood in ("calma", "furia", "ferida", "cansada", "cansada-ferida"):
+        assert f"{mood}:0" in queen["corpo"] and f"{mood}:1" in queen["corpo"], mood
+    for mood in ("calma", "furia", "ferida"):  # a joia fica em cima da roda, em todo humor
+        sx, sy, w, h, dx, dy = queen["corpo"][f"roda:{mood}"]
+        for key, (x, y) in queen["joias"].items():
+            assert 0 <= x - dx < w and 0 <= y - dy < h and sheet[sy + y - dy, sx + x - dx, 3], f"{key}: a joia caiu fora da roda {mood}"
+    for key, son in queen["filhos"].items():
+        art = np.array(pack_sheet(pack["atlas"][f"rainha-{key}"]))
+        assert len({art[y:y + h, x:x + w].tobytes() for x, y, w, h, *_ in son["q"]}) == 4, f"{key}: calmo, no bote, de trás e caído"
+        assert all(len(son[name]) == 4 for name in ("boca", "cabeca", "gola")) and f"rainha-{key}" in pack["retratos"], key
+
+
+def test_the_boss_moments_use_painted_pieces():
+    used = set(re.findall(r"petChiefs\.piece\('(\w+)'", (WEB / "app.js").read_text()))
+    assert used == set(packs()["chefes"]["pecas"])
+
+
+def test_every_boss_painting_says_where_it_came_from():
+    """O pedido e a semente de cada desenho, para quem for refazer. Quem saiu de outro diz o que mudou."""
+    told = json.loads((ROOT / "docs/cenas/chefes/pedidos.json").read_text())
+    plan = json.loads((ROOT / "docs/cenas/chefes/receita.json").read_text())
+    assert set(told["bichos"]) == set(plan["bichos"]) and set(plan["baus"]["donos"]) <= set(told["baus"]) and set(told["pecas"]) == set(plan["pecas"])
+    assert set(told["rainha"]["cabecas"]) == set(plan["rainha"]["filhos"])
+    paints = [paint for part in (*told["bichos"].values(), *told["baus"].values(), told["rainha"]["corpo"], *told["rainha"]["cabecas"].values()) for paint in part.values()]
+    for paint in [*paints, *(paint for bits in told["pecas"].values() for paint in bits)]:
+        assert paint.get("depois") or (paint["pedido"] and paint["semente"] and paint["partiu"])
 
 
 def test_the_packs_come_from_the_recipes(tmp_path):

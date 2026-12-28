@@ -358,11 +358,97 @@ def mobs(web=WEB):
     return {"atlas": atlas, "bichos": beasts, "golpes": hits or {}}
 
 
+# -- os chefões ------------------------------------------------------------------------------------------------------------
+
+CHIEF = "aebcd"  # parado, passo, prepara, golpeia e cansado; a linha de baixo da folha repete as cinco com ele ferido
+SHEET = [["a", "e", "b", "c", "d", "r"], ["fa", "fe", "fb", "fc", "fd", ""]]  # `r` é o que sobra dele. A Gosmatriz tem mais uma linha para cada jeito das bolsas (`bolsas`)
+
+
+def grid(sheet, size, foot, names):
+    """As células de uma folha de várias linhas, aparadas, com o canto a partir do pé. A célula vazia fica de fora."""
+    (w, h), images, at = size, {}, {}
+    if sheet.size != (w * len(names[0]), h * len(names)):
+        raise ValueError(f"A folha devia ter {w * len(names[0])} × {h * len(names)}, e veio com {sheet.size}.")
+    for row, line in enumerate(names):
+        for i, name in enumerate(line):
+            cell = sheet.crop((i * w, row * h, (i + 1) * w, (row + 1) * h))
+            if box := cell.getbbox():
+                images[name], at[name] = cell.crop(box), [box[0] - foot[0], box[1] - foot[1]]
+    return images, at
+
+
+def points(plan, poses):
+    """Cada ponto em cada pose. Quem não diz o da pose usa o da parada; a ferida usa o da mesma pose sem o ferimento."""
+    out = {}
+    for name, spots in plan.items():
+        out[name] = [spots.get(pose) or spots.get(pose[-1]) or spots.get("a") if pose != "r" else spots.get("r") for pose in poses]
+    return out
+
+
+def queen(folder, plan, atlas, web):
+    """A Rainha das Doze em camadas: a roda, a cauda, o corpo de cada humor (atrás e na frente dos pescoços) e os quatro pescoços de cada filho."""
+    body, out = plan["corpo"], {k: v for k, v in plan.items() if k not in ("corpo", "filhos")}
+    rows = [[f"{mood}:{i}" for i in range(2)] + [f"roda:{mood}"] for mood in body["humores"]] + [["resto:0", "cauda:0", "cauda:1"]]
+    images, at = grid(open_rgba(folder / "corpo.png"), body["celula"], body["pe"], rows)
+    sheet, rects = shelf(images, 512)
+    atlas["rainha"] = save(sheet, "chefes", "rainha", web)
+    out["corpo"], out["filhos"] = {name: rects[name] + at[name] for name in images}, {}
+    necks = ["calmo", "bote", "tras", "caido"]  # os dois da frente, a partir do pé dela; os dois de trás, a partir da base do pescoço
+    for key, son in plan["filhos"].items():
+        images, at = grid(open_rgba(folder / f"{key}.png"), son["celula"], son["pe"], [necks])
+        sheet, rects = shelf(images, 512)
+        atlas[f"rainha-{key}"] = save(sheet, "chefes", f"rainha-{key}", web)
+        out["filhos"][key] = {"q": [rects[n] + at[n] for n in necks], **{k: v for k, v in son.items() if k not in ("celula", "pe")}}
+    return out
+
+
+def chiefs(web=WEB):
+    folder = CENAS / "chefes"
+    plan = json.loads((folder / "receita.json").read_text())
+    atlas, beasts, faces = {}, {}, {}
+    for key, chief in plan["bichos"].items():
+        bags = [[f"{bag}{p}" for p in CHIEF] for bag in chief.get("bolsas", "")]
+        poses = [*CHIEF, *(f"f{p}" for p in CHIEF), "r", *(p for line in bags for p in line)]
+        images, at = grid(open_rgba(folder / f"{key}.png"), chief["celula"], chief["pe"], SHEET + [[*line, ""] for line in bags])
+        if missing := [p for p in poses if p not in images]:
+            raise ValueError(f"Faltam poses na folha de {key}: {', '.join(missing)}.")
+        sheet, rects = shelf(images, 1024)
+        atlas[key] = save(sheet, "chefes", key, web)
+        frames = [rects[p] + at[p] for p in poses]
+        beasts[key] = {**{k: v for k, v in chief.items() if k not in ("celula", "pe", "pontos")}, "q": frames, "largo": frames[0][2] / 2,
+                       "alto": -frames[0][5] / 2, "pontos": points(chief["pontos"], poses)}
+    for path in sorted((folder / "retratos").glob("*.png")):
+        faces[path.stem] = save(open_rgba(path), "chefes", f"retrato-{path.stem}", web)
+    out = {"atlas": atlas, "bichos": beasts, "retratos": faces}
+    if chests := plan.get("baus"):
+        (w, h), foot, names = chests["celula"], chests["pe"], list(chests["donos"])
+        art = open_rgba(folder / "baus.png")
+        images, at = grid(art, (w, h), foot, [[f"{key}:{i}" for i in range(3)] for key in [*names, "tesouro"]])
+        sheet, rects = shelf(images, 512)
+        atlas["baus"] = save(sheet, "chefes", "baus", web)
+        out["baus"] = {key: {"q": [rects[f"{key}:{i}"] + at[f"{key}:{i}"] for i in range(3)], **chests["donos"][key]} for key in names}
+        out["tesouro"] = {kind: rects[f"tesouro:{i}"] + at[f"tesouro:{i}"] for i, kind in enumerate(chests["tesouro"])}
+        out["caixas"] = {key: [save(images[f"{key}:0"], "chefes", f"bau-{key}", web), *(v / 2 for v in images[f"{key}:0"].size)] for key in names}
+    if "rainha" in plan:
+        out["rainha"] = queen(folder / "rainha", plan["rainha"], atlas, web)
+    if bits := plan.get("pecas"):  # o que anda em volta deles nos momentos (a casca de pedra, a tinta, a areia): uma folha só para todos
+        images, at = {}, {}
+        for name, bit in bits.items():
+            cells = [[f"{name}:{i}" for i in range(bit["quadros"])]]
+            got = grid(open_rgba(folder / "pecas" / f"{name}.png"), bit["celula"], bit["pe"], cells)
+            images.update(got[0])
+            at.update(got[1])
+        sheet, rects = shelf(images, 512)
+        atlas["pecas"] = save(sheet, "chefes", "pecas", web)
+        out["pecas"] = {name: {"q": [rects[f"{name}:{i}"] + at[f"{name}:{i}"] for i in range(bit["quadros"])]} for name, bit in bits.items()}
+    return out
+
+
 def hexa(rgb):
     return "#" + "".join(f"{int(v):02x}" for v in rgb)
 
 
-PACKS = {"bancas": stalls, "chao": floors, "manchas": stains, "mapas": maps, "miniaturas": thumbs, "moitas": bushes, "monstros": mobs, "salas": rooms}
+PACKS = {"bancas": stalls, "chao": floors, "chefes": chiefs, "manchas": stains, "mapas": maps, "miniaturas": thumbs, "moitas": bushes, "monstros": mobs, "salas": rooms}
 
 
 def catalog(web=WEB):

@@ -69,10 +69,11 @@ topo e o selo "×3" no pino do mapa. O acabamento do mesmo dia (as regras em `do
 | a mãe que sonha | a coroa apagada no selo do pino, antes da hora |
 | cada irmão protege do jeito dele | a casca de placas cinza do Escudo em volta dos irmãos e a cruz verde do Curandeiro subindo deles, nas cores das marcas do papel em cima da cabeça |
 | a fúria quando um cai | o contorno vermelho do corpo, a veia da raiva e o fôlego curto |
-| quem cai | o clarão, ele afundando em cinza no chão e a poeira; depois, afundado e apagado, com o X e a barra vazia |
+| quem cai | cada irmão cai do jeito dele (`petChiefs.fall`): cede, se desfaz ou desce por uma cova, e deixa no lugar a relíquia no que sobrou, com a barra vazia (26/12/2026) |
+| três corpos grandes no mesmo campo | eles se afastam só no desenho, até caber cada um inteiro, e as barras se empilham (`petReuApart`). O lugar de cada um na regra não muda. O bichinho que fica atrás de um deles aparece em vulto (26/12/2026) |
 | cada grupo bate no seu | cada grupo na frente do irmão dele, de frente para ele, embaixo da faixa dos três, e o golpe, o poder e o combo indo no irmão de quem soltou |
 | cada bichinho escolhe com quem brigar | tocar num dos três na cena escolhe o foco (de novo, o Automático); a seta em cima dele marca em quem os seus batem |
-| o presente da mãe que dorme | um baú só por Reunião, o relicário de vinho-escuro da Rainha, com a coroa dela em cima e os três selos dos filhos (a prata do Escudo, o verde do Curandeiro, o vermelho do Golpe) na frente (`PET_LOOT_ART.reuniao`, 03/12/2026) |
+| o presente da mãe que dorme | um baú só por Reunião, na escama vinho da Rainha, com a coroa dela em cima e as três gemas dos filhos (a prata do Escudo, o verde do Curandeiro, o vermelho do Golpe) na frente (03/12/2026; pintado em 26/12/2026) |
 
 Falta: o golpe de longe e a pose de ataque dos dois irmãos que não são o do foco de quem olha (a reprise só traz o
 momento de um; pede o `petreunion.replay`).

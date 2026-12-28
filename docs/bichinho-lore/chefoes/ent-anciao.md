@@ -2,7 +2,8 @@
 
 A lore e a identidade dele, para quem for mexer no desenho, no texto ou na mecânica. O modelo destes arquivos está em
 `docs/bichinho-lore/README.md`, e a regra, na bíblia (`docs/bichinho-arte.md`, seção 1, "A identidade vem antes do
-desenho"). Chave no código: `ent` (`petdefense.BOSSES["bosque"]`, `PET_BOSS_ART.ent`).
+desenho"). Chave no código: `ent` (`petdefense.BOSSES["bosque"]`, a pintura em `docs/cenas/chefes/ent.png`, montada
+por `petchiefs.js`).
 
 ## O ponto inicial (o que ele já era)
 
@@ -48,8 +49,8 @@ junto. A seiva dele fecha qualquer ferida, menos a queimada: árvore tem medo de
 raízes no chão, a seiva corre por baixo da terra até os bichos do mato, e eles saram também.
 
 Calmo, a copa é verde-escura e velha, com os galhos secos aparecendo. Bravo, as folhas se eriçam e os olhos acendem.
-Ferido, a copa amarela como no outono e as folhas caem. Quando cai, ele tomba para a frente como uma árvore cortada, as
-folhas voam, o tronco afunda na terra e fica só uma raiz com um broto: a Raiz do Ent Ancião. O broto é por que ele volta.
+Ferido, a copa amarela como no outono e as folhas caem. Quando cai, ele cede em cima das próprias raízes, as folhas
+voam, o tronco afunda na terra e fica só o toco com um broto: a Raiz do Ent Ancião. O broto é por que ele volta.
 
 ## A regra contada pela lore
 
@@ -92,3 +93,9 @@ folhas voam, o tronco afunda na terra e fica só uma raiz com um broto: a Raiz d
   fogo deixa a marca de carvão com a fresta em brasa que esfria, as folhinhas da cura brotam longe dela, a marca solta
   fumaça na cura e a linha diz "A seiva do Ent não fecha a queimada de...". A identidade não mudou: é a âncora "para de
   se curar quando queima" contada na luta. As regras estão na bíblia (seção 8, "A queimada do Ent Ancião na luta solta").
+- **26/12/2026:** a pintura, no mesmo modelo dos cenários e dos monstrinhos (o dono: "vamos fazer um trabalho com os chefes, eles foram
+  trabalhando algumas vezes mas não tão nesse novo modelo"). A identidade é a mesma, e o que mudou foi o jeito de
+  desenhar: cinco poses, as mesmas cinco com ele ferido e o que sobra dele. O tronco curvado sobre as raízes, a copa
+  como corcunda, o rosto de casca com a sobrancelha pesada e a bengala. No golpe, o braço de galho desce até o chão;
+  ferido, a copa fica amarela e perde folhas; na queda fica o toco com o broto. O baú dele é um toco de raízes
+  abertas, com o musgo e o broto na tampa e a gota de seiva no fecho.

@@ -17,6 +17,7 @@ import base64
 import io
 import itertools
 import json
+import math
 from pathlib import Path
 
 from PIL import Image, ImageDraw
@@ -30,9 +31,9 @@ ASSETS = ROOT / "assets" / "gtr-mini"
 ZOOM = 3  # os pixels do relógio por pixel do desenho: na tela de 416 cabem 138 dos 188 da cena
 PET_ZOOM = 4  # o bichinho sai um pouco maior que o mapa: na tela de 1,28 polegada, um filhote a 3 tinha 3 mm
 FINE = 2 * ZOOM  # a página pinta no dobro e a redução alisa: a pintura do chão é mais fina que o desenho
+QUEEN_ZOOM = 2  # a Rainha com os pescoços passa da tela a 3: a 2 ela cabe inteira
 SCENE = (188, 300)
 CROP = (20, 300)  # sem a faixa do alto, que fica fora da tela mesmo com o bichinho lá em cima
-BOSS_SIZE = 1.43  # o chefão na cena em pé (`petReuBros`, no app.js: 1,1 × `PET_BOSS_GROW`)
 BOX = 40  # a caixa do bichinho ilustrado, em pixels do desenho; o pé fica em (20, 36)
 STAGES = ("filhote", "jovem", "adulto", "veterano")
 ICONS = {"comer": "food", "cuidar": "joy", "energia": "energy", "curandeiro": "health"}  # as quatro barras, em volta da tela
@@ -88,10 +89,13 @@ DRAW_PET = """async ([sprite, pose, flip, box, fine]) => {
   return null;
 }"""
 
-DRAW_BOSS = """([key, queen, zoom, dir, atk]) => {
-  if (!queen) return petBossCv(key, zoom, 0, 1, dir, atk && (['saporei', 'avetrovao'].includes(key) ? 3 : 2), false, 0).toDataURL();
-  const [front, back] = petQueenHeads({ phase: 1 }, key);
-  return petQueenCv(front, back, zoom, 0, 1, dir, false, atk ? 1 : 0).toDataURL();
+DRAW_BOSS = """async ([key, queen, dir, atk]) => {
+  const far = ['saporei', 'avetrovao'].includes(key) ? 3 : 2;  // a língua e o raio saem de longe: a pose é outra
+  const make = () => queen ? petQueenCv({ front: key, back: petQueenHeads({ phase: 1 }, key)[1], phase: 1 }, { dir, atk: atk ? 2 : 0, rest: true })
+    : petChiefs.body(key, { dir, atk: atk ? far : 0, rest: true });
+  let body = make();
+  for (let i = 0; i < 250 && body.waiting; i++) { await new Promise(r => setTimeout(r, 40)); body = make(); }  // a pintura chega pela rede
+  return body.waiting ? null : [body.src.toDataURL(), body.width, body.height];
 }"""
 
 
@@ -158,15 +162,22 @@ def bake_bosses(page: Page) -> dict[str, list[int]]:
     arts = [(b["key"], b["key"], False) for b in petdefense.BOSSES.values()]
     arts += [(f"rainha-{k}", k, True) for k in page.evaluate("PET_QUEEN_FORMS")]
     for file, key, queen in arts:
-        poses = {s: image(page.evaluate(DRAW_BOSS, [key, queen, BOSS_SIZE, d, atk]))
-                 for s, d, atk in (("", 1, False), ("-l", -1, False), ("-a", 1, True), ("-a-l", -1, True))}
-        boxes = [img.getbbox() for img in poses.values()]
-        cut = (min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes))  # o mesmo corte nas quatro: o pé não pula
-        for suffix, img in poses.items():
-            part = img.crop(cut)
-            save(part.resize((part.width * ZOOM, part.height * ZOOM), Image.Resampling.NEAREST), ASSETS / "bosses" / f"{file}{suffix}.png", 64)
-        w, h = poses[""].size
-        feet[file] = [((w >> 1) - cut[0]) * ZOOM, (h - 2 - cut[1]) * ZOOM]
+        poses, zoom = {}, QUEEN_ZOOM if queen else ZOOM
+        for suffix, side, atk in (("", 1, False), ("-l", -1, False), ("-a", 1, True), ("-a-l", -1, True)):
+            got = page.evaluate(DRAW_BOSS, [key, queen, side, atk])
+            if got is None:
+                raise SystemExit(f"A página não desenhou {file}{suffix}.")
+            poses[suffix] = image(got[0]), got[1] / 2, got[2] - 2  # a imagem e o pé dela, em pixels do desenho
+        # o mesmo corte nas quatro, contado a partir do pé: ele não pula quando troca de pose
+        dense = poses[""][0].width // round(2 * poses[""][1])  # os pixels da pintura por pixel do desenho
+        around = [(b[0] / dense - x, b[1] / dense - y, b[2] / dense - x, b[3] / dense - y) for img, x, y in poses.values() for b in [img.getbbox()]]
+        left, top = (math.floor(min(a[i] for a in around)) for i in (0, 1))
+        size = [math.ceil(max(a[i + 2] for a in around)) - v for i, v in enumerate((left, top))]
+        for suffix, (img, x, y) in poses.items():
+            x0, y0 = round((x + left) * dense), round((y + top) * dense)
+            part = img.crop((x0, y0, x0 + size[0] * dense, y0 + size[1] * dense)).resize((size[0] * 2 * zoom, size[1] * 2 * zoom), Image.Resampling.NEAREST)
+            save(part.resize((size[0] * zoom, size[1] * zoom), Image.Resampling.BOX), ASSETS / "bosses" / f"{file}{suffix}.png", 96)
+        feet[file] = [-left * zoom, -top * zoom]
     print(f"  {len(feet)} chefões", flush=True)
     return feet
 

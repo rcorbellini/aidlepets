@@ -478,6 +478,12 @@ lutaria"). Por isso a ficha dela é a dos filhos, na versão difícil. O que é 
 três fases em três cabeças (`queen_form`: sorteadas na chamada avulsa, os filhos da noite na Reunião) e **a cabeça nova**
 (12/12/2026, aprovada pelo dono em 11/12).
 
+**O corpo dela (26/12/2026, o dono).** A serpente vinho, sem braços, com a roda das doze joias. O desenho diz a fase: na frente, a
+cabeça do filho que luta agora, com a joia dele acesa; atrás, a que já lutou pende de olho fechado, e a que espera fica em pé. Presa, a
+bolha na cor do elemento em volta da cabeça (a Gosmatriz não tem elemento e fica sem ela); com a resposta, a bolha some, e na janela a
+cabeça afunda na enroscada. A garra da cauda desce com os filhos que batem no chão (o Mamute, o Golem e o Ent) e com o ferrão do
+Escorpião-rei: é o golpe do filho, não um golpe dela. Ela não morre: volta para o fundo do vale e deixa a pele e o ovo.
+
 **A cabeça nova.** Cada cabeça entra presa no momento do filho dela: um momento atrás do outro, sem a janela de descanso, e
 imune ao elemento dela (o combo com ele, e o golpe e o poder de quem é dele). Ela só cansa quando o time dá a resposta daquele
 momento (o fim pela resposta, `MOMENTS[...]["end"]`, o mesmo de todo contexto); aí fica exposta, sem a imunidade e com o
@@ -1700,8 +1706,8 @@ pelo dono antes de virar código.
    A ideia do dono (08/12/2026), para o segundo trabalho: a Reunião dos Filhos junto com o evento da Rainha. Primeiro se
    derrubam os três; depois, ela, com a personalidade deles nas três fases. Essa parte não pode repetir o que veio antes:
    precisa de um desafio que ainda não existe. Vem depois da unicidade.
-5. **A Gosmatriz não é cabeça da Rainha.** `QUEEN_FORMS` só aceita quem tem elemento; a lore diz que cada um dos doze nasceu
-   de uma cabeça dela, e a Geleia da Gosmatriz é uma das relíquias que a acordam.
+5. **A Gosmatriz como cabeça da Rainha.** Na Reunião ela é cabeça desde 11/12/2026, presa na ninhada até quatro poderes do mesmo
+   bichinho; só a chamada avulsa sorteia entre quem tem elemento (`QUEEN_FORMS`). O pescoço dela entrou na pintura de 26/12/2026.
 6. **Golpes da lore repartidos em pares, com os mesmos números:** a tinta (Kraken e Sapo-rei), o sopro (Dragão e o ferrão
    do Escorpião), a arrancada (Ave e Grifo; o Grifo mais vezes), o escuro (Sombra e Devorador) e o pisão (Mamute e Golem).
    Fora do momento, o Sapo-rei é um Kraken fraco, o Devorador é uma Sombra frágil, o Mamute é um Golem menor e o Escorpião
@@ -1932,6 +1938,11 @@ pelo dono antes de virar código.
   vizinhas acompanha o tamanho do poder que saiu (e o raio do Avatar). No 400, o arcano no evento tira +12%, e a vida dela no evento
   sobe de 1,119 para 1,17 para o tempo de queda ficar como estava (o desvio da `semana`, 0,06). 31 de 32 (a terça refeita, 77,3, já
   falhava antes). Os outros onze não mudam.
+- **26/12/2026, os chefões pintados** (o dono: "vamos fazer um trabalho com os chefes"; espera o aval dele no PR): só o desenho.
+  Nenhum golpe, momento, resposta, número nem prêmio mudou, e por isso nada foi medido. O golpe e o momento de cada um saem na mesma
+  hora da reprise, agora dos pontos da pintura. A pose que prepara é o aviso, e a cansada é a janela, em todo contexto. A fúria é a
+  mesma pintura com o olho e a luz em outra cor. O corpo cresceu na tela (64 a 83 unidades), e o raio da regra não: quem está perto é a
+  regra que diz. Na Reunião, os três se afastam só no desenho (`petReuApart`). Cada um cai do jeito dele e tem o baú dele.
 
 ## O pacote 3 do motor único no covil (14/12/2026)
 
