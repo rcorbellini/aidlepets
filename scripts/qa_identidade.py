@@ -9,19 +9,16 @@ from playwright.sync_api import sync_playwright
 from cardline import petart
 
 WEB = Path(__file__).resolve().parents[1] / "cardline/web"
-MODELS = ("mino", "jougofix", "dante-veterano", "leiteiro")
+SPECIES = ("bolota-rocha", "inseto-folha", "bipede-brasa", "golem-brasa")
 POSITIONS = [[60, 116], [128, 126], [58, 187], [125, 197]]
 
 
 def render(out, base=None, age="adulto"):
     out.mkdir(exist_ok=True, parents=True)
-    keys = {model: pair for pair, model in petart.MODULAR_SPECIES.items()}
-    actors = []
-    for name in MODELS:
-        body, element = keys[name]
-        actors.append(
-            {"modular": petart.sprite(42, element, age, body=body)["modular"]}
-        )
+    actors = [
+        {"rig": petart.sprite(42, element, age, body=body)["rig"]}
+        for body, element in (name.split("-") for name in SPECIES)
+    ]
 
     def serve(route):
         path = urlparse(route.request.url).path
@@ -42,9 +39,9 @@ def render(out, base=None, age="adulto"):
         page.route("**/*", serve)
         page.goto("http://estudo.local/")
         page.add_script_tag(
-            content="const PET_S=24, S={}, calmMotion=()=>false, petFrame=()=>{};"
+            content="const PET_S=24, S={}, calmMotion=()=>false, petFrame=()=>{}, petDraw=()=>{};"
         )
-        for js in ("petnatal", "petbundles", "petpacks", "petlayers", "petscenery", "petsquare"):
+        for js in ("petnatal", "petbundles", "petpacks", "petbones", "petfaces", "petmoves", "petmodels", "petrig", "petscenery", "petsquare"):
             page.add_script_tag(content=(WEB / (js + ".js")).read_text())
         page.evaluate(
             """([actors,points])=>{
@@ -59,7 +56,7 @@ def render(out, base=None, age="adulto"):
               const half=Math.round(7*Math.sqrt(1-(j/1.5)**2));
               c.fillRect(x-half,y-1+j,2*half+1,1);
             }
-            return petLayers.draw(c,sprite,'idle',0,x-12,y-24,i%2===1,0,false);
+            return petRig.draw(c,sprite,'idle',0,x-12,y-24,i%2===1);
           }).every(Boolean);
           window.paint=async key=>{
             c.clearRect(0,0,188,300);
