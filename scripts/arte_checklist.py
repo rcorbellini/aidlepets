@@ -118,6 +118,26 @@ PIECES = {
     "folhas": "as folhas",
 }
 CHILDREN = {"cogumelo": "cogumelinho", "mumia": "mumiazinha"}
+# os itens são pinturas: a folha de cada família sai da receita que a página lê
+ITEMS = json.loads((ROOT / "docs/cenas/itens/receita.json").read_text())["folhas"]
+FAMILIES = {
+    "comum": "Equipamento comum",
+    "incomum": "Equipamento incomum",
+    "raro": "Equipamento raro",
+    "epico": "Equipamento épico",
+    "lendario": "Equipamento lendário",
+    "unicos": "Únicos e emblemas",
+    "reliquias": "Relíquias",
+    "armas": "Armas",
+    "comidas": "Comidas, remédios e elixires",
+    "conta": "Berrantes, trombetas e baús do ateliê",
+    "achados": "O que se acha",
+    "premios": "Caixotes, taça e medalha",
+    "rancho": "Coisas do rancho",
+    "bilhete": "O bilhete da encomenda",
+    "ladrao": "O baú do Ladrão de Presentes",
+    "ovo": "O ovo",
+}
 
 
 def rows():
@@ -195,6 +215,17 @@ def rows():
         "Conferir",
         "Conferir treino, sinal e reprise.",
     )
+    for family, label in FAMILIES.items():
+        sheet = ITEMS.get(family)
+        yield (
+            "Itens",
+            family,
+            label,
+            "Dentro" if sheet else "Fora",
+            f"{len(sheet['chaves'])} {'desenhos' if len(sheet['chaves']) > 1 else 'desenho'}, em {sheet['lados'][0]} e {sheet['lados'][1]} pixels."
+            if sheet
+            else "Falta a pintura.",
+        )
 
 
 def render():
@@ -214,6 +245,7 @@ Em cenários, “Dentro” mede interação e profundidade. O acabamento segue o
         "Pets": "[Régua](pets-producao.md) · quatro idades, o esqueleto com as peças que se mexem, as 35 ações, tudo o que a ficha diz à vista e nenhum pedaço solto em nenhum quadro (`tests/test_pet_rig_art.py`). Pintados em 28/12/2026: o dono gostou do laço e pediu um pouco maiores. O Rabo de Cuia usa o corpo `anfibio-mare`.",
         "Monstrinhos": "[Régua](monstrinhos-producao.md) · cinco poses, o gigante com o pixel do mesmo tamanho, a cor em cada elemento e o ataque à vista no segundo do dano. O Forte usa os da Praça. Pintados de novo em 25/12/2026: o estilo espera o aval do dono.",
         "Chefões": "Controle à parte. A Reunião reúne os mesmos chefões e precisa de uma prova em conjunto.",
+        "Itens": "[Régua](itens-producao.md) · um desenho por item nos dois tamanhos, a matéria da raridade, a pedra que troca com o elemento e a silhueta que se lê a 24 pixels. Pintados em 28/12/2026: o estilo espera o aval do dono.",
         "Personagens de apoio": "Controle à parte. A equipe da Feira e o treinador têm funções próprias.",
     }
     for group in groups:
