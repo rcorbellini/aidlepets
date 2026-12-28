@@ -57,7 +57,7 @@ O **manual do jogador** (o mesmo de Mais → Manual na página) explica cada sis
 saber em `api`). Leia antes da primeira sessão e de novo quando o `version` dele mudar.
 
 ## O ciclo de uma sessão
-1. **Leia** `GET /api/pet`: as barras (`pet.needs`, `pet.health_band`), as forças (`pet.stats`), o lugar
+1. **Leia** `GET /api/pet`: a espécie (`pet.species_label`), as barras (`pet.needs`, `pet.health_band`), as forças (`pet.stats`), o lugar
    (`pet.place`), a sacola (`pet.items`), as moedas (`pet.coins`), os objetivos (`pet.goals`) e o **diário** (`diary`).
 2. **Veja o que o tempo jogou** desde a última vez: as linhas do diário com `kind` = `report` são o **boletim da hora**
    (a defesa, a caça, o chefão e a Arena), com os números em `data` (o esquema `Report`). É o retorno do que você mudou:

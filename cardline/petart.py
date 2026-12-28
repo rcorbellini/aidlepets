@@ -101,6 +101,18 @@ TONES = {"brasa": (8, .74, .52), "mare": (210, .62, .54), "folha": (118, .44, .4
 ACCENTS = {"brasa": 42, "mare": 186, "folha": 82, "raio": 200, "sombra": 312, "rocha": 176}
 BODIES = {"bolota": "Bolota", "bipede": "Bípede", "quadrupede": "Quadrúpede", "ave": "Ave", "serpente": "Serpente",
           "fantasma": "Fantasma", "inseto": "Inseto", "golem": "Golem", "anfibio": "Anfíbio"}
+# o nome de cada espécie, na ordem dos elementos em TONES. Quem é cada uma está em docs/bichinho-lore/bichinhos
+SPECIES = {
+    "bolota": ("Pavio", "Bibi", "Brotinho", "Taku", "Jupará", "Mino", "Tapiti"),
+    "bipede": ("Dante", "Lontrinha", "Mico-leão", "Quati", "Saruê", "Dragão de Rocha", "Preguicinha"),
+    "quadrupede": ("Guará", "Capivara", "Samambaia", "Oncinha", "Tamanduá", "Boizinho", "Caramelo"),
+    "ave": ("Arara", "Martim", "Beija-flor", "Bem-te-vi", "Urutau", "Tucano", "João-de-barro"),
+    "serpente": ("Boitatá", "Sucuri", "Jiboia", "Cascavel", "Silvão", "Calçada", "Retalho"),
+    "fantasma": ("Lamparina", "Pingo", "Redemoinho", "Corisco", "Luar", "Carranca", "Dente-de-leão"),
+    "inseto": ("Saúva", "Libélula", "Jougofix", "Jataí", "Grilo", "Tatuzinho", "Bicho-da-seda"),
+    "golem": ("Leiteiro", "Concha", "Jequitibá", "Âmbar", "Breu", "Morro", "Moringa"),
+    "anfibio": ("Sapo-flecha", "Rabo-de-Cuia", "Perereca", "Pingo-de-ouro", "Salamandra", "Muiraquitã", "Rã-manteiga"),
+}
 # o peso de cada corpo no sorteio, pelo elemento com que ele nasce (os outros corpos pesam BODY_REST)
 BODY_WEIGHTS = {
     "brasa": {"bipede": 3, "quadrupede": 2, "serpente": 2, "bolota": 1, "ave": 1, "golem": 1},
@@ -2702,6 +2714,12 @@ def uses_native_sprite(body: str, element: str) -> bool:
 def species_key(body: str, element: str) -> str:
     """O nome da espécie na página (`cardline/web/petmodels.js`): o corpo e o elemento de nascença. O Rabo-de-Cuia é o Anfíbio de Maré."""
     return f"{'anfibio' if body == petcuia.BODY else body}-{element if element in TONES else 'neutro'}"
+
+
+def species_name(body: str, element: str) -> str:
+    """O nome da espécie para quem joga: a Capivara é o Quadrúpede da Maré."""
+    family, own = species_key(body, element).split("-")
+    return SPECIES[family][list(TONES).index(own)]
 
 
 # Nos corpos que o dono viu redesenhados, o equipamento fica no inventário e no combate também no sprite: a página não o veste em ninguém

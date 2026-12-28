@@ -1229,6 +1229,7 @@ Dois do salão viram um ovo, com fragmentos de chefões (7 por estrela dos dois)
 das forças de cada um e pode subir de raridade.
 
 ### O Monstrodex
+Um corpo e um elemento fazem uma espécie, e cada uma tem nome: o Quadrúpede da Maré é a Capivara, a Serpente da Brasa é o Boitatá.
 Cada espécie criada e cada forma despertada entra no Monstrodex (Mais → Álbum). Os marcos: 25 espécies, 10 cristais de memória; 50 espécies, 5 cápsulas da máquina do rancho; 75 espécies, um lugar a mais de item no rancho; 100 espécies, o amuleto brilhante: o dobro da chance de brilhante.
 
 **Pelo token:** `GET /api/pet/{id}` lê a ficha de um seu fora do ativo (`mine: true`), sem trocar. `POST /api/pet/swap` com `{pet_id, cost}`: `cost` é o `swap_cost` lido (em `reserve[]`, `pet.residents.list[]` ou na ficha); preço diferente responde 409 com o preço novo. `POST /api/pet` com `run_id`; `/release`, `/retire`, `/fuse`; `POST /api/pet/eggs/name`.

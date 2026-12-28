@@ -66,7 +66,7 @@ em movimento. O caminho, da ideia ao jogo, está em [Bichinhos: da ideia ao jogo
 - **A raridade se lê em três degraus:** o laço, do comum ao lendário; os olhos na cor da raridade, do épico em diante; o emblema do elemento e os
   pontinhos de ouro que sobem, só no lendário. O corpo é o mesmo em todas. Nos 13 redesenhados antes já era assim. Nos outros 50 a raridade mudava o
   contorno: os tufos do raro, os chifres do épico, a peça própria do lendário (o anel, o manto, as asas de luz) e os 20% a mais de tamanho.
-  **Proposta em aberto, do dono:** uma peça de ouro por corpo, só do lendário, pintada como as formas raras.
+  **Proposta adiada pelo dono (28/12/2026):** uma peça de ouro por corpo, só do lendário, pintada como as formas raras.
 - **Quem eles são vem da fauna e do folclore do Brasil:** a Capivara, o Guará, o Boitatá, o Tamanduá, a Carranca. Os 13 que já tinham nome
   no jogo continuam quem eram (o Taku, a Bibi, o Dante, o Leiteiro, o Brotinho, o Mino, o Breu, o Dragão de Rocha, a Samambaia, o Silvão, o
   Luar, o Jougofix e o Rabo-de-Cuia). A lore está em `docs/bichinho-lore/bichinhos/`, um arquivo por família.
@@ -2401,9 +2401,8 @@ O dono, sobre os três: "deixa anotado, vamos pegar depois esses pontos". Nenhum
 
 - **Outras cores de laço e outros adereços no ateliê.** Ideia do dono, para depois. A cor do laço é a raridade: a venda precisa dizer para onde ela
   vai. Passa pelo `bichinho-design`.
-- **O nome de cada espécie no jogo.** O Monstrodex e a ficha dizem "Bolota de Brasa". Os nomes (o Pavio, a Capivara, o Boitatá) estão na lore, e mostrá-los
-  é decisão do dono. Só o Rabo-de-Cuia já aparece pelo nome.
-- **A peça de ouro do lendário**, uma por corpo: a proposta está em "Os bichinhos vivos", no alto desta bíblia.
+- **A peça de ouro do lendário**, uma por corpo: a proposta está em "Os bichinhos vivos", no alto desta bíblia. O dono adiou (28/12/2026: "não, no
+  momento temos outras prioridades").
 - **As comidas** (`PET_FOODS`, 12×12) continuam em código, com o pixel maior que o do bichinho que as come. Estão no mesmo grupo dos itens do
   rancho, acima.
 - **A capa do site** mostra o bichinho pintado em cima do Bosque antigo.

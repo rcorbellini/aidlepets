@@ -100,6 +100,8 @@ def view(con: sqlite3.Connection, viewer) -> dict:
             label = petart.petcuia.LABEL if has_cuia else body_label
             item = {"key": key, "body": label, "element": el, "of": petgear.OF_ELEMENT.get(el, "sem elemento"), "rank": rank,
                     "seen": rank > 0 or key in looked or has_cuia}
+            if item["seen"]:  # o nome só das que já apareceram
+                item["name"] = petart.species_name(body, el)
             if rank:  # o desenho só das criadas
                 item["sprite"] = petart.sprite(zlib.crc32(key.encode()), el, "adulto", poses=("idle",),
                                                body=petart.petcuia.BODY if cuia and has_cuia else body)

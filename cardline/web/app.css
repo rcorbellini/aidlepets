@@ -2331,12 +2331,13 @@ button.runrow.petrow[aria-pressed="true"]::after { content: "✓"; }
 .petorder > div { min-width: 0; }
 .petorderimg { flex: none; width: 64px; height: 64px; image-rendering: pixelated; }
 
-/* o Monstrodex (17/11/2026): as 63 espécies numa grade de 7 (os elementos), uma linha por corpo */
-.petdex { list-style: none; margin: 8px 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
-.petdexcell { display: grid; justify-items: center; gap: 1px; padding: 3px 0; border-radius: 10px; background: var(--panel); min-width: 0; }
-.petdexcell .petmini { width: 36px; height: 36px; }
+/* o Monstrodex (17/11/2026): as 63 espécies, uma linha por corpo e uma coluna por elemento. No celular vão quatro por linha, para o nome caber */
+.petdex { list-style: none; margin: 8px 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+@media (min-width: 640px) { .petdex { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+.petdexcell { display: grid; justify-items: center; align-content: start; gap: 2px; padding: 6px 2px; border-radius: 10px; background: var(--panel); min-width: 0; }
+.petdexcell b { font-size: 11px; font-weight: 500; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
 .petdexcell small { font-size: 9px; color: var(--uniq); line-height: 1; }
-.petdexghost { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; font-weight: 700; color: var(--c);
+.petdexghost { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; font-weight: 700; color: var(--c);
   background: color-mix(in srgb, var(--c) 14%, transparent); opacity: .5; }
 .petdexcell.seen .petdexghost { opacity: 1; }
 /* o cartão do lugar de relance: os mesmos chips do covil, com o aviso (abre depois) e o destaque (chefão, novo) */

@@ -10929,7 +10929,7 @@ const petHour = iso => new Date(iso).toLocaleTimeString(uiLocale, { hour: '2-dig
 function petHeadHtml(d) {
   const p = d.pet;
   return `<div class="pethead"><div class="petname"><b>${esc(p.name)} ${infoBtn(ui('pet.help'), ui('pet.about'))}</b>
-    <small>${petSpans([gameText(p.stage_label), ...(p.species_label ? [p.species_label] : []), ...(p.kind ? [p.kind] : []), petElement(p), ...(p.shiny ? [gameText('Brilhante')] : []), ...(d.mine ? [] : [`de ${petOwner(p.owner)}`])])} ${petRarChip(p.rarity, `${gameText(p.rarity_label)} ${PET_STARS(p.stars)}`)}</small></div>
+    <small>${petSpans([gameText(p.stage_label), ...(p.species_label && p.species_label !== p.name ? [p.species_label] : []), ...(p.kind ? [p.kind] : []), petElement(p), ...(p.shiny ? [gameText('Brilhante')] : []), ...(d.mine ? [] : [`de ${petOwner(p.owner)}`])])} ${petRarChip(p.rarity, `${gameText(p.rarity_label)} ${PET_STARS(p.stars)}`)}</small></div>
     ${p.arena ? `<span class="kindchip" title="${esc(`${uiCount(p.arena.trophies, 'troféu', 'troféus')} da Arena da conta`)}">${p.arena.holder ? ui('arena.champion') : uiCount(p.arena.trophies, 'troféu da Arena', 'troféus da Arena')}</span>` : ''}
     ${p.trophies ? `<span class="kindchip">${uiCount(p.trophies, 'troféu', 'troféus')}</span>` : ''}</div>`;
 }
@@ -14851,10 +14851,10 @@ function petDexHtml(d) {  // o Monstrodex: as 63 espécies (o corpo e o elemento
   if (!X) return '';
   const cell = x => {
     const color = (PET_EL[x.element] || ['#3a3a3a', '#7a7a7a'])[1];
-    const label = x.rank ? `${x.body} ${x.of}: pesquisa ${x.rank} de ${X.max_rank}` : x.seen ? `${x.body} ${x.of}: visto` : 'Ainda não visto';
+    const label = x.rank ? `${x.name}, ${x.body} ${x.of}: pesquisa ${x.rank} de ${X.max_rank}` : x.seen ? `${x.name}, ${x.body} ${x.of}: visto` : 'Ainda não visto';
     return `<li class="petdexcell${x.rank ? ' made' : x.seen ? ' seen' : ''}" title="${esc(label)}" aria-label="${esc(label)}">
       ${x.rank ? petImg(x.sprite) : `<span class="petdexghost" style="--c:${color}">${x.seen ? '?' : ''}</span>`}
-      ${x.rank ? `<small>${'★'.repeat(x.rank)}</small>` : ''}</li>`;
+      ${x.name ? `<b>${esc(x.name)}</b>` : ''}${x.rank ? `<small>${'★'.repeat(x.rank)}</small>` : ''}</li>`;
   };
   const next = X.milestones.find(m => !m.done);
   const guide = 'Cada espécie combina um corpo e um elemento. Você vê espécies nas contas que pode visitar e cria as que já teve. As estrelas marcam a pesquisa: criar, chegar a jovem, adulto e veterano, e descobrir a forma rara ou brilhante. As cartas das pipelines decidem o corpo e o elemento dos novos bichinhos.';

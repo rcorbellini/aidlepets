@@ -8,6 +8,7 @@ import random
 import re
 from collections import Counter
 import sqlite3
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -7233,6 +7234,24 @@ def test_defense_milestones_are_claimed_once_per_place_and_account(settings, peo
         client.cookies.set(auth.COOKIE, auth.new_session(con, friend.id))
         assert claim("geleira", 2000).status_code == 400
         assert not petgear.items(con, friend.id)
+
+
+def test_every_species_goes_by_its_name(settings, people):
+    """Os nomes das 63 espécies (28/12/2026): os da lore, na ficha e no Monstrodex. A que a conta nunca viu continua um mistério."""
+    from cardline import petdex
+
+    con, boss, _, _ = people
+    told = json.loads((Path(__file__).parents[1] / "docs/cenas/bichinhos/pedidos.json").read_text(encoding="utf-8"))["bichos"]
+    names = {petart.species_key(body, el): petart.species_name(body, el) for body in petart.BODIES for el in petart.TONES}
+    assert names == {key: b["nome"] for key, b in told.items()} and len(set(names.values())) == 63
+    assert petart.species_name(petart.petcuia.BODY, "mare") == petart.petcuia.LABEL
+    pid = pet.hatch(con, boss.id, None, "Gota", now=T0)
+    patch_state(con, pid, body="quadrupede", **WELL)
+    with con:
+        con.execute("UPDATE pets SET element = 'mare' WHERE id = ?", (pid,))
+    view = pet.view(con, boss.id, boss, now=T0 + 1)
+    assert view["pet"]["species_label"] == "Capivara"
+    assert [(x["key"], x["name"]) for x in petdex.view(con, boss)["species"] if x.get("name")] == [("quadrupede:mare", "Capivara")]
 
 
 def test_a_new_tide_amphibian_hatches_as_the_rabo_de_cuia(settings, people, monkeypatch):
