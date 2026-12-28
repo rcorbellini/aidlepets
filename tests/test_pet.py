@@ -36,7 +36,8 @@ def people(settings):
     boss = auth.upsert_user(con, "dono@teste.dev", "Dono Silva")
     friend = auth.upsert_user(con, "amiga@teste.dev", "Amiga Souza")
     third = auth.upsert_user(con, "outra@teste.dev", "Outra Lima")
-    auth.set_profile(con, friend.id, public=False)
+    with con:  # simula a restrição de um registro legado
+        con.execute("UPDATE users SET public = ? WHERE id = ?", (False, friend.id))
     with con:
         con.executemany("INSERT INTO cards(id, set_code, number, name, rarity, ink, usd) VALUES (?, '1', ?, ?, ?, ?, ?)", [
             ("ruby_1", "1", "Moana", "Common", "Ruby", .2), ("ruby_2", "2", "Maui", "Common", "Ruby", .3),
@@ -7416,7 +7417,6 @@ def _crowd_at(settings, con, place: str, n: int, now: float) -> list[tuple]:
     out = []
     for i in range(n):
         u = auth.upsert_user(con, f"multidao{i}@teste.dev", f"Multidao{i} Teste")
-        auth.set_profile(con, u.id, public=True)
         pid = pet.hatch(con, u.id, None, f"Bicho{i}", now=now)
         patch_state(con, pid, **WELL, place=place)
         with con:

@@ -48,7 +48,8 @@ def crowd(con, place: str, names: list[tuple[str, bool]], now: float) -> list[tu
     out = []
     for name, public in names:
         u = auth.upsert_user(con, f"{name.lower()}@teste.dev", f"{name} Teste")
-        auth.set_profile(con, u.id, public=public)
+        with con:  # simula a restrição de um registro legado
+            con.execute("UPDATE users SET public = ? WHERE id = ?", (public, u.id))
         pid = pet.hatch(con, u.id, None, f"Bicho de {name}", now=now)
         patch_state(con, pid, **WELL, place=place)
         with con:
@@ -107,7 +108,6 @@ def test_the_reunion_is_one_fight_for_everyone_and_actions_land_on_their_second(
     assert {f["pet"]: f for f in after["team"]}[apid]["bro"] == 2  # o Golpe
     # quem chega no meio (um bichinho de outra conta, que viaja para lá no segundo 50) entra no segundo dele
     cai = auth.upsert_user(con, "cai@teste.dev", "Cai Teste")
-    auth.set_profile(con, cai.id, public=True)
     cpid = pet.hatch(con, cai.id, None, "Bicho do Cai", now=start - HOUR)
     patch_state(con, cpid, **WELL, stats=dict.fromkeys(pet.STATS, 60))  # forte o bastante para bater antes de cair (a luta que ele encontra muda com a defesa de antes)
     with con:
@@ -268,7 +268,6 @@ def test_a_boss_fight_is_shared_and_each_account_still_counts_its_own_part(setti
     assert meter and meter[-1][1] > 0
     # quem chega no meio entra no segundo dele, e o que já passou na rodada fica igual
     eva = auth.upsert_user(con, "eva@teste.dev", "Eva Teste")
-    auth.set_profile(con, eva.id, public=True)
     epid = pet.hatch(con, eva.id, None, "Bicho da Eva", now=T0 - HOUR)
     patch_state(con, epid, **WELL)
     with con:
@@ -408,7 +407,8 @@ def test_the_arena_cycle_is_live_who_arrives_joins_on_the_second_and_the_score_c
     people = []
     for name, public in (("Ana", True), ("Bia", True), ("Cid", True), ("Duda", False), ("Eva", True)):
         u = auth.upsert_user(con, f"{name.lower()}@teste.dev", f"{name} Teste")
-        auth.set_profile(con, u.id, public=public)
+        with con:  # simula a restrição de um registro legado
+            con.execute("UPDATE users SET public = ? WHERE id = ?", (public, u.id))
         pid = pet.hatch(con, u.id, None, f"Bicho de {name}", now=T0 - HOUR)
         patch_state(con, pid, **WELL, xp=pet.xp_for(30), stats={s: 120 for s in pet.STATS})
         people.append((u, pid))

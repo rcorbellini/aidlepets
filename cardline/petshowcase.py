@@ -1,7 +1,7 @@
 """A vitrine da página de entrada: os primeiros do servidor, os números do dia e a semana de eventos, para quem ainda não entrou.
 
-É a única leitura do bichinho sem conta nem token, então mostra o mínimo: o bichinho (o nome, o desenho, o nível, o lugar), e
-nunca a conta dele (nem o nome, nem o @endereço, nem o e-mail). Só entram os perfis públicos com "Aparecer na
+A vitrine mostra só o bichinho (o nome, o desenho, o nível, o lugar), e
+nunca a conta dele (nem o nome, nem o @endereço, nem o e-mail). Só entram as contas com "Aparecer na
 entrada" ligado (`users.ranked`, a mesma escolha que os rankings já usavam). O resultado fica `TTL` segundos na memória:
 visita nenhuma faz o servidor refazer a conta.
 
@@ -116,7 +116,7 @@ def view(con: sqlite3.Connection, key: str, now: float | None = None) -> dict:
 
 
 def forget(key: str) -> None:
-    """Quem saiu da vitrine (o perfil privado, a chave desligada, a conta excluída) sai na hora, sem esperar o `TTL`."""
+    """Quem saiu da vitrine (a chave desligada, a conta excluída) sai na hora, sem esperar o `TTL`."""
     with _lock:
         _cache.pop(key, None)
 

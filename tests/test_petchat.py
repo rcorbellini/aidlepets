@@ -14,8 +14,9 @@ def test_chat_shares_messages_and_respects_profile_visibility_and_moderation(tmp
     boss = auth.upsert_user(con, "dono@teste.dev", "Dono Silva")
     ana = auth.upsert_user(con, "ana@teste.dev", "Ana Souza", picture="https://example.invalid/ana.png")
     bia = auth.upsert_user(con, "bia@teste.dev", "Bia Lima")
-    auth.set_profile(con, bia.id, handle="bia_lima", public=True)
-    auth.set_profile(con, ana.id, public=False)
+    auth.set_profile(con, bia.id, handle="bia_lima")
+    with con:  # simula a restrição de um registro legado
+        con.execute("UPDATE users SET public = ? WHERE id = ?", (False, ana.id))
     pet.derive(con, ana.id, None, None, "Faísca")
     pet.derive(con, bia.id, None, None, "Bibi")
     pet.derive(con, boss.id, None, None, "Bibi")
@@ -49,7 +50,8 @@ def test_chat_shares_messages_and_respects_profile_visibility_and_moderation(tmp
         assert not received["mine"] and not received["can_delete"]
         assert received["speaker"] == message["speaker"] and received["author"] == "Faísca"
         assert client.delete(url).status_code == 403
-        auth.set_profile(con, bia.id, public=False)
+        with con:  # simula a restrição de um registro legado
+            con.execute("UPDATE users SET public = ? WHERE id = ?", (False, bia.id))
         assert tag not in client.get(path).json()["messages"][0]["mentions"]
 
         client.cookies.set(auth.COOKIE, auth.new_session(con, boss.id))
@@ -134,7 +136,8 @@ def test_chat_item_mentions_share_the_current_piece_and_only_through_the_message
     con = db.connect(settings.db_path)
     ana = auth.upsert_user(con, "ana@teste.dev", "Ana Souza")
     bia = auth.upsert_user(con, "bia@teste.dev", "Bia Lima")
-    auth.set_profile(con, ana.id, public=False)
+    with con:  # simula a restrição de um registro legado
+        con.execute("UPDATE users SET public = ? WHERE id = ?", (False, ana.id))
     pet.derive(con, ana.id, None, None, "Bibi")
     pet.derive(con, bia.id, None, None, "Faísca")
     spec = {"kind": "luvas", "shape": 0, "rarity": "raro", "level": 40, "element": None, "seed": 6}
@@ -188,7 +191,8 @@ def test_chat_token_reads_little_without_portraits_and_only_what_is_new(tmp_path
     con = db.connect(settings.db_path)
     ana = auth.upsert_user(con, "ana@teste.dev", "Ana Souza")
     bia = auth.upsert_user(con, "bia@teste.dev", "Bia Lima")
-    auth.set_profile(con, ana.id, public=False)
+    with con:  # simula a restrição de um registro legado
+        con.execute("UPDATE users SET public = ? WHERE id = ?", (False, ana.id))
     pet.derive(con, ana.id, None, None, "Faísca")
     pet.derive(con, bia.id, None, None, "Bibi")
     faisca = pet.active(con, ana.id)["id"]

@@ -52,8 +52,8 @@ def test_who_leaves_the_showcase_leaves_at_once(site):
     assert client.get("/api/auth/me").json()["user"]["ranked"] is True
     assert client.patch("/api/profile", json={"ranked": False}).json()["ranked"] is False
     assert names(client) == ["BichoAna", "BichoCaio"]
-    client.patch("/api/profile", json={"ranked": True, "public": False})  # o perfil privado também não aparece
-    assert "BichoBia" not in names(client)
+    profile = client.patch("/api/profile", json={"ranked": True, "public": False}).json()
+    assert profile["public"] and "BichoBia" in names(client)
 
 
 def test_the_token_reads_the_showcase_too(site):

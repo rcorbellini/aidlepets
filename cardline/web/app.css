@@ -751,7 +751,7 @@ nav.tabs a { white-space: nowrap; flex: none; }
 .fields > * { min-width: 0; }
 .fields select, .fields .menusel { max-width: 100%; }
 
-/* perfil: o endereço público (aidlepets.com/@handle) e o aviso de perfil privado */
+/* perfil: o endereço público (aidlepets.com/@handle) e o aviso de perfil inexistente */
 .handleat { align-self: center; font-weight: 700; color: var(--muted); }
 .noticetitle { margin: 0; font-size: 20px; }
 #login-body p { line-height: 1.5; }

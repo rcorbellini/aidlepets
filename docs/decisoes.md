@@ -25,8 +25,9 @@ dele. Antes de mudar alguma destas regras, confirme com o dono.
   - O responsável é Rafael Corbellini, e o contato público é contato@aidlepets.com.
   - O aidlepets não mostra anúncios, não usa cookies de rastreamento e não guarda IP no log do servidor.
 - **Nenhum e-mail aparece em página, perfil ou commit.** O endereço do perfil sai do primeiro nome.
-- **Perfil:** `aidlepets.com/@nome`, público ou privado (a chave fica no menu da foto). Sem o conceito de seguir no
-  aidlepets: "deixa todos vendo todos inicialmente" (o dono, 20/12/2026).
+- **Perfil** (28/12/2026, pedido do dono). Todos os perfis em `aidlepets.com/@nome` são públicos, inclusive os antigos
+  e os de visitantes. A opção de fechar o perfil protegia valores de cartas no Cardline. Aqui, o link mostra o nome,
+  a foto e o bichinho. O diário e o controle da conta continuam restritos. “Aparecer na entrada” continua opcional.
 - **Quem entrou fica no próprio endereço** (pedido do dono, 12/10/2026). A raiz leva para `/@nome#…`; sem entrar, é a
   página de entrada.
 - **Excluir a conta:** no menu da foto, confirmando com o `@nome`, e acontece na hora. A conta do administrador não sai

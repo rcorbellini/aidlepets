@@ -53,7 +53,7 @@ def create(con: sqlite3.Connection, new_token: bool, url: str, saved: dict) -> d
         user = auth.by_email(con, email_of(key))
         if user is None:
             user = auth.upsert_user(con, email_of(key), bot["name"])
-            auth.set_profile(con, user.id, public=True, ranked=False)
+            auth.set_profile(con, user.id, ranked=False)
         if (user.name, user.handle) != (bot["name"], bot["handle"]):  # o nome e o endereço de gente (rodar de novo renomeia)
             auth.set_profile(con, user.id, handle=bot["handle"], name=bot["name"])
         user = auth.get_user(con, user.id)

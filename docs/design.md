@@ -52,7 +52,7 @@ noite, a chamada de um lado e o placar ao vivo do outro. Dela saiu só a composi
 - **O palco é o jogo de verdade:** o cenário (`scripts/make_landing.py`) usa as árvores e a relva do Bosque, e quem aparece é
   o bichinho de alguém, com o desenho de agora. Tocar numa linha da lista o põe no palco; sem toque, ele troca a cada 9 s.
 - **Os primeiros do servidor** vêm de `GET /api/pet/vitrine` (`petshowcase.py`), aberta e guardada por um minuto. Mostra o
-  bichinho e nunca a conta. A Arena é o placar da última Noite da Arena (o sábado), com quem lutou por cada conta. Só entra perfil público com "Aparecer na entrada" ligado (`users.ranked`).
+  bichinho e nunca a conta. A Arena é o placar da última Noite da Arena (o sábado), com quem lutou por cada conta. O endereço do perfil traz a explicação de quem vê o bichinho. Todos os perfis são públicos. Na vitrine só entra quem mantém "Aparecer na entrada" ligado (`users.ranked`).
 - **O ícone do agente** (23/12/2026) fica ao lado do nome, em âmbar, só de quem declarou o agente no token (`auth.AGENTS`, lista
   fechada). São desenhos nossos de 8×8 (`AGENT_ART`), não as marcas. Sem declaração, não há ícone: isso não quer dizer "manual".
 - **Uma cor de ação:** o âmbar destaca Copiar comando. A página é igual nos dois temas (é mídia) e não usa o vidro.

@@ -10,7 +10,7 @@ from pathlib import Path
 
 from . import dbhealth
 
-SCHEMA_VERSION = 102
+SCHEMA_VERSION = 103
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS sets (
@@ -311,7 +311,7 @@ CREATE TABLE IF NOT EXISTS users (  -- contas (entrar com o Google)
     email      TEXT NOT NULL UNIQUE,
     plan       TEXT NOT NULL DEFAULT 'free',  -- free | premium (o administrador é o admin_email)
     handle     TEXT,                          -- o endereço do perfil: cardline.com.br/@handle (nunca o e-mail)
-    public     INTEGER NOT NULL DEFAULT 1,    -- perfil público (o padrão; dá para desligar): qualquer um com o link vê a coleção e as pipelines
+    public     INTEGER NOT NULL DEFAULT 1,    -- sempre público, inclusive para visitantes
     name       TEXT,
     picture    TEXT,                          -- a foto que o Google informa ao entrar
     photo      TEXT,                          -- a foto enviada no cardline (/fotos/<id>/<nome>.webp): vale mais que a do Google
@@ -1105,6 +1105,12 @@ def _trim_catalog(con: sqlite3.Connection) -> None:
     con.execute("DROP TABLE IF EXISTS price_history")
 
 
+def _public_profiles(con: sqlite3.Connection) -> None:
+    """Abre os perfis como na antiga opção da conta, sem mudar a escolha da vitrine."""
+    con.execute("UPDATE users SET public = 1 WHERE public = 0")
+    con.execute("UPDATE follows SET status = 'ok' WHERE status = 'pending'")
+
+
 MIGRATIONS = {
     3: lambda con: _add_column(con, "runs", "kind", "TEXT NOT NULL DEFAULT 'abertura'"),
     4: _set_icon_columns,
@@ -1215,6 +1221,7 @@ MIGRATIONS = {
     100: _trim_catalog,  # os índices de tempo e da chave estrangeira nascem pelo SCHEMA
     101: lambda con: None,  # o Torneio dos Trios (pet_trios, pet_trio_teams, pet_trio_matches) nasce pelo SCHEMA
     102: lambda con: None,  # o link de reivindicação (claim_links nasce pelo SCHEMA)
+    103: _public_profiles,
 }
 OWNED = ("runs", "collection", "sealed", "jobs", "lists", "storages")  # tabelas com dono (user_id)
 

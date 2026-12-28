@@ -208,7 +208,7 @@ def test_guest_can_keep_playing_and_replace_each_expired_token(settings, monkeyp
         who = enter_guest(client)
         uid = who["user"]["id"]
         assert not who["admin"] and who["guest"] and not who["user"]["email"]
-        assert not who["user"]["public"] and not who["user"]["ranked"]
+        assert who["user"]["public"] and not who["user"]["ranked"]
         assert client.post("/api/auth/guest", headers={"X-Aidlepets-Guest": "1"}).status_code == 409
         cookie = client.cookies[auth.COOKIE]
         assert client.get("/api/tokens").json()["days"] == [30]
@@ -354,7 +354,8 @@ def test_agent_starts_plays_and_delivers_without_a_browser(settings, monkeypatch
         assert claim(owner, secret).status_code == 200
         assert claim(TestClient(agent.app), secret).status_code == 410
         assert owner.get("/api/pet").json()["pet"]["name"] == "Pipoca"
-        assert owner.get("/api/auth/me").json()["guest"]
+        who = owner.get("/api/auth/me").json()
+        assert who["guest"] and who["user"]["public"] and not who["user"]["ranked"]
         assert login(owner, google, "dona@teste.dev").status_code == 200
         assert owner.get("/api/tokens").json()["days"] == [30, 90, 365]
         screen = agent.get("/api/pet", headers=headers).json()
@@ -397,7 +398,7 @@ def test_claim_table_migrates_from_101(tmp_path):
 
     path = tmp_path / "antes.db"
     with sqlite3.connect(path) as old:
-        old.executescript("CREATE TABLE users(id INTEGER PRIMARY KEY, handle TEXT); PRAGMA user_version = 101;")
+        old.executescript("CREATE TABLE users(id INTEGER PRIMARY KEY, handle TEXT, public INTEGER DEFAULT 1); PRAGMA user_version = 101;")
     with db.connect(path) as con:
         assert con.execute("PRAGMA user_version").fetchone()[0] >= 102
         assert con.execute("SELECT COUNT(*) FROM claim_links").fetchone()[0] == 0

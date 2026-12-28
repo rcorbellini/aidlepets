@@ -26,7 +26,7 @@ def test_the_profile_address_comes_from_the_first_name_never_the_email(settings)
     for bad in ("ab", "com espaço", "admin", "-x-"):
         with pytest.raises(ValueError):
             auth.set_profile(con, uid, handle=bad)
-    auth.set_profile(con, uid, handle="@Meu_Perfil", public=True)
+    auth.set_profile(con, uid, handle="@Meu_Perfil")
     me = auth.get_user(con, uid)
     assert me.handle == "meu_perfil" and me.public
 
@@ -155,3 +155,31 @@ def test_a_new_account_is_public_even_in_a_migrated_database(settings):
         con.execute("ALTER TABLE users ADD COLUMN public INTEGER NOT NULL DEFAULT 0")
     user = auth.upsert_user(con, "novo@teste.dev", "Novo")
     assert user.public and auth.is_public(con, user.id)
+
+
+def test_public_profiles_migrate_without_changing_the_showcase(settings):
+    con = db.connect(settings.db_path)
+    guest = auth.new_guest(con)
+    player = auth.upsert_user(con, "jogador@teste.dev", "Jogador")
+    with con:
+        con.execute("UPDATE users SET public = 0")
+        con.execute("INSERT INTO follows(follower_id, followee_id, status, created_at) VALUES (?, ?, 'pending', ?)",
+                    (player.id, guest.id, db.now()))
+        con.execute("PRAGMA user_version = 102")
+    con.close()
+
+    con = db.connect(settings.db_path)
+    assert auth.is_public(con, player.id) and auth.is_ranked(con, player.id)
+    assert auth.is_public(con, guest.id) and not auth.is_ranked(con, guest.id)
+    assert con.execute("SELECT status FROM follows").fetchone()[0] == "ok"
+    with TestClient(create_app(settings)) as client:
+        client.cookies.set(auth.COOKIE, auth.new_session(con, guest.id))
+        assert client.patch("/api/profile", json={"public": False}).json()["public"]
+        assert client.post("/api/pet", json={"name": "Musgo"}).status_code == 201
+        client.cookies.clear()
+        profile = client.get(f"/api/profiles/{guest.handle}").json()
+        assert profile["can_view"] and not profile["own"] and "email" not in profile
+        headers = {"X-Cardline-Owner": str(guest.id)}
+        view = client.get("/api/pet", headers=headers).json()
+        assert view["pet"]["name"] == "Musgo" and not view["mine"] and "diary" not in view
+        assert client.post("/api/pet/act", headers=headers, json={"action": "carinho"}).status_code == 401

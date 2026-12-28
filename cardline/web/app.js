@@ -1744,7 +1744,7 @@ function petReuContributions(players, compact = false, fold = '') {
   const mine = players.find(p => p.mine);
   const personal = mine ? `<p class="kvnote"><b>Seu combate</b> · ${esc(stats(mine))}</p>${bar(mine)}` : '';
   if (compact) return `<div class="petreucontrib">${personal}</div>`;
-  const rows = players.map(p => `<li><span class="petoptname"><b>${esc(p.name || (p.mine ? 'Seu bichinho' : 'Bichinho de perfil fechado'))}${p.mine && p.name ? ' · você' : ''}</b><small>${esc(stats(p))}</small>${bar(p)}</span></li>`).join('');
+  const rows = players.map(p => `<li><span class="petoptname"><b>${esc(p.name || (p.mine ? 'Seu bichinho' : 'Outro bichinho'))}${p.mine && p.name ? ' · você' : ''}</b><small>${esc(stats(p))}</small>${bar(p)}</span></li>`).join('');
   const note = players.some(p => p.taken == null) ? '<p class="kvnote">Os registros antigos têm a parte do dano e os combos creditados na época.</p>'
     : `<p class="kvnote">${players.some(p => p.parts) ? 'O prêmio de cada irmão se divide em três fatias: 50% pelo dano, 30% pelo que segurou (o golpe que veio no bichinho quando ele era o alvo do chefão) e 20% pelo que ajudou (a cura, a bolha, o ombro e a abertura do suporte), cada uma pela parte de cada um nela. A fatia sem ninguém volta para o dano, e segurar mais ajudar vale no máximo a parte média da sala. ' : ''}Dano recebido é a vida perdida após a defesa. Autocura é a vida recuperada pelo próprio bichinho.</p>`;
   return `<div class="petreucontrib">${personal}<details class="petmore"${fold ? ` data-pet-fold="${esc(fold)}"` : ''}><summary>Contribuição do grupo · ${nint(players.length)}</summary>
@@ -18060,7 +18060,7 @@ async function petTriosOpen(btn) {
 const PET_QUEEN_RANKS = [['dealt', 'Mais dano', 'desafiar'], ['held', 'Mais segurou', 'imune'], ['support', 'Mais ajudou', 'curandeiro'],
   ['combos', 'Mais combos', 'frag'], ['falls', 'Caiu e voltou', 'subir']];
 const petQueenSpan = s => { const m = Math.floor(s / 60); return m < 60 ? `${m} min` : `${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}`; };
-const petQueenName = p => p.pet || (p.owner ? petOwner(p.owner) : p.me ? 'Você' : 'Perfil fechado');
+const petQueenName = p => p.pet || (p.owner ? petOwner(p.owner) : p.me ? 'Você' : 'Outro jogador');
 const petQueenAcct = p => [p.pet && p.owner ? petOwner(p.owner) : '', p.me ? 'você' : ''].filter(Boolean).join(' · ');
 const petQueenFull = p => p.pet && p.owner ? `${p.pet} (${petOwner(p.owner)})` : petQueenName(p);
 function petRelicImg(key) {  // a relíquia sozinha, no tamanho da miniatura
@@ -19217,22 +19217,13 @@ function openNotes() {
 }
 $('#bell').onclick = openNotes;
 $('#signin').onclick = () => { if (PROFILE) store.set('return', `/@${PROFILE}${location.hash}`); };  // depois de entrar, volta para o perfil
-function showNotice(html) {  // perfil privado ou inexistente: a página vira um aviso, no lugar da entrada
+function showNotice(html) {  // perfil inexistente: a página vira um aviso, no lugar da entrada
   S.loggedOut = true;
   $('#app').hidden = true;
   $('#login').hidden = true;
   $('#notice').hidden = false;
   patch($('#notice-body'), html);
   localizePage($('#notice-body'));
-}
-function showPrivate(prof, who) {
-  showNotice(`<h2 class="noticetitle" data-i18n="private.title"></h2>
-    <p id="private-profile"></p>
-    ${who?.user ? `<div class="actions"><a class="btn ghost" href="/@${esc(who.user.handle)}" data-i18n="profile.back"></a></div>`
-      : `<p class="muted small" data-i18n="private.login"></p>
-         <a class="btn googlebtn" href="/" data-return="/@${esc(prof.handle)}${esc(location.hash)}">${GOOGLE_G}<span data-i18n="signIn"></span></a>`}`);
-  localizedText($('#private-profile'), 'private.body', { handle: prof.handle });
-  $('#notice-body [data-return]')?.addEventListener('click', ev => store.set('return', ev.currentTarget.dataset.return));
 }
 // ---- os tokens de acesso, no menu da foto: um programa (um agente, um script) joga o bichinho por você, só pelas rotas
 // do jogo. O valor aparece uma vez, na criação; depois, só o nome, a validade e o último uso ----
@@ -19317,7 +19308,7 @@ async function loadTokens() {
   };
 }
 function openAccount() {
-  // os ajustes da conta em grupos, como os Ajustes do iPhone: quem você é, o seu perfil e quem vê, as preferências deste
+  // os ajustes da conta em grupos, como os Ajustes do iPhone: quem você é, o seu perfil, as preferências deste
   // aparelho e a conta. Cada ação fica no grupo dela (docs/design.md, "Ajustes da conta")
   const u = S.me.user, others = S.me.shared_with_me;
   $('#dlgbody').innerHTML = `<div class="editcard account">
@@ -19332,11 +19323,10 @@ function openAccount() {
       ${setRow('<span data-i18n="name"></span>', `<span id="profile-name">${esc(userName(u))}</span><button type="button" class="linkbtn" id="name-edit" data-i18n="change"></button>`)}
       <form class="kvform" id="name-form" hidden><input id="name-input" value="${esc(u.name || '')}" maxlength="60"
           autocomplete="off" data-i18n-aria-label="profile.name"><button class="btn ghost small" data-i18n="save"></button></form>
-      ${setRow('<span data-i18n="profile.address"></span>', `<a href="/@${esc(u.handle)}" id="profile-link" target="_blank" rel="noopener" title="${esc(profileUrl(u.handle))}">@${esc(u.handle)}</a>
+      ${setRow(`<span data-i18n="profile.address"></span>${localInfoBtn('profile.anyone', 'profile.visibility')}`, `<a href="/@${esc(u.handle)}" id="profile-link" target="_blank" rel="noopener" title="${esc(profileUrl(u.handle))}">@${esc(u.handle)}</a>
         <button type="button" class="linkbtn" id="profile-edit" data-i18n="change"></button>`)}
       <form class="kvform" id="handle-form" hidden><span class="handleat">@</span><input id="handle-input" value="${esc(u.handle)}"
           autocomplete="off" spellcheck="false" data-i18n-aria-label="profile.url"><button class="btn ghost small" data-i18n="save"></button></form>
-      ${setRow(`<label for="profile-public" data-i18n="profile.public"></label>${localInfoBtn(u.public ? 'profile.anyone' : 'profile.private', 'profile.visibility')}`, `<input type="checkbox" role="switch" class="switch" id="profile-public" ${u.public ? 'checked' : ''}>`)}
       ${setRow(`<label for="profile-ranked" data-i18n="profile.show"></label>${localInfoBtn('profile.info', 'profile.shown')}`, `<input type="checkbox" role="switch" class="switch" id="profile-ranked" ${u.ranked ? 'checked' : ''}>`)}
     </div><p class="error" id="profile-error" hidden></p></section>
     ${others.length ? `<section>${kvHead('<span data-i18n="profile.shared"></span>')}<div class="kv">
@@ -19369,17 +19359,6 @@ function openAccount() {
     try { setPhoto(await api('/api/profile/photo', { method: 'DELETE' })); } catch (e) { perr(e.message); }
   };
   const perr = msg => { $('#profile-error').textContent = msg; $('#profile-error').hidden = !msg; };
-  const publicLabel = () => {
-    const button = $('#profile-public').closest('div').querySelector('.infobtn');
-    button.dataset.i18nDataInfo = $('#profile-public').checked ? 'profile.anyone' : 'profile.private';
-    button.dataset.info = ui(button.dataset.i18nDataInfo);
-    if (infoOpen) { const b = infoOpen; closeInfo(); openInfo(b); }
-  };
-  $('#profile-public').onchange = async ev => {
-    try { S.me.user.public = (await api('/api/profile', json({ public: ev.target.checked }, 'PATCH'))).public; perr(''); }
-    catch (e) { ev.target.checked = !ev.target.checked; perr(e.message); }
-    publicLabel();
-  };
   $('#profile-ranked').onchange = async ev => {
     try { S.me.user.ranked = (await api('/api/profile', json({ ranked: ev.target.checked }, 'PATCH'))).ranked; perr(''); }
     catch (e) { ev.target.checked = !ev.target.checked; perr(e.message); }
@@ -19674,7 +19653,6 @@ function claimRanch() {
   S.prof = prof;
   if (prof.own) S.me = who;  // o seu: a página com todas as ações
   else {
-    if (!prof.can_view) { showPrivate(prof, who); return; }
     S.me = who.user ? who : null;
     S.viewAs = { id: prof.id, name: prof.name, picture: prof.picture, handle: prof.handle };
   }

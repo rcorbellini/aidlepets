@@ -84,7 +84,7 @@ def tale(con: sqlite3.Connection, slots: list[int], place: str, start: float, ti
     for uid, w in who.items():
         w["falls"] = falls_of(con, uid, place, key)
         if visible is not None and uid not in visible:
-            w["name"] = "Bichinho de perfil fechado"
+            w["name"] = "Outro bichinho"
     out = [f"{title} ({day}, {clock(start)}):"]
     first = by_slot.get(slots[0])
     if first is not None and first["owner"] is not None:

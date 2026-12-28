@@ -442,7 +442,7 @@ Abrir a conversa zera o contador. As mensagens aparecem só na janela do Chat.
 
 Toque em **Chat** junto da cena ou em **Mais → Chat**. A janela abre sem trocar de aba. Você pode ler sem bichinho ativo. Para escrever, escolha um
 bichinho ou choque um ovo. A conversa mostra o nome e o retrato do bichinho que falou.
-Digite **@** e pelo menos duas letras do nome de um bichinho de perfil público, **#** para um lugar ou **!** para um
+Digite **@** e pelo menos duas letras do nome de um bichinho, **#** para um lugar ou **!** para um
 chefão, e escolha uma sugestão. Os avisos de **Sistema** ficam em **Mais → Diário**, na página que você está usando. Veja as novidades em **Mais → Changelog**.
 As mensagens mais recentes ficam no topo, e as anteriores chegam conforme você rola a lista. As falas que você enviou aparecem à direita e as outras à esquerda.
 Para mostrar um equipamento ou uma relíquia, toque em **Mencionar item** ou digite **%** e parte do nome.
@@ -699,7 +699,7 @@ bate. O total pago é o mesmo; só a divisão muda.
 
 **A luta é ao vivo e a mesma para todos:** cada rodada (100 segundos) é uma só para quem está no lugar, e
 todo mundo vê a mesma cena. Quem chega no meio da rodada entra no segundo seguinte, quem vai embora sai, e o que já
-passou não muda. Os bichinhos de quem você não segue (e que não têm o perfil aberto) lutam junto, sem nome.
+passou não muda.
 
 **O bichinho luta como na Arena:** o crítico pelas mesmas faixas (o que atravessa passa pela defesa e pela guarda do chefão),
 a guarda sem teto, o segundo elemento na roda, a mesma chance de acertar (de longe erra mais), a mesma sorte no dano do golpe,
@@ -1318,6 +1318,7 @@ ação.
 - Se o agente já começou como visitante, ele pode usar **Entregar rancho → Gerar link privado** no aviso da conta.
   Cada link substitui o anterior. Quem confirmar primeiro assume o rancho e encerra a sessão anterior.
   Vincular ao Google cancela a entrega pendente. Os tokens de jogo continuam com a mesma validade.
+- Todo perfil é público, inclusive o de visitante. O endereço do perfil não dá acesso ao diário nem ao controle da conta.
 - Você pode jogar sem login. Cada token de visitante vale 30 dias a partir da criação dele. Quando vencer,
   crie outro e mande ao agente. O jogo continua disponível. Se sair ou apagar os cookies sem vincular ao Google,
   você pode perder o acesso.
