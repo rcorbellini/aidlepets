@@ -5,6 +5,7 @@ uv run -q --with playwright python scripts/qa_idiomas.py /tmp/qa --port 8765
 
 import argparse
 import json
+import re
 from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
@@ -13,6 +14,95 @@ from playwright.sync_api import expect, sync_playwright
 def check(page, folder, name):
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), name
     page.screenshot(path=folder / f"{name}.png")
+
+
+def check_market(page, root, tag):
+    # A feira de uma conta nova só vende comida comum. Mostre no ensaio também a cota esgotada de nível 9.
+    from cardline import pet
+
+    foods = {
+        "pimenta_dragao": ("Dragon pepper", 31, "gosta"),
+        "alga_lunar": ("Moon seaweed", 55, "adora"),
+        "fruta_estrela": ("Star fruit", 59, "adora"),
+        "mel_trovao": ("Thunder honey", 4, "gosta"),
+    }
+
+    def with_rare_food(route):
+        response = route.fetch()
+        market = response.json()
+        grocer = next(st for st in market["stalls"] if st["key"] == "quitanda")
+        grocer["items"] = [x for x in grocer["items"] if x["key"] not in foods]
+        for key, (_, n, taste) in foods.items():
+            item = pet.ITEMS[key]
+            grocer["items"].append(dict(key=key, label=item["label"], text=item["text"], rarity=item["rarity"],
+                                        n=n, daily=4, left=0, taste=taste, sold=True))
+        route.fulfill(response=response, json=market)
+
+    page.route("**/api/pet/feira", with_rare_food)
+    dlg = page.locator("#dlg")
+    for english in (True, False):
+        page.locator("[data-pet-shop]:visible").first.click()
+        dlg.locator('[data-stall="quitanda"]').click()
+        rows = dlg.locator(".petshoplist").first.locator("li")
+        for key, (name, n, taste) in foods.items():
+            food = rows.filter(has_text=name if english else pet.ITEMS[key]["label"])
+            expect(food).to_have_count(1)
+            preference = "likes it" if taste == "gosta" else "loves it"
+            expect(food).to_contain_text(f"Owned: {n} · {preference}" if english else f"tem {n} · ele {taste}")
+            expect(food).to_contain_text("0 of 4 left today" if english else "0 de 4 hoje")
+            expect(food).to_contain_text("Back tomorrow" if english else "amanhã tem")
+            expect(food.locator("[data-buy]")).to_have_count(0)
+        pepper = rows.filter(has_text="Dragon pepper" if english else "Pimenta-dragão")
+        expect(pepper).to_contain_text("Boosts Ember affinity" if english else "Muita afinidade com a Brasa")
+        pepper.evaluate("el => el.scrollIntoView({block: 'start'})")
+        check(page, root, ("feira-en-" if english else "feira-pt-") + tag)
+        for key, en, pt in (("boticario", "Elixirs", "Elixires"), ("atelie", "Larger chest", "Baú maior"),
+                            ("ferreiro", "Bond horn", "Berrante de laço")):
+            dlg.locator(f'[data-stall="{key}"]').click()
+            expect(dlg).to_contain_text(en if english else pt)
+            assert dlg.evaluate("d => d.scrollWidth <= d.clientWidth + 1"), (key, tag)
+        dlg.locator("[data-close]").click()
+        page.locator("#app .language").click()
+    page.unroute("**/api/pet/feira", with_rare_food)
+
+
+def check_lair(page, column, root, tag):
+    # Mostre o covil do Vulcão sem mover o bichinho nem pagar um chamado.
+    from cardline import petgear, petlair
+
+    def at_volcano(route):
+        response = route.fetch()
+        data = response.json()
+        for boss in data["bosses"]:
+            boss["here"] = boss["place"] == "vulcao"
+            if boss["here"]:
+                boss["relic"].update(stars=3, need=petlair.star_cost(3), text=petgear.relic_text(boss["key"], 3))
+        route.fulfill(response=response, json=data)
+
+    page.route("**/api/pet/lair", at_volcano)
+    column.locator('[data-petsub="chefao"]').first.click()
+    lair = column.locator(".petlair")
+    expect(lair.locator(".petlairhead")).to_contain_text("Ember Dragon")
+    expect(lair).to_contain_text("This week’s mechanics")
+    expect(lair).to_contain_text("Queen of the Twelve")
+    expect(lair.locator(".petlairrelic").first.locator("[data-info]")).to_have_attribute("data-info", re.compile("At 3 stars"))
+    lair.locator("[data-pet-aff]").first.click()
+    expect(lair.locator(".petlairafftext")).to_be_visible()
+    lair.locator('[data-pet-fold$=":lista"] summary').click()
+    expect(lair.locator(".petlairlist")).to_contain_text("Slime Matriarch")
+    tier = lair.locator("[data-pet-lair]:enabled").first
+    if tier.count():
+        tier.click()
+        expect(page.locator("#petlair-confirm-title")).to_contain_text("Summon at tier")
+        page.locator("[data-lair-cancel]").click()
+    lair.evaluate("el => el.scrollIntoView({block: 'start'})")
+    check(page, root, "covil-en-" + tag)
+    page.locator("#app .language").click()
+    expect(lair.locator(".petlairhead")).to_contain_text("Dragão de Brasa")
+    expect(lair).to_contain_text("Mecânicas da semana")
+    page.locator("#app .language").click()
+    column.locator('[data-petsub="mapa"]').first.click()
+    page.unroute("**/api/pet/lair", at_volcano)
 
 
 def run(root, port):
@@ -97,6 +187,7 @@ def run(root, port):
                 page.locator('[data-pet-menu="carinho"]').click()
                 expect(page.locator(".petcarepane")).to_contain_text("Head rub")
                 check(page, root, "jogo-en-" + tag)
+                check_market(page, root, tag)
                 page.locator("[data-chat-toggle]:visible").first.click()
                 expect(page.get_by_role("dialog", name="Pet chat")).to_be_visible()
                 page.fill("#pet-chat-text", "Rancho")
@@ -116,6 +207,44 @@ def run(root, port):
                     expect(column).to_contain_text(text)
                     page.locator("#app .language").click()
                     expect(column).to_contain_text({"treino": "Training", "lugares": "Frontier", "ficha": "Stats"}[mode])
+                    if mode == "lugares":
+                        column.locator('[data-pet-mapview="vale"]').click()
+                        column.locator('[data-pet-pin="vulcao"]').click()
+                        card = column.locator(".petmapcard")
+                        expect(card).to_contain_text("Volcano")
+                        expect(card).to_contain_text("Defense rewards")
+                        expect(card.locator('[data-pet-mapchip="set"]')).to_contain_text("Striker set")
+                        expect(card.locator('[data-pet-mapchip="cai"]')).to_contain_text("Gloves")
+                        expect(card.locator('[data-pet-mapchip="defesa"]')).to_have_attribute(
+                            "aria-label", re.compile("Defense record|No defense levels"))
+                        card.locator('[data-pet-mapchip="set"]').click()
+                        expect(card.locator(".petlairafftext")).to_contain_text("pieces")
+                        card.locator('[data-pet-mapchip="set"]').click()
+                        card.evaluate("el => el.scrollIntoView({block: 'start'})")
+                        check(page, root, "vulcao-en-" + tag)
+                        page.locator("#app .language").click()
+                        expect(card).to_contain_text("Set Golpe")
+                        expect(card).to_contain_text("Luvas")
+                        page.locator("#app .language").click()
+                        # O selo aparece em lugares diferentes nas 48 h antes da Reunião.
+                        pin = column.locator("[data-pet-pin]:has(.petpinreu)").first
+                        if pin.count():
+                            pin.click()
+                            reunion = card.locator(".petreunion")
+                            expect(reunion).to_contain_text("Reunion of the Children")
+                            expect(reunion.locator(".petreubros")).to_contain_text("Healer")
+                            expect(reunion).to_contain_text("memory crystal")
+                            expect(reunion.locator('[data-pet-reufocus="auto"]')).to_have_attribute(
+                                "title", re.compile("Personality"))
+                            card.evaluate("el => el.scrollIntoView({block: 'start'})")
+                            check(page, root, "reuniao-en-" + tag)
+                            page.locator("#app .language").click()
+                            expect(reunion).to_contain_text("Reunião dos Filhos")
+                            expect(reunion).to_contain_text("Curandeiro")
+                            card.evaluate("el => el.scrollIntoView({block: 'start'})")
+                            check(page, root, "reuniao-pt-" + tag)
+                            page.locator("#app .language").click()
+                        check_lair(page, column, root, tag)
                     if mode == "ficha":
                         expect(column.locator(".petaxes")).to_contain_text("Courage")
                         expect(column.locator(".petbond")).to_contain_text("Trust")
@@ -124,6 +253,41 @@ def run(root, port):
                     column.scroll_into_view_if_needed()
                     check(page, root, mode + "-en-" + tag)
                     page.locator("#app .language").click()
+                page.locator('[data-pettab="mais"]:visible').first.click()
+                page.locator('[data-petsub="diario"]:visible').first.click()
+                diary = page.locator('[data-petcol="mais"] .petdiary')
+                if "Rancho nasceu de um ovo do rancho" in diary.inner_text():
+                    page.locator("#app .language").click()
+                    expect(diary).to_contain_text("Rancho hatched from a ranch egg")
+                    expect(diary).not_to_contain_text("ganhou o primeiro equipamento")
+                    expect(diary).not_to_contain_text("O Monstrodex chegou")
+                    page.locator("#app .language").click()
+                    expect(diary).to_contain_text("Rancho nasceu de um ovo do rancho")
+                page.locator('[data-petsub="album"]:visible').first.click()
+                album = page.locator('[data-petcol="mais"]')
+                expect(album).to_contain_text("Formas raras")
+                page.locator("#app .language").click()
+                expect(album).to_contain_text("Rare forms")
+                expect(album).to_contain_text("All milestones")
+                expect(album.locator(".petalbumgroup")).to_have_count(6)
+                expect(album.locator('[data-pet-fold="album-folha"] > summary')).to_contain_text("Leaf")
+                expect(album.get_by_role("button", name="About species research")).to_be_visible()
+                album.evaluate("el => el.scrollIntoView({block: 'center'})")
+                check(page, root, "album-en-" + tag)
+                for section in ("dex-especies", "dex-marcos", "album-raio", "album-ajuda"):
+                    album.locator(f'[data-pet-fold="{section}"] > summary').click()
+                expect(album.locator(".petdexcell")).to_have_count(63)
+                expect(album.locator(".petdexcell.made").first).to_have_attribute("aria-label", re.compile("Research"))
+                expect(album.locator('[data-pet-fold="dex-marcos"]')).to_contain_text("Shiny Charm")
+                expect(album.locator('[data-pet-fold="album-ajuda"]')).to_contain_text("An adult pet")
+                check(page, root, "album-aberto-en-" + tag)
+                page.locator("#app .language").click()
+                expect(album.locator('[data-pet-fold="dex-marcos"]')).to_have_attribute("open", "")
+                expect(album).to_contain_text("Todos os marcos")
+                expect(album.locator('[data-pet-fold="album-ajuda"] p')).to_be_visible()
+                expect(album).to_contain_text("Cada forma rara")
+                album.locator('[data-pet-fold="album-raio"]').scroll_into_view_if_needed()
+                check(page, root, "album-pt-" + tag)
                 context.add_cookies([{"name": "cardline_sessao", "value": tokens["friend"], "url": url}])
                 page.goto(url + "/@dono")
                 expect(page.locator("#viewbanner")).to_be_visible()
