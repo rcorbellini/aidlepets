@@ -5,6 +5,20 @@ const landing = (() => {
   const TURN = 9000;  // de quanto em quanto tempo o palco troca sozinho, até a pessoa escolher alguém
   let data = null, by = 'nivel', on = null, timer = null, started = false;
 
+  // Só a arte local entra no SVG. O nome traduzido também fica disponível para o leitor de tela.
+  const AGENT_ART = {
+    muse: '<rect width="24" height="24" rx="6" fill="white"/><path d="M3.4 14.6C5 11 7.6 5.1 9.4 5.7S7.5 17.2 9 17.6 14.6 5.2 16.7 6 14.3 18.2 17 18.2Q18.5 18.2 21 13" fill="none" stroke="#0866ff" stroke-width="2.6" stroke-linecap="round"/>',
+    dot: '<path fill="#78c6ff" d="M1 15C1 9 5.5 5 12 5s11 4 11 10c0 5-4 7-11 7S1 20 1 15Z"/><path fill="#2555be" d="M2 8Q0 4 8 2l.5-1.5 2 .3L11 2q6 0 7 3L5 9Z"/><path stroke="#101b33" stroke-width="2.5" stroke-linecap="round" d="M10 12v2m6-2v2"/>',
+    duet: '<path fill="#f58e69" d="m11 1 2 .2-.1 7.2 4-6 1.7 1.2-3.8 6.1L22 7l.7 2.2-7.1 2.4 7.4 1.6-.6 2.3-7.3-1.9 5 5.6-1.8 1.5-4.7-5.9.9 8-2.5.2-.5-7.9-3.3 7.1-2.2-1 3.7-7L2.8 18l-1.1-2.2L9 12.6l-8-.8.3-2.4 7.9 1.3-6-5.1 1.6-1.8 5.6 5.6Z"/>',
+    outro: '<g fill="currentColor"><path d="M11 2h2v5h-2zM1 11h22v5H1z"/><rect x="3" y="6" width="18" height="15" rx="4"/><circle cx="12" cy="3" r="2"/></g><path stroke="#14272c" stroke-width="2.5" stroke-linecap="round" d="M9 12v3m6-3v3"/>',
+    script: '<rect x="1" y="3" width="22" height="18" rx="4" fill="currentColor"/><path d="m6 8 4 4-4 4m7 0h5" fill="none" stroke="#14272c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+  };
+  function agentIcon(key, label) {
+    if (!Object.hasOwn(AGENT_ART, key)) return '';
+    const title = esc(ui('landing.plays', { agent: label }));
+    return `<svg class="agentico" viewBox="0 0 24 24" role="img" aria-label="${title}"><title>${title}</title>${AGENT_ART[key]}</svg>`;
+  }
+
   const place = p => p.asleep ? ui('landing.asleep', { place: gameText(p.place_label) }) : gameText(p.place_label);
   function stage() {
     const p = data.pets[on], box = $('#ld-stage');
