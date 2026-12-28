@@ -1,7 +1,7 @@
 # A origem das pinturas
 
-Cada pasta guarda a pintura, as camadas e a receita de um lugar. As pastas `bancas`, `mapas`, `expedicao`, `monstros` e
-`chefes` guardam os desenhos que não são um lugar inteiro. O que cada arquivo é, como montar e como conferir está em
+Cada pasta guarda a pintura, as camadas e a receita de um lugar. As pastas `bancas`, `mapas`, `expedicao`, `monstros`,
+`chefes`, `bichinhos`, `raros` e `mimos` guardam os desenhos que não são um lugar inteiro. O que cada arquivo é, como montar e como conferir está em
 [Cenários: da pintura ao jogo](../cenas-modulares.md).
 
 As pinturas saíram do FLUX.2 klein 4B (licença Apache 2.0), no PC do dono, em 752 × 1200 e 6 passos, e foram reduzidas para
@@ -56,6 +56,25 @@ o tamanho e a origem de cada pintura estão em [chefes/pedidos.json](chefes/pedi
 | Os baús | quatro propostas por dono, a partir da matéria dele. O aberto parte do fechado. O do meio é o fechado, com a tampa um pouco erguida e a luz na fresta |
 | As peças | a casca, a tinta, a areia, a poça, as raízes, a boca e as presas partem do chefão dono delas |
 | Os retoques | o fundo e a sombra pintada saíram, e a paleta virou uma só por folha. O vermelho das feridas lia como sangue: na Rainha virou luz coral, e nos outros a matéria de cada um (costura no Kraken, lilás na Sombra e na Gosmatriz, seiva no Ent, rachadura no Devorador, lasca no Golem). A Sombra ferida voltou ao anil com o fio lilás, a pupila do Kraken ferido voltou a ser deitada, e as poses de um mesmo chefão ficaram na mesma cor |
+
+Nenhum desenho de outro jogo entrou no gerador.
+
+## Os bichinhos
+
+São 63 espécies em quatro idades, nove peças de forma rara e nove coisas dos cuidados. O modelo e a licença são os mesmos dos lugares. O
+nome, quem é, o pedido, a semente e de onde cada pintura partiu estão em [bichinhos/pedidos.json](bichinhos/pedidos.json), e o caminho até
+o jogo, em [Bichinhos: da ideia ao jogo](../pets-producao.md).
+
+| Passo | Como foi |
+|---|---|
+| O adulto | 640 × 640, em 8 passos, uma imagem por espécie. A imagem 1 é um pedaço da nossa pintura da Praça, que dá o traço, o tamanho do pixel e a luz. Em 50 espécies ela foi a única referência |
+| Os 13 que já tinham nome no jogo | 12 partiram também do retrato nosso que o jogo mostrava, para continuarem quem eram: a Bibi, o Brotinho, o Taku, o Mino, o Dante, o Dragão de Rocha, a Samambaia, o Silvão, o Luar, o Jougofix, o Leiteiro e o Rabo-de-Cuia. O Breu saiu da lore, e um segundo passo o fez de pedra lapidada, como ele era. A Bibi e o Jougofix foram pintados duas vezes: na primeira tinham perdido o corpo de dragãozinho e a gema |
+| As outras idades | nascem do adulto: o esqueleto muda a proporção, a pintura vai junto, e um acabamento por cima refaz o traço. Dois filhotes têm pintura própria, porque nascem com outro corpo: o do Rabo-de-Cuia, que é um girino, e o da Bibi, que é uma bolinha. As duas partiram do filhote que o jogo já tinha |
+| O mapa das peças | a mesma pintura em cor chapada, em 6 passos, uma cor por peça que se mexe. Ele serve ao corte e não entra no jogo |
+| O corte | os ossos, o peso de cada pixel e a pele escondida foram medidos do mapa e corrigidos à mão. Depois a pintura foi reduzida para a grade das cenas (dois pixels por unidade) |
+| O que saiu da pintura | a linha de fora e os olhos, que a página desenha a cada quadro |
+| O Tamanduá | partiu de uma pintura anterior dele e da do Caramelo. Ele veio com um braço a mais: o de longe foi apagado à mão, e o de perto virou pata |
+| As formas raras e os cuidados | uma imagem por peça: as asas, a nadadeira, o manto, a mão, a pena, a corda. O magma, as esferas e o terceiro olho são feitos na página |
 
 Nenhum desenho de outro jogo entrou no gerador.
 

@@ -7,9 +7,9 @@ Em cenários, “Dentro” mede interação e profundidade. O acabamento segue o
 | Grupo | Dentro | Fora | Conferir | Total |
 | --- | ---: | ---: | ---: | ---: |
 | Cenários | 16 | 1 | 0 | 17 |
-| Pets | 0 | 63 | 1 | 64 |
+| Pets | 63 | 0 | 0 | 63 |
 | Monstrinhos | 74 | 0 | 0 | 74 |
-| Chefões | 0 | 0 | 13 | 13 |
+| Chefões | 13 | 0 | 0 | 13 |
 | Personagens de apoio | 0 | 0 | 5 | 5 |
 
 ## Cenários
@@ -36,72 +36,71 @@ Em cenários, “Dentro” mede interação e profundidade. O acabamento segue o
 
 ## Pets
 
-[Régua](pets-producao.md) · anatomia separada, quatro idades próprias, seis aparências por idade onde aplicáveis, vinte ações e prova nos dois sentidos. Manifestos medem arquivos, não anatomias. A versão antiga de Dante não é uma segunda espécie.
+[Régua](pets-producao.md) · quatro idades, o esqueleto com as peças que se mexem, as 35 ações, tudo o que a ficha diz à vista e nenhum pedaço solto em nenhum quadro (`tests/test_pet_rig_art.py`). Pintados em 28/12/2026: o dono gostou do laço e pediu um pouco maiores. O Rabo de Cuia usa o corpo `anfibio-mare`.
 
-- [ ] **Bolota de Brasa** · `bolota.brasa` · Fora — Arte procedural. Definir silhueta e separar as quatro idades.
-- [ ] **Bolota de Maré (bibi)** · `bolota.mare` · Fora — 3 manifestos, mínimo de 18 ações e 141 quadros. Completar ações e conferir idades e afinidades.
-- [ ] **Bolota de Folha (brotinho)** · `bolota.folha` · Fora — 3 manifestos, mínimo de 20 ações e 157 quadros. Seis aparências. Desenhar idades próprias em vez de repetir a escala.
-- [ ] **Bolota de Raio (taku)** · `bolota.raio` · Fora — 3 manifestos, mínimo de 18 ações e 143 quadros. Completar ações e conferir idades e afinidades.
-- [ ] **Bolota de Sombra** · `bolota.sombra` · Fora — Arte procedural. Definir silhueta e separar as quatro idades.
-- [ ] **Bolota de Rocha (mino)** · `bolota.rocha` · Fora — 3 manifestos, mínimo de 20 ações e 157 quadros. Seis aparências. Desenhar idades próprias em vez de repetir a escala.
-- [ ] **Bolota de Sem elemento** · `bolota.neutro` · Fora — Arte procedural. Definir silhueta e separar as quatro idades.
-- [ ] **Bípede de Brasa (dante-veterano)** · `bipede.brasa` · Fora — 3 manifestos, mínimo de 20 ações e 101 quadros. Completar poses e conferir as 24 aparências.
-- [ ] **Bípede de Maré** · `bipede.mare` · Fora — Arte procedural. Definir silhueta e separar as quatro idades.
-- [ ] **Bípede de Folha** · `bipede.folha` · Fora — Arte procedural. Definir silhueta e separar as quatro idades.
-- [ ] **Bípede de Raio** · `bipede.raio` · Fora — Arte procedural. Definir silhueta e separar as quatro idades.
-- [ ] **Bípede de Sombra** · `bipede.sombra` · Fora — Arte procedural. Definir silhueta e separar as quatro idades.
-- [ ] **Bípede de Rocha (dragao-rocha)** · `bipede.rocha` · Fora — 3 manifestos, mínimo de 18 ações e 141 quadros. Completar ações e conferir idades e afinidades.
-- [ ] **Bípede de Sem elemento** · `bipede.neutro` · Fora — Arte procedural. Definir silhueta e separar as quatro idades.
-- [ ] **Quadrúpede de Brasa** · `quadrupede.brasa` · Fora — Arte procedural. Definir silhueta e separar as quatro idades.
-- [ ] **Quadrúpede de Maré** · `quadrupede.mare` · Fora — Arte procedural. Definir silhueta e separar as quatro idades.
-- [ ] **Quadrúpede de Folha (samambaia)** · `quadrupede.folha` · Fora — 1 manifestos, mínimo de 20 ações e 157 quadros. Só filhote. Produzir jovem, adulto e veterano.
-- [ ] **Quadrúpede de Raio** · `quadrupede.raio` · Fora — Arte procedural. Definir silhueta e separar as quatro idades.
-- [ ] **Quadrúpede de Sombra** · `quadrupede.sombra` · Fora — Arte procedural. Definir silhueta e separar as quatro idades.
-- [ ] **Quadrúpede de Rocha** · `quadrupede.rocha` · Fora — Arte procedural. Definir silhueta e separar as quatro idades.
-- [ ] **Quadrúpede de Sem elemento** · `quadrupede.neutro` · Fora — Arte procedural. Definir silhueta e separar as quatro idades.
-- [ ] **Ave de Brasa** · `ave.brasa` · Fora — Arte procedural. Definir silhueta e separar as quatro idades.
-- [ ] **Ave de Maré** · `ave.mare` · Fora — Arte procedural. Definir silhueta e separar as quatro idades.
-- [ ] **Ave de Folha** · `ave.folha` · Fora — Arte procedural. Definir silhueta e separar as quatro idades.
-- [ ] **Ave de Raio** · `ave.raio` · Fora — Arte procedural. Definir silhueta e separar as quatro idades.
-- [ ] **Ave de Sombra** · `ave.sombra` · Fora — Arte procedural. Definir silhueta e separar as quatro idades.
-- [ ] **Ave de Rocha** · `ave.rocha` · Fora — Arte procedural. Definir silhueta e separar as quatro idades.
-- [ ] **Ave de Sem elemento** · `ave.neutro` · Fora — Arte procedural. Definir silhueta e separar as quatro idades.
-- [ ] **Serpente de Brasa** · `serpente.brasa` · Fora — Arte procedural. Definir silhueta e separar as quatro idades.
-- [ ] **Serpente de Maré** · `serpente.mare` · Fora — Arte procedural. Definir silhueta e separar as quatro idades.
-- [ ] **Serpente de Folha** · `serpente.folha` · Fora — Arte procedural. Definir silhueta e separar as quatro idades.
-- [ ] **Serpente de Raio** · `serpente.raio` · Fora — Arte procedural. Definir silhueta e separar as quatro idades.
-- [ ] **Serpente de Sombra (silvao)** · `serpente.sombra` · Fora — 3 manifestos, mínimo de 18 ações e 141 quadros. Completar ações e conferir idades e afinidades.
-- [ ] **Serpente de Rocha** · `serpente.rocha` · Fora — Arte procedural. Definir silhueta e separar as quatro idades.
-- [ ] **Serpente de Sem elemento** · `serpente.neutro` · Fora — Arte procedural. Definir silhueta e separar as quatro idades.
-- [ ] **Fantasma de Brasa** · `fantasma.brasa` · Fora — Arte procedural. Definir silhueta e separar as quatro idades.
-- [ ] **Fantasma de Maré** · `fantasma.mare` · Fora — Arte procedural. Definir silhueta e separar as quatro idades.
-- [ ] **Fantasma de Folha** · `fantasma.folha` · Fora — Arte procedural. Definir silhueta e separar as quatro idades.
-- [ ] **Fantasma de Raio** · `fantasma.raio` · Fora — Arte procedural. Definir silhueta e separar as quatro idades.
-- [ ] **Fantasma de Sombra (luar)** · `fantasma.sombra` · Fora — 1 manifestos, mínimo de 20 ações e 157 quadros. Só filhote. Produzir jovem, adulto e veterano.
-- [ ] **Fantasma de Rocha** · `fantasma.rocha` · Fora — Arte procedural. Definir silhueta e separar as quatro idades.
-- [ ] **Fantasma de Sem elemento** · `fantasma.neutro` · Fora — Arte procedural. Definir silhueta e separar as quatro idades.
-- [ ] **Inseto de Brasa** · `inseto.brasa` · Fora — Arte procedural. Definir silhueta e separar as quatro idades.
-- [ ] **Inseto de Maré** · `inseto.mare` · Fora — Arte procedural. Definir silhueta e separar as quatro idades.
-- [ ] **Inseto de Folha (jougofix)** · `inseto.folha` · Fora — 4 manifestos, mínimo de 20 ações e 80 quadros. Rever contornos e gema, separar anatomia e alongar clipes.
-- [ ] **Inseto de Raio** · `inseto.raio` · Fora — Arte procedural. Definir silhueta e separar as quatro idades.
-- [ ] **Inseto de Sombra** · `inseto.sombra` · Fora — Arte procedural. Definir silhueta e separar as quatro idades.
-- [ ] **Inseto de Rocha** · `inseto.rocha` · Fora — Arte procedural. Definir silhueta e separar as quatro idades.
-- [ ] **Inseto de Sem elemento** · `inseto.neutro` · Fora — Arte procedural. Definir silhueta e separar as quatro idades.
-- [ ] **Golem de Brasa (leiteiro)** · `golem.brasa` · Fora — 3 manifestos, mínimo de 18 ações e 141 quadros. Completar ações e conferir idades e afinidades.
-- [ ] **Golem de Maré** · `golem.mare` · Fora — Arte procedural. Definir silhueta e separar as quatro idades.
-- [ ] **Golem de Folha** · `golem.folha` · Fora — Arte procedural. Definir silhueta e separar as quatro idades.
-- [ ] **Golem de Raio** · `golem.raio` · Fora — Arte procedural. Definir silhueta e separar as quatro idades.
-- [ ] **Golem de Sombra (breu)** · `golem.sombra` · Fora — 3 manifestos, mínimo de 20 ações e 157 quadros. Seis aparências. Desenhar idades próprias em vez de repetir a escala.
-- [ ] **Golem de Rocha** · `golem.rocha` · Fora — Arte procedural. Definir silhueta e separar as quatro idades.
-- [ ] **Golem de Sem elemento** · `golem.neutro` · Fora — Arte procedural. Definir silhueta e separar as quatro idades.
-- [ ] **Anfíbio de Brasa** · `anfibio.brasa` · Fora — Arte procedural. Definir silhueta e separar as quatro idades.
-- [ ] **Anfíbio de Maré** · `anfibio.mare` · Fora — Arte procedural. Definir silhueta e separar as quatro idades.
-- [ ] **Anfíbio de Folha** · `anfibio.folha` · Fora — Arte procedural. Definir silhueta e separar as quatro idades.
-- [ ] **Anfíbio de Raio** · `anfibio.raio` · Fora — Arte procedural. Definir silhueta e separar as quatro idades.
-- [ ] **Anfíbio de Sombra** · `anfibio.sombra` · Fora — Arte procedural. Definir silhueta e separar as quatro idades.
-- [ ] **Anfíbio de Rocha** · `anfibio.rocha` · Fora — Arte procedural. Definir silhueta e separar as quatro idades.
-- [ ] **Anfíbio de Sem elemento** · `anfibio.neutro` · Fora — Arte procedural. Definir silhueta e separar as quatro idades.
-- [ ] **Rabo de Cuia** · `rabo_de_cuia` · Conferir — Forma especial fora das 63. Conferir anatomia, afinidades e ações nativas.
+- [x] **Pavio · Bolota de Brasa** · `bolota-brasa` · Dentro — A brasa redonda que não apaga: orelhas em labareda e um pavio aceso no alto. 4 idades, 12 ossos.
+- [x] **Bibi · Bolota de Maré** · `bolota-mare` · Dentro — O dragãozinho d'água das barbatanas em leque. 4 idades, 14 ossos.
+- [x] **Brotinho · Bolota de Folha** · `bolota-folha` · Dentro — A pera verde com duas folhas na cabeça. 4 idades, 9 ossos.
+- [x] **Taku · Bolota de Raio** · `bolota-raio` · Dentro — A crista em V torto que sente a tempestade. 4 idades, 9 ossos.
+- [x] **Jupará · Bolota de Sombra** · `bolota-sombra` · Dentro — O jupará da noite: a bola de pelo escuro com a lua na testa. 4 idades, 11 ossos.
+- [x] **Mino · Bolota de Rocha** · `bolota-rocha` · Dentro — A pedra de orelhas compridas e coroa de cristal. 4 idades, 10 ossos.
+- [x] **Tapiti · Bolota de Sem elemento** · `bolota-neutro` · Dentro — O tapiti de algodão: o coelho do mato que virou floco. 4 idades, 12 ossos.
+- [x] **Dante · Bípede de Brasa** · `bipede-brasa` · Dentro — O saltador de capa e crista em brasa. 4 idades, 11 ossos.
+- [x] **Lontrinha · Bípede de Maré** · `bipede-mare` · Dentro — A lontra do rio, com a onda no topete e a cauda de remo. 4 idades, 12 ossos.
+- [x] **Mico-leão · Bípede de Folha** · `bipede-folha` · Dentro — O mico-leão da juba de folhas. 4 idades, 14 ossos.
+- [x] **Quati · Bípede de Raio** · `bipede-raio` · Dentro — O quati do rabo aceso: um anel de cada vez. 4 idades, 13 ossos.
+- [x] **Saruê · Bípede de Sombra** · `bipede-sombra` · Dentro — O gambá da noite, de cara branca em coração. 4 idades, 13 ossos.
+- [x] **Dragão de Rocha · Bípede de Rocha** · `bipede-rocha` · Dentro — O dragão de placas que se equilibra na cauda. 4 idades, 13 ossos.
+- [x] **Preguicinha · Bípede de Sem elemento** · `bipede-neutro` · Dentro — A preguiça que ri de tudo e abraça devagar. 4 idades, 9 ossos.
+- [x] **Guará · Quadrúpede de Brasa** · `quadrupede-brasa` · Dentro — O lobo-guará de patas compridas e cauda de brasa. 4 idades, 13 ossos.
+- [x] **Capivara · Quadrúpede de Maré** · `quadrupede-mare` · Dentro — A capivara que anda sempre de poça na cabeça. 4 idades, 11 ossos.
+- [x] **Samambaia · Quadrúpede de Folha** · `quadrupede-folha` · Dentro — A raposa de cauda de samambaia. 4 idades, 13 ossos.
+- [x] **Oncinha · Quadrúpede de Raio** · `quadrupede-raio` · Dentro — A onça-pintada de rosetas que acendem. 4 idades, 13 ossos.
+- [x] **Tamanduá · Quadrúpede de Sombra** · `quadrupede-sombra` · Dentro — O tamanduá-bandeira que leva a noite na cauda. 4 idades, 13 ossos.
+- [x] **Boizinho · Quadrúpede de Rocha** · `quadrupede-rocha` · Dentro — O boizinho de pedra da festa, com a estrela na testa. 4 idades, 14 ossos.
+- [x] **Caramelo · Quadrúpede de Sem elemento** · `quadrupede-neutro` · Dentro — O vira-lata caramelo, que já era da casa. 4 idades, 13 ossos.
+- [x] **Arara · Ave de Brasa** · `ave-brasa` · Dentro — A arara-vermelha de cauda em chama. 4 idades, 11 ossos.
+- [x] **Martim · Ave de Maré** · `ave-mare` · Dentro — O martim-pescador que mergulha antes de pensar. 4 idades, 10 ossos.
+- [x] **Beija-flor · Ave de Folha** · `ave-folha` · Dentro — O beija-flor de asas de folha. 4 idades, 11 ossos.
+- [x] **Bem-te-vi · Ave de Raio** · `ave-raio` · Dentro — O bem-te-vi que canta antes do trovão. 4 idades, 12 ossos.
+- [x] **Urutau · Ave de Sombra** · `ave-sombra` · Dentro — O urutau, a mãe-da-lua, que vê a noite inteira. 4 idades, 13 ossos.
+- [x] **Tucano · Ave de Rocha** · `ave-rocha` · Dentro — O tucano de bico de pedra com veio de cristal. 4 idades, 11 ossos.
+- [x] **João-de-barro · Ave de Sem elemento** · `ave-neutro` · Dentro — O joão-de-barro que leva a casa nas costas. 4 idades, 11 ossos.
+- [x] **Boitatá · Serpente de Brasa** · `serpente-brasa` · Dentro — O boitatá, a cobra de fogo que cuida do mato. 4 idades, 12 ossos.
+- [x] **Sucuri · Serpente de Maré** · `serpente-mare` · Dentro — A sucuri das águas, com barbatana de aguapé. 4 idades, 13 ossos.
+- [x] **Jiboia · Serpente de Folha** · `serpente-folha` · Dentro — A jiboia do capuz de folhas. 4 idades, 11 ossos.
+- [x] **Cascavel · Serpente de Raio** · `serpente-raio` · Dentro — A cascavel do guizo que faísca. 4 idades, 12 ossos.
+- [x] **Silvão · Serpente de Sombra** · `serpente-sombra` · Dentro — O olhar claro na máscara escura. 4 idades, 12 ossos.
+- [x] **Calçada · Serpente de Rocha** · `serpente-rocha` · Dentro — A cobra-calçada, de pedrinhas em onda. 4 idades, 10 ossos.
+- [x] **Retalho · Serpente de Sem elemento** · `serpente-neutro` · Dentro — A cobrinha de retalho, costurada com sobra de chita. 4 idades, 12 ossos.
+- [x] **Lamparina · Fantasma de Brasa** · `fantasma-brasa` · Dentro — A chama que mora numa lamparina. 4 idades, 12 ossos.
+- [x] **Pingo · Fantasma de Maré** · `fantasma-mare` · Dentro — O pingo que caiu da onda e resolveu ficar. 4 idades, 11 ossos.
+- [x] **Redemoinho · Fantasma de Folha** · `fantasma-folha` · Dentro — O redemoinho de folhas com gorro vermelho. 4 idades, 10 ossos.
+- [x] **Corisco · Fantasma de Raio** · `fantasma-raio` · Dentro — O corisco, a bola de raio que anda pela cerca. 4 idades, 9 ossos.
+- [x] **Luar · Fantasma de Sombra** · `fantasma-sombra` · Dentro — O pedaço de noite com antenas de estrela. 4 idades, 12 ossos.
+- [x] **Carranca · Fantasma de Rocha** · `fantasma-rocha` · Dentro — A carranquinha de proa, que espanta o mal. 4 idades, 11 ossos.
+- [x] **Dente-de-leão · Fantasma de Sem elemento** · `fantasma-neutro` · Dentro — O dente-de-leão que ninguém soprou. 4 idades, 10 ossos.
+- [x] **Saúva · Inseto de Brasa** · `inseto-brasa` · Dentro — A saúva que carrega a própria brasa. 4 idades, 12 ossos.
+- [x] **Libélula · Inseto de Maré** · `inseto-mare` · Dentro — A libélula que ouve a água. 4 idades, 14 ossos.
+- [x] **Jougofix · Inseto de Folha** · `inseto-folha` · Dentro — O besouro da gema acesa e da viseira dourada. 4 idades, 9 ossos.
+- [x] **Jataí · Inseto de Raio** · `inseto-raio` · Dentro — A abelhinha jataí, de listra que dá choque. 4 idades, 12 ossos.
+- [x] **Grilo · Inseto de Sombra** · `inseto-sombra` · Dentro — O grilo da noite, que toca a asa como viola. 4 idades, 12 ossos.
+- [x] **Tatuzinho · Inseto de Rocha** · `inseto-rocha` · Dentro — O tatuzinho-de-jardim que vira pedra quando se assusta. 4 idades, 11 ossos.
+- [x] **Bicho-da-seda · Inseto de Sem elemento** · `inseto-neutro` · Dentro — O bicho-da-seda que fia o próprio laço. 4 idades, 13 ossos.
+- [x] **Leiteiro · Golem de Brasa** · `golem-brasa` · Dentro — A pedra quente de ombros de quartzo. 4 idades, 10 ossos.
+- [x] **Concha · Golem de Maré** · `golem-mare` · Dentro — O golem de concha que guarda a maré. 4 idades, 8 ossos.
+- [x] **Jequitibá · Golem de Folha** · `golem-folha` · Dentro — O toco de jequitibá que brotou de novo. 4 idades, 8 ossos.
+- [x] **Âmbar · Golem de Raio** · `golem-raio` · Dentro — O golem de âmbar com o raio preso dentro. 4 idades, 9 ossos.
+- [x] **Breu · Golem de Sombra** · `golem-sombra` · Dentro — A ametista lapidada que só abraça de noite. 4 idades, 9 ossos.
+- [x] **Morro · Golem de Rocha** · `golem-rocha` · Dentro — O morro de granito com o mato no topo. 4 idades, 9 ossos.
+- [x] **Moringa · Golem de Sem elemento** · `golem-neutro` · Dentro — A moringa de barro que ganhou braços. 4 idades, 9 ossos.
+- [x] **Sapo-flecha · Anfíbio de Brasa** · `anfibio-brasa` · Dentro — O sapinho-flecha que avisa pela cor. 4 idades, 10 ossos.
+- [x] **Rabo-de-Cuia · Anfíbio de Maré** · `anfibio-mare` · Dentro — O que leva água na ponta da cauda. 4 idades, 10 ossos.
+- [x] **Perereca · Anfíbio de Folha** · `anfibio-folha` · Dentro — A perereca que dorme fingindo de folha. 4 idades, 9 ossos.
+- [x] **Pingo-de-ouro · Anfíbio de Raio** · `anfibio-raio` · Dentro — O pingo-de-ouro, o menor trovão da serra. 4 idades, 7 ossos.
+- [x] **Salamandra · Anfíbio de Sombra** · `anfibio-sombra` · Dentro — A salamandra da noite, de guelras em estrela. 4 idades, 11 ossos.
+- [x] **Muiraquitã · Anfíbio de Rocha** · `anfibio-rocha` · Dentro — O muiraquitã, o sapinho de pedra verde que dá sorte. 4 idades, 7 ossos.
+- [x] **Rã-manteiga · Anfíbio de Sem elemento** · `anfibio-neutro` · Dentro — A rã-manteiga da beira do brejo. 4 idades, 7 ossos.
 
 ## Monstrinhos
 
@@ -186,19 +185,19 @@ Em cenários, “Dentro” mede interação e profundidade. O acabamento segue o
 
 Controle à parte. A Reunião reúne os mesmos chefões e precisa de uma prova em conjunto.
 
-- [ ] **Praça · Gosmatriz** · `reigosma` · Conferir — Auditar corpo, fases, aviso, golpe e impacto.
-- [ ] **Vulcão · Dragão de Brasa** · `dragao` · Conferir — Auditar corpo, fases, aviso, golpe e impacto.
-- [ ] **Praia · Kraken** · `kraken` · Conferir — Auditar corpo, fases, aviso, golpe e impacto.
-- [ ] **Bosque · Ent Ancião** · `ent` · Conferir — Auditar corpo, fases, aviso, golpe e impacto.
-- [ ] **Pico · Ave-trovão Gigante** · `avetrovao` · Conferir — Auditar corpo, fases, aviso, golpe e impacto.
-- [ ] **Gruta · Sombra Faminta** · `sombra` · Conferir — Auditar corpo, fases, aviso, golpe e impacto.
-- [ ] **Pedreira · Golem Colossal** · `golem` · Conferir — Auditar corpo, fases, aviso, golpe e impacto.
-- [ ] **Pântano · Sapo-rei** · `saporei` · Conferir — Auditar corpo, fases, aviso, golpe e impacto.
-- [ ] **Geleira · Mamute de gelo** · `mamute` · Conferir — Auditar corpo, fases, aviso, golpe e impacto.
-- [ ] **Dunas · Escorpião-rei** · `escorpiao` · Conferir — Auditar corpo, fases, aviso, golpe e impacto.
-- [ ] **Cidadela do céu · Grifo da tempestade** · `grifo` · Conferir — Auditar corpo, fases, aviso, golpe e impacto.
-- [ ] **Abismo · Devorador do abismo** · `devoradorrei` · Conferir — Auditar corpo, fases, aviso, golpe e impacto.
-- [ ] **Rainha das Doze** · `rainha` · Conferir — Revisar a entrada, as fases e a queda.
+- [x] **Praça · Gosmatriz** · `reigosma` · Dentro — [Pintado](chefoes-producao.md) em 28/12/2026: corpo, fases, aviso, golpe, impacto e baú próprios.
+- [x] **Vulcão · Dragão de Brasa** · `dragao` · Dentro — [Pintado](chefoes-producao.md) em 28/12/2026: corpo, fases, aviso, golpe, impacto e baú próprios.
+- [x] **Praia · Kraken** · `kraken` · Dentro — [Pintado](chefoes-producao.md) em 28/12/2026: corpo, fases, aviso, golpe, impacto e baú próprios.
+- [x] **Bosque · Ent Ancião** · `ent` · Dentro — [Pintado](chefoes-producao.md) em 28/12/2026: corpo, fases, aviso, golpe, impacto e baú próprios.
+- [x] **Pico · Ave-trovão Gigante** · `avetrovao` · Dentro — [Pintado](chefoes-producao.md) em 28/12/2026: corpo, fases, aviso, golpe, impacto e baú próprios.
+- [x] **Gruta · Sombra Faminta** · `sombra` · Dentro — [Pintado](chefoes-producao.md) em 28/12/2026: corpo, fases, aviso, golpe, impacto e baú próprios.
+- [x] **Pedreira · Golem Colossal** · `golem` · Dentro — [Pintado](chefoes-producao.md) em 28/12/2026: corpo, fases, aviso, golpe, impacto e baú próprios.
+- [x] **Pântano · Sapo-rei** · `saporei` · Dentro — [Pintado](chefoes-producao.md) em 28/12/2026: corpo, fases, aviso, golpe, impacto e baú próprios.
+- [x] **Geleira · Mamute de gelo** · `mamute` · Dentro — [Pintado](chefoes-producao.md) em 28/12/2026: corpo, fases, aviso, golpe, impacto e baú próprios.
+- [x] **Dunas · Escorpião-rei** · `escorpiao` · Dentro — [Pintado](chefoes-producao.md) em 28/12/2026: corpo, fases, aviso, golpe, impacto e baú próprios.
+- [x] **Cidadela do céu · Grifo da tempestade** · `grifo` · Dentro — [Pintado](chefoes-producao.md) em 28/12/2026: corpo, fases, aviso, golpe, impacto e baú próprios.
+- [x] **Abismo · Devorador do abismo** · `devoradorrei` · Dentro — [Pintado](chefoes-producao.md) em 28/12/2026: corpo, fases, aviso, golpe, impacto e baú próprios.
+- [x] **Rainha das Doze** · `rainha` · Dentro — [Pintada](chefoes-producao.md) em 28/12/2026: o corpo, as doze cabeças, as fases e a queda.
 
 ## Personagens de apoio
 
