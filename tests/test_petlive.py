@@ -6,7 +6,7 @@ import sqlite3
 import pytest
 from fastapi.testclient import TestClient
 
-from cardline import auth, db, pet, petchest, petdefense, petgear, petlair, petlive, petreunion as R
+from cardline import accounts, auth, db, pet, petchest, petdefense, petgear, petlair, petlive, petreunion as R
 from cardline.config import Settings
 from cardline.server import create_app
 
@@ -974,3 +974,43 @@ def test_no_room_if_the_fight_ended_during_arrival(settings, monkeypatch, replac
         assert petlive.ensure(con, fight, T0 + 2 * L) is None
         assert petlive.forecast(con, fight, None, {}, T0 + 1) == 0
     assert not con.execute("SELECT 1 FROM pet_live").fetchone()
+
+
+def test_fort_keeps_every_awake_fighter_and_late_arrivals(settings, monkeypatch):
+    con = db.connect(settings.db_path)
+    group = crowd(con, "forte", [(name, True) for name in ("Ana", "Bia", "Cid", "Duda", "Eva")], T0)
+    room = petlive._room_waves(con, petlive.waves("forte"), T0, T0)
+    fighters = room["fighters"]
+    assert [f["pet"] for f in fighters] == [pid for _, pid in group]
+    result = petdefense.simulate("forte", 1, fighters, shared=True)
+    assert len(result["by_post"]) == len(result["post_stats"]) == len(result["falls_by"]) == 5
+    result = petdefense.simulate("forte", 1, fighters, shared=True, record=True,
+                                 inputs=[(0.1, "sai", 4), (0.2, "entra", 4)])
+    assert len(result["by_post"]) == 5
+
+    monkeypatch.setattr("time.time", lambda: T0 + 1)
+    token, _ = auth.new_token(con, group[-1][0].id, "Defesa", "bichinho", 30)
+    with TestClient(create_app(settings)) as client:
+        response = client.get("/api/pet/defense", headers={"Authorization": f"Bearer {token}"})
+        assert response.status_code == 200
+        defense = response.json()["defense"]
+        assert len(defense["team"]) == 5 and len(defense["posts"]) == 4
+
+
+def test_arena_releases_writer_when_late_champion_deletes_account(settings, monkeypatch):
+    monkeypatch.setattr(pet, "ARENA_LIVE", {})
+    con = db.connect(settings.db_path)
+    crowd(con, "arena", [("Ana", True), ("Bia", True)], T0)
+    bid, = pet.arena_round(con, T0)
+    (cid, pid), = crowd(con, "arena", [("Cid", True)], T0 + 5)
+    # Quem chega depois pode vencer sem estar nas duas colunas que apagam a luta junto com a conta.
+    fight = pet._arena_fight
+    monkeypatch.setattr(pet, "_arena_fight", lambda live: ([2], fight(live)[1]))
+    with con:
+        assert pet.arena_join(con, row_of(con, pid), state_of(con, pid), False, T0 + 5)
+    accounts.delete(settings, con, cid.id)
+    assert pet.close_cycles(con, T0 + pet.ROUND_EVERY) == []
+    with sqlite3.connect(settings.db_path, timeout=0) as other:
+        other.execute("BEGIN IMMEDIATE")
+        log = json.loads(other.execute("SELECT log FROM pet_battles WHERE id = ?", (bid,)).fetchone()[0])
+        assert "open" not in log and not log["scores"]

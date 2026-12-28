@@ -6843,7 +6843,8 @@ def _close_cycle(con: sqlite3.Connection, battle: sqlite3.Row, now: float) -> bo
                 petbehavior.note_fight(people[i][1], f.get("seen") or {}, now, "arena")
     (crow, cst, _), (srow, _, _) = people[champ], people[second]
     if crow is None or srow is None:  # uma das contas foi excluída no meio: o ciclo fecha sem placar
-        con.execute("UPDATE pet_battles SET log = json_remove(log, '$.open') WHERE id = ?", (battle["id"],))
+        with con:
+            con.execute("UPDATE pet_battles SET log = json_remove(log, '$.open') WHERE id = ?", (battle["id"],))
         return False
     first = (cst.get("arena") or {}).get("day") != day  # o primeiro último em pé do dia: a linha no diário e a reprise guardada
     scores = {str(r["user_id"]): {k: v for k, v in acts[i].items() if v} for i, (r, _, _) in enumerate(people) if r is not None}
