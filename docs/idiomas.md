@@ -35,9 +35,16 @@ cada ação, as rotas, o token do agente e o relógio de Brasília dos eventos c
 
 A primeira etapa cobre entrada, vitrine, acesso e retomada do rancho, preferências, privacidade e página inexistente.
 No jogo inclui navegação, nascimento, cuidados, objetivos e as telas principais de treino, mapa e ficha.
-A migração continua por fluxo completo, incluindo dicas, estados vazios, mensagens de erro e nomes acessíveis.
+A página também traduz o Álbum (Monstrodex, marcos e formas raras), as quatro barracas da Feira, o equipamento
+na ficha, a agenda, a Reunião dos Filhos, o Covil, a liga e o índice do manual. Os nomes próprios das espécies, das
+pessoas e dos bichinhos continuam iguais nos dois idiomas. Os cartões de comida da Feira e do Cuidar compartilham
+os rótulos dos alimentos e das preferências.
 
-1. Completar os painéis internos de itens, talentos, feira, combate, minijogos, eventos e administração. Conferir os
+No Diário, a página reconhece as mensagens de nascimento no rancho, primeiro equipamento e marcos do Monstrodex
+pelo tipo do evento e pela frase completa, com os dados do bichinho. Quando a frase ou o nome já mudou, mostra o
+registro original. Não traduz trechos soltos nem reescreve os registros no banco.
+
+1. Completar os painéis internos do baú, talentos, combate, minijogos e administração. Conferir os
    desenhos com texto no canvas e as mensagens temporárias depois das ações.
 2. Para diário, respostas de ações, erros e avisos, devolver uma chave estável e os campos necessários junto ao texto
    original. Aproveitar os dados estruturados já gravados. Manter a leitura dos registros antigos e a resposta atual
@@ -57,5 +64,7 @@ uv run -q --with playwright python scripts/qa_idiomas.py /tmp/qa --port 8765
 
 O roteiro usa o Chrome com o idioma do sistema em português. Confere a primeira visita, a troca sem recarregar, o
 retorno à página, o perfil de outra pessoa e os dois temas em 320, 390 e 1200 px. Testa também armazenamento
-bloqueado e valor desconhecido. Confira as capturas na pasta do ensaio. Use um banco de teste descartável, pois o
+bloqueado e valor desconhecido. No jogo, abre os detalhes do Álbum e do Vulcão e confere a Reunião quando há
+um aviso no mapa. Simula os cartões com a cota diária esgotada e o Covil do Vulcão na resposta do navegador,
+sem comprar comida nem chamar o chefão. Confira as capturas na pasta do ensaio. Use um banco de teste descartável, pois o
 roteiro choca um ovo na conta sintética se precisar.
