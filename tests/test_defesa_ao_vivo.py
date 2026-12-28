@@ -259,3 +259,25 @@ def test_a_win_on_the_wall_counts_once_even_offline(world, monkeypatch, watch):
     assert rewards == [3530]
     last = con.execute("SELECT level, passed, held FROM pet_rounds WHERE place = ? ORDER BY at DESC LIMIT 1", (place,)).fetchone()
     assert tuple(last) == (3530, 1, 0)
+
+
+def test_english_page_keeps_the_defense_contract_for_agents(world, tmp_path, monkeypatch):
+    """A defesa da Praça combina três desafios no grau II. A página os traduz pelas chaves, sem mudar o token."""
+    con, ana, _ = world
+    bring(con, ana, "Corrente", "praca", 5094, T0)
+    view = petdefense.view
+    monkeypatch.setattr(petdefense, "view", lambda c, user, _now, *args: view(c, user, T0 + 2))
+    token, _ = auth.new_token(con, ana.id, "Defesa", "bichinho", 30)
+    headers = {"Authorization": f"Bearer {token}", "Accept-Language": "en"}
+    with TestClient(create_app(Settings(root=tmp_path, admin_email="ana@teste.dev")), headers=headers) as client:
+        response = client.get("/api/pet/defense")
+    assert response.status_code == 200
+    defense = response.json()["defense"]
+    assert defense["place_label"] == "Praça" and defense["survival"]
+    assert defense["level"] == 5094 and defense["best"] == 5093
+    assert defense["room"]["level"] == defense["room"]["mine"] == 5094
+    assert defense["grade"] == petdefense.grade_view(5094)
+    assert defense["next_special"]["level"] == 5100
+    assert defense["next_special"]["keys"] == ["horda", "rapidos", "regeneracao"]
+    assert defense["next_special"]["label"] == "Horda numerosa + Investida rápida + Chefão regenerativo"
+    assert any(f["mine"] and f["name"] == "Corrente" for f in defense["team"])

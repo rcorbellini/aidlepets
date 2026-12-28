@@ -105,10 +105,103 @@ def check_lair(page, column, root, tag):
     page.unroute("**/api/pet/lair", at_volcano)
 
 
+def defense_example():
+    # Uma rodada do servidor de verdade, em banco descartável e fora do horário de eventos na Praça.
+    from tempfile import TemporaryDirectory
+
+    from cardline import auth, db, pet, petcall, petdefense
+
+    with TemporaryDirectory() as tmp:
+        con = db.connect(Path(tmp) / "defesa.db")
+        now = 1_800_000_000
+        team = (("Corrente", "raio"), ("Brasa", "mare"), ("Miro", "rocha"), ("Lume", "neutro"))
+        users = []
+        for i, (name, element) in enumerate(team):
+            user = auth.upsert_user(con, f"jogador{i}@teste.dev", f"Jogador{i}")
+            users.append(user)
+            pid = pet.hatch(con, user.id, None, name, now=now - 10)
+            with con:
+                con.execute("UPDATE pets SET element = ? WHERE id = ?", (element, pid))
+                record = petdefense.load(con, user.id, "praca", now)
+                petdefense.store(con, record | {"level": 5094, "best": 5093}, now)
+            pet.act(con, user.id, "ir", "praca", now=now)
+        # As contas que entraram durante a primeira rodada passam a contar na sala na rodada seguinte.
+        at = now + petdefense.LEVEL_TIME + 1
+        reply = petdefense.view(con, users[0], at)
+        profile = pet.view(con, users[0].id, users[0], at)
+        preview = petcall.reinforce_preview(con, users[0].id, at)
+        con.close()
+    data = reply["defense"]
+    for member, mood in zip(data["team"], ("Calmo", "Calmo", "Calmo", "Frustrado"), strict=True):
+        member["mood"] = mood
+    return profile, reply, preview
+
+
+def check_defense(page, url, root, tag, example):
+    profile, reply, preview = example
+    # Primeiro, o painel limpo da rodada. Depois, a última derrota e a prévia sem gastar o berrante.
+    normal = reply | {"defense": reply["defense"] | {"holding": False, "wall": None}}
+    page.route("**/api/pet", lambda route: route.fulfill(json=profile))
+    page.route("**/api/pet/defense", lambda route: route.fulfill(json=normal))
+    page.goto(url + "/@dono#/inicio/bichinho?aba=lugares")
+    page.locator('[data-pettab="lugares"]:visible').first.click()
+    column = page.locator('[data-petcol="lugares"]')
+    column.locator('[data-petsub="defesa"]').first.click()
+    panel = column.locator("section").filter(has=page.locator(".petteam")).last
+    expect(panel).to_contain_text("Defesa da Praça")
+    expect(panel).to_contain_text("Nível 5.094 · 4 contas")
+    expect(panel).to_contain_text("Horda numerosa + Investida rápida + Chefão regenerativo")
+    panel.evaluate("el => el.scrollIntoView({block: 'start'})")
+    check(page, root, "defesa-pt-" + tag)
+    page.locator("#app .language").click()
+    for text in ("Town Square Defense", "level 5,094", "Protect the First Egg", "Level 5,094 · 4 accounts",
+                 "Tier II", "550 levels higher", "Tier III unlocks at level 6,000", "Level 5,100",
+                 "Large horde + Fast charge + Regenerating boss", "Heavy hits interrupt healing", "Level 5,093"):
+        expect(panel).to_contain_text(text)
+    for text in ("Corrente Chain Lightning · calm", "Brasa Wave · calm · by @", "Tremor · calm", "Star · frustrated"):
+        expect(panel.locator(".petteam")).to_contain_text(text)
+    panel.evaluate("el => el.scrollIntoView({block: 'start'})")
+    check(page, root, "defesa-en-" + tag)
+    panel.get_by_role("button", name="About the room", exact=True).click()
+    expect(page.locator(".infopop:visible")).to_contain_text("All awake pets here")
+    panel.get_by_role("button", name="About the room", exact=True).click()
+    monsters = panel.locator('[data-pet-fold="defesa:praca:monstros"]')
+    monsters.locator("summary").click()
+    expect(monsters).to_contain_text("Slime Matriarch")
+    expect(monsters).to_contain_text("immune to their own element")
+    expect(monsters).to_contain_text("Corrente’s strikes")
+    page.locator("#app .language").click()
+    expect(monsters).to_have_attribute("open", "")
+    expect(monsters).to_contain_text("Os protegidos não sentem o próprio elemento")
+    expect(panel.locator(".petteam")).to_contain_text("Corrente Corrente · calmo")
+    page.unroute("**/api/pet/defense")
+    page.route("**/api/pet/defense", lambda route: route.fulfill(json=reply))
+    page.route("**/api/pet/chamado?defense=true", lambda route: route.fulfill(json=preview))
+    page.reload()
+    column.locator('[data-petsub="defesa"]').first.click()
+    expect(panel).to_contain_text("Parou no nível 5.094")
+    page.locator("#app .language").click()
+    expect(panel).to_contain_text("Stuck at level 5,094")
+    expect(panel).to_contain_text("The room tries again")
+    panel.locator('[data-call-open="defense"]').click()
+    dialog = page.locator(".petcall")
+    expect(dialog).to_contain_text("Call reinforcements")
+    expect(dialog).to_contain_text("None of your friends can come right now.")
+    expect(dialog).to_contain_text("Buy a Reinforcement horn")
+    expect(dialog.locator("[data-call-send]")).to_be_disabled()
+    check(page, root, "reforcos-en-" + tag)
+    dialog.locator("[data-close]").click()
+    page.locator("#app .language").click()
+    page.unroute("**/api/pet/defense")
+    page.unroute("**/api/pet/chamado?defense=true")
+    page.unroute("**/api/pet")
+
+
 def run(root, port):
     url = f"http://127.0.0.1:{port}"
     tokens = json.loads((root / "tokens.json").read_text())
     errors = []
+    example = defense_example()
     with sync_playwright() as pw:
         browser = pw.chromium.launch(channel="chrome", headless=True)
         # Com o armazenamento bloqueado ou um idioma desconhecido, comece em inglês e aceite a troca.
@@ -288,6 +381,7 @@ def run(root, port):
                 expect(album).to_contain_text("Cada forma rara")
                 album.locator('[data-pet-fold="album-raio"]').scroll_into_view_if_needed()
                 check(page, root, "album-pt-" + tag)
+                check_defense(page, url, root, tag, example)
                 context.add_cookies([{"name": "cardline_sessao", "value": tokens["friend"], "url": url}])
                 page.goto(url + "/@dono")
                 expect(page.locator("#viewbanner")).to_be_visible()
