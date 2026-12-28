@@ -101,6 +101,22 @@ uv run -q --with playwright python scripts/qa_chefao.py "$SCRATCH/qa" vulcao --m
 uv run -q --with playwright python scripts/qa_chefao.py "$SCRATCH/qa" cidadela --tipo rainha --cabecas kraken,ent,grifo --fase 3
 ```
 
+Para ver um bichinho, use `scripts/qa_bichinho.py`: a folha por espécie, idade e ação, com a ficha que você quiser, ou ele andando
+(`.gif`). O defeito de junta não aparece parado:
+
+```bash
+uv run -q --with playwright python scripts/qa_bichinho.py "$SCRATCH/qa" folha.png --especies ave --resumo --acoes walk,attack,eat
+uv run -q --with playwright python scripts/qa_bichinho.py "$SCRATCH/qa" taku.gif --especies bolota-raio --acoes idle,walk,attack
+```
+
+A cena engole o erro de um quadro e só o escreve no console, então uma animação quebrada parece uma animação parada. Mexeu num
+cuidado, num treino, numa atividade ou num encontro? Rode a varredura. Ela toca todos na página de verdade e diz qual deu erro:
+
+```bash
+uv run -q --with playwright python scripts/qa_vida.py "$SCRATCH/qa"
+uv run -q --with playwright python scripts/qa_vida.py "$SCRATCH/qa" danca.gif --so par:danca --especies golem-mare,inseto-raio
+```
+
 ## Conferir com dados reais (cópia local)
 
 O servidor de teste tem pouco dado, e certos problemas só aparecem com muito: a praça cheia, o chat longo, nomes

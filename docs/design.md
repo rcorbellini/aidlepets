@@ -830,7 +830,7 @@ alvo do grupo enquanto o comando vale. O Ferreiro usa o chifre da família ao la
   maré no primeiro quadro. Veja [a importação](cenas-modulares.md).
 - **O largo da Praça** (02/12/2026). As duas entradas interrompem a borda de pedra no eixo da rosa dos ventos.
   Os quatro cantos chanfrados e o caminho da defesa devem caber no mesmo enquadramento em 320 px e no computador.
-  O canvas usa a densidade do aparelho para preservar as juntas das lajes e os detalhes das copas. As levas atravessam o eixo central entre os postos. O chefão de evento ou do Covil pisa na rosa dos ventos, com os defensores nas laterais.
+  O canvas tem 2, 4 ou 6 pixels por unidade, conforme o aparelho, para preservar as juntas das lajes e os detalhes das copas. As levas atravessam o eixo central entre os postos. O chefão de evento ou do Covil pisa na rosa dos ventos, com os defensores nas laterais.
   No intervalo sem troféu, o olhar segue um inseto que já está no jardim, a onda nasce no ponto em que a boca toca
   a bacia e a laranja sai do ramo quando o bichinho a alcança. O gesto e a volta ao posto cabem no tempo da defesa.
 - **A Arena como a expedição** (23/11/2026, a sugestão #11 da caixa; refeita no mesmo dia, o dono: "A seleção de personagem
@@ -1127,7 +1127,7 @@ aqui fica a história de cada tela.
   Na caça, `vivos/limite` na pílula e no cartão lateral muda conforme os monstros entram ou caem. Só a fração fica
   vermelha quando passa do limite. Na cena, o vermelho tem fundo escuro para manter o contraste com o cenário.
   O contador acompanha os avisos de combo e, no fim, mostra a contagem usada no resultado.
-  Os monstrinhos redesenhados são pintados na densidade da cena e ocupam a mesma caixa de 28 unidades do caminho.
+  Os monstrinhos são pintados na mesma grade da cena e ocupam a mesma caixa de 28 unidades do caminho.
   Confira o contorno e o rosto também na miniatura de 48 px. A bíblia de arte reúne as referências e as poses de cada um.
 - **O painel da defesa** abre a aba Lugares (`petDefenseHtml`): o recorde (e, segurando, por que e como empurrar o muro),
   o time, as últimas rodadas em pílulas (a que não passou com `--down` de fundo leve: é o único vermelho, e diz
@@ -1144,13 +1144,16 @@ aqui fica a história de cada tela.
 - **O brilhante** é "Brilhante" na linha do nome (e nas listas) e as faíscas em volta dele na cena (uma cruzinha que
   acende e apaga, a cada cinco segundos). Fora da cena, nenhum brilho nem cor.
 - **A cena é mídia**, como a imagem de uma carta ou o story: as cores da pintura do lugar (`docs/cenas/`)
-  e a paleta do bichinho (`petart.palette`, do servidor) são conteúdo e não usam os tokens. É igual nos dois temas; de
+  e as da pintura do bichinho (`docs/cenas/bichinhos/`) são conteúdo e não usam os tokens. É igual nos dois temas; de
   noite (das 19h às 6h) ela escurece sozinha. Fora da cena, nada ganha a cor do elemento (o elemento é uma palavra).
-- **Pixel inteiro:** a cena de cada lugar tem 188 × 300 unidades, ocupa a largura da caixa e é desenhada na densidade do aparelho,
-  para a ampliação quebrada não deixar os pixels de tamanhos diferentes (`petFit`). A sala da expedição, de 108 de altura, amplia 2 ou
+- **Pixel inteiro:** a cena de cada lugar tem 188 × 300 unidades e ocupa a largura da caixa. A tela dela tem sempre um número par de pixels por
+  unidade (2, 4 ou 6, `petSceneDensity`), porque a pintura tem dois: com número ímpar, um pixel sai grosso e o vizinho, fino, e tudo parece
+  serrilhado (o dono viu nos bichinhos, 28/12/2026). O navegador só encolhe essa tela, sem `pixelated`. O `image-rendering` é herdado: quem está
+  dentro de uma caixa `pixelated` precisa dizer que não é. A sala da expedição, de 108 de altura, amplia 2 ou
   4 vezes, com `image-rendering: pixelated`. O mini jogo (88×60) amplia de 2 a 4 vezes, o que couber no
-  diálogo; a arena da luta (72×32), 3 ou 4. A miniatura é o desenho de 24×24 em 2 vezes (48 px, sem margem).
-- **Desempenho:** cada quadro do bichinho é pintado uma vez numa tela pequena (`petBlit`) e a pintura do lugar já vem pronta no atlas
+  diálogo; a arena da luta (72×32), 3 ou 4. A miniatura do bichinho tem 48 px, 36 na faixa do celular e 32 no alfinete do mapa, e é encolhida
+  uma vez só, da pintura (`petRig.still`): encolher duas vezes borra.
+- **Desempenho:** cada quadro do bichinho é montado uma vez a partir do esqueleto e guardado (`petRig`, com um limite de quadros na memória), e a pintura do lugar já vem pronta no atlas
   (`petscenery.js`). Depois é só copiar: a cena roda a 8 quadros por segundo sem pesar no celular.
 - **Por cima da cena** (`.pethud`, `.pethudchip`): o lugar, a hora e as moedas, em pílulas escuras com texto branco
   (`rgb(12 14 24 / .62)`), a mesma regra do texto sobre foto: o token de texto some no chão claro. As moedas são um
@@ -1261,10 +1264,9 @@ aqui fica a história de cada tela.
   bichinho no verde de visor (`--lcd-bg`), aumentado um número inteiro de vezes com `image-rendering: pixelated` (nunca
   borrado), com o nome embaixo; no computador (720 px ou mais), ao lado do hexágono das forças (`.petsheethead`). A
   escala vem do app.js em variáveis (`--z1`, `--z2`, `--z3`), porque o CSS não arredonda para baixo em todo navegador.
-- **A escala dos bichinhos** separa a resolução da arte do porte na cena. A Bolota de Raio, o Rabo-de-Cuia e o Golem de Brasa
-  usam quadros nativos de 48×48 e ocupam uma caixa de 24×24 no mundo. A cena tem dois pixels internos por unidade
-  para conservar o detalhe. Os quadros de 32×32 dos outros lendários conservam o porte deles. Sombra, balões,
-  sobreposição do cenário e toques usam as coordenadas da cena. Ficha e nascimento mostram o quadro nativo.
+- **A escala dos bichinhos** (28/12/2026): o mundo conta cada um numa caixa de 24 unidades, com o pé no meio de baixo, e a pintura passa dela para
+  os lados e para cima. A sombra, os balões, o nome e os encontros usam a largura e a altura do corpo (`petRig.girth`, `petTopRow`), nunca a
+  caixa: um Tamanduá e uma Moringa não cabem no mesmo número. A Ficha e o nascimento mostram a mesma pintura, andando.
 - **A ficha** (`.petsheet`) é uma lista de definições: fase, forma, criação, idade, elemento, vantagens e afinidades.
   Os ganhos de experiência e raridade e a origem dos elementos ficam em **Como evolui**.
 - **O treino:** uma linha por força, com o nome do mini jogo, a prática e um botão de duas setas para cima, com o
@@ -1492,7 +1494,7 @@ aqui fica a história de cada tela.
     cena (**Ver a expedição**). Na lista dos moradores, quem viaja aparece "Na expedição", com **Ver a viagem** no lugar
     do Tirar.
 
-O retrato modular da Ficha usa o atlas da idade em alta resolução. Na cena, o encaixe dos pés continua na caixa lógica de 24 unidades. Miniaturas e retratos carregam ao entrar na área visível. O tamanho do PNG e o recorte do efeito ficam no manifesto de cada espécie. [Personagens modulares](bichinho-personagens.md)
+O retrato da Ficha é a pintura da idade, montada e em movimento. Cada espécie é um arquivo, e a página só baixa as que aparecem. Miniaturas e retratos esperam entrar na área visível. Enquanto a pintura não chega, fica a sombra do lugar dele, sem trocar um desenho por outro na frente da pessoa. [Bichinhos: da ideia ao jogo](pets-producao.md)
 
 ### A Grande Ruptura no mapa
 

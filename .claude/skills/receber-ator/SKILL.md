@@ -9,18 +9,12 @@ Leia [Monstrinhos: da ideia ao jogo](../../../docs/monstrinhos-producao.md). Sã
 
 ## Chefões, a Rainha das Doze e os baús
 
-Leia [Chefões: da ideia ao jogo](../../../docs/chefoes-producao.md). São pinturas, e a Asset Factory não entra. Confira as cinco poses calmas e as cinco feridas (a mesma cor e as mesmas marcas em todas), a fúria, os pontos da receita, a queda, o baú fechado a 24 px e a luta com `scripts/qa_chefao.py`. O resto desta skill é dos pets.
+Leia [Chefões: da ideia ao jogo](../../../docs/chefoes-producao.md). São pinturas, e a Asset Factory não entra. Confira as cinco poses calmas e as cinco feridas (a mesma cor e as mesmas marcas em todas), a fúria, os pontos da receita, a queda, o baú fechado a 24 px e a luta com `scripts/qa_chefao.py`.
 
-## Pets do AIdlePets
+## Bichinhos
 
-Leia [o guia local de produção](../../../docs/pets-producao.md) e a tabela da fábrica indicada ali. Compare a silhueta em 24 e 48 px antes de detalhar. Planeje as peças por anatomia. Para uma família completa, confira quatro idades, seis aparências por idade e vinte ações. Registre precisamente qualquer fase provisória. Confira a variação de silhueta, o emblema e as âncoras pelo compositor real. Troque o modelo pela espécie e fase, nunca pelo nome do jogador.
+Leia [Bichinhos: da ideia ao jogo](../../../docs/pets-producao.md) e a lore da família. São 63 espécies pintadas, cada uma com um esqueleto, e a Asset Factory não entra. Compare a silhueta em preto, a 24 pixels, antes de detalhar. Confira se mexendo, com `scripts/qa_bichinho.py`: o defeito de junta não aparece parado. Rode `scripts/qa_vida.py` para os cuidados e os encontros, e `tests/test_pet_rig_art.py` para todas as ações.
 
-## Atores modulares
+Uma ação nova é uma linha no `petmoves.js` e vale para os 63. Uma espécie nova pede a pintura do adulto, o mapa das peças, as outras idades e o registro em `docs/cenas/bichinhos/pedidos.json`. Tudo o que a ficha diz (`petart.rig`) aparece em todo corpo. A espécie e a idade escolhem o desenho, nunca o nome que a pessoa deu.
 
-Rode node scripts/qa_actor.mjs ../asset-factory/runs/ID. Abra sheet.png e preview.gif. Compare ao desenho aprovado e confira transparência, junções e pés nas duas direções. Use o guia de ator-modular na fábrica para corrigir a receita.
-
-Mapeie as poses reais antes da troca. Consulte petart.POSES para cuidados e defesa (hurt corresponde a hit). Acrescente clipes específicos de sono, comida, guarda e fases quando se aplicarem. Mantenha o desenho anterior para poses ausentes. Nunca publique o caranguejo de teste como espécie do jogo.
-
-Use sampleActor de scripts/actor.mjs para conferir a posição e o tempo por plano. Desenhe sem interpolação, com os pés na posição da simulação. Para uma magia, use launch no release, faça o projétil seguir o alvo até o impacto confirmado e separe os planos far, floor, ground e air. Com movimento reduzido, mantenha os avisos de área legíveis. O código de QA não é carregado pela página. Ao integrar um ator real, adapte a chamada no desenhista dele e confira no navegador em 320, 390 e 1200 px, dia e noite. O agente bichinho-arte revisa o visual. Qualquer regra nova passa antes por bichinho-design.
-
-Para produzir um modelo compatível com petLayers, passe uma pasta nova como segundo argumento de qa_actor.mjs. O adaptador mantém as peças individuais e traduz a posição de cada uma para uma âncora por quadro. Ele expande ticks em quadros de 125 ms. O quadro release vira releaseFrame, usado para disparo. O impacto é um sinal separado. Antes de cadastrar o modelo, com o servidor de QA no ar, rode `uv run --with playwright python scripts/qa_actor.py PASTA_DO_QA ../asset-factory/runs/ID`. O navegador recebe o modelo temporário por interceptação local e confere os pontos de saída. O ensaio cobre o compositor dos bichinhos.
+O corpo não muda a regra. Qualquer regra nova passa antes por `bichinho-design`, e o agente `bichinho-arte` revisa o visual.

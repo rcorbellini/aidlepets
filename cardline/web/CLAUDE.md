@@ -38,7 +38,11 @@ Os testes não rodam o JavaScript da página.
 - **Os cenários pintados moram em arquivos próprios** (`docs/cenas-modulares.md`): `petscenery.js` (os 17 lugares), `petsquare.js` (as
   interações da Praça), `petmap.js` (o mapa), `petstalls.js` (as bancas da Feira e a obra), `petrooms.js` (as salas da expedição) e
   `petnatal.js` (a neve). Os monstrinhos das fases, com o andar e o ataque de cada um, ficam no `petmonsters.js`
-  (`docs/monstrinhos-producao.md`). O `petpacks.js` é gerado (`scripts/pacotes_pintados.py`): não edite à mão. Script novo da página entra no
+  (`docs/monstrinhos-producao.md`).
+- **Os bichinhos pintados** (`docs/pets-producao.md`): `petrig.js` monta e desenha (é por ele que se pergunta onde estão a boca, os olhos e a
+  largura do corpo), `petbones.js` dobra a pele nos ossos, `petmoves.js` tem as ações, `petfaces.js` o rosto, `petrares.js` as formas raras e
+  `petcares.js` as coisas dos cuidados. Tudo o que fica em volta dele se mede por `petRig.girth` e `petTopRow`, nunca por um número fixo.
+- O `petpacks.js` e o `petmodels.js` são gerados (`scripts/pacotes_pintados.py`): não edite à mão. Script novo da página entra no
   `index.html` antes do `app.js` e em `ASSETS`, no `server.py`.
 
 ## Ajudantes que você deve usar

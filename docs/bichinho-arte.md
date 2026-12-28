@@ -11,7 +11,7 @@ respeitar os objetos e interações, pra continuar existindo, não pode ser uma 
 da fronteira, as 40 bancas, as miniaturas e as 29 salas da expedição estão pintados e esperam o aval dele no PR
 ([antes e agora](revisao-cenarios/README.md)).
 
-- **A fábrica não entra nos cenários, nos monstrinhos nem nos chefões.** O dono (25/12/2026): "A fábrica é inútil não olhe pra ela". Nada de Asset Factory, dos guias
+- **A fábrica não entra em desenho nenhum.** O dono (25/12/2026): "A fábrica é inútil não olhe pra ela". Nada de Asset Factory, dos guias
   dela nem do exportador. O que vale é [este caminho](cenas-modulares.md), que termina sem placa de vídeo.
 - **O lugar é feito de peças.** A pintura se reparte no que tem frente e fundo, no que se mexe e no que se usa, com as rotas e os
   nascimentos em [camadas invisíveis](cenas-modulares.md#as-camadas-invisíveis).
@@ -30,12 +30,61 @@ da fronteira, as 40 bancas, as miniaturas e as 29 salas da expedição estão pi
   desenho antigo no meio dos novos parece erro. Pintou uma coisa, olhe o que está em volta dela.
 - **O pixel é um só.** A arte tem dois pixels por unidade da cena, e a tela mostra um número inteiro de vezes. No computador a
   expedição aparece em 4 vezes, porque em 3 cada pixel da pintura ficaria com largura quebrada.
-- **Os monstrinhos das fases e os chefões seguem o mesmo tom** (25 e 26/12/2026), na mesma grade de pixel: seção 2, "Os
-  monstrinhos das fases" e "Os chefões são pinturas".
+- **Os monstrinhos das fases, os chefões e os bichinhos seguem o mesmo tom** (de 25 a 28/12/2026), na mesma grade de pixel: seção 2, "Os
+  monstrinhos das fases" e "Os chefões são pinturas", e a seção logo abaixo.
 
 As capturas dos dois jogos serviram para estudar cor, luz e altura. Nenhuma entrou no gerador nem neste repositório. Fontes:
 [Eastward no Steam](https://store.steampowered.com/app/977880/Eastward/) e
 [Sea of Stars no Steam](https://store.steampowered.com/app/851850/Sea_of_Stars/).
+
+## Os bichinhos vivos, 28/12/2026
+
+O dono: "Agora vamos trabalhar nos bichinhos do jogo, eles precisam ser visualmente diferente dos monstros, eles precisam ter
+movimento, ataque, interações da uma conferida neles e você tem a liberdade de criar quantos assets e esqueletos for necessário". E, vendo a primeira leva
+na cena: "notei que eles tão um pouco serrilhado na cena, se for por causa de downscale pode deixar eles um pouco maior isso também
+ajuda a destacar eles dos monstrinho, pode deixar o laço, gostei".
+
+As 63 espécies estão pintadas, nas quatro idades, no tom dos lugares e na mesma grade. Cada pintura tem um esqueleto, e a página a põe
+em movimento. O caminho, da ideia ao jogo, está em [Bichinhos: da ideia ao jogo](pets-producao.md). As capturas de antes e agora estão na
+[revisão](revisao-bichinhos/README.md).
+
+**O que diz de longe quem é de casa:**
+
+| | O bichinho | O monstrinho |
+|---|---|---|
+| O tamanho | o adulto tem uns 25 × 27 unidades | uns 22 × 20 |
+| A cabeça | grande, perto da metade do corpo | na proporção do bicho |
+| O olho | grande e redondo, com a íris clara embaixo e o brilho em cima. O mesmo nos 63 | pequeno e apertado, cada um o seu |
+| A linha de fora | quente, no tom escuro do próprio corpo | azul-marinho |
+| A cor | limpa, com a barriga ou o focinho creme | mais fechada, com a peça que ameaça à vista |
+| O laço | sempre | nunca |
+
+- **O laço é a marca de quem é de casa.** O dono (28/12/2026): "pode deixar o laço, gostei depois podemos vender outras cores deles na
+  lojinha ou outros adereços, mas por hora deixa só ele mesmo". Ninguém mais no jogo usa um. A cor dele é a raridade: creme, verde,
+  azul, roxo ou ouro. **Antes de vender outra cor, é preciso decidir para onde vai a raridade.** Isso é mecânica de loja, e passa
+  pelo `bichinho-design`.
+- **A raridade se lê em três degraus:** o laço, do comum ao lendário; os olhos na cor da raridade, do épico em diante; o emblema do elemento e os
+  pontinhos de ouro que sobem, só no lendário. O corpo é o mesmo em todas. Nos 13 redesenhados antes já era assim. Nos outros 50 a raridade mudava o
+  contorno: os tufos do raro, os chifres do épico, a peça própria do lendário (o anel, o manto, as asas de luz) e os 20% a mais de tamanho.
+  **Proposta em aberto, do dono:** uma peça de ouro por corpo, só do lendário, pintada como as formas raras.
+- **Quem eles são vem da fauna e do folclore do Brasil:** a Capivara, o Guará, o Boitatá, o Tamanduá, a Carranca. Os 13 que já tinham nome
+  no jogo continuam quem eram (o Taku, a Bibi, o Dante, o Leiteiro, o Brotinho, o Mino, o Breu, o Dragão de Rocha, a Samambaia, o Silvão, o
+  Luar, o Jougofix e o Rabo-de-Cuia). A lore está em `docs/bichinho-lore/bichinhos/`, um arquivo por família.
+- **Uma pintura, todos os movimentos.** São 35 ações para os 63, com o jeito de cada família. Desenhar quadro por quadro daria mais de
+  70 mil, e cada ação nova começaria do zero.
+- **O golpe está no corpo.** Ele recua, avança até o alvo e volta. O contato cai no segundo do dano.
+- **Cada um é um indivíduo.** A cor, os olhos, a afinidade, as formas, a cicatriz e o jeito vêm da ficha. **O que a ficha diz aparece em
+  todo corpo**: quem não tem a peça mostra em outra.
+- **A idade se lê na proporção.** O filhote é quase só cabeça. O veterano é mais cheio, com a sobrancelha prateada e o broche de ouro no
+  laço. Dois mudam de corpo ao crescer: o Rabo-de-Cuia nasce girino, como o dono aprovou em 29/11/2026, e a Bibi nasce uma
+  bolinha de dois pés e vira um dragãozinho d'água.
+- **O corpo fica inteiro em todo quadro.** Nada se solta, e quem cai deita no chão. O teste monta os 63 em todas as ações.
+- **O pixel é o da pintura:** dois por unidade. A tela tem sempre um número par de pixels por unidade, a linha de fora é fechada, e o
+  canto de cada degrau é meio transparente. Foi isso, com o corpo maior, que tirou o serrilhado.
+- **O equipamento não se veste no corpo de ninguém.** Já era assim nos dez que o dono viu redesenhados ("Deixa o corpo do Taku à vista com qualquer
+  equipamento", 01/12/2026). Ele fica no inventário, no combate e no ícone.
+- **O sprite do `petart.py` virou reserva.** Ele serve aos programas que jogam pelo token e ao navegador que embaralha a leitura do canvas. As regras dele
+  foram para [o fim desta bíblia](#o-sprite-de-reserva).
 
 ## Antes de mexer num cenário
 
@@ -44,7 +93,7 @@ O tom de Eastward substitui o Estudo 2 das Dunas, de 24/12/2026. A planta, as pe
 
 Para os monstrinhos da defesa, veja [o padrão deles](monstrinhos-producao.md). Para provar um lugar no jogo, [como testar um lugar vivo](cenarios-producao.md). A Praça orienta o comportamento das peças e dos alvos.
 
-**Para desenhar ou revisar pets**, comece pelo [guia de produção e mínimos por família](pets-producao.md).
+Para os bichinhos, veja [da ideia ao jogo](pets-producao.md). Para os chefões, [o caminho deles](chefoes-producao.md).
 
 
 O padrão visual da aba Bichinho: o que todo desenho novo segue e o que a conferência cobra. É o documento que o agente
@@ -61,78 +110,29 @@ marcada como **proposta**.
   visual pra 16bit").
 - **A câmera:** vista de cima e um pouco de frente (três quartos). O fundo de cada lugar é uma faixa no alto da pintura, que dá
   profundidade. Nada tem ponto de fuga: a perspectiva é ortográfica.
-- **Os bichos em três quartos, virados para o lado em que andam** (decidido pela direção de arte em 19/11/2026, a
-  pedido do dono, que mandou como referência uma página de lendários de um jogo famoso de criaturas: "talvez essa ideia
-  de ser sempre de frente costa é algo que precise ser trabalhado junto com um isométrico ou não"). De frente e
-  espelhado, todo corpo é simétrico e tende ao monte, e o bichinho que anda para os lados desliza como um adesivo; em
-  três quartos, o focinho, o pescoço, a cauda e as asas saem para os lados, cada corpo ganha uma anatomia que se lê de
-  longe, e ele anda de verdade. Isométrico não: é a câmera do cenário, e os bichos dos jogos isométricos também são
-  desenhados em três quartos. Da referência saem só os princípios (a vista de lado, a anatomia própria de cada um, o
-  raro maior e mais elaborado), nunca as formas. **Aplicado em 19/11/2026** (o dono: "pode aplicar"), em
-  `petart.py`, com as regras da vista:
-  - o tronco fica no meio do quadro, e cada par de membros é simétrico em volta dele (o de lá à esquerda, o de cá à
-    direita): as luvas, as botas e os braços acham os dois lados pelo espelho do quadro; a cabeça e o focinho vão para a
-    frente (`_legs34`);
-  - o membro de lá sai mais escuro (a rampa `Q`): é o que dá a profundidade;
-  - o rosto tem o centro à frente do centro da cabeça (`cx`), e o olho de lá sai um pixel mais estreito (`turn`); a
-    boca vai para o lado do focinho (`mouth_dx`), e os óculos seguem o rosto, não a cabeça;
-  - as orelhas espelham em volta do centro da cabeça (`_Axis`); a cauda, a cauda do lendário, a de peixe e a estola saem
-    para trás (`tail_dir`, `_Flip`); o pingente e a medalha se penduram no meio do peito (`_chest_col`), que em três
-    quartos não fica embaixo da cabeça.
-  As réguas em três quartos (`bichinho_folha.py --modo regua`): a forma de 97% a 99% em cada fase, de relance de 98% a
-  100%, e nenhum quadro na beira. O que fica para depois: as poses próprias de cada corpo de lado (o item 4).
-- **O lendário é maior e tem a sua identidade** (o pedido: "pode criar novos bichinhos pra raridades diferentes mas
-  sempre respeitando a identidade visual mais elaborada para bichos mais raros"; **aplicado em 19/11/2026**, o dono:
-  "faz o lendário"). Nos jogos de criaturas, o lendário ocupa mais espaço que os outros, e 24×24 era pouco para um
-  desenho elaborado. As regras:
-  - **O quadro é de 32×32, no pixel nativo, nunca ampliado.** É o mesmo `petart.py`, carregado de novo com o quadro
-    maior (`_grand`, `_SIZE`): o meio, o chão (`FLOOR`), o `ROOM` (10) e o `ZOOM` (1,2: o corpo é 20% maior que o dos
-    outros na mesma fase) saem do tamanho, e as fases continuam as mesmas (o filhote lendário ainda tem cara de filhote).
-    `sprite` e `frame` mandam o lendário para lá sozinhos. A página põe o quadro maior em pé no mesmo chão e no mesmo
-    meio (`petBlit`, `petTopRow`, `petShadowR`, o retrato e a miniatura recortada): quem chama continua passando o alto
-    do quadro de 24.
-  - **O emblema do elemento é a marca do lendário** (22/12/2026, decisão do dono: no aidlepets a carta do cardline perdeu o
-    sentido, e ele pediu algo do elemento, no traço da Bibi, do Dante e do Jougofix). Ele flutua atrás da cabeça, nunca na
-    frente do rosto: a chama, a gota com a onda, a folha com a nervura, o raio, o cristal com os dois menores e a lua com a
-    estrela. É só desenho: não tem efeito no jogo.
-    - **Nos personagens de 384 px** (`web/pets/emblemas/`, gerado por `scripts/bichinho_emblemas.py`): planos chapados de
-      cinco tons na rampa do elemento, com a luz de cima e da esquerda, dentro de um contorno escuro do mesmo tom. A grade é
-      de 26, 22 e 18 pontos (o adulto, o jovem e o filhote), a 3 px cada. O script também o prende na camada `card` do
-      `manifest.json` de cada modelo, na posição de `MODELS`: rode-o de novo depois de gerar um manifesto.
-    - **No quadro de 32×32** (`LEGEND_EMBLEMS`, `_legend_emblem`): 7×8 do jovem em diante e 5×5 no filhote, nas cores do corpo
-      (a tinta comprada muda as duas), com um pixel de vão até o corpo, subindo e descendo um pixel com o quadro.
-    - Testado e descartado: o emblema na cor da joia sorteada (a chama azul parecia água), o símbolo do aidlepets em ouro
-      (lia como outra coroa) e o vaga-lume (pequeno, igual em todos).
-  - **Cada corpo tem a forma dele** (`_legend_form`), a peça grande que muda o contorno, no corpo dele:
-    | Corpo | A forma do lendário |
-    |---|---|
-    | bolota | o anel de planeta: a metade de trás atrás do corpo, a da frente por cima |
-    | bípede | o manto, dos ombros ao chão, abrindo atrás, com a barra de ouro |
-    | quadrúpede | a crina, da nuca ao meio das costas, alta perto da cabeça |
-    | ave | as asas abertas para cima e para trás, pena a pena (sobem quando ela bate) |
-    | serpente | o leque do pescoço atrás da cabeça, com as varetas em ouro |
-    | fantasma | mais dois emblemas pequenos girando embaixo, na frente e atrás |
-    | inseto | as asas de luz em pé nas costas, com a borda de ouro (a de lá mais escura) |
-    | golem | as torres de cristal nos ombros |
-    | anfíbio | a crista ondulada das costas, da nuca à cauda |
-    A coroa (5 tipos) e a cauda (3) continuam sorteadas pela semente (`legend`), com a joia (7 pedras) e o elemento:
-    dois lendários quase nunca saem iguais. Saíram as costas sorteadas (a forma ficou no lugar delas), as marcas na
-    pele (viravam confete perto do resto), a auréola da página (o emblema já é o que flutua) e o topázio (no ouro da
-    raridade, as peças viravam uma mancha dourada; no lugar dele, o peridoto).
-  - **A régua do lendário** (`bichinho_folha.py --modo regua`, `folha.lendarios`): a forma própria de cada corpo se lê
-    entre os lendários (a massa sem o emblema solto, contra os moldes dos lendários) em 94% a 97% por fase; ele tem de 1,5
-    a 1,6 vezes a massa do épico da mesma fase; todos trazem o emblema, e nenhum quadro encosta na beira. Contra os moldes
-    do comum ele cai menos (a forma muda o contorno de propósito), então a conferência de que cada um ainda é do tipo
-    dele (o quadrúpede de quatro, a ave de bico e asa) é de olho, na folha das fases.
-- **A luz:** vem de cima e da esquerda, sempre (`petart.LIGHT_DIR`). A sombra fica embaixo e à
+- **Os bichos em três quartos, virados para o lado em que andam** (19/11/2026, a partir de uma referência do dono: "talvez essa ideia
+  de ser sempre de frente costa é algo que precise ser trabalhado"). De frente e espelhado, todo corpo é simétrico e tende ao monte, e
+  quem anda para os lados desliza como um adesivo. Em três quartos, o focinho, o pescoço, a cauda e as asas saem para os lados, e cada
+  corpo ganha uma anatomia que se lê de longe. Isométrico não: é a câmera do cenário. A pintura olha para a direita, e a página espelha.
+- **O lendário se reconhece sem ler nada:** o laço de ouro e o emblema do elemento atrás da cabeça. O emblema é decisão do dono
+  (22/12/2026): no aidlepets a carta do cardline perdeu o sentido, e ele pediu algo do elemento. É a chama, a gota com a onda, a folha com
+  a nervura, o raio, o cristal, a lua com a estrela. É só desenho: não tem efeito no jogo.
+  - Ele flutua no vão que o corpo menos cobre, nunca na frente do rosto (`haloOf`, no `petrig.js`), e sobe e desce devagar.
+  - Sai de `scripts/bichinho_emblemas.py`, em três tamanhos: o do filhote, o do jovem e o do adulto. São planos de cinco tons, com a luz de cima e da
+    esquerda, dentro de um contorno escuro do mesmo tom.
+  - Testado e descartado: o emblema na cor da joia sorteada (a chama azul parecia água), o símbolo do aidlepets em ouro (lia como
+    outra coroa) e o vaga-lume (pequeno, igual em todos).
+- **A luz:** vem de cima e da esquerda, sempre. A sombra fica embaixo e à
   direita. Peça com a luz do outro lado é defeito.
 - **A cor puxa o tom (hue shifting):** na sombra, a cor gira para o azul ou o roxo, e na luz para o amarelo ou o quente
-  (`petart._toward`, `PET_MOB_RAMPS`). Rampa que só escurece e clareia (do preto ao branco) é defeito.
-- **O contorno:** escuro embaixo e da cor do corpo em cima (o contorno seletivo, `SELOUT` e `LIT_LINE`). Onde o pé
-  toca o chão, ele vem com a sombra de contato (o disco escuro e transparente).
-- **O pixel é inteiro:** a cena amplia 2 vezes (3 a partir de 640 px) com `image-rendering: pixelated`. Nunca use meio
-  pixel, rotação livre nem escala quebrada num desenho de pixel, porque daí saem pixels de tamanhos diferentes na mesma
-  tela (os *mixels*).
+  (`PET_MOB_RAMPS`). Rampa que só escurece e clareia (do preto ao branco) é defeito.
+- **O contorno:** escuro embaixo e, do lado da luz, um tom entre ele e o corpo (o contorno seletivo). No bichinho, ele é sempre
+  fechado: a linha que some e volta vira uma beira pontilhada. Onde o pé toca o chão, ele vem com a sombra de contato (o disco escuro e
+  transparente).
+- **O pixel é inteiro:** a pintura tem dois pixels por unidade da cena, e a tela dela tem um número par deles por unidade (2, 4 ou 6,
+  `petSceneDensity`). Com número ímpar, um pixel sai grosso e o vizinho, fino, e tudo parece serrilhado (28/12/2026). Nunca use rotação
+  livre nem escala quebrada num desenho pronto, porque daí saem pixels de tamanhos diferentes na mesma tela (os *mixels*). O bichinho gira
+  porque é remontado na grade a cada quadro (`petbones.js`), e não porque a imagem dele é girada.
 - **A cena é mídia:** as cores dela não usam os tokens da página, e ela é igual nos dois temas. De noite (das 19h às 6h)
   ela escurece sozinha, o que brilha ganha o halo (`petGlow`) e cada bichinho leva a luz dele (seção 4, "O herói se
   lê em todo lugar").
@@ -159,35 +159,15 @@ marcada como **proposta**.
   Trocar a identidade (o nome, o papel, o bicho, o clima de um lugar) é decisão do dono, com a proposta antes do
   desenho. A regra nasceu da Gosmatriz (seção 2), que trocou a identidade em vez de só trocar a coroa.
 
-### O Rabo-de-Cuia
-
-O Rabo-de-Cuia tem quadros de 48×48 nativos em `cardline/petcuia_art/`. A cabeça redonda e a cauda nadadora
-do filhote dão lugar às patas curtas e à cuia rasa do jovem. O adulto ganha o corpo erguido e a cuia cheia.
-O segundo elemento aparece em faixas largas e muda a borda da cuia, com a abertura e a água visíveis. O rosto e
-o olho dourado ligam as fases à natureza de Maré. A ficha amplia o quadro inteiro e os visores baixos usam meia
-escala. A origem e as cinco variações aprovadas estão na lore de `bichinhos/rabo-de-cuia.md`.
-
-### A Bolota de Raio
-
-A Bolota de Raio usa quadros nativos de 48×48 em `cardline/pettaku_art/`. A crista em V desigual, o corpo
-arredondado e os punhos apoiados vêm do Taku. Os braços se formam à medida que cresce, e as mechas surgem no
-veterano. O segundo elemento colore os rajados nas laterais. Chapéus cosméticos se apoiam acima dos olhos,
-na altura em que começam os penachos. A lore e as fases estão em `bichinhos/taku.md`.
-
-### O Golem de Brasa
-
-O Golem de Brasa tem quadros nativos de 48×48 em `cardline/petleiteiro_art/`. O desenho parte do Leiteiro.
-O filhote é um seixo com uma fenda em brasa. Os cristais crescem nos ombros, em duas alturas, e se separam do
-rosto à medida que o golem cresce. As faixas laterais mostram o segundo elemento. O emblema do lendário é a
-chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
-
 ### As medidas
 
 | O quê | Tela | Onde fica o pé | Mora em |
 |---|---|---|---|
-| Bichinho | 24×24 | linha 22 (a 23 é do contorno) | `petart.py` (`SIZE`, `FLOOR`) |
-| Bolota de Raio, Rabo-de-Cuia e Golem de Brasa | 48×48 nativos numa caixa de 24×24 na cena | alinhado ao mesmo chão | `pettaku_art/`, `petcuia_art/`, `petleiteiro_art/` e `petFrameScale` |
-| Fases do bichinho | filhote 0,62 · jovem 0,76 · adulto 0,9 · veterano 1,0 | | `petart.STAGE_SCALE` |
+| Bichinho filhote | na cena, de 14 a 27 unidades de largura e de 14 a 23 de altura | o `pe` do `boneco.json`, no meio de baixo da caixa de 24 | `docs/cenas/bichinhos/<espécie>/filhote.png`, `petRig` |
+| Bichinho jovem | de 16 a 28 de largura e de 19 a 29 de altura | o mesmo | `jovem.png` |
+| Bichinho adulto | de 19 a 32 de largura e de 21 a 33 de altura. O do meio tem 25 × 27 | o mesmo | `adulto.png` |
+| Bichinho veterano | de 21 a 35 de largura e de 22 a 36 de altura | o mesmo | `veterano.png` |
+| Emblema do lendário | 18, 21 e 25 px da pintura: o filhote, o jovem e o adulto | atrás da cabeça | `docs/cenas/emblemas.png` |
 | Monstrinho | célula de 128×88 px da pintura. Na cena, de 16 a 30 unidades de largura e de 14 a 25 de altura; as crias, de 11 a 16 de largura | (64, 74) da célula | `docs/cenas/monstros/<lugar>.png`, `petMobs` |
 | Monstrinho gigante | célula de 168×116 px: o mesmo desenho, reduzido 1,3 vez maior a partir da pintura grande | (84, 98) da célula | `docs/cenas/monstros/<lugar>-gigante.png` |
 | Peça do golpe (as 13, a fumaça e a chama) | célula de 72×64 px, em quatro quadros | o meio, em (36, 32) | `docs/cenas/monstros/golpes.png`, `petMobs.piece` |
@@ -218,13 +198,13 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
 
 ### As paletas
 
-- **O bichinho** tem 35 cores (`petart.COLORS`), em índices de base 36 (de `1` a `z`, o fim do `PET_IDX` da página).
-  São a rampa do corpo (`DEEP`, `SHADE`, `BASE`, `LIGHT` e `SHINE`, mais o `LINE`), o enfeite (`ACC_D`, `ACC`, `ACC_L`),
-  a barriga, os olhos, as quatro do equipamento, as da raridade (`GLOW`, `GLOW_L` e o escuro `GLOW_D`, de 19/11/2026,
-  que dá volume às peças da raridade), do jeito, da história, dos talentos e do chapéu. Cor nova entra no fim, sobe o
-  `COLORS` e o `PET_IDX` da página (que hoje vai até `z`: a 36ª cor pede mudar a página), e o teste confere.
-- **O tom de cada elemento** fica em `petart.TONES`, o do enfeite em `ACCENTS`, o dos monstrinhos em `PET_MOB_RAMPS` (sete
-  luzes, da sombra ao brilho) e o dos efeitos em `PET_EL` (o contorno, a sombra, a cor e o claro). O brilhante gira o tom do corpo e ganha o enfeite dourado.
+- **O bichinho** tem as cores da pintura dele. Por cima, a página só mexe em três coisas: gira o tom do corpo um pouco, pela semente
+  (`shift`); pinta o laço na rampa da raridade (`SCARF`); e tinge as pontas na rampa da afinidade (`DYE`), as três no `petrig.js`. A luz da pintura
+  continua: a rampa nova entra pelo claro e escuro de cada pixel.
+
+- **O tom de cada elemento** fica em `DYE` (`petrig.js`) para o bichinho, em `PET_MOB_RAMPS` para os monstrinhos (sete luzes, da sombra ao
+  brilho) e em `PET_EL` para os efeitos (o contorno, a sombra, a cor e o claro). O brilhante gira o tom do corpo. Quem é quase todo cinza ou
+  branco não tem tom para girar, e fica dourado.
 - **A raridade** tem uma cor só, a mesma em toda parte: comum cinza-claro, incomum verde, raro azul, épico roxo e
   lendário dourado (`PET_RARITY_GLOW`, e `petart.GLOWS` no corpo). É a única cor que sai da cena para a página (a
   janela da carta, a pílula `petRarChip`, o medalhão do talento). Na página, o item é uma **carta** (23/12/2026, a opção C
@@ -238,74 +218,22 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
 ## 2. Criaturas (o bichinho e os monstrinhos)
 
 - **A silhueta vem primeiro.** Pintado de preto, cada corpo tem de ser reconhecido em um segundo. Base de duas ou três
-  formas simples, e o detalhe por dentro. Confira com `bichinho_folha.py --modo silhuetas` e meça com `--modo regua`.
-- **Os nove corpos do bichinho** (`petart.BODIES`): bolota, bípede, quadrúpede, ave, serpente, fantasma, inseto, golem e
-  anfíbio. O corpo vem do sorteio no nascimento (o elemento pesa, `BODY_WEIGHTS`) e não muda. O elemento muda a cor e o
-  enfeite, não o corpo.
-- **A forma-assinatura de cada corpo** (19/11/2026, o redesenho dos corpos; antes, cinco deles eram o mesmo monte com
-  um enfeite em cima). A vista é de frente e espelhada (o rosto, o equipamento e os chapéus se penduram nas âncoras de
-  cada corpo: `head`, `eye`, `neck`, `chest`, `hands`, `feet`, `tail`, `side`), e a forma é o que diz o corpo:
-  | Corpo | A silhueta |
-  |---|---|
-  | bolota | a bola: tão alta quanto larga, com os pezinhos embaixo dela (não dos lados) |
-  | bípede | o boneco: a cabeça grande em cima do corpo estreito, o pescoço marcado, as pernas compridas com o vão entre elas e os braços soltos do corpo (no filhote, chibi: o cabeção e as perninhas) |
-  | quadrúpede | a mesa: o corpo largo no alto das quatro patas, com os vãos entre elas (as de trás na beira, as da frente embaixo do peito), e a cabeça em cima, na frente |
-  | ave | o T: o corpo de ovo, estreito, e as asas abertas para os lados, afinando para a ponta, com as penas da ponta embaixo |
-  | serpente | o S num prato: a rodilha larga no chão, o pescoço fino que sobe curvando para um lado e a cabeça bem mais larga que ele (com o capuz, mais) |
-  | fantasma | a vírgula solta do chão: o alto redondo e largo, o corpo que afina para baixo e a ponta que enrola para um lado. O fantasma de lençol (o arco de barra em pontas) ficou de fora: lembra um jogo famoso |
-  | inseto | as antenas, o corpo em gomos e as seis patas abertas |
-  | golem | o bloco: o tronco alto de cantos cortados, a cabeça afundada nele e os braços grossos até o chão |
-  | anfíbio | o M chato: a altura presa à largura (sempre mais largo que alto) e os calombos dos olhos saltados por cima |
-- **O quadro cabe tudo** (`ROOM`, `WIDE` no petart): o corpo mais alto deixa 7 linhas livres em cima (a chama de 5 do
-  enfeite, o contorno e a linha vazia da beira), o mais largo deixa 3 colunas de cada lado, e o rabo, as asas e os punhos
-  encolhem antes da beira. Nenhum quadro encosta na beira (antes do redesenho, 23 mil em 104 mil).
-- **A régua das silhuetas** (`bichinho_folha.py --modo regua` e `tests/test_bichinho_folha.py`): cada corpo pintado de
-  preto em 40 sementes, e cada silhueta vai para o molde (a média) do corpo mais parecido. O padrão: pela forma (a
-  silhueta recortada e reduzida a 8×8), 95% ou mais no geral em cada fase e nenhum corpo abaixo de 85%; de relance (a
-  silhueta inteira em 6×6, no adulto e no veterano), 95% no geral. No filhote, o corpo cabe em 2×2 blocos de 6×6 e só a
-  régua da forma vale. Antes do redesenho, a forma dava de 82% a 89% (a bolota, 62%); depois, de 96% a 98%.
-- **A semente faz o indivíduo:** as medidas, as orelhas, a cauda, os olhos, a boca e o desenho da pele (`_genes`). Dois
-  da mesma espécie se distinguem pelo jeito (`quirks`: a orelha caída, a mancha, o dente, os olhos de duas cores).
-- **A fase é o que já apareceu:** o filhote é pequeno e sem orelhas; o jovem ganha as orelhas e a primeira forma; o
-  adulto, a cauda, os braços e a marca da criação; o veterano, a segunda forma e os pelos brancos. O enfeite do elemento
-  também cresce: no filhote ele é um broto (a chama de 2, o broto de duas folhas, a pontinha do cristal, o raio curto, a
-  barbatana de 1), para não engolir a forma do corpo, que no filhote tem 8 a 10 pixels.
-- **Cada estrela muda o desenho, e o lendário é único** (o dono, 19/11/2026: "os bichinhos ainda se parecem bastante,
-  principalmente os de raridade mais alta precisavam ser algo único mesmo"; antes, do comum ao lendário mudavam 13% dos
-  pixels, e o lendário era o épico de olho dourado). Na cor da raridade (`GLOWS`, a rampa `R`), em `petart._rarity`:
-  | Raridade | O que ganha |
-  |---|---|
-  | incomum | as marcas na pele (listras, manchas ou divisas, sorteadas) e as pontas das orelhas e da cauda |
-  | raro | as marcas e a peça do corpo (`_raro`), na cor do corpo com a ponta na da raridade: a crista da bolota, o rabo de leão do bípede, a crina do quadrúpede, o penacho longo da ave, a barbatana da cabeça da serpente, as fitas do fantasma, as antenas de pena do inseto, os cristais do golem, as guelras do anfíbio |
-  | épico | a peça do corpo, a coroa do elemento na cabeça (`_epico`: as três chamas, o leque de barbatanas, a galhada de folhas, os chifres de raio, os chifres de lua, a coroa de cristais), o enfeite do elemento no tamanho cheio, os olhos acesos e a borda roxa (o contorno do lado da luz na cor da raridade) |
-  | lendário | o quadro de 32×32 com o corpo maior, a forma própria de cada corpo, a coroa e a cauda sorteadas (`legend`), o emblema do elemento que flutua, a borda de ouro, a joia (o enfeite e a barriga numa pedra sorteada: o rubi, a safira, a esmeralda...) e os olhos de ouro (seção 1, "O lendário é maior") |
-- **A peça da raridade não enche os vãos nem engorda os lados** (19/11/2026): ela sobe do alto (a crista, a coroa, as
-  asas recolhidas atrás dos ombros) ou segue um contorno que já existe (o rabo, as antenas). Os tufos dos lados faziam a
-  bolota virar sapo, a gola fechava o vão dos braços do bípede, e as asas abertas faziam de todo lendário uma ave. Traço
-  de um pixel sozinho para fora lê como perna de aranha: a peça é um tufo (a base de dois e a ponta de um, `_tuft`). E o
-  que é padrão por cima do corpo (a pele do elemento, que foi testada) vira chuvisco a 24 pixels: um detalhe forte vale
-  mais que cinco fracos. Quem tem asas (a ave, a forma rara, o Alado) ganha as asas em ouro no lendário. O lendário é a
-  exceção que muda o contorno de propósito, no quadro maior (seção 1).
-- **A régua da raridade** (`bichinho_folha.py --modo regua`, `tests/test_bichinho_folha.py`): cada estrela muda mais
-  pixels do comum (o incomum 9%, o raro 20%, o épico 34%; o lendário, no quadro maior, 86%), o corpo continua se lendo
-  pela massa até o épico (a silhueta sem os traços finos, contra os moldes do comum: de 84% a 94%), e dois lendários do
-  mesmo corpo e elemento se distinguem mais que dois comuns (70% contra 59%). O lendário tem a régua dele (seção 1).
-- **A história fica no corpo:** as cicatrizes, a barriga ou o magrinho, a medalha.
-- **O equipamento aparece pela raridade do item** (o dono, 19/11/2026: "o que precisa ser perceptível são itens de
-  raridade maior e eles precisam ter um visual mais único, mas vai haver momento onde vão tá com todos slot com essa
-  raridade"; antes, as seis peças pintavam de 56% a 76% do miolo de metal, e o bichinho de quem joga há mais tempo
-  parecia um robô ou um baú). Cada item leva a raridade dele até o desenho (`pet._art`, `petart._gear`):
-  | Raridade do item | No corpo |
-  |---|---|
-  | comum e incomum | nada: ficam na Ficha e no baú (o chapéu comprado aparece no lugar do elmo) |
-  | raro | a marquinha na cor do item, sobre o corpo, sem mudar a forma (`_gear_raro`): a faixa no alto da cabeça, o aro e a lente nos olhos, a faixa no pescoço, o pingente, a mão e o pé |
-  | épico | o detalhe que muda o contorno num ponto (`_gear_epico`): a calota do elmo, a meia-armação, a faixa e a capinha, o pingente, o punho, a bota |
-  | lendário | o visual único, em cor de joia (`_gear_lendario`): o diadema, os chifres ou a coroa de joia, o olhar de joia, a estola que esvoaça, a joia que flutua na frente do peito, as mãos de joia e as asinhas nos pés |
-  O lendário tem um elemento forte numa zona só de cada peça e no máximo um brilho por peça: seis brilhos espalhados
-  viraram chuvisco (testado e corrigido). Com as seis peças de uma raridade (`bichinho_folha.py --modo regua`): as
-  raras pintam de 15% a 25% do miolo, as épicas de 37% a 50% e as lendárias de 19% a 28%, quase todas em volta do corpo,
-  e o corpo se lê debaixo delas em 86% a 95%. O elmo raro e o lendário não cobrem a cabeça: as orelhas e o enfeite do
-  elemento ficam à vista.
+  formas simples, e o detalhe por dentro. Confira com `scripts/qa_bichinho.py`, a 24 pixels de altura.
+- **Os nove corpos do bichinho** (`petart.BODIES`): o corpo vem do sorteio no nascimento (o elemento pesa, `BODY_WEIGHTS`) e não muda. O
+  corpo dá a silhueta e o jeito de se mexer. O elemento dá o bicho:
+  | Corpo | A silhueta | Como se mexe |
+  |---|---|---|
+  | bolota | a bola com a cara nela mesma, sem pescoço | pula, achata e rola. No crítico, vai rolando |
+  | bípede | em pé, a cabeça grande sobre o corpo estreito | anda balançando os braços e bate de garra |
+  | quadrúpede | a mesa: o corpo no alto das quatro patas, com vãos entre elas | trota, e salta no golpe |
+  | ave | o ovo de pé, com o bico para a frente e a cauda para trás | anda aos passinhos, e corre voando |
+  | serpente | a rodilha no chão e o pescoço erguido | a rodilha desliza, e o golpe é o bote do pescoço |
+  | fantasma | a bola no ar, com o rabicho | flutua sempre, até dormindo, e se inclina inteiro |
+  | inseto | os gomos, as antenas e as patas finas | as patas se alternam depressa, e ele cai de costas |
+  | golem | o bloco de braços grossos, sem pescoço | pesa no chão, e desce o punho |
+  | anfíbio | agachado, com os olhos no alto | vai aos pulos, e o papo respira |
+- **Uma peça que só ela tem.** É por essa peça que se reconhece a espécie de longe: a
+  poça na cabeça da Capivara, a casa nas costas do João-de-barro, o pavio aceso do Pavio, os anéis do rabo do Quati.
 - **Os lendários de 02/12/2026 têm a estética dos personagens novos** (o dono, 02/12/2026: "algo visualmente diferente,
   já combinando com a nova estética do jogo — olha os personagens novos, como estão: Taku, Leiteiro, Bibi, Dante"). Os
   oito únicos que mudam o jeito de lutar (`petunique.NEW`) não seguem os três desenhos do tipo:
@@ -313,9 +241,9 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
   |---|---|
   | O ícone (`PET_UNIQ_ART`) | 24×24 em 2 vezes, no mesmo quadradinho de 48 px dos outros: o contorno quase preto puxando o tom do item, as rampas de cinco tons com a luz de cima e da esquerda, um brilho só, a marca do elemento (5×5, com contorno) dentro do desenho e um pixel de aura do elemento, transparente, abraçando o contorno. Os de antes ficam em 12×12 ampliados, e a diferença é de propósito: o lendário que muda o jogo se vê de longe no baú |
   | O desenho de cada um | sai da lore (`docs/bichinho-lore/itens/unicos.md`): as lentes de vidro de tempestade com a pena do Grifo; a faixa de vidro escuro com o reflexo roxo; a bota de placas da casca com as frestas em brasa e a espora de ferrão; a sandália de madrepérola com a corda azul em V, a concha e a água que sobe; o punho de pedra com a rachadura turquesa; o gorro de copa azul com o pelo do Mamute, a presa de marfim e os pingentes de gelo; o cachecol de musgo dobrado, listrado, com as franjas e as folhinhas; o cordão com as três lascas, a do meio acesa |
-  | No corpo de 24×24 (`petart._gear_unico`) | o traço dele no lugar do lendário genérico do tipo: a pena subindo da haste, a viseira escura com o olho roxo por trás, as placas e o ferrão no pé, a poça colada no pé, o punho de pedra com a racha, o gorro branco com a faixa azul e os pingentes, o cachecol listrado com a ponta e o broto, a lasca em pé no cordão em V. O desenho passa como o número `petart.unique_shape(chave)` (de `UNIQUE_SHAPE` em diante) pelo `pet._look`; os doze de 17/11/2026 entraram no mesmo caminho (abaixo) |
-  | Nos de 384 px (o Taku, o Dante, o Leiteiro, a Bibi) | o corpo fica livre, como todo equipamento (desde 01/12/2026, "Deixa o corpo do Taku à vista com qualquer equipamento"): o lendário aparece pelo ícone e pelo momento dele na cena |
-  | O momento na cena | as Sandálias da Maré Cheia deixam o rastro `mare_cheia` (`PET_TRAIL_FX`, por `pet.ITEM_TRAILS`): a poça onde ele pisou e a gota que sobe dela e some. Vale para toda espécie, inclusive as de 384 px, e o rastro comprado no ateliê vem antes. Os outros momentos (a viseira devolvendo o poder, o cachecol brotando na cura, o colar acendendo depois de apanhar) pedem a reprise marcar o golpe de cada regra e estão em "Os problemas conhecidos" |
+  | No sprite de reserva, de 24×24 (`petart._gear_unico`) | o traço dele no lugar do lendário genérico do tipo: a pena subindo da haste, a viseira escura com o olho roxo por trás, as placas e o ferrão no pé, a poça colada no pé, o punho de pedra com a racha, o gorro branco com a faixa azul e os pingentes, o cachecol listrado com a ponta e o broto, a lasca em pé no cordão em V. O desenho passa como o número `petart.unique_shape(chave)` (de `UNIQUE_SHAPE` em diante) pelo `pet._look`; os doze de 17/11/2026 entraram no mesmo caminho (abaixo) |
+  | Na cena, em toda espécie | o corpo fica livre, como todo equipamento (desde 01/12/2026, "Deixa o corpo do Taku à vista com qualquer equipamento"): o lendário aparece pelo ícone e pelo momento dele na cena |
+  | O momento na cena | as Sandálias da Maré Cheia deixam o rastro `mare_cheia` (`PET_TRAIL_FX`, por `pet.ITEM_TRAILS`): a poça onde ele pisou e a gota que sobe dela e some. Vale para toda espécie, e o rastro comprado no ateliê vem antes. Os outros momentos (a viseira devolvendo o poder, o cachecol brotando na cura, o colar acendendo depois de apanhar) pedem a reprise marcar o golpe de cada regra e estão em "Os problemas conhecidos" |
   **Os doze de 17/11/2026 entraram no mesmo padrão em 02/12/2026** (o dono: "Ajusta o visual dos lendários antigos pra
   ficarem no novo padrão"). Cada um saiu da lore (`unicos.md`, "O desenho dos de 17/11/2026"), com a mesma régua: o
   ícone em `PET_UNIQ_ART`, o traço em `_gear_unico` e o número em `UNIQUE_LOOKS` (os oito novos primeiro, os doze
@@ -344,7 +272,10 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
     direita e pelo alto da antiga, sem pintar por cima do corpo), e a aura (`H`, na cor de `PET_GEM_TINT`), que é o que
     se lê no celular. O desenho fica em cache por único e por pedra (`petUniqCanvas(chave, pedra)`). No corpo de 24×24, a
     pedra já vinha do `petgear.colors` (a quarta cor, `GEM`): os três pixels de joia do traço seguem a pedra nova.
-- **A forma rara** é uma peça que só ela tem e que se lê de longe (as asas de fogo, a cauda de peixe, o terceiro olho).
+- **A forma rara** é uma peça que só ela tem e que se lê de longe. São 12, duas por elemento, no adulto e no veterano: as asas de chama e o
+  magma, a nadadeira e a cauda de peixe, a casca e as asas de pétala, as asas de raio e as esferas, o manto e o terceiro olho, as placas
+  e os punhos. Nove são pinturas presas aos ossos (`docs/cenas/raros/`). O magma, as esferas e o terceiro olho são da página
+  (`petrares.js`). A peça nasce no lugar certo de cada corpo (as costas, a nuca, a ponta da cauda, as mãos) e nunca cobre o rosto.
 - **Os monstrinhos das fases** (25/12/2026) foram refeitos de uma vez, no tom dos cenários. O dono: "quero que refaça todos os
   monstros das fases em outro pra, tem liberdade total pra refazer e ajustar, teve algumas tentativas de melhorar uns mas não
   gostei de nenhuma, pode seguir a mesma identidade visual que foi criada". E depois: "não precisa ser um bloco por monstro,
@@ -430,7 +361,7 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
   | A Gosmatriz | a divisão: o grito, a bolsa que estoura e as crias voando em arco até onde nascem. Na luta solta, as bolsas têm três estados: cheias, enchendo (a grande primeiro) e abertas, escuras e vazias, que é a hora de bater (`sac`, seção 8). O nome leva o artigo dela (`petdefense.boss_the`), como o da Sombra e o da Ave-trovão |
   | A Ave-trovão | a arrancada deixa os rastros dela e o raio no caminho (`petAveDash`), e o raio do evento sai da crista (`petAveStrike`) |
   | O Dragão | o jato da boca (`petDragaoBreath`), a bola de fogo em arco (`petDragaoFireball`) e, na luta solta, o fogo triplo (seção 8). No evento ele olha para a esquerda (`PET_EVENT_DIR`), porque a tocha do Vulcão ficava na frente da cabeça |
-  | O Kraken | a tinta em arco, do sifão (`petKrakenInk`). Quem a tinta grossa pega fica preso pelo braço dele enquanto ela dura: a poça no chão (`PET_INK_POOL`), o braço que dá a volta no tornozelo (`petKrakenArm`, `petKrakenBack`, `PET_GRAB`) e a cor do humor dele (`petKrakenMood`), na ordem da cena por `petKrakenGrab`. O empurrão da onda (`petWaveKick`, `petKrakenCoil`) saiu da regra em 08/12/2026 e só desenha se o `push` voltar |
+  | O Kraken | a tinta em arco, do sifão (`petKrakenInk`): a primeira bola parte 0,3 s antes de pegar, e as outras, de 0,07 em 0,07 s. Quem a tinta grossa pega fica preso pelo braço dele enquanto ela dura: a poça no chão (`PET_INK_POOL`), o braço que dá a volta no tornozelo (`petKrakenArm`, `petKrakenBack`, `PET_GRAB`) e a cor do humor dele (`petKrakenMood`), na ordem da cena por `petKrakenGrab`. O empurrão da onda (`petWaveKick`, `petKrakenCoil`) saiu da regra em 08/12/2026 e só desenha se o `push` voltar |
   | O Golem | o chão que racha em ziguezague do punho até cada um, com a poeira e as pedrinhas (`petGolemStomp`) |
   | A Sombra | o sumir na própria poça (`petSombraSunk`), a mão que sobe do chão e leva quem caiu (`petSombraCome`, `petSombraComeAt`), a respiração que puxa os brilhos (`petSombraBreath`), o escuro na cena (`petSombraDark`) e a faixa nos olhos de quem ficou cego (`petSombraBlind`) |
   | O Ent | a bengala crava e a seiva de âmbar corre até cada monstrinho, que sara (`petEntRaiz`). Verde, ela sumia na grama. "Ent" é a palavra de Tolkien para as árvores que andam. O nome é âncora, e o desenho foge do ent dos filmes |
@@ -473,10 +404,13 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
 
 ## 3. Personagens e expressões
 
-- **As poses do bichinho** (`petart.POSES`): parado, piscando, feliz, comendo, dormindo, bravo, triste, olhando,
-  andando, atacando, defendendo e machucado. As de dois quadros ficam em `TWO`.
-- **A emoção fica nos olhos, na boca e na pose,** não no texto: em 24×24 cabe pouca coisa, então um detalhe forte vale
-  mais que cinco fracos. O olho tem o claro em volta (sem ele, o olho escuro some no corpo escuro).
+- **O que o bichinho faz** são as 35 ações do `petmoves.js`, na tabela de [Bichinhos: da ideia ao jogo](pets-producao.md#as-ações). Uma ação
+  nova é uma linha, e vale para os 63.
+- **A emoção fica nos olhos, na boca e no corpo,** não no texto. Os olhos têm nove jeitos (`petfaces.js`): aberto, firme, bravo, triste, de
+  sono, dormindo, feliz, de dor e zonzo. O olho corre um pixel no rosto para olhar alguém.
+- **O olho é da página, e não da pintura.** Pintado, ele não pisca, não muda de cor e sai diferente em cada um. Os 63 têm a mesma
+  construção, e é por ela que se reconhece, de longe, quem é de casa.
+
 - **O balão** (`PET_GLYPHS`) diz o que ele quer ou sente em desenho (o coração, a nota, a gota, a veia, a comida), e a
   frase fica embaixo da cena.
 - **Os personagens do mundo** (os barraqueiros da feira, a curandeira) seguem a mesma luz, o mesmo contorno e o mesmo
@@ -732,6 +666,12 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
     altura dos pilares do portão, e o relicário vira o monumento da entrada. Fora do múltiplo inteiro, uma coluna de
     pixel aqui e ali sai um pouco mais larga; no celular não se vê (o 150% seria exato).
 
+### Corrupção da Grande Ruptura
+
+Os lugares mantêm os marcos do cenário. A corrupção cresce com veios no chão, cor na atmosfera e partículas.
+A fenda, o número e o estado de purificação têm a mesma leitura no mapa, na ficha e no visor. O último mapa
+recebe tratamento mais intenso e conserva a silhueta do chefão local na versão corrompida.
+
 ## 5. Pixel art (a técnica)
 
 - **Grupos, não pixels soltos:** cor em cachos (*clusters*). Pixel sozinho só onde é de propósito (o brilho do olho,
@@ -758,15 +698,26 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
 
 ## 6. Animação
 
-- **O relógio:** a cena anda a 8 quadros por segundo (`PET.tick`), e cada pose tem 1 ou 2 quadros. O jeito de cada um
-  muda o ritmo (`habits.rhythm`: o piscar, a respiração, o passo e o pulinho).
+- **O relógio:** a cena anda a 8 quadros por segundo (`PET.tick`). Cada ação do bichinho tem de 4 a 14 quadros, com a duração dela (`n` e `ms`, no
+  `petmoves.js`), e o jeito de cada um muda o ritmo (`habits.rhythm`).
 - **O tempo vale mais que a quantidade de quadros:** segure o quadro-chave e passe rápido pelos de passagem. Cortar os
   quadros pela metade e dobrar o tempo de cada um costuma ficar melhor que o contrário.
 - **Os princípios que valem em 24×24:** a antecipação (ele junta a força antes do poder, `petCharge`), o comprimir e
   esticar (a gosma, o pulo), o arco no golpe que voa (`PET_SHOT_FX`), o exagero no crítico e o tremor curto no impacto.
-- **O ciclo de cada ação** (Slynyrd, Pixelblogs 22, 55 e 56): andar com 4 quadros (no nosso caso, 2 mais o pulinho);
-  o ataque com o quadro do golpe curto (50 ms) e o de preparo e o de volta mais longos (100 ms); o machucado com o
-  clarão branco num quadro e o recuo.
+- **O ciclo de cada ação do bichinho** (28/12/2026): andar tem oito quadros, com a sola metade do tempo no chão. O golpe tem dez: recua em dois,
+  salta em um, bate no quinto e volta em cinco. O quadro da batida (`hit`) cai no segundo do dano. O machucado tem o clarão branco num quadro
+  e o recuo.
+- **O corpo inteiro participa.** A cabeça chega um pouco depois do tronco, a orelha e a cauda depois dela, e as pontas do laço por último. Sem esse
+  atraso, o corpo parece um boneco de papelão.
+- **O pé que pisa não escorrega.** A pata no chão anda para trás na mesma medida em que o corpo vai para a frente (`stride`).
+- **Quem cai, deita.** O corpo encosta no chão, a cauda se estende para o lado dos pés, a antena e o braço pousam, e a sombra fica embaixo do
+  corpo. O quadrúpede e o sapo desabam de barriga. O inseto fica de costas. A bola rola de lado.
+- **Parado, ele não fica parado.** De tempos em tempos ele olha em volta, fareja, coça, sacode, boceja ou se espreguiça, cada um no momento
+  dele. Dois bichinhos nunca fazem isso juntos.
+- **Dois juntos se encostam.** A distância de cada encontro sai da largura dos dois corpos (`petMeet`). Um número fixo deixava dois golems um
+  dentro do outro e dois insetos longe demais.
+- **O cuidado encosta nele.** A mão faz carinho em cima dos olhos, a pena faz cócega na barriga, a corda sai da boca, a bola volta na cabeçada, e os
+  braços do abraço passam por trás e fecham na frente. São pinturas (`petCares`), e o lugar vem do esqueleto (`petRig.point`).
 - **Cada cuidado tem a cena dele** (`PET_FX`, com a duração em `PET_FX_LEN`, em quadros), e no fim o balão diz o que ele
   achou. A cena não contradiz a frase: o resultado vem do servidor (`fx`).
 - **Quem está no mesmo lugar vê a mesma cena** (11/12/2026, o dono: "a ideia é todos verem o mais próximo possível do que o
@@ -1228,8 +1179,8 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
     acaba, a borda de cima clara (a luz) e as penas um tom abaixo; a de fumaça se esfarela embaixo e solta fiapos na ponta,
     a de luz pisca um brilho. Sai do ombro: o meio da asa em 58% da altura do corpo, e a envergadura em metade da altura.
     **Opaca**: a transparência somava nas bordas do meio pixel e fazia grade.
-  - **O meio pixel preso ao aparelho** (`petHalf`, `petSnap`): com a densidade ímpar (3 no celular), o meio pixel cai entre
-    dois pixels do aparelho e a borda borrada vira grade. Cada desenho de meia-grade (o rastro, a aura, a asa, os ícones)
+  - **O meio pixel preso à tela** (`petHalf`, `petSnap`): numa escala quebrada, o meio pixel cai entre
+    dois pixels e a borda borrada vira grade. Desde 28/12/2026 a cena tem sempre um número par de pixels por unidade, e isso só acontece fora dela. Cada desenho de meia-grade (o rastro, a aura, a asa, os ícones)
     guarda a escala da tela antes (`c.petD`), e cada meio pixel ocupa 1 ou 2 pixels inteiros do aparelho.
   - **O ícone** (`petVeilImg`): a silhueta de um bichinho na tinta do visor com a aura ou as asas em volta, no
     quadradinho de 48; o anel encolhe para caber (`r` = 0,78). A vitrine tira a folha e o GIF (`--parte emvolta`).
@@ -1243,13 +1194,13 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
     a luz dele é em cruz, nunca um quadrado (o primeiro rascunho tinha um quadrado cinza). O orbe boia ao lado do ombro. O
     halo é um anel fino, com a sombra só embaixo (o primeiro, de contorno inteiro, parecia uma rosca), e a metade de trás
     passa atrás da cabeça.
-  - **O alto da cabeça de verdade:** nos bichinhos de 384 px, o alto da caixa fica bem acima da crista, e o halo flutuava
-    longe. O halo e o vagalume usam a âncora `crest` do manifesto (`petLayers.point`); sem ela, o alto da caixa. As asas
+  - **O alto da cabeça de verdade:** cada espécie tem a sua altura. O halo e o vagalume pousam na ponta da cabeça que o esqueleto diz
+    (`petRig.point`, `crest`), e não no alto da caixa. As asas
     seguem a altura do corpo, que já caía no ombro.
 - **O ateliê vende só o rastro** (03/12/2026; o dono: "remove a parte de chapéu e tintas, nos novos bichinhos isso não ficou
-  legal, quem comprou devolve dinheiro*5"). A tinta mudava o tom de um corpo que, nos personagens de 384 px, é desenhado à mão
+  legal, quem comprou devolve dinheiro*5"). A tinta mudava o tom de um corpo que é desenhado à mão
   com a rampa dele, e o chapéu cobria a crista e os penachos, a silhueta deles. O que se vende para o visual daqui em diante
-  fica fora do corpo (o rastro, e as propostas de aura em volta dele). As camadas `hat` dos manifestos, o `paint` e o `hat` do
+  fica fora do corpo (o rastro, a aura em volta dele e, um dia, outra cor de laço). O `paint` e o `hat` do
   `petart.sprite` e o desenho do chapéu de explorador nos achados da expedição ficaram no código, sem uso (veja "Os
   problemas conhecidos").
 
@@ -1368,7 +1319,7 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
   de pontinhos ao lado de um personagem de 48 px. As regras de agora:
   - **A meia-grade.** O rastro se pinta com o pixel dos personagens novos (48 numa caixa de 24): cada pixel do desenho mede
     meio pixel da cena (`petTrailDraw`, que arredonda para a meia-grade e nunca borra). A cena e a camada dos efeitos têm
-    densidade de 2 a 5, então o meio pixel é sempre um pixel inteiro do aparelho.
+    2, 4 ou 6 pixels por unidade, então o meio pixel é sempre inteiro.
   - **O desenho de cada um** (`PET_TRAIL_ART`, `PET_TRAIL_PAL`): o contorno puxando o tom, a luz de cima e da esquerda (o
     pixel claro no alto à esquerda, o escuro embaixo à direita) e um brilho só. As estrelas são o brilho de quatro pontas
     em três tamanhos, que pisca; o coração, com o reflexo; a bolha, translúcida, que estoura em quatro gotinhas; a folha, em
@@ -1428,8 +1379,8 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
   por cima do escuro da noite e do tempo. A regra: **efeito de menos de meio segundo vai na camada**, porque a 8 quadros
   ele não chega a ser visto. O rastro do golpe usa um passo fixo em pixels na direção do voo (`petShotBack`, 1,5 px por
   gota), e não uma fração da distância, que espalhava as gotas no voo longo.
-  **A camada tem a densidade da cena** (`petSceneDensity`, 03/12/2026). Desde 02/12/2026 a cena se pinta com 2 a 5
-  pixels do aparelho por pixel da cena, e `petLiveFrame` desenhava sem essa escala: o poder, o combo e o golpe saíam
+  **A camada tem a densidade da cena** (`petSceneDensity`, 03/12/2026). Desde 02/12/2026 a cena se pinta com mais de um
+  pixel da tela por unidade, e `petLiveFrame` desenhava sem essa escala: o poder, o combo e o golpe saíam
   encolhidos no canto de cima, e o dono via "o poder do Leiteiro não aparece". Tela nova que recebe desenho em
   coordenadas da cena aplica a densidade dela antes de desenhar.
   **O clarão do acerto pisca e descansa** (`petHitFlash`, 03/12/2026). O corpo branco durava
@@ -1919,14 +1870,17 @@ chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
 
 | Para | Comando |
 |---|---|
-| Os sprites do bichinho (corpos, fases, poses, silhuetas, sementes, raridades) | `uv run python scripts/bichinho_folha.py "$SCRATCH/folha" --modo corpos` |
+| Os bichinhos pintados, por espécie, idade, ação e ficha, em folha ou andando | servidor de teste no ar e `uv run -q --with playwright python scripts/qa_bichinho.py "$SCRATCH/qa" folha.png --especies ave --resumo --acoes walk,attack,eat` (saída `.gif` para ver andando) |
+| Tudo o que ele faz na página (os cuidados, os treinos, as atividades, os encontros), atrás de erro | servidor de teste no ar e `uv run -q --with playwright python scripts/qa_vida.py "$SCRATCH/qa"` (`--so par:danca` com uma saída, para ver) |
+| O sprite de reserva (corpos, fases, poses, silhuetas, sementes, raridades) | `uv run python scripts/bichinho_folha.py "$SCRATCH/folha" --modo corpos` |
 | Os desenhos da página (cenas, salas das expedições, monstros, espécies, chefões, coisas, rancho, comidas, equipamento, ícones, mapas, as barracas de cada nível e a obra) | servidor de teste no ar e `uv run -q --with playwright python scripts/bichinho_vitrine.py "$SCRATCH/qa" --parte todas` (`--parte poderes` e `--parte combos`: cada poder e os 28 combos, um quadro em cada três na folha e andando juntos num GIF a 24 quadros por segundo, com `--fundo escuro` para a noite; `--parte salas`: as 29 salas das expedições, cada uma nas três variantes, sem ele, na largura de `--largura`; `--parte barracas`: as quatro barracas do 1 ao 10 lado a lado (em outra porta que não a 8765, exporte `CARDLINE_QA_PORT`); `--parte obra`: os quadros da obra) |
 | A aba como a pessoa vê (com outra sessão usando a porta 8765: `--port 8770` no servidor de teste e `CARDLINE_QA_PORT=8770` nos scripts) | `uv run -q --with playwright python scripts/qa_shots.py "$SCRATCH/qa" "#/inicio/bichinho"` (o servidor de teste não cria bichinho; para ver a cena com ele, use a cópia `scripts/qa_copia.py`) |
 | Os chefões, a Rainha com cada cabeça, os baús e os golpes | a mesma vitrine, com `--parte chefoes`, `rainha`, `baus` ou `golpes` |
 | A luta de um chefão, quadro a quadro (o evento, a Reunião e a Rainha com as cabeças que você escolher) | servidor de teste no ar e `uv run -q --with playwright python scripts/qa_chefao.py "$SCRATCH/qa" praia --golpe tinta` (`--momento`, `--segundos`, `--fase`, `--tipo`, `--cabecas`; `--saida` em .gif para ver andando) |
 | A leitura do bichinho na cena (a borda contra o fundo, o quanto fica coberto e o ruído em volta, em cada lugar e elemento, de dia e de noite) | servidor de teste no ar e `uv run -q --with playwright python scripts/bichinho_leitura.py "$SCRATCH/qa" --noite` (`--tempo` com o tempo de cada lugar; `--marcar` pinta de magenta a borda que se funde; `--ajuste "JS"` compara uma afinação sem mexer no app.js) |
-| As réguas das silhuetas e da beira (a forma em 8×8, de relance em 6×6, os quadros que encostam na beira) | `uv run python scripts/bichinho_folha.py "$SCRATCH/folha" --modo regua` |
-| Os testes do desenho, da folha e da leitura | `uv run -q pytest -q tests/test_pet.py tests/test_bichinho_folha.py tests/test_bichinho_leitura.py` |
+| As réguas do sprite de reserva (a forma em 8×8, de relance em 6×6, os quadros que encostam na beira) | `uv run python scripts/bichinho_folha.py "$SCRATCH/folha" --modo regua` |
+| Os testes do bichinho pintado (o esqueleto, as ações, a ficha, nenhum pedaço solto) | `uv run -q pytest -q tests/test_pet_rig_art.py` |
+| Os testes do sprite de reserva, da folha e da leitura | `uv run -q pytest -q tests/test_pet.py tests/test_bichinho_folha.py tests/test_bichinho_leitura.py` |
 
 As folhas se olham com a ferramenta de leitura. Para mostrar ao dono, mande o PNG.
 
@@ -1948,6 +1902,8 @@ As folhas se olham com a ferramenta de leitura. Para mostrar ao dono, mande o PN
     dela e a identidade de antes continua (ou a troca foi aprovada pelo dono antes do desenho).
 13. As poses de uma mesma coisa têm a mesma cor e as mesmas marcas. O que só existe numa delas pisca com ele andando.
 14. Ferido não sangra: o estrago é na matéria dele, e o vermelho fica no olho e na boca.
+15. O corpo se confere se mexendo. O defeito de junta (a pata que se solta, a cauda que atravessa o chão) não aparece parado.
+16. O que fica em volta do bichinho se confere no menor e no maior corpo: a Moringa filhote e o Tamanduá veterano.
 
 ### Os problemas conhecidos, por prioridade (a conferência de 18/11/2026)
 
@@ -2245,11 +2201,9 @@ vivo). Conta que chega a zero por divisão leva `Math.max(0, …)` antes de vira
 
 ### Pendências do ateliê (03/12/2026)
 
-- **O chapéu e a tinta adormecidos no código.** Saíram da loja e do corpo, mas continuam lá: as camadas `hat` e os
-  `hat-*.png` das espécies de 384 px (`cardline/web/pets/*/`), o `paint`, o `hat` e o `hat_colors` do `petart.sprite` e o
-  `_hat`, e o desenho do chapéu de explorador nos achados da expedição (`PET_TRIP_FINDS.explorador`, que não cai mais).
-  Correção barata: tirar as camadas no gerador dos manifestos (`scripts/bichinho_atlas_384.py`) na próxima rodada das
-  espécies; o resto sai junto com quem mexer no `petart.py`.
+- **O chapéu e a tinta adormecidos no código.** Saíram da loja e do corpo, mas continuam lá: o `paint`, o `hat` e o `hat_colors` do
+  `petart.sprite` e o `_hat`, e o desenho do chapéu de explorador nos achados da expedição (`PET_TRIP_FINDS.explorador`, que não cai
+  mais). Saem junto com quem mexer no `petart.py`.
 - **A fagulha no fundo claro.** A brasa branca do começo some no verde claro do visor (o ícone da loja); na cena, sobre a
   grama e as pedras, lê bem. Correção barata, se incomodar: o contorno de um pixel mais escuro só no ícone.
 
@@ -2443,6 +2397,19 @@ O dono, sobre os três: "deixa anotado, vamos pegar depois esses pontos". Nenhum
 - **A capa do site** (`scripts/make_landing.py`, `cardline/web/landing/bosque-noite.webp`) ainda é o Bosque de 18/12/2026, e não o
   pintado que está no jogo.
 
+### Para depois dos bichinhos vivos (28/12/2026)
+
+- **Outras cores de laço e outros adereços no ateliê.** Ideia do dono, para depois. A cor do laço é a raridade: a venda precisa dizer para onde ela
+  vai. Passa pelo `bichinho-design`.
+- **O nome de cada espécie no jogo.** O Monstrodex e a ficha dizem "Bolota de Brasa". Os nomes (o Pavio, a Capivara, o Boitatá) estão na lore, e mostrá-los
+  é decisão do dono. Só o Rabo-de-Cuia já aparece pelo nome.
+- **A peça de ouro do lendário**, uma por corpo: a proposta está em "Os bichinhos vivos", no alto desta bíblia.
+- **As comidas** (`PET_FOODS`, 12×12) continuam em código, com o pixel maior que o do bichinho que as come. Estão no mesmo grupo dos itens do
+  rancho, acima.
+- **A capa do site** mostra o bichinho pintado em cima do Bosque antigo.
+- **A ferramenta que corta a pintura em ossos** mora no PC do dono, fora do repositório ([o que ela faz](pets-producao.md#a-ferramenta-que-corta)).
+- **O `pyproject.toml`** ainda cita `scripts/bichinho_rig.py`, que saiu. É só um comentário, num arquivo que pede a aprovação do dono.
+
 ### Para depois dos chefões pintados (26/12/2026)
 
 - **Os ícones das relíquias** (`PET_RELIC_ART`) são de 12×12, em código. A relíquia no chão já é pintada, e as duas aparecem na mesma
@@ -2592,73 +2559,190 @@ Lidas em 18/11/2026, para montar esta bíblia e o agente.
   vida, mapa) e os princípios de ícone em conjunto (a silhueta diferente, a cor de cada barra sempre a mesma, a cor que
   não é a única pista).
 
-## Bolota de Raio em 384 px
+## O sprite de reserva
 
-A Bolota de Raio tem corpos próprios para filhote, jovem e adulto. O veterano conserva o corpo adulto e ganha mechas. A prova do golpe partiu dos 12 quadros entregues pelo dono. Os cinco elementos secundários mudam o contorno da crista ou dos flancos. A tinta e a carta aparecem em camadas próprias. Nas três idades e no veterano, os equipamentos de combate ficam visíveis apenas no inventário e na ficha de itens. O roteiro de autoria, as operações do manifesto e a comparação por GIF estão em [Personagens modulares](bichinho-personagens.md).
+O `petart.py` faz o bichinho em quadros de 24 pixels (32 no lendário), por código, a partir da semente. Até 28/12/2026 ele era o bichinho da
+página. Hoje ele é a reserva: vai para os programas que jogam pelo token, para o navegador que embaralha a leitura do canvas e para o que se
+desenha enquanto a pintura não chega. O que segue é a história e as regras de quem mexe nele. **Para desenhar um bichinho, não comece
+aqui:** comece por [Bichinhos: da ideia ao jogo](pets-producao.md).
 
-O Bípede de Brasa, o Golem de Brasa e a Bolota de Maré usam o mesmo compositor de 384 px. Cada espécie tem três corpos, cinco afinidades anatômicas e o próprio movimento. A família e o elemento de nascimento escolhem os atlas em todas as contas. Veja as silhuetas e os encaixes em [Personagens modulares](bichinho-personagens.md).
+### As medidas da reserva
 
-O contorno dourado do troféu acompanha o alfa da pose composta nos modelos de 384 px, inclusive durante o ataque. A Bolota de Maré usa borda interna azul.
-
-**O tamanho na cena (`sceneScale` do manifesto, tabela `SCENE_SCALE` de `scripts/bichinho_atlas_384.py`).** O Taku é a
-régua, em 1. O dono, 02/12/2026: "O taku tá num tamanho que eu gosto, já o leiteiro e Bibi e Dante parecem um pouco menor
-do que gostaria". A área ocupada era parecida (adulto: Taku 234, Leiteiro 250, Bibi 216, Dante 216, Silvão 237 unidades
-de cena), mas o Taku concentra a massa numa bola, e os outros espalham: o Leiteiro largo e baixo, a Bibi deitada na
-horizontal, o Dante fino. Por isso a medida é o peso visual, não a área. Ele escolheu a opção sob medida, com cada fase
-no peso do Taku, um pouco acima:
-
-| | Filhote | Jovem | Adulto |
+| O quê | Tela | Onde fica o pé | Mora em |
 |---|---|---|---|
-| Leiteiro | 1,22 | 1,12 | 1,12 |
-| Bibi | 1,14 | 1,29 | 1,32 |
-| Dante | 1,20 | 1,20 | 1,08 |
+| Bichinho | 24×24 | linha 22 (a 23 é do contorno) | `petart.py` (`SIZE`, `FLOOR`) |
+| Bolota de Raio, Rabo-de-Cuia e Golem de Brasa | 48×48 nativos numa caixa de 24×24 na cena | alinhado ao mesmo chão | `pettaku_art/`, `petcuia_art/`, `petleiteiro_art/` e `petFrameScale` |
+| Fases do bichinho | filhote 0,62 · jovem 0,76 · adulto 0,9 · veterano 1,0 | | `petart.STAGE_SCALE` |
 
-O Dante adulto ganha pouco porque já é o mais alto. Passando disso, ele sobra perto do Taku e do Silvão. O tamanho é só
-da apresentação: a luta, o alvo e o espaço na cena não mudam. A espécie nova de 384 px entra comparada com o Taku nas
-três fases, lado a lado e no mesmo chão, antes de ganhar a escala dela.
+As poses são as de `petart.POSES`: parado, piscando, feliz, comendo, dormindo, bravo, triste, olhando, andando, atacando, defendendo e
+machucado. As de dois quadros ficam em `TWO`. Confira com `bichinho_folha.py --modo silhuetas` e meça com `--modo regua`.
 
-No Bípede de Brasa, a afinidade altera as placas que já existem no dorso. Cresce de uma a três placas e chega à cauda no jovem. As lâminas de Folha têm nervuras, Maré tem raios ligados por uma membrana, Sombra forma ganchos e Rocha cresce em estratos. Raio tem faces amarelas irregulares e abre a ponta da cauda em duas. Os punhos ficam livres durante o golpe.
+### As regras do desenho da reserva
 
-O primeiro desenho do Dante, o dragão de placas dorsais e cauda articulada, passou ao [Bípede de Rocha](bichinho-lore/bichinhos/bipede-de-rocha.md). Em 04/12/2026 o dono adotou o guerreiro de crista vermelha e capa que avaliou na Praça. A afinidade secundária modifica a anatomia da cabeça e dos membros nas três idades. Ela é desenhada no próprio quadro corporal de cada pose. A Praça usa o focinho para beber e a mão para colher, com o alcance medido em cada idade. [Dante](bichinho-lore/bichinhos/dante.md)
+- **Os bichos em três quartos, virados para o lado em que andam** (decidido pela direção de arte em 19/11/2026, a
+  pedido do dono, que mandou como referência uma página de lendários de um jogo famoso de criaturas: "talvez essa ideia
+  de ser sempre de frente costa é algo que precise ser trabalhado junto com um isométrico ou não"). De frente e
+  espelhado, todo corpo é simétrico e tende ao monte, e o bichinho que anda para os lados desliza como um adesivo; em
+  três quartos, o focinho, o pescoço, a cauda e as asas saem para os lados, cada corpo ganha uma anatomia que se lê de
+  longe, e ele anda de verdade. Isométrico não: é a câmera do cenário, e os bichos dos jogos isométricos também são
+  desenhados em três quartos. Da referência saem só os princípios (a vista de lado, a anatomia própria de cada um, o
+  raro maior e mais elaborado), nunca as formas. **Aplicado em 19/11/2026** (o dono: "pode aplicar"), em
+  `petart.py`, com as regras da vista:
+  - o tronco fica no meio do quadro, e cada par de membros é simétrico em volta dele (o de lá à esquerda, o de cá à
+    direita): as luvas, as botas e os braços acham os dois lados pelo espelho do quadro; a cabeça e o focinho vão para a
+    frente (`_legs34`);
+  - o membro de lá sai mais escuro (a rampa `Q`): é o que dá a profundidade;
+  - o rosto tem o centro à frente do centro da cabeça (`cx`), e o olho de lá sai um pixel mais estreito (`turn`); a
+    boca vai para o lado do focinho (`mouth_dx`), e os óculos seguem o rosto, não a cabeça;
+  - as orelhas espelham em volta do centro da cabeça (`_Axis`); a cauda, a cauda do lendário, a de peixe e a estola saem
+    para trás (`tail_dir`, `_Flip`); o pingente e a medalha se penduram no meio do peito (`_chest_col`), que em três
+    quartos não fica embaixo da cabeça.
+  As réguas em três quartos (`bichinho_folha.py --modo regua`): a forma de 97% a 99% em cada fase, de relance de 98% a
+  100%, e nenhum quadro na beira. O que fica para depois: as poses próprias de cada corpo de lado (o item 4).
+- **O lendário é maior e tem a sua identidade** (o pedido: "pode criar novos bichinhos pra raridades diferentes mas
+  sempre respeitando a identidade visual mais elaborada para bichos mais raros"; **aplicado em 19/11/2026**, o dono:
+  "faz o lendário"). Nos jogos de criaturas, o lendário ocupa mais espaço que os outros, e 24×24 era pouco para um
+  desenho elaborado. As regras:
+  - **O quadro é de 32×32, no pixel nativo, nunca ampliado.** É o mesmo `petart.py`, carregado de novo com o quadro
+    maior (`_grand`, `_SIZE`): o meio, o chão (`FLOOR`), o `ROOM` (10) e o `ZOOM` (1,2: o corpo é 20% maior que o dos
+    outros na mesma fase) saem do tamanho, e as fases continuam as mesmas (o filhote lendário ainda tem cara de filhote).
+    `sprite` e `frame` mandam o lendário para lá sozinhos. A página põe o quadro maior em pé no mesmo chão e no mesmo
+    meio (`petBlit`, `petTopRow`, `petShadowR`, o retrato e a miniatura recortada): quem chama continua passando o alto
+    do quadro de 24.
+  - **O emblema do elemento é a marca do lendário** (22/12/2026, decisão do dono: no aidlepets a carta do cardline perdeu o
+    sentido, e ele pediu algo do elemento, no traço da Bibi, do Dante e do Jougofix). Ele flutua atrás da cabeça, nunca na
+    frente do rosto: a chama, a gota com a onda, a folha com a nervura, o raio, o cristal com os dois menores e a lua com a
+    estrela. É só desenho: não tem efeito no jogo.
+    - **No quadro de 32×32** (`LEGEND_EMBLEMS`, `_legend_emblem`): 7×8 do jovem em diante e 5×5 no filhote, nas cores do corpo
+      (a tinta comprada muda as duas), com um pixel de vão até o corpo, subindo e descendo um pixel com o quadro.
+    - Testado e descartado: o emblema na cor da joia sorteada (a chama azul parecia água), o símbolo do aidlepets em ouro
+      (lia como outra coroa) e o vaga-lume (pequeno, igual em todos).
+  - **Cada corpo tem a forma dele** (`_legend_form`), a peça grande que muda o contorno, no corpo dele:
+    | Corpo | A forma do lendário |
+    |---|---|
+    | bolota | o anel de planeta: a metade de trás atrás do corpo, a da frente por cima |
+    | bípede | o manto, dos ombros ao chão, abrindo atrás, com a barra de ouro |
+    | quadrúpede | a crina, da nuca ao meio das costas, alta perto da cabeça |
+    | ave | as asas abertas para cima e para trás, pena a pena (sobem quando ela bate) |
+    | serpente | o leque do pescoço atrás da cabeça, com as varetas em ouro |
+    | fantasma | mais dois emblemas pequenos girando embaixo, na frente e atrás |
+    | inseto | as asas de luz em pé nas costas, com a borda de ouro (a de lá mais escura) |
+    | golem | as torres de cristal nos ombros |
+    | anfíbio | a crista ondulada das costas, da nuca à cauda |
+    A coroa (5 tipos) e a cauda (3) continuam sorteadas pela semente (`legend`), com a joia (7 pedras) e o elemento:
+    dois lendários quase nunca saem iguais. Saíram as costas sorteadas (a forma ficou no lugar delas), as marcas na
+    pele (viravam confete perto do resto), a auréola da página (o emblema já é o que flutua) e o topázio (no ouro da
+    raridade, as peças viravam uma mancha dourada; no lugar dele, o peridoto).
+  - **A régua do lendário** (`bichinho_folha.py --modo regua`, `folha.lendarios`): a forma própria de cada corpo se lê
+    entre os lendários (a massa sem o emblema solto, contra os moldes dos lendários) em 94% a 97% por fase; ele tem de 1,5
+    a 1,6 vezes a massa do épico da mesma fase; todos trazem o emblema, e nenhum quadro encosta na beira. Contra os moldes
+    do comum ele cai menos (a forma muda o contorno de propósito), então a conferência de que cada um ainda é do tipo
+    dele (o quadrúpede de quatro, a ave de bico e asa) é de olho, na folha das fases.
+- **O bichinho** tem 35 cores (`petart.COLORS`), em índices de base 36 (de `1` a `z`, o fim do `PET_IDX` da página).
+  São a rampa do corpo (`DEEP`, `SHADE`, `BASE`, `LIGHT` e `SHINE`, mais o `LINE`), o enfeite (`ACC_D`, `ACC`, `ACC_L`),
+  a barriga, os olhos, as quatro do equipamento, as da raridade (`GLOW`, `GLOW_L` e o escuro `GLOW_D`, de 19/11/2026,
+  que dá volume às peças da raridade), do jeito, da história, dos talentos e do chapéu. Cor nova entra no fim, sobe o
+  `COLORS` e o `PET_IDX` da página (que hoje vai até `z`: a 36ª cor pede mudar a página), e o teste confere.
+- **A forma-assinatura de cada corpo** (19/11/2026, o redesenho dos corpos; antes, cinco deles eram o mesmo monte com
+  um enfeite em cima). A vista é de frente e espelhada (o rosto, o equipamento e os chapéus se penduram nas âncoras de
+  cada corpo: `head`, `eye`, `neck`, `chest`, `hands`, `feet`, `tail`, `side`), e a forma é o que diz o corpo:
+  | Corpo | A silhueta |
+  |---|---|
+  | bolota | a bola: tão alta quanto larga, com os pezinhos embaixo dela (não dos lados) |
+  | bípede | o boneco: a cabeça grande em cima do corpo estreito, o pescoço marcado, as pernas compridas com o vão entre elas e os braços soltos do corpo (no filhote, chibi: o cabeção e as perninhas) |
+  | quadrúpede | a mesa: o corpo largo no alto das quatro patas, com os vãos entre elas (as de trás na beira, as da frente embaixo do peito), e a cabeça em cima, na frente |
+  | ave | o T: o corpo de ovo, estreito, e as asas abertas para os lados, afinando para a ponta, com as penas da ponta embaixo |
+  | serpente | o S num prato: a rodilha larga no chão, o pescoço fino que sobe curvando para um lado e a cabeça bem mais larga que ele (com o capuz, mais) |
+  | fantasma | a vírgula solta do chão: o alto redondo e largo, o corpo que afina para baixo e a ponta que enrola para um lado. O fantasma de lençol (o arco de barra em pontas) ficou de fora: lembra um jogo famoso |
+  | inseto | as antenas, o corpo em gomos e as seis patas abertas |
+  | golem | o bloco: o tronco alto de cantos cortados, a cabeça afundada nele e os braços grossos até o chão |
+  | anfíbio | o M chato: a altura presa à largura (sempre mais largo que alto) e os calombos dos olhos saltados por cima |
+- **O quadro cabe tudo** (`ROOM`, `WIDE` no petart): o corpo mais alto deixa 7 linhas livres em cima (a chama de 5 do
+  enfeite, o contorno e a linha vazia da beira), o mais largo deixa 3 colunas de cada lado, e o rabo, as asas e os punhos
+  encolhem antes da beira. Nenhum quadro encosta na beira (antes do redesenho, 23 mil em 104 mil).
+- **A régua das silhuetas** (`bichinho_folha.py --modo regua` e `tests/test_bichinho_folha.py`): cada corpo pintado de
+  preto em 40 sementes, e cada silhueta vai para o molde (a média) do corpo mais parecido. O padrão: pela forma (a
+  silhueta recortada e reduzida a 8×8), 95% ou mais no geral em cada fase e nenhum corpo abaixo de 85%; de relance (a
+  silhueta inteira em 6×6, no adulto e no veterano), 95% no geral. No filhote, o corpo cabe em 2×2 blocos de 6×6 e só a
+  régua da forma vale. Antes do redesenho, a forma dava de 82% a 89% (a bolota, 62%); depois, de 96% a 98%.
+- **A semente faz o indivíduo:** as medidas, as orelhas, a cauda, os olhos, a boca e o desenho da pele (`_genes`). Dois
+  da mesma espécie se distinguem pelo jeito (`quirks`: a orelha caída, a mancha, o dente, os olhos de duas cores).
+- **A fase é o que já apareceu:** o filhote é pequeno e sem orelhas; o jovem ganha as orelhas e a primeira forma; o
+  adulto, a cauda, os braços e a marca da criação; o veterano, a segunda forma e os pelos brancos. O enfeite do elemento
+  também cresce: no filhote ele é um broto (a chama de 2, o broto de duas folhas, a pontinha do cristal, o raio curto, a
+  barbatana de 1), para não engolir a forma do corpo, que no filhote tem 8 a 10 pixels.
+- **Cada estrela muda o desenho, e o lendário é único** (o dono, 19/11/2026: "os bichinhos ainda se parecem bastante,
+  principalmente os de raridade mais alta precisavam ser algo único mesmo"; antes, do comum ao lendário mudavam 13% dos
+  pixels, e o lendário era o épico de olho dourado). Na cor da raridade (`GLOWS`, a rampa `R`), em `petart._rarity`:
+  | Raridade | O que ganha |
+  |---|---|
+  | incomum | as marcas na pele (listras, manchas ou divisas, sorteadas) e as pontas das orelhas e da cauda |
+  | raro | as marcas e a peça do corpo (`_raro`), na cor do corpo com a ponta na da raridade: a crista da bolota, o rabo de leão do bípede, a crina do quadrúpede, o penacho longo da ave, a barbatana da cabeça da serpente, as fitas do fantasma, as antenas de pena do inseto, os cristais do golem, as guelras do anfíbio |
+  | épico | a peça do corpo, a coroa do elemento na cabeça (`_epico`: as três chamas, o leque de barbatanas, a galhada de folhas, os chifres de raio, os chifres de lua, a coroa de cristais), o enfeite do elemento no tamanho cheio, os olhos acesos e a borda roxa (o contorno do lado da luz na cor da raridade) |
+  | lendário | o quadro de 32×32 com o corpo maior, a forma própria de cada corpo, a coroa e a cauda sorteadas (`legend`), o emblema do elemento que flutua, a borda de ouro, a joia (o enfeite e a barriga numa pedra sorteada: o rubi, a safira, a esmeralda...) e os olhos de ouro (seção 1, "O lendário é maior") |
+- **A peça da raridade não enche os vãos nem engorda os lados** (19/11/2026): ela sobe do alto (a crista, a coroa, as
+  asas recolhidas atrás dos ombros) ou segue um contorno que já existe (o rabo, as antenas). Os tufos dos lados faziam a
+  bolota virar sapo, a gola fechava o vão dos braços do bípede, e as asas abertas faziam de todo lendário uma ave. Traço
+  de um pixel sozinho para fora lê como perna de aranha: a peça é um tufo (a base de dois e a ponta de um, `_tuft`). E o
+  que é padrão por cima do corpo (a pele do elemento, que foi testada) vira chuvisco a 24 pixels: um detalhe forte vale
+  mais que cinco fracos. Quem tem asas (a ave, a forma rara, o Alado) ganha as asas em ouro no lendário. O lendário é a
+  exceção que muda o contorno de propósito, no quadro maior (seção 1).
+- **A régua da raridade** (`bichinho_folha.py --modo regua`, `tests/test_bichinho_folha.py`): cada estrela muda mais
+  pixels do comum (o incomum 9%, o raro 20%, o épico 34%; o lendário, no quadro maior, 86%), o corpo continua se lendo
+  pela massa até o épico (a silhueta sem os traços finos, contra os moldes do comum: de 84% a 94%), e dois lendários do
+  mesmo corpo e elemento se distinguem mais que dois comuns (70% contra 59%). O lendário tem a régua dele (seção 1).
+- **A história fica no corpo:** as cicatrizes, a barriga ou o magrinho, a medalha.
+- **O equipamento aparece pela raridade do item** (o dono, 19/11/2026: "o que precisa ser perceptível são itens de
+  raridade maior e eles precisam ter um visual mais único, mas vai haver momento onde vão tá com todos slot com essa
+  raridade"; antes, as seis peças pintavam de 56% a 76% do miolo de metal, e o bichinho de quem joga há mais tempo
+  parecia um robô ou um baú). Cada item leva a raridade dele até o desenho (`pet._art`, `petart._gear`):
+  | Raridade do item | No corpo |
+  |---|---|
+  | comum e incomum | nada: ficam na Ficha e no baú (o chapéu comprado aparece no lugar do elmo) |
+  | raro | a marquinha na cor do item, sobre o corpo, sem mudar a forma (`_gear_raro`): a faixa no alto da cabeça, o aro e a lente nos olhos, a faixa no pescoço, o pingente, a mão e o pé |
+  | épico | o detalhe que muda o contorno num ponto (`_gear_epico`): a calota do elmo, a meia-armação, a faixa e a capinha, o pingente, o punho, a bota |
+  | lendário | o visual único, em cor de joia (`_gear_lendario`): o diadema, os chifres ou a coroa de joia, o olhar de joia, a estola que esvoaça, a joia que flutua na frente do peito, as mãos de joia e as asinhas nos pés |
+  O lendário tem um elemento forte numa zona só de cada peça e no máximo um brilho por peça: seis brilhos espalhados
+  viraram chuvisco (testado e corrigido). Com as seis peças de uma raridade (`bichinho_folha.py --modo regua`): as
+  raras pintam de 15% a 25% do miolo, as épicas de 37% a 50% e as lendárias de 19% a 28%, quase todas em volta do corpo,
+  e o corpo se lê debaixo delas em 86% a 95%. O elmo raro e o lendário não cobrem a cabeça: as orelhas e o enfeite do
+  elemento ficam à vista.
 
-O Leiteiro e a Bibi também usam peças articuladas. As pedras do Leiteiro conservam o peso pelo apoio no chão e pelo tempo de preparação. A Bibi tem movimento secundário nas barbatanas e na cauda. Cada uma tem seus próprios pivôs e encaixes.
+### Os três corpos de 48 pixels
 
-Na Defesa e na Arena, o bichinho vira para o alvo registrado na reprise desde a antecipação. O projétil usa a mesma direção e a âncora do quadro de saída. O chefão vira para o alvo principal do golpe, inclusive quando a onda também alcança outros bichinhos.
+#### O Rabo-de-Cuia
 
-### Inseto de Folha
+O Rabo-de-Cuia tem quadros de 48×48 nativos em `cardline/petcuia_art/`. A cabeça redonda e a cauda nadadora
+do filhote dão lugar às patas curtas e à cuia rasa do jovem. O adulto ganha o corpo erguido e a cuia cheia.
+O segundo elemento aparece em faixas largas e muda a borda da cuia, com a abertura e a água visíveis. O rosto e
+o olho dourado ligam as fases à natureza de Maré. A ficha amplia o quadro inteiro e os visores baixos usam meia
+escala. A origem e as cinco variações aprovadas estão na lore de `bichinhos/rabo-de-cuia.md`.
 
-O casco turquesa, a viseira dourada e a gema dorsal identificam a família do Jougofix. A afinidade ocupa o dorso e deixa os olhos visíveis. No veterano de Maré, a nadadeira azul e as mechas claras precisam continuar legíveis na escala do rancho. [Referência das idades e afinidades](bichinho-lore/bichinhos/inseto-de-folha.md)
+#### A Bolota de Raio
 
-A miniatura do Jougofix é conferida ao lado de Taku, Bibi e Dante em 48 px. O desenho de cada idade nasce numa grade pequena com pixels quadrados. No adulto e no veterano, cada célula ocupa 8 × 8 px do atlas e volta a um pixel no retrato. O cristal tem poucas faces e a borda dourada da viseira continua inteira na redução.
+A Bolota de Raio usa quadros nativos de 48×48 em `cardline/pettaku_art/`. A crista em V desigual, o corpo
+arredondado e os punhos apoiados vêm do Taku. Os braços se formam à medida que cresce, e as mechas surgem no
+veterano. O segundo elemento colore os rajados nas laterais. Chapéus cosméticos se apoiam acima dos olhos,
+na altura em que começam os penachos. A lore e as fases estão em `bichinhos/taku.md`.
 
-### Corrupção da Grande Ruptura
+#### O Golem de Brasa
 
-Os lugares mantêm os marcos do cenário. A corrupção cresce com veios no chão, cor na atmosfera e partículas.
-A fenda, o número e o estado de purificação têm a mesma leitura no mapa, na ficha e no visor. O último mapa
-recebe tratamento mais intenso e conserva a silhueta do chefão local na versão corrompida.
+O Golem de Brasa tem quadros nativos de 48×48 em `cardline/petleiteiro_art/`. O desenho parte do Leiteiro.
+O filhote é um seixo com uma fenda em brasa. Os cristais crescem nos ombros, em duas alturas, e se separam do
+rosto à medida que o golem cresce. As faixas laterais mostram o segundo elemento. O emblema do lendário é a
+chama, ao lado das torres. A lore está em `bichinhos/leiteiro.md`.
 
-## Os atores da fábrica • 18/12/2026
+### O que ficou para trás nos bichinhos
 
-Para trabalhar poses, use a skill receber-ator. O compositor de bichinhos lê peças com âncoras por quadro. A pinça ou a boca determina a saída de um projétil. Os chefões têm relógio e planos próprios. Os monstrinhos das fases não usam este caminho (seção 2). Confira a antecipação, a saída, o contato e a recuperação contra os tempos da luta.
+Para ninguém refazer: entre novembro e dezembro de 2026, 13 espécies ganharam modelos próprios, um de cada vez, em quadros de 48 e de 384 pixels, com
+peças e pontos de encaixe por quadro. Os outros 50 corpos ficaram no desenho por código, e os dois jeitos apareciam lado a lado na Praça. O que se aprendeu com
+eles continua valendo:
 
-A tinta do Kraken usa o tempo relativo ao impacto de cada alvo. A primeira bola parte 300 ms antes do contato. As seguintes saem a intervalos de 70 ms. A mancha começa no instante zero. Em scripts/qa_scene.py, confira o meio do arco e a chegada ao alvo.
-
-### Mino, Bolota de Rocha veterana
-
-O [pedido 33 da Asset Factory](https://github.com/rcorbellini/asset-factory-aidlepets/issues/33) fornece os atlas de 20 animações em grade de 48 px. Importe a pasta `cardline/web/pets/mino` e conserve a camada local `card` com o emblema de Rocha. As orelhas, os punhos e o cristal se movem com a pose. A afinidade secundária faz crescer cristais junto à orelha. O nome da conta e o nome dado ao bichinho não participam da escolha.
-
-### Breu, Golem adulto de Sombra com Brasa
-
-A cabeça recuada, os dois chifres de ametista e os punhos baixos recortam a silhueta. A Brasa aparece no veio vermelho do ombro e no núcleo âmbar do peito. A receita [Breu da Asset Factory](https://github.com/rcorbellini/asset-factory-aidlepets/tree/main/art/breu) gera os 20 clipes em grade de 48 px. Ao renovar os atlas, preserve a camada local do emblema lendário de Sombra. Cada segunda afinidade muda o veio do ombro e a luz do núcleo. O nome do bichinho é livre.
-
-### Brotinho, Bolota adulta de Folha
-
-A [muda da Asset Factory](https://github.com/rcorbellini/asset-factory-aidlepets/tree/main/art/brotinho) tem folhas com orvalho num talo flexível, uma flor branca e a barriga creme. As folhas acompanham o passo com um quadro de atraso. A semente parte do broto no quadro 6. A folha direita colhe o fruto e a boca encontra a água no quadro 4. Ao renovar a pasta `brotinho`, preserve o emblema lendário de Folha. As outras afinidades abrem uma flor na haste lateral.
-
-## Afinidades de seis famílias
-
-A coluna do elemento principal mostra a forma pura. As demais mostram a segunda afinidade. As pranchas da fábrica ficam em [examples/afinidades](https://github.com/rcorbellini/asset-factory-aidlepets/tree/main/examples/afinidades). Mino, Breu e Brotinho compartilham os atlas entre idades, com escala de 68% para filhote e 84% para jovem. Adultos e veteranos usam a escala inteira. As camadas de crescimento acompanham o rosto e continuam visíveis com a tinta do bichinho.
-
-Jougofix tem quatro idades e seis desenhos de casco por idade. O friso e a faceta refletem a afinidade. O leque e as antenas acompanham as patas, o poder carrega a gema e a pata da frente colhe o fruto. Rode `uv run python scripts/bichinho_jougofix.py` para refazer os atlas. O primeiro quadro em repouso preserva o mestre em pixels.
-
-Samambaia é a raposinha filhote de Folha. Tem as patas escondidas entre os fetos e uma fronde enrolada na cauda. Luar é o fantasma filhote de Sombra. Ele flutua com dois pavios e uma cauda curva. A cauda muda de forma a cada afinidade nos dois. As demais idades desses dois corpos seguem com o desenho procedural. Na Asset Factory, rode `uv run python nursery.py DESTINO` com a pasta de espécies como destino.
+- **O tamanho é o peso visual, e não a área.** O dono (02/12/2026): "O taku tá num tamanho que eu gosto, já o leiteiro e Bibi e Dante
+  parecem um pouco menor do que gostaria". A bola concentra a massa, e o corpo deitado a espalha. Os 63 de hoje têm perto da mesma área pintada
+  em cada idade, maior que a de antes, e cada corpo se confere ao lado do Taku.
+- **Um esqueleto por espécie não escala.** Cada uma tinha o seu gerador, os seus pontos e os seus erros. Hoje os ossos têm nomes fixos, e a
+  ação não sabe de que espécie é.
+- **A afinidade desenhada à mão multiplica por seis.** Hoje ela é a cor das pontas.
+- **O contorno dourado do troféu acompanha o corpo do quadro**, inclusive no golpe.
+- **O tiro sai da boca ou da mão do quadro em que ele bate**, para o lado em que ele olha.
