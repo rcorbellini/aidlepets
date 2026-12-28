@@ -1485,6 +1485,8 @@ aqui fica a história de cada tela.
   quem viajou ("Morador do rancho", "Na expedição"), a faixa diz "Viagem de Fagulha" com **Voltar para Chefe** (`ghost`)
   e o menu redondo continua embaixo. Tocar em outro lugar do mapa, ou em outro botão do menu, volta à cena normal. A arte
   e o tempo da reprise estão na bíblia (`docs/bichinho-arte.md`, "As salas da expedição" e "A reprise da expedição").
+  - **Abandonar expedição** fica abaixo do aviso do ofício. A confirmação explica a perda na trouxinha e a volta
+    sem experiência. **Voltar para o ativo** apenas fecha a cena.
   - **Os gomos** (`.pettriprooms`): um por sala, sem cor de destaque, com a forma dizendo o estado (cheio, com borda e o
     quanto andou, apagado); o "Sala 3 de 16" e a "volta às 14:20" ficam em cima, numa linha (`.pettriphead`).
   - **A trouxinha:** os chips do que ele achou (`.petlairaff`, sem toque), com o desenho em 2 vezes e o número; na

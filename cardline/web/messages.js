@@ -1,5 +1,10 @@
 // Cada mensagem tem o inglês padrão e o português do Brasil. Os campos entre chaves têm o mesmo nome nos dois.
 const UI_MESSAGES = {
+  "trip.abandon": ["Abandon expedition", "Abandonar expedição"],
+  "trip.confirm": ["End {name}’s expedition early?", "Abandonar a expedição de {name}?"],
+  "trip.cost": ["Your resident returns now without XP or completion coins. One random item from the expedition bag is lost. You keep the rest. If the bag is empty, nothing is lost.", "O morador volta agora, sem experiência nem as moedas de conclusão. Você perde um item aleatório da trouxinha e fica com o restante. Se ela estiver vazia, não perde nada."],
+  "trip.leave": ["Abandon", "Abandonar"],
+  "trip.continue": ["Continue trip", "Continuar viagem"],
   "lair.none": ["No lair here", "Sem covil neste lugar"],
   "lair.where": ["All defense locations except the Fort have a lair.", "Os lugares de defesa têm covil, exceto o Forte."],
   "lair.open": ["Open map", "Abrir mapa"],

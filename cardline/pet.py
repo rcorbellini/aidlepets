@@ -2063,8 +2063,88 @@ def _find_label(f: dict) -> str:
     if kind == "po":
         return f"{f['n']} de pó de forja"
     if kind == "moedas":
-        return f"{f['n']:,} moedas".replace(",", ".")
+        return "1 moeda" if f["n"] == 1 else f"{f['n']:,} moedas".replace(",", ".")
     return {"capsula": "uma cápsula da máquina do rancho", "cristal": "um cristal de memória", "ovo": "um ovo selvagem"}[kind]
+
+
+def _trip_rewards(con: sqlite3.Connection, row: sqlite3.Row, state: dict, r: sqlite3.Row, trip: dict,
+                  now: float, gained: int, lines: list[str]) -> tuple[dict, list[str]]:
+    """Entrega só os achados que o morador trouxe e monta o resumo para o diário e a trouxinha."""
+    state["coins"] += trip["coins"]
+    petgear.flow(con, row["user_id"], "moedas", trip["coins"], "expedicao")
+    got = ([f"{trip['coins']} moedas"] if trip["coins"] else []) + ([f"+{gained} de experiência para ele"] if gained else [])
+    bag: dict = {"coins": trip["coins"], "xp": gained, "trip": TRIPS[trip["to"]]["label"], "pet": r["name"], "lines": lines}
+    for f in trip["finds"]:
+        kind = f["kind"]
+        if kind in ("comida", "rara", "remedio"):
+            state["items"][f["key"]] = state["items"].get(f["key"], 0) + f["n"]
+            bag.setdefault("items", {})[f["key"]] = bag.get("items", {}).get(f["key"], 0) + f["n"]
+        elif kind == "capsula":
+            state["capsules"] = state.get("capsules", 0) + 1
+            bag["capsules"] = bag.get("capsules", 0) + 1
+        elif kind == "visual":
+            petlook.give(con, row["user_id"], f["key"], now)
+            bag.setdefault("looks", []).append(f["key"])
+        elif kind == "cristal":
+            petgear.give(con, row["user_id"], "cristal", 1, "expedicao")
+            bag.setdefault("mats", {})["cristal"] = 1
+        elif kind == "po":
+            petgear.give(con, row["user_id"], "po", f["n"], "expedicao")
+            bag.setdefault("mats", {})["po"] = bag.get("mats", {}).get("po", 0) + f["n"]
+        elif kind == "moedas":  # o prêmio do fim, de quem passou o guardião
+            state["coins"] += f["n"]
+            petgear.flow(con, row["user_id"], "moedas", f["n"], "expedicao")
+            bag["coins"] += f["n"]
+        elif kind == "ovo":  # o ovo selvagem fica guardado: abre na chocadeira do rancho
+            bag.setdefault("egg_ids", []).append(lay_egg(con, row["user_id"], now, trip["seed"], "expedicao", "selvagem da expedição"))
+            bag["egg"] = "Um ovo selvagem, para abrir na chocadeira do rancho"
+        got.append(_find_label(f))
+    return bag, got
+
+
+def _trip_start(trip: dict) -> str:
+    """Preserva frações de segundo para distinguir duas partidas seguidas do mesmo morador."""
+    return datetime.fromtimestamp(trip["start"]).astimezone().isoformat()
+
+
+def _trip_room(trip: dict, now: float) -> tuple[int, float]:
+    total = len(trip["rooms"])
+    span = (trip["end"] - trip["start"]) / total
+    return min(total - 1, max(0, int((now - trip["start"]) // span))), span
+
+
+def _trip_abandon(con: sqlite3.Connection, row: sqlite3.Row, state: dict, arg: str | None, now: float, out: dict) -> None:
+    """A confirmação vale só para a partida que a pessoa viu. O ofício recomeça na volta."""
+    for r in travelers(con, row["user_id"]):
+        st = json.loads(r["state"])
+        trip = st.pop("trip")
+        if arg != f"{r['id']}:{_trip_start(trip)}" or now >= trip["end"]:
+            continue
+        if st.get("job"):
+            st["job"]["at"] = now
+        if not con.execute("UPDATE pets SET state = ? WHERE id = ? AND state = ?", (json.dumps(st), r["id"], r["state"])).rowcount:
+            break
+        cur, _ = _trip_room(trip, now)
+        finds = [f for f in trip["finds"] if f["room"] <= cur]
+        lost = None
+        if finds:
+            pick = secrets.choice(finds)
+            lost = {**pick, "n": 1}
+            pick["n"] -= 1
+            if not pick["n"]:
+                finds.remove(pick)
+        # As moedas de conclusão, o treino e a marca de Explorador ficam para a volta normal.
+        text = f"{r['name']} voltou antes do fim da expedição sem ganhar experiência."
+        if lost:
+            text += f" Perdeu {_find_label(lost)}."
+        if finds:
+            partial = dict(trip, coins=0, finds=finds)
+            bag, got = _trip_rewards(con, row, state, r, partial, now, 0, [text])
+            petchest.bag(con, row["user_id"], trip["to"], now, bag)
+            text += f" Trouxe {_names(got)}."
+        out.update(text=text, lost=lost, xp=0)
+        return
+    raise ValueError("Essa expedição já não está em andamento. Confira o mapa.")
 
 
 def _trips_back(con: sqlite3.Connection, row: sqlite3.Row, state: dict, now: float) -> bool:
@@ -2093,35 +2173,7 @@ def _trips_back(con: sqlite3.Connection, row: sqlite3.Row, state: dict, now: flo
                 lines.append(f"treinou {STAT_LABELS[best].lower()} no caminho: ele é disciplinado")
         if not con.execute("UPDATE pets SET state = ? WHERE id = ? AND state = ?", (json.dumps(st), r["id"], r["state"])).rowcount:
             continue  # outra conta chegou antes: a próxima leitura entrega
-        state["coins"] += trip["coins"]
-        petgear.flow(con, row["user_id"], "moedas", trip["coins"], "expedicao")
-        got = [f"{trip['coins']} moedas"] + ([f"+{gained} de experiência para ele"] if gained else [])
-        bag: dict = {"coins": trip["coins"], "xp": gained, "trip": TRIPS[trip["to"]]["label"], "pet": r["name"], "lines": lines}
-        for f in trip["finds"]:
-            kind = f["kind"]
-            if kind in ("comida", "rara", "remedio"):
-                state["items"][f["key"]] = state["items"].get(f["key"], 0) + f["n"]
-                bag.setdefault("items", {})[f["key"]] = bag.get("items", {}).get(f["key"], 0) + f["n"]
-            elif kind == "capsula":
-                state["capsules"] = state.get("capsules", 0) + 1
-                bag["capsules"] = bag.get("capsules", 0) + 1
-            elif kind == "visual":
-                petlook.give(con, row["user_id"], f["key"], now)
-                bag.setdefault("looks", []).append(f["key"])
-            elif kind == "cristal":
-                petgear.give(con, row["user_id"], "cristal", 1, "expedicao")
-                bag.setdefault("mats", {})["cristal"] = 1
-            elif kind == "po":
-                petgear.give(con, row["user_id"], "po", f["n"], "expedicao")
-                bag.setdefault("mats", {})["po"] = bag.get("mats", {}).get("po", 0) + f["n"]
-            elif kind == "moedas":  # o prêmio do fim, de quem passou o guardião
-                state["coins"] += f["n"]
-                petgear.flow(con, row["user_id"], "moedas", f["n"], "expedicao")
-                bag["coins"] += f["n"]
-            elif kind == "ovo":  # o ovo selvagem fica guardado: abre na chocadeira do rancho
-                bag.setdefault("egg_ids", []).append(lay_egg(con, row["user_id"], now, trip["seed"], "expedicao", "selvagem da expedição"))
-                bag["egg"] = "Um ovo selvagem, para abrir na chocadeira do rancho"
-            got.append(_find_label(f))
+        bag, got = _trip_rewards(con, row, state, r, trip, now, gained, lines)
         if trip.get("guard"):
             bag["guard"] = bool(trip["guard"]["passed"])
         petchest.bag(con, row["user_id"], trip["to"], trip["end"], bag)  # a trouxinha fica no destino, até a pessoa abrir
@@ -2145,8 +2197,7 @@ def expedition(con: sqlite3.Connection, r: sqlite3.Row, now: float) -> dict:
     st = _stored(r, now)
     trip = st["trip"]
     total = len(trip["rooms"])
-    span = (trip["end"] - trip["start"]) / total
-    cur = min(total - 1, max(0, int((now - trip["start"]) // span)))
+    cur, span = _trip_room(trip, now)
     event = trip.get("event") or {}
     guard = trip.get("guard")
     rooms = [{"i": i, "type": room["type"], "variant": room["variant"],
@@ -2156,7 +2207,7 @@ def expedition(con: sqlite3.Connection, r: sqlite3.Row, now: float) -> dict:
              for i, room in enumerate(trip["rooms"][:cur + 1])]
     card = _card(con, r, st, now, {}, ("idle", "blink", "walk", "sleep", "happy", "attack", "eat", "watch", "sad"))
     return {"pet": {k: card[k] for k in ("id", "name", "element", "sprite", "habits")}, "to": trip["to"], "label": TRIPS[trip["to"]]["label"],
-            "start": _iso(trip["start"]), "end": _iso(trip["end"]), "why": trip.get("why"), "rooms_total": total, "room": cur,
+            "start": _trip_start(trip), "end": _iso(trip["end"]), "why": trip.get("why"), "rooms_total": total, "room": cur,
             "room_end": _iso(min(trip["end"], trip["start"] + (cur + 1) * span)), "rooms": rooms, "back": now >= trip["end"],
             # o guardião só aparece quando ele chega nele (a surpresa de passar ou não fica para as salas seguintes)
             "guard": ({"label": TRIP_GUARD[trip["to"]]["label"], "room": guard["room"], "rooms": guard["rooms"],
@@ -5108,9 +5159,12 @@ def act(con: sqlite3.Connection, user_id: int, action: str, arg: str | None = No
     need = {"comer": state["food"] < 40 or (arg in MEDS and state["health"] < 50), "descansar": state["energy"] < 30}.get(action, False)
     if action == "treinar":  # o treino sem o mini jogo (quem não pode ou não quer jogar)
         return train(con, user_id, arg, solo=True, now=now)
-    if action == "expedicao":  # mandar um morador numa expedição (o ativo fica onde está, dormindo ou longe também)
+    if action in ("expedicao", "abandonar_expedicao"):
         with con:
-            _trip_go(con, row, state, arg, now, out)
+            if action == "expedicao":
+                _trip_go(con, row, state, arg, now, out)
+            else:
+                _trip_abandon(con, row, state, arg, now, out)
             _event(con, row, "trip", out["text"], now)
             _save(con, row, state, now)
         return out

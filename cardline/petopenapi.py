@@ -632,6 +632,10 @@ ACTIONS: dict[str, tuple[str, str, str]] = {
                 "`pet.residents.list[].energy` sobe de 0 a 100 em `pet.residents.rest_h` horas (8 sem item, até 4 com os itens de descanso); "
                 "na reserva, a energia fica parada. Trocar por um morador (`/api/pet/swap`) é o rodízio de treino: o ativo "
                 "fica na vaga dele. Tirar um morador que está na Arena tira ele da Arena também."),
+    "abandonar_expedicao": ("rancho", "`ID:inicio` (junte `pet.id` e `start` de uma entrada de `pet.expeditions` com dois-pontos, sem alterar a data)",
+                             "Traz o morador de volta agora, sem XP nem moedas de conclusão. Perde uma unidade de um achado aleatório "
+                             "das salas já visíveis e traz o restante. `result.lost` indica a perda ou null se a trouxinha estava vazia. "
+                             "Uma viagem encerrada não aceita abandono."),
     "expedicao": ("rancho", "`destino:ID` (ex.: `trilha:12`; os destinos em `pet.trips`)",
                   "Manda um morador numa expedição. `pet.trips[].gives` mostra as chances base. Na Trilha, `kind=remedio` indica o remédio comum. "
                   "O guardião: `pet.trips[].guard.hold` é a força que passa numa sala, e cada sala a mais aceita `guard.k` vezes menos; "
