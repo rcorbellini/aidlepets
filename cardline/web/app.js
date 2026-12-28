@@ -490,7 +490,7 @@ function petRanchOpen() {  // o painel Bichinhos: o Rancho escolhido no mapa do 
 S.pet = null; S.ranch = null;
 // `say`, `pose` e `brain` são o que o último cuidado respondeu (valem por um tempo); `disc` e `name`, a escolha de quem
 // choca; `menu`, a lista de tipos aberta (comer, carinho…); `pick`, o bichinho de outra conta tocado na cena
-const PET = { bh: null, bhSig: null, bhBusy: false, at: 0, say: null, sayAt: 0, pose: null, until: 0, brain: null, did: null, timer: null, tick: 0, all: false,
+const PET = { bh: null, bhSig: null, bhBusy: false, at: 0, say: null, sayAt: 0, lesson: null, pose: null, until: 0, brain: null, did: null, timer: null, tick: 0, all: false,
               disc: undefined, name: null, busy: false, wantFight: null, menu: null, solo: store.get('petsolo', false), pick: null,
               actors: new Map(), ground: null, layout: null };
 let PET_H = 108;  // a altura da cena, em pixels do desenho; a largura acompanha a tela (o CSS amplia 2 ou 3 vezes). Os lugares em pé (PET_TALL) trocam a altura em petFit
@@ -11508,6 +11508,40 @@ function petMindHtml(p) {  // o humor da hora em jogo: o que a rede está dando 
   const mood = m.label ? ui('mind.leading', { mood: gameText(m.label).toLowerCase(), what }) : ui('mind.even', { what });
   return `${kvHead(ui('mind.defense'), infoBtn(ui('mind.help'), ui('mind.about')))}<p class="kvnote petcommon">${esc(mood)}</p>`;
 }
+function petLearningHtml(md) {
+  if (!md) return '';
+  const n = md.draft?.n || 0;
+  const draft = n ? ui(n === 1 ? 'mind.lesson' : 'mind.lessons', { n: nint(n) }) : ui('mind.empty');
+  const moved = (md.night?.moved || []).slice(0, 2).map(m => ui(m.delta > 0 ? 'mind.more' : 'mind.less', {
+    from: gameText(m.from), to: uiLocale === 'en' ? gameText(m.to) : m.to.toLowerCase(),
+  }));
+  const night = moved.length ? ui(md.night.why === 'sono' ? 'mind.slept' : 'mind.awake', { changes: moved.join('. ') }) : '';
+  const habits = md.habits.map(h => {
+    const key = h.key === 'resultado' ? (h.value > .2 ? 'win' : h.value < -.2 ? 'lose' : 'evenOdds')
+      : h.value > .02 ? 'pays' : h.value < -.02 ? 'costs' : 'indifferent';
+    return `<li><span>${esc(gameText(h.label))}</span><b class="${h.value > .02 ? 'up' : h.value < -.02 ? 'down' : ''}">${ui('mind.' + key)}</b></li>`;
+  }).join('');
+  return `${kvHead(ui('mind.day'), infoBtn(ui('mind.dayHelp'), ui('mind.dayAbout')))}
+    <p class="kvnote${n ? '' : ' muted'}">${draft}</p>${night ? `<p class="kvnote">${esc(night)}</p>` : ''}
+    ${habits ? `<ul class="petlearned">${habits}</ul>` : ''}`;
+}
+function petTeachingHtml(tc) {
+  if (!tc?.fights?.length) return '';
+  const left = ui(!tc.left_today ? 'mind.done' : tc.left_today === 1 ? 'mind.oneLeft' : 'mind.left', { n: nint(tc.left_today) });
+  const fights = tc.fights.map(f => {
+    const time = new Date(f.at * 1000).toLocaleString(uiLocale, { weekday: 'short', hour: '2-digit', minute: '2-digit' });
+    const moves = f.moves.map(m => {
+      const situation = ui('mind.move', { situation: gameText(m.situation).toLowerCase(), n: nint(Math.round(m.t)) });
+      const action = (verdict, label) => `<button type="button" class="btn ghost small" data-pet-teach="${verdict}" data-fight="${esc(f.id)}" data-move="${m.i}">${label}</button>`;
+      const buttons = m.taught ? `<b class="muted">${ui('mind.taught')}</b>` : tc.left_today
+        ? `<span class="petjudgeacts">${action('elogio', ui('mind.praise'))}${action('bronca', ui('mind.correct'))}</span>` : '';
+      return `<li><span>${esc(gameText(m.label))} <small class="muted">${esc(situation)}</small></span>${buttons}</li>`;
+    }).join('');
+    return `<details class="petmore" data-pet-fold="reprise:${esc(f.id)}"><summary>${esc(gameText(f.label))} · ${esc(time)}</summary><ul class="petlearned">${moves}</ul></details>`;
+  }).join('');
+  return `${kvHead(ui('mind.teach'), infoBtn(ui('mind.teachHelp', { n: nint(tc.per_day) }), ui('mind.teachAbout')))}
+    <p class="kvnote muted">${left}</p>${fights}`;
+}
 function petBrainHtml(p) {  // o monitor da rede: a taxa e os disparos de cada grupo de neurônios
   const fresh = PET.brain, brain = fresh || p.brain;
   if (!brain) return '';
@@ -11521,24 +11555,12 @@ function petBrainHtml(p) {  // o monitor da rede: a taxa e os disparos de cada g
   }).join('');
   const learned = p.learned.length ? `${kvHead(ui('mind.learned'))}<ul class="petlearned">${p.learned.map(l => `<li><span>${esc(gameText(l.from))} → ${esc(gameText(l.to))}</span>
     <b class="${l.delta > 0 ? 'up' : 'down'}">${l.delta > 0 ? ui('mind.stronger') : ui('mind.weaker')}</b></li>`).join('')}</ul>` : '';
-  const md = p.mind_day;  // o rascunho do dia e a noite (`petmind`): a luta ensina de dia e firma no sono
-  const sit = { solto: 'sozinho na briga', parceiro: 'com o parceiro perto', ferido: 'muito ferido', resultado: 'o resultado' };
-  const night = md?.night?.moved?.length ? `<p class="kvnote">Na última noite ${md.night.why === 'sono' ? 'ele dormiu e acordou diferente' : 'o dia firmou mesmo sem sono'}: ${md.night.moved.slice(0, 2).map(m => `${esc(m.from.toLowerCase())} leva ${m.delta > 0 ? 'mais' : 'menos'} a ${esc(m.to.toLowerCase())}`).join('; ')}.</p>` : '';
-  const sleep = md ? `${kvHead(ui('mind.day'), infoBtn('As lutas do dia ficam num rascunho. Quando ele dorme, o rascunho vira o que ele aprendeu: ele acorda diferente. Sem sono por um dia e meio, firma assim mesmo. Os Hábitos são o quanto ele espera de cada situação; uma jogada só ensina pelo quanto rendeu acima disso, então o que acontece com qualquer escolha (cair estando ferido) não ensina nada.', 'Como a luta ensina'))}
-    ${md.draft ? `<p class="kvnote">Hoje: ${plural(md.draft.n, 'lição de luta', 'lições de luta')} esperando o sono.</p>` : `<p class="kvnote muted">${ui('mind.empty')}</p>`}${night}
-    ${md.habits.length ? `<ul class="petlearned">${md.habits.map(h => `<li><span>${esc(sit[h.key] ? sit[h.key][0].toUpperCase() + sit[h.key].slice(1) : h.label)}</span><b class="${h.value > .02 ? 'up' : h.value < -.02 ? 'down' : ''}">${h.key === 'resultado' ? (h.value > .2 ? 'espera vencer' : h.value < -.2 ? 'espera perder' : 'meio a meio') : h.value > .02 ? 'costuma render' : h.value < -.02 ? 'costuma custar' : 'tanto faz'}</b></li>`).join('')}</ul>` : ''}` : '';
-  const tc = md?.teach;  // o ensino pela reprise (`POST /api/pet/ensinar`)
-  const teach = tc?.fights?.length ? `${kvHead('Ensinar pela reprise', infoBtn(`Elogie ou corrija uma jogada das lutas das últimas 48 horas: a proteção que salvou, o avanço que custou caro. Até ${tc.per_day} por dia, uma vez por jogada, e o mesmo ensino vale cada vez menos. Ensina, não programa: ele firma quando dormir.`, 'Como ensinar'))}
-    <p class="kvnote muted">${tc.left_today ? `Hoje ainda cabem ${plural(tc.left_today, 'ensino', 'ensinos')}.` : 'Os ensinos de hoje acabaram.'}</p>
-    ${tc.fights.map(f => `<details class="petmore"><summary>${esc(f.label)} · ${esc(new Date(f.at * 1000).toLocaleString(uiLocale, { weekday: 'short', hour: '2-digit', minute: '2-digit' }))}</summary><ul class="petlearned">${f.moves.map(m => `<li><span>${esc(m.label)} <small class="muted">${esc(m.situation.toLowerCase())}, aos ${nint(Math.round(m.t))} s</small></span>${m.taught ? '<b class="muted">ensinada</b>' : tc.left_today ? `<span class="petjudgeacts"><button type="button" class="btn ghost small" data-pet-teach="elogio" data-fight="${esc(f.id)}" data-move="${m.i}">Elogiar</button><button type="button" class="btn ghost small" data-pet-teach="bronca" data-fight="${esc(f.id)}" data-move="${m.i}">Corrigir</button></span>` : ''}</li>`).join('')}</ul></details>`).join('')}` : '';
   return `<section class="panel tradegroup petpane"><div class="blockhead"><h3>${ui('mind.title')}</h3><span class="kindchip">${fresh ? ui('mind.training') : ui('now')}</span>
       <button type="button" class="linkbtn petall" data-pet-brain aria-expanded="${!!PET.brainOpen}">${PET.brainOpen ? ui('mind.collapse') : ui('mind.open')}</button></div>
-    ${petMindHtml(p)}${sleep}${teach}
+    ${petMindHtml(p)}${petLearningHtml(p.mind_day)}${petTeachingHtml(p.mind_day?.teach)}
     ${PET.brainOpen ? `<button type="button" class="linkbtn" data-pet-all>${PET.all ? ui('mind.active') : ui('mind.all')}</button>
     <div class="petgroups">${groups}</div>${learned}${petConductHtml(p)}
-    <details class="petmore pethow"><summary>${ui('mind.how')}</summary><p class="kvnote">Uma rede de ${nint(brain.neurons)} neurônios decide o que ele faz. Cada linha é um grupo deles: quanto mais escuro o traço, mais
-      dispararam naquele instante. Cada tipo de comida, carinho, bronca e brincadeira molda a rede de um jeito, conforme o jeito e o elemento dele.
-      Quando uma pipeline termina, a rede decide o que ele faz com as cartas: bem cuidado, ele estuda as cartas (o dobro de experiência e de afinidade) ou festeja a carta rara (metade a mais de moedas); com fome, pede um petisco; cansado, cochila e não aproveita. E a pipeline volta para a rede: a carta rara ensina a festejar, a comum ensina a prestar atenção, e a que falha ensina a frustração.</p></details>` : ''}</section>`;
+    <details class="petmore pethow" data-pet-fold="mente-rede"><summary>${ui('mind.how')}</summary><p class="kvnote">${ui('mind.network', { n: nint(brain.neurons) })}</p></details>` : ''}</section>`;
 }
 // -- como ele luta (a etapa 1 da Rede Neural v2, `GET /api/pet/comportamento`): as tendências da sonda (o gêmeo neutro, a
 //    natureza e o agora), as decisões de luta dos últimos dias com o porquê das trocas, o ensino por origem e o mapa do que
@@ -11553,25 +11575,40 @@ const petPts = v => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(Math.round(v 
 function petConductHtml(p) {
   if (RO()) return '';
   loadBehavior(`${p.id}:${JSON.stringify(p.learned)}:${p.wins}:${p.losses}`);
-  const b = PET.bh, head = kvHead('Na luta', infoBtn('A rede dele diante das mesmas situações de luta, descansado e alimentado, comparada a um gêmeo neutro (a mesma rede, sem temperamento nem elemento). Assim dá para ver o que é dele de nascença e o que ele aprendeu. Ao lado de cada tendência, quantos pontos vêm da natureza e quantos do que ele aprendeu. Diferença pequena pode ser acaso: aí aparece igual ao neutro.', 'Como lemos o jeito de lutar'));
-  if (!b || PET.bhBusy && !b.probe) return `${head}<p class="kvnote petcommon">Lendo o jeito dele…</p>`;
-  if (b.error) return `${head}<p class="kvnote petcommon">${esc(b.error)}</p>`;
-  const from = t => !t.clear ? 'igual ao neutro' : [t.nature_clear ? `natureza ${petPts(t.nature)}` : '', t.learned_clear ? `aprendeu ${petPts(t.learned)}` : ''].filter(Boolean).join(' · ') || 'soma das duas';
-  const tends = `<ul class="petlearned">${b.probe.tendencies.map(t => `<li><span>${esc(t.label)} <small class="muted">${esc(from(t))}</small></span>
-    <b class="${t.clear ? (t.share > t.neutral ? 'up' : 'down') : 'muted'}">${Math.round(t.share * 100)}% <small>(neutro ${Math.round(t.neutral * 100)}%)</small></b></li>`).join('')}</ul>`;
+  const b = PET.bh, head = kvHead(ui('mind.battle'), infoBtn(ui('mind.battleHelp'), ui('mind.battleAbout')));
+  if (!b || PET.bhBusy && !b.probe) return `${head}<p class="kvnote petcommon">${ui('mind.reading')}</p>`;
+  if (b.error) return `${head}<p class="kvnote petcommon">${esc(gameText(b.error))}</p>`;
+  const from = t => !t.clear ? ui('mind.match') : [t.nature_clear && ui('mind.nature', { n: petPts(t.nature) }),
+    t.learned_clear && ui('mind.learning', { n: petPts(t.learned) })].filter(Boolean).join(' · ') || ui('mind.both');
+  const tends = `<ul class="petlearned">${b.probe.tendencies.map(t => `<li><span>${esc(gameText(t.label))} <small class="muted">${esc(from(t))}</small></span>
+    <b class="${t.clear ? (t.share > t.neutral ? 'up' : 'down') : 'muted'}">${Math.round(t.share * 100)}% <small>(${ui('mind.neutral', { n: Math.round(t.neutral * 100) })})</small></b></li>`).join('')}</ul>`;
+  const days = nint(b.window.days);
   const fights = b.decisions.map(d => {
-    const top = [...d.chose].sort((x, y) => y.n - x.n).slice(0, 3).map(c => `${c.label.toLowerCase()} ${Math.round(c.share * 100)}%`);
-    const swaps = d.overrides.length ? ` A regra trocou ${plural(d.overrides.reduce((a, o) => a + o.n, 0), 'escolha', 'escolhas')}: ${petAnd(d.overrides.map(o => `${nint(o.n)} porque ${o.key === 'quieta' ? 'a rede ficou quieta' : o.key === 'revida' ? 'revidou' : o.key === 'sem_garra' ? 'faltou garra' : 'a guarda cansou'}`))}.` : '';
-    return `<p class="kvnote petcommon"><b>${esc(d.label)}:</b> ${plural(d.n, 'decisão', 'decisões')}${d.enough ? '' : ' (ainda pouco para falar em tendência)'}. A rede escolheu ${esc(petAnd(top))}; valeu a escolha dele em ${Math.round(d.own * 100)}%.${esc(swaps)}</p>`;
-  }).join('') || `<p class="kvnote petcommon">Nenhuma luta nos últimos ${nint(b.window.days)} dias.</p>`;
-  const link = l => `${esc(l.from)} → ${esc(l.to)} ${l.delta > 0 ? 'mais forte' : 'mais fraco'}`;
-  const taught = b.teaching.by_origin.map(o => `<li><span>${esc(o.label)} <small class="muted">${o.links.length ? esc(o.links.slice(0, 2).map(l => `${l.from} → ${l.to}`).join(', ')) : 'sem mudança'}</small></span><b class="${o.reward >= 0 ? 'up' : 'down'}">${plural(o.n, 'vez', 'vezes')}</b></li>`).join('');
-  const recent = b.teaching.recent.slice(0, 3).map(r => `<li><span>${esc(r.label)}${r.did ? ` <small class="muted">depois de ${r.did === 'obedece' ? 'obedecer' : 'teimar'}</small>` : ''}</span><b class="${r.reward >= 0 ? 'up' : 'down'}">${r.links[0] ? link(r.links[0]) : 'sem mudança'}</b></li>`).join('');
-  const map = b.influence.map(x => `<p class="kvnote"><b>${esc(x.label)}.</b> ${esc(x.decides)} ${esc(x.nature)} ${esc(x.teach)}</p>`).join('');
+    const top = [...d.chose].sort((x, y) => y.n - x.n).slice(0, 3).map(c => `${gameText(c.label).toLowerCase()} ${Math.round(c.share * 100)}%`);
+    const reasons = d.overrides.map(o => UI_MESSAGES['mind.' + o.key] ? ui('mind.' + o.key, { n: nint(o.n) }) : o.text);
+    const swaps = reasons.length ? ui('mind.overrides', {
+      count: uiCount(d.overrides.reduce((a, o) => a + o.n, 0), 'escolha', 'escolhas'), reasons: petAnd(reasons),
+    }) : '';
+    const choices = ui('mind.decisions', { picks: petAnd(top), n: Math.round(d.own * 100) });
+    return `<p class="kvnote petcommon"><b>${esc(gameText(d.label))}</b> · ${uiCount(d.n, 'decisão', 'decisões')}${d.enough ? '' : ` (${ui('mind.few')})`}. ${esc(choices)} ${esc(swaps)}</p>`;
+  }).join('') || `<p class="kvnote petcommon">${ui('mind.noFights', { n: days })}</p>`;
+  const link = l => `${gameText(l.from)} → ${gameText(l.to)}`;
+  const taught = b.teaching.by_origin.map(o => `<li><span>${esc(gameText(o.label))} <small class="muted">${o.links.length ? esc(o.links.slice(0, 2).map(link).join(', ')) : ui('mind.unchanged')}</small></span><b class="${o.reward >= 0 ? 'up' : 'down'}">${uiCount(o.n, 'vez', 'vezes')}</b></li>`).join('');
+  const recent = b.teaching.recent.slice(0, 3).map(r => {
+    // Na reprise, did é a jogada ensinada. No treino é a decisão de obedecer ou teimar.
+    const did = r.where === 'reprise' ? gameText(r.did) : ui(r.did === 'obedece' ? 'mind.obeyed' : 'mind.resisted');
+    const l = r.links[0], change = l ? `${link(l)} ${ui(l.delta > 0 ? 'mind.stronger' : 'mind.weaker')}` : ui('mind.unchanged');
+    return `<li><span>${esc(gameText(r.label))}${r.did ? ` <small class="muted">${esc(did)}</small>` : ''}</span><b class="${r.reward >= 0 ? 'up' : 'down'}">${esc(change)}</b></li>`;
+  }).join('');
+  const map = b.influence.map(x => {
+    const key = 'mind.influence.' + x.key;
+    const text = UI_MESSAGES[key] ? ui(key) : [x.decides, x.nature, x.teach].join(' ');
+    return `<p class="kvnote"><b>${esc(gameText(x.label))}.</b> ${esc(text)}</p>`;
+  }).join('');
   return `${head}${tends}
-    ${kvHead(`As lutas dos últimos ${nint(b.window.days)} dias`)}${fights}
-    ${taught ? `${kvHead('O que ensinou a rede')}<ul class="petlearned">${taught}${recent}</ul>` : ''}
-    <details class="petmore pethow"><summary>O que pesa em cada lugar</summary>${map}</details>`;
+    ${kvHead(ui('mind.recent', { n: days }))}${fights}
+    ${taught ? `${kvHead(ui('mind.sources'))}<ul class="petlearned">${taught}${recent}</ul>` : ''}
+    <details class="petmore pethow" data-pet-fold="mente-influencia"><summary>${ui('mind.influence')}</summary>${map}</details>`;
 }
 const PET_TO = { rancho: 'o rancho', praca: 'a praça', campo: 'o campo', vulcao: 'o vulcão', praia: 'a praia', bosque: 'o bosque', pico: 'o pico',
                  gruta: 'a gruta', pedreira: 'a pedreira', forte: 'o forte', arena: 'a arena', feira: 'a feira' };
@@ -14237,6 +14274,11 @@ async function petOath(key, btn) {  // o Juramento: uma vez na vida e sem volta,
   PET.busy = false;
   renderPet();
 }
+function petLessonText({ name, move, situation, verdict }) {
+  return ui(verdict === 'elogio' ? 'mind.praised' : 'mind.corrected', {
+    name, move: gameText(move).toLowerCase(), situation: gameText(situation).toLowerCase(),
+  });
+}
 async function petTeach(verdict, fight, move, btn) {  // o ensino pela reprise: o elogio ou a bronca numa jogada recente
   if (PET.busy) return;
   PET.busy = true;
@@ -14244,9 +14286,11 @@ async function petTeach(verdict, fight, move, btn) {  // o ensino pela reprise: 
   try {
     const d = await api('/api/pet/ensinar', json({ fight, move: Number(move), verdict }));
     S.pet = d;
-    petSay(d.result);
+    const lesson = { ...d.result.teach, name: d.pet.name };
+    petSay({ ...d.result, text: petLessonText(lesson) });
+    PET.lesson = { ...lesson, at: PET.sayAt };
   } catch (e) {
-    Object.assign(PET, { say: e.message, sayAt: Date.now() });
+    Object.assign(PET, { say: gameText(e.message), sayAt: Date.now() });
   }
   PET.busy = false;
   renderPet();
@@ -18421,6 +18465,7 @@ document.addEventListener('languagechange', () => {
   nf = fixedFormat();
   petBalance = balanceFormat();
   petSceneClock = sceneClockFormat();
+  if (PET.say && PET.lesson?.at === PET.sayAt) PET.say = petLessonText(PET.lesson);
   if (!$('#login').hidden) { renderLogin(); landing.redraw(); }
   if (!$('#app').hidden) {
     if (S.me?.guest) guestNotice(S.me);

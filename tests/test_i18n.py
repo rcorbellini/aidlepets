@@ -238,3 +238,20 @@ def test_defense_calls_and_rift_reactions_use_the_game_catalog():
         front = {"place": place, "reaction": reaction, "rare": next(iter(pet.RARE_OF.values()))}
         boss = petrupture._labels(front)["boss_label"]
         assert labels[boss] == "Corrupted " + labels[petdefense.BOSSES[place]["label"]]
+
+
+def test_mind_covers_sleep_replays_and_expanded_activity():
+    from cardline import petbehavior, petmind
+
+    labels, messages = catalog("GAME_LABELS"), catalog("UI_MESSAGES")
+    for source in (petmind.SITUATIONS, petmind.MOVE_LABELS, petmind.BOSS_LABELS,
+                   petbehavior.STANCE_LABELS, petbehavior.CONTEXTS, petbehavior.ORIGINS):
+        assert set(source.values()) <= labels.keys()
+    assert {"O chefão", "A rodada da arena", "O desafio", "chefoes", "reprise"} <= labels.keys()
+    assert {t[1] for t in petbehavior.TENDENCIES} <= labels.keys()
+    for reason in petbehavior.REASONS.keys() - {"rede"}:
+        assert f"mind.{reason}" in messages
+    for row in petbehavior.INFLUENCE:
+        assert row["label"] in labels
+        assert messages["mind.influence." + row["key"]][1] == " ".join(row[k] for k in ("decides", "nature", "teach"))
+    assert f"Hoje já foram {petmind.TEACH_DAY} ensinos: amanhã tem mais." in labels
