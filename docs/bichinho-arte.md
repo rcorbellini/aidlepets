@@ -86,6 +86,32 @@ em movimento. O caminho, da ideia ao jogo, está em [Bichinhos: da ideia ao jogo
 - **O sprite do `petart.py` virou reserva.** Ele serve aos programas que jogam pelo token e ao navegador que embaralha a leitura do canvas. As regras dele
   foram para [o fim desta bíblia](#o-sprite-de-reserva).
 
+## Os itens pintados, 28/12/2026
+
+O dono: "Nossa próxima prioridade, refactory visual dos itens". Tudo o que se guarda, se veste, se come, se acha ou se põe no rancho virou
+pintura, no tom dos lugares e na mesma grade. O caminho, da ideia ao jogo, está em [Itens: da ideia ao jogo](itens-producao.md). As capturas de
+antes e agora estão na [revisão](revisao-itens/README.md).
+
+- **A raridade é a matéria.** O comum é de couro, pano e madeira, costurado em casa. O incomum é de bronze e cobre, batido no martelo. O raro é de prata
+  e aço, polido. O épico é de cristal e ametista, com a luz por dentro. O lendário é de ouro e âmbar, ornado. Antes a peça era a mesma, só com outra
+  cor, e o equipamento era todo dourado e chapado (o problema 13 da conferência).
+- **É feito para pata, e não para mão.** A luva tem quatro dedos redondos, o elmo tem lugar para as orelhas. O que servir numa pessoa está errado.
+- **A pedra é o elemento**, e toda peça tem uma, sempre à vista. O dono: "o item também deveria ao menos mudar a cor pra ficar coerente com o novo
+  elemento". A forja muda a pedra, e o corpo da peça fica.
+- **Dois desenhos por item, e nenhum esticado.** O grande (48, e 64 no rancho) vai nas listas. O pequeno (24 e 32) é outra redução da mesma pintura, e vai
+  nos botões e na cena. Na tela, só em uma ou em duas vezes.
+- **O pixel do item é o da cena.** Na mão do bichinho, no chão da expedição e no voo do baú, dois pixels da pintura fazem uma unidade.
+- **O rancho continua vivo.** O fogo, a água, a lona, o balanço e a bailarina se mexem a partir da própria pintura. De noite, quem dá luz abre o escuro em volta.
+- **O ovo conta o que se sabe dele.** A casca tem as cores de quem vai nascer. A do lendário certo é de ouro, com a cinta acesa.
+- **O relicário do Primeiro Ovo é da mesma mão.** O pilar, o berço e o Ovo são uma pintura, e a vida é a luz que desce na janela e a casca que racha.
+- **A peça irmã sai do mesmo molde.** Os quatro berrantes são um chifre só, e os três elixires dividem a rolha e o anel. Muda a matéria e o enfeite, e a
+  forma é a mesma.
+- **O lendário se diz na carta.** As três faíscas que iam em cima de cada desenho foram para o fundo da carta de ouro. O item fica limpo.
+- **Quem compra vê nele.** No ateliê, a aura aparece no próprio bichinho, e não num vulto. A volta abre com a largura do corpo.
+- **A arma enche o botão.** No botão da habilidade, ela vai inteira, no centro, e passa um pouco da moldura por igual.
+- **O que ficou como estava:** o Ladrão de Presentes e a decoração do Natal, por serem de temporada (o baú dele, que fica no lugar até alguém abrir, já é
+  pintura), e os ícones de um tom só do menu (`PET_ICONS`), que são letra, e não coisa.
+
 ## Antes de mexer num cenário
 
 O tom de Eastward substitui o Estudo 2 das Dunas, de 24/12/2026. A planta, as peças e a vida de cada lugar estão em
@@ -177,16 +203,14 @@ marcada como **proposta**.
 | Peça do cenário | dois pixels da pintura por unidade | o `foot` da receita | `docs/cenas/<lugar>/`, `petScenery` |
 | Moita do esconde-esconde | 64×48 px da pintura (32×24 unidades) | (32, 46) | `docs/cenas/moitas.png`, `petScenery.bush` |
 | Banca da Feira | célula de 132×128 px da pintura por nível: a banca cresce de uns 60 para uns 100 px de largura | (66, 114) | `petStalls` (`petstalls.js`), `docs/cenas/bancas/` |
-| Item do rancho | comum de 12 a 16 px de largura, incomum até 18, raro até 22, épico até 24 e lendário até 27 (±15 e até 31 de altura) | (16, 31) numa tela de 32, mostrada em 2 vezes (64 px) | `PET_DECOR_ART`, `petDecorImg` |
-| Comida | 12×12 (2 vezes na lista) | | `PET_FOODS` |
-| Ícone do equipamento | 12×12 (4 vezes na lista) | | `PET_GEAR_ART` |
-| Ícone dos únicos (os vinte, desde 02/12/2026) | 24×24 (2 vezes na lista: o mesmo quadradinho de 48 px, com o dobro de pixels) | a marca do elemento e a aura dentro do desenho | `PET_UNIQ_ART`, `petUniqCanvas` |
-| Item da feira que não é comida (os três elixires do boticário) | 12×12 (4 vezes na lista, como o equipamento) | a rolha e o anel em ouro e as três faíscas nos três; cada um com a sua silhueta de frasco | `PET_FOODS.elixir`, `.molde`, `.esquecimento`, `petFoodImg(key, 48, …)` |
-| Item da conta (os quatro berrantes e a Trombeta do Desafiante) | 12×12 (4 vezes na lista, 2 vezes no botão) | o mesmo chifre curvo nos berrantes, com a paleta e um enfeite de cada um; a trombeta, da mesma família, reta na diagonal, com a boca larga de ouro e a fita | `PET_ITEM_ART`, `petItemCanvas`, `petItemImg` |
-| O bilhete da encomenda do ferreiro | 16×16 (4 vezes: 64 px) | o papel, o risco do tipo em 12×12 em (2, 1) e o lacre no canto de baixo | `petOrderCanvas`, `petOrderImg` |
-| Ícone da relíquia | 12×12 (4 vezes na lista) | cada uma é o objeto que o chefão deixa na queda, com a paleta dele (a sugestão #9 da caixa, 23/11/2026) | `PET_RELIC_ART`, `petRelicPaint` |
-| Ícone da arma | 12×12 (4 vezes no baú, 3 na barra e no covil, 2 em cena) | uma peça do chefão por arma, cada uma com a silhueta só dela, nas quatro cores do item (o contorno, o corpo, a luz e o brilho); `vazia` é a espada apagada do lugar vazio | `PET_ARM_ART`, `petArmPaint`, `petArmIcon` |
-| Ícone do baú do ateliê (os quatro, desde 03/12/2026) | 24×24 (2 vezes na lista, o quadradinho de 48 px dos únicos); o baú cresce com os lugares: 16, 18, 20 e 22 de largura | o pé na linha 21, com a sombra embaixo | `PET_CHEST_ART`, `petChestPaint`, `petChestImg` |
+| Equipamento, único, relíquia, arma, comida, item da conta e achado | 48×48 nas listas e 24×24 nos botões e na cena (12 unidades). Na tela, em uma ou duas vezes: 24, 48 ou 96 px | o meio, com a linha de fora de um pixel. O grande tem até 30 cores, e o pequeno, até 18 | `docs/cenas/itens/<folha>.png` e `-p.png`, `petItems.img`, `petItems.sprite` |
+| Emblema do elemento no único | 15×15 no grande e 9×9 no pequeno | o canto de cima, à direita | `marca-<elemento>`, na folha dos únicos |
+| Baú do ateliê (os cinco) | 48×48: cresce com os lugares | o meio | `bau-60` a `bau-140`, `petChestImg` |
+| Caixote da defesa, trouxa, taça e medalha | 48×48 na cena (24 unidades) e 24×24 no pino do mapa | duas linhas acima da beira | `petLootPut`, `petLootPinImg` |
+| Item do rancho | 64×64 (32 unidades na cena). Quanto mais raro, maior e mais alto | duas linhas acima da beira, no meio | `docs/cenas/itens/rancho.png`, `petRanch.draw`, `petDecorImg` |
+| O bilhete da encomenda do ferreiro | 64×64 | o risco da peça, de 48, em (6, 5), e o lacre no canto de baixo | `petItems.note`, `petOrderImg` |
+| Ovo | 48×48 na lista. Na abertura e na chocadeira, peças soltas | o pé no ninho | `petRanch.eggs`, `docs/cenas/itens/pecas.png` |
+| As aberturas (a cápsula e o ovo) | 128×96 px da pintura, em duas vezes | o meio em 64 e o pé em 76 | `PET_STAGE`, `petCapsule`, `petHatchShow` |
 | Ícone do rastro (desde 03/12/2026) | 48×48: o pixel da cena em 4 vezes, a meia-grade em 2; três marcas do próprio rastro, de idades diferentes | o pé em (·, 10,5) da cena | `petTrailImg` (pinta com `PET_TRAIL_FX`) |
 | Rastro na cena (desde 03/12/2026) | a meia-grade: cada pixel do desenho mede meio pixel da cena, o pixel dos personagens de 48 numa caixa de 24 | o meio em x, o pé em y | `PET_TRAIL_ART`, `petTrailDraw` |
 | Ícone do menu | 9×8 | | `PET_ICONS` (vira SVG, `petIcon`) |
@@ -239,14 +263,14 @@ marcada como **proposta**.
   oito únicos que mudam o jeito de lutar (`petunique.NEW`) não seguem os três desenhos do tipo:
   | Onde | Como |
   |---|---|
-  | O ícone (`PET_UNIQ_ART`) | 24×24 em 2 vezes, no mesmo quadradinho de 48 px dos outros: o contorno quase preto puxando o tom do item, as rampas de cinco tons com a luz de cima e da esquerda, um brilho só, a marca do elemento (5×5, com contorno) dentro do desenho e um pixel de aura do elemento, transparente, abraçando o contorno. Os de antes ficam em 12×12 ampliados, e a diferença é de propósito: o lendário que muda o jogo se vê de longe no baú |
+  | O ícone | pintado, como todo item (28/12/2026): a peça que só ele tem, com a luz na cor da pedra abraçando o contorno e o emblema do elemento no canto de cima, à direita. Com a carta dourada, são os três sinais de longe |
   | O desenho de cada um | sai da lore (`docs/bichinho-lore/itens/unicos.md`): as lentes de vidro de tempestade com a pena do Grifo; a faixa de vidro escuro com o reflexo roxo; a bota de placas da casca com as frestas em brasa e a espora de ferrão; a sandália de madrepérola com a corda azul em V, a concha e a água que sobe; o punho de pedra com a rachadura turquesa; o gorro de copa azul com o pelo do Mamute, a presa de marfim e os pingentes de gelo; o cachecol de musgo dobrado, listrado, com as franjas e as folhinhas; o cordão com as três lascas, a do meio acesa |
   | No sprite de reserva, de 24×24 (`petart._gear_unico`) | o traço dele no lugar do lendário genérico do tipo: a pena subindo da haste, a viseira escura com o olho roxo por trás, as placas e o ferrão no pé, a poça colada no pé, o punho de pedra com a racha, o gorro branco com a faixa azul e os pingentes, o cachecol listrado com a ponta e o broto, a lasca em pé no cordão em V. O desenho passa como o número `petart.unique_shape(chave)` (de `UNIQUE_SHAPE` em diante) pelo `pet._look`; os doze de 17/11/2026 entraram no mesmo caminho (abaixo) |
   | Na cena, em toda espécie | o corpo fica livre, como todo equipamento (desde 01/12/2026, "Deixa o corpo do Taku à vista com qualquer equipamento"): o lendário aparece pelo ícone e pelo momento dele na cena |
   | O momento na cena | as Sandálias da Maré Cheia deixam o rastro `mare_cheia` (`PET_TRAIL_FX`, por `pet.ITEM_TRAILS`): a poça onde ele pisou e a gota que sobe dela e some. Vale para toda espécie, e o rastro comprado no ateliê vem antes. Os outros momentos (a viseira devolvendo o poder, o cachecol brotando na cura, o colar acendendo depois de apanhar) pedem a reprise marcar o golpe de cada regra e estão em "Os problemas conhecidos" |
   **Os doze de 17/11/2026 entraram no mesmo padrão em 02/12/2026** (o dono: "Ajusta o visual dos lendários antigos pra
   ficarem no novo padrão"). Cada um saiu da lore (`unicos.md`, "O desenho dos de 17/11/2026"), com a mesma régua: o
-  ícone em `PET_UNIQ_ART`, o traço em `_gear_unico` e o número em `UNIQUE_LOOKS` (os oito novos primeiro, os doze
+  ícone, o traço em `_gear_unico` e o número em `UNIQUE_LOOKS` (os oito novos primeiro, os doze
   depois, para o número de nenhum mudar quando a lista cresce). As regras que saíram desse trabalho:
   - **Dois do mesmo tipo nunca se parecem**, no ícone (a silhueta) e no corpo (o teste confere os quatro de cada tipo em
     cada corpo). As luvas: o soco de lado com o magma, o punho de frente com a racha, o bracelete de blocos e a luva
@@ -267,10 +291,8 @@ marcada como **proposta**.
     ficar coerente com o novo elemento"). Quem o único é não muda: o corpo, o material e o brilho do material ficam (os
     Punhos de Magma continuam com o magma nas frestas, a bota da carapaça com as frestas em brasa). Testado e descartado:
     trocar o `X`/`Y` da paleta inteira, que pintava o magma de azul e a grama das Sandálias do Vento de vermelho. O que
-    segue a pedra (`g.element`, e não `g.unique.element`): a marca do canto de cima à direita, trocada pelo desenho do
-    elemento novo (`petUniqMark` acha a marca, `PET_GEM_GLYPH` diz de qual único vem cada uma e ela entra alinhada pela
-    direita e pelo alto da antiga, sem pintar por cima do corpo), e a aura (`H`, na cor de `PET_GEM_TINT`), que é o que
-    se lê no celular. O desenho fica em cache por único e por pedra (`petUniqCanvas(chave, pedra)`). No corpo de 24×24, a
+    segue a pedra (`g.element`, e não `g.unique.element`): a joia da peça (o verde puro da folha, trocado por `GEMS`), a aura e o
+    emblema do canto (`marca-<elemento>`), os três no `petitems.js`. O desenho fica em cache por peça e por pedra. No corpo de 24×24, a
     pedra já vinha do `petgear.colors` (a quarta cor, `GEM`): os três pixels de joia do traço seguem a pedra nova.
 - **A forma rara** é uma peça que só ela tem e que se lê de longe. São 12, duas por elemento, no adulto e no veterano: as asas de chama e o
   magma, a nadadeira e a cauda de peixe, a casca e as asas de pétala, as asas de raio e as esferas, o manto e o terceiro olho, as placas
@@ -493,8 +515,9 @@ marcada como **proposta**.
     folhas em cachos) num mapa de peça e de luz, e a luz de cada pixel vem da inclinação dele (de cima, da esquerda e de
     frente). O material dá a textura (o veio, o fio da palha, o tijolo, a pedra), o contorno é seletivo e as rampas têm 6
     tons. O parado é esculpido uma vez (`petRcSprite`, em cache) e o que mexe vai por cima.
-  - **O que fica para depois:** os itens, o baú do equipamento, a chocadeira e o caixote da defesa continuam desenhados em código, em cima
-    de um lugar pintado (os baús dos chefões foram pintados em 26/12/2026). O pixel deles é o dobro do da pintura, e eles não têm a sombra roxa do lugar (**proposta**, espera o dono).
+  - **A pintura** (28/12/2026): os 22 itens, o baú e a chocadeira saíram do escultor e viraram pintura, na grade do lugar e com a sombra
+    roxa dele. O tamanho pela raridade, a silhueta e o traço de ação acima continuam valendo. O que se mexe está em `LIVE`, no `petranch.js`,
+    e sai da própria pintura.
 - **A Feira que cresce** (18/11/2026, o dono: "fazer uma versão mais elaborada da loja da feira pra cada lvl, pra ela
   ir evoluindo visualmente conforme sobe lvl"). Na pintura nova do lugar isso se perdeu, e ele cobrou (25/12/2026): "na feira cada
   lvl dos feirante tinha um visual diferente, menos lvl mais simples, mais lvl mais composto, e tinha animação de construção quando
@@ -601,7 +624,7 @@ marcada como **proposta**.
     viraram um óculos escuro (ficou um vão de 2 px entre eles); o caranguejo sumindo com a transparência em cada parte
     mostrava as pernas por dentro do casco (ele é pintado inteiro à parte e copiado translúcido); a carta deitada como uma
     laje lisa virou um degrau do pedestal (ficou a carta encurtada, com a janela e a caixa do texto).
-  - **O que ele acha fica no caminho** (`PET_TRIP_FINDS`: a cápsula fechada, o chapéu de explorador, as pegadas, o cristal de memória, o ovo selvagem e, nas Ruínas, o pó de forja: o montinho de limalha com as faíscas em cima, como o ícone `po`; desenhados em 12×12 como as comidas): no chão, com o brilho, até ele pegar; ele olha, comemora, a coisa sobe por cima da cabeça e voa até a trouxinha. O cristal e o ovo são a peça da sala deles: o cristal na pedra, o ovo no ninho. O ovo selvagem é creme com as pintas, sem a cor das cartas (ele nasce livre); o servidor não manda o desenho do `petart.egg` dele.
+  - **O que ele acha fica no caminho** (`petTripFindKey`: a cápsula fechada, o chapéu de explorador, as pegadas, o cristal de memória, o ovo selvagem e, nas Ruínas, o pó de forja: o montinho de limalha com as faíscas em cima, como o ícone `po`; no desenho pequeno, como as comidas): no chão, com o brilho, até ele pegar; ele olha, comemora, a coisa sobe por cima da cabeça e voa até a trouxinha. O cristal e o ovo são a peça da sala deles: o cristal na pedra, o ovo no ninho. O ovo selvagem é creme com as pintas, sem a cor das cartas (ele nasce livre); o servidor não manda o desenho do `petart.egg` dele.
   - **O que não deu certo na pintura** (25/12/2026): a trilha pedida em cada sala saía com linhas de régua e capim repetido (a faixa do
     riacho virou a de todas). A ponte pintada numa fenda reta lia como um poço (a fenda ficou estreita atrás e larga na frente, com uma
     parede acesa e a outra na sombra). A figueira nasceu com as raízes soltas do muro (o tronco e o muro foram pintados juntos). Duas
@@ -643,14 +666,13 @@ marcada como **proposta**.
   mais próximo das novas cenas (praça)". Entre três rascunhos (o pilar, o cálice e o nicho de pedra), ele escolheu o pilar:
   "o pilar de pedra ficou melhor, gostei das opções de ir rachando... pode usar ele em tudo, aos poucos vamos fazer
   redesign nas outras cenas". A lore está em `docs/bichinho-lore/itens/primeiro-ovo.md`.
-  - **O desenho** (`petRelic`, `petRelicCv`, `PET_RELIC`): o pilar da pedra dos pilares do portão da Praça (a rampa tirada
-    da pintura, com o mosqueado em cachos de dois), dois degraus, o capitel, o berço de ouro com quatro garras e o Ovo de
-    nácar com a luz coral da Rainha (as cores do peito dela). Na Praça pintada, em meia unidade, para acompanhar o detalhe
-    da pintura; nas cenas de pixel, uma versão menor em unidade inteira (o mesmo desenho, simplificado).
-  - **A vida:** a placa de ouro do fuste enche de luz coral da esquerda (8 gomos na Praça, 5 nas outras; uma vida que
-    resta sempre acende um); a casca racha em 2/3 e em 1/3, e na segunda a luz vaza pela rachadura; o halo encolhe e
-    esmaece com a vida. A mordida (o monstrinho que chega, a do Forte) pisca o Ovo e a placa claros e dobra o halo.
-  - **O desempenho:** o desenho parado sai de uma tela pequena por estado (a placa, a rachadura, a mordida) e é copiado;
+  - **O desenho** (`petRelic`, `petRelicCv`, `PET_RELIC`): uma pintura desde 28/12/2026, a peça `relicario` de
+    `docs/cenas/itens`, igual em todo lugar. O pilar de pedra azulada com musgo, os dois degraus, o berço de ouro e o Ovo de
+    nácar com a luz coral da Rainha. A pedra de areia, a de antes, foi testada e sumia no piso da Praça e no chão do Vulcão.
+  - **A vida:** a janela de ouro do pilar é cheia de luz coral, e a luz desce com as vidas (oito linhas; uma vida que resta sempre
+    acende uma). A casca racha em 2/3 e em 1/3, e na segunda a luz vaza pela rachadura. O halo encolhe e esmaece com a vida. A
+    mordida (o monstrinho que chega, a do Forte) pisca o Ovo e a janela claros e dobra o halo.
+  - **O desempenho:** o desenho parado sai de uma tela pequena por estado (a janela, a rachadura, a mordida) e é copiado;
     só o halo (que respira) e as três faíscas (que piscam uma de cada vez) andam. Com "reduzir movimento", o halo fica parado e as
     faíscas, acesas.
   - Na beira da cena (o Vulcão), o pilar entra inteiro: o meio fica a 8 da borda.
@@ -661,10 +683,8 @@ marcada como **proposta**.
     A regra não mudou (passa quem chega ao fim com alguém de pé), então o Ovo conta o time: as "vidas" são os de pé
     sobre os acordados, a casca racha com as quedas e pisca a cada uma. A linha da cena diz o critério: "N de M de pé ·
     segure X s", e no fim "Passou do nível N, com X de pé no fim!" ou "Não segurou o nível N: o time todo caiu".
-  - **O tamanho (03/12/2026):** o dono achou pequeno ("Olhando na sena achei um pouco pequeno, faz umas versões 20 e 40%
-    maior") e, entre 120% e 140% na cena, escolheu o 140% (`PET_RELIC.zoom`, só na Praça pintada): o Ovo fica quase na
-    altura dos pilares do portão, e o relicário vira o monumento da entrada. Fora do múltiplo inteiro, uma coluna de
-    pixel aqui e ali sai um pouco mais larga; no celular não se vê (o 150% seria exato).
+  - **O tamanho:** o dono achou pequeno ("Olhando na sena achei um pouco pequeno, faz umas versões 20 e 40% maior") e
+    escolheu o 140% (03/12/2026). São 32 unidades de altura, e a pintura tem exatamente os 64 pixels delas: nada estica.
 
 ### Corrupção da Grande Ruptura
 
@@ -998,8 +1018,8 @@ recebe tratamento mais intenso e conserva a silhueta do chefão local na versão
     o teto e a chance do lendário da tabela) em `eggs` e em `chests[].eggs`, com o desenho do ovo de verdade
     (`petchest` guarda os `egg_ids`). A surpresa da tabela continua na chocadeira (a decisão de 03/12): mostra-se o piso,
     nunca o resultado.
-    - **Na abertura** (`petLootFly`), o ovo voa depois de tudo, até do cristal, com o desenho dele (recortado do 24×24,
-      `petCrop`, mais alto que os itens: o pé fica no mesmo lugar e o leque abre 15 px em vez de 12). O ovo lendário tem o
+    - **Na abertura** (`petLootFly`), o ovo voa depois de tudo, até do cristal, com o desenho dele (`petRanch.eggs.sprite`,
+      mais alto que os itens: o pé fica no mesmo lugar e o leque abre 15 px em vez de 12). O ovo lendário tem o
       tratamento do cristal: 0,8 s de suspense, o halo grande, o feixe de ouro e duas estrelas. O de sorteio tem o
       suspense curto e o feixe na cor do piso (o azul do raro na Reunião); o piso comum (o covil) não acende: o brilho não
       promete o que o sorteio não garante. Cada destaque soma o suspense dele na duração (`petLootWait`).
@@ -1021,13 +1041,10 @@ recebe tratamento mais intenso e conserva a silhueta do chefão local na versão
   precisa ser aberto... ter uma chocadeira e usar ela pra abrir, algo parecido mas melhorado do giro de lá, e todos bichos
   precisam nascer dessa forma... mas também precisa de experiência visual"). A lore está em
   `docs/bichinho-lore/itens/chocadeira.md`.
-  - **A figura** (`petHatchCv`, 24×30, o pé em 12, 29): a irmã da máquina de cápsulas. O vidro do globo virou a redoma
-    (a borda clara em cima e à esquerda, a escura do outro lado, o reflexo em degraus e o véu morno por dentro quando a
-    lamparina está acesa), sobre o ninho de palha; embaixo, o armário de madeira com as cantoneiras de latão e a
-    janelinha da lamparina (o fogo aceso com ovo, o ferro apagado sem ovo); do lado, a manivela de latão com o pegador de
-    madeira. Os ovos guardados aparecem dentro, até três, pequenos (6×8, `PET_MINI_EGG`: o alto mais estreito que o pé),
-    nas cores da casca de cada um, lidas do próprio desenho do ovo (`petEggTones`: o contorno, o tom abaixo do meio, o
-    meio, o claro e a pinta mais saturada). O do meio vai na frente dos outros.
+  - **A figura** (`petRanch`, 32×32 unidades, pintada em 28/12/2026): a irmã da máquina de cápsulas. O vidro do globo virou a redoma, sobre o
+    ninho de palha. Embaixo, o armário de madeira com as cantoneiras de latão e a janelinha da lamparina. Os ovos guardados aparecem dentro, até
+    três, nas cores da casca de cada um, lidas do próprio desenho do ovo (`petRanch.eggs.shell`: o contorno, o tom abaixo do meio, o meio, o claro e
+    a pinta mais saturada). O do meio vai na frente dos outros, e a beira do ninho passa na frente do pé deles.
   - **Na cena do rancho:** fixa como o baú, entre o feno e o poço (`PET_HATCH_AT`, 0,745 da largura, pé em 52); o enfeite
     sorteado não nasce no chão dela. Com ovo, a luz da lamparina no chão respira e um dos ovos pende um pixel a cada 5 s
     (parado com "reduzir movimento"). Tocar nela abre a lista (`petHatchery`).
@@ -1038,24 +1055,18 @@ recebe tratamento mais intenso e conserva a silhueta do chefão local na versão
     cartão aceso do lendário (`li.prar-lendario`, a sombra de ouro no desenho) com o chip "Lendário"; o de sorteio diz
     "Raro ou melhor · 3,4% de lendário" (ou "Comum ou melhor · até raro", quando o lendário fica abaixo de 0,1%); o
     selvagem, "Comum".
-  - **O ovo lendário tem casca própria** (`petEggDress`, 11/12/2026), em todo lugar onde o ovo aparece (a lista, a
-    figura da chocadeira, o baú, a ficha e a abertura do nascimento): a casca vira ouro pela luz (cada tom do desenho
-    sobe, na mesma ordem, na rampa `PET_EGG_GOLD.ramp`, do ouro na sombra ao quase branco), o contorno marrom-escuro, a
-    cinta na cintura (a linha de cima branca do lado da luz e dourada clara, a de baixo na sombra do ouro) e a estrela de
-    quatro pontas no alto, à direita; as pintas ficam as do bichinho (o tom bem mais saturado que a casca). Lê como "o
-    ovo de ouro" a um olhar, na cena pequena e em 48 px. Testados: só o contorno e a cinta de ouro numa casca comum (a
-    casca rosa do neutro com uma faixa amarela não se distinguia do ovo comum de longe). O **ovo de sorteio** mostra o
-    piso de forma discreta: a cinta fina de 1 px na cor do piso (`PET_LOOT_GLOW[piso]`, o claro do lado da luz); o piso
-    comum não marca nada. No **ovinho da chocadeira** (6×8, `petMiniEgg`), o lendário leva a casca nos tons do ouro e o
-    contorno escuro, com a cinta clara na linha 6; o de sorteio, a cinta na cor do piso. O lendário vai sempre entre os
-    três à vista.
-  - **A abertura** (`petHatchShow`, a mesma para o ovo da chocadeira, a pipeline e a fusão; o canvas de 64×48 do visor, a
+  - **O ovo lendário tem casca própria** (11/12/2026), em todo lugar onde o ovo aparece (a lista, a chocadeira, o baú, a ficha e a abertura do
+    nascimento): a casca vira ouro pela luz (`GOLD`, no `petranch.js`), com o contorno marrom-escuro e a cinta acesa que dá a volta na barriga. As
+    pintas ficam as do bichinho. Lê como "o ovo de ouro" a um olhar, na cena pequena e em 48 px. Testado: só o contorno e a cinta de ouro numa casca
+    comum (a casca rosa com uma faixa amarela não se distinguia do ovo comum de longe). O **ovo de sorteio** mostra o piso de forma discreta: a
+    cinta fina na cor dele (`PET_LOOT_GLOW[piso]`). O piso comum não marca nada. O lendário vai sempre entre os três à vista.
+  - **A abertura** (`petHatchShow`, a mesma para o ovo da chocadeira, a pipeline e a fusão; o visor de 128×96 pixels da pintura, a
     16 quadros por segundo, para o pixel andar inteiro), nos três tempos dos efeitos:
     - a antecipação: a manivela gira, a lamparina acende e o ovo balança no ninho, enquanto o servidor responde (no mínimo
       0,9 s); depois a redoma sobe e some;
     - o suspense, pela raridade (`PET_HATCH_SUS`: comum e incomum, duas sacudidas em 1,5 a 1,7 s; raro, três em 2,3 s;
       épico, três em 2,9 s; lendário, quatro em 4 s): cada sacudida mais forte, a última com o pulinho; a rachadura cresce
-      em quatro estágios (`PET_HATCH_CRACK`) e, da segunda sacudida em diante, vaza a luz da raridade (`PET_HATCH_RAMP`),
+      em quatro estágios (`PET_HATCH_CRACK`) e, da segunda sacudida em diante, vaza a luz da raridade (`petRarGlow`),
       com o halo em volta; o épico e o lendário soltam os raios da rachadura; o lendário escurece o visor em volta, sobe o
       feixe de ouro com as estrelinhas e para de mexer por meio segundo antes de estourar (o silêncio);
     - o impacto e a dissipação: o clarão branco, depois na cor da raridade, os cacos voando nas cores da casca, ele no
@@ -1064,7 +1075,7 @@ recebe tratamento mais intenso e conserva a silhueta do chefão local na versão
     - O nome vem no fim, embaixo dele ("Dê um nome", com o nome sugerido), no ovo da chocadeira; na pipeline e na fusão, o
       nome vem antes, como já era. Um toque no visor pula para o fim; com "reduzir movimento", vai direto ao fim.
   - **A fusão** ganhou a mesma abertura (antes era só uma frase). Ela não traz o desenho do ovo: a casca sai pintada nas
-    cores dele (`petEggArt`, a elipse do ovo de `petart.egg` com as pintas).
+    cores dele (`petRanch.eggs.shell`).
 - **O troféu da Arena: onde está e com quem** (25/11/2026; o dono: "tem algum identificador visual do local que o campeão
   da arena está atualmente? ... no mapa saber que o campeão está no vulcão e ao ir pro vulcão seria legal saber com quem tá
   o troféu (uma aura ao redor do bichinho talvez?)"). A conta campeã de ontem tem o troféu o dia inteiro, e a defesa do
@@ -1086,15 +1097,14 @@ recebe tratamento mais intenso e conserva a silhueta do chefão local na versão
   número inteiro de vezes.
 - **O Elixir do avesso** (24/11/2026, a sugestão #20; o dono: "Precisa de ícone, sem isso perde total sentido"). O frasco
   redondo de gargalo comprido e rolha, com dois líquidos em redemoinho, um entrando no outro: o laranja quente e o azul
-  frio, em S (`PET_FOODS.elixir`). A ideia é o par que troca de lugar, sem seta nem texto. Testados e descartados: o S de
+  frio, em S. A ideia é o par que troca de lugar, sem seta nem texto. Testados e descartados: o S de
   yin-yang com uma gota de cada cor na outra (em 12×12 a gota vira sujeira), as metades trocadas em quatro quadrantes
   (lê como xadrez ou bandeira), a faixa na diagonal (lê como o sinal de proibido) e as setas em volta do frasco (em 12×12
   viram duas espadas; em 16×16 sairia de outra escala de pixel que o resto da lista). **As duas cores são fixas, nunca as
   do par do bichinho:** o elemento é palavra fora da cena (seção 1, as paletas), e na ficha o par vem escrito ("Raio
   lidera, Sombra em segundo"). Aparece em 48 px (4 vezes, como o equipamento) na linha do boticário e na ficha, no bloco
   "Os dois elementos", e na cena ele toma o frasco inteiro (o `comer` com `sip`, como o guaraná). Na mesma conferência:
-  o remédio forte e o tônico saíam com o desenho do biscoito (o `PET_FOODS` não tinha os dois, e o `petFoodCanvas` cai no
-  biscoito). Agora são os da barraca: o vidro grande e vermelho com a cruz, e o tônico, com silhueta própria (baixo, de
+  o remédio forte e o tônico saíam com o desenho do biscoito. Agora são os da barraca: o vidro grande e vermelho com a cruz, e o tônico, com silhueta própria (baixo, de
   ombro reto, rosa e com bolhas), para os dois frascos do boticário não se confundirem.
   Fica de fora por ora: a barraca do boticário (o nível 6 já leva o açaí, e o balcão não tem vão) e a mochila (`RESOURCES`,
   que ainda é só texto: quando ganhar desenhos, o elixir entra com este).
@@ -1119,7 +1129,7 @@ recebe tratamento mais intenso e conserva a silhueta do chefão local na versão
 
 - **Os três berrantes, um de cada cor, e todos lendários** (o dono, 07/12/2026: "Agora temos 3 berrantes mas os 3 iguais,
   coloca cada um de uma cor pra não confundir facilmente do jeito que tá hoje e coloca eles como lendários"). O chifre é
-  o mesmo (`PET_ITEM_ART`), com as três faíscas do lendário, e cada um troca a paleta e ganha um enfeite que muda a forma,
+  o mesmo, com as três faíscas do lendário, e cada um troca a paleta e ganha um enfeite que muda a forma,
   para ler também sem a cor: o Berrante fica de marfim com o bocal de ouro; o de reforço é de ferro azulado com um aro de
   bronze no meio do chifre; o de comando é carmim com a borla de ouro pendurada embaixo. Na loja, os dois de baixo
   ganharam a linha `prar-lendario` e a pílula "Lendário", como o primeiro, e o título virou "Berrantes". Cada tela usa o
@@ -1134,8 +1144,8 @@ recebe tratamento mais intenso e conserva a silhueta do chefão local na versão
   diagonais de um pixel virou xadrez nos rascunhos: o nó é de uma cor só e cada ponta tem a sua. Mesmo contorno, mesma
   luz e as três faíscas do lendário, como os berrantes. A lore está em `docs/bichinho-lore/lugares/arena.md`.
 - **O bilhete da encomenda** (o dono, 07/12/2026: "Na encomenda do ferreiro, coloque alguma identidade visual"). Ao lado
-  do texto da encomenda, o papel creme de 16×16 com a borda escura e o canto de cima dobrado, a peça riscada a carvão (o
-  desenho do tipo de `PET_GEAR_ART` passado para quatro tons de sépia pela luminância, até a lente e o brilho fixos), a
+  do texto da encomenda, o papel creme com a borda escura e o canto de cima dobrado, a peça riscada a carvão (o
+  peça de bronze do tipo passada para quatro tons de carvão pela luminância, até a lente e o brilho; desde 28/12/2026, pintada), a
   pedra pedida na cor dela (e anotada na margem, porque nem todo desenho tem engaste) e o lacre de cera vermelha no
   canto. Ele muda quando a pessoa troca o tipo ou a pedra (`onchange` do diálogo da feira). Sem material nem raridade: a
   peça ainda não existe.
@@ -1220,10 +1230,11 @@ recebe tratamento mais intenso e conserva a silhueta do chefão local na versão
 - **O destaque enquanto nada pega nele:** o escuro em volta, o facho de luz e a bolha de ouro, que pisca no último segundo e meio.
   Depois, os cinco quadrados vermelhos em cima dele são os acertos que faltam. Pego, os presentes voam.
 - Com "reduzir movimento", ele e a bolha ficam parados.
-- **O baú dele** (`petThiefChestArt`, 30×32; o dono: "não faço a menor ideia se já encontrei e derrotei um ou não, precisa ficar um
-  baú bem diferente dele"): a cara do ladrão virou a arca: o pelo verde, os olhos amarelos, o sorriso torto na fresta, o gorro e a
-  fita vermelha. Fica ao lado do caixote, sempre aceso em ouro, e a etiqueta diz quantos sacos juntou (`×3`). No mapa, o pino do lugar
-  mostra ele antes dos outros baús. Na ficha, o bloco dele vem primeiro, com a borda verde.
+- **O baú dele** (`petThiefChestArt`; o dono: "não faço a menor ideia se já encontrei e derrotei um ou não, precisa ficar um
+  baú bem diferente dele"): a cara do ladrão virou a arca: a tampa é peluda e verde, com os olhos amarelos, os dentes na fresta e o
+  gorro, e a caixa é de madeira, com a fita vermelha. Aberto, a tampa vira a gargalhada dele. Desde 28/12/2026 é pintura
+  (`docs/cenas/itens/ladrao.png`). Fica ao lado do caixote, sempre aceso em ouro, e a etiqueta diz quantos sacos juntou (`×3`).
+  No mapa, o pino do lugar mostra ele antes dos outros baús. Na ficha, o bloco dele vem primeiro, com a borda verde.
 
 ### O presente do primeiro Natal (24/12/2026)
 
@@ -1872,6 +1883,7 @@ recebe tratamento mais intenso e conserva a silhueta do chefão local na versão
 |---|---|
 | Os bichinhos pintados, por espécie, idade, ação e ficha, em folha ou andando | servidor de teste no ar e `uv run -q --with playwright python scripts/qa_bichinho.py "$SCRATCH/qa" folha.png --especies ave --resumo --acoes walk,attack,eat` (saída `.gif` para ver andando) |
 | Tudo o que ele faz na página (os cuidados, os treinos, as atividades, os encontros), atrás de erro | servidor de teste no ar e `uv run -q --with playwright python scripts/qa_vida.py "$SCRATCH/qa"` (`--so par:danca` com uma saída, para ver) |
+| Os itens nas telas em que aparecem, em 390, 320 e 1200 px, atrás do esticado, do que não chegou e do que vaza | servidor de teste no ar e `uv run -q --with playwright python scripts/qa_itens.py "$SCRATCH/qa"` (`--so bau,feira`, `--calmo`) |
 | O sprite de reserva (corpos, fases, poses, silhuetas, sementes, raridades) | `uv run python scripts/bichinho_folha.py "$SCRATCH/folha" --modo corpos` |
 | Os desenhos da página (cenas, salas das expedições, monstros, espécies, chefões, coisas, rancho, comidas, equipamento, ícones, mapas, as barracas de cada nível e a obra) | servidor de teste no ar e `uv run -q --with playwright python scripts/bichinho_vitrine.py "$SCRATCH/qa" --parte todas` (`--parte poderes` e `--parte combos`: cada poder e os 28 combos, um quadro em cada três na folha e andando juntos num GIF a 24 quadros por segundo, com `--fundo escuro` para a noite; `--parte salas`: as 29 salas das expedições, cada uma nas três variantes, sem ele, na largura de `--largura`; `--parte barracas`: as quatro barracas do 1 ao 10 lado a lado (em outra porta que não a 8765, exporte `CARDLINE_QA_PORT`); `--parte obra`: os quadros da obra) |
 | A aba como a pessoa vê (com outra sessão usando a porta 8765: `--port 8770` no servidor de teste e `CARDLINE_QA_PORT=8770` nos scripts) | `uv run -q --with playwright python scripts/qa_shots.py "$SCRATCH/qa" "#/inicio/bichinho"` (o servidor de teste não cria bichinho; para ver a cena com ele, use a cópia `scripts/qa_copia.py`) |
@@ -1960,10 +1972,8 @@ item 8 é o que mais muda a cara do jogo. O que entra na cena com os itens 8 e 9
      também enche o retrato) e aumentado um número inteiro de vezes, até 204 px no celular, 170 px no estreito e 240 px
      no computador, ao lado do hexágono. Os dois quadros do idle trocam no ritmo de respirar dele; com "reduzir
      movimento", fica parado no primeiro.
-   - Os Recursos (a mochila, `petResourcesHtml`, `app.js:1286`) são só texto: cada recurso pede o ícone de 12×12 no
-     estilo das comidas.
-   - A comida aparece pequena na lista (12 px vezes 2 numa caixa de quase 100 px): 3 ou 4 vezes enche a caixa sem
-     quebrar o pixel.
+   - ~~Os Recursos (a mochila, `petResourcesHtml`) são só texto.~~ **Resolvido em 28/12/2026:** cada um tem o desenho que sai do baú.
+   - ~~A comida aparece pequena na lista.~~ **Resolvido em 28/12/2026:** 48 px, com o dobro de detalhe.
    - Os sinais de fonte no meio do pixel: ✦ e ◆ no item único e no conjunto, ★ na raridade e ▲▼ no que a cabeça
      aprendeu. Viram os ícones de pixel de uma cor (`petIcon`).
    - O diário e "O que aconteceu" são uma lista de frases ("passou do nível 1.190…"). O ícone de cada tipo de
@@ -2003,7 +2013,7 @@ item 8 é o que mais muda a cara do jogo. O que entra na cena com os itens 8 e 9
    - **O talento novo e a escolha única:** um "!" no balão em cima dele, que abre a Ficha. Hoje é um link embaixo das
      barras.
    - **As vidas da defesa:** desde 03/12/2026, no relicário do Primeiro Ovo (seção 4, "O relicário do Primeiro Ovo"): a
-     placa enche e a casca racha. A pílula "14 vidas" continua, porque o número exato não se lê no desenho.
+     luz desce na janela e a casca racha. A pílula "14 vidas" continua, porque o número exato não se lê no desenho.
    - **Fica como está:** o relógio, o nome do lugar e os números das forças e da experiência. São leitura rápida, e a
      cena de 108 px de altura não comporta mais nada.
 
@@ -2015,11 +2025,10 @@ item 8 é o que mais muda a cara do jogo. O que entra na cena com os itens 8 e 9
    cinco talentos são o mesmo círculo concêntrico (`PET_SKILL_ICONS`, `app.js:4829`). Fere a regra de silhuetas
    diferentes no mesmo conjunto. Barato.
 12. **A cor da raridade mora em três lugares** com tons diferentes (`petart.GLOWS`, mais escuro; `PET_RARITY_GLOW` e
-   `PET_CAPSULE_GLOW` no `app.js`, iguais entre si). Correção: uma fonte só. (A outra metade deste item, a raridade que
+   `PET_LOOT_GLOW` no `app.js`). Correção: uma fonte só. (A outra metade deste item, a raridade que
    não se lia no corpo, foi resolvida em 19/11/2026: seção 2, "Cada estrela muda o desenho".)
-13. **O equipamento é todo dourado e chapado** (`PET_GEAR_ART`, `app.js:1233`): sem contorno nem volume, as luvas e as
-   botas não se leem, e o lenço parece uma tigela. As comidas (`PET_FOODS`) são o modelo: contorno, luz e cor do
-   material.
+13. ~~**O equipamento é todo dourado e chapado**~~ **Resolvido em 28/12/2026** ("Os itens pintados", no alto): a raridade é a matéria da
+   peça, com volume, luz e uma pedra que diz o elemento.
 14. ~~**Os itens do rancho e algumas coisas são chapados**~~ **Resolvido em 20/11/2026** (seção 4, "O rancho, a casa"): os
    23 itens e as coisas fixas do rancho (a cabana, a casinha, o poço, a caixa de correio, a cerca, a horta e o laguinho)
    ganharam o material, o contorno seletivo, a sombra de contato e o tamanho pela raridade. Falta o resto das coisas de uso
@@ -2202,7 +2211,7 @@ vivo). Conta que chega a zero por divisão leva `Math.max(0, …)` antes de vira
 ### Pendências do ateliê (03/12/2026)
 
 - **O chapéu e a tinta adormecidos no código.** Saíram da loja e do corpo, mas continuam lá: o `paint`, o `hat` e o `hat_colors` do
-  `petart.sprite` e o `_hat`, e o desenho do chapéu de explorador nos achados da expedição (`PET_TRIP_FINDS.explorador`, que não cai
+  `petart.sprite` e o `_hat`, e o desenho do chapéu de explorador nos achados da expedição (`achado-explorador`, que não cai
   mais). Saem junto com quem mexer no `petart.py`.
 - **A fagulha no fundo claro.** A brasa branca do começo some no verde claro do visor (o ícone da loja); na cena, sobre a
   grama e as pedras, lê bem. Correção barata, se incomodar: o contorno de um pixel mais escuro só no ícone.
@@ -2392,8 +2401,7 @@ O dono, sobre os três: "deixa anotado, vamos pegar depois esses pontos". Nenhum
 
 - **O Ouriço da toca não tem desenho.** É o guardião da Trilha da mata (`pet.TRIP_GUARD`): a sala mostra a toca vazia, e a luta
   acontece sem ninguém nela. O guardião de pedra, das Ruínas, e o Caranguejo das pedras, da Ilha, têm corpo.
-- **Os itens do rancho, o baú do equipamento e o caixote da defesa** continuam desenhados em código, a 1 pixel por unidade. Em cima da pintura, que tem 2,
-  o pixel deles aparece maior.
+- ~~Os itens do rancho, o baú do equipamento e o caixote da defesa continuam desenhados em código.~~ Pintados em 28/12/2026.
 - **A capa do site** (`scripts/make_landing.py`, `cardline/web/landing/bosque-noite.webp`) ainda é o Bosque de 18/12/2026, e não o
   pintado que está no jogo.
 
@@ -2403,16 +2411,14 @@ O dono, sobre os três: "deixa anotado, vamos pegar depois esses pontos". Nenhum
   vai. Passa pelo `bichinho-design`.
 - **A peça de ouro do lendário**, uma por corpo: a proposta está em "Os bichinhos vivos", no alto desta bíblia. O dono adiou (28/12/2026: "não, no
   momento temos outras prioridades").
-- **As comidas** (`PET_FOODS`, 12×12) continuam em código, com o pixel maior que o do bichinho que as come. Estão no mesmo grupo dos itens do
-  rancho, acima.
+- ~~As comidas continuam em código, com o pixel maior que o do bichinho que as come.~~ Pintadas em 28/12/2026.
 - **A capa do site** mostra o bichinho pintado em cima do Bosque antigo.
 - **A ferramenta que corta a pintura em ossos** mora no PC do dono, fora do repositório ([o que ela faz](pets-producao.md#a-ferramenta-que-corta)).
 - **O `pyproject.toml`** ainda cita `scripts/bichinho_rig.py`, que saiu. É só um comentário, num arquivo que pede a aprovação do dono.
 
 ### Para depois dos chefões pintados (26/12/2026)
 
-- **Os ícones das relíquias** (`PET_RELIC_ART`) são de 12×12, em código. A relíquia no chão já é pintada, e as duas aparecem na mesma
-  ficha.
+- ~~Os ícones das relíquias são de 12×12, em código.~~ Pintados em 28/12/2026: é o mesmo objeto que o chefão deixa no chão.
 - **O Golem ferido e cansado** tem o núcleo à vista, mas não a pedra rachada das outras quatro poses.
 - **O Ent quase não se mexe andando:** o passo é o mesmo desenho com o tronco inclinado. Um passo de verdade pede outra pintura das
   raízes.

@@ -13,9 +13,12 @@ import numpy as np
 import pytest
 from PIL import Image, ImageDraw
 
-from cardline.pet import ELEMENTS, PLACES, STALLS, TRIP_FIND_ROOMS, TRIP_ROOMS, TRIPS
+from cardline import pet, petarms, petranch, petsessions, petshop
+from cardline.pet import ELEMENTS, PLACES, STALLS, TRIP_FIND_ROOMS, TRIP_ROOMS, TRIPS, WHEEL
 from cardline.petdefense import BOSSES, FORTS, LANES, MONSTERS, REGIONS, SURV_LANES, SURVIVAL, species
+from cardline.petgear import CHEST, KINDS, MATERIALS, RELICS
 from cardline.petshop import TOP
+from cardline.petunique import UNIQUES
 
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "cardline/web"
@@ -448,6 +451,92 @@ def test_every_companion_painting_says_where_it_came_from():
     for paint in [*told["bichos"].values(), *told["raros"].values(), *told["mimos"].values()]:
         assert paint["pedido"] and paint["semente"] and paint["partiu"]
     assert all(b["nome"] and b["quem"] for b in told["bichos"].values()) and len({b["nome"] for b in told["bichos"].values()}) == 63
+
+
+# -- os itens. O dono (28/12/2026): "Nossa próxima prioridade, refactory visual dos itens"
+
+
+def gear_keys():
+    pack = packs()["itens"]
+    return [f"{kind}-{shape}-{made}" for kind, spec in KINDS.items() for shape in range(len(spec["shapes"])) for made in pack["materiais"].values()]
+
+
+def item_art(key, small=False):  # o desenho de um item, como a página o recorta (`petItems`)
+    sheet, i = next((f, f["chaves"].index(key)) for f in packs()["itens"]["folhas"].values() if key in f["chaves"])
+    n = sheet["lados"][small]
+    x, y = i % sheet["colunas"] * n, i // sheet["colunas"] * n + (sheet["y"] if small else 0)
+    return np.array(pack_sheet(sheet["src"]).crop((x, y, x + n, y + n)))
+
+
+def gem(art):  # a pedra: o verde puro da folha, que a página troca pela cor do elemento
+    r, g, b, a = (art[..., i].astype(int) for i in range(4))
+    return (a > 0) & (r == b) & (g > r + 20)
+
+
+def test_every_item_of_the_game_has_its_own_painting():
+    """Item novo no servidor sem desenho quebra aqui. As chaves são as que a página pede (`petItems.look`)."""
+    sheets = packs()["itens"]["folhas"]
+    keys = [key for sheet in sheets.values() for key in sheet["chaves"]]
+    need = {*gear_keys(), *(f"unico-{k}" for k in UNIQUES), *(f"marca-{k}" for k in WHEEL), *(f"reliquia-{k}" for k in RELICS), *(f"arma-{k}" for k in petarms.ARMS), "arma-vazia",
+            *(f"comida-{k}" for k in (*pet.ITEMS, petshop.ELIXIR, petshop.MOLDE, petshop.ESQUECER)), *(f"rancho-{k}" for k in petranch.ITEMS), "rancho-bau", "rancho-maquina",
+            "berrante", "berrante_rancho", *petshop.HORNS, *petsessions.HORN_FORMS, *(f"bau-{n}" for n in (CHEST, *petshop.CHESTS)),
+            *(f"achado-{k}" for k in ("capsula", "cristal", "po", "pedra", "frag", "moeda", "ovo", "explorador", "pegadas")), *(f"caixote-{i}" for i in range(3)), "trouxa", "taca", "medalha", "papel", "ovo",
+            "bau-ladrao", "bau-ladrao-aberto"}
+    assert set(keys) == need and len(keys) == len(need), sorted(set(keys) ^ need)
+    for small in (False, True):
+        arts = {key: item_art(key, small) for key in keys}
+        assert len({art.tobytes() for art in arts.values()}) == len(arts), "dois itens com o mesmo desenho"
+        for key, art in arts.items():
+            assert (art[..., 3] > 0).mean() > .1 or key.startswith("marca-"), f"{key}: quase vazio"
+            assert set(np.unique(art[..., 3])) <= {0, 255}, f"{key}: a beira é de pixel inteiro"
+
+
+def test_the_material_of_the_piece_is_the_one_of_the_rarity():
+    """A página acha o desenho pela cor do meio do material, que vem em cada peça."""
+    pack = packs()["itens"]
+    assert set(pack["materiais"]) == {mid for made in MATERIALS.values() for _, _, mid, _ in made}
+    for rarity, made in MATERIALS.items():
+        assert all(f"elmo-0-{pack['materiais'][mid]}" in pack["folhas"][rarity]["chaves"] for _, _, mid, _ in made), rarity
+
+
+def test_every_piece_shows_its_stone():
+    """A pedra troca de cor com o elemento, até no desenho pequeno. O que não tem pedra não pode ter o verde dela: no único,
+    a pedra trocada muda a marca e a luz em volta, nunca o corpo."""
+    for small, least in ((False, 6), (True, 2)):
+        for key in [*gear_keys(), "achado-capsula", "ovo"]:
+            assert gem(item_art(key, small)).sum() >= least, f"{key}: sem pedra no desenho {'pequeno' if small else 'grande'}"
+        for name, sheet in packs()["itens"]["folhas"].items():
+            if name in ("unicos", "reliquias", "armas", "comidas", "conta", "premios", "rancho", "bilhete", "ladrao"):
+                assert not any(gem(item_art(key, small)).any() for key in sheet["chaves"] if not key.startswith("marca-")), name
+
+
+def corners(spot):  # um ponto da receita: a altura, o lugar, a caixa (os dois cantos) ou uma lista de lugares
+    if isinstance(spot, int):
+        return [(spot, spot)]
+    if isinstance(spot[0], list):
+        return spot
+    return [spot[:2], spot[2:]] if len(spot) == 4 else [spot]
+
+
+def test_what_moves_in_the_ranch_knows_where():
+    """Cada lugar que o `petranch.js` usa está na receita, em cima da pintura dele."""
+    spots, code = packs()["itens"]["pontos"], (WEB / "petranch.js").read_text()
+    live = code.split("const LIVE = {")[1].split("\n  };")[0]
+    for key, body in re.findall(r"\n    (\w+)\(c, put.*?\{(.*?)(?=\n    \w+\(c, put|\Z)", live, re.S):
+        assert key in petranch.ITEMS, key
+        art = item_art(f"rancho-{key}")
+        for name in set(re.findall(r"\bP\.(\w+)", body)) | ({"queda"} if "splash(" in body else set()):
+            assert name in spots.get(key, {}), f"{key}: falta o ponto {name}"
+        for name, spot in spots.get(key, {}).items():
+            assert all(0 <= x <= art.shape[1] and 0 <= y <= art.shape[0] for x, y in corners(spot)), f"{key}: o ponto {name} cai fora"
+
+
+def test_every_item_painting_says_where_it_came_from():
+    """O pedido e a semente de cada desenho, para quem for refazer. Quem saiu de outro diz de qual."""
+    told = json.loads((ROOT / "docs/cenas/itens/pedidos.json").read_text())
+    keys = {key for name, sheet in packs()["itens"]["folhas"].items() for key in sheet["chaves"]}
+    assert set(told["itens"]) == keys and set(told["pecas"]) == set(packs()["itens"]["pecas"]["rects"])
+    assert all(paint.get("de") or (paint["pedido"] and paint["semente"]) for paint in [*told["itens"].values(), *told["pecas"].values()])
 
 
 def test_the_packs_come_from_the_recipes(tmp_path):

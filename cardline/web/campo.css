@@ -317,7 +317,7 @@ details.petmore.petresourcefold > summary { width: 100%; }  /* o `max-content` d
 .petlootcrystal.prar .petlootcrystalimg { filter: none; }
 .pethatchlist li.prar .pethatchegg { filter: none; }
 /* a carta deitada (`petCardRow` e a lista do baú; o dono, 23/12/2026: com o ícone num quadradinho e o texto numa coluna,
-   "ficou muito estreito"): a janela é o alto do cartão, na largura toda, com o desenho em 6 vezes e o nome; embaixo, o
+   "ficou muito estreito"): a janela é o alto do cartão, na largura toda, com o desenho em 2 vezes e o nome; embaixo, o
    que ele faz usa a placa inteira, e o preço ou o botão fica no pé. A janela aqui é mais escura no lendário, para o
    texto branco se ler */
 .petshoplist li.petcardrow, .petshoplist.petchestlist li.petcardrow { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 0; padding: 0 0 10px;
@@ -326,7 +326,7 @@ details.petmore.petresourcefold > summary { width: 100%; }  /* o `max-content` d
 .petcardrow.prar-lendario { --win: #94660f; }
 .petcardtop, .petcardrow > .petchestitem { display: flex; align-items: center; gap: 14px; box-sizing: border-box; width: 100%; min-width: 0; padding: 8px 12px;
   border-bottom: 3px solid var(--ink); background: var(--dither), var(--win); color: #fff; }
-.petcardrow.prar :is(.petcardtop, .petchestitem) .petgearimg { width: 72px; height: 72px; flex: none; background: none; box-shadow: none; }
+.petcardrow.prar :is(.petcardtop, .petchestitem) .petgearimg { width: 96px; height: 96px; flex: none; background: none; box-shadow: none; }
 .petcardrow.prar :is(.petcardtop, .petchestitem) .petoptname { gap: 5px; grid-template-columns: minmax(0, 1fr); grid-auto-flow: row; }
 .petcardrow :is(.petcardtop, .petchestitem) .petoptname > * { grid-column: 1; grid-row: auto; justify-self: start; }
 .petcardrow :is(.petcardtop, .petchestitem) small span { white-space: nowrap; }
@@ -672,7 +672,7 @@ header.top > nav.tabs { display: none !important; }
 .petqueenrelic.none { background: color-mix(in srgb, var(--text) 6%, transparent); }
 .petqueenrelic.prar .petoptname > b { font-family: var(--pixel); font-weight: 400; font-size: 24px; line-height: 1.05; }
 .petqueenrelics { display: flex; flex: none; }
-.petqueenrelics .petlootcrystalimg { width: 24px; height: 24px; filter: brightness(0); opacity: .35; }
+.petqueenrelics .petlootcrystalimg { filter: brightness(0); opacity: .35; }
 .petqueenrelics .petlootcrystalimg:nth-child(2) { margin: -6px 0 6px; }
 .petqueenend .petnightplace { font-family: var(--pixel); font-weight: 400; font-size: 22px; line-height: 1; }
 .petqueenend .petnightlist { gap: 6px; }
@@ -697,7 +697,7 @@ header.top > nav.tabs { display: none !important; }
 .petsk { position: relative; flex: none; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 4px; overflow: visible;
   background: var(--bg); color: var(--ic); box-shadow: 0 0 0 2px #0c1f27, 0 0 0 4px #fffaf0, 0 0 0 6px #0c1f27, 0 9px 0 #0c1f27; cursor: pointer; pointer-events: auto; }
 .petsk .petico { position: relative; width: 27px; height: 27px; }
-.petsk .petgearimg { position: relative; width: 36px; height: 36px; border-radius: 0; background: none; }  /* a arma: o ícone de 12×12 em três vezes, nas cores dela */
+.petsk .petgearimg { position: absolute; left: 50%; top: 50%; margin: -24px 0 0 -24px; border-radius: 0; background: none; }  /* a arma enche o encaixe e, no de 38 px, passa dele por igual */
 .petsk > i { position: absolute; inset: 0; border-radius: 4px; pointer-events: none; }
 .petsk > b { position: absolute; inset: 0; display: grid; place-items: center; font: 30px/1 var(--pixel); color: #fff;
   text-shadow: 0 2px 0 #0c1f27, 2px 0 0 #0c1f27, -2px 0 0 #0c1f27, 0 -2px 0 #0c1f27; }
@@ -728,7 +728,7 @@ header.top > nav.tabs { display: none !important; }
 .petskopt:focus-visible { outline: 3px solid #0c1f27; outline-offset: -5px; }
 .petskopt > span, .petskelixir > span { display: grid; gap: 2px; min-width: 0; }
 .petsktip :is(.petskopt, .petskelixir) b { font: 650 14px/1.15 var(--body); }
-.petskopt .petgearimg, .petskelixir .petgearimg { flex: none; width: 36px; height: 36px; border-radius: 0; background: none; }
+.petskopt .petgearimg, .petskelixir .petgearimg { border-radius: 0; background: none; }
 .petskic { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 4px; background: #14343f; color: var(--ic); }
 .petskic .petico { width: 27px; height: 27px; }
 .petskelixir { display: flex; align-items: center; gap: 8px; }
@@ -834,7 +834,6 @@ dialog.dlg.petxmasdlg { width: min(900px, calc(100vw - 24px)); background: repea
 .petwallet .pethudchip:first-child { color: #fff2d8; }
 .petwallet .pethudchip:first-child .petico { color: #ffbe48; }
 .petwallet .pethudchip:last-child .petico { color: #d4c7e6; }
-.petoval .petchestcount img { width: 19px; height: 19px; image-rendering: pixelated; }
 .petoval .petgoalschip .petico { width: 14px; color: #f2d5a0; }
 .petoval .petgoalschip.all .petico { color: #abe181; }
 .petoval #pet-hud .petrupturehud { justify-self: start; margin-top: 0; background: #492365eb; }

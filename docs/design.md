@@ -163,11 +163,11 @@ está (o dono: "a landing page tá boa, não mexe nela").
   só em uma borda, dá muita cara de sistema feito com IA e não combina com estilo de jogo"; viu três opções na tela de
   comer, A o encaixe de inventário, B a moldura inteira e C a carta cheia, e escolheu a C):
   - **a carta em pé** (`.petfoodtile`, `.petgearslot`, `.petchesttile`, `.petslot`): a janela em cima, com o desenho
-    de 12 px em 4 vezes sobre a cor cheia da raridade (`--win`) e o xadrez de pixel (`--dither`), e a placa de papel
+    de 48 px sobre a cor cheia da raridade (`--win`) e o xadrez de pixel (`--dither`), e a placa de papel
     embaixo, com o nome inteiro em letra pixel. A própria imagem é a janela (largura toda, `object-fit: contain`). O
     comum tem a mesma carta, com a janela de papel. Na comida, a quantidade fica no canto da janela;
   - **a carta deitada** (`petCardRow`; a lista do baú, o ferreiro, os berrantes e os elixires): a janela é o alto do
-    cartão na largura toda, com o desenho em 6 vezes, o nome em branco e a etiqueta escura da raridade. O que o item faz usa
+    cartão na largura toda, com o desenho de 48 px em 2 vezes, o nome em branco e a etiqueta escura da raridade. O que o item faz usa
     a placa inteira embaixo, e o preço ou o botão fica no pé. A primeira versão tinha o ícone num quadradinho e o texto
     numa coluna no meio, e o dono: "ficou muito estreito, não ficou da hora não, mesmo vale lá pro ferreiro";
   - **a linha curta** (`li.prar`, `.petopt.prar`: os bichinhos, as comidas da quitanda, os talentos): a placa com o contorno
@@ -930,8 +930,8 @@ aqui fica a história de cada tela.
   do vale e rolam até o painel (`petRanchOpen`). Sem bichinho ativo, o painel aparece no lugar do ovo (sem o grupo
   Ativo); sem reserva nem pipeline, o ovo do rancho vem antes e o painel só mostra o salão. No perfil de outra pessoa
   continua só o salão (`petHallHtml`), sem ações.
-- **A comida tem desenho** (`PET_FOODS`, 12×12, em 2 vezes): na lista de comer e na loja, à esquerda do nome. É o que
-  faz uma comida ser lembrada. A rara ganha faíscas no desenho (uma, duas ou três) e a palavra "rara", "épica" ou
+- **A comida tem desenho** (`petFoodImg`, pintada): na lista de comer e na loja, à esquerda do nome. É o que
+  faz uma comida ser lembrada. A rara tem a luz do elemento dela no desenho e a palavra "rara", "épica" ou
   "lendária" à direita, numa pílula na cor da raridade (`petRarChip`), junto do gosto.
 - **O equipamento aparece no corpo** (11/11/2026, pedido do dono: "o item que estiver usando precisa refletir
   visualmente"): cada item muda o contorno do bichinho, não só a cor de dois pixels. O gorro e o elmo cobrem o alto da
@@ -1044,7 +1044,7 @@ aqui fica a história de cada tela.
   chão em que quem está lá pisa, e nenhum encosta no outro em 320 px. O cartão do lugar mostra um canto da pintura dele, e o da
   expedição, o canto do destino e o do guardião. O desenho do tempo fica ao lado do nome, nunca em cima.
 - **Os itens do rancho** (12/11/2026, o dono: "o seu rancho pode ter itens (gacha) que você coloca lá pra customizar"):
-  cada um tem o desenho dele (`PET_DECOR_ART`, a partir do pé, com o que mexe: a chama do braseiro, o peixe do aquário,
+  cada um tem o desenho dele (`petRanch.draw`, a partir do pé, com o que mexe: a chama do braseiro, o peixe do aquário,
   a água da fonte, o balanço, a nota da caixa de música, as faíscas do para-raios e da árvore encantada, as estrelas do
   observatório). Na cena do rancho, os postos ficam em lugares fixos (`PET_DECOR_SLOTS`, longe da casa, do poço, da horta
   e do laguinho; as coisas soltas do cenário não ficam em cima), e à toa ele usa o item da atividade (`use`: dorme na
@@ -1080,8 +1080,9 @@ aqui fica a história de cada tela.
   dois, e o rival, a veia; à toa, os rivais se provocam (`PET_PAIRS.provocar`: a cara brava, o pé batendo e a veia) e os
   parceiros se cumprimentam e fazem combo mais vezes. O combo de parceiros põe o nome dos dois na pílula de baixo.
 - **O estilo comprado** (12/11/2026; desde 03/12/2026, o que fica em volta e o rastro): o ateliê da feira lista os baús
-  maiores, "Em volta" (as auras e as asas, `petVeilImg`) e os rastros, cada linha com o ícone no quadradinho de 48 dos itens (`petChestImg`, `petTrailImg`: o próprio rastro, em três
-  marcas) e o botão do preço, **Usar** ou **Tirar** (`ghost`). A tinta e o chapéu saíram (o dono: "nos novos bichinhos isso
+  maiores, "Em volta" (as auras e as asas) e os rastros, cada linha com o desenho e o botão do preço. O baú é a pintura dele
+  (`petChestImg`), e o rastro, três marcas dele (`petTrailImg`). A aura aparece no **próprio bichinho**, num quadrado de 80 px
+  (`petVeilImg`, `.petveilimg`, 28/12/2026): quem compra vê como ela fica nele. O botão diz o preço, **Usar** ou **Tirar** (`ghost`). A tinta e o chapéu saíram (o dono: "nos novos bichinhos isso
   não ficou legal"), e com eles a prévia do bichinho em cada linha. O rastro é desenhado pela página atrás dele
   (`PET_TRAIL_FX`, só com o movimento ligado; o padrão está na bíblia de arte, seção 8).
 - **As formas raras** (12/11/2026): o desenho de cada uma é do `petart` (`_rare`, `_rare_face`), do adulto em diante,
@@ -1120,7 +1121,7 @@ aqui fica a história de cada tela.
   e acompanha o nome no seletor e na lista. O bloco também informa quem veste no `title` e no `aria-label`.
 - **A defesa dos lugares** acontece na própria cena (fora do rancho): as rotas da pintura, que são camadas invisíveis (`routes`, na
   receita de cada lugar; as coisas dele ficam longe delas), a toca, a trilha ou a água de onde os monstrinhos saem, a
-  casa do outro lado (o relicário do Primeiro Ovo, que pisca quando um chega; a placa enche e a casca racha com as vidas), e os bichinhos do time
+  casa do outro lado (o relicário do Primeiro Ovo, que pisca quando um chega; a luz desce na janela do pilar e a casca racha com as vidas), e os bichinhos do time
   parados nos postos, batendo (a pose de ataque e o golpe voando até o alvo, na cor do elemento). Cada monstrinho tem a
   barrinha fina de vida em cima só depois de apanhar. A linha de baixo da cena (`.pethudlow`, a mesma pílula escura do
   topo) diz o nível e as vidas e, no fim da rodada, se passou. A página só reprisa o que o servidor simulou, no tempo

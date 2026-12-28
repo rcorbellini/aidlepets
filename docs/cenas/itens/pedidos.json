@@ -1,0 +1,2007 @@
+{
+ "modelo": "FLUX.2 klein 4B (Apache 2.0), no PC do dono",
+ "passos": 8,
+ "como": "O pedido inteiro é textos[texto].antes + pedido + textos[texto].depois. O que tem `de` saiu de outro desenho.",
+ "referencias": {
+  "estilo-praca": "um pedaço da pintura da Praça, de docs/cenas/praca",
+  "molde-berrante": "o chifre liso, sem cor nem enfeite, desenhado em código",
+  "rascunho": "uma pintura anterior da mesma peça, que não entrou"
+ },
+ "textos": {
+  "equipamento-1": {
+   "antes": "Video game item icon painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, rich warm colours with soft purple-tinted shadows, light from the upper left, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. It was made for a small round forest creature with paws, so its proportions are short, chubby and toy-like. The object is",
+   "depois": "There is exactly one green thing in the picture, the gem, and no other green anywhere. One single object, alone and centred, filling most of the picture, with a little empty space around it. Nobody wears it: no person, no animal, no face, no eyes, no hand. The background is one plain flat pale lavender colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "equipamento-2": {
+   "antes": "Video game item icon painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, rich warm colours with soft purple-tinted shadows, light from the upper left, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. It was made for a small round forest creature with paws, so its proportions are short, chubby and toy-like. The object is",
+   "depois": "There is exactly one green thing in the picture, the gem, and no other green anywhere. One single object, alone and centred, filling most of the picture, with a little empty space around it. Nobody wears it: no person, no animal, no face, no eyes, no hand. The background is one plain flat pale lavender colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "equipamento-3": {
+   "antes": "Video game item icon painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, rich warm colours with soft purple-tinted shadows, light from the upper left, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. It was made for a small round forest creature with paws, so its proportions are short, chubby and toy-like. The object is",
+   "depois": "There is exactly one green thing in the picture, the gem, and no other green anywhere. One single object, alone and centred, filling most of the picture, with a little empty space around it. Nobody wears it: no person, no animal, no face, no eyes, no hand. The background is one plain flat pale peach colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "equipamento-4": {
+   "antes": "Video game item icon painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, rich warm colours with soft purple-tinted shadows, light from the upper left, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. It was made for a small round forest creature with paws, so its proportions are short, chubby and toy-like. The object is",
+   "depois": "There is exactly one green thing in the picture, the gem, and no other green anywhere. One single object, alone and centred, filling most of the picture, with a little empty space around it. Nobody wears it: no person, no animal, no face, no eyes, no hand. The background is one plain flat pale peach colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "equipamento-5": {
+   "antes": "Video game item icon painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, rich warm colours with soft purple-tinted shadows, light from the upper left, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. It was made for a small round forest creature with paws, so its proportions are short, chubby and toy-like. The object is",
+   "depois": "There is exactly one green thing in the picture, the gem, and no other green anywhere. One single object, alone and centred, filling most of the picture, with a little empty space around it. Nobody wears it: no person, no animal, no face, no eyes, no hand. The background is one plain flat pale lavender colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "unicos": {
+   "antes": "",
+   "depois": "no text."
+  },
+  "reliquias": {
+   "antes": "Video game item icon painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, rich warm colours with soft purple-tinted shadows, light from the upper left, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details.",
+   "depois": "colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "armas": {
+   "antes": "Video game item icon painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, rich warm colours with soft purple-tinted shadows, light from the upper left, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details.",
+   "depois": "colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "comidas": {
+   "antes": "",
+   "depois": "no text."
+  },
+  "conta": {
+   "antes": "Video game item icon painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, rich warm colours with soft purple-tinted shadows, light from the upper left, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details.",
+   "depois": "colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "achados": {
+   "antes": "Video game item icon painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, rich warm colours with soft purple-tinted shadows, light from the upper left, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details.",
+   "depois": "colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "premios": {
+   "antes": "Video game item icon painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, rich warm colours with soft purple-tinted shadows, light from the upper left, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. One",
+   "depois": "colour, completely empty: no floor, no cast shadow, no frame, no lines and no text."
+  },
+  "rancho": {
+   "antes": "Video game",
+   "depois": "no cast shadow, no frame, no lines and no text."
+  },
+  "ladrao": {
+   "antes": "",
+   "depois": "no text."
+  },
+  "pecas": {
+   "antes": "Video game",
+   "depois": "no cast shadow, no frame, no lines and no text."
+  },
+  "palcos": {
+   "antes": "Pixel art background for a 16-bit role-playing game, painted in the warm rich style of the reference picture: clean pixel clusters, soft hand-made shapes, deep purple-blue shadows and golden light. The inside of a cosy",
+   "depois": "that fills the lowest quarter of the picture. Seen straight from the front, like a small theatre stage. The whole centre of the picture is dark, calm and completely empty, with nothing standing there. Low contrast, dim evening light, few details, all of them near the left and right edges. No creature, no person, no face, no egg, no machine, no text and no frame."
+  }
+ },
+ "itens": {
+  "elmo-0-couro": {
+   "pedido": "a round beanie cap with a thick folded brim, two short round ear flaps at the sides and one round ball on the very top. All of it is made of thick brown leather, hand-sewn with thick pale stitches, with one small square patch.  It has one single big round emerald-green gem set in the middle of the brim.",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-1"
+  },
+  "elmo-1-couro": {
+   "pedido": "a knight helmet seen from the front, round, with two rounded ear-shaped bumps on top, one dark T-shaped opening and two wide cheek guards. All of it is made of thick brown leather, hand-sewn with thick pale stitches, with one small square patch.  It has one single big round emerald-green gem set on the forehead.",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-1"
+  },
+  "elmo-2-couro": {
+   "pedido": "a short wide royal crown seen from the front. All of it is made of thick brown leather, hand-sewn with thick pale stitches, with one small square patch. It has three short blunt points. It has one single big round emerald-green gem set in the middle of the front.",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-1"
+  },
+  "oculos-0-couro": {
+   "pedido": "a pair of big round goggles seen from the front, with two thick round frames side by side, a short bridge between them and two short side straps, the two lenses are pale sky-blue glass with one white shine. All of it is made of thick brown leather, hand-sewn with thick pale stitches, with one small square patch.  It has one single big round emerald-green gem set in the middle of the bridge.",
+   "semente": 2,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-1"
+  },
+  "oculos-1-couro": {
+   "pedido": "a wide visor seen from the front: one single wide curved band of shiny emerald-green glass with one long white shine, held in a thick frame with one big round cap at each end. All of it is made of thick brown leather, hand-sewn with thick pale stitches, with one small square patch.  The emerald-green part is bright and clear.",
+   "semente": 2,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-1"
+  },
+  "oculos-2-couro": {
+   "pedido": "a monocle for one eye: one big round lens of pale sky-blue glass with one white shine in a very thick round frame, and a loose chain of big round links that falls from the right side of the frame in a long soft S curve down to the bottom; it has no handle. All of it is made of thick brown leather, hand-sewn with thick pale stitches, with one small square patch.  It has one single big round emerald-green gem set on the very top of the frame.",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-1"
+  },
+  "lenco-0-couro": {
+   "pedido": "a neckerchief bandana seen from the front: a wide thick folded band on top, with the two tied ends sticking out at the sides, and one big triangle of cloth pointing down. All of it is made of rough brown cloth, hand-sewn with thick pale stitches along the border, with one small square patch.  It has one single big round emerald-green gem set used as a brooch in the middle of the band.",
+   "semente": 2,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-1"
+  },
+  "lenco-1-couro": {
+   "pedido": "a thick chubby scarf wrapped once in a wide ring, seen from the front, with one long end hanging down on the right side. All of it is made of rough brown cloth, hand-sewn with thick pale stitches along the border, with one small square patch. The hanging end finishes in a short thick fringe. It has one single big round emerald-green gem set used as a pin where the scarf crosses.",
+   "semente": 2,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-1"
+  },
+  "lenco-2-couro": {
+   "pedido": "a short cape seen from the front, with a high collar, closed at the neck and spreading very wide to the bottom like a bell, with a scalloped hem. All of it is made of rough brown cloth, hand-sewn with thick pale stitches along the border, with one small square patch.  It has one single big round emerald-green gem set used as the clasp at the neck.",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-1"
+  },
+  "amuleto-0-couro": {
+   "pedido": "a necklace laid open: a thick string of many big round beads that makes one wide complete letter U from the upper left to the upper right, with one very big drop-shaped emerald-green gem hanging in the middle at the bottom. All of it is made of thick brown leather, hand-sewn with thick pale stitches, with one small square patch. The string is a braided leather cord with a few wooden beads. The emerald-green part is bright and clear.",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-1"
+  },
+  "amuleto-1-couro": {
+   "pedido": "an amulet: one big thick round disc hanging from a short loop of cord. All of it is made of thick brown leather, hand-sewn with thick pale stitches, with one small square patch.  It has one single big round emerald-green gem set in the middle of the disc.",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-1"
+  },
+  "amuleto-2-couro": {
+   "pedido": "a medal: a short wide ribbon with one red stripe and one blue stripe, and below it one thick medal with a scalloped edge like a flower. All of it is made of thick brown leather, hand-sewn with thick pale stitches, with one small square patch.  It has one single big round emerald-green gem set in the middle of the medal.",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-1"
+  },
+  "luvas-0-couro": {
+   "pedido": "one plush paw mitten, shaped like the round paw of a toy bear: a big round shape with three short round bumps on the top instead of fingers, one small round thumb bump on the left, and a wide thick cuff below, standing upright. All of it is made of thick brown leather, hand-sewn with thick pale stitches, with one small square patch.  It has one single big round emerald-green gem set in the middle of the paw.",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-1"
+  },
+  "luvas-1-couro": {
+   "pedido": "one forearm guard, a thick curved plate shaped like a shield: wide at the top and narrow at the bottom, with a raised rim, and two brown leather straps with buckles that stick out at the left and at the right side, seen from the front. All of it is made of thick brown leather, hand-sewn with thick pale stitches, with one small square patch.  It has one single big round emerald-green gem set in the middle of the plate.",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-1"
+  },
+  "luvas-2-couro": {
+   "pedido": "one big armoured closed paw, round and chubby like a boxing glove, without separate fingers, in three-quarter view punching up to the right, with four short thick spikes in a row over the knuckles and a wide thick cuff at the lower left. All of it is made of thick brown leather, hand-sewn with thick pale stitches, with one small square patch.  It has one single big round emerald-green gem set on the back of the fist.",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-1"
+  },
+  "botas-0-couro": {
+   "pedido": "one very short chubby boot with a big round toe and a thick folded top, seen from the side with the toe pointing to the right. All of it is made of thick brown leather, hand-sewn with thick pale stitches, with one small square patch.  It has one single big round emerald-green gem set on the ankle.",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-1"
+  },
+  "botas-1-couro": {
+   "pedido": "one short chubby open sandal with a very thick sole and three wide straps, seen from the side with the toe pointing to the right, empty inside. All of it is made of thick brown leather, hand-sewn with thick pale stitches, with one small square patch.  It has one single big round emerald-green gem set on the middle strap.",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-1"
+  },
+  "botas-2-couro": {
+   "pedido": "one armoured greave: a tall wide shin guard with a round knee plate on top and a big round chubby foot plate below, seen from the side with the toe pointing to the right. All of it is made of thick brown leather, hand-sewn with thick pale stitches, with one small square patch.  It has one single big round emerald-green gem set on the knee plate.",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-1"
+  },
+  "elmo-0-pano": {
+   "de": "elmo-0-couro"
+  },
+  "elmo-1-pano": {
+   "de": "elmo-1-couro"
+  },
+  "elmo-2-pano": {
+   "de": "elmo-2-couro"
+  },
+  "oculos-0-pano": {
+   "de": "oculos-0-couro"
+  },
+  "oculos-1-pano": {
+   "de": "oculos-1-couro"
+  },
+  "oculos-2-pano": {
+   "de": "oculos-2-couro"
+  },
+  "lenco-0-pano": {
+   "de": "lenco-0-couro"
+  },
+  "lenco-1-pano": {
+   "de": "lenco-1-couro"
+  },
+  "lenco-2-pano": {
+   "de": "lenco-2-couro"
+  },
+  "amuleto-0-pano": {
+   "de": "amuleto-0-couro"
+  },
+  "amuleto-1-pano": {
+   "de": "amuleto-1-couro"
+  },
+  "amuleto-2-pano": {
+   "de": "amuleto-2-couro"
+  },
+  "luvas-0-pano": {
+   "de": "luvas-0-couro"
+  },
+  "luvas-1-pano": {
+   "de": "luvas-1-couro"
+  },
+  "luvas-2-pano": {
+   "de": "luvas-2-couro"
+  },
+  "botas-0-pano": {
+   "de": "botas-0-couro"
+  },
+  "botas-1-pano": {
+   "de": "botas-1-couro"
+  },
+  "botas-2-pano": {
+   "de": "botas-2-couro"
+  },
+  "elmo-0-madeira": {
+   "de": "elmo-0-couro"
+  },
+  "elmo-1-madeira": {
+   "de": "elmo-1-couro"
+  },
+  "elmo-2-madeira": {
+   "de": "elmo-2-couro"
+  },
+  "oculos-0-madeira": {
+   "de": "oculos-0-couro"
+  },
+  "oculos-1-madeira": {
+   "de": "oculos-1-couro"
+  },
+  "oculos-2-madeira": {
+   "de": "oculos-2-couro"
+  },
+  "lenco-0-madeira": {
+   "de": "lenco-0-couro"
+  },
+  "lenco-1-madeira": {
+   "de": "lenco-1-couro"
+  },
+  "lenco-2-madeira": {
+   "de": "lenco-2-couro"
+  },
+  "amuleto-0-madeira": {
+   "de": "amuleto-0-couro"
+  },
+  "amuleto-1-madeira": {
+   "de": "amuleto-1-couro"
+  },
+  "amuleto-2-madeira": {
+   "de": "amuleto-2-couro"
+  },
+  "luvas-0-madeira": {
+   "de": "luvas-0-couro"
+  },
+  "luvas-1-madeira": {
+   "de": "luvas-1-couro"
+  },
+  "luvas-2-madeira": {
+   "de": "luvas-2-couro"
+  },
+  "botas-0-madeira": {
+   "de": "botas-0-couro"
+  },
+  "botas-1-madeira": {
+   "de": "botas-1-couro"
+  },
+  "botas-2-madeira": {
+   "de": "botas-2-couro"
+  },
+  "elmo-0-bronze": {
+   "pedido": "a round beanie cap with a thick folded brim, two short round ear flaps at the sides and one round ball on the very top. All of it is made of hammered warm orange-brown bronze, with a rolled rim and a few big round rivets.  It has one single big round emerald-green gem set in the middle of the brim.",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-2"
+  },
+  "elmo-1-bronze": {
+   "pedido": "a knight helmet seen from the front, round, with two rounded ear-shaped bumps on top, one dark T-shaped opening and two wide cheek guards. All of it is made of hammered warm orange-brown bronze, with a rolled rim and a few big round rivets.  It has one single big round emerald-green gem set on the forehead.",
+   "semente": 2,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-2"
+  },
+  "elmo-2-bronze": {
+   "pedido": "a short wide royal crown seen from the front. All of it is made of hammered warm orange-brown bronze, with a rolled rim and a few big round rivets. It has three wide triangular points. It has one single big round emerald-green gem set in the middle of the front.",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-2"
+  },
+  "oculos-0-bronze": {
+   "pedido": "a pair of big round goggles seen from the front, with two thick round frames side by side, a short bridge between them and two short side straps, the two lenses are pale sky-blue glass with one white shine. All of it is made of hammered warm orange-brown bronze, with a rolled rim and a few big round rivets.  It has one single big round emerald-green gem set in the middle of the bridge.",
+   "semente": 2,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-2"
+  },
+  "oculos-1-bronze": {
+   "pedido": "a wide visor seen from the front: one single wide curved band of shiny emerald-green glass with one long white shine, held in a thick frame with one big round cap at each end. All of it is made of hammered warm orange-brown bronze, with a rolled rim and a few big round rivets.  The emerald-green part is bright and clear.",
+   "semente": 2,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-2"
+  },
+  "oculos-2-bronze": {
+   "pedido": "a monocle for one eye: one big round lens of pale sky-blue glass with one white shine in a very thick round frame, and a loose chain of big round links that falls from the right side of the frame in a long soft S curve down to the bottom; it has no handle. All of it is made of hammered warm orange-brown bronze, with a rolled rim and a few big round rivets.  It has one single big round emerald-green gem set on the very top of the frame.",
+   "semente": 2,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-2"
+  },
+  "lenco-0-bronze": {
+   "pedido": "a neckerchief bandana seen from the front: a wide thick folded band on top, with the two tied ends sticking out at the sides, and one big triangle of cloth pointing down. All of it is made of rows of big overlapping hammered orange-brown bronze scales, with a rolled bronze border.  It has one single big round emerald-green gem set used as a brooch in the middle of the band.",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-2"
+  },
+  "lenco-1-bronze": {
+   "pedido": "a thick chubby scarf wrapped once in a wide ring, seen from the front, with one long end hanging down on the right side. All of it is made of rows of big overlapping hammered orange-brown bronze scales, with a rolled bronze border.  It has one single big round emerald-green gem set used as a pin where the scarf crosses.",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-2"
+  },
+  "lenco-2-bronze": {
+   "pedido": "a short cape seen from the front, with a high collar, closed at the neck and spreading very wide to the bottom like a bell, with a scalloped hem. All of it is made of rows of big overlapping hammered orange-brown bronze scales, with a rolled bronze border.  It has one single big round emerald-green gem set used as the clasp at the neck.",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-2"
+  },
+  "amuleto-0-bronze": {
+   "pedido": "a necklace laid open: a thick string of many big round beads that makes one wide complete letter U from the upper left to the upper right, with one very big drop-shaped emerald-green gem hanging in the middle at the bottom. All of it is made of hammered warm orange-brown bronze, with a rolled rim and a few big round rivets.  The emerald-green part is bright and clear.",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-2"
+  },
+  "amuleto-1-bronze": {
+   "pedido": "an amulet: one big thick round disc hanging from a short loop of cord. All of it is made of hammered warm orange-brown bronze, with a rolled rim and a few big round rivets.  It has one single big round emerald-green gem set in the middle of the disc.",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-2"
+  },
+  "amuleto-2-bronze": {
+   "pedido": "a medal: a short wide ribbon with one red stripe and one blue stripe, and below it one thick medal with a scalloped edge like a flower. All of it is made of hammered warm orange-brown bronze, with a rolled rim and a few big round rivets.  It has one single big round emerald-green gem set in the middle of the medal.",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-2"
+  },
+  "luvas-0-bronze": {
+   "pedido": "one plush paw mitten, shaped like the round paw of a toy bear: a big round shape with three short round bumps on the top instead of fingers, one small round thumb bump on the left, and a wide thick cuff below, standing upright. All of it is made of hammered warm orange-brown bronze, with a rolled rim and a few big round rivets.  It has one single big round emerald-green gem set in the middle of the paw.",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-2"
+  },
+  "luvas-1-bronze": {
+   "pedido": "one forearm guard, a thick curved plate shaped like a shield: wide at the top and narrow at the bottom, with a raised rim, and two brown leather straps with buckles that stick out at the left and at the right side, seen from the front. All of it is made of hammered warm orange-brown bronze, with a rolled rim and a few big round rivets.  It has one single big round emerald-green gem set in the middle of the plate.",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-2"
+  },
+  "luvas-2-bronze": {
+   "pedido": "one big armoured closed paw, round and chubby like a boxing glove, without separate fingers, in three-quarter view punching up to the right, with four short thick spikes in a row over the knuckles and a wide thick cuff at the lower left. All of it is made of hammered warm orange-brown bronze, with a rolled rim and a few big round rivets.  It has one single big round emerald-green gem set on the back of the fist.",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-2"
+  },
+  "botas-0-bronze": {
+   "pedido": "one very short chubby boot with a big round toe and a thick folded top, seen from the side with the toe pointing to the right. All of it is made of hammered warm orange-brown bronze, with a rolled rim and a few big round rivets.  It has one single big round emerald-green gem set on the ankle.",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-2"
+  },
+  "botas-1-bronze": {
+   "pedido": "one short chubby open sandal with a very thick sole and three wide straps, seen from the side with the toe pointing to the right, empty inside. All of it is made of hammered warm orange-brown bronze, with a rolled rim and a few big round rivets.  It has one single big round emerald-green gem set on the middle strap.",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-2"
+  },
+  "botas-2-bronze": {
+   "pedido": "one armoured greave: a tall wide shin guard with a round knee plate on top and a big round chubby foot plate below, seen from the side with the toe pointing to the right. All of it is made of hammered warm orange-brown bronze, with a rolled rim and a few big round rivets.  It has one single big round emerald-green gem set on the knee plate.",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-2"
+  },
+  "elmo-0-cobre": {
+   "de": "elmo-0-bronze"
+  },
+  "elmo-1-cobre": {
+   "de": "elmo-1-bronze"
+  },
+  "elmo-2-cobre": {
+   "de": "elmo-2-bronze"
+  },
+  "oculos-0-cobre": {
+   "de": "oculos-0-bronze"
+  },
+  "oculos-1-cobre": {
+   "de": "oculos-1-bronze"
+  },
+  "oculos-2-cobre": {
+   "de": "oculos-2-bronze"
+  },
+  "lenco-0-cobre": {
+   "de": "lenco-0-bronze"
+  },
+  "lenco-1-cobre": {
+   "de": "lenco-1-bronze"
+  },
+  "lenco-2-cobre": {
+   "de": "lenco-2-bronze"
+  },
+  "amuleto-0-cobre": {
+   "de": "amuleto-0-bronze"
+  },
+  "amuleto-1-cobre": {
+   "de": "amuleto-1-bronze"
+  },
+  "amuleto-2-cobre": {
+   "de": "amuleto-2-bronze"
+  },
+  "luvas-0-cobre": {
+   "de": "luvas-0-bronze"
+  },
+  "luvas-1-cobre": {
+   "de": "luvas-1-bronze"
+  },
+  "luvas-2-cobre": {
+   "de": "luvas-2-bronze"
+  },
+  "botas-0-cobre": {
+   "de": "botas-0-bronze"
+  },
+  "botas-1-cobre": {
+   "de": "botas-1-bronze"
+  },
+  "botas-2-cobre": {
+   "de": "botas-2-bronze"
+  },
+  "elmo-0-prata": {
+   "pedido": "a round beanie cap with a thick folded brim, two short round ear flaps at the sides and one round ball on the very top. All of it is made of polished pale silver, with clean bevelled edges and one engraved line.  It has one single big round emerald-green gem set in the middle of the brim.",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-3"
+  },
+  "elmo-1-prata": {
+   "pedido": "a knight helmet seen from the front, round, with two rounded ear-shaped bumps on top, one dark T-shaped opening and two wide cheek guards. All of it is made of polished pale silver, with clean bevelled edges and one engraved line.  It has one single big round emerald-green gem set on the forehead.",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-3"
+  },
+  "elmo-2-prata": {
+   "pedido": "a short wide royal crown seen from the front. All of it is made of polished pale silver, with clean bevelled edges and one engraved line. It has five slim points ending in little silver balls. It has one single big round emerald-green gem set in the middle of the front.",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-3"
+  },
+  "oculos-0-prata": {
+   "pedido": "a pair of big round goggles seen from the front, with two thick round frames side by side, a short bridge between them and two short side straps, the two lenses are pale sky-blue glass with one white shine. All of it is made of polished pale silver, with clean bevelled edges and one engraved line.  It has one single big round emerald-green gem set in the middle of the bridge.",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-3"
+  },
+  "oculos-1-prata": {
+   "pedido": "a wide visor seen from the front: one single wide curved band of shiny emerald-green glass with one long white shine, held in a thick frame with one big round cap at each end. All of it is made of polished pale silver, with clean bevelled edges and one engraved line.  The emerald-green part is bright and clear.",
+   "semente": 2,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-3"
+  },
+  "oculos-2-prata": {
+   "pedido": "a monocle for one eye: one big round lens of pale sky-blue glass with one white shine in a very thick round frame, and a loose chain of big round links that falls from the right side of the frame in a long soft S curve down to the bottom; it has no handle. All of it is made of polished pale silver, with clean bevelled edges and one engraved line.  It has one single big round emerald-green gem set on the very top of the frame.",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-3"
+  },
+  "lenco-0-prata": {
+   "pedido": "a neckerchief bandana seen from the front: a wide thick folded band on top, with the two tied ends sticking out at the sides, and one big triangle of cloth pointing down. All of it is made of soft pale silver cloth like moonlight, in wide clean folds, with a polished silver border.  It has one single big round emerald-green gem set used as a brooch in the middle of the band.",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-3"
+  },
+  "lenco-1-prata": {
+   "pedido": "a thick chubby scarf wrapped once in a wide ring, seen from the front, with one long end hanging down on the right side. All of it is made of soft pale silver cloth like moonlight, in wide clean folds, with a polished silver border.  It has one single big round emerald-green gem set used as a pin where the scarf crosses.",
+   "semente": 2,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-3"
+  },
+  "lenco-2-prata": {
+   "pedido": "a short cape seen from the front, with a high collar, closed at the neck and spreading very wide to the bottom like a bell, with a scalloped hem. All of it is made of soft pale silver cloth like moonlight, in wide clean folds, with a polished silver border.  It has one single big round emerald-green gem set used as the clasp at the neck.",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-3"
+  },
+  "amuleto-0-prata": {
+   "pedido": "a necklace laid open: a thick string of many big round beads that makes one wide complete letter U from the upper left to the upper right, with one very big drop-shaped emerald-green gem hanging in the middle at the bottom. All of it is made of polished pale silver, with clean bevelled edges and one engraved line.  The emerald-green part is bright and clear.",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-3"
+  },
+  "amuleto-1-prata": {
+   "pedido": "an amulet: one big thick round disc hanging from a short loop of cord. All of it is made of polished pale silver, with clean bevelled edges and one engraved line.  It has one single big round emerald-green gem set in the middle of the disc.",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-3"
+  },
+  "amuleto-2-prata": {
+   "pedido": "a medal: a short wide ribbon with one red stripe and one blue stripe, and below it one thick medal with a scalloped edge like a flower. All of it is made of polished pale silver, with clean bevelled edges and one engraved line.  It has one single big round emerald-green gem set in the middle of the medal.",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-3"
+  },
+  "luvas-0-prata": {
+   "pedido": "one plush paw mitten, shaped like the round paw of a toy bear: a big round shape with three short round bumps on the top instead of fingers, one small round thumb bump on the left, and a wide thick cuff below, standing upright. All of it is made of polished pale silver, with clean bevelled edges and one engraved line.  It has one single big round emerald-green gem set in the middle of the paw.",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-3"
+  },
+  "luvas-1-prata": {
+   "pedido": "one forearm guard, a thick curved plate shaped like a shield: wide at the top and narrow at the bottom, with a raised rim, and two brown leather straps with buckles that stick out at the left and at the right side, seen from the front. All of it is made of polished pale silver, with clean bevelled edges and one engraved line.  It has one single big round emerald-green gem set in the middle of the plate.",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-3"
+  },
+  "luvas-2-prata": {
+   "pedido": "one big armoured closed paw, round and chubby like a boxing glove, without separate fingers, in three-quarter view punching up to the right, with four short thick spikes in a row over the knuckles and a wide thick cuff at the lower left. All of it is made of polished pale silver, with clean bevelled edges and one engraved line.  It has one single big round emerald-green gem set on the back of the fist.",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-3"
+  },
+  "botas-0-prata": {
+   "pedido": "one very short chubby boot with a big round toe and a thick folded top, seen from the side with the toe pointing to the right. All of it is made of polished pale silver, with clean bevelled edges and one engraved line.  It has one single big round emerald-green gem set on the ankle.",
+   "semente": 2,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-3"
+  },
+  "botas-1-prata": {
+   "pedido": "one short chubby open sandal with a very thick sole and three wide straps, seen from the side with the toe pointing to the right, empty inside. All of it is made of polished pale silver, with clean bevelled edges and one engraved line.  It has one single big round emerald-green gem set on the middle strap.",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-3"
+  },
+  "botas-2-prata": {
+   "pedido": "one armoured greave: a tall wide shin guard with a round knee plate on top and a big round chubby foot plate below, seen from the side with the toe pointing to the right. All of it is made of polished pale silver, with clean bevelled edges and one engraved line.  It has one single big round emerald-green gem set on the knee plate.",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-3"
+  },
+  "elmo-0-aco": {
+   "de": "elmo-0-prata"
+  },
+  "elmo-1-aco": {
+   "de": "elmo-1-prata"
+  },
+  "elmo-2-aco": {
+   "de": "elmo-2-prata"
+  },
+  "oculos-0-aco": {
+   "de": "oculos-0-prata"
+  },
+  "oculos-1-aco": {
+   "de": "oculos-1-prata"
+  },
+  "oculos-2-aco": {
+   "de": "oculos-2-prata"
+  },
+  "lenco-0-aco": {
+   "de": "lenco-0-prata"
+  },
+  "lenco-1-aco": {
+   "de": "lenco-1-prata"
+  },
+  "lenco-2-aco": {
+   "de": "lenco-2-prata"
+  },
+  "amuleto-0-aco": {
+   "de": "amuleto-0-prata"
+  },
+  "amuleto-1-aco": {
+   "de": "amuleto-1-prata"
+  },
+  "amuleto-2-aco": {
+   "de": "amuleto-2-prata"
+  },
+  "luvas-0-aco": {
+   "de": "luvas-0-prata"
+  },
+  "luvas-1-aco": {
+   "de": "luvas-1-prata"
+  },
+  "luvas-2-aco": {
+   "de": "luvas-2-prata"
+  },
+  "botas-0-aco": {
+   "de": "botas-0-prata"
+  },
+  "botas-1-aco": {
+   "de": "botas-1-prata"
+  },
+  "botas-2-aco": {
+   "de": "botas-2-prata"
+  },
+  "elmo-0-cristal": {
+   "pedido": "a round beanie cap with a thick folded brim, two short round ear flaps at the sides and one round ball on the very top. All of it is made of clear periwinkle-blue crystal with wide facets, bright white edges and a soft inner glow. The ball on top is a cluster of three short pointed crystals. It has one single big round emerald-green gem set in the middle of the brim.",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-4"
+  },
+  "elmo-1-cristal": {
+   "pedido": "a knight helmet seen from the front, round, with two rounded ear-shaped bumps on top, one dark T-shaped opening and two wide cheek guards. All of it is made of clear periwinkle-blue crystal with wide facets, bright white edges and a soft inner glow. The two ears are tall pointed crystals. It has one single big round emerald-green gem set on the forehead.",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-4"
+  },
+  "elmo-2-cristal": {
+   "pedido": "a short wide royal crown seen from the front. All of it is made of clear periwinkle-blue crystal with wide facets, bright white edges and a soft inner glow. Its points are tall pointed crystal shards of different heights, growing out of a thin silver band. It has one single big round emerald-green gem set in the middle of the front.",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-4"
+  },
+  "oculos-0-cristal": {
+   "pedido": "a pair of big round goggles seen from the front, with two thick round frames side by side, a short bridge between them and two short side straps, the two lenses are pale sky-blue glass with one white shine. All of it is made of clear periwinkle-blue crystal with wide facets, bright white edges and a soft inner glow. The frames are faceted, with one small pointed crystal on each outer corner. It has one single big round emerald-green gem set in the middle of the bridge.",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-4"
+  },
+  "oculos-1-cristal": {
+   "pedido": "a wide visor seen from the front: one single wide curved band of shiny emerald-green glass with one long white shine, held in a thick frame with one big round cap at each end. All of it is made of clear periwinkle-blue crystal with wide facets, bright white edges and a soft inner glow. Pointed crystal shards grow from the two ends like small wings. The emerald-green part is bright and clear.",
+   "semente": 2,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-4"
+  },
+  "oculos-2-cristal": {
+   "pedido": "a monocle for one eye: one big round lens of pale sky-blue glass with one white shine in a very thick round frame, and a loose chain of big round links that falls from the right side of the frame in a long soft S curve down to the bottom; it has no handle. All of it is made of clear periwinkle-blue crystal with wide facets, bright white edges and a soft inner glow. The frame is an octagon of facets. It has one single big round emerald-green gem set on the very top of the frame.",
+   "semente": 2,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-4"
+  },
+  "lenco-0-cristal": {
+   "pedido": "a neckerchief bandana seen from the front: a wide thick folded band on top, with the two tied ends sticking out at the sides, and one big triangle of cloth pointing down. All of it is made of rows of big overlapping periwinkle-blue crystal scales, with bright white edges and a soft inner glow. A fringe of small hanging crystal drops borders the triangle. It has one single big round emerald-green gem set used as a brooch in the middle of the band.",
+   "semente": 2,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-4"
+  },
+  "lenco-1-cristal": {
+   "pedido": "a thick chubby scarf wrapped once in a wide ring, seen from the front, with one long end hanging down on the right side. All of it is made of rows of big overlapping periwinkle-blue crystal scales, with bright white edges and a soft inner glow. The hanging end finishes in a fringe of pointed crystals. It has one single big round emerald-green gem set used as a pin where the scarf crosses.",
+   "semente": 2,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-4"
+  },
+  "lenco-2-cristal": {
+   "pedido": "a short cape seen from the front, with a high collar, closed at the neck and spreading very wide to the bottom like a bell, with a scalloped hem. All of it is made of rows of big overlapping periwinkle-blue crystal scales, with bright white edges and a soft inner glow. The collar is made of tall pointed crystals and the hem ends in crystal points. It has one single big round emerald-green gem set used as the clasp at the neck.",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-4"
+  },
+  "amuleto-0-cristal": {
+   "pedido": "a necklace laid open: a thick string of many big round beads that makes one wide complete letter U from the upper left to the upper right, with one very big drop-shaped emerald-green gem hanging in the middle at the bottom. All of it is made of clear periwinkle-blue crystal with wide facets, bright white edges and a soft inner glow. One pointed crystal stands on each side of the gem. The emerald-green part is bright and clear.",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-4"
+  },
+  "amuleto-1-cristal": {
+   "pedido": "an amulet: one big thick round disc hanging from a short loop of cord. All of it is made of clear periwinkle-blue crystal with wide facets, bright white edges and a soft inner glow. The disc is a star of six short pointed crystals. It has one single big round emerald-green gem set in the middle of the disc.",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-4"
+  },
+  "amuleto-2-cristal": {
+   "pedido": "a medal: a short wide ribbon with one red stripe and one blue stripe, and below it one thick medal with a scalloped edge like a flower. All of it is made of clear periwinkle-blue crystal with wide facets, bright white edges and a soft inner glow. The medal is a five-pointed star of crystal. It has one single big round emerald-green gem set in the middle of the medal.",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-4"
+  },
+  "luvas-0-cristal": {
+   "pedido": "one plush paw mitten, shaped like the round paw of a toy bear: a big round shape with three short round bumps on the top instead of fingers, one small round thumb bump on the left, and a wide thick cuff below, standing upright. All of it is made of clear periwinkle-blue crystal with wide facets, bright white edges and a soft inner glow. Each bump ends in one short pointed crystal claw. It has one single big round emerald-green gem set in the middle of the paw.",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-4"
+  },
+  "luvas-1-cristal": {
+   "pedido": "one forearm guard, a thick curved plate shaped like a shield: wide at the top and narrow at the bottom, with a raised rim, and two brown leather straps with buckles that stick out at the left and at the right side, seen from the front. All of it is made of clear periwinkle-blue crystal with wide facets, bright white edges and a soft inner glow. Three pointed crystals grow from its upper edge. It has one single big round emerald-green gem set in the middle of the plate.",
+   "semente": 2,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-4"
+  },
+  "luvas-2-cristal": {
+   "pedido": "one big armoured closed paw, round and chubby like a boxing glove, without separate fingers, in three-quarter view punching up to the right, with four short thick spikes in a row over the knuckles and a wide thick cuff at the lower left. All of it is made of clear periwinkle-blue crystal with wide facets, bright white edges and a soft inner glow. The three spikes are tall pointed crystals. It has one single big round emerald-green gem set on the back of the fist.",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-4"
+  },
+  "botas-0-cristal": {
+   "pedido": "one very short chubby boot with a big round toe and a thick folded top, seen from the side with the toe pointing to the right. All of it is made of clear periwinkle-blue crystal with wide facets, bright white edges and a soft inner glow. A cluster of three pointed crystals grows from the heel. It has one single big round emerald-green gem set on the ankle.",
+   "semente": 2,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-4"
+  },
+  "botas-1-cristal": {
+   "pedido": "one short chubby open sandal with a very thick sole and three wide straps, seen from the side with the toe pointing to the right, empty inside. All of it is made of clear periwinkle-blue crystal with wide facets, bright white edges and a soft inner glow. The thick sole is one block of faceted crystal. It has one single big round emerald-green gem set on the middle strap.",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-4"
+  },
+  "botas-2-cristal": {
+   "pedido": "one armoured greave: a tall wide shin guard with a round knee plate on top and a big round chubby foot plate below, seen from the side with the toe pointing to the right. All of it is made of clear periwinkle-blue crystal with wide facets, bright white edges and a soft inner glow. Two pointed crystals grow up from the knee plate. It has one single big round emerald-green gem set on the knee plate.",
+   "semente": 2,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-4"
+  },
+  "elmo-0-ametista": {
+   "de": "elmo-0-cristal"
+  },
+  "elmo-1-ametista": {
+   "de": "elmo-1-cristal"
+  },
+  "elmo-2-ametista": {
+   "de": "elmo-2-cristal"
+  },
+  "oculos-0-ametista": {
+   "de": "oculos-0-cristal"
+  },
+  "oculos-1-ametista": {
+   "de": "oculos-1-cristal"
+  },
+  "oculos-2-ametista": {
+   "de": "oculos-2-cristal"
+  },
+  "lenco-0-ametista": {
+   "de": "lenco-0-cristal"
+  },
+  "lenco-1-ametista": {
+   "de": "lenco-1-cristal"
+  },
+  "lenco-2-ametista": {
+   "de": "lenco-2-cristal"
+  },
+  "amuleto-0-ametista": {
+   "de": "amuleto-0-cristal"
+  },
+  "amuleto-1-ametista": {
+   "de": "amuleto-1-cristal"
+  },
+  "amuleto-2-ametista": {
+   "de": "amuleto-2-cristal"
+  },
+  "luvas-0-ametista": {
+   "de": "luvas-0-cristal"
+  },
+  "luvas-1-ametista": {
+   "de": "luvas-1-cristal"
+  },
+  "luvas-2-ametista": {
+   "de": "luvas-2-cristal"
+  },
+  "botas-0-ametista": {
+   "de": "botas-0-cristal"
+  },
+  "botas-1-ametista": {
+   "de": "botas-1-cristal"
+  },
+  "botas-2-ametista": {
+   "de": "botas-2-cristal"
+  },
+  "elmo-0-ouro": {
+   "pedido": "a round beanie cap with a thick folded brim, two short round ear flaps at the sides and one round ball on the very top. All of it is made of rich yellow gold, ornate, with warm bright highlights. The ball on top is a little golden sun. It has one single big round emerald-green gem set in the middle of the brim.",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-5"
+  },
+  "elmo-1-ouro": {
+   "pedido": "a knight helmet seen from the front, round, with two rounded ear-shaped bumps on top, one dark T-shaped opening and two wide cheek guards. All of it is made of rich yellow gold, ornate, with warm bright highlights. A golden crest shaped like a rising sun stands between the two ears. It has one single big round emerald-green gem set on the forehead.",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-5"
+  },
+  "elmo-2-ouro": {
+   "pedido": "a short wide royal crown seen from the front. All of it is made of rich yellow gold, ornate, with warm bright highlights. It has five tall curved points like flames, with a little golden arch above them. It has one single big round emerald-green gem set in the middle of the front.",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-5"
+  },
+  "oculos-0-ouro": {
+   "pedido": "a pair of big round goggles seen from the front, with two thick round frames side by side, a short bridge between them and two short side straps, the two lenses are pale sky-blue glass with one white shine. All of it is made of rich yellow gold, ornate, with warm bright highlights. Each outer corner has one small golden leaf. It has one single big round emerald-green gem set in the middle of the bridge.",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-5"
+  },
+  "oculos-1-ouro": {
+   "pedido": "a wide visor seen from the front: one single wide curved band of shiny emerald-green glass with one long white shine, held in a thick frame with one big round cap at each end. All of it is made of rich yellow gold, ornate, with warm bright highlights. A small golden sun sits in the middle of the upper frame. The emerald-green part is bright and clear.",
+   "semente": 2,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-5"
+  },
+  "oculos-2-ouro": {
+   "pedido": "a monocle for one eye: one big round lens of pale sky-blue glass with one white shine in a very thick round frame, and a loose chain of big round links that falls from the right side of the frame in a long soft S curve down to the bottom; it has no handle. All of it is made of rich yellow gold, ornate, with warm bright highlights. Small golden sun rays go around the frame. It has one single big round emerald-green gem set on the very top of the frame.",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-5"
+  },
+  "lenco-0-ouro": {
+   "pedido": "a neckerchief bandana seen from the front: a wide thick folded band on top, with the two tied ends sticking out at the sides, and one big triangle of cloth pointing down. All of it is made of heavy golden cloth in wide clean folds, with an ornate bright gold border. A golden tassel hangs from the tip of the triangle. It has one single big round emerald-green gem set used as a brooch in the middle of the band.",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-5"
+  },
+  "lenco-1-ouro": {
+   "pedido": "a thick chubby scarf wrapped once in a wide ring, seen from the front, with one long end hanging down on the right side. All of it is made of heavy golden cloth in wide clean folds, with an ornate bright gold border. The hanging end finishes in three golden tassels. It has one single big round emerald-green gem set used as a pin where the scarf crosses.",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-5"
+  },
+  "lenco-2-ouro": {
+   "pedido": "a short cape seen from the front, with a high collar, closed at the neck and spreading very wide to the bottom like a bell, with a scalloped hem. All of it is made of heavy golden cloth in wide clean folds, with an ornate bright gold border. The collar is tall and ornate and the hem ends in golden sun rays. It has one single big round emerald-green gem set used as the clasp at the neck.",
+   "semente": 2,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-5"
+  },
+  "amuleto-0-ouro": {
+   "pedido": "a necklace laid open: a thick string of many big round beads that makes one wide complete letter U from the upper left to the upper right, with one very big drop-shaped emerald-green gem hanging in the middle at the bottom. All of it is made of rich yellow gold, ornate, with warm bright highlights. A little golden sun holds the gem. The emerald-green part is bright and clear.",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-5"
+  },
+  "amuleto-1-ouro": {
+   "pedido": "an amulet: one big thick round disc hanging from a short loop of cord. All of it is made of rich yellow gold, ornate, with warm bright highlights. The disc is a golden sun with short thick rays. It has one single big round emerald-green gem set in the middle of the disc.",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-5"
+  },
+  "amuleto-2-ouro": {
+   "pedido": "a medal: a short wide ribbon with one red stripe and one blue stripe, and below it one thick medal with a scalloped edge like a flower. All of it is made of rich yellow gold, ornate, with warm bright highlights. Two little golden wings open at the sides of the medal. It has one single big round emerald-green gem set in the middle of the medal.",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-5"
+  },
+  "luvas-0-ouro": {
+   "pedido": "one plush paw mitten, shaped like the round paw of a toy bear: a big round shape with three short round bumps on the top instead of fingers, one small round thumb bump on the left, and a wide thick cuff below, standing upright. All of it is made of rich yellow gold, ornate, with warm bright highlights. The cuff is wide and flared like a little sun. It has one single big round emerald-green gem set in the middle of the paw.",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-5"
+  },
+  "luvas-1-ouro": {
+   "pedido": "one forearm guard, a thick curved plate shaped like a shield: wide at the top and narrow at the bottom, with a raised rim, and two brown leather straps with buckles that stick out at the left and at the right side, seen from the front. All of it is made of rich yellow gold, ornate, with warm bright highlights. A little golden wing opens on each side of the upper edge. It has one single big round emerald-green gem set in the middle of the plate.",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-5"
+  },
+  "luvas-2-ouro": {
+   "pedido": "one big armoured closed paw, round and chubby like a boxing glove, without separate fingers, in three-quarter view punching up to the right, with four short thick spikes in a row over the knuckles and a wide thick cuff at the lower left. All of it is made of rich yellow gold, ornate, with warm bright highlights. The three spikes are curved golden claws. It has one single big round emerald-green gem set on the back of the fist.",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-5"
+  },
+  "botas-0-ouro": {
+   "pedido": "one very short chubby boot with a big round toe and a thick folded top, seen from the side with the toe pointing to the right. All of it is made of rich yellow gold, ornate, with warm bright highlights. One little golden wing opens at the heel. It has one single big round emerald-green gem set on the ankle.",
+   "semente": 2,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-5"
+  },
+  "botas-1-ouro": {
+   "pedido": "one short chubby open sandal with a very thick sole and three wide straps, seen from the side with the toe pointing to the right, empty inside. All of it is made of rich yellow gold, ornate, with warm bright highlights. A small golden sun holds the gem on the strap. It has one single big round emerald-green gem set on the middle strap.",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-5"
+  },
+  "botas-2-ouro": {
+   "pedido": "one armoured greave: a tall wide shin guard with a round knee plate on top and a big round chubby foot plate below, seen from the side with the toe pointing to the right. All of it is made of rich yellow gold, ornate, with warm bright highlights. The knee plate is a golden sun with short rays. It has one single big round emerald-green gem set on the knee plate.",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "equipamento-5"
+  },
+  "elmo-0-ambar": {
+   "de": "elmo-0-ouro"
+  },
+  "elmo-1-ambar": {
+   "de": "elmo-1-ouro"
+  },
+  "elmo-2-ambar": {
+   "de": "elmo-2-ouro"
+  },
+  "oculos-0-ambar": {
+   "de": "oculos-0-ouro"
+  },
+  "oculos-1-ambar": {
+   "de": "oculos-1-ouro"
+  },
+  "oculos-2-ambar": {
+   "de": "oculos-2-ouro"
+  },
+  "lenco-0-ambar": {
+   "de": "lenco-0-ouro"
+  },
+  "lenco-1-ambar": {
+   "de": "lenco-1-ouro"
+  },
+  "lenco-2-ambar": {
+   "de": "lenco-2-ouro"
+  },
+  "amuleto-0-ambar": {
+   "de": "amuleto-0-ouro"
+  },
+  "amuleto-1-ambar": {
+   "de": "amuleto-1-ouro"
+  },
+  "amuleto-2-ambar": {
+   "de": "amuleto-2-ouro"
+  },
+  "luvas-0-ambar": {
+   "de": "luvas-0-ouro"
+  },
+  "luvas-1-ambar": {
+   "de": "luvas-1-ouro"
+  },
+  "luvas-2-ambar": {
+   "de": "luvas-2-ouro"
+  },
+  "botas-0-ambar": {
+   "de": "botas-0-ouro"
+  },
+  "botas-1-ambar": {
+   "de": "botas-1-ouro"
+  },
+  "botas-2-ambar": {
+   "de": "botas-2-ouro"
+  },
+  "unico-punhos_magma": {
+   "pedido": "Video game item icon painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, rich warm colours with soft purple-tinted shadows, light from the upper left, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. It was made for a small round forest creature with paws, so its proportions are short, chubby and toy-like. It is a legendary treasure, richer and more dramatic than a common item, with one strong clear idea. One big armoured closed fist, chubby like a boxing glove, in three-quarter view punching to the right, made of thick black basalt crust plates, with glowing orange and yellow magma shining through the cracks between the plates, three short glowing hot spikes over the knuckles, a wide cuff of broken black rock, and one thick drop of melting orange lava falling from the bottom. One single object, alone and centred, filling most of the picture, with a little empty space around it. Nobody wears it: no person, no animal, no face, no hand. The background is one plain flat pale lavender colour, completely empty: no floor, no cast shadow, no frame, no lines and",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "unicos"
+  },
+  "unico-coroa_cinzas": {
+   "pedido": "Video game item icon painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, rich warm colours with soft purple-tinted shadows, light from the upper left, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. It was made for a small round forest creature with paws, so its proportions are short, chubby and toy-like. It is a legendary treasure, richer and more dramatic than a common item, with one strong clear idea. A burnt royal crown seen from the front: a wide old dark gold band blackened by soot, with five broken jagged points whose tips glow orange like embers, and a thick curl of grey smoke that rises from inside the crown and bends to the side like the ghost of a king. One single object, alone and centred, filling most of the picture, with a little empty space around it. Nobody wears it: no person, no animal, no face, no hand. The background is one plain flat pale lavender colour, completely empty: no floor, no cast shadow, no frame, no lines and",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "unicos"
+  },
+  "unico-monoculo_fundo": {
+   "pedido": "Video game item icon painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, rich warm colours with soft purple-tinted shadows, light from the upper left, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. It is a legendary treasure, richer and more dramatic than a common item, with one strong clear idea. A monocle: one big round lens in a very thick round mother-of-pearl frame, white and pink, and inside the lens a deep blue sea with one big curled white wave, like a tiny window to the bottom of the ocean; a string of white pearls falls from the right side of the frame in a soft curve and ends in one small pink shell. One single object, alone and centred, filling most of the picture, with a little empty space around it. Nobody wears it: no person, no animal, no face, no hand. The background is one plain flat pale peach colour, completely empty: no floor, no cast shadow, no frame, no lines and",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "unicos"
+  },
+  "unico-capa_kraken": {
+   "pedido": "Video game item icon painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, rich warm colours with soft purple-tinted shadows, light from the upper left, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. It was made for a small round forest creature with paws, so its proportions are short, chubby and toy-like. It is a legendary treasure, richer and more dramatic than a common item, with one strong clear idea. A short hooded cape seen from the front, dark teal-blue and shiny like wet octopus skin, closed at the neck with one big white pearl, spreading wide to the bottom, where the hem splits into eight curled octopus tentacles with rows of pale round suckers. One single object, alone and centred, filling most of the picture, with a little empty space around it. Nobody wears it: no person, no animal, no face, no hand. The background is one plain flat pale peach colour, completely empty: no floor, no cast shadow, no frame, no lines and",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "unicos"
+  },
+  "unico-raiz_antiga": {
+   "pedido": "Video game item icon painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, rich warm colours with soft purple-tinted shadows, light from the upper left, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. It is a legendary treasure, richer and more dramatic than a common item, with one strong clear idea. An amulet: one big heart-shaped tree seed with thick old brown bark, cracked open in the middle, with a warm bright green light glowing inside the crack like a beating heart, hanging from a loop made of twisted thin brown roots, with one small fresh green sprout with two leaves on top. One single object, alone and centred, filling most of the picture, with a little empty space around it. Nobody wears it: no person, no animal, no face, no hand. The background is one plain flat pale lavender colour, completely empty: no floor, no cast shadow, no frame, no lines and",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "unicos"
+  },
+  "unico-sandalias_vento": {
+   "pedido": "Video game item icon painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, rich warm colours with soft purple-tinted shadows, light from the upper left, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. It was made for a small round forest creature with paws, so its proportions are short, chubby and toy-like. It is a legendary treasure, richer and more dramatic than a common item, with one strong clear idea. One short chubby open sandal seen from the side with the toe pointing to the right, with a thick woven pale straw sole and two wide green straps, and one big wing made of four long fresh green leaves attached to the back of the heel, spread open backwards and up like the winged sandal of a messenger of the wind. It floats: two thin curls of pale green wind pass below the sole. One single object, alone and centred, filling most of the picture, with a little empty space around it. Nobody wears it: no person, no animal, no face, no hand. The background is one plain flat pale peach colour, completely empty: no floor, no cast shadow, no frame, no lines and",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "unicos"
+  },
+  "unico-grevas_trovao": {
+   "pedido": "Image 1 is a pixel art icon of one armoured boot seen from the side. Paint the same boot again, with the same shape, the same place on the canvas and the same chunky pixel art style, but now the whole boot is made of polished golden bronze metal plates, warm orange-gold bronze with bright yellow shine at the upper left and deep brown shadows, with a few big round rivets. The crest of yellow lightning bolts on the back of the leg is bigger: three thick bright yellow bolts that point up and back. One tiny yellow spark at the toe. The background stays one plain flat pale lavender colour, completely empty, no cast shadow,",
+   "semente": 2,
+   "partiu": ["rascunho"],
+   "tamanho": [512, 512],
+   "texto": "unicos"
+  },
+  "unico-olho_tempestade": {
+   "pedido": "Video game item icon painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, rich warm colours with soft purple-tinted shadows, light from the upper left, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. It was made for a small round forest creature with paws, so its proportions are short, chubby and toy-like. It is a legendary treasure, richer and more dramatic than a common item, with one strong clear idea. A wide visor mask seen from the front made of dark indigo storm clouds, thick, curly and round, and in the middle one big calm golden eye made of glass with a round dark pupil, with two short bright yellow lightning bolts falling from the bottom of the clouds. One single object, alone and centred, filling most of the picture, with a little empty space around it. Nobody wears it: no person, no animal, no face, no hand. The background is one plain flat pale peach colour, completely empty: no floor, no cast shadow, no frame, no lines and",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "unicos"
+  },
+  "unico-veu_lua": {
+   "pedido": "Video game item icon painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, rich warm colours with soft purple-tinted shadows, light from the upper left, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. It was made for a small round forest creature with paws, so its proportions are short, chubby and toy-like. It is a legendary treasure, richer and more dramatic than a common item, with one strong clear idea. A long thin violet veil scarf, soft and half transparent, hanging in wide elegant folds from one big dark round new moon at the upper left, of which only one thin bright lilac crescent edge is lit, with a few tiny bright stars woven in the cloth. One single object, alone and centred, filling most of the picture, with a little empty space around it. Nobody wears it: no person, no animal, no face, no hand. The background is one plain flat pale peach colour, completely empty: no floor, no cast shadow, no frame, no lines and",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "unicos"
+  },
+  "unico-medalha_eclipse": {
+   "pedido": "Video game item icon painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, rich warm colours with soft purple-tinted shadows, light from the upper left, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. It is a legendary treasure, richer and more dramatic than a common item, with one strong clear idea. A round medal hanging from a short dark violet ribbon in the shape of a letter V: the medal is a total eclipse, one perfectly black disc in front of the sun, with a bright white and lilac corona of light with short rays all around its edge, held in a thin dark silver ring. One single object, alone and centred, filling most of the picture, with a little empty space around it. Nobody wears it: no person, no animal, no face, no hand. The background is one plain flat pale peach colour, completely empty: no floor, no cast shadow, no frame, no lines and",
+   "semente": 2,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "unicos"
+  },
+  "unico-elmo_montanha": {
+   "pedido": "Video game item icon painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, rich warm colours with soft purple-tinted shadows, light from the upper left, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. It was made for a small round forest creature with paws, so its proportions are short, chubby and toy-like. It is a legendary treasure, richer and more dramatic than a common item, with one strong clear idea. A knight helmet seen from the front, round and heavy, carved from one whole grey mountain: its top ends in two pointed peaks covered with white snow, with visible layers of rock, one dark T-shaped opening in the front, wide stone cheek guards, and one glowing turquoise crystal vein that runs down one side. One single object, alone and centred, filling most of the picture, with a little empty space around it. Nobody wears it: no person, no animal, no face, no hand. The background is one plain flat pale lavender colour, completely empty: no floor, no cast shadow, no frame, no lines and",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "unicos"
+  },
+  "unico-bracadeiras_golem": {
+   "pedido": "Video game item icon painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, rich warm colours with soft purple-tinted shadows, light from the upper left, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. It was made for a small round forest creature with paws, so its proportions are short, chubby and toy-like. It is a legendary treasure, richer and more dramatic than a common item, with one strong clear idea. One forearm guard, a thick curved plate made of big carved blue-grey stone blocks, wide at the top, with one big spiral rune glowing bright turquoise in the middle, big round iron studs, a cushion of green moss on the upper corner, and a broken jagged lower edge as if it was torn from a stone golem. One single object, alone and centred, filling most of the picture, with a little empty space around it. Nobody wears it: no person, no animal, no face, no hand. The background is one plain flat pale lavender colour, completely empty: no floor, no cast shadow, no frame, no lines and",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "unicos"
+  },
+  "unico-oculos_grifo": {
+   "pedido": "Video game item icon painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, rich warm colours with soft purple-tinted shadows, light from the upper left, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. It was made for a small round forest creature with paws, so its proportions are short, chubby and toy-like. It is a legendary treasure, richer and more dramatic than a common item, with one strong clear idea. A pair of big round goggles seen from the front, with two thick round silver frames and lenses of deep stormy blue glass, with one bright yellow lightning bolt reflected across each lens, and one long elegant white and indigo griffin feather attached to the right side, pointing up. One single object, alone and centred, filling most of the picture, with a little empty space around it. Nobody wears it: no person, no animal, no face, no hand. The background is one plain flat pale peach colour, completely empty: no floor, no cast shadow, no frame, no lines and",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "unicos"
+  },
+  "unico-viseira_abismo": {
+   "pedido": "Video game item icon painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, rich warm colours with soft purple-tinted shadows, light from the upper left, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. It was made for a small round forest creature with paws, so its proportions are short, chubby and toy-like. It is a legendary treasure, richer and more dramatic than a common item, with one strong clear idea. A wide visor seen from the front: one single wide curved band of almost black glass from the bottom of the abyss, with one strong bright violet light shining inside it from side to side like something looking back, held in a dark indigo metal frame with two round caps and small crooked spines like a deep-sea fish. One single object, alone and centred, filling most of the picture, with a little empty space around it. Nobody wears it: no person, no animal, no face, no hand. The background is one plain flat pale peach colour, completely empty: no floor, no cast shadow, no frame, no lines and",
+   "semente": 2,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "unicos"
+  },
+  "unico-botas_carapaca": {
+   "pedido": "Video game item icon painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, rich warm colours with soft purple-tinted shadows, light from the upper left, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. It was made for a small round forest creature with paws, so its proportions are short, chubby and toy-like. It is a legendary treasure, richer and more dramatic than a common item, with one strong clear idea. One very short chubby boot with a big round toe, seen from the side with the toe pointing to the right, made of overlapping shiny segmented red-brown scorpion shell plates with orange light between them, and at the heel a curled scorpion tail that rises and ends in one big sharp stinger. One single object, alone and centred, filling most of the picture, with a little empty space around it. Nobody wears it: no person, no animal, no face, no hand. The background is one plain flat pale lavender colour, completely empty: no floor, no cast shadow, no frame, no lines and",
+   "semente": 2,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "unicos"
+  },
+  "unico-sandalias_mare": {
+   "pedido": "Video game item icon painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, rich warm colours with soft purple-tinted shadows, light from the upper left, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. It was made for a small round forest creature with paws, so its proportions are short, chubby and toy-like. It is a legendary treasure, richer and more dramatic than a common item, with one strong clear idea. One short chubby open sandal seen from the side with the toe pointing to the right, with a thick pearly white sole and pale blue straps, one pink shell as the buckle, and clear blue sea water that rises and curls in a splash around the sole and the heel. One single object, alone and centred, filling most of the picture, with a little empty space around it. Nobody wears it: no person, no animal, no face, no hand. The background is one plain flat pale peach colour, completely empty: no floor, no cast shadow, no frame, no lines and",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "unicos"
+  },
+  "unico-luvas_tremor": {
+   "pedido": "Video game item icon painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, rich warm colours with soft purple-tinted shadows, light from the upper left, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. It was made for a small round forest creature with paws, so its proportions are short, chubby and toy-like. It is a legendary treasure, richer and more dramatic than a common item, with one strong clear idea. One paw mitten made of heavy cracked grey rock, a big round shape with three short round bumps on the top instead of fingers, one small round thumb bump on the left and a wide thick stone cuff below, with one jagged glowing turquoise crack that runs across the whole mitten like an earthquake. One single object, alone and centred, filling most of the picture, with a little empty space around it. Nobody wears it: no person, no animal, no face, no hand. The background is one plain flat pale lavender colour, completely empty: no floor, no cast shadow, no frame, no lines and",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "unicos"
+  },
+  "unico-gorro_geleira": {
+   "pedido": "Video game item icon painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, rich warm colours with soft purple-tinted shadows, light from the upper left, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. It was made for a small round forest creature with paws, so its proportions are short, chubby and toy-like. It is a legendary treasure, richer and more dramatic than a common item, with one strong clear idea. A round warm beanie cap seen from the front, made of deep teal wool, with a very thick fluffy folded brim of white mammoth fur, a row of pointed clear blue icicles hanging from the brim, and two small curved ivory tusks at the sides. One single object, alone and centred, filling most of the picture, with a little empty space around it. Nobody wears it: no person, no animal, no face, no hand. The background is one plain flat pale peach colour, completely empty: no floor, no cast shadow, no frame, no lines and",
+   "semente": 2,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "unicos"
+  },
+  "unico-cachecol_musgo": {
+   "pedido": "Video game item icon painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, rich warm colours with soft purple-tinted shadows, light from the upper left, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. It was made for a small round forest creature with paws, so its proportions are short, chubby and toy-like. It is a legendary treasure, richer and more dramatic than a common item, with one strong clear idea. A thick chubby scarf wrapped once in a wide ring, seen from the front, with one long end hanging down on the right side, made of soft deep olive-green living moss, damp and fluffy, with small fresh bright green leaves sprouting from it, two tiny brown mushrooms, and one drop of water at the end. One single object, alone and centred, filling most of the picture, with a little empty space around it. Nobody wears it: no person, no animal, no face, no hand. The background is one plain flat pale lavender colour, completely empty: no floor, no cast shadow, no frame, no lines and",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "unicos"
+  },
+  "unico-colar_lascas": {
+   "pedido": "Video game item icon painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, rich warm colours with soft purple-tinted shadows, light from the upper left, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. It is a legendary treasure, richer and more dramatic than a common item, with one strong clear idea. A necklace laid open: a thick brown leather cord that makes one wide letter U, with five sharp pointed grey stone shards hanging from it like the teeth of a mountain, the one in the middle the biggest and glowing bright turquoise from the inside. One single object, alone and centred, filling most of the picture, with a little empty space around it. Nobody wears it: no person, no animal, no face, no hand. The background is one plain flat pale lavender colour, completely empty: no floor, no cast shadow, no frame, no lines and",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "unicos"
+  },
+  "reliquia-reigosma": {
+   "pedido": "One big soft blob of glossy pearly pale-lilac and mint translucent jelly, shaped like a fat drop, with one round bright white pearl floating inside it and two small bubbles, dripping a little at the bottom. It is a precious relic, one single object, alone and centred, filling most of the picture, with a little empty space around it. No creature around it, no person, no hand. The background is one plain flat pale peach",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "reliquias"
+  },
+  "reliquia-dragao": {
+   "pedido": "The heart of a fire dragon: one big heart shape made of thick rough dark red-black charcoal scales, cracked, with bright orange and yellow embers glowing through the cracks, and two short thick veins on top that end in small flames. It is a precious relic, one single object, alone and centred, filling most of the picture, with a little empty space around it. No creature around it, no person, no hand. The background is one plain flat pale lavender",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "reliquias"
+  },
+  "reliquia-kraken": {
+   "pedido": "One cut tip of a kraken tentacle: thick at the bottom and curling into a spiral at the top, deep purple skin, with two rows of big round pale pink suckers along the inner side. It is a precious relic, one single object, alone and centred, filling most of the picture, with a little empty space around it. No creature around it, no person, no hand. The background is one plain flat pale peach",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "reliquias"
+  },
+  "reliquia-ent": {
+   "pedido": "One piece of an ancient living tree root: thick twisted brown root that splits into three gnarled points at the bottom, with a cushion of bright green moss and one fresh sprout with two leaves on top, and one drop of glowing orange amber on its side. It is a precious relic, one single object, alone and centred, filling most of the picture, with a little empty space around it. No creature around it, no person, no hand. The background is one plain flat pale lavender",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "reliquias"
+  },
+  "reliquia-avetrovao": {
+   "pedido": "One big feather of a thunder bird, standing in a diagonal, storm-blue with a wide bright yellow zigzag lightning mark along it, a yellow tip, a white quill, and two small yellow electric sparks beside it. It is a precious relic, one single object, alone and centred, filling most of the picture, with a little empty space around it. No creature around it, no person, no hand. The background is one plain flat pale peach",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "reliquias"
+  },
+  "reliquia-sombra": {
+   "pedido": "One floating veil made of solid deep indigo smoke, like a small torn ghost cloak with soft wavy edges and three pointed tails at the bottom, almost black in its folds, with one bright lilac crystal clasp on top and a thin lilac light along its border. It is a precious relic, one single object, alone and centred, filling most of the picture, with a little empty space around it. No creature around it, no person, no hand. The background is one plain flat pale peach",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "reliquias"
+  },
+  "reliquia-saporei": {
+   "pedido": "The long tongue of a toad king: one fat glossy pink tongue rolled in a big spiral like a snail, with a wide flat sticky round tip at the end, light pink shine on top, tied in the middle by one small golden royal ring. It is a precious relic, one single object, alone and centred, filling most of the picture, with a little empty space around it. No creature around it, no person, no hand. The background is one plain flat pale lavender",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "reliquias"
+  },
+  "reliquia-mamute": {
+   "pedido": "One long curved ivory mammoth tusk, thick at the base and pointed at the end, cream white with soft brown lines, the base wrapped in dark brown woolly fur, and the pointed half covered in clear pale-blue ice with frost. It is a precious relic, one single object, alone and centred, filling most of the picture, with a little empty space around it. No creature around it, no person, no hand. The background is one plain flat pale peach",
+   "semente": 2,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "reliquias"
+  },
+  "reliquia-escorpiao": {
+   "pedido": "The cut end of a giant scorpion tail, seen from the side: three thick shiny red-brown shell segments in a row that curve up and over like a hook and get smaller, and then the last piece, one fat pear-shaped glossy red-brown bulb that ends in one long sharp black needle pointing down. The bulb has cracks that glow bright yellow-green from the venom inside, and one drop of the same yellow-green venom hangs at the tip of the needle. No jewel, no ring, no metal. It is a precious relic, one single object, alone and centred, filling most of the picture, with a little empty space around it. No creature around it, no person, no hand. The background is one plain flat pale lavender",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "reliquias"
+  },
+  "reliquia-grifo": {
+   "pedido": "One very elegant long curved plume of a griffin, standing in a diagonal, indigo blue at the base that turns to white at the tip, with soft separated barbs, and a golden quill with a small golden ring. It is a precious relic, one single object, alone and centred, filling most of the picture, with a little empty space around it. No creature around it, no person, no hand. The background is one plain flat pale peach",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "reliquias"
+  },
+  "reliquia-devoradorrei": {
+   "pedido": "The open round mouth of a deep-sea angler fish, only the jaws: one ring of dark slate-blue bony lips with two rows of long crooked pale teeth, and deep inside the dark throat one small round glowing amber light. It is a precious relic, one single object, alone and centred, filling most of the picture, with a little empty space around it. No creature around it, no person, no hand. The background is one plain flat pale peach",
+   "semente": 2,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "reliquias"
+  },
+  "reliquia-golem": {
+   "pedido": "The core of a stone golem: one big round ball made of heavy grey-blue carved stone blocks, broken open in the front, with one bright glowing turquoise crystal heart inside, and one small patch of green moss on top. It is a precious relic, one single object, alone and centred, filling most of the picture, with a little empty space around it. No creature around it, no person, no hand. The background is one plain flat pale lavender",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "reliquias"
+  },
+  "reliquia-escama": {
+   "pedido": "One single loose dragon scale standing upright, shaped like a big smooth flower petal or a guitar pick: a wide rounded top and one soft point at the bottom, slightly bent, thick, with one raised smooth ridge running down its middle. Glossy like polished horn. Its colour melts from very dark wine-red at the rounded top into iridescent mother-of-pearl at the pointed bottom: pink, white, pale mint and pale blue. Smooth surface, no ribs, not a sea shell, no metal, no border, no frame, not a shield. It is a precious relic, one single object, alone and centred, filling most of the picture, with a little empty space around it. No creature around it, no person, no hand. The background is one plain flat pale lavender",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "reliquias"
+  },
+  "reliquia-garra": {
+   "pedido": "One huge curved claw of a serpent queen: a long sharp hook, dark plum black at the point that turns to mother-of-pearl white at the base, with one long bright shine, held by one thick ornate golden ring at the base. It is a precious relic, one single object, alone and centred, filling most of the picture, with a little empty space around it. No creature around it, no person, no hand. The background is one plain flat pale lavender",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "reliquias"
+  },
+  "reliquia-olho": {
+   "pedido": "The third eye of a serpent queen: one big round amber eye like a jewel, with a thin black vertical pupil, golden rings around it, set in a wide almond-shaped frame of dark wine-red scales with small golden points like sun rays. It is a precious relic, one single object, alone and centred, filling most of the picture, with a little empty space around it. No creature around it, no person, no hand. The background is one plain flat pale peach",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "reliquias"
+  },
+  "arma-trovao": {
+   "pedido": "A thunder sceptre: a short thick dark-blue twisted branch from the nest of a thunder bird, whose top splits into a wide fork, and between the two prongs of the fork a big bright yellow lightning bolt is caught, with a few storm-blue feathers tied below it. One single weapon with short, chubby, toy-like proportions, made for a small forest creature, placed on a diagonal from the lower left to the upper right, alone and centred, filling most of the picture, with a little empty space around it. No creature, no person, no hand. The background is one plain flat pale peach",
+   "semente": 2,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "armas"
+  },
+  "arma-vulto": {
+   "pedido": "A dagger of darkness: a short wide curved blade made of deep violet smoke turned solid, almost black, with soft wavy edges and one thin bright lilac light along the cutting edge, a small dark handle, and one small round lilac crystal in the guard. One single weapon with short, chubby, toy-like proportions, made for a small forest creature, placed on a diagonal from the lower left to the upper right, alone and centred, filling most of the picture, with a little empty space around it. No creature, no person, no hand. The background is one plain flat pale peach",
+   "semente": 2,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "armas"
+  },
+  "arma-onda": {
+   "pedido": "A tide trident: a thick staff wrapped by a dark purple octopus tentacle, whose top splits into three curled tentacle prongs with rows of pale pink suckers and shiny pointed tips, with a small splash of clear blue water around the prongs. One single weapon with short, chubby, toy-like proportions, made for a small forest creature, placed on a diagonal from the lower left to the upper right, alone and centred, filling most of the picture, with a little empty space around it. No creature, no person, no hand. The background is one plain flat pale peach",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "armas"
+  },
+  "arma-sopro": {
+   "pedido": "A bottled dragon breath: one big round thick glass bottle with a short neck, closed by a big cork tied with a rope and red wax, and inside it a live bright orange and yellow flame shaped like a small swirling cloud, lighting the glass from the inside. One single weapon with short, chubby, toy-like proportions, made for a small forest creature, placed on a diagonal from the lower left to the upper right, alone and centred, filling most of the picture, with a little empty space around it. No creature, no person, no hand. The background is one plain flat pale lavender",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "armas"
+  },
+  "arma-raizes": {
+   "pedido": "A staff of roots: a thick crooked brown wooden staff whose top curls into a big hook, with three fresh bright green leaves and one small white flower growing on the hook, a soft green glow, and at its lower end three short roots spreading like toes. One single weapon with short, chubby, toy-like proportions, made for a small forest creature, placed on a diagonal from the lower left to the upper right, alone and centred, filling most of the picture, with a little empty space around it. No creature, no person, no hand. The background is one plain flat pale lavender",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "armas"
+  },
+  "arma-gelo": {
+   "pedido": "An ice spear: a short thick brown wooden shaft wrapped with dark woolly fur, and a very big wide spearhead that is the tip of an ivory mammoth tusk covered in clear pale-blue ice with frost and white edges. One single weapon with short, chubby, toy-like proportions, made for a small forest creature, placed on a diagonal from the lower left to the upper right, alone and centred, filling most of the picture, with a little empty space around it. No creature, no person, no hand. The background is one plain flat pale peach",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "armas"
+  },
+  "arma-lingua": {
+   "pedido": "A tongue whip: a short thick olive-green warty handle with a small golden ring, from which a long fat glossy pink tongue comes out, curving in one big S shape and ending in a wide round sticky tip. One single weapon with short, chubby, toy-like proportions, made for a small forest creature, placed on a diagonal from the lower left to the upper right, alone and centred, filling most of the picture, with a little empty space around it. No creature, no person, no hand. The background is one plain flat pale lavender",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "armas"
+  },
+  "arma-vento": {
+   "pedido": "A pinwheel of the griffin: a short wooden stick with a big toy pinwheel on top, made of four wide indigo and white griffin feathers bent like blades around a big round golden button, with one thin white curl of wind beside it. One single weapon with short, chubby, toy-like proportions, made for a small forest creature, placed on a diagonal from the lower left to the upper right, alone and centred, filling most of the picture, with a little empty space around it. No creature, no person, no hand. The background is one plain flat pale peach",
+   "semente": 2,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "armas"
+  },
+  "arma-veneno": {
+   "pedido": "A desert needle: one long thin sharp scorpion stinger like a rapier, shiny dark brown shell that turns to black at the point, with one bright lime-yellow drop of venom at the point, a round guard made of a golden sun disc, and a short handle wrapped in sand-coloured cloth. One single weapon with short, chubby, toy-like proportions, made for a small forest creature, placed on a diagonal from the lower left to the upper right, alone and centred, filling most of the picture, with a little empty space around it. No creature, no person, no hand. The background is one plain flat pale lavender",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "armas"
+  },
+  "arma-mordida": {
+   "pedido": "A fork of the abyss: a giant fork made of dark slate-blue fish bone, whose four prongs are long crooked pale anglerfish teeth, with a thin curved stalk near the top from which hangs one small round glowing amber lantern. One single weapon with short, chubby, toy-like proportions, made for a small forest creature, placed on a diagonal from the lower left to the upper right, alone and centred, filling most of the picture, with a little empty space around it. No creature, no person, no hand. The background is one plain flat pale peach",
+   "semente": 2,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "armas"
+  },
+  "arma-gosmas": {
+   "pedido": "One wide chubby round glass jar, open, with a thick glass rim and one short rope tied around its neck, full of glossy jelly in pale lilac and mint green, with three round shiny jelly balls of the same colours, one of them mint green, resting on top of the open mouth of the jar and a little jelly dripping over the rim. One single object, standing upright, seen from the front, alone and centred, filling most of the picture, with a little empty space around it. No stick, no brush, no knife, no spoon, no lid, no creature, no face, no person, no hand. The background is one plain flat pale peach",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "armas"
+  },
+  "arma-pisao": {
+   "pedido": "A colossus hammer: a very big heavy hammer head made of one carved blue-grey stone block with rounded corners, moss on the top and one bright glowing turquoise round rune on its side, tied with thick rope to a short thick wooden handle. One single weapon with short, chubby, toy-like proportions, made for a small forest creature, placed on a diagonal from the lower left to the upper right, alone and centred, filling most of the picture, with a little empty space around it. No creature, no person, no hand. The background is one plain flat pale lavender",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "armas"
+  },
+  "arma-vazia": {
+   "pedido": "A small simple wooden training sword for a toy: a short wide blunt blade of plain light wood, a straight crossguard and a handle wrapped in rope, with no jewel and no glow. One single weapon with short, chubby, toy-like proportions, made for a small forest creature, placed on a diagonal from the lower left to the upper right, alone and centred, filling most of the picture, with a little empty space around it. No creature, no person, no hand. The background is one plain flat pale lavender",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "armas"
+  },
+  "comida-racao": {
+   "pedido": "Video game item icon painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, rich warm colours with soft purple-tinted shadows, light from the upper left, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. A small round blue-grey pet bowl seen from the front and slightly from above, heaped with plain round brown kibble. One single thing, alone and centred, filling most of the picture, with a little empty space around it. It looks delicious and simple, with one strong clear shape. No creature, no person, no hand, no face. The background is one plain flat pale peach colour, completely empty: no table, no floor, no cast shadow, no frame, no lines and",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "comidas"
+  },
+  "comida-biscoito": {
+   "pedido": "Video game item icon painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, rich warm colours with soft purple-tinted shadows, light from the upper left, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. One big round golden-brown cookie seen from the front, thick and slightly uneven, with big dark chocolate chips placed like an animal paw print: one large chip in the middle and four smaller chips above it. One single thing, alone and centred, filling most of the picture, with a little empty space around it. It looks delicious and simple, with one strong clear shape. No creature, no person, no hand, no face. The background is one plain flat pale lavender colour, completely empty: no table, no floor, no cast shadow, no frame, no lines and",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "comidas"
+  },
+  "comida-pimenta": {
+   "pedido": "Video game item icon painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, rich warm colours with soft purple-tinted shadows, light from the upper left, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. One plump bright red chilli pepper on a diagonal, curved, pointed at the lower left, with a short green stem at the upper right and one long white shine. One single thing, alone and centred, filling most of the picture, with a little empty space around it. It looks delicious and simple, with one strong clear shape. No creature, no person, no hand, no face. The background is one plain flat pale lavender colour, completely empty: no table, no floor, no cast shadow, no frame, no lines and",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "comidas"
+  },
+  "comida-alga": {
+   "pedido": "Video game item icon painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, rich warm colours with soft purple-tinted shadows, light from the upper left, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. A small bunch of three wide wavy sea-green seaweed leaves growing up from one point at the bottom, wet and shiny, with a few round air bubbles in the leaves. One single thing, alone and centred, filling most of the picture, with a little empty space around it. It looks delicious and simple, with one strong clear shape. No creature, no person, no hand, no face. The background is one plain flat pale peach colour, completely empty: no table, no floor, no cast shadow, no frame, no lines and",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "comidas"
+  },
+  "comida-fruta": {
+   "pedido": "Video game item icon painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, rich warm colours with soft purple-tinted shadows, light from the upper left, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. One round shiny red woodland fruit like an apple, with a short brown stem, one big green leaf and one white shine. One single thing, alone and centred, filling most of the picture, with a little empty space around it. It looks delicious and simple, with one strong clear shape. No creature, no person, no hand, no face. The background is one plain flat pale lavender colour, completely empty: no table, no floor, no cast shadow, no frame, no lines and",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "comidas"
+  },
+  "comida-mel": {
+   "pedido": "Video game item icon painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, rich warm colours with soft purple-tinted shadows, light from the upper left, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. A small round clay pot full of golden honey, with a wide open mouth, thick honey dripping over the rim, and a short wooden honey dipper standing in it. One single thing, alone and centred, filling most of the picture, with a little empty space around it. It looks delicious and simple, with one strong clear shape. No creature, no person, no hand, no face. The background is one plain flat pale lavender colour, completely empty: no table, no floor, no cast shadow, no frame, no lines and",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "comidas"
+  },
+  "comida-amora": {
+   "pedido": "Video game item icon painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, rich warm colours with soft purple-tinted shadows, light from the upper left, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. One big ripe purple blackberry made of large round shiny drops, pointed at the bottom, with a small crown of green leaves on top. One single thing, alone and centred, filling most of the picture, with a little empty space around it. It looks delicious and simple, with one strong clear shape. No creature, no person, no hand, no face. The background is one plain flat pale peach colour, completely empty: no table, no floor, no cast shadow, no frame, no lines and",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "comidas"
+  },
+  "comida-castanha": {
+   "pedido": "Video game item icon painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, rich warm colours with soft purple-tinted shadows, light from the upper left, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. One big round glossy brown chestnut with a pointed top, a wide pale beige base and one long warm shine. One single thing, alone and centred, filling most of the picture, with a little empty space around it. It looks delicious and simple, with one strong clear shape. No creature, no person, no hand, no face. The background is one plain flat pale peach colour, completely empty: no table, no floor, no cast shadow, no frame, no lines and",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "comidas"
+  },
+  "comida-pimenta_dragao": {
+   "pedido": "Video game item icon painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, rich warm colours with soft purple-tinted shadows, light from the upper left, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. One plump deep magenta chilli pepper on a diagonal, curved like a small dragon tail, covered with a few big pointed scales, with a dark green stem at the upper right, and its lower left tip on fire with a bright orange and yellow flame. One single thing, alone and centred, filling most of the picture, with a little empty space around it. It looks delicious and simple, with one strong clear shape. No creature, no person, no hand, no face. The background is one plain flat pale peach colour, completely empty: no table, no floor, no cast shadow, no frame, no lines and",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "comidas"
+  },
+  "comida-alga_lunar": {
+   "pedido": "Video game item icon painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, rich warm colours with soft purple-tinted shadows, light from the upper left, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. A small bunch of three wide wavy pale silver-blue seaweed leaves growing up from one point, softly glowing like moonlight, with one small bright crescent moon shape resting between the leaves. One single thing, alone and centred, filling most of the picture, with a little empty space around it. It looks delicious and simple, with one strong clear shape. No creature, no person, no hand, no face. The background is one plain flat pale peach colour, completely empty: no table, no floor, no cast shadow, no frame, no lines and",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "comidas"
+  },
+  "comida-fruta_estrela": {
+   "pedido": "Video game item icon painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, rich warm colours with soft purple-tinted shadows, light from the upper left, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. One plump bright yellow star fruit seen from the front, a rounded five-pointed star with soft thick points, a paler yellow star inside, one white shine and one small green leaf on top. One single thing, alone and centred, filling most of the picture, with a little empty space around it. It looks delicious and simple, with one strong clear shape. No creature, no person, no hand, no face. The background is one plain flat pale lavender colour, completely empty: no table, no floor, no cast shadow, no frame, no lines and",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "comidas"
+  },
+  "comida-mel_trovao": {
+   "pedido": "Video game item icon painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, rich warm colours with soft purple-tinted shadows, light from the upper left, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. A small round clay pot painted storm-blue, full of glowing electric-blue honey, with a wide open mouth, thick blue honey dripping over the rim, and one bright yellow lightning bolt painted on the front of the pot. One single thing, alone and centred, filling most of the picture, with a little empty space around it. It looks delicious and simple, with one strong clear shape. No creature, no person, no hand, no face. The background is one plain flat pale peach colour, completely empty: no table, no floor, no cast shadow, no frame, no lines and",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "comidas"
+  },
+  "comida-amora_noite": {
+   "pedido": "Video game item icon painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, rich warm colours with soft purple-tinted shadows, light from the upper left, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. One big berry made of large round shiny drops, dark midnight blue almost black, with a few drops that shine like small pale yellow stars, pointed at the bottom, with a small crown of dark teal leaves on top. One single thing, alone and centred, filling most of the picture, with a little empty space around it. It looks delicious and simple, with one strong clear shape. No creature, no person, no hand, no face. The background is one plain flat pale peach colour, completely empty: no table, no floor, no cast shadow, no frame, no lines and",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "comidas"
+  },
+  "comida-castanha_ferro": {
+   "pedido": "Image 1 is a pixel art icon of a chestnut. Paint exactly the same chestnut again, with exactly the same silhouette, the same pointed top, the same size, the same place on the canvas and the same chunky pixel art style, but now it is made of dark polished iron: the shell is smooth steel-grey metal with one cold white shine and deep blue-purple shadows, the wide base at the bottom is a lighter steel band with four small round rivets, and there is one small spot of orange rust near the base. It is still clearly a chestnut. The background stays one plain flat pale peach colour, completely empty, no shadow,",
+   "semente": 1,
+   "partiu": ["comida-castanha"],
+   "tamanho": [512, 512],
+   "texto": "comidas"
+  },
+  "comida-iguaria": {
+   "pedido": "Video game item icon painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, rich warm colours with soft purple-tinted shadows, light from the upper left, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. One tall slice of layered sponge cake seen from the side in three-quarter view, golden sponge with thick white cream between the layers, white cream on top and one big shiny red strawberry. One single thing, alone and centred, filling most of the picture, with a little empty space around it. It looks delicious and simple, with one strong clear shape. No creature, no person, no hand, no face. The background is one plain flat pale lavender colour, completely empty: no table, no floor, no cast shadow, no frame, no lines and",
+   "semente": 2,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "comidas"
+  },
+  "comida-bolo": {
+   "pedido": "Video game item icon painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, rich warm colours with soft purple-tinted shadows, light from the upper left, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. A small round birthday cake seen from the front and slightly from above, thick pink cream dripping over golden sponge, big round colourful sprinkles, and one single blue striped candle with a bright flame on top. One single thing, alone and centred, filling most of the picture, with a little empty space around it. It looks delicious and simple, with one strong clear shape. No creature, no person, no hand, no face. The background is one plain flat pale peach colour, completely empty: no table, no floor, no cast shadow, no frame, no lines and",
+   "semente": 2,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "comidas"
+  },
+  "comida-nectar": {
+   "pedido": "Video game item icon painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, rich warm colours with soft purple-tinted shadows, light from the upper left, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. One round glass flask with a short neck, full of bright glowing golden nectar with a few light bubbles, closed by a small golden stopper shaped like a flower bud, with a thin golden ring around its neck. One single thing, alone and centred, filling most of the picture, with a little empty space around it. It looks delicious and simple, with one strong clear shape. No creature, no person, no hand, no face. The background is one plain flat pale peach colour, completely empty: no table, no floor, no cast shadow, no frame, no lines and",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "comidas"
+  },
+  "comida-guarana": {
+   "pedido": "Video game item icon painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, rich warm colours with soft purple-tinted shadows, light from the upper left, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. One small tall glass full of bubbly amber soda with ice, with a red and white striped straw, and on the rim of the glass one red guarana fruit split open, showing one round black seed with a white ring like an eye. One single thing, alone and centred, filling most of the picture, with a little empty space around it. It looks delicious and simple, with one strong clear shape. No creature, no person, no hand, no face. The background is one plain flat pale peach colour, completely empty: no table, no floor, no cast shadow, no frame, no lines and",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "comidas"
+  },
+  "comida-acai": {
+   "pedido": "Video game item icon painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, rich warm colours with soft purple-tinted shadows, light from the upper left, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. A round bowl made of half a brown coconut shell, heaped with thick smooth deep purple acai cream, topped with three round slices of banana, golden granola and one short wooden spoon. One single thing, alone and centred, filling most of the picture, with a little empty space around it. It looks delicious and simple, with one strong clear shape. No creature, no person, no hand, no face. The background is one plain flat pale peach colour, completely empty: no table, no floor, no cast shadow, no frame, no lines and",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "comidas"
+  },
+  "comida-remedio": {
+   "pedido": "Video game item icon painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, rich warm colours with soft purple-tinted shadows, light from the upper left, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. One big medicine capsule on a diagonal, half bright red and half cream white, glossy, with one long white shine and a thin dark line in the middle. One single thing, alone and centred, filling most of the picture, with a little empty space around it. It looks delicious and simple, with one strong clear shape. No creature, no person, no hand, no face. The background is one plain flat pale peach colour, completely empty: no table, no floor, no cast shadow, no frame, no lines and",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "comidas"
+  },
+  "comida-remedio_forte": {
+   "pedido": "Video game item icon painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, rich warm colours with soft purple-tinted shadows, light from the upper left, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. One short wide medicine bottle made of deep red glass, closed by a brown cork, with a wide cream paper label with one big red cross on it. One single thing, alone and centred, filling most of the picture, with a little empty space around it. It looks delicious and simple, with one strong clear shape. No creature, no person, no hand, no face. The background is one plain flat pale peach colour, completely empty: no table, no floor, no cast shadow, no frame, no lines and",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "comidas"
+  },
+  "comida-tonico": {
+   "pedido": "Video game item icon painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, rich warm colours with soft purple-tinted shadows, light from the upper left, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. One round glass flask with a short neck, full of sweet pink tonic with light bubbles, closed by a brown cork, with one small red heart-shaped paper tag tied to its neck with string. One single thing, alone and centred, filling most of the picture, with a little empty space around it. It looks delicious and simple, with one strong clear shape. No creature, no person, no hand, no face. The background is one plain flat pale lavender colour, completely empty: no table, no floor, no cast shadow, no frame, no lines and",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "comidas"
+  },
+  "comida-elixir": {
+   "pedido": "Video game item icon painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, rich warm colours with soft purple-tinted shadows, light from the upper left, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. One perfectly round glass flask with a very long thin neck, closed by a golden stopper with a thick golden ring around the neck. The round flask is completely full: the left half is hot bright orange liquid and the right half is cold bright blue liquid, and the wavy border between the two colours curls like a yin-yang symbol, with one round orange drop inside the blue side and one round blue drop inside the orange side. One soft white shine on the glass. One single thing, alone and centred, filling most of the picture, with a little empty space around it. It looks delicious and simple, with one strong clear shape. No creature, no person, no hand, no face. The background is one plain flat pale peach colour, completely empty: no table, no floor, no cast shadow, no frame, no lines and",
+   "semente": 2,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "comidas"
+  },
+  "comida-molde": {
+   "pedido": "Video game item icon painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, rich warm colours with soft purple-tinted shadows, light from the upper left, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. One gourd-shaped glass flask made of two round bubbles, a small one above a big one, with a very narrow waist between them, full of smooth terracotta-orange liquid clay, closed by a golden stopper with a thick golden ring around the neck. One single thing, alone and centred, filling most of the picture, with a little empty space around it. It looks delicious and simple, with one strong clear shape. No creature, no person, no hand, no face. The background is one plain flat pale peach colour, completely empty: no table, no floor, no cast shadow, no frame, no lines and",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "comidas"
+  },
+  "comida-esquecimento": {
+   "pedido": "Video game item icon painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, rich warm colours with soft purple-tinted shadows, light from the upper left, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. One tall narrow straight glass vial with flat sides, with deep lilac liquid at the bottom that turns into pale swirling mist that rises and fades to clear glass near the top, closed by a golden stopper with a thick golden ring around the neck. One single thing, alone and centred, filling most of the picture, with a little empty space around it. It looks delicious and simple, with one strong clear shape. No creature, no person, no hand, no face. The background is one plain flat pale peach colour, completely empty: no table, no floor, no cast shadow, no frame, no lines and",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "comidas"
+  },
+  "berrante": {
+   "pedido": "Image 2 is a flat drawing of one curved blowing horn: keep exactly its shape, its size, its position and its open round mouth at the upper right and its narrow mouthpiece at the upper left, but repaint it completely in the pixel art style of image 1, with rich volume and texture. The horn is cream-white ivory with a few soft brown growth lines near the thin end, a bright golden mouthpiece and a golden rim all around the open mouth; the inside of the mouth is dark brown. One single object, alone and centred. No creature, no person, no hand. The background is one plain flat pale peach",
+   "semente": 3,
+   "partiu": ["estilo-praca", "molde-berrante"],
+   "tamanho": [512, 512],
+   "texto": "conta"
+  },
+  "berrante_reforco": {
+   "pedido": "Image 2 is a flat drawing of one curved blowing horn: keep exactly its shape, its size, its position and its open round mouth at the upper right and its narrow mouthpiece at the upper left, but repaint it completely in the pixel art style of image 1, with rich volume and texture. The horn is dark blue-grey iron, like the iron gate of a wall, with an iron rim around the open mouth, a bronze mouthpiece, and one very wide orange bronze band with big round rivets that wraps around the middle of the horn; the inside of the mouth is almost black. One single object, alone and centred. No creature, no person, no hand. The background is one plain flat pale peach",
+   "semente": 2,
+   "partiu": ["estilo-praca", "molde-berrante"],
+   "tamanho": [512, 512],
+   "texto": "conta"
+  },
+  "berrante_comando": {
+   "pedido": "Image 2 is a flat drawing of one curved blowing horn: keep exactly its shape, its size, its position and its open round mouth at the upper right and its narrow mouthpiece at the upper left, but repaint it completely in the pixel art style of image 1, with rich volume and texture. The horn is bright crimson red lacquer like a war banner, with a golden mouthpiece and a golden rim around the open mouth, and one big golden tassel on a short golden cord that hangs down from the middle of the horn; the inside of the mouth is very dark red. One single object, alone and centred. No creature, no person, no hand. The background is one plain flat pale peach",
+   "semente": 2,
+   "partiu": ["estilo-praca", "molde-berrante"],
+   "tamanho": [512, 512],
+   "texto": "conta"
+  },
+  "berrante_rancho": {
+   "pedido": "Image 2 is a flat drawing of one curved blowing horn: keep exactly its shape, its size, its position and its open round mouth at the upper right and its narrow mouthpiece at the upper left, but repaint it completely in the pixel art style of image 1, with rich volume and texture. The horn is warm brown walnut wood with visible grain, with a dark iron mouthpiece and a plain wooden rim around the open mouth, and one thick braided yellow straw strap that makes a tall arc above the horn, tied to the mouthpiece on the left and to the rim on the right; the inside of the mouth is very dark brown. One single object, alone and centred. No creature, no person, no hand. The background is one plain flat pale peach",
+   "semente": 3,
+   "partiu": ["estilo-praca", "molde-berrante"],
+   "tamanho": [512, 512],
+   "texto": "conta"
+  },
+  "trombeta": {
+   "pedido": "A long straight hunting trumpet made from one horn, on a diagonal from the lower left to the upper right, with a narrow mouthpiece at the lower left and a very wide flared shiny golden bell at the upper right, the horn is warm honey-orange with soft brown stripes. A ribbon is tied in a knot around its middle, with two hanging ends, one bright red and one bright blue. One single object, alone and centred, filling most of the picture, with a little empty space around it. No creature, no person, no hand. The background is one plain flat pale lavender",
+   "semente": 2,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "conta"
+  },
+  "trombeta_filhos": {
+   "pedido": "A long straight hunting trumpet made from one horn, on a diagonal from the lower left to the upper right, with a narrow mouthpiece at the lower left and a very wide flared shiny golden bell at the upper right, the horn is polished pale blue steel with three thick rings around it. A ribbon is tied in a knot around its middle, with two hanging ends, one bright red and one bright blue. One single object, alone and centred, filling most of the picture, with a little empty space around it. No creature, no person, no hand. The background is one plain flat pale peach",
+   "semente": 2,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "conta"
+  },
+  "trombeta_chefes": {
+   "pedido": "A long straight hunting trumpet made from one horn, on a diagonal from the lower left to the upper right, with a narrow mouthpiece at the lower left and a very wide flared shiny golden bell at the upper right, the horn is deep royal purple with one big round golden sun emblem on its side and golden rings. A ribbon is tied in a knot around its middle, with two hanging ends, one bright red and one bright blue. One single object, alone and centred, filling most of the picture, with a little empty space around it. No creature, no person, no hand. The background is one plain flat pale peach",
+   "semente": 2,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "conta"
+  },
+  "bau-60": {
+   "pedido": "The simplest chest: plain light brown wooden planks with two plain dark iron bands and a small iron lock, with a flat lid. One single closed treasure chest, seen from the front and slightly from above, wide and squat, with a dark seam between the lid and the box and a lock in the middle of the front. One single object, alone and centred, filling most of the picture, with a little empty space around it. No creature, no person, no hand. The background is one plain flat pale lavender",
+   "semente": 2,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "conta"
+  },
+  "bau-80": {
+   "pedido": "A neat chest: warm brown wooden planks with two polished iron bands, a flat lid, and one wide pink ribbon that goes around the box. One single closed treasure chest, seen from the front and slightly from above, wide and squat, with a dark seam between the lid and the box and a lock in the middle of the front. One single object, alone and centred, filling most of the picture, with a little empty space around it. No creature, no person, no hand. The background is one plain flat pale lavender",
+   "semente": 2,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "conta"
+  },
+  "bau-100": {
+   "pedido": "A fine chest: warm brown polished wood with a rounded lid, golden bands with rivets, a golden lock, and one wide pink ribbon that goes around the box. One single closed treasure chest, seen from the front and slightly from above, wide and squat, with a dark seam between the lid and the box and a lock in the middle of the front. One single object, alone and centred, filling most of the picture, with a little empty space around it. No creature, no person, no hand. The background is one plain flat pale lavender",
+   "semente": 2,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "conta"
+  },
+  "bau-120": {
+   "pedido": "A noble chest: dark wine-red lacquered wood with a high rounded lid, silver corners and silver bands, and one big bright blue ribbon tied in a bow on top of the lid. One single closed treasure chest, seen from the front and slightly from above, wide and squat, with a dark seam between the lid and the box and a lock in the middle of the front. One single object, alone and centred, filling most of the picture, with a little empty space around it. No creature, no person, no hand. The background is one plain flat pale lavender",
+   "semente": 2,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "conta"
+  },
+  "bau-140": {
+   "pedido": "A royal chest: quilted purple velvet with small golden buttons, a very high domed lid, a thick ornate golden frame on every edge, and one big round turquoise gem in the golden lock. One single closed treasure chest, seen from the front and slightly from above, wide and squat, with a dark seam between the lid and the box and a lock in the middle of the front. One single object, alone and centred, filling most of the picture, with a little empty space around it. No creature, no person, no hand. The background is one plain flat pale peach",
+   "semente": 2,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "conta"
+  },
+  "achado-capsula": {
+   "pedido": "One round toy capsule from a capsule machine, closed: the upper half is shiny bright emerald green plastic, the lower half is plain cream-white plastic, with a dark seam in the middle and one long white shine on the upper left. One single object, alone and centred, filling most of the picture, with a little empty space around it. No creature, no person, no hand. The background is one plain flat pale peach",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [576, 576],
+   "texto": "achados"
+  },
+  "achado-explorador": {
+   "pedido": "One explorer hat: a round sand-coloured canvas pith helmet with a wide brim, one brown leather band around it and one small brass button. One single thing, alone and centred, filling most of the picture, with a little empty space around it. No creature, no person, no hand. The background is one plain flat pale peach",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "achados"
+  },
+  "achado-pegadas": {
+   "pedido": "A short trail of three round brown animal paw prints made of soft earth, one after another in a diagonal from the lower left to the upper right, each with one big pad and four small toes. One single thing, alone and centred, filling most of the picture, with a little empty space around it. No creature, no person, no hand. The background is one plain flat pale peach",
+   "semente": 2,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "achados"
+  },
+  "achado-cristal": {
+   "pedido": "One memory crystal: a tall glowing lilac crystal with wide clean facets, pointed at both ends, bright white edges, and inside it one small soft golden light shaped like a star, like a memory. One single thing, alone and centred, filling most of the picture, with a little empty space around it. No creature, no person, no hand. The background is one plain flat pale peach",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "achados"
+  },
+  "achado-po": {
+   "pedido": "One small heap of sparkling forge dust, fine dark lilac-grey metal powder in the shape of a round hill, with a few bright orange and yellow glowing sparks on it. One single thing, alone and centred, filling most of the picture, with a little empty space around it. No creature, no person, no hand. The background is one plain flat pale peach",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "achados"
+  },
+  "achado-ovo": {
+   "pedido": "One big wild egg standing upright, cream-white shell with a few large soft brown spots, one soft white shine. One single thing, alone and centred, filling most of the picture, with a little empty space around it. No creature, no person, no hand. The background is one plain flat pale lavender",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "achados"
+  },
+  "achado-moeda": {
+   "pedido": "One big thick round gold coin seen from the front, with a raised shiny rim and one simple animal paw print stamped in the middle. One single thing, alone and centred, filling most of the picture, with a little empty space around it. No creature, no person, no hand. The background is one plain flat pale lavender",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "achados"
+  },
+  "achado-pedra": {
+   "pedido": "One protection stone: a thick smooth stone tablet shaped like a small shield, blue-grey, with one bright glowing golden spiral rune carved in the middle and one thin crack repaired with gold. One single thing, alone and centred, filling most of the picture, with a little empty space around it. No creature, no person, no hand. The background is one plain flat pale lavender",
+   "semente": 2,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "achados"
+  },
+  "achado-frag": {
+   "pedido": "One broken shard of an ancient relic: a jagged triangular piece of dark wine-red and mother-of-pearl shell with a golden border on one side, broken sharp edges and a soft pink glow in the cracks. One single thing, alone and centred, filling most of the picture, with a little empty space around it. No creature, no person, no hand. The background is one plain flat pale peach",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "achados"
+  },
+  "caixote-0": {
+   "pedido": "closed wooden supply crate, almost a cube, seen from the front and slightly from above, made of rough light brown planks with darker corner posts, a flat plank lid nailed on top, and one short rope handle on each side. One single thing, alone and centred, filling most of the picture, with a little empty space around it. No creature, no person, no hand. The background is one plain flat pale lavender",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "premios"
+  },
+  "caixote-1": {
+   "pedido": "open wooden supply crate without a lid, almost a cube, seen from the front and slightly from above, made of rough light brown planks with darker corner posts, one short rope handle on each side, half full: a low heap of shiny gold coins can be seen inside. One single thing, alone and centred, filling most of the picture, with a little empty space around it. No creature, no person, no hand. The background is one plain flat pale lavender",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "premios"
+  },
+  "caixote-2": {
+   "pedido": "open wooden supply crate, almost a cube, seen from the front and slightly from above, made of rough light brown planks with darker corner posts, one short rope handle on each side, overflowing with a tall heap of shiny gold coins, with one red apple on top and its plank lid leaning on its left side. One single thing, alone and centred, filling most of the picture, with a little empty space around it. No creature, no person, no hand. The background is one plain flat pale lavender",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "premios"
+  },
+  "trouxa": {
+   "pedido": "small travel bundle: a round plump sack of patched beige burlap cloth, tied at the top with a red rope in a big knot with two soft ears of cloth. One single thing, alone and centred, filling most of the picture, with a little empty space around it. No creature, no person, no hand. The background is one plain flat pale lavender",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "premios"
+  },
+  "taca": {
+   "pedido": "champion trophy cup of bright shiny gold, wide open bowl with two big curved handles, one round red ruby on its front, standing on a dark wooden round base with a small golden plate. One single thing, alone and centred, filling most of the picture, with a little empty space around it. No creature, no person, no hand. The background is one plain flat pale peach",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "premios"
+  },
+  "medalha": {
+   "pedido": "round bronze medal hanging from a wide blue ribbon with one white stripe, with a raised rim and two small crossed swords carved in the middle. One single thing, alone and centred, filling most of the picture, with a little empty space around it. No creature, no person, no hand. The background is one plain flat pale peach",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "premios"
+  },
+  "rancho-bau": {
+   "pedido": "farm prop sprite painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, warm late afternoon light from the upper left, soft purple-tinted shadows, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. It is used and cared for: worn wood, moss on stone, mended cloth. An old wooden storage chest, closed, wide and squat, with a rounded lid of worn brown planks, two dark iron bands with rivets and one round golden lock plate. One single object, standing upright, seen from the front and slightly from above, complete, alone and centred, filling most of the picture, with a little empty space around it. A few short tufts of green grass grow against its foot. No creature, no person. The background is one plain flat pale lavender colour, completely empty: no floor, no grass field,",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [576, 576],
+   "texto": "rancho"
+  },
+  "rancho-cama": {
+   "pedido": "farm prop sprite painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, warm late afternoon light from the upper left, soft purple-tinted shadows, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. It is used and cared for: worn wood, moss on stone, mended cloth. A small rustic bed seen from its long side: a frame of short brown logs, a thick mattress of loose golden straw, one cream cloth pillow on the left and one folded patchwork blanket of red, teal and yellow squares on the right. One single object, standing upright, seen from the front and slightly from above, complete, alone and centred, filling most of the picture, with a little empty space around it. A few short tufts of green grass grow against its foot. No creature, no person. The background is one plain flat pale lavender colour, completely empty: no floor, no grass field,",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [576, 576],
+   "texto": "rancho"
+  },
+  "rancho-comedouro": {
+   "pedido": "farm prop sprite painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, warm late afternoon light from the upper left, soft purple-tinted shadows, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. It is used and cared for: worn wood, moss on stone, mended cloth. A feeding trough: one long hollowed brown log lying on two grey stones, heaped with golden brown kibble and one shiny red apple. One single object, standing upright, seen from the front and slightly from above, complete, alone and centred, filling most of the picture, with a little empty space around it. A few short tufts of green grass grow against its foot. No creature, no person. The background is one plain flat pale lavender colour, completely empty: no floor, no grass field,",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [576, 576],
+   "texto": "rancho"
+  },
+  "rancho-bola": {
+   "pedido": "farm prop sprite painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, warm late afternoon light from the upper left, soft purple-tinted shadows, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. It is used and cared for: worn wood, moss on stone, mended cloth. One round cloth ball sewn from wide curved panels of red, cream and teal, with visible stitches, plump and soft. One single object, standing upright, seen from the front and slightly from above, complete, alone and centred, filling most of the picture, with a little empty space around it. No creature, no person. The background is one plain flat pale lavender colour, completely empty: no floor, no grass field,",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [576, 576],
+   "texto": "rancho"
+  },
+  "rancho-forno": {
+   "pedido": "farm prop sprite painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, warm late afternoon light from the upper left, soft purple-tinted shadows, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. It is used and cared for: worn wood, moss on stone, mended cloth. A small round clay oven, a terracotta dome with soft brick pattern, an arched mouth framed in grey stone with bright orange fire inside, a short thick chimney on its right top, standing on a row of grey stones, with two pieces of firewood beside it. One single object, standing upright, seen from the front and slightly from above, complete, alone and centred, filling most of the picture, with a little empty space around it. A few short tufts of green grass grow against its foot. No creature, no person. The background is one plain flat pale peach colour, completely empty: no floor, no grass field,",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [576, 576],
+   "texto": "rancho"
+  },
+  "rancho-rede": {
+   "pedido": "farm prop sprite painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, warm late afternoon light from the upper left, soft purple-tinted shadows, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. It is used and cared for: worn wood, moss on stone, mended cloth. A hammock hanging between two short thick brown wooden posts, made of striped cream and teal cloth that sags in the middle, tied with rope, with one small yellow pillow on it. One single object, standing upright, seen from the front and slightly from above, complete, alone and centred, filling most of the picture, with a little empty space around it. A few short tufts of green grass grow against its foot. No creature, no person. The background is one plain flat pale lavender colour, completely empty: no floor, no grass field,",
+   "semente": 2,
+   "partiu": ["estilo-praca"],
+   "tamanho": [576, 576],
+   "texto": "rancho"
+  },
+  "rancho-brinquedos": {
+   "pedido": "farm prop sprite painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, warm late afternoon light from the upper left, soft purple-tinted shadows, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. It is used and cared for: worn wood, moss on stone, mended cloth. An open wooden toy box painted violet with a golden edge, its lid standing open behind, and inside it one yellow rubber duck, one red ball and one blue wooden block peeking over the edge. One single object, standing upright, seen from the front and slightly from above, complete, alone and centred, filling most of the picture, with a little empty space around it. A few short tufts of green grass grow against its foot. No creature, no person. The background is one plain flat pale peach colour, completely empty: no floor, no grass field,",
+   "semente": 2,
+   "partiu": ["estilo-praca"],
+   "tamanho": [576, 576],
+   "texto": "rancho"
+  },
+  "rancho-ervas": {
+   "pedido": "farm prop sprite painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, warm late afternoon light from the upper left, soft purple-tinted shadows, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. It is used and cared for: worn wood, moss on stone, mended cloth. A herb planter: half of an old brown wooden barrel with one dark iron hoop, full of dark soil, with tall purple lavender, a round bush of green mint and three small white daisies. One single object, standing upright, seen from the front and slightly from above, complete, alone and centred, filling most of the picture, with a little empty space around it. A few short tufts of green grass grow against its foot. No creature, no person. The background is one plain flat pale peach colour, completely empty: no floor, no grass field,",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [576, 576],
+   "texto": "rancho"
+  },
+  "rancho-pedras": {
+   "pedido": "farm prop sprite painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, warm late afternoon light from the upper left, soft purple-tinted shadows, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. Three rounded boulders of different heights grouped close together, blue-grey with soft light tops and small patches of green moss, standing on a thin round island of pale cream sand with two curved raked lines in front of them. Only boulders, sand and moss: no wood, no post, no box, no wall, no tree. One single low and wide object, seen from the front and slightly from above, complete, alone and centred, filling most of the width of the picture, with a little empty space around it. No creature, no person. The background is one plain flat pale lavender colour, completely empty: no floor, no grass field,",
+   "semente": 2,
+   "partiu": ["estilo-praca"],
+   "tamanho": [576, 576],
+   "texto": "rancho"
+  },
+  "rancho-braseiro": {
+   "pedido": "farm prop sprite painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, warm late afternoon light from the upper left, soft purple-tinted shadows, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. It is used and cared for: worn wood, moss on stone, mended cloth. A brazier: one wide round black iron bowl on three short iron legs, full of glowing orange coals, with tall bright orange and yellow flames, and a few grey stones around its feet. One single object, standing upright, seen from the front and slightly from above, complete, alone and centred, filling most of the picture, with a little empty space around it. A few short tufts of green grass grow against its foot. No creature, no person. The background is one plain flat pale lavender colour, completely empty: no floor, no grass field,",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [576, 576],
+   "texto": "rancho"
+  },
+  "rancho-aquario": {
+   "pedido": "farm prop sprite painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, warm late afternoon light from the upper left, soft purple-tinted shadows, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. It is used and cared for: worn wood, moss on stone, mended cloth. A fish bowl: one big round clear glass bowl full of clear blue water, with pale sand and one green water plant inside, no fish, standing on a small brown wooden stool with three legs. One single object, standing upright, seen from the front and slightly from above, complete, alone and centred, filling most of the picture, with a little empty space around it. A few short tufts of green grass grow against its foot. No creature, no person. The background is one plain flat pale peach colour, completely empty: no floor, no grass field,",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [576, 576],
+   "texto": "rancho"
+  },
+  "rancho-bonsai": {
+   "pedido": "farm prop sprite painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, warm late afternoon light from the upper left, soft purple-tinted shadows, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. It is used and cared for: worn wood, moss on stone, mended cloth. A bonsai tree in a wide low glazed teal pot: a thick twisted brown trunk with three round cushions of green leaves like small clouds, and a few tiny pink flowers. One single object, standing upright, seen from the front and slightly from above, complete, alone and centred, filling most of the picture, with a little empty space around it. No creature, no person. The background is one plain flat pale peach colour, completely empty: no floor, no grass field,",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [576, 576],
+   "texto": "rancho"
+  },
+  "rancho-pararaios": {
+   "pedido": "farm prop sprite painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, warm late afternoon light from the upper left, soft purple-tinted shadows, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. It is used and cared for: worn wood, moss on stone, mended cloth. A lightning rod: a tall wooden pole wrapped in a shiny copper wire spiral, with a round teal glass insulator in the upper half and a copper three-pointed fork at the very top, standing in one big grey stone. One single object, standing upright, seen from the front and slightly from above, complete, alone and centred, filling most of the picture, with a little empty space around it. A few short tufts of green grass grow against its foot. No creature, no person. The background is one plain flat pale lavender colour, completely empty: no floor, no grass field,",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [576, 576],
+   "texto": "rancho"
+  },
+  "rancho-lanterna": {
+   "pedido": "farm prop sprite painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, warm late afternoon light from the upper left, soft purple-tinted shadows, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. It is used and cared for: worn wood, moss on stone, mended cloth. A purple lantern: one tall crooked brown wooden post with a short arm at the top, and from the arm hangs one big black iron lantern with glowing bright violet glass. One single object, standing upright, seen from the front and slightly from above, complete, alone and centred, filling most of the picture, with a little empty space around it. A few short tufts of green grass grow against its foot. No creature, no person. The background is one plain flat pale peach colour, completely empty: no floor, no grass field,",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [576, 576],
+   "texto": "rancho"
+  },
+  "rancho-fonte": {
+   "pedido": "farm prop sprite painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, warm late afternoon light from the upper left, soft purple-tinted shadows, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. It is used and cared for: worn wood, moss on stone, mended cloth. A small stone fountain: a wide round basin of rough grey stones with green moss, full of clear blue water, with a short column of stacked round stones in the middle, and clear water falling in soft curves from its top on both sides. One single object, standing upright, seen from the front and slightly from above, complete, alone and centred, filling most of the picture, with a little empty space around it. A few short tufts of green grass grow against its foot. No creature, no person. The background is one plain flat pale peach colour, completely empty: no floor, no grass field,",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [576, 576],
+   "texto": "rancho"
+  },
+  "rancho-horta": {
+   "pedido": "farm prop sprite painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, warm late afternoon light from the upper left, soft purple-tinted shadows, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. It is used and cared for: worn wood, moss on stone, mended cloth. A raised vegetable bed: a wide low box made of brown logs full of dark soil, with one round green cabbage in the middle, a tomato plant with red tomatoes tied to a stick on the left, the orange tops of two carrots with green leaves, and one tall yellow sunflower on the right. One single object, standing upright, seen from the front and slightly from above, complete, alone and centred, filling most of the picture, with a little empty space around it. A few short tufts of green grass grow against its foot. No creature, no person. The background is one plain flat pale peach colour, completely empty: no floor, no grass field,",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [576, 576],
+   "texto": "rancho"
+  },
+  "rancho-balanco": {
+   "pedido": "farm prop sprite painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, warm late afternoon light from the upper left, soft purple-tinted shadows, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. It is used and cared for: worn wood, moss on stone, mended cloth. A garden swing: a strong frame of two A-shaped legs made of thick brown logs joined by one log on top, and between them one wide wooden board seat that hangs from two long yellow ropes, with empty space around the seat. One single object, standing upright, seen from the front and slightly from above, complete, alone and centred, filling most of the picture, with a little empty space around it. A few short tufts of green grass grow against its foot. No creature, no person. The background is one plain flat pale lavender colour, completely empty: no floor, no grass field,",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [576, 576],
+   "texto": "rancho"
+  },
+  "rancho-boneco": {
+   "pedido": "farm prop sprite painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, warm late afternoon light from the upper left, soft purple-tinted shadows, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. It is used and cared for: worn wood, moss on stone, mended cloth. A training dummy: a thick wooden post with two short stick arms, a body made of a stuffed burlap sack with a red and cream target painted on it, a round burlap head with two black buttons sewn on it and a little straw hat, with straw coming out of the seams. One single object, standing upright, seen from the front and slightly from above, complete, alone and centred, filling most of the picture, with a little empty space around it. A few short tufts of green grass grow against its foot. No creature, no person. The background is one plain flat pale lavender colour, completely empty: no floor, no grass field,",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [576, 576],
+   "texto": "rancho"
+  },
+  "rancho-nuvem": {
+   "pedido": "farm prop sprite painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, warm late afternoon light from the upper left, soft purple-tinted shadows, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. A bed made of one cloud: one big puffy white cloud with pale lilac shadows, wide and low, soft and round like a thick mattress, a little hollow in the middle, with one soft pink pillow lying on its left side and one small golden star hanging from its right side on a short thread. It floats in the air and there is nothing below it: no wood, no post, no trunk, no legs, no table. One single wide and low object, seen from the front and slightly from above, complete, alone and centred, filling most of the width of the picture, with a little empty space around it. No creature, no face, no person. The background is one plain flat pale peach colour, completely empty: no floor, no ground,",
+   "semente": 2,
+   "partiu": ["estilo-praca"],
+   "tamanho": [576, 576],
+   "texto": "rancho"
+  },
+  "rancho-musica": {
+   "pedido": "farm prop sprite painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, warm late afternoon light from the upper left, soft purple-tinted shadows, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. It is used and cared for: worn wood, moss on stone, mended cloth. An open music box: a small polished brown wooden box with a golden border and a little golden crank on its right side, its lid open behind and lined with violet velvet and a round mirror, and one tiny ballerina figurine in a pink dress standing in the middle. One single object, standing upright, seen from the front and slightly from above, complete, alone and centred, filling most of the picture, with a little empty space around it. A few short tufts of green grass grow against its foot. No creature, no person. The background is one plain flat pale peach colour, completely empty: no floor, no grass field,",
+   "semente": 2,
+   "partiu": ["estilo-praca"],
+   "tamanho": [576, 576],
+   "texto": "rancho"
+  },
+  "rancho-pomar": {
+   "pedido": "farm prop sprite painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, warm late afternoon light from the upper left, soft purple-tinted shadows, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. It is used and cared for: worn wood, moss on stone, mended cloth. An enchanted fruit tree: a short thick twisted brown trunk with strong roots, a big round crown made of a few clusters of teal-green leaves, and seven big glowing golden round fruits. One single object, standing upright, seen from the front and slightly from above, complete, alone and centred, filling most of the picture, with a little empty space around it. A few short tufts of green grass grow against its foot. No creature, no person. The background is one plain flat pale peach colour, completely empty: no floor, no grass field,",
+   "semente": 2,
+   "partiu": ["estilo-praca"],
+   "tamanho": [576, 576],
+   "texto": "rancho"
+  },
+  "rancho-juventude": {
+   "pedido": "farm prop sprite painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, warm late afternoon light from the upper left, soft purple-tinted shadows, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. It is used and cared for: worn wood, moss on stone, mended cloth. An ancient fountain of youth: a wide old basin of pale carved stone with moss, full of bright glowing turquoise water, a carved column with a golden bowl on top, thin threads of shining water falling from the bowl, and one big glowing golden drop of light floating above it. One single object, standing upright, seen from the front and slightly from above, complete, alone and centred, filling most of the picture, with a little empty space around it. A few short tufts of green grass grow against its foot. No creature, no person. The background is one plain flat pale peach colour, completely empty: no floor, no grass field,",
+   "semente": 2,
+   "partiu": ["estilo-praca"],
+   "tamanho": [576, 576],
+   "texto": "rancho"
+  },
+  "rancho-observatorio": {
+   "pedido": "farm prop sprite painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, warm late afternoon light from the upper left, soft purple-tinted shadows, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. It is used and cared for: worn wood, moss on stone, mended cloth. A tiny ancient observatory: a short round tower of old grey stone with one arched wooden door and one small lit yellow window, a big round dome of green aged copper with ribs, open by a dark slit, and one big golden brass telescope that points out of the dome to the upper right. One single object, standing upright, seen from the front and slightly from above, complete, alone and centred, filling most of the picture, with a little empty space around it. A few short tufts of green grass grow against its foot. No creature, no person. The background is one plain flat pale lavender colour, completely empty: no floor, no grass field,",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [576, 576],
+   "texto": "rancho"
+  },
+  "rancho-maquina": {
+   "pedido": "item icon painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, rich warm colours with soft purple-tinted shadows, light from the upper left, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. A capsule toy vending machine, a gumball machine: one big round clear glass globe full of round toy capsules of many colours (red, blue, yellow, green, purple, each one half white), a golden ring under it, a sturdy bright red enamelled base with one round golden crank handle in the middle of the front and one small dark opening below it, and a small red round lid on top of the globe. One single object, alone and centred, filling most of the picture, with a little empty space around it. No creature, no person, no hand. The background is one plain flat pale peach colour, completely empty: no floor,",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [576, 576],
+   "texto": "rancho"
+  },
+  "papel": {
+   "pedido": "Video game item icon painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, rich warm colours with soft purple-tinted shadows, light from the upper left, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. One sheet of thick cream-coloured old paper seen from the front, almost square, slightly curled, with darker worn edges, the lower right corner folded, closed with one round red wax seal on the lower right corner; the paper is blank, with nothing drawn or written on it. One single object, alone and centred, filling most of the picture, with a little empty space around it. No creature, no person, no hand. The background is one plain flat pale lavender colour, completely empty: no floor, no cast shadow, no frame, no lines and no text.",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "bilhete"
+  },
+  "ovo": {
+   "pedido": "Video game item icon painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, rich warm colours with soft purple-tinted shadows, light from the upper left, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. One big egg standing upright, seen from the front, narrower at the top. The shell is plain matte light grey, almost white, with soft cool grey shading on the lower right, and on it six round bright emerald green spots of different sizes, well apart from each other. One single object, alone and centred, filling most of the picture, with a little empty space around it. No creature, no person, no hand. The background is one plain flat pale peach colour, completely empty: no floor, no cast shadow, no frame, no lines and no text.",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [576, 576],
+   "texto": "ovo"
+  },
+  "bau-ladrao": {
+   "pedido": "Video game item icon painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, rich warm colours with soft purple-tinted shadows, light from the upper left, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. One single closed treasure chest covered in thick shaggy bright leaf-green fur, wide and squat, seen from the front and slightly from above. On its domed furry lid sit two big round sly yellow eyes with dark red pupils and thick dark eyebrows, and the dark seam between the lid and the box is a wide crooked grin with a row of small square cream teeth. Golden metal corners, one red ribbon with a golden buckle in the middle of the front, and a small floppy red knitted cap with a white fluffy brim and a white pompom that sits crooked on top of the lid. One single object, alone and centred, filling most of the picture, with a little empty space around it. It is only a chest: no body, no arms, no legs, no person. The background is one plain flat pale lavender colour, completely empty: no floor, no cast shadow, no frame, no lines and",
+   "semente": 2,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 512],
+   "texto": "ladrao"
+  },
+  "bau-ladrao-aberto": {
+   "pedido": "Image 1 is a pixel art icon of a closed treasure chest with a furry green lid that has a face. Paint exactly the same chest again, in the same chunky pixel art style, with the same wooden box, the same golden corners, the same place on the canvas and the same view, but now it is wide open: the furry green lid with the two yellow eyes, the eyebrows and the red cap is lifted up and tilted back like a laughing open mouth, with a row of small square cream teeth along the front edge of the lid, and between the lid and the box you see the open box full of shiny gold coins with a warm golden glow. The red ribbon with the golden buckle stays on the front of the box. The background stays one plain flat pale lavender colour, completely empty, no cast shadow,",
+   "semente": 3,
+   "partiu": ["bau-ladrao"],
+   "tamanho": [512, 512],
+   "texto": "ladrao"
+  },
+  "marca-brasa": {
+   "de": "o emblema do elemento (scripts/bichinho_emblemas.py)"
+  },
+  "marca-mare": {
+   "de": "o emblema do elemento (scripts/bichinho_emblemas.py)"
+  },
+  "marca-folha": {
+   "de": "o emblema do elemento (scripts/bichinho_emblemas.py)"
+  },
+  "marca-raio": {
+   "de": "o emblema do elemento (scripts/bichinho_emblemas.py)"
+  },
+  "marca-sombra": {
+   "de": "o emblema do elemento (scripts/bichinho_emblemas.py)"
+  },
+  "marca-rocha": {
+   "de": "o emblema do elemento (scripts/bichinho_emblemas.py)"
+  }
+ },
+ "pecas": {
+  "ovo-cena": {
+   "de": "ovo"
+  },
+  "ovinho": {
+   "de": "ovo"
+  },
+  "maquina": {
+   "de": "rancho-maquina"
+  },
+  "moedinha": {
+   "de": "achado-moeda"
+  },
+  "relicario": {
+   "pedido": "item icon painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, rich warm colours with soft purple-tinted shadows, light from the upper left, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. A small old stone shrine: one short thick square pillar of blue-grey stone blocks with a little green moss, standing on two wide low square stone steps, with a flat stone slab on top. In the middle of the front of the pillar there is one wide flat golden plaque with a dark empty smooth inside, like an empty little window. On top of the pillar an ornate golden cradle with four curved golden claws holds one big shiny egg made of mother-of-pearl, pale pink, white and pale blue, with a soft coral-pink shine. The egg is whole and precious and is about one third of the total height. One single tall narrow object, seen from the front and slightly from above, complete, alone and centred, standing upright and filling the height of the picture, with a little empty space around it. No creature, no person, no face, no letters. The background is one plain flat pale peach colour, completely empty: no floor, no ground,",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [512, 640],
+   "texto": "pecas"
+  },
+  "armario": {
+   "pedido": "farm prop sprite painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, warm late afternoon light from the upper left, soft purple-tinted shadows, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. It is used and cared for: worn wood, moss on stone, mended cloth. An egg incubator: a warm brown wooden box with golden metal corners, one small round glowing orange lamp in its front and a little crank on its right side, filled with golden straw, covered by one big clear empty glass dome with a thin golden rim and a small golden knob on top. There are no eggs inside. One single object, standing upright, seen from the front and slightly from above, complete, alone and centred, filling most of the picture, with a little empty space around it. No creature, no person. The background is one plain flat pale peach colour, completely empty: no floor, no grass field,",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [576, 576],
+   "nota": "a chocadeira inteira, cortada em duas peças: o armário com o ninho e a redoma",
+   "texto": "pecas"
+  },
+  "redoma": {
+   "de": "armario"
+  },
+  "armario-p": {
+   "de": "armario"
+  },
+  "redoma-p": {
+   "de": "armario"
+  },
+  "balanco-armacao": {
+   "de": "rancho-balanco"
+  },
+  "balanco-assento": {
+   "de": "rancho-balanco"
+  }
+ },
+ "palcos": {
+  "ovo": {
+   "pedido": "old wooden barn at dusk: a dark wall of wide old planks, one small window with a deep blue starry sky in the upper left corner, a stack of golden hay bales at the left edge, a wooden shelf with jars, a rope and a folded patchwork blanket at the right edge, thin straw scattered on the dark wooden floor",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [768, 672],
+   "nota": "a corda pendurada na parede saiu no recorte",
+   "texto": "palcos"
+  },
+  "capsula": {
+   "pedido": "little toy stall at a village fair in the evening: a dark wall of plum-coloured planks, a string of small colourful paper flags hanging along the very top, shelves with little wooden boxes, balls and toys in soft shadow at the left and right edges, two small warm paper lanterns in the upper corners, and a wide plain dark wooden counter",
+   "semente": 1,
+   "partiu": ["estilo-praca"],
+   "tamanho": [768, 672],
+   "texto": "palcos"
+  }
+ }
+}

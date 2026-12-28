@@ -3,8 +3,8 @@
 A lore e a identidade do rancho (o cenário e os itens que a pessoa põe nele), para quem for mexer no desenho, no texto ou
 na regra. O modelo destes arquivos está em `docs/bichinho-lore/README.md`, e a regra de fazer a identidade antes da arte,
 na bíblia (`docs/bichinho-arte.md`, seção 1, "A identidade vem antes do desenho"). No código: a pintura em `docs/cenas/rancho/`
-(o cenário, com a casa, a casinha, o poço, a horta, o laguinho e a cerca), `PET_DECOR_ART` (os itens, de `bau` a `observatorio`) e
-`PET_RC` (os materiais); a regra dos itens é `petranch.py`, e a dos moradores, `petranch.residents_view`.
+(o cenário, com a casa, a casinha, o poço, a horta, o laguinho e a cerca), a dos itens em `docs/cenas/itens/rancho.png` e o que neles se
+mexe no `petranch.js` (`LIVE`); a regra dos itens é `petranch.py`, e a dos moradores, `petranch.residents_view`.
 
 ## O ponto inicial (de onde ele veio, 20/11/2026)
 
@@ -78,3 +78,6 @@ moradores, a luz de cima e da esquerda.
 - **03/12/2026** (o dono: "precisa mudar isso lá no rancho pra ter uma chocadeira e usar ela pra abrir"): a chocadeira
   entrou no rancho, fixa como o baú, entre o feno e o poço (`PET_HATCH_AT`); o chão dela fica livre do enfeite. A lore e
   o desenho estão em `itens/chocadeira.md`.
+- **28/12/2026** (o dono: "Nossa próxima prioridade, refactory visual dos itens"): os vinte e dois itens, o baú e a chocadeira viraram
+  pintura, no mesmo tom do cenário. Cada um guarda a origem dele (a roça, a viagem, a obra, o sonho, o tempo antigo), e o que se mexia
+  continua se mexendo.

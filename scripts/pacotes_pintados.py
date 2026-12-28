@@ -12,6 +12,7 @@ salas da expedição, os monstrinhos, os chefões e os bichinhos. Os lugares seg
     docs/cenas/bichinhos/    uma pasta por espécie, com uma imagem por idade (as camadas empilhadas) e o esqueleto
     docs/cenas/raros/        as peças das formas raras (as asas, as barbatanas, a casca, o manto), com a raiz de cada uma
     docs/cenas/mimos/        o que se usa para brincar com ele (a mão, a pena, a bola, a corda, a nuvem)
+    docs/cenas/itens/        os itens: uma folha por família, com cada coisa em 48 e em 24 pixels, e a receita com a ordem delas
     docs/cenas/emblemas.png  o elemento que flutua atrás do lendário, desenhado por scripts/bichinho_emblemas.py
     docs/cenas/expedicao/    as salas de cada viagem, 480 × 216: a pintura, as camadas do que passa na frente dele e do que se
                              mexe, e a receita. Mais as peças soltas (o barco, a ilha no horizonte, a carta do guardião)
@@ -494,11 +495,35 @@ def treats(web=WEB):
     return pieces("mimos", web)
 
 
+def items(web=WEB):
+    """Os itens: uma folha por família, com os desenhos grandes em cima e os pequenos embaixo, na mesma ordem (`lados` diz a medida
+    dos dois). `materiais` diz qual é o desenho de cada material pela cor do meio dele (`petgear.MATERIALS`), que já vai em cada peça.
+    `pecas` são os pedaços que a página monta na hora, cada um da sua medida: o ovo, a chocadeira, a redoma e a máquina. `pontos` diz
+    onde fica, na pintura, o que se mexe nela (a boca do forno, a corda do balanço, a manivela), e quem anima é o `petranch.js`. `palcos` são os fundos das duas aberturas, a do ovo e a da cápsula."""
+    folder = CENAS / "itens"
+    plan, sheets = json.loads((folder / "receita.json").read_text()), {}
+    for name, spec in plan["folhas"].items():
+        cols, rows = spec["colunas"], -(-len(spec["chaves"]) // spec["colunas"])
+        parts = [open_rgba(folder / f"{name}{tail}.png") for tail in ("", "-p")]
+        if [p.size for p in parts] != [(cols * n, rows * n) for n in spec["lados"]]:
+            raise ValueError(f"A folha de {name} tem {cols} colunas e {rows} fileiras, de {spec['lados']} pixels.")
+        sheet = Image.new("RGBA", (parts[0].width, parts[0].height + parts[1].height))
+        sheet.paste(parts[0], (0, 0))
+        sheet.paste(parts[1], (0, parts[0].height))
+        sheets[name] = {"src": save(sheet, "itens", name, web), "lados": spec["lados"], "colunas": cols, "y": parts[0].height, "chaves": spec["chaves"]}
+    bits = open_rgba(folder / "pecas.png")
+    if any(x < 0 or y < 0 or x + w > bits.width or y + h > bits.height for x, y, w, h in plan["pecas"].values()):
+        raise ValueError("Uma peça da receita sai da folha pecas.png.")
+    stages = {name: save(open_rgba(folder / f"palco-{name}.png"), "itens", f"palco-{name}", web) for name in ("ovo", "capsula")}
+    return {"folhas": sheets, "materiais": plan["materiais"], "pecas": {"src": save(bits, "itens", "pecas", web), "rects": plan["pecas"]},
+            "palcos": stages, "pontos": plan["pontos"]}
+
+
 def hexa(rgb):
     return "#" + "".join(f"{int(v):02x}" for v in rgb)
 
 
-PACKS = {"bancas": stalls, "bichinhos": companions, "chao": floors, "chefes": chiefs, "emblemas": emblems, "manchas": stains, "mapas": maps, "mimos": treats, "miniaturas": thumbs,
+PACKS = {"bancas": stalls, "bichinhos": companions, "chao": floors, "chefes": chiefs, "emblemas": emblems, "itens": items, "manchas": stains, "mapas": maps, "mimos": treats, "miniaturas": thumbs,
          "moitas": bushes, "monstros": mobs, "raros": rares, "salas": rooms}
 
 

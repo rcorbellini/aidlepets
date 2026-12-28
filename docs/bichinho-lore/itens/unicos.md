@@ -3,7 +3,8 @@
 A lore e a identidade de cada item único, para quem for mexer no desenho, no texto ou na regra. O modelo destes arquivos
 está em `docs/bichinho-lore/README.md`, e a regra, na bíblia (`docs/bichinho-arte.md`, seção 1, "A identidade vem antes
 do desenho"). Chave no código: `petunique.UNIQUES` (o nome, o tipo, o desenho, o elemento, o jeito, as cores, a frase e os
-efeitos). O desenho é do `bichinho-arte`; a regra, do `bichinho-design`.
+efeitos). A pintura de cada um está em `docs/cenas/itens/unicos.png` (`docs/itens-producao.md`). O desenho é do
+`bichinho-arte`; a regra, do `bichinho-design`.
 
 ## O ponto inicial (o que eles já eram)
 
@@ -93,5 +94,11 @@ pisa. O padrão e as medidas estão na bíblia (seção 2, "Os lendários de 02/
 - O nome diz de onde o único veio: um lugar ou um chefão que já existe no jogo.
 - A regra é contada pela lore, e não o contrário: o Gorro bate com a defesa porque é do Mamute, que aguenta o frio.
 - Um único lançado nunca fica mais fraco: o efeito fica gravado no item de quem já tem.
-- Os vinte têm o desenho próprio (o ícone de 24×24 e o traço no corpo; os doze de 17/11/2026 desde 02/12/2026); o
-  desenho muda com a lore, nunca vira o desenho genérico do tipo. Único novo entra já com o dele.
+- Os vinte têm o desenho próprio. Ele muda com a lore, nunca vira o desenho genérico do tipo. Único novo entra já com o dele.
+- A pedra se troca na forja, e o corpo do único é sempre o mesmo: mudam a pedra, a luz em volta e o emblema do canto.
+
+## O que mudou
+
+- **28/12/2026** (o dono: "Nossa próxima prioridade, refactory visual dos itens"): os vinte viraram pintura, no tom dos cenários e
+  dos bichinhos novos, com a ideia visual das tabelas acima. O equipamento não se veste mais: o traço no corpo saiu com os bichinhos
+  pintados, e o único aparece no ícone, na ficha e no combate.

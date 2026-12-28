@@ -2,8 +2,8 @@
 
 A lore e a identidade das doze armas, para quem for mexer no desenho, no texto ou na regra. O modelo destes arquivos está em
 `docs/bichinho-lore/README.md`, e a regra, na bíblia (`docs/bichinho-arte.md`, seção 1). Chave no código: `petarms.ARMS` (o
-chefão, o nome, a habilidade, a build, as cores, a frase e os números). O desenho é do `bichinho-arte`; a regra, do
-`bichinho-design`.
+chefão, o nome, a habilidade, a build, as cores, a frase e os números). A pintura de cada uma está em
+`docs/cenas/itens/armas.png` (`docs/itens-producao.md`). O desenho é do `bichinho-arte`; a regra, do `bichinho-design`.
 
 ## O ponto inicial
 
@@ -38,7 +38,7 @@ golpe que sai de lá pega de surpresa: é sempre crítico.
 
 ## As âncoras do desenho
 
-- Doze silhuetas que se separam no ícone de 12 × 12, cada uma com a peça do chefão à vista (o tentáculo no Tridente, a língua no
+- Doze silhuetas que se separam no desenho pequeno (24 pixels), cada uma com a peça do chefão à vista (o tentáculo no Tridente, a língua no
   Chicote, a presa na Lança).
 - As quatro cores de `ARMS[...]["colors"]`: o contorno, o corpo, a luz e o brilho. O brilho é o do golpe em cena.
 - O golpe em cena é o do chefão em ponto pequeno, com a cor do elemento do bichinho onde há dano.
@@ -46,3 +46,8 @@ golpe que sai de lá pega de surpresa: é sempre crítico.
   (Tridente), a brasa atrás do vidro (Sopro), o gancho com broto e as raízes no pé (Cajado), a ponta de gelo (Lança), a língua com
   a ponta grossa no cabo verde (Chicote), as quatro pás com o miolo dourado (Catavento), o espinho com a gota de veneno (Agulha), os
   dentes do Devorador (Garfo), a gosminha que espia pela boca do vidro (Frasco) e o núcleo aceso na pedra (Marreta).
+
+## O que mudou
+
+- **28/12/2026** (o dono: "Nossa próxima prioridade, refactory visual dos itens"): as doze viraram pintura, com as mesmas peças. O
+  lugar vazio é o suporte de couro onde a arma vai.

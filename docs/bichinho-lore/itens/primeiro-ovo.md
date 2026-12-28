@@ -43,16 +43,22 @@ cai, deixa um ovo novo no lugar do que veio buscar.
 
 ## De onde sai cada parte do desenho (para o `bichinho-arte`)
 
-| Da identidade | No desenho (`petRelic`, 03/12/2026) |
+| Da identidade | No desenho (`petRelic`; a pintura é a peça `relicario` de `docs/cenas/itens`, 28/12/2026) |
 |---|---|
-| guardado pela cidade | o pilar da mesma pedra dos pilares do portão da Praça (o mosqueado em cachos, a luz de cima e da esquerda), sobre dois degraus |
+| guardado pela cidade | o pilar de pedra azulada, com o musgo de quem está ali há muito tempo, sobre dois degraus |
 | o mais valioso do lugar | o berço de ouro com as quatro garras, o halo coral que respira e as três faíscas em volta |
 | o ovo da Rainha | o nácar com a luz coral: as mesmas cores do peito dela (a Escama) e da luz dela, com as manchas de madrepérola |
-| a casca que racha | a placa de ouro do pilar, cheia de luz coral pelas vidas que restam; a casca racha em 2/3 e em 1/3, e a luz vaza pela rachadura; o halo encolhe com a vida |
-| o lasco | quando um monstrinho chega (no Forte, quando morde), o Ovo e a placa piscam claros e o halo dobra |
+| a casca que racha | a janela de ouro do pilar, cheia de luz coral: a luz desce com as vidas; a casca racha em 2/3 e em 1/3, e a luz vaza pela rachadura; o halo encolhe com a vida |
+| o lasco | quando um monstrinho chega (no Forte, quando morde), o Ovo e a janela piscam claros e o halo dobra |
 
 ## As âncoras (o que não muda sem o dono)
 
 - O Ovo é da Rainha, e é o que as levas vêm buscar.
 - É o mesmo relicário em todos os lugares com defesa; a pedra de cada lugar pode mudar quando a cena for redesenhada.
-- As vidas estão no Ovo e na placa: nada de tracinhos soltos por cima.
+- As vidas estão no Ovo e na janela do pilar: nada de tracinhos soltos por cima.
+
+## O que mudou
+
+- **28/12/2026** (o dono: "Nossa próxima prioridade, refactory visual dos itens"): o relicário virou pintura, um só para todos os
+  lugares. Antes eram dois desenhos por código, um detalhado na Praça e um simples nos outros. A pedra foi de areia para
+  azulada, porque a de areia sumia no piso da Praça. A placa larga virou uma janela em pé, e a luz passou a descer nela.

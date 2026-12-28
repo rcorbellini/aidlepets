@@ -1,0 +1,201 @@
+{
+ "folhas": {
+  "comum": {
+   "lados": [48, 24],
+   "colunas": 18,
+   "chaves": ["elmo-0-couro", "elmo-1-couro", "elmo-2-couro", "oculos-0-couro", "oculos-1-couro", "oculos-2-couro", "lenco-0-couro", "lenco-1-couro", "lenco-2-couro", "amuleto-0-couro", "amuleto-1-couro", "amuleto-2-couro", "luvas-0-couro", "luvas-1-couro", "luvas-2-couro", "botas-0-couro", "botas-1-couro", "botas-2-couro", "elmo-0-pano", "elmo-1-pano", "elmo-2-pano", "oculos-0-pano", "oculos-1-pano", "oculos-2-pano", "lenco-0-pano", "lenco-1-pano", "lenco-2-pano", "amuleto-0-pano", "amuleto-1-pano", "amuleto-2-pano", "luvas-0-pano", "luvas-1-pano", "luvas-2-pano", "botas-0-pano", "botas-1-pano", "botas-2-pano", "elmo-0-madeira", "elmo-1-madeira", "elmo-2-madeira", "oculos-0-madeira", "oculos-1-madeira", "oculos-2-madeira", "lenco-0-madeira", "lenco-1-madeira", "lenco-2-madeira", "amuleto-0-madeira", "amuleto-1-madeira", "amuleto-2-madeira", "luvas-0-madeira", "luvas-1-madeira", "luvas-2-madeira", "botas-0-madeira", "botas-1-madeira", "botas-2-madeira"]
+  },
+  "incomum": {
+   "lados": [48, 24],
+   "colunas": 18,
+   "chaves": ["elmo-0-bronze", "elmo-1-bronze", "elmo-2-bronze", "oculos-0-bronze", "oculos-1-bronze", "oculos-2-bronze", "lenco-0-bronze", "lenco-1-bronze", "lenco-2-bronze", "amuleto-0-bronze", "amuleto-1-bronze", "amuleto-2-bronze", "luvas-0-bronze", "luvas-1-bronze", "luvas-2-bronze", "botas-0-bronze", "botas-1-bronze", "botas-2-bronze", "elmo-0-cobre", "elmo-1-cobre", "elmo-2-cobre", "oculos-0-cobre", "oculos-1-cobre", "oculos-2-cobre", "lenco-0-cobre", "lenco-1-cobre", "lenco-2-cobre", "amuleto-0-cobre", "amuleto-1-cobre", "amuleto-2-cobre", "luvas-0-cobre", "luvas-1-cobre", "luvas-2-cobre", "botas-0-cobre", "botas-1-cobre", "botas-2-cobre"]
+  },
+  "raro": {
+   "lados": [48, 24],
+   "colunas": 18,
+   "chaves": ["elmo-0-prata", "elmo-1-prata", "elmo-2-prata", "oculos-0-prata", "oculos-1-prata", "oculos-2-prata", "lenco-0-prata", "lenco-1-prata", "lenco-2-prata", "amuleto-0-prata", "amuleto-1-prata", "amuleto-2-prata", "luvas-0-prata", "luvas-1-prata", "luvas-2-prata", "botas-0-prata", "botas-1-prata", "botas-2-prata", "elmo-0-aco", "elmo-1-aco", "elmo-2-aco", "oculos-0-aco", "oculos-1-aco", "oculos-2-aco", "lenco-0-aco", "lenco-1-aco", "lenco-2-aco", "amuleto-0-aco", "amuleto-1-aco", "amuleto-2-aco", "luvas-0-aco", "luvas-1-aco", "luvas-2-aco", "botas-0-aco", "botas-1-aco", "botas-2-aco"]
+  },
+  "epico": {
+   "lados": [48, 24],
+   "colunas": 18,
+   "chaves": ["elmo-0-cristal", "elmo-1-cristal", "elmo-2-cristal", "oculos-0-cristal", "oculos-1-cristal", "oculos-2-cristal", "lenco-0-cristal", "lenco-1-cristal", "lenco-2-cristal", "amuleto-0-cristal", "amuleto-1-cristal", "amuleto-2-cristal", "luvas-0-cristal", "luvas-1-cristal", "luvas-2-cristal", "botas-0-cristal", "botas-1-cristal", "botas-2-cristal", "elmo-0-ametista", "elmo-1-ametista", "elmo-2-ametista", "oculos-0-ametista", "oculos-1-ametista", "oculos-2-ametista", "lenco-0-ametista", "lenco-1-ametista", "lenco-2-ametista", "amuleto-0-ametista", "amuleto-1-ametista", "amuleto-2-ametista", "luvas-0-ametista", "luvas-1-ametista", "luvas-2-ametista", "botas-0-ametista", "botas-1-ametista", "botas-2-ametista"]
+  },
+  "lendario": {
+   "lados": [48, 24],
+   "colunas": 18,
+   "chaves": ["elmo-0-ouro", "elmo-1-ouro", "elmo-2-ouro", "oculos-0-ouro", "oculos-1-ouro", "oculos-2-ouro", "lenco-0-ouro", "lenco-1-ouro", "lenco-2-ouro", "amuleto-0-ouro", "amuleto-1-ouro", "amuleto-2-ouro", "luvas-0-ouro", "luvas-1-ouro", "luvas-2-ouro", "botas-0-ouro", "botas-1-ouro", "botas-2-ouro", "elmo-0-ambar", "elmo-1-ambar", "elmo-2-ambar", "oculos-0-ambar", "oculos-1-ambar", "oculos-2-ambar", "lenco-0-ambar", "lenco-1-ambar", "lenco-2-ambar", "amuleto-0-ambar", "amuleto-1-ambar", "amuleto-2-ambar", "luvas-0-ambar", "luvas-1-ambar", "luvas-2-ambar", "botas-0-ambar", "botas-1-ambar", "botas-2-ambar"]
+  },
+  "unicos": {
+   "lados": [48, 24],
+   "colunas": 18,
+   "chaves": ["unico-punhos_magma", "unico-coroa_cinzas", "unico-monoculo_fundo", "unico-capa_kraken", "unico-raiz_antiga", "unico-sandalias_vento", "unico-grevas_trovao", "unico-olho_tempestade", "unico-veu_lua", "unico-medalha_eclipse", "unico-elmo_montanha", "unico-bracadeiras_golem", "unico-oculos_grifo", "unico-viseira_abismo", "unico-botas_carapaca", "unico-sandalias_mare", "unico-luvas_tremor", "unico-gorro_geleira", "unico-cachecol_musgo", "unico-colar_lascas", "marca-brasa", "marca-mare", "marca-folha", "marca-raio", "marca-sombra", "marca-rocha"]
+  },
+  "reliquias": {
+   "lados": [48, 24],
+   "colunas": 15,
+   "chaves": ["reliquia-reigosma", "reliquia-dragao", "reliquia-kraken", "reliquia-ent", "reliquia-avetrovao", "reliquia-sombra", "reliquia-saporei", "reliquia-mamute", "reliquia-escorpiao", "reliquia-grifo", "reliquia-devoradorrei", "reliquia-golem", "reliquia-escama", "reliquia-garra", "reliquia-olho"]
+  },
+  "armas": {
+   "lados": [48, 24],
+   "colunas": 13,
+   "chaves": ["arma-trovao", "arma-vulto", "arma-onda", "arma-sopro", "arma-raizes", "arma-gelo", "arma-lingua", "arma-vento", "arma-veneno", "arma-mordida", "arma-gosmas", "arma-pisao", "arma-vazia"]
+  },
+  "comidas": {
+   "lados": [48, 24],
+   "colunas": 18,
+   "chaves": ["comida-racao", "comida-biscoito", "comida-pimenta", "comida-alga", "comida-fruta", "comida-mel", "comida-amora", "comida-castanha", "comida-pimenta_dragao", "comida-alga_lunar", "comida-fruta_estrela", "comida-mel_trovao", "comida-amora_noite", "comida-castanha_ferro", "comida-iguaria", "comida-bolo", "comida-nectar", "comida-guarana", "comida-acai", "comida-remedio", "comida-remedio_forte", "comida-tonico", "comida-elixir", "comida-molde", "comida-esquecimento"]
+  },
+  "conta": {
+   "lados": [48, 24],
+   "colunas": 12,
+   "chaves": ["berrante", "berrante_reforco", "berrante_comando", "berrante_rancho", "trombeta", "trombeta_filhos", "trombeta_chefes", "bau-60", "bau-80", "bau-100", "bau-120", "bau-140"]
+  },
+  "achados": {
+   "lados": [48, 24],
+   "colunas": 9,
+   "chaves": ["achado-capsula", "achado-explorador", "achado-pegadas", "achado-cristal", "achado-po", "achado-ovo", "achado-moeda", "achado-pedra", "achado-frag"]
+  },
+  "premios": {
+   "lados": [48, 24],
+   "colunas": 6,
+   "chaves": ["caixote-0", "caixote-1", "caixote-2", "trouxa", "taca", "medalha"]
+  },
+  "rancho": {
+   "lados": [64, 32],
+   "colunas": 18,
+   "chaves": ["rancho-bau", "rancho-cama", "rancho-comedouro", "rancho-bola", "rancho-forno", "rancho-rede", "rancho-brinquedos", "rancho-ervas", "rancho-pedras", "rancho-braseiro", "rancho-aquario", "rancho-bonsai", "rancho-pararaios", "rancho-lanterna", "rancho-fonte", "rancho-horta", "rancho-balanco", "rancho-boneco", "rancho-nuvem", "rancho-musica", "rancho-pomar", "rancho-juventude", "rancho-observatorio", "rancho-maquina"]
+  },
+  "bilhete": {
+   "lados": [64, 32],
+   "colunas": 1,
+   "chaves": ["papel"]
+  },
+  "ladrao": {
+   "lados": [64, 32],
+   "colunas": 2,
+   "chaves": ["bau-ladrao", "bau-ladrao-aberto"]
+  },
+  "ovo": {
+   "lados": [48, 24],
+   "colunas": 1,
+   "chaves": ["ovo"]
+  }
+ },
+ "materiais": {
+  "#8e5a34": "couro",
+  "#646a8a": "pano",
+  "#7a5228": "madeira",
+  "#b06a26": "bronze",
+  "#bd5a36": "cobre",
+  "#a7b3c3": "prata",
+  "#6c7a8c": "aco",
+  "#6a8ae8": "cristal",
+  "#9a58d6": "ametista",
+  "#e3a812": "ouro",
+  "#ff8c1a": "ambar"
+ },
+ "pecas": {
+  "ovo-cena": [177, 93, 30, 38],
+  "ovinho": [0, 158, 12, 15],
+  "maquina": [0, 0, 60, 92],
+  "moedinha": [13, 158, 10, 9],
+  "relicario": [124, 0, 38, 64],
+  "balanco-armacao": [163, 0, 64, 64],
+  "balanco-assento": [0, 93, 64, 64],
+  "armario": [65, 93, 76, 63],
+  "redoma": [61, 0, 62, 70],
+  "armario-p": [208, 93, 42, 35],
+  "redoma-p": [142, 93, 34, 39]
+ },
+ "pontos": {
+  "abertura": {
+   "ninho": [38, 18],
+   "beira": [38, 12, 28, 3, 7],
+   "lampada": [41, 42, 8],
+   "asa": [70, 26, 76, 42],
+   "redoma": [7, -47]
+  },
+  "chocadeira": {
+   "ninho": [21, 10],
+   "beira": [21, 7, 16, 2, 4],
+   "lampada": [23, 24, 5],
+   "asa": [38, 14, 42, 24],
+   "redoma": [4, -26]
+  },
+  "forno": {
+   "fogo": [26, 42, 39, 56],
+   "luz": [32, 50],
+   "chamine": [44, 9]
+  },
+  "rede": {
+   "lona": [12, 20, 52, 55]
+  },
+  "ervas": {
+   "folhas": [15, 14, 48, 38]
+  },
+  "braseiro": {
+   "fogo": [23, 15, 43, 38]
+  },
+  "aquario": {
+   "agua": [17, 20, 47, 36],
+   "brilho": [18, 17, 27, 28]
+  },
+  "bonsai": {
+   "copa": [32, 24]
+  },
+  "pararaios": {
+   "ponta": [30, 3],
+   "vidro": [30, 17]
+  },
+  "lanterna": {
+   "vidro": [33, 11, 44, 30],
+   "luz": [38, 20]
+  },
+  "fonte": {
+   "jato": [17, 15, 46, 34],
+   "agua": [13, 32, 51, 41],
+   "queda": [[18, 35], [43, 34]]
+  },
+  "horta": {
+   "folhas": [3, 1, 61, 30]
+  },
+  "balanco": {
+   "assento": [16, 13, 47, 49]
+  },
+  "boneco": {
+   "pe": 56,
+   "alvo": [32, 34]
+  },
+  "musica": {
+   "bailarina": [27, 32, 38, 46],
+   "notas": [34, 26]
+  },
+  "pomar": {
+   "copa": [8, 0, 57, 38],
+   "frutos": [[18, 22], [29, 19], [41, 22], [47, 28], [17, 33]]
+  },
+  "juventude": {
+   "gota": [29, 0, 36, 10],
+   "jato": [21, 14, 43, 38],
+   "agua": [13, 32, 52, 44],
+   "luz": [32, 36],
+   "queda": [[22, 38], [41, 38]]
+  },
+  "observatorio": {
+   "janela": [40, 39],
+   "lente": [56, 4]
+  },
+  "nuvem": {
+   "estrelas": [[51, 35], [12, 24], [41, 19]]
+  },
+  "relicario": {
+   "ovo": [10, 0, 27, 22],
+   "placa": [15, 41, 22, 49]
+  },
+  "maquina": {
+   "manivela": [29, 74, 6],
+   "boca": [30, 84]
+  },
+  "capsula": 0.58
+ }
+}

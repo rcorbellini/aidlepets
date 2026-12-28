@@ -10,6 +10,7 @@ Em cenários, “Dentro” mede interação e profundidade. O acabamento segue o
 | Pets | 63 | 0 | 0 | 63 |
 | Monstrinhos | 74 | 0 | 0 | 74 |
 | Chefões | 13 | 0 | 0 | 13 |
+| Itens | 16 | 0 | 0 | 16 |
 | Personagens de apoio | 0 | 0 | 5 | 5 |
 
 ## Cenários
@@ -198,6 +199,27 @@ Controle à parte. A Reunião reúne os mesmos chefões e precisa de uma prova e
 - [x] **Cidadela do céu · Grifo da tempestade** · `grifo` · Dentro — [Pintado](chefoes-producao.md) em 28/12/2026: corpo, fases, aviso, golpe, impacto e baú próprios.
 - [x] **Abismo · Devorador do abismo** · `devoradorrei` · Dentro — [Pintado](chefoes-producao.md) em 28/12/2026: corpo, fases, aviso, golpe, impacto e baú próprios.
 - [x] **Rainha das Doze** · `rainha` · Dentro — [Pintada](chefoes-producao.md) em 28/12/2026: o corpo, as doze cabeças, as fases e a queda.
+
+## Itens
+
+[Régua](itens-producao.md) · um desenho por item nos dois tamanhos, a matéria da raridade, a pedra que troca com o elemento e a silhueta que se lê a 24 pixels. Pintados em 28/12/2026: o estilo espera o aval do dono.
+
+- [x] **Equipamento comum** · `comum` · Dentro — 54 desenhos, em 48 e 24 pixels.
+- [x] **Equipamento incomum** · `incomum` · Dentro — 36 desenhos, em 48 e 24 pixels.
+- [x] **Equipamento raro** · `raro` · Dentro — 36 desenhos, em 48 e 24 pixels.
+- [x] **Equipamento épico** · `epico` · Dentro — 36 desenhos, em 48 e 24 pixels.
+- [x] **Equipamento lendário** · `lendario` · Dentro — 36 desenhos, em 48 e 24 pixels.
+- [x] **Únicos e emblemas** · `unicos` · Dentro — 26 desenhos, em 48 e 24 pixels.
+- [x] **Relíquias** · `reliquias` · Dentro — 15 desenhos, em 48 e 24 pixels.
+- [x] **Armas** · `armas` · Dentro — 13 desenhos, em 48 e 24 pixels.
+- [x] **Comidas, remédios e elixires** · `comidas` · Dentro — 25 desenhos, em 48 e 24 pixels.
+- [x] **Berrantes, trombetas e baús do ateliê** · `conta` · Dentro — 12 desenhos, em 48 e 24 pixels.
+- [x] **O que se acha** · `achados` · Dentro — 9 desenhos, em 48 e 24 pixels.
+- [x] **Caixotes, taça e medalha** · `premios` · Dentro — 6 desenhos, em 48 e 24 pixels.
+- [x] **Coisas do rancho** · `rancho` · Dentro — 24 desenhos, em 64 e 32 pixels.
+- [x] **O bilhete da encomenda** · `bilhete` · Dentro — 1 desenho, em 64 e 32 pixels.
+- [x] **O baú do Ladrão de Presentes** · `ladrao` · Dentro — 2 desenhos, em 64 e 32 pixels.
+- [x] **O ovo** · `ovo` · Dentro — 1 desenho, em 48 e 24 pixels.
 
 ## Personagens de apoio
 

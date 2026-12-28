@@ -68,7 +68,7 @@ WEB = Path(__file__).parent / "web"
 LIVE_STREAM, LIVE_BEAT, LIVE_TICK, LIVE_PLACE = 600.0, 25.0, .5, 15.0
 ASSETS = ("app.css", "campo.css", "landing.css", "messages.js", "i18n.js", "landing.js", "app.js", "petbones.js", "petfaces.js", "petmoves.js", "petmodels.js", "petrares.js", "petrig.js",
           "petcares.js", "petbundles.js", "petpacks.js", "petscenery.js", "petsquare.js", "petintent.js", "petnatal.js", "petstalls.js", "petmap.js", "petrooms.js", "petmonsters.js",
-          "petchiefs.js")  # os arquivos da página, que ganham a versão no endereço
+          "petitems.js", "petranch.js", "petchiefs.js")  # os arquivos da página, que ganham a versão no endereço
 ICONS = ("/favicon.ico", "/favicon-32.png", "/favicon-64.png", "/icon-180.png", "/icon-192.png", "/icon-512.png",
          "/icon-maskable-192.png", "/icon-maskable-512.png", "/badge-96.png")
 

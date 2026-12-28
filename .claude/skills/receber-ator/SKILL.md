@@ -1,6 +1,6 @@
 ---
 name: receber-ator
-description: Use ao criar, redesenhar, receber ou revisar sprites, anatomias, idades, afinidades e animações de pets do AIdlePets, inclusive monstrinhos das fases, chefes e efeitos.
+description: Use ao criar, redesenhar, receber ou revisar sprites, anatomias, idades, afinidades e animações de pets do AIdlePets, inclusive monstrinhos das fases, chefes, itens e efeitos.
 ---
 
 ## Monstrinhos das fases
@@ -18,3 +18,7 @@ Leia [Bichinhos: da ideia ao jogo](../../../docs/pets-producao.md) e a lore da f
 Uma ação nova é uma linha no `petmoves.js` e vale para os 63. Uma espécie nova pede a pintura do adulto, o mapa das peças, as outras idades e o registro em `docs/cenas/bichinhos/pedidos.json`. Tudo o que a ficha diz (`petart.rig`) aparece em todo corpo. A espécie e a idade escolhem o desenho, nunca o nome que a pessoa deu.
 
 O corpo não muda a regra. Qualquer regra nova passa antes por `bichinho-design`, e o agente `bichinho-arte` revisa o visual.
+
+## Itens, comidas, baús, coisas do rancho e ovos
+
+Leia [Itens: da ideia ao jogo](../../../docs/itens-producao.md) e a lore em `docs/bichinho-lore/itens/`. São pinturas, e a Asset Factory não entra. A raridade é a matéria da peça, a pedra é o elemento, e tudo é feito para pata. Confira os dois tamanhos em cima da carta de cada raridade, a pedra nos seis elementos e, no rancho, o que se mexe. Na tela, só em uma ou duas vezes. Item novo no jogo sem pintura quebra o `tests/test_scene_bundle.py`.

@@ -1,7 +1,7 @@
 # A origem das pinturas
 
 Cada pasta guarda a pintura, as camadas e a receita de um lugar. As pastas `bancas`, `mapas`, `expedicao`, `monstros`,
-`chefes`, `bichinhos`, `raros` e `mimos` guardam os desenhos que não são um lugar inteiro. O que cada arquivo é, como montar e como conferir está em
+`chefes`, `bichinhos`, `raros`, `mimos` e `itens` guardam os desenhos que não são um lugar inteiro. O que cada arquivo é, como montar e como conferir está em
 [Cenários: da pintura ao jogo](../cenas-modulares.md).
 
 As pinturas saíram do FLUX.2 klein 4B (licença Apache 2.0), no PC do dono, em 752 × 1200 e 6 passos, e foram reduzidas para
@@ -75,6 +75,25 @@ o jogo, em [Bichinhos: da ideia ao jogo](../pets-producao.md).
 | O que saiu da pintura | a linha de fora e os olhos, que a página desenha a cada quadro |
 | O Tamanduá | partiu de uma pintura anterior dele e da do Caramelo. Ele veio com um braço a mais: o de longe foi apagado à mão, e o de perto virou pata |
 | As formas raras e os cuidados | uma imagem por peça: as asas, a nadadeira, o manto, a mão, a pena, a corda. O magma, as esferas e o terceiro olho são feitos na página |
+
+Nenhum desenho de outro jogo entrou no gerador.
+
+## Os itens
+
+O equipamento, os únicos, as relíquias, as armas, as comidas, os itens da conta, o que se acha, os prêmios, as coisas do rancho, o bilhete, o ovo
+e o baú do Ladrão de Presentes. O modelo e a licença são os mesmos dos lugares. O pedido e a semente de cada um estão em [itens/pedidos.json](itens/pedidos.json), e o
+caminho até o jogo, em [Itens: da ideia ao jogo](../itens-producao.md).
+
+| Passo | Como foi |
+|---|---|
+| A pintura | uma imagem por peça, de 512 × 512 (576 × 576 no rancho), em 8 passos, com três sementes. A imagem 1 é um pedaço da nossa pintura da Praça, que dá o traço, o tamanho do pixel e a luz |
+| A matéria | o equipamento foi pintado nas cinco raridades: couro, bronze, prata, cristal e ouro. O cobre, o aço, a ametista e o âmbar são a mesma pintura com a cor girada: a pedra, a lente e a correia ficam. O couro, o pano e a madeira também saem de uma pintura só |
+| A pedra | pintada em verde-esmeralda e passada por código para o verde que a página troca pela cor do elemento |
+| A peça irmã | os quatro berrantes saíram de um molde liso, desenhado em código. A castanha de ferro, a greva de bronze e o baú do Ladrão aberto partiram da nossa pintura anterior |
+| O tamanho | duas reduções da mesma pintura, 48 e 24 (64 e 32 no rancho e no bilhete), com a linha de fora fechada em um pixel |
+| Os retoques | o fundo e a sombra pintada saíram. As relíquias seguem o objeto que cada chefão deixa no chão |
+| O emblema do elemento | é o do lendário, reduzido (`scripts/bichinho_emblemas.py`) |
+| O que se monta na página | a chocadeira (o armário, a redoma e os ovos dentro), a casca de cada ovo, a máquina de cápsulas com a manivela, e o bilhete, com a peça riscada em cima do papel |
 
 Nenhum desenho de outro jogo entrou no gerador.
 

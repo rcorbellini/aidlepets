@@ -21,8 +21,8 @@ Os testes não rodam o JavaScript da página.
   página inteira (perfil inexistente, conta excluída) é o `#notice`.
 - **As rotas ficam no hash**, e `currentView()` decide a tela. Só há duas, e qualquer outra rota volta para a primeira:
   - `#/inicio/bichinho` (a view `resumo`): o bichinho (`loadPet` e `renderPet`; a cena é um canvas, `petDraw`, com a
-    pintura de cada lugar em `petscenery.js`, a animação de cada cuidado em `PET_FX`, o desenho de cada comida em
-    `PET_FOODS`, o do equipamento em `PET_GEAR_ART` (o baú é o `petChest`), a defesa dos lugares em `petDefenseDraw` (a
+    pintura de cada lugar em `petscenery.js`, a animação de cada cuidado em `PET_FX`, o desenho de cada item em
+    `petitems.js` (o baú é o `petChest`), a defesa dos lugares em `petDefenseDraw` (a
     rodada vem de `loadDefense`, e os monstrinhos estão em `petmonsters.js`) e a vida à toa em `petStep` (as atividades em
     `PET_ACTS`, os encontros em `PET_PAIRS`, pelos `habits` de cada bichinho); os mini jogos do treino são `PET_GAMES`,
     no diálogo `petGame`; `?luta=ID` abre a reprise de uma luta). No perfil de outra pessoa, é o bichinho dela. Os
@@ -42,6 +42,9 @@ Os testes não rodam o JavaScript da página.
 - **Os bichinhos pintados** (`docs/pets-producao.md`): `petrig.js` monta e desenha (é por ele que se pergunta onde estão a boca, os olhos e a
   largura do corpo), `petbones.js` dobra a pele nos ossos, `petmoves.js` tem as ações, `petfaces.js` o rosto, `petrares.js` as formas raras e
   `petcares.js` as coisas dos cuidados. Tudo o que fica em volta dele se mede por `petRig.girth` e `petTopRow`, nunca por um número fixo.
+- **Os itens pintados** (`docs/itens-producao.md`): `petitems.js` devolve o desenho de cada item, já com a pedra na cor do elemento, como imagem
+  (`petItems.img`, para as listas) ou como tela pequena (`petItems.sprite`, para a cena). `petranch.js` cuida do que se mexe no rancho, da máquina de
+  cápsulas, da casca de cada ovo e das duas aberturas. Item na tela só em 24, 32, 48, 64 ou o dobro: nunca numa medida do meio.
 - O `petpacks.js` e o `petmodels.js` são gerados (`scripts/pacotes_pintados.py`): não edite à mão. Script novo da página entra no
   `index.html` antes do `app.js` e em `ASSETS`, no `server.py`.
 

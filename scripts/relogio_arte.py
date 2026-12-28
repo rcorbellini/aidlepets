@@ -43,14 +43,14 @@ CREAM, INK, LOW, FILL = (255, 250, 240), (12, 31, 39), (236, 220, 182), (255, 17
 # o lugar desenhado parado: as mesmas peças e a mesma ordem do quadro do jogo (`petDraw`)
 DRAW_PLACE = """([key, fine]) => {
   const [W, H] = [188, 300], scene = petScenery.get(key);
-  if (!scene || (key === 'feira' && !petStalls.ready())) return null;  // a pintura ainda não chegou
+  if (!scene || (key === 'feira' && !petStalls.ready()) || (key === 'rancho' && !petRanch.ready())) return null;  // a pintura ainda não chegou
   const cv = document.createElement('canvas');
   cv.width = W * fine; cv.height = H * fine;
   const c = cv.getContext('2d');
   c.scale(fine, fine); c.imageSmoothingEnabled = false;
   scene.ground(c, 0, false);
   const things = [...scene.props, ...petLayout(key, W)].filter(o => !o.contact).map(o => ({ y: o.y,
-    draw: o.obj ? () => scene.draw(c, o, 0, false) : o.decor ? () => PET_DECOR_ART[o.kind](c, o.x, o.y, null)
+    draw: o.obj ? () => scene.draw(c, o, 0, false) : o.decor ? () => petRanch.draw(c, o.kind, o.x, o.y)
       : () => PET_PROPS[o.kind](c, o.x, o.y, 0) }));
   things.sort((a, b) => a.y - b.y).forEach(o => o.draw());
   // o passeio: uma volta curta em torno do meio, só por onde o chão deixa. Os pontos são os do pé dele
