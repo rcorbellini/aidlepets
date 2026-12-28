@@ -438,6 +438,18 @@ def test_every_boss_painting_says_where_it_came_from():
         assert paint.get("depois") or (paint["pedido"] and paint["semente"] and paint["partiu"])
 
 
+def test_every_companion_painting_says_where_it_came_from():
+    """Quem é cada bichinho, o pedido e a semente da pintura dele. O nome e o "quem é" também abrem a lore da família."""
+    folder = ROOT / "docs/cenas/bichinhos"
+    told = json.loads((folder / "pedidos.json").read_text())
+    assert set(told["bichos"]) == {p.name for p in folder.iterdir() if p.is_dir()}
+    assert set(told["raros"]) == {p.stem for p in (ROOT / "docs/cenas/raros").glob("*.png")}
+    assert set(told["mimos"]) == {p.stem for p in (ROOT / "docs/cenas/mimos").glob("*.png")}
+    for paint in [*told["bichos"].values(), *told["raros"].values(), *told["mimos"].values()]:
+        assert paint["pedido"] and paint["semente"] and paint["partiu"]
+    assert all(b["nome"] and b["quem"] for b in told["bichos"].values()) and len({b["nome"] for b in told["bichos"].values()}) == 63
+
+
 def test_the_packs_come_from_the_recipes(tmp_path):
     """Mudou uma folha, uma camada ou uma receita dos pacotes? Rode scripts/pacotes_pintados.py."""
     made = script("pacotes_pintados")

@@ -1,12 +1,12 @@
 # Taku
 
-O redesenho da Bolota de Raio parte do Taku, bichinho da conta administrativa.
+O Taku é a Bolota de Raio. A família está em [As Bolotas](bolotas.md). O desenho parte do Taku da conta administrativa.
 
 ## O ponto inicial
 
 Taku nasceu de uma pipeline. É uma bolota de Raio com afinidade de Sombra. Hoje é veterano, de jeito Sereno,
 com as formas Sábio e Brutamontes. Na base do desenho, ele tem corpo amarelo e arredondado, olhos grandes,
-braços curtos e dois penachos roxos desiguais. Taku usa Tinta Noite. A testa, a barriga e os punhos ficam à mostra mesmo quando ele equipa itens de combate.
+braços curtos e dois penachos roxos desiguais. A testa, a barriga e os punhos ficam à mostra mesmo quando ele equipa itens de combate.
 
 O desenho vale para toda Bolota de Raio, tanto quem já vive no jogo quanto quem nascer em ovos futuros.
 Taku é o nome do bichinho da conta administrativa. O Monstrodex registra a espécie como Bolota de Raio.
@@ -30,14 +30,22 @@ a afinidade de Sombra.
 
 | Fase | Silhueta |
 |---|---|
-| Filhote | Bolota rente ao chão, com dois pezinhos e dois brotos de pelo desiguais juntos da testa. Os punhos ainda vão se formar. |
-| Jovem | A crista abre em V. As primeiras patas dianteiras aparecem dos lados, coladas ao corpo. |
-| Adulto | A crista cresce para trás de um lado. O corpo se ergue sobre os pés, e os antebraços se separam da barriga por um vão. |
-| Veterano | Mantém a bola, com os punhos mais baixos e pesados. Mechas claras acima dos olhos mostram a idade com pouco efeito no contorno. |
+| Filhote | A bola rente ao chão, com os braços curtos e os dois penachos ainda baixos, saindo da faixa. |
+| Jovem | A crista abre em V, e os punhos ganham as faixas roxas. |
+| Adulto | Um penacho cresce para trás e passa do outro. A ponta da faixa voa com ele. |
+| Veterano | Mantém a bola, com os punhos mais pesados e a crista mais alta. As sobrancelhas clareiam, e a faixa ganha o broche de ouro. |
 
 ## As âncoras do redesenho
 
 - A massa redonda, os olhos grandes e o V torto vêm do Taku de hoje. No veterano, os punhos baixos também precisam
   aparecer na silhueta.
-- Raio dá a luz quente ao rosto e ao peito. Sombra substitui parte da crista por obsidiana e forma esporões nos punhos. Brasa traz escória, Maré forma barbatanas, Folha desenvolve brotos e fibras, e Rocha une placas de pedra às extremidades. Essas estruturas crescem com o corpo.
-- A prova de 384×384 mantém a origem dos pés nas três idades. As mechas do veterano, a tinta e a carta têm composição própria.
+- O amarelo do corpo e o olhar firme, desde filhote.
+- A afinidade tinge a ponta da crista e os punhos. O roxo de origem continua na base dos dois.
+- O laço dele é uma faixa na testa, na raiz da crista. A ponta voa quando ele se joga.
+
+Ele anda quicando e se joga inteiro no golpe. No crítico, vai rolando.
+
+## O que mudou
+
+- **28/12/2026:** pintado nas quatro idades, com esqueleto. A afinidade trocava a matéria da crista e dos punhos; hoje ela é a cor das pontas. O tamanho é um pouco maior que o
+  que o dono gostava ("O taku tá num tamanho que eu gosto", 02/12/2026), a pedido dele ("pode deixar eles um pouco maior").

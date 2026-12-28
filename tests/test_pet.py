@@ -2091,7 +2091,7 @@ def test_equipment_changes_the_outline_of_species_that_show_it():
                         item = {"kind": kind, "shape": shape, "rarity": rarity, "level": 1, "element": "mare", "seed": 0}
                         looks[rarity] = petart.sprite(5, "brasa", stage, poses=("idle",), body=body,
                                                       gear=pet._art(item))["frames"]["idle"][0]
-                    if (body, "brasa") in petart.MODULAR_SPECIES:
+                    if petart.species_key(body, "brasa") in petart.BARE:
                         assert all(frame == bare for frame in looks.values())
                         continue
                     gear_px = {r: sum(ch in "ghij" for row in f for ch in row) for r, f in looks.items()}  # as cores do equipamento

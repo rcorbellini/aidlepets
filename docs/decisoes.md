@@ -3525,7 +3525,7 @@ Eastward, recusou a primeira rodada desenhada por código ("ficou bem inferior")
 - **A condição:** "precisa respeitar os objetos e interações, pra continuar existindo, não pode ser uma imagem de background apenas". Por
   isso cada lugar é pintura + camadas + receita: as peças têm frente e fundo, os contatos e as rotas são os de antes, e os nascimentos dos
   monstrinhos e dos bichinhos são camadas que ninguém vê. O servidor não mudou: a luta, as rotas e os prêmios são os mesmos.
-- **Sem a fábrica:** "A fábrica é inútil não olhe pra ela". Nada de Asset Factory nos cenários, nem nos monstrinhos das fases. Ela segue nos pets.
+- **Sem a fábrica:** "A fábrica é inútil não olhe pra ela". Nada de Asset Factory nos cenários, nem nos monstrinhos das fases. Os bichinhos saíram dela em 28/12/2026 (abaixo).
 - **A pintura e a origem:** as pinturas saem de um modelo aberto (FLUX.2 klein 4B, Apache 2.0), no PC do dono, só com referências nossas,
   e são recortadas e corrigidas à mão. As capturas de outros jogos serviram para estudar e não entram no gerador nem no repositório. A
   origem de cada uma está em `docs/cenas/README.md`.
@@ -3579,3 +3579,26 @@ qualidade que precisamos ela é a peça central do jogo". Espera o aval dele no 
 - **A pintura e a origem** são as mesmas dos cenários (`docs/cenas/README.md`), e a fábrica continua de fora.
 - **A arte antiga saiu do código:** os corpos por código dos doze, a Rainha, a arca genérica e as funções de queda de cada um, umas três mil
   linhas do `app.js`. O que se aprendeu com ela está na bíblia ("O que ficou para trás nos chefões").
+
+## Os bichinhos vivos: 63 espécies pintadas, com esqueleto (28/12/2026, pedido do dono)
+
+O dono: "Agora vamos trabalhar nos bichinhos do jogo, eles precisam ser visualmente diferente dos monstros, eles precisam ter movimento, ataque,
+interações da uma conferida neles e você tem a liberdade de criar quantos assets e esqueletos for necessário, só lembrando em atualizar as diretrizes
+quando concluir." Espera o aval dele no PR.
+
+- **O que muda:** os 63 bichinhos (nove corpos, sete elementos) foram pintados nas quatro idades, no tom dos cenários. Cada um tem um esqueleto e as mesmas 35 ações:
+  anda, corre, ataca, se defende, se machuca, come, dorme, abraça, dança, cai. Antes, 13 espécies tinham modelo próprio, e as outras 50 eram desenhadas por
+  código em 24 pixels.
+- **O que não muda:** quem cada um é (o corpo, o elemento, as formas, a raridade, o jeito), a vida, o dano, o segundo do golpe, o alcance e as rotas. Nenhum número do
+  jogo mudou.
+- **O laço** (o dono: "pode deixar o laço, gostei depois podemos vender outras cores deles na lojinha ou outros adereços, mas por hora deixa só ele mesmo"): só quem é de
+  casa usa, e a cor dele é a raridade. Vender outra cor pede decidir antes para onde vai a raridade.
+- **Um pouco maiores** (o dono: "notei que eles tão um pouco serrilhado na cena, se for por causa de downscale pode deixar eles um pouco maior"): o serrilhado vinha da
+  tela, com três pixels para cada dois da pintura. A tela passou a ter sempre um número par, e o corpo cresceu.
+- **O corpo é o mesmo em toda raridade.** Os 50 que eram por código perderam as peças que a raridade punha neles, e o lendário perdeu os 20% a mais de tamanho. Nos 13
+  redesenhados antes já era assim. **Em aberto:** uma peça de ouro por corpo, só do lendário.
+- **O equipamento não aparece vestido em ninguém.** A regra do Taku ("Deixa o corpo do Taku à vista com qualquer equipamento", 01/12/2026) vale para os 63.
+- **O sprite do `petart.py` continua**, para os programas que jogam pelo token e para o navegador que embaralha a leitura do canvas. A página recebe a ficha dele em
+  `sprite.rig`.
+- **A fábrica saiu também daqui.** As pinturas são as do mesmo gerador dos cenários, só com referências nossas (`docs/cenas/README.md`), e a ferramenta que corta os ossos
+  fica no PC do dono. O jogo não depende de nenhum dos dois.

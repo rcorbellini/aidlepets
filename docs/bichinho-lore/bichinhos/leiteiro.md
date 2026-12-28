@@ -1,6 +1,6 @@
 # Leiteiro
 
-O redesenho do Golem de Brasa parte do Leiteiro, um golem lendário com afinidade de Folha.
+O Leiteiro é o Golem de Brasa. A família está em [Os Golems](golems.md). O desenho parte de um golem lendário com afinidade de Folha.
 
 ## O ponto inicial
 
@@ -24,16 +24,16 @@ tinha visto. O reflexo era tão claro que os outros bichinhos chamaram aquilo de
 
 O veio cresceu com ele. Virou duas torres de cristal, uma comprida e outra mais baixa. Quando está irritado,
 brasas aparecem entre as placas do peito. Nos intervalos, ele fica imóvel num canto fresco da Pedreira,
-e a afinidade de Folha aparece como faixas de musgo e brotos que acompanham as rachaduras externas.
+e o musgo da afinidade de Folha começa a subir pelos punhos.
 
 ## A forma nas fases
 
 | Fase | Silhueta |
 |---|---|
-| Filhote | Seixo baixo sobre dois pés curtos, com uma brasa numa fenda e um veio claro atravessando a pedra. |
-| Jovem | O seixo se abre em placas. Os braços se soltam do tronco e o veio forma dois brotos de cristal de alturas diferentes. |
-| Adulto | Peito largo, quatro apoios visíveis e torres de quartzo nos ombros, separadas por um vão acima da cabeça. |
-| Veterano | Ombros e punhos pesados, uma quina lascada e veios claros nas placas. O emblema do lendário, a chama, flutua atrás, separada do corpo. |
+| Filhote | Um monte baixo de pedra, com os braços curtos, a brasa na fenda e dois brotos de cristal. |
+| Jovem | Os braços se soltam do tronco, e os cristais crescem com alturas diferentes. |
+| Adulto | Peito largo, punhos no chão e as torres de quartzo nos ombros, separadas por um vão acima da cabeça. |
+| Veterano | Ombros e punhos pesados, e a torre mais alta passa da cabeça. O emblema do lendário, a chama, flutua atrás, separado do corpo. |
 
 ## As âncoras do redesenho
 
@@ -41,10 +41,10 @@ e a afinidade de Folha aparece como faixas de musgo e brotos que acompanham as r
   baixa deixando o rosto visível. As duas precisam ser reconhecíveis sem cor.
 - O quartzo leitoso conta o nome. O brilho turquesa nas faces dos cristais e as fendas laranja ligam o novo
   desenho aos cristais e à Brasa do Leiteiro atual.
-- A afinidade de Folha aparece em faixas verdes nas placas laterais e num broto rente à base de um cristal.
-  O peito conserva as brasas. A chama que flutua é a marca do lendário.
-- Os quadros nativos têm 48×48. A cena usa a mesma escala da Bolota de Raio e do Rabo-de-Cuia.
+- A afinidade tinge as torres e os punhos. O peito conserva as brasas. A chama que flutua é a marca do lendário.
 
-Os três corpos de 384×384 conservam os veios de quartzo como anatomia de Brasa. As afinidades nascem nos ombros e nos punhos. O emblema e os efeitos de combate têm camadas próprias.
+O Leiteiro anda pesado, com os punhos no chão. No golpe, ele ergue o punho por fora, firma os pés e o desce na frente. O quartzo acompanha os ombros um instante depois.
 
-O Leiteiro firma os pés antes de estender o punho. Ombros, cotovelos, joelhos e tornozelos giram nos seus encaixes. O quartzo acompanha o tronco quando o braço se afasta.
+## O que mudou
+
+- **28/12/2026:** pintado nas quatro idades, com esqueleto. O laço fica no pulso. A afinidade era musgo, escória ou coral nas placas; hoje ela é a cor das torres e dos punhos.

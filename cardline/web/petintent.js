@@ -29,7 +29,7 @@ const petIntent = (() => {
     points.push(to);
     return points;
   }
-  const feet = a => [a.x + 12, a.y + 24];
+  const feet = a => [a.x + 12, a.y + 24], half = a => typeof petRig === 'undefined' ? 9 : petRig.girth(a.sprite);  // a meia largura dele: o que fica na frente não entra no corpo
   const distance = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
   function walk(points, speed, phase) {
     const lengths = points.slice(1).map((p, i) => distance(points[i], p));
@@ -60,7 +60,7 @@ const petIntent = (() => {
     const flip = target.face ?? (target.x < origin[0]);
     const [dx, dy] = petIntentContact(a.sprite, fruit ? 'pick' : 'drink', flip);
     const [x, y] = target.perch || [target.x, target.y];
-    const gap = style === 'arisco' ? 20 : 8;
+    const gap = half(a) + (style === 'arisco' ? 11 : -1);
     const dest = target.kind === 'borboleta' ? [x + (flip ? gap : -gap), y + 13] : [x - dx, y - dy];
     if (dest[0] < 8 || dest[0] > W - 8 || dest[1] < 24 || dest[1] > 283) return null;
     const speed = 19 * Math.max(.65, Math.min(1.5, a.habits?.rhythm?.pace || 1));
@@ -77,12 +77,12 @@ const petIntent = (() => {
       parts.push(walk([dest, from], speed, 'recoil'));
     } else if (kind === 'borboleta' && style === 'curioso' && target.nextPerch) {
       const [nx, ny] = target.nextPerch;
-      from = [nx + (flip ? 8 : -8), ny + 13];
+      from = [nx + (flip ? gap : -gap), ny + 13];
       parts.push({phase:'pause', seconds:1, pose:'watch'}, {...walk([dest, from], speed, 'follow'), hit:2});
     }
     if (kind === 'oferecer') {
-      const [mx, my] = feet(mate), side = mx - 17 < 8 ? 1 : mx + 17 > W - 8 ? -1 : dest[0] < mx ? -1 : 1;
-      from = [mx + side * 17, my];
+      const [mx, my] = feet(mate), near = half(a) + half(mate) - 1, side = mx - near < 8 ? 1 : mx + near > W - 8 ? -1 : dest[0] < mx ? -1 : 1;
+      from = [mx + side * near, my];
       parts.push(walk(path(dest, from, W), speed, 'carry'), {phase:'share', seconds:.85});
     }
     parts.push({phase:'enjoy', seconds:kind === 'examinar' ? 2 : 1.5},

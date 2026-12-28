@@ -1,7 +1,22 @@
-# Bípede de Rocha
+# Dragão de Rocha
 
-O dragão se equilibra nas patas traseiras. A cauda comprida compensa o peso da cabeça quando ele anda ou se inclina para beber. O focinho avança além do peito e deixa a mão livre para alcançar a laranjeira da Praça.
+O Dragão de Rocha é o Bípede de Rocha. A família está em [Os Bípedes](bipedes.md).
 
-Ele herdou o corpo do primeiro desenho de Dante. O filhote tem uma placa nas costas. A segunda aparece no jovem e a terceira completa o dorso do adulto. A afinidade muda o material das escamas ao longo do mesmo corpo, da cabeça à cauda.
+O dragão se equilibra nas patas traseiras. A cauda comprida compensa o peso da cabeça quando ele anda ou se inclina para beber. O focinho avança além do peito e deixa a
+mão livre para alcançar a laranjeira da Praça.
 
-As placas de Brasa têm bordas vivas e fissuras quentes. As de Maré são azul-esverdeadas, com sulcos curvos que se repetem na cauda. Em Folha, as nervuras se ramificam pelo ombro. Em Raio, os veios dourados fazem ângulos curtos. Sombra escurece a raiz e prolonga a ponta da placa. O ventre de calcário e os olhos cor de âmbar identificam o dragão em todas elas.
+Ele herdou o corpo do primeiro desenho do [Dante](dante.md). A pele é cinza, a barriga é de calcário, e uma fileira de placas claras desce da cabeça à cauda. No
+filhote, as placas são curtas e ficam juntas. No veterano, as do alto caem para trás como uma juba de pedra.
+
+A afinidade tinge as placas do alto e a ponta da cauda. A pele de pedra e a barriga de calcário identificam o dragão em todas elas.
+
+## As âncoras
+
+- As placas claras das costas, contra a pele cinza.
+- A cauda comprida, que toca o chão atrás dele.
+- É um dragão que anda em pé, de cara mansa.
+
+## O que mudou
+
+- **28/12/2026:** pintado nas quatro idades, com esqueleto. As placas eram uma no filhote, duas no jovem e três no adulto; hoje a fileira nasce inteira e cresce com ele.
+  A afinidade trocava o material das escamas; hoje ela é a cor das pontas.

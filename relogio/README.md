@@ -25,7 +25,7 @@ O app do **Amazfit GTR Mini** (Zepp OS 2.0): o seu bichinho no mapa, no pulso.
    npm run preview      # escolha gtr-mini: sai um QR
    ```
 
-3. No app Zepp, Perfil → o seu relógio → no fim da página, **Modo de desenvolvedor** → ler o QR. São uns 5 MB pelo Bluetooth.
+3. No app Zepp, Perfil → o seu relógio → no fim da página, **Modo de desenvolvedor** → ler o QR. São uns 6 MB pelo Bluetooth.
 4. Em aidlepets.com, **Perfil → Tokens de acesso**, crie um token com o escopo **Bichinho** e cole nos ajustes do aidlepets dentro
    do app Zepp. Ele fica no celular e só vai para o aidlepets.com; o relógio nunca o recebe.
 
@@ -47,7 +47,7 @@ o relógio é mais um programa que joga pelo token. Sem o celular por perto, ele
 | `test/` | os testes de `lib/` e a bancada que mostra as telas no navegador (`test/tela/`) |
 | `ferramentas/` | o ajuste da ZML antes de cada `build` e `preview`: sem ele o compilador do relógio para em `invalid property name` |
 
-**Lugar, chefão ou espécie ilustrada nova, ou desenho mudado:** rode `scripts/relogio_arte.py` (o cabeçalho diz como). **Golpe
+**Lugar, chefão ou espécie nova, ou desenho mudado:** rode `scripts/relogio_arte.py` (o cabeçalho diz como). **Golpe
 novo ou redesenhado:** `scripts/relogio_golpes.py`; os tempos dele ficam em `lib/strikes.js`.
 `tests/test_pet_relogio.py` reclama quando falta algum ou quando o cenário da página mudou e o mapa daqui não. **Tela mexida:** `scripts/relogio_tela.py` fotografa todas num servidor de teste.
 
@@ -62,6 +62,7 @@ npm run build                                   # o pacote, em dist/
 - Não aparecem os monstros das levas, os outros bichinhos nem o que um golpe deixa nele (preso, cego, lento, engolido, caído). As
   habilidades da build (o Meteoro e as outras) também não.
 - Com o chefão longe, ele sai do quadro: a tela segue o bichinho.
-- A roupa e os itens não aparecem no bichinho das espécies ilustradas, e só elas viram de lado ao andar.
+- A roupa e os itens não aparecem no corpo do bichinho. Ele tem a cor e o jeito da espécie e da idade: o tom só dele, a forma e as marcas ficam na página.
+- A arte nova só chega ao relógio quando o app é instalado de novo.
 - **O relógio reiniciou ao abrir?** Abra de novo: a caixa-preta (`lib/trail.js`) pula a etapa em que ele caiu e diz qual foi, na placa de baixo.
 - O `appId` do `app.json` é de teste. Para publicar na loja da Zepp, troque pelo que o console der.

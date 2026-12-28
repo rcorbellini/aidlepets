@@ -1,5 +1,5 @@
 """Monta os pacotes pintados que não são um lugar inteiro, sem GPU: as bancas da Feira, os dois mapas, as miniaturas e as
-salas da expedição. Os lugares seguem em scripts/cena_pintada.py e scripts/import_scene.py.
+salas da expedição, os monstrinhos, os chefões e os bichinhos. Os lugares seguem em scripts/cena_pintada.py e scripts/import_scene.py.
 
     docs/cenas/bancas/       uma folha por feirante, com os dez níveis lado a lado: em cima a banca inteira, embaixo o que
                              fica na frente de quem atende. Mais quem atende (quatro poses), a obra e a receita
@@ -9,13 +9,18 @@ salas da expedição. Os lugares seguem em scripts/cena_pintada.py e scripts/imp
     docs/cenas/moitas.png    as moitas do esconde-esconde, de 64 × 48: a verde, a com neve, a de fogo e a seca
     docs/cenas/monstros/     os monstrinhos das fases: uma folha por lugar, com uma linha por espécie e cinco poses (parado,
                              andando, preparando, atacando e apanhando), a mesma em tamanho gigante, os golpes e a receita
+    docs/cenas/bichinhos/    uma pasta por espécie, com uma imagem por idade (as camadas empilhadas) e o esqueleto
+    docs/cenas/raros/        as peças das formas raras (as asas, as barbatanas, a casca, o manto), com a raiz de cada uma
+    docs/cenas/mimos/        o que se usa para brincar com ele (a mão, a pena, a bola, a corda, a nuvem)
+    docs/cenas/emblemas.png  o elemento que flutua atrás do lendário, desenhado por scripts/bichinho_emblemas.py
     docs/cenas/expedicao/    as salas de cada viagem, 480 × 216: a pintura, as camadas do que passa na frente dele e do que se
                              mexe, e a receita. Mais as peças soltas (o barco, a ilha no horizonte, a carta do guardião)
 
     uv run python scripts/pacotes_pintados.py            # todos
     uv run python scripts/pacotes_pintados.py bancas     # só um
 
-O script grava os atlas em cardline/web/scenes/ e o catálogo em cardline/web/petpacks.js.
+O script grava os atlas em cardline/web/scenes/ e o catálogo em cardline/web/petpacks.js (o dos
+bichinhos, em cardline/web/petmodels.js).
 """
 
 import argparse
@@ -34,6 +39,7 @@ import cena_pintada as pintada
 ROOT = Path(__file__).resolve().parents[1]
 CENAS = ROOT / "docs/cenas"
 WEB = ROOT / "cardline/web"
+STAGES = ("filhote", "jovem", "adulto", "veterano")
 FRAMES = 8  # metade dos quadros das cenas: o laço é o mesmo, com um quadro sim e outro não
 
 
@@ -444,11 +450,56 @@ def chiefs(web=WEB):
     return out
 
 
+def companions(web=WEB):
+    """Os bichinhos: uma folha por espécie, com as idades lado a lado. Em cada idade, de cima para baixo, a pele, os ossos de
+    cada pixel, a pele escondida atrás das peças da frente e os ossos dela (docs/pets-producao.md)."""
+    out = {}
+    for folder in sorted(p for p in (CENAS / "bichinhos").iterdir() if p.is_dir()):
+        plan, x, ages = json.loads((folder / "boneco.json").read_text()), 0, {}
+        arts = {age: open_rgba(folder / f"{age}.png") for age in STAGES if age in plan["idades"]}
+        sheet = Image.new("RGBA", (sum(im.width + 1 for im in arts.values()) - 1, max(im.height for im in arts.values())))
+        for age, im in arts.items():
+            sheet.paste(im, (x, 0))
+            ages[age] = {"q": [x, 0]} | plan["idades"][age]
+            x += im.width + 1
+        body, element = folder.name.split("-")
+        out[folder.name] = {"src": save(sheet, "bichinhos", folder.name, web), "corpo": body, "elemento": element, "idades": ages}
+    return out
+
+
+def emblems(web=WEB):
+    """O emblema do lendário: uma coluna por elemento e uma linha por fase (scripts/bichinho_emblemas.py)."""
+    import bichinho_emblemas as emblemas
+    return {"src": save(open_rgba(CENAS / "emblemas.png"), "emblemas", "emblemas", web), "ordem": list(emblemas.RAMPS), "lados": list(emblemas.GRID)}
+
+
+def pieces(folder, web, roots=None):
+    """As peças soltas de uma pasta, numa folha só, com o lugar de cada uma."""
+    art = {p.stem: open_rgba(p) for p in sorted((CENAS / folder).glob("*.png"))}
+    x, sheet, out = 0, Image.new("RGBA", (sum(im.width + 1 for im in art.values()) - 1, max(im.height for im in art.values()))), {}
+    for name, im in art.items():
+        sheet.paste(im, (x, 0))
+        out[name] = {"q": [x, 0, im.width, im.height]} | ({"raiz": roots[name]} if roots else {})
+        x += im.width + 1
+    return {"src": save(sheet, folder, folder, web), "pecas": out}
+
+
+def rares(web=WEB):
+    """As peças das formas raras. `raiz` é o ponto de cada uma que encosta no corpo (petrares.js)."""
+    return pieces("raros", web, json.loads((CENAS / "raros/raiz.json").read_text()))
+
+
+def treats(web=WEB):
+    """As coisas dos cuidados: a mão do cafuné, o braço do abraço, a bola, a corda (petcares.js)."""
+    return pieces("mimos", web)
+
+
 def hexa(rgb):
     return "#" + "".join(f"{int(v):02x}" for v in rgb)
 
 
-PACKS = {"bancas": stalls, "chao": floors, "chefes": chiefs, "manchas": stains, "mapas": maps, "miniaturas": thumbs, "moitas": bushes, "monstros": mobs, "salas": rooms}
+PACKS = {"bancas": stalls, "bichinhos": companions, "chao": floors, "chefes": chiefs, "emblemas": emblems, "manchas": stains, "mapas": maps, "mimos": treats, "miniaturas": thumbs,
+         "moitas": bushes, "monstros": mobs, "raros": rares, "salas": rooms}
 
 
 def catalog(web=WEB):
@@ -457,14 +508,19 @@ def catalog(web=WEB):
 
 
 def build(names, web=WEB):
-    packs = catalog(web)
+    packs, texts = catalog(web), {}
+    dump = lambda data: json.dumps(data, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
     for name in names:
-        packs[name] = PACKS[name](web)
-    text = json.dumps(packs, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
+        if name == "bichinhos":  # os ossos deles pesam: ficam num arquivo próprio
+            texts[name] = dump(companions(web))
+            (web / "petmodels.js").write_text(f"const PET_MODELS = {texts[name]};\n")
+        else:
+            packs[name] = PACKS[name](web)
+    text = dump(packs)
     (web / "petpacks.js").write_text(f"const PET_PACKS = {text};\n")
     for folder in names:  # sai o atlas que ninguém mais aponta
         for path in (web / "scenes" / folder).glob("*.webp"):
-            if f"/scenes/{folder}/{path.name}" not in text:
+            if f"/scenes/{folder}/{path.name}" not in texts.get(folder, text):
                 path.unlink()
 
 

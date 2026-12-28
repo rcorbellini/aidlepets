@@ -995,10 +995,11 @@ p.center { text-align: center; margin: -32px 0 40px; }  /* "Excluir a lista", em
 .petname small > span { white-space: nowrap; }
 .petlcd { display: grid; place-items: center; padding: 12px; border-radius: 16px; background: var(--lcd-bg); min-width: 0;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lcd-ink) 22%, transparent), inset 0 2px 8px color-mix(in srgb, var(--lcd-ink) 16%, transparent); }
-/* a cena amplia por um número inteiro (petFit: 2 ou 3 vezes), senão os pixels saem de tamanhos diferentes */
+/* a cena é desenhada com um número par de pixels por unidade (petFit), e cada pixel da arte sai inteiro. O último acerto, até a
+   largura da tela, é do navegador, suavizando: com `pixelated` ele repetia uma coluna sim e outra não, e tudo saía serrilhado */
 .petscene { position: relative; border-radius: 16px; overflow: hidden; line-height: 0; background: #6cbf5a; min-width: 0; }
-#pet-scene { display: block; margin: 0 auto; image-rendering: pixelated; touch-action: manipulation; }
-.petfxl { position: absolute; top: 0; left: 50%; transform: translateX(-50%); pointer-events: none; image-rendering: pixelated; }  /* a camada dos efeitos (`petLive`), por cima da cena, do mesmo tamanho */
+#pet-scene { display: block; margin: 0 auto; touch-action: manipulation; }
+.petfxl { position: absolute; top: 0; left: 50%; transform: translateX(-50%); pointer-events: none; }  /* a camada dos efeitos (`petLive`), por cima da cena, do mesmo tamanho */
 /* por cima da cena, como a legenda de um vídeo: pílulas escuras com texto branco, nos dois temas */
 .pethud { position: absolute; inset: 8px 8px auto; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start; gap: 6px;
   pointer-events: none; line-height: 1; }
@@ -1189,7 +1190,7 @@ details.petmore[open] > summary::before { transform: rotate(45deg) translate(-2p
 .petportrait.two .petportraitcv img { width: 200%; animation: petportrait var(--beat, 1s) steps(1, end) infinite; }
 @keyframes petportrait { 0% { transform: translateX(0); } 50% { transform: translateX(-50%); } }
 pet-portrait { display: inline-block; }
-pet-portrait canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+pet-portrait canvas { display: block; width: 100%; height: 100%; image-rendering: auto; }  /* sem o `pixelated` que herdaria da lista: a tela dele já vem num múltiplo inteiro do desenho (petRig) */
 .petportraitcv pet-portrait { display: block; width: clamp(150px, 48vw, 220px); aspect-ratio: 1; }
 .petportrait figcaption { text-align: center; }
 @media (max-width: 359px) { .petportrait { --z: var(--z2); } }
@@ -1554,7 +1555,7 @@ img.petbossface { image-rendering: auto; }
 .petpincup { display: inline-flex; font-style: normal; color: #f6c64a; filter: drop-shadow(0 1px 0 rgb(0 0 0 / .5)); }
 .petpincup .petico { width: 10px; }
 .petpin[aria-pressed="true"] .petpincup { color: #a4701e; filter: none; }
-.petpinme { width: 24px; height: 24px; margin-bottom: -2px; image-rendering: pixelated; animation: petbob .8s steps(2) infinite; }
+.petpinme { width: 32px; height: 32px; margin-bottom: -3px; image-rendering: pixelated; animation: petbob .8s steps(2) infinite; }
 @keyframes petbob { 50% { transform: translateY(-2px); } }
 @media (prefers-reduced-motion: reduce) { .petpinme { animation: none; } }
 .petpin small { font-size: inherit; font-weight: 400; }
@@ -2145,7 +2146,7 @@ button.runrow.petrow[aria-pressed="true"]::after { content: "✓"; }
 .petnightresult small { color: var(--muted); font-size: 12px; }
 /* o mini jogo do treino: o tamanho vem do app.js (um número inteiro de vezes); o dedo não rola nem seleciona a tela */
 .petgame .petlcd { padding: 8px; }
-.petgamecv { display: block; image-rendering: pixelated; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: pointer; }
+.petgamecv { display: block; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: pointer; }
 .petgamecv:focus-visible { outline: 2px solid var(--lcd-ink); outline-offset: 2px; }
 .petgame .kvnote { margin: 0; }
 .petgame .actions { min-height: 36px; }  /* o botão some durante o jogo, e o diálogo não muda de altura */
@@ -2172,8 +2173,8 @@ button.runrow.petrow[aria-pressed="true"]::after { content: "✓"; }
   .petneeds, .pettemper { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .petaxes { grid-template-columns: minmax(0, 1fr); }
   .petpop { grid-template-columns: 92px minmax(0, 1fr) 5ch; gap: 8px; }
-  .petranch > li > .petrow, .petreserve > li > .petrow { grid-template-columns: 24px minmax(0, 1fr); gap: 8px; padding-right: 4px; }
-  .petranch .petrow > .petmini, .petreserve .petrow > .petmini, .petreserve .petglanceimg > .petmini { width: 24px; height: 24px; border-radius: 6px; }
+  .petranch > li > .petrow, .petreserve > li > .petrow { grid-template-columns: 36px minmax(0, 1fr); gap: 8px; padding-right: 4px; }
+  .petranch .petrow > .petmini, .petreserve .petrow > .petmini, .petreserve .petglanceimg > .petmini { width: 36px; height: 36px; border-radius: 9px; }
   .petranch .rowacts, .petreserve .rowacts { margin: 0 10px 0 4px; gap: 4px 6px; }
   .petreserve .rowacts { flex-direction: column; align-items: flex-end; }
   .petreserve .rowacts .btn.small:not(.peticonbtn) { padding-inline: 7px; }

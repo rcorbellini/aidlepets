@@ -1,23 +1,230 @@
-# Como receber uma família de pets
+# Bichinhos: da ideia ao jogo
 
-Antes da arte, leia o [guia de produção da Asset Factory](https://github.com/rcorbellini/asset-factory-aidlepets/blob/main/docs/arte-pets.md). Ele contém a tabela por anatomia, o desenho das afinidades e o tempo das vinte ações. A [prancha da versão inicial](https://github.com/rcorbellini/asset-factory-aidlepets/blob/main/examples/afinidades/pacote-idle.png) compara seis famílias no compositor do AIdlePets.
+O caminho para fazer ou refazer um bichinho: a pintura, o esqueleto e os movimentos. A regra visual está na
+[bíblia](bichinho-arte.md#os-bichinhos-vivos-28122026). Quem é cada um está na [lore](bichinho-lore/bichinhos/). O dono (25/12/2026):
+"A fábrica é inútil não olhe pra ela". Nada aqui passa pela Asset Factory.
 
-## Direção para a próxima sessão
+O desenho nunca mexe na regra. A vida, o dano, o segundo do golpe e o lugar de cada um vêm da simulação.
 
-Pixel art naturalista de fantasia em 16 bits. Câmera ortográfica em três quartos, luz quente do alto à esquerda, oclusão fria sob as junções. Na escala da cena, o olho e a silhueta precisam sobreviver antes das texturas. Construa planos em grupos de pixels, contorno escuro em sombra e trechos de borda colorida na luz. Use uma anatomia que explique a locomoção e a saída do poder.
+## O que existe
 
-No Jougofix, mantenha casco turquesa, gema e antenas. Na próxima pintura, quebre as linhas de ouro contínuas, separe as patas distantes pela sombra, arredonde os élitros com dois planos iluminados e abra espaço em torno do olho. A gema recebe o contraste máximo durante a carga. Compare ao lado do Brotinho no rancho e sem efeitos. A revisão de movimentos do PR 74 ainda usa o desenho de placas e quatro quadros por ação.
+São 63 espécies: nove corpos em sete elementos. O corpo e o elemento de nascença dão a chave (`bolota-raio`), em
+`petart.species_key`. O Rabo-de-Cuia é o `anfibio-mare`. O nome que a pessoa deu ao bichinho nunca escolhe o desenho.
 
-## Mínimos para uma família nova
+| O quê | Onde |
+|---|---|
+| A pintura de cada idade | `docs/cenas/bichinhos/<espécie>/<idade>.png` |
+| Os ossos, os olhos e a boca | `docs/cenas/bichinhos/<espécie>/boneco.json` |
+| O nome, quem é, o pedido e a semente | [docs/cenas/bichinhos/pedidos.json](cenas/bichinhos/pedidos.json) |
+| As peças das formas raras | `docs/cenas/raros/` |
+| O que se usa nos cuidados (a mão, a pena, a corda) | `docs/cenas/mimos/` |
+| O emblema do lendário | `docs/cenas/emblemas.png`, de `scripts/bichinho_emblemas.py` |
+| O que é só dele (a ficha) | `petart.rig`, que a página recebe em `sprite.rig` |
+| O montador | `uv run python scripts/pacotes_pintados.py bichinhos raros mimos emblemas` |
+| O que a página lê | `cardline/web/petmodels.js`, `petpacks.js` e `cardline/web/scenes/`, os três gerados |
 
-- Planeje no mínimo sete peças móveis e três controles independentes de olhar, pálpebras e boca ou equivalente. Use 14 peças móveis e os três controles para um inseto com três pares de patas. Os recortes de origem podem ser funções, máscaras ou PNGs. Mantenha planos lógicos para anatomia distante, corpo, membros próximos e luz.
-- Para cada corpo e elemento principal, monte filhote, jovem, adulto e veterano. Mostre uma forma pura e cinco afinidades secundárias por idade. Uma afinidade muda a silhueta e o material ou gesto. A tinta e os raros continuam independentes. Aplique o emblema do elemento principal ao lendário.
-- Confira as 24 aparências nas 20 ações e nos dois sentidos. O padrão da fábrica usa 157 quadros por conjunto. Verifique repouso, andar, correr, ataque, crítico, poder, dano, esquiva, comer, beber, colher, dormir, piscar, vitória, derrota, guarda, observar, alegria, raiva e tristeza.
-- Separe no relatório as fases com anatomia própria, as que compartilham escala e as que ainda usam o desenho antigo. Mino, Breu e Brotinho compartilham atlas. Samambaia e Luar têm kit de filhote. Leia o manifesto antes de assumir que um modelo legado segue o relógio novo.
+A página faz o resto, em seis arquivos:
 
-## Integração e conferência
+| Arquivo | O que mora nele |
+|---|---|
+| [petbones.js](../cardline/web/petbones.js) | a conta: dobra a pele em volta dos ossos e refaz a linha de fora |
+| [petmoves.js](../cardline/web/petmoves.js) | as 35 ações, e o jeito de cada família |
+| [petfaces.js](../cardline/web/petfaces.js) | os olhos, a boca, a cicatriz, a medalha, a bochecha |
+| [petrares.js](../cardline/web/petrares.js) | as formas raras |
+| [petrig.js](../cardline/web/petrig.js) | junta tudo, desenha e diz onde estão a boca, os olhos e as mãos (`petRig`) |
+| [petcares.js](../cardline/web/petcares.js) | as coisas dos cuidados |
 
-1. Em `cardline/petart.py`, confira o corpo, a fase e os dois elementos. Consulte `MODULAR_SPECIES` e `NURSERY`. Preserve a arte anterior quando faltar uma fase. O nome do pet não seleciona o modelo.
-2. Copie só a pasta da família para `cardline/web/pets`. Confira os caminhos relativos, incluindo os emblemas, o atlas de cada ação e as variantes de `elementSources` ou camadas com `when.element2`. Teste `affinityColors` com tinta, brilho e efeitos desativados. Uma textura em falta pode impedir a pose inteira de aparecer.
-3. Confira a grade de 48 px, o atlas de 384 px por célula em quatro colunas, o apoio em [192, 365] e o espelho. Em `petlayers.js`, valide a mão ou boca em `contactFrame` e a origem da magia em `releaseFrame`. Use 4 e 6 respectivamente no padrão novo. No Jougofix atual, ambos são 2. A animação não determina o dano.
-4. Rode `uv run -q pytest -q tests/test_petlayers.py`. Confira o retrato e o movimento no rancho e no combate em 320, 390 e 1200 px, temas claro e escuro. Teste o toque em aparelho real quando disponível. Guarde pranchas, clipes e limites no PR. Siga a pipeline do AIdlePets para a publicação.
+O `petart.py` ainda faz os quadros de 24, 32 e 48 pixels. Eles servem aos programas que jogam pelo token e ao navegador que
+embaralha a leitura do canvas. O relógio tem a arte dele, tirada da página.
+
+## Uma pintura, todos os movimentos
+
+Cada idade é uma pintura só, parada, em três quartos, olhando para a direita. A página tem os ossos dela e gira cada um na junta. Por
+isso uma ação nova vale para os 63 de uma vez, e uma espécie nova já nasce sabendo as 35.
+
+O arquivo da idade traz quatro quadros do mesmo tamanho, um embaixo do outro:
+
+| Quadro | O que é |
+|---|---|
+| 1 | a pele, sem a linha de fora e sem os olhos |
+| 2 | de que osso é cada pixel. Vermelho: o osso + 1, vezes 8. Verde: o vizinho + 1, vezes 8. Azul: quanto é do osso. O primeiro pixel é a marca (8, 16, 24) |
+| 3 | a pele escondida: o que aparece quando o braço sai da frente da barriga |
+| 4 | de que osso é cada pixel escondido |
+
+São dois pixels por unidade da cena, a mesma grade dos lugares. A linha de fora fica de fora da pintura de propósito: girada, ela
+quebraria. A página a refaz em cada quadro.
+
+No `boneco.json`, cada idade diz:
+
+| Campo | O que é |
+|---|---|
+| `w`, `h`, `pe` | o tamanho de um quadro e onde fica o pé |
+| `caixa` | o corpo dentro do quadro: esquerda, alto, direita, baixo |
+| `tinta` | a cor da linha de fora, tirada do tom mais escuro dele |
+| `ossos` | `[nome, pai, junta x, junta y, ponta x, ponta y, altura]`, de pai para filho. A altura diz quem passa na frente |
+| `olhos` | `[x, y, largura, altura]` de cada um. De perfil, só um |
+| `boca`, `bico` | o meio da boca e a ponta do focinho, de onde sai o golpe |
+| `corpo` | só quando a idade se mexe com outro corpo: o filhote do Rabo-de-Cuia é `girino`, e a Bibi é `quadrupede` do jovem em diante |
+| `olhar`, `aro` | quem tem o olhar firme (o Taku, o Dante) e quem precisa de um aro claro no olho (o Tamanduá) |
+
+Os nomes dos ossos são fixos, e é por eles que a ação acha a peça:
+
+| Osso | O que é |
+|---|---|
+| `body`, `head`, `neck1` a `neck3` | o tronco, a cabeça e o pescoço (só a serpente) |
+| `earn`, `earf`, `crest` | a orelha de perto, a de longe, e o que cresce no alto: a crista, a folha, a antena |
+| `armn`, `armf` | o braço ou a asa, de perto e de longe |
+| `leg1` a `leg6` | as patas, uma por osso |
+| `tail1` a `tail3` | a cauda |
+| `knot`, `scarfa`, `scarfb` | o nó do laço e as pontas dele |
+| `gem` | a gema no alto do casco (só o Jougofix): treme um instante depois do corpo e acende na cor da afinidade |
+| `fin` | a barbatana grande que faz de asa (só a Bibi): abre na preparação, bate no golpe, abana no passo e dobra no sono |
+
+## As ações
+
+Cada uma é uma linha em `ACTS`, no `petmoves.js`. Ela não fala de osso: fala do que o corpo faz (o avanço, o pulo, o achatar, a cabeça,
+a cauda, as patas), e o esqueleto de cada família traduz.
+
+| Para | As ações |
+|---|---|
+| Andar | `idle`, `walk`, `run`, `swim`, `fly`, `roll` |
+| Lutar | `attack`, `critical`, `power`, `guard`, `hurt`, `dodge`, `victory`, `defeat` |
+| Viver | `eat`, `drink`, `pick`, `sleep`, `sit`, `dig`, `watch` |
+| Sentir | `happy`, `angry`, `sad` |
+| À toa | `look`, `sniff`, `shake`, `scratch`, `yawn`, `stretch` |
+| Com alguém | `talk`, `pet`, `hug`, `dance`, `tug` |
+
+- **A família que faz do jeito dela** tem a versão em `OWN`: a serpente dá o bote com o pescoço, o golem desce o punho, o sapo anda aos
+  pulos, o fantasma nunca pisa no chão, o inseto cai de costas.
+- **`hit` é o quadro da batida.** Ele cai no segundo do dano, na defesa, na Arena e nos chefões (`petRig.cue`). Mudou a duração de um
+  golpe? O preparo começa antes, e o contato continua na hora certa.
+- **O golpe chega no alvo.** O corpo avança até o adversário que está perto (`aim`). Quem está longe solta o tiro pela boca ou, no golem,
+  pela mão.
+- **Parado, ele não fica parado.** De tempos em tempos olha em volta, fareja, coça, sacode, boceja ou se espreguiça, cada um no
+  momento dele.
+
+## A ficha: o que é só dele
+
+`petart.rig` manda só o que ele tem. **Tudo o que está na ficha aparece em todo corpo**, e o teste cobra.
+
+| Na ficha | No corpo |
+|---|---|
+| `rarity` | a cor do laço: creme, verde, azul, roxo ou ouro. O lendário ganha o emblema do elemento, atrás da cabeça |
+| `element2` (a afinidade) | as pontas da cauda e das orelhas tingidas. Quem não tem as duas mostra nas mãos ou nas patas |
+| `tone`, `iris` | o desvio de cor da semente e a cor dos olhos. O épico e o lendário têm os olhos na cor da raridade |
+| `shiny` | o tom girado. Quem é cinza ou branco fica dourado |
+| `forms` | a proporção: a forma de força engrossa o braço, a de vida alarga o corpo. Quem não tem a peça mostra em outra |
+| `rare` | a peça da forma rara, no adulto e no veterano |
+| `quirks` | a orelha caída (ou a pálpebra), a mancha num olho, os olhos de duas cores, o dente |
+| `marks` | a cicatriz, a barriga ou a magreza, e a medalha da defesa no laço |
+| `style` | o mimado tem a bochecha corada. O selvagem mostra a presa |
+| `stage` | o filhote tem a cabeça enorme e a bochecha corada. O veterano tem a sobrancelha prateada e o broche de ouro no laço |
+
+O equipamento não é vestido no corpo de ninguém: fica no inventário, no combate e no ícone. O campeão da Arena leva o fio de ouro em
+volta. O rastro e a aura do ateliê continuam em volta dele.
+
+## Passo a passo
+
+1. **A identidade antes do desenho.** Leia a lore da família e escreva o que falta: quem é, de onde vem, a peça que só ele tem.
+2. **Pinte o adulto** até ele se reconhecer em preto, em um segundo. O pedido está em `pedidos.json`: os da mesma família mudam só a
+   descrição e o lugar do laço. A imagem 1 é um pedaço da nossa Praça, que dá o traço e o tamanho do pixel.
+3. **Peça o mapa das peças:** a mesma pintura em cor chapada, uma cor por peça que se mexe. O pedido também está lá (`mapa`).
+4. **Corte e ponha os ossos.** A ferramenta mede cada peça, acha as juntas, preenche a pele escondida e reduz para a grade. Olhe as
+   peças com a régua e corrija à mão o que ela errou, quase sempre uma pata fina ou a antena.
+5. **As outras idades nascem do adulto.** O esqueleto dele muda a proporção, e a pintura vai junto. Um acabamento por cima refaz o
+   traço. Confira se nenhuma pata se perdeu: o filhote de cinco patas e o de três já aconteceram.
+6. **Monte:** `uv run python scripts/pacotes_pintados.py bichinhos`.
+7. **Olhe se mexendo**, e não parado (abaixo). O defeito de junta só aparece no movimento.
+8. **Registre a pintura** em `pedidos.json`: o nome, quem é, o pedido, a semente e de onde ela partiu.
+9. Rode `uv run -q pytest -q tests/test_pet_rig_art.py tests/test_scene_bundle.py tests/test_pet_relogio.py`.
+10. Rode `uv run python scripts/arte_checklist.py` e a arte do relógio (`scripts/relogio_arte.py`).
+
+### A ferramenta que corta
+
+Ela fica fora do repositório, no PC do dono, em `~/gerador-cenarios/pet`. Precisa da placa de vídeo só para pintar. Quem não a tem pode
+fazer os quatro quadros e o `boneco.json` em qualquer editor: a página só lê o formato acima.
+
+| Arquivo | Para |
+|---|---|
+| `especies.py`, `pede_adultos.py`, `pede_mapas.py` | montar os pedidos da pintura e do mapa |
+| `escolhas.json`, `mapas.json` | qual pintura e qual mapa valem para cada espécie |
+| `partes.py`, `ver_partes.py` | do mapa às peças, e a folha com a régua para conferir |
+| `ajustes.json` | as correções à mão: `ajuste` (a peça certa de um pedaço), `pernas` (uma por pata, da junta ao pé), `olhos`, `area` |
+| `cresce.py`, `pede_acabamento.py` | as outras idades, a partir do adulto |
+| `ossos.py`, `monta.py`, `exporta.py` | os ossos, os pesos, a pele escondida e os arquivos que vêm para cá |
+| `pecas.py` | as formas raras e as coisas dos cuidados |
+
+## No campo
+
+- **A tela tem um número par de pixels por unidade** (`petSceneDensity`: 2, 4 ou 6). A pintura tem dois, e com três ela saía serrilhada.
+- **Tudo em volta dele se mede por ele.** A meia largura é `petRig.girth`, e o alto é `petTopRow`. Um número fixo servia para o bichinho de 24 pixels e hoje
+  cai dentro do corpo de um e longe de outro.
+- **O que é do olho pousa no olho** (`petEyesAt`): a faixa de quem ficou cego, a tinta, o vento.
+- **Dois juntos ficam à distância dos corpos** (`petMeet`, e `half` no `petintent.js` da Praça). Um golem e um inseto não se abraçam na
+  mesma distância que dois insetos.
+- **A tela à parte dos efeitos tem os dois pixels por unidade** (`petApart`). Com um, o corpo aparece borrado no meio da brincadeira.
+- **A cena engole o erro de um quadro** (`petFrame`) e escreve só no console. Uma animação quebrada parece uma animação parada. Por isso a
+  varredura `qa_vida.py`.
+- **Com "reduzir movimento"**, a pose muda e o corpo não balança.
+
+## O que aprendemos
+
+- **O serrilhado vinha da tela, não da pintura.** Três pixels de tela para dois da pintura deixam um grosso e um fino. Depois vieram o
+  corpo maior, a linha de fora sempre fechada e o canto do degrau meio transparente (`soft`).
+- **A média dos grãos deixa a linha fina inteira.** Pegar um grão só fazia a antena girada sair pontilhada.
+- **A peça cortada pela metade voa.** O pé que só aparece pela ponta, atrás do corpo, precisa do pedaço que falta até o corpo, escondido. E o
+  que passa da junta é do pai.
+- **A pele escondida é de quem encosta nela.** Presa ao osso errado, ela vai embora com a mão.
+- **A referência manda mais que o pedido.** Pedir um girino mostrando o adulto trouxe oito sapos com patas. Mostrando o girino antigo, vieram oito girinos.
+- **O que o dono aprovou se confere na lista, e não na memória.** A água da cuia é azul em qualquer afinidade, e a tinta da afinidade a tinha coberto.
+- **Ponha o desenho de antes ao lado do de agora, nas quatro idades, ampliado.** Olhando só o novo, os 13 que já tinham nome pareciam certos. Lado a lado, a Bibi tinha
+  virado uma bola em pé, a gema do Jougofix parecia asa e o Breu tinha perdido a pedra. Suba a `main` num worktree, com uma cópia do mesmo banco de teste: a mesma luta sai
+  igual nos dois.
+- **Para trocar a matéria sem perder a pose, repinte por cima.** O Breu ficou de pedra a partir da própria pintura dele, e o mapa das peças serviu de novo.
+- **O pano é do laço, e de mais nada.** O gerador gosta de repetir o tecido: a barbatana da Bibi e o pé da gema do Jougofix saíram cor de laço. Ou muda de cor, ou parece que
+  a raridade mora ali.
+- **Orelha do tamanho do corpo é asa.** A barbatana da Bibi abaixava na raiva, como toda orelha, e cobria o corpo: ela parecia deitada na hora do golpe. Com osso próprio, ela abre.
+- **A peça das costas segue as costas.** A casca e as placas se medem na silhueta de cada um (`seat`, no `petrares.js`): na linha da nuca à cauda, para fora, e, se a asa as tapa,
+  mais embaixo. Pedra é larga, grossa e escura: fina e clara, ela parecia asa de inseto.
+- **O pedido de quatro patas às vezes traz um braço.** O Tamanduá veio com braço e com pata. Conte as patas antes de cortar.
+- **Quem não tem pescoço se inclina inteiro.** O fantasma se partia ao meio para comer.
+- **Quem caiu deita no chão.** A cauda se estende para o lado dos pés, a antena e o braço pousam, e a sombra fica embaixo do corpo. Girar o
+  desenho em pé noventa graus deixa a cauda atravessando o chão.
+- **A pata some embaixo de quem deita por cima dela.** Esticada até o pé, ela virava do avesso.
+- **O filhote não é o adulto menor.** A cabeça cresce, o corpo e as pernas encolhem, o olho aumenta. E há quem mude de corpo: o filhote do Rabo-de-Cuia é um girino,
+  sem patas, porque foi essa a forma que o dono aprovou, e a Bibi nasce uma bola de dois pés. A lore diz quem é assim. Leia antes de crescer o adulto.
+- **O pé de um lado só vira parte do corpo.** O filhote redondo de um pé andava mancando. Sem nenhum, ele pula, e fica bem.
+
+## Conferir
+
+Com o servidor de teste no ar ([qa.md](qa.md)):
+
+```bash
+uv run -q --with playwright python scripts/qa_bichinho.py "$SCRATCH/qa" folha.png --especies ave --resumo --acoes walk,attack,hurt,eat,defeat
+uv run -q --with playwright python scripts/qa_bichinho.py "$SCRATCH/qa" taku.gif --especies bolota-raio --acoes idle,walk,attack
+uv run -q --with playwright python scripts/qa_bichinho.py "$SCRATCH/qa" ouro.png --especies golem --ficha '{"rarity": "lendario", "forms": ["forca"]}'
+uv run -q --with playwright python scripts/qa_vida.py "$SCRATCH/qa"                          # tudo o que ele faz, atrás de erro
+uv run -q --with playwright python scripts/qa_vida.py "$SCRATCH/qa" encontro.gif --so par:cumprimentar --especies golem-mare,inseto-raio
+uv run -q --with playwright python scripts/qa_briga.py "$SCRATCH/qa" bosque bosque.gosma,bosque.morcego --saida briga.gif --quadros 24
+uv run -q --with playwright python scripts/bichinho_medicao_web.py "$SCRATCH/qa"             # se a cena continua leve
+```
+
+O que olhar:
+
+- A silhueta se reconhece em preto, a 24 pixels, e não se confunde com a de um monstrinho do lugar.
+- Ele se acha no chão de todo lugar, de dia e de noite.
+- Nenhum pedaço se solta, some ou pisca andando, comendo e caindo. O teste monta os 63, nas quatro idades, em todas as ações.
+- As patas se alternam, e o pé que pisa não escorrega.
+- O golpe encosta no alvo, dos dois lados, no quadro em que a vida cai.
+- O laço, a afinidade e a idade se leem na miniatura de 36 pixels e no alfinete do mapa.
+- A brincadeira encosta nele: a mão na testa, a corda na boca, a bola na cabeçada, no menor e no maior corpo.
+
+## A origem da pintura
+
+Está em [docs/cenas/README.md](cenas/README.md#os-bichinhos): o modelo, a licença, as referências e o que foi retocado. Nenhum desenho
+de outro jogo entra no gerador nem no repositório.
+
+## O relógio
+
+O app do Amazfit tem a arte dele, tirada da página: as 63 espécies, em cada idade, em pé, de lado e dormindo. Mexeu numa espécie? Rode
+`scripts/relogio_arte.py`. `tests/test_pet_relogio.py` cobra. Quem já tem o app só vê a arte nova quando o instala de novo.

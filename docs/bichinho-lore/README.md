@@ -9,7 +9,7 @@ A lore se escreve quando a coisa for trabalhada, não toda de uma vez: um arquiv
 
 | Pasta | O quê | Onde fica o ponto inicial no código |
 |---|---|---|
-| `bichinhos/` | os corpos, os elementos, as formas raras, as fases e os jeitos | `petart.BODIES` e os `_bolota` a `_anfibio`, `pet.ELEMENTS`, `pet.RARE_FORMS`, `pet.STAGES`, `pet.STYLES` |
+| `bichinhos/` | as 63 espécies, um arquivo por família, e quem já tem o seu | a pintura e o pedido em `docs/cenas/bichinhos/`, a chave em `petart.species_key`, e `pet.ELEMENTS`, `pet.RARE_FORMS`, `pet.STAGES`, `pet.STYLES` |
 | `lugares/` | os lugares do vale e da fronteira (as áreas do mapa), o rancho e o campo | `pet.PLACES` (o nome e o texto), a pintura em `docs/cenas/<lugar>/` e o mapa (`PET_MAP`, `PET_MAP2`, no `petmap.js`) |
 | `chefoes/` | o chefão de cada lugar (o da defesa, o do evento e o do covil são o mesmo) | `petdefense.BOSSES`, `petgear.RELICS`, a pintura em `docs/cenas/chefes/` e o `petchiefs.js` |
 | `monstrinhos/` | os tipos e as espécies de cada lugar | `petdefense.MONSTERS`, `petdefense.SPECIES`, a pintura em `docs/cenas/monstros/` e o `petmonsters.js` |
@@ -31,11 +31,24 @@ A lore se escreve quando a coisa for trabalhada, não toda de uma vez: um arquiv
 - [Cidadela do céu](lugares/cidadela.md) — As harpias atravessam as ruínas que flutuam entre as nuvens.
 - [Abismo](lugares/abismo.md) — O Devorador espreita o fundo onde o sol nunca chega.
 
-- `bichinhos/leiteiro.md`: Leiteiro e o redesenho dos Golems de Brasa.
+**Os bichinhos**, por família (28/12/2026). Cada arquivo diz quem são as sete espécies dela:
 
-- `bichinhos/taku.md`: Taku e o redesenho das Bolotas de Raio.
+- [As Bolotas](bichinhos/bolotas.md): Pavio, Bibi, Brotinho, Taku, Jupará, Mino e Tapiti.
+- [Os Bípedes](bichinhos/bipedes.md): Dante, Lontrinha, Mico-leão, Quati, Saruê, Dragão de Rocha e Preguicinha.
+- [Os Quadrúpedes](bichinhos/quadrupedes.md): Guará, Capivara, Samambaia, Oncinha, Tamanduá, Boizinho e Caramelo.
+- [As Aves](bichinhos/aves.md): Arara, Martim, Beija-flor, Bem-te-vi, Urutau, Tucano e João-de-barro.
+- [As Serpentes](bichinhos/serpentes.md): Boitatá, Sucuri, Jiboia, Cascavel, Silvão, Calçada e Retalho.
+- [Os Fantasmas](bichinhos/fantasmas.md): Lamparina, Pingo, Redemoinho, Corisco, Luar, Carranca e Dente-de-leão.
+- [Os Insetos](bichinhos/insetos.md): Saúva, Libélula, Jougofix, Jataí, Grilo, Tatuzinho e Bicho-da-seda.
+- [Os Golems](bichinhos/golems.md): Leiteiro, Concha, Jequitibá, Âmbar, Breu, Morro e Moringa.
+- [Os Anfíbios](bichinhos/anfibios.md): Sapo-flecha, Rabo-de-Cuia, Perereca, Pingo-de-ouro, Salamandra, Muiraquitã e Rã-manteiga.
 
-- `bichinhos/rabo-de-cuia.md`: o Rabo-de-Cuia, um anfíbio de Maré.
+Têm arquivo próprio [a Bibi](bichinhos/bibi.md), [o Taku](bichinhos/taku.md), [o Dante](bichinhos/dante.md), [o Dragão de Rocha](bichinhos/bipede-de-rocha.md),
+[o Silvão](bichinhos/silvao.md), [o Jougofix](bichinhos/inseto-de-folha.md), [o Leiteiro](bichinhos/leiteiro.md) e [o Rabo-de-Cuia](bichinhos/rabo-de-cuia.md).
+
+O nome da espécie é o da lore. No jogo, o Monstrodex continua dizendo "Bolota de Brasa", e só o Rabo-de-Cuia aparece pelo nome. Mostrar os outros é decisão do dono.
+
+**Os lugares, os chefões, os monstrinhos, os itens e os personagens:**
 
 - `lugares/rancho.md`: o Rancho, a casa do bichinho (o cenário e os itens).
 - `chefoes/gosmatriz.md`: a Gosmatriz, o chefão da Praça (antes, o Rei Gosma).

@@ -3,11 +3,12 @@
 import json
 from pathlib import Path
 
-from cardline import pet, petart, petdefense as defense, petdex
+from cardline import pet, petart, petdefense as defense
 
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "cardline/web"
 REPORT = ROOT / "docs/checklist-arte.md"
+PETS = json.loads((ROOT / "docs/cenas/bichinhos/pedidos.json").read_text())["bichos"]
 
 # A aprovação é visual. Cinco arquivos ou vinte chaves não provam que há movimento.
 SCENES = {
@@ -126,41 +127,21 @@ def rows():
             ("Fora", "Separar dois volumes com máscara e provar ritmos e contatos."),
         )
         yield "Cenários", place, info["label"], status, note
+    models = json.loads((WEB / "petmodels.js").read_text().split(" = ", 1)[1].rstrip(";\n"))
     for body, label in petart.BODIES.items():
-        for element in petdex.ELEMENTS:
-            model = petart.MODULAR_SPECIES.get((body, element)) or petart.NURSERY.get(
-                (body, element)
-            )
-            if (body, element) == ("bolota", "raio"):
-                model = "taku"
-            name = label + " de " + pet.ELEMENTS[element]["label"]
-            note = "Arte procedural. Definir silhueta e separar as quatro idades."
+        for element in petart.TONES:
+            key = petart.species_key(body, element)
+            who, model = PETS[key], models.get(key)
+            note = "Falta a pintura."
             if model:
-                name += f" ({model})"
-                folder = WEB / "pets" / model
-                files = sorted(folder.rglob("manifest.json"))
-                clips = [json.loads(f.read_text())["animations"] for f in files]
-                actions = min(len(c) for c in clips)
-                frames = min(sum(len(a["frames"]) for a in c.values()) for c in clips)
-                note = f"{len(files)} manifestos, mínimo de {actions} ações e {frames} quadros. "
-                if model in petart.NURSERY.values():
-                    note += "Só filhote. Produzir jovem, adulto e veterano."
-                elif model in {"mino", "breu", "brotinho"}:
-                    note += "Seis aparências. Desenhar idades próprias em vez de repetir a escala."
-                elif model == "jougofix":
-                    note += "Rever contornos e gema, separar anatomia e alongar clipes."
-                elif actions < 20:
-                    note += "Completar ações e conferir idades e afinidades."
-                else:
-                    note += "Completar poses e conferir as 24 aparências."
-            yield "Pets", f"{body}.{element}", name, "Fora", note
-    yield (
-        "Pets",
-        "rabo_de_cuia",
-        "Rabo de Cuia",
-        "Conferir",
-        "Forma especial fora das 63. Conferir anatomia, afinidades e ações nativas.",
-    )
+                note = f"{who['quem'][0].upper()}{who['quem'][1:]}. {len(model['idades'])} idades, {len(model['idades']['adulto']['ossos'])} ossos."
+            yield (
+                "Pets",
+                key,
+                f"{who['nome']} · {label} de {pet.ELEMENTS[element]['label']}",
+                "Dentro" if model else "Fora",
+                note,
+            )
     for place in defense.SURVIVAL:
         local = pet.PLACES[place]["label"]
         kinds = [
@@ -189,15 +170,15 @@ def rows():
             "Chefões",
             boss["key"],
             f"{local} · {boss['label']}",
-            "Conferir",
-            "Auditar corpo, fases, aviso, golpe e impacto.",
+            "Dentro",
+            "[Pintado](chefoes-producao.md) em 28/12/2026: corpo, fases, aviso, golpe, impacto e baú próprios.",
         )
     yield (
         "Chefões",
         "rainha",
         "Rainha das Doze",
-        "Conferir",
-        "Revisar a entrada, as fases e a queda.",
+        "Dentro",
+        "[Pintada](chefoes-producao.md) em 28/12/2026: o corpo, as doze cabeças, as fases e a queda.",
     )
     for key, stall in pet.STALLS.items():
         yield (
@@ -230,7 +211,7 @@ Em cenários, “Dentro” mede interação e profundidade. O acabamento segue o
     ]
     groups = {
         "Cenários": "[Régua](cenarios-producao.md) · marco, duas passagens, três ritmos e dois tipos de interação. Duas margens do mesmo banho contam uma vez.",
-        "Pets": "[Régua](pets-producao.md) · anatomia separada, quatro idades próprias, seis aparências por idade onde aplicáveis, vinte ações e prova nos dois sentidos. Manifestos medem arquivos, não anatomias. A versão antiga de Dante não é uma segunda espécie.",
+        "Pets": "[Régua](pets-producao.md) · quatro idades, o esqueleto com as peças que se mexem, as 35 ações, tudo o que a ficha diz à vista e nenhum pedaço solto em nenhum quadro (`tests/test_pet_rig_art.py`). Pintados em 28/12/2026: o dono gostou do laço e pediu um pouco maiores. O Rabo de Cuia usa o corpo `anfibio-mare`.",
         "Monstrinhos": "[Régua](monstrinhos-producao.md) · cinco poses, o gigante com o pixel do mesmo tamanho, a cor em cada elemento e o ataque à vista no segundo do dano. O Forte usa os da Praça. Pintados de novo em 25/12/2026: o estilo espera o aval do dono.",
         "Chefões": "Controle à parte. A Reunião reúne os mesmos chefões e precisa de uma prova em conjunto.",
         "Personagens de apoio": "Controle à parte. A equipe da Feira e o treinador têm funções próprias.",
