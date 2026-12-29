@@ -153,7 +153,16 @@ def now_items(con: sqlite3.Connection, now: float, viewer: auth.User | None = No
         out.append(_item("covil", r["t0"], r["t1"], now, r["place"], None, tier=r["tier"], roman=petdefense._roman(r["tier"]),
                          bosses=[{"key": b["key"], "label": b["label"], **_life(con, r["slot"], now)}],
                          by=_by(con, r["slot"], r["owner"], viewer, seen)))
-    return sorted(out, key=lambda x: x["ends_at"])
+    # o que já caiu sai de "agora" e vai para o que passou (`past_items`), mesmo com a janela ainda aberta (29/12/2026, o dono:
+    # "já derrotamos os 3 chefes do evento de hoje e continua aparecendo, tanto no mapa quanto na cena")
+    return sorted((x for x in out if not fell(x)), key=lambda x: x["ends_at"])
+
+
+def fell(item: dict) -> bool:
+    """Se a luta do item já acabou porque todos os chefões dela caíram (o de evento, o da Trombeta, os três irmãos da Reunião e os
+    doze da Hora). Sem chefão (a Noite, os Trios, o Natal), nunca."""
+    bosses = item.get("bosses") or []
+    return bool(bosses) and all(b.get("down") for b in bosses)
 
 
 def next_items(now: float, horizon: float = HORIZON, con: sqlite3.Connection | None = None) -> list[dict]:

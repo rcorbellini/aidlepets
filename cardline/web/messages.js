@@ -483,6 +483,7 @@ const UI_MESSAGES = {
   "pop.callCommand": ["Use it at the Children’s Reunion, on the Defense screen.", "Use na Reunião dos Filhos, na tela da Defesa."],
   "pop.go": ["Go there", "Ir até lá"],
   "pop.map": ["See on the map", "Ver no mapa"],
+  "pop.central": ["See all events", "Ver todos os eventos"],
   "pop.see": ["Watch the fight", "Ver a luta"],
   "pop.there": ["{name} is already there", "{name} já está lá"],
   "pop.trios": ["Open the Trio Tournament", "Abrir o Torneio dos Trios"],

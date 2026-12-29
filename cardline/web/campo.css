@@ -719,11 +719,13 @@ header.top > nav.tabs { display: none !important; }
 .petsk[data-st="espera"] { filter: saturate(.35) brightness(.75); }  /* trocada no meio da luta: entra na próxima */
 .petsk[data-st="vazia"] { background: repeating-linear-gradient(45deg, #1b2c34 0 4px, #263a43 4px 8px); color: #6d828a; }
 .petsk:focus-visible { outline: 3px solid #fff; outline-offset: 7px; }
-/* os eventos no alto da cena (29/12/2026): uma linha fina por evento, como as do tempo, com o desenho do mapa e quanto
-   falta; o de agora tem o contorno âmbar. É mídia, igual nos dois temas. Nos lugares baixos elas deitam e quebram a linha */
-.petevrail { position: absolute; z-index: 2; left: 8px; top: 40px; right: 8px; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px; pointer-events: none; line-height: 1; }
+/* o evento no alto da cena (29/12/2026): uma linha fina, como as do tempo, com o desenho do mapa e quanto falta; o de agora
+   tem o contorno âmbar. É mídia, igual nos dois temas. Fica à direita, com os outros botões da cena (o dono, 29/12/2026: "move
+   o ícone da cena pra direita, junto com os outros acionáveis"): na cena em pé, logo embaixo da coluna dos saldos, do baú, das
+   metas, dos postos e do foco (`petEvRailPlace` mede onde ela acaba e põe em `--petevtop`) */
+.petevrail { position: absolute; z-index: 2; left: 8px; top: 40px; right: 8px; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: flex-start; gap: 4px; pointer-events: none; line-height: 1; }
 .petscene:has(.petbossbar) .petevrail { top: 80px; }
-.pettall .petscene .petevrail { top: 98px; right: auto; flex-direction: column; flex-wrap: nowrap; }
+.pettall .petscene .petevrail { top: var(--petevtop, 98px); left: auto; right: 7px; flex-direction: column; flex-wrap: nowrap; align-items: flex-end; }
 .petev { position: relative; flex: none; display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 7px 0 4px; border: 1px solid #fff3da25; border-radius: 8px;
   background: #0a151ce0; color: #f2eee2; box-shadow: 0 1px 3px #0003; font: 550 11.5px/22px var(--body); font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: auto; cursor: pointer; }
 .petev::after { content: ""; position: absolute; inset: -2px 0; }
@@ -916,7 +918,7 @@ dialog.dlg.petxmasdlg { width: min(900px, calc(100vw - 24px)); background: repea
 #pet-skills .petsktip { bottom: calc(100% + 16px); }
 .petoval .pettallsay { bottom: 103px; }
 
-.pettallover .petchatline.pettallsay { height: auto; left: 10px; bottom: 21px; transform: none; padding: 0; }
+.pettallover .petchatline.pettallsay { height: auto; left: auto; right: 10px; bottom: 21px; transform: none; padding: 0; }  /* à direita, com os outros botões (o dono, 29/12/2026) */
 .pettallover .petchatline [data-chat-toggle] { width: 36px; min-height: 30px; justify-content: center; }
 .pettallover .petchatline .petchatlabel { position: relative; }
 .pettallover .petchatline .badge { position: absolute; top: -14px; left: 12px; }

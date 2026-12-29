@@ -772,14 +772,20 @@ O dono: a aba é "a gestão completa do evento", com os últimos sete dias, os v
 
 ### O evento e os berrantes por cima da cena (29/12/2026, pedido do dono)
 
-- **No alto, uma linha fina com um evento só** (`.petev`): o que está rodando ou, sem nenhum, o próximo. O desenho do mapa e
-  quanto falta, curto: **3h**, ou **40min** quando falta menos de uma hora. O contorno âmbar marca o que está rodando. O toque
-  abre a central nele. As versões anteriores (quadrados e depois uma linha por evento) ocupavam espaço demais (o dono,
-  29/12/2026).
+- **No alto, à direita, uma linha fina com um evento só** (`.petev`): o que está rodando ou, sem nenhum, o próximo. O desenho
+  do mapa e quanto falta, curto: **3h**, ou **40min** quando falta menos de uma hora. O contorno âmbar marca o que está rodando.
+  Fica na coluna da direita, com os outros botões da cena (os saldos, o baú, as metas, os postos e o foco): `petEvRailPlace`
+  mede onde essa coluna acaba e põe a linha logo embaixo (`--petevtop`). O toque abre o pop-up do evento (`#pet-pop`), com o
+  **Ir até lá**, a preparação e **Ver todos os eventos**, que leva à central (o dono, 29/12/2026: "era esperado abrir em
+  pop-up no celular"). O que já caiu sai da linha e da aba Agora na hora. As versões anteriores (quadrados e depois uma linha
+  por evento) ocupavam espaço demais (o dono, 29/12/2026).
+- **O atalho do Chat** fica no canto de baixo, à direita, também com os outros botões (antes ficava à esquerda).
+- **No cartão do lugar no mapa**, a linha do que vem diz o dia (**Amanhã, 16:00–19:00**): ali não há o título do dia da aba, e o
+  de amanhã no mesmo horário parecia o de agora.
 - **Embaixo, o botão dos berrantes** (`.pethornfab`) é um encaixe da fila das habilidades: mesma medida (38 px), mesmo vão e
   mesma linha (`#pet-actbar`). Sem luta, ele fica sozinho no meio. Só aparece para quem guarda algum.
-- **O pop-up das trombetas** (`#pet-pop`, `.pethornpop`): no celular, uma folha presa embaixo; no computador (960 px ou mais),
-  um cartão ao lado do botão, sem escurecer a cena. A resposta do que se fez aparece dentro dele. O `<dialog>` mora dentro do
+- **O pop-up dos eventos e das trombetas** (`#pet-pop`, `.pethornpop`): no celular, uma folha presa embaixo; no computador (960
+  px ou mais), um cartão ao lado do botão (à esquerda dele quando não cabe à direita), sem escurecer a cena. A resposta do que se fez aparece dentro dele. O `<dialog>` mora dentro do
   `#home-bichinho` para os toques caírem no mesmo ouvinte das ações do bichinho.
 
 A prévia põe **Sem amigos** e **Com amigos** lado a lado. Mostra o tempo até derrubar o chefão ou a fração da vida

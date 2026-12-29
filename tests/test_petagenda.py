@@ -153,3 +153,41 @@ def test_the_past_week_brings_the_board_my_share_and_my_chest(world):
 def test_the_past_route_asks_for_the_login(world):
     client, _ = world
     assert client.get("/api/pet/eventos/passados").status_code in (401, 403)
+
+
+def test_a_fight_where_every_boss_fell_leaves_now_and_goes_to_the_past(world):
+    # o dono (29/12/2026): "já derrotamos os 3 chefes do evento de hoje e continua aparecendo, tanto no mapa quanto na cena"
+    _, con = world
+    now = quiet_time() + HOUR + 60  # dentro da janela do chefão de evento
+    me = auth.upsert_user(con, "eu@teste.dev", "Eu Souza")
+    pid = pet.hatch(con, me.id, None, "Musgo", now=now)
+    ev = petdefense.boss_at(now)
+    assert ev is not None
+    with con:
+        con.execute("INSERT INTO pet_bosses(slot, place, hp, hp_max, starts_at, ends_at, sync_v) VALUES (?, ?, 40, 100, ?, ?, 1)",
+                    (ev["slot"], ev["place"], petdefense._iso(ev["start"]), petdefense._iso(ev["end"])))
+        con.execute("INSERT INTO pet_boss_hits(slot, user_id, pet_id, dmg, combos) VALUES (?, ?, ?, 60, 1)", (ev["slot"], me.id, pid))
+    assert [x["kind"] for x in petagenda.view(con, now, me)["now"]] == ["evento"]  # ferido, ainda está de pé
+    with con:
+        con.execute("UPDATE pet_bosses SET hp = 0, done = ? WHERE slot = ?", (now + 30, ev["slot"]))
+    later = now + 60  # caiu, e a janela dele ainda não acabou
+    assert not petagenda.view(con, later, me)["now"]
+    past = petagenda.past_items(con, later, me)["items"]
+    assert [x["kind"] for x in past] == ["evento"] and past[0]["fell"] and past[0]["mine"]["share"] == 1.0
+
+
+def test_the_reunion_leaves_now_only_when_the_three_fell(world):
+    _, con = world
+    start = petreunion.next_start(quiet_time())
+    rv = petreunion.spec(start)
+    now = start + 60
+    with con:
+        for slot in rv["slots"]:
+            con.execute("INSERT INTO pet_bosses(slot, place, hp, hp_max, starts_at, ends_at, sync_v) VALUES (?, ?, 100, 100, ?, ?, 1)",
+                        (slot, rv["place"], petdefense._iso(start), petdefense._iso(rv["end"])))
+        con.execute("UPDATE pet_bosses SET hp = 0, done = ? WHERE slot IN (?, ?)", (now, *rv["slots"][:2]))
+    item = next(x for x in petagenda.now_items(con, now + 1) if x["kind"] == "reuniao")
+    assert [b["down"] for b in item["bosses"]] == [True, True, False]  # dois caíram, o terceiro ainda segura a Reunião
+    with con:
+        con.execute("UPDATE pet_bosses SET hp = 0, done = ? WHERE slot = ?", (now, rv["slots"][2]))
+    assert not [x for x in petagenda.now_items(con, now + 1) if x["kind"] == "reuniao"]
