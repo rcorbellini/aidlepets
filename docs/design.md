@@ -771,6 +771,19 @@ com a razão em texto. "Como funciona o chamado" guarda as regras e a devoluçã
   **Seu chamado** no lugar do nome.
 - **Conferido:** 390, 320 e 1200 px, escuro e claro, com a cópia local (sem rolagem lateral; as cinco sub-abas cabem em 320).
 
+### Os eventos e os berrantes por cima da cena (29/12/2026, pedido do dono)
+
+- **No alto, um ícone por evento** (`.petevrail`): o que está rodando (anel âmbar, com a vida que sobra) e o que ainda vem
+  hoje e amanhã (com a hora; um rótulo **Amanhã** separa os dias). Na cena em pé é uma coluna à esquerda, embaixo do tempo;
+  no lugar baixo, uma linha que rola de lado.
+- **Embaixo, o botão dos berrantes** (`.pethornbtn`) é um encaixe igual ao das habilidades, no canto direito, com o total
+  guardado. Só aparece para quem guarda algum.
+- **O pop-up** (`#pet-pop`): no celular, uma folha presa embaixo; no computador (960 px ou mais), um cartão ao lado do ícone,
+  sem escurecer a cena, que é o que se quer continuar vendo. Ele reaproveita os controles que já existem (a Reunião, a Hora,
+  a Ruptura, a Noite), com um só botão principal: a preparação; sem preparação, o **Ir até lá**.
+  A resposta do que se fez aparece dentro dele, porque a cena fica coberta.
+- O `<dialog>` mora dentro do `#home-bichinho` para os toques caírem no mesmo ouvinte das ações do bichinho.
+
 A prévia põe **Sem amigos** e **Com amigos** lado a lado. Mostra o tempo até derrubar o chefão ou a fração da vida
 restante que o time tira. O texto diz quanto cada amigo ajuda. Se a ajuda for pequena, a confirmação fica junto do
 botão. Enquanto a seleção recalcula a prévia, o botão fica desabilitado. Se a luta mudou, o servidor devolve 409 com a

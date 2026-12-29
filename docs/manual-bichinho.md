@@ -728,6 +728,9 @@ e o poder, quando sai, toma o lugar do golpe. O que muda é o chefão: o jeito, 
 ### O chefão de evento
 A cada 6 horas um chefão aparece num lugar do mapa e fica até 3 horas ou até cair.
 Todo domingo à noite, na Hora dos Chefes, vêm todos de uma vez, cada um no lugar dele (a seção dela conta como funciona).
+**Na cena**, no alto, cada evento de agora e o que ainda vem hoje e amanhã tem um ícone (com a vida que sobra ou a hora): o
+toque abre um quadro com o **Ir até lá** e a preparação dele (a escalação e o alvo da Reunião, a rota da Hora dos Chefes, as
+frentes da Ruptura, quem luta na Noite). Embaixo da cena, o botão do berrante reúne as suas trombetas e os seus berrantes.
 **Lugares → Eventos** mostra onde ele está agora e onde vem nos próximos sete dias, com a Trombeta, a Reunião, a Noite da Arena, a Hora dos Chefes e os
 chefões chamados no covil que estão no campo. O que tem o selo **Experimental** é uma sessão da equipe para validar o jogo: a
 potência dela pode deixar o chefão mais forte ou mais fraco, e o prêmio sai igual.
@@ -1077,7 +1080,7 @@ A saúde dele não muda por isso: ele volta com a que tinha, com o tempo que pas
 **O campeão da Noite** é o 1º do placar entre quem levou o baú, e a conta guarda quantas vezes venceu. Ele leva a
 **Trombeta do Desafiante**, que só sai daqui: tocada num lugar de defesa (toque no lugar no mapa: com o bichinho lá, o
 cartão mostra **Tocar a trombeta**; longe, leve ele antes; quando ela não pode tocar, o botão fica desativado e o
-cartão diz o motivo e, se for o chefão de evento, a hora em que dá), chama na hora um chefão de evento para todos,
+cartão diz o motivo e, se for o chefão de evento, a hora em que dá; o botão do berrante na cena faz o mesmo), chama na hora um chefão de evento para todos,
 por 60 minutos, fora das horas do chefão da agenda (ou depois que ele caiu). Quem bate nele leva o prêmio de sempre do
 chefão de evento; quem tocou leva também um item épico ou melhor, se ele cair com a conta batendo.
 

@@ -720,6 +720,39 @@ header.top > nav.tabs { display: none !important; }
 .petsk[data-st="espera"] { filter: saturate(.35) brightness(.75); }  /* trocada no meio da luta: entra na próxima */
 .petsk[data-st="vazia"] { background: repeating-linear-gradient(45deg, #1b2c34 0 4px, #263a43 4px 8px); color: #6d828a; }
 .petsk:focus-visible { outline: 3px solid #fff; outline-offset: 7px; }
+/* os eventos no alto da cena e o botão das trombetas e dos berrantes (29/12/2026): a coluna de ícones é mídia, igual nos
+   dois temas; o de agora tem o anel âmbar. Nos lugares baixos ela deita embaixo do lugar e rola de lado */
+.petevrail { position: absolute; z-index: 2; left: 8px; top: 40px; max-width: calc(100% - 16px); display: flex; gap: 6px; padding: 2px; overflow: auto; scrollbar-width: none; line-height: 1; }
+.petscene:has(.petbossbar) .petevrail { top: 80px; }
+.pettall .petscene .petevrail { top: 96px; flex-direction: column; align-items: flex-start; max-height: calc(100% - 180px); }
+.petev { flex: none; display: grid; justify-items: center; align-content: center; gap: 3px; width: 44px; height: 44px; padding: 0; border: 2px solid #0c1f27; border-radius: 4px;
+  background: #102b35e0; color: #fff2d8; cursor: pointer; }
+.petev .petico { width: 20px; height: 20px; }
+.petev small { max-width: 40px; overflow: hidden; white-space: nowrap; font: 600 10px/1.1 var(--body); }
+.petev.on { border-color: #ffb23e; box-shadow: 0 0 0 2px #0c1f27; }
+.petev:focus-visible { outline: 3px solid #fff; outline-offset: 1px; }
+.petevday { flex: none; align-self: center; padding: 3px 4px; border-radius: 4px; background: #0c1f27; color: #fff2d8; font: 600 10px/1.1 var(--body); }
+.petsk.pethornbtn { position: absolute; z-index: 2; right: 10px; bottom: 14px; }
+.pethornn { position: absolute; z-index: 2; right: -5px; top: -5px; min-width: 18px; padding: 2px 4px; border-radius: 4px; background: #0c1f27; color: #fff; font: 700 11px/1.2 var(--body); }
+.petscene:has(.pethornbtn) .petpostsbtn { right: 68px; }
+.petscene:has(.pethornbtn) .pethudlow { right: 68px; }
+/* o pop-up dos eventos e dos berrantes: no celular, uma folha presa embaixo; no computador, um cartão ao lado do ícone */
+dialog.petpop.narrow { width: min(460px, calc(100vw - 16px)); max-height: 80dvh; }
+.petpophead { flex: none; padding: 16px 56px 0 16px; text-align: left; }
+.petpophead h2 { margin: 0; }
+.petpophead .sub { margin: 2px 0 0; }
+.petpop > .close { position: absolute; top: 12px; right: 12px; z-index: 3; }
+.petpopscroll { min-height: 0; overflow: auto; padding: 12px 16px 16px; display: grid; gap: 12px; align-content: start; }
+.petpopbody { display: grid; gap: 12px; min-width: 0; }
+.petpopbody > .panel { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+.petpopsay { margin: 0; font-weight: 600; }
+.petpopsay:empty { display: none; }
+.petpopboss { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; }
+.petpopboss .petstatbar { grid-column: 1 / -1; }
+.petpoplist { margin: 0; padding: 0; list-style: none; }
+@media (max-width: 959px) { dialog.petpop.narrow { margin: auto auto 8px; } }
+dialog.petpop.anchored { position: fixed; margin: 0; width: 420px; max-height: min(640px, calc(100dvh - 16px)); }
+dialog.petpop.anchored::backdrop { background: transparent; }
 .petsktip { position: absolute; left: 50%; bottom: calc(100% + 16px); transform: translateX(-50%); z-index: 3; display: grid; gap: 4px; width: 264px; pointer-events: auto; padding: 10px 12px;
   border: 2px solid #0c1f27; border-radius: 6px; background: #fffaf0; color: #0c1f27; box-shadow: 0 3px 0 #0c1f27; font: 500 13px/1.35 var(--body); }
 .petsktip[hidden] { display: none; }

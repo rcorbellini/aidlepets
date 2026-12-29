@@ -1330,6 +1330,9 @@
        "avesso": {
         "description": "o par de elementos (null sem o segundo): quem lidera, quantos elixires a conta tem (`have`) e, em `next`, o elemento e o poder que passam a valer com um gole"
        },
+       "call_horns": {
+        "description": "os berrantes guardados (`key`, `label`, `n`): o de laço (`berrante`), o do rancho (`berrante_rancho`), o de reforço (`berrante_reforco`) e o de comando (`berrante_comando`)"
+       },
        "chest": {
         "description": "Quantidade de itens guardados no baú da conta. A capacidade é chest_cap e o pó de forja fica em resources (key po, saldo n)."
        },
