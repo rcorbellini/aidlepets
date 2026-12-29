@@ -92,7 +92,7 @@ caminho até o jogo, em [Itens: da ideia ao jogo](../itens-producao.md).
 | A pedra | pintada em verde-esmeralda e passada por código para o verde que a página troca pela cor do elemento |
 | A peça irmã | os quatro berrantes saíram de um molde liso, desenhado em código. A castanha de ferro, a greva de bronze e o baú do Ladrão aberto partiram da nossa pintura anterior |
 | O tamanho | duas reduções da mesma pintura, 48 e 24 (64 e 32 no rancho e no bilhete), com a linha de fora fechada em um pixel |
-| Os retoques | o fundo e a sombra pintada saíram. As relíquias seguem o objeto que cada chefão deixa no chão |
+| Os retoques | o fundo e a sombra pintada saíram. As relíquias seguem o objeto que cada chefão deixa no chão. Dos dez únicos de 29/12/2026, as Pinças e o Chapéu partiram da nossa pintura anterior deles, viradas para a esquerda; a medalha da Coleira da Fome foi refeita à mão, a luz vermelha saiu da beira da Manta do Mamute, e a Casca de Tartaruga foi espelhada |
 | O emblema do elemento | é o do lendário, reduzido (`scripts/bichinho_emblemas.py`) |
 | O que se monta na página | a chocadeira (o armário, a redoma e os ovos dentro), a casca de cada ovo, a máquina de cápsulas com a manivela, e o bilhete, com a peça riscada em cima do papel |
 

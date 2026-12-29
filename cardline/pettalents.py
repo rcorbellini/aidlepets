@@ -50,7 +50,7 @@ DESCRIPTIONS = {
     "bastiao": "Parte da defesa vira força no golpe, e ele fica mais lento.",
     "muralha": "Devolve parte do poder a quem soltou, e ele fica um pouco mais lento.",
     "duplo": "O golpe comum pode acertar duas vezes.",
-    "aguia": "Aumenta o alcance dos golpes.",
+    "aguia": "O golpe e o poder alcançam bem mais longe. Em troca, ele anda mais devagar e tem um pouco menos de vida.",
     "certeiro": "Aumenta a chance de crítico.",
     "impeto": "Aumenta o ritmo dos golpes; o poder sai um golpe depois (dois a partir do grau III).",
     "foco": "Reforça o poder e antecipa o disparo nos graus II e IV.",

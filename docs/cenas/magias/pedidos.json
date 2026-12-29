@@ -1033,6 +1033,19 @@
    ],
    "texto": "229-1"
   },
+  "corpo_a_corpo_1": {
+   "pedido": "two rams butting heads in a fight, seen from the side, both heads lowered, forehead pressed hard against forehead with no gap at all between them, so that the two heads and their two big thick curled horns make one single wide shape like an arch in the middle of the icon; the left ram is dark brown and the right ram is pale grey; one short bright yellow starburst right above the place where the two foreheads touch. Behind it a plain deep moss green",
+   "semente": 1,
+   "partiu": [
+    "estilo-praca"
+   ],
+   "tamanho": [
+    512,
+    512
+   ],
+   "texto": "229-1",
+   "nota": "o carneiro marrom foi clareado à mão, para não sumir no verde do ladrilho"
+  },
   "corrente_longa_2": {
    "pedido": "one chain made of three thick links of bright yellow lightning. Behind it a plain deep violet",
    "semente": 2,
@@ -1258,6 +1271,18 @@
     512
    ],
    "texto": "229-1"
+  },
+  "feridas_1": {
+   "pedido": "sprite sheet of small effect pieces painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: chunky clustered shapes in three tones, muted hazy colours with one saturated glowing accent, crisp hard pixel edges, no blur and no gradients. The sheet shows 5 separate small pieces in one single row from left to right, evenly spaced with wide empty gaps between them, all about the same size, none touching another: an open almond shaped violet cut with a dark inside and three snapped black stitches, a mint green plus shaped cross broken in two halves by one wide jagged violet crack, a violet heart with one big round bite taken out of its side, a red cut mark made of one long thin slash, a purple bandage strip torn in the middle. Clean readable outline and clear three-tone cel shading lit from the upper left. No character, no creature, no animal, no person, no hands. The background is one plain flat pale peach",
+   "semente": 1,
+   "partiu": [
+    "estilo-praca"
+   ],
+   "tamanho": [
+    1280,
+    384
+   ],
+   "texto": "227-1"
   },
   "fiapo_1": {
    "pedido": "8 separate small pieces in one single row from left to right, evenly spaced with wide empty gaps between them, all about the same size, none touching another: small wisps of dark violet ghost smoke, pale violet on the upper left edge, violet in the middle and almost black inside, each one another shape: a curl, a wisp like a comma, a wisp with a long tail, a round little ghost with two glowing eyes, a hook, a double curl, a little ghost with a long tail and two glowing eyes, a tiny round puff. Every piece has a clean readable outline and clear three-tone cel shading lit from the upper left. No character, no creature, no person, no hands. The background is one plain flat pale peach",
@@ -4850,6 +4875,16 @@
     "grito_1",
     1
    ]
+  ],
+  "sinal-corte": [
+   [
+    "feridas_1",
+    1
+   ],
+   [
+    "feridas_1",
+    1
+   ]
   ]
  },
  "armas": {
@@ -5160,6 +5195,7 @@
   "poder-raio": "poder-raio_2",
   "poder-sombra": "poder-sombra_3",
   "poder-rocha": "poder-rocha_2",
-  "poder-neutro": "poder-neutro_3"
+  "poder-neutro": "poder-neutro_3",
+  "corpo_a_corpo": "corpo_a_corpo_1"
  }
 }

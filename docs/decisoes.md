@@ -3683,3 +3683,31 @@ dessa versão, pra fazer durante dia ensolarado, não sei se faz sentido pra out
 - **Onde vale** (o dono, no mesmo dia: "a ideia não é aplicar a todos, acho que o pico e a geleira não faz sentido, talvez o pantano também não [...] Exemplo de candidato que faz
   sentido, dunas, praça, praia"): também na Praça, na Praia, nas Dunas, na Feira, no Campo, na Arena, no Forte e na Pedreira. Ficam de fora o Pico, a Geleira, o Pântano, a Gruta,
   o Abismo, o Vulcão e a Cidadela, onde a cor é a identidade do lugar. O peso vai de 0,3 MB (a Feira) a 1,9 MB (a Praia) por luz.
+
+## Os lendários que viram a balança, e o perto e o longe (29/12/2026, pedido do dono)
+
+O dono pediu lendários novos ("item que corta cura, item que aumenta dano contínuo (veneno / sangramento)") e deu a regra deles: "os itens tão aí
+pra mudar essa balança natural, um tank que naturalmente perderia pra um mage, com uma combinação de item pode ganhar dele, mas não ficar tão
+efetivo na defesa dos mapa ou nos boss, ou em pvp contra golpe, sempre precisa ter uma troca". No mesmo dia, sobre a distância na Arena: "o jogo
+incentiva várias build pra atacar de longe mas não de ir lá perto [...] precisa ajustar o olho de águia pq ele quase não faz diferença alguma". O
+sim dele: as dez peças (a opção C), o par de talentos, o nome e o elixir ("Sim pras 3"). As medidas estão em
+[`unicos-novos.md`](bichinho-sugestoes/unicos-novos.md) e [`perto-e-longe.md`](bichinho-sugestoes/perto-e-longe.md).
+
+- **Dez lendários novos, cada um com uma troca.** Cada build ganha um jeito de vencer quem costuma vencê-la, e paga nos outros duelos, na defesa
+  ou nos chefões. Os 20 de antes não mudam, e o item de ninguém muda.
+- **É a combinação que vira, e não uma peça.** As Pinças, o Chapéu de Cogumelo e o Dente do Devorador juntos levam o golpe contra o tanque completo
+  de 0% para 61%, e contra outro golpe de 50% para 7%.
+- **O Dente do Devorador corta 15% da cura em todo lugar e 50% na Arena** (o dono: "o número base 15% pra tudo e na parte onde tem os efeitos de
+  cada lugar adiciona mais na arena"). Quem veste também se cura menos.
+- **O segundo elemento conta em duas peças:** as Luvas de Gosma e as Patas do Grifo valem contra quem é de um dos dois elementos de quem veste.
+- **O Olho de águia passa a custar algo.** No grau V, na Arena: +62% de alcance (era +33%), 30% mais devagar e 6% menos vida.
+- **O Corpo a corpo é o par dele, no galho do tanque:** 28% mais rápido, 21% menos alcance, e na Arena ele só para colado. Fecha metade do buraco da
+  árvore do tanque, que usava 62 dos 80 pontos.
+- **Quem já tinha o Olho de águia ganhou um Elixir do esquecimento** (duas contas), com uma linha no diário. Entra uma vez, na atualização do banco.
+- **A Reunião não fica mais fácil.** A revisão dos chefões achou quatro furos nas regras novas, e o maior era esse: com as Pinças e o Cogumelo, três
+  golpes a deixavam até 1,9 vez mais fácil. Os quatro foram consertados antes de as peças saírem, cada um com o seu teste. Por isso a Coleira da Fome
+  tira 30% da vida, e não os 35% da proposta: parte do rendimento dela vinha de um dos furos.
+- **As metas dos chefões no nível 400 mudam** (`scripts/bichinho_chefoes_alvos.py`), por três motivos: o Olho de águia custa vida, e os chefões que
+  derrubam o golpe sentem até 6%; as referências do Kraken e da Gosmatriz eram de antes de duas mudanças já aprovadas; e o alvo da arrancada do Grifo
+  estava com o sinal trocado nesse nível. Nenhum chefão mudou.
+- **O sorteio dilui:** cada tipo de lendário passa de três ou quatro efeitos para quatro a seis. Trocar o efeito continua custando 3 cristais.

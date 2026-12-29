@@ -102,11 +102,28 @@ def leveled(state: dict, items) -> tuple[dict, list]:
             [dict(i, level=petdefense.EVENT_LEVEL) for i in (items or ())])
 
 
+def inside_out(m: dict) -> dict:
+    """Os efeitos do kit com a guarda do avesso (`turn`, a Manta do Mamute): ela deixa de segurar o golpe e segura o poder (`turned`)."""
+    return m | {"guard": m["guard"] * (1 - m["turn"]), "turned": m["guard"] * m["turn"] * petpower.TURNED,
+                "thorns": m["thorns"] * (1 - m["turn"] * petpower.TURN_THORNS)}
+
+
+def _rules(m: dict) -> dict:
+    """As regras dos lendários de 29/12/2026 (`petpower.GEAR_RULES`) na ficha dos três campos. Só quem veste leva o campo, e o resto das
+    fichas não muda. `mend` é quanto de qualquer cura entra nele: nada com a Coleira da Fome, menos com o Dente do Devorador."""
+    out = {k: m[k] for k in petpower.GEAR_RULES + ("turned",) if m.get(k)}
+    if m["pact"] or m["hollow"]:
+        out["mend"] = 0.0 if m["pact"] else 1 - m["hollow"]
+    return out
+
+
 def fighter(row, state: dict, items, now: float, place: str, profile: str, ctx: str | None = None) -> dict:
     """O lutador no perfil `profile` ("defesa", "arena" ou "chefoes"): os números da luta, sem arredondar. `ctx` é o contexto
     do único dos itens (`pve`, `pvp`, `pvm`; None: pelo lugar)."""
     p = profiles()[profile]
     k = petdefense.kit(row, state, items, now, place, ctx, caps=p.caps)
+    if k["m"]["turn"]:
+        k = k | {"m": inside_out(k["m"])}
     s, m, traits, will, awake = k["stats"], k["m"], k["traits"], k["will"], k["awake"]
     mind = pet.mind(row, state, now) if p.mood and awake else {"mods": {}, "label": None}  # o humor da rede vira jeito de lutar
     mood = mind["mods"]
@@ -164,7 +181,7 @@ def fighter(row, state: dict, items, now: float, place: str, profile: str, ctx: 
             "dmg": dmg if on else 0.0, "splash": splash * splash_k if on else 0.0, "every": every, "rate": pace, "gain": gain,
             "reach": petpower.reach((p.reach[0] + petpower.focus(s, "destreza") / p.reach[1]) * m["reach"] ** stack_reach * m["far"] * (1 + md("reach")),
                                     p.screen, m["reach_band"]),
-            "speed": p.speed[0] + petpower.focus(s, "velocidade") / p.speed[1], "crit": crit, "miss": md("miss"), "slow": slow,
+            "speed": (p.speed[0] + petpower.focus(s, "velocidade") / p.speed[1]) * m["steps"], "crit": crit, "miss": md("miss"), "slow": slow,
             "hp": hp if on else 0.0, "armor": s["defesa"] + m["vel_armor"] * s["velocidade"],
             "guard": m["guard"], "arm": petarms.sheet(items, state, row["seed"], place, now, every)}
 
@@ -189,7 +206,7 @@ def as_defense(f: dict, owner: bool, place: str, ctx: str | None) -> dict:
             "spice": k["spice"], "double": m["double"], "fx_k": m["fx"], "chain_add": m["chain"],
             "basic_chance": m["basic_chance"], "talents": k["talents"], "bonds": k["bonds"], "hp": round(f["hp"], 3),
             "defense_stat": s["defesa"], "defense": f["armor"], "guard": f["guard"], "hp_k": m["hp"], "tree_sig": k["tree_sig"],
-            **{key: m[key] for key in _MODS}, **{key: m[key] for key in petpower.COMBAT_MODS}, **_skill(f)})
+            **{key: m[key] for key in _MODS}, **{key: m[key] for key in petpower.COMBAT_MODS}, **_rules(m), **_skill(f)})
 
 
 def _skill(f: dict) -> dict:
@@ -224,7 +241,7 @@ def as_arena(f: dict) -> dict:
             "vel": s["velocidade"], "double": m["double"], "fx_k": m["fx"], "chain_add": m["chain"], "basic_chance": m["basic_chance"],
             "guard": f["guard"], "lean": pettalents.lean(f["state"]),
             "skill": petskills.sheet(f["state"], pettalents.lean(f["state"]), f["every"]) if petskills.ON else None,
-            **{key: m[key] for key in _MODS}, **{key: m[key] for key in petpower.COMBAT_MODS}})
+            **{key: m[key] for key in _MODS}, **{key: m[key] for key in petpower.COMBAT_MODS}, **_rules(m)})
 
 
 def as_brawler(f: dict) -> dict:
@@ -240,7 +257,7 @@ def as_brawler(f: dict) -> dict:
             "taunt": m["taunt"], "echo": m["echo"], "bleed": m["bleed"], "double": m["double"], "disrupt": m["disrupt"],
             "pref": max(.35, min(.95, .8 - .4 * traits.get("valente", 0.0) + .15 * traits.get("sensivel", 0.0) + lean["pref"])),
             "brave": traits.get("valente", 0.0), "escape_k": lean["escape"], "wounded": lean["wounded"],
-            "gain": f["gain"], **{key: m[key] for key in petsupport.MODS}, **_skill(f)})
+            "gain": f["gain"], **{key: m[key] for key in petsupport.MODS}, **_rules(m), **_skill(f)})
 
 
 def areas(f: dict, field: str = "defesa", zoom: float = 1.0) -> dict:

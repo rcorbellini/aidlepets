@@ -798,7 +798,7 @@ function petResourcesHtml(p) {  // a mochila: o que a conta e o bichinho guardam
 function petUniqueHtml(u, summarized = false) {  // história, efeito de sempre, contextos e ressonância
   return `<span class="petuniq">${summarized ? '' : `<small class="uniqname">✦ ${esc(gameText(u.label))} · ${esc(gameText(PET_BUILDS[u.build] || u.build))}</small>`}
     <small class="uniqlore">${esc(gameText(u.lore))}</small>
-    ${summarized ? '' : `<small>${ui('gear.always')}: ${esc(petCatalogText(u.always))}</small>`}
+    ${summarized || !u.always ? '' : `<small>${ui('gear.always')}: ${esc(petCatalogText(u.always))}</small>`}
     ${u.contexts.map(c => `<small class="uniqctx"><b>${esc(gameText(c.label))}:</b> ${esc(petCatalogText(c.text))}</small>`).join('')}
     <small class="uniqctx"><b>${esc(ui('gear.resonance', { element: gameText(u.of) }))}:</b> ${esc(petCatalogText(u.res))}</small></span>`;
 }
@@ -1470,7 +1470,7 @@ function petPracaPush(x, y, reach) {  // o empurrão de quem passa perto: para o
   }
   return Math.max(-3, Math.min(3, b));
 }
-const petArenaRingAt = W => ({ x: Math.round(W / 2), y: petMidY(), rx: Math.round(W / 2) - 12, ry: 48 });  // o círculo da luta na Arena em pé (a luta ao vivo cabe nele)
+const petArenaRingAt = W => ({ x: Math.round(W / 2), y: petMidY() - 3, rx: Math.round(W / 2) + 4, ry: 62, w: W - 36, h: 66 });  // a areia da Arena em pé: até a corda pintada (rx, ry) e o quanto dela a luta usa (w por h: a margem dos lados é a da cena baixa, e o corpo e o número do dano cabem na tela)
 function petFit(cv, H = 108, trip = false, crop = false) {  // a cena ocupa a largura da caixa, num número inteiro de vezes o desenho; a em pé (H maior) tem a largura do celular; a baixa (`crop`) é um corte da pintura
   PET_H = H;
   const box = cv.parentElement.clientWidth, tall = H > 108, wide = tall && matchMedia('(min-width: 960px)').matches && !cv.closest('dialog');  // no diálogo (a reprise), a largura da caixa
@@ -5248,7 +5248,7 @@ function petDefenseDraw(c, W, t, things) {  // a rodada na cena: a entrada, a ca
       if (layer.count) petPx(c, layer.color, bx, by, Math.max(1, Math.round(bw * layer.fill)), 2);
       petText(c, `X${layer.count}`, bx + bw + 5, by - 2, '#ffffff');
       const mtop = Math.round(y) - high;  // o que o poder deixou nele: o fogo, a água, o cipó, as estrelas, a marca, a rachadura
-      for (const [a0, a1, kind] of m.fx || []) if (time >= a0 && time < a1) petMagic.mark(c, kind, Math.round(x), Math.round(y), mtop, tick);
+      petMagic.wear(c, m.fx, time, Math.round(x), Math.round(y), mtop, tick);
     } });
   }
   things.push({ y: 994, draw: () => PET.moScene?.() }, { y: petEventFoot(), draw: () => PET.moGround?.() });  // o momento que cobre a cena (a nevasca, o apagão), pintado pelo chefão de evento neste quadro
@@ -7765,6 +7765,7 @@ function petReuFreeDraw(c, W, t, things) {  // a rodada da Reunião solta na cen
       petReuBody(c, l, D, time, tick);
       if (S.pet?.pet?.scene?.boss?.rupture && !l.moOwn && !l.hide) petRuptureBossMark(c, l.cv, l.x, l.y, l.B.key, l.ph, tick);
       if (!l.moOwn) for (const m of l.scorch) petEntScorch(c, l.mx + m.off[0], l.my + m.off[1], time - m.at, m.e, m.sd);
+      if (!l.moOwn && !l.hide) petMagic.wear(c, rp.marks, time, l.fx, l.fy, l.top, tick, l.k);  // o que os golpes deixaram nele, na mesma lista da Arena: [de, até, qual, em que irmão]
       if (guard && !l.hide) petReuShell(c, l, tick);
       if (brood) petReuBubble(c, l, tick, (time - brood[0]) / .3); else if (burst) petReuBubblePop(c, l, (time - burst[1]) / .55, l.k * 5 + 1);
     } }, { y: 993, draw: () => petReuRim(c, l, tick, L) });  // pela altura do pé: quem está na frente aparece inteiro, e quem está atrás, pelo vulto (`petGhost`)
@@ -9394,7 +9395,7 @@ function petGearHtml(p) {  // os lugares do equipamento, o que tudo junto soma e
     ${fx.length ? `${kvHead(gameText('Efeitos únicos'))}<ul class="petshoplist petgeareffects">${fx.map(g => {
       const effect = `${petGearImg(g)}<span class="petoptname"><span class="petgeareffecttitle"><b>${esc(gameText(g.effect.label))}</b>
         ${g.name === g.effect.label ? '' : `<small class="petgeareffectitem">${esc(petGearName(g.name))}</small>`}</span>
-        <small>${esc(petCatalogText(g.unique?.always || g.effect.text))}</small></span>`;
+        <small>${esc(petCatalogText(g.unique?.always || g.unique?.contexts[0]?.text || g.effect.text))}</small></span>`;
       return `<li class="${petRar(g.rarity)}">${g.unique ? `<details class="petmore" data-pet-fold="efeito-${g.id}"><summary>${effect}</summary>
         <div class="petgeareffectmore"><small>${esc(gameText(PET_BUILDS[g.unique.build] || g.unique.build))}</small>${petUniqueHtml(g.unique, true)}</div></details>`
         : `<div class="petgeareffectrow">${effect}</div>`}</li>`;
@@ -9891,6 +9892,7 @@ const PET_REAL = {  // o número da Ficha: o nome e o formato (% fração; n int
   hit: ['talent.hit', '%'], through: ['talent.through', '%'], double: ['talent.double', '%'], bleed: ['talent.bleed', '%'],
   echo: ['talent.echo', '%'], disrupt: ['talent.disrupt', '%'], hold: ['spar.hold', '%'], hold_power: ['spar.holdPower', '%'],
   dodge: ['talent.dodge', '%'], hp: ['spar.hp', 'n'], thorns: ['spar.reflect', '%'], regen: ['talent.regen', 'n'], lifesteal: ['talent.lifesteal', '%'],
+  step: ['talent.step', 1],
 };
 function petRealValue(k, v, fine) {
   const f = PET_REAL[k][1];
@@ -15543,11 +15545,11 @@ function openArena(f, opt = {}) {  // a luta da arena: a reprise em tempo real (
   };
   fit();
   const X0 = 18, Y0 = 50, Y1 = H - 28;  // onde ficam os pés: a areia entre a arquibancada e a moldura da frente
-  const ring = tallH ? petArenaRingAt(W) : null;  // em pé, a luta fica dentro do círculo de areia batida (o fundo do campo, 30, vira 56 px: um pouco mais fundo que o da cena baixa)
-  const px = ([x, y]) => ring ? [Math.round(ring.x - 64 + 128 * x / R.field[0]), Math.round(ring.y - 28 + 56 * y / R.field[1])]
+  const ring = tallH ? petArenaRingAt(W) : null;  // em pé, a luta usa quase toda a areia de dentro da corda, para um não ficar em cima do outro
+  const px = ([x, y]) => ring ? [Math.round(ring.x + ring.w * (x / R.field[0] - .5)), Math.round(ring.y + ring.h * (y / R.field[1] - .5))]
     : [Math.round(X0 + (W - 2 * X0) * x / R.field[0]), Math.round(Y0 + (Y1 - Y0) * y / R.field[1])];
   const at = (i, t) => px(petArenaAt(R.tracks[i], Math.min(t, downSince(i, t))));
-  const unit = () => ring ? [128 / R.field[0], 56 / R.field[1]] : [(W - 2 * X0) / R.field[0], (Y1 - Y0) / R.field[1]];  // o tamanho de um passo da regra na cena
+  const unit = () => ring ? [ring.w / R.field[0], ring.h / R.field[1]] : [(W - 2 * X0) / R.field[0], (Y1 - Y0) / R.field[1]];  // o tamanho de um passo da regra na cena
   const shotDelay = kind => [0, 1, 3, 8].includes(kind) ? .25 : 0;  // o golpe comum voa antes de acertar
   petMagicWarm(F, (R.combos || []).map(x => x[4]), R.arms?.length, [.65], [.9]);
   const A = { base: performance.now(), speed: 1, raf: 0, shake: null, flash: null, said: '', seen: new Set() };
@@ -15651,7 +15653,7 @@ function openArena(f, opt = {}) {  // a luta da arena: a reprise em tempo real (
         else petBlitActor(c, x.sprite, act, elapsed, frame, sx, sy, flip, { trophy, aim, repaint: calmMotion() || over ? draw : undefined });
         c.globalAlpha = 1;
         if (cup) petTrophyFront(c, sx, top, tick, x.sprite, sy, flip);
-        if (!down) for (const [t0, t1, kind, who] of R.fx) if (who === i && time >= t0 && time < t1) petMagic.mark(c, kind, fx, fy, top, tick);
+        if (!down) petMagic.wear(c, R.fx, time, fx, fy, top, tick, i);
         if (!down && !over && !x.endless) {  // a vida, em cima da cabeça
           const k = hp[i] / R.hp_max[i], bw = 14, by = top - (charge?.[i] ? 6 : 4);
           c.globalAlpha = .55; petPx(c, '#000000', fx - bw / 2 - 1, by - 1, bw + 2, 4); c.globalAlpha = 1;

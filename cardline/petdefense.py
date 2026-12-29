@@ -802,13 +802,21 @@ def half(charge: int, every: int, caller: int) -> bool:
 HIT_NAME = {0: "golpe", 1: "critico", 2: "poder", 5: "combo", 6: "salto", 9: "espinhos"}  # o canal de cada acerto (o placar)
 
 
+def _worn_rules(f: dict) -> str:
+    """As regras dos lendários de 29/12/2026 que ele veste (`petpower.GEAR_RULES`), para a assinatura: sem elas, trocar uma peça dessas no
+    meio da rodada não mudaria nada. Quem não veste nenhuma continua com a assinatura de antes."""
+    worn = [f"{k}={round(f[k], 3)}" for k in petpower.GEAR_RULES if f.get(k)]
+    return f":regras {','.join(worn)}" if worn else ""
+
+
 def signature(fighters: list[dict]) -> str:
     """O time em poucas letras: o mesmo time no mesmo nível dá o mesmo resultado."""
     return "chefoes;" + ";".join(f"{f['pet']}:{f['dmg']}:{f['rate']}:{f['reach']}:{f['crit']}:{f['every']}:{f['splash']}:{f['slow']}:{f.get('miss', 0)}:"
                                   f"{f['element']}:{f['element2']}:{','.join(f.get('talents', []))}:"
                                   f"{','.join(f'{k}-{v}' for k, v in sorted(f.get('bonds', {}).items()))}"
                                   + (f":{f['tree_sig']}" if f.get("tree_sig") else "") + (f"@{f['post']}" if "post" in f else "")
-                                  + (f":arma {','.join(f'{k}={v}' for k, v in f['arm'].items())}" if f.get("arm") else "") for f in fighters)
+                                  + (f":arma {','.join(f'{k}={v}' for k, v in f['arm'].items())}" if f.get("arm") else "")
+                                  + _worn_rules(f) for f in fighters)
 
 
 def room_signature(place: str, fighters: list[dict]) -> str:
@@ -1143,6 +1151,8 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
         """A vida que volta (a ferida que fecha, a curandeira, a sombra comendo, o ent no evento): conta para a reprise."""
         if m.get("thief") or on(m, "starve"):  # o mordido pelo Garfo não fecha a ferida
             return
+        if scar := on(m, "scar"):  # o Dente do Devorador: o que ele morde fecha menos
+            amount *= 1 - scar[1]
         before = m["hp"]
         m["hp"] = min(m["max"], m["hp"] + amount)
         m["healed"] += m["hp"] - before
@@ -1219,6 +1229,27 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
         if record:
             m["fx"].append([round(t, 1), round(until, 1), kind])
 
+    sore = any(f.get("wounds") or f.get("agony") for _, f in posts)  # alguém com a ferida que soma ou com a dor que cresce
+
+    def suffer(m: dict) -> dict:
+        """A dor num monstrinho neste passo: há quanto tempo ele sofre sem parar do que alguém com o Chapéu de Cogumelo causou, a vida que
+        as feridas que somam tiram (a conta é de quem abriu cada uma) e o quanto cresceram o fogo, a ferida e o veneno de sempre."""
+        cuts = m["st"]["cuts"] = [c for c in m["st"].get("cuts", ()) if t < c[0]]
+        owner = {e: posts[v[2]][1] for e in ("burn", "bleed", "venom") if (v := on(m, e)) and len(v) > 2 and 0 <= v[2] < len(posts)}
+        m["ache"] = m.get("ache", 0.0) + DT if any(o.get("agony") for o in [*owner.values(), *(posts[c[2]][1] for c in cuts)]) else 0.0
+        for k in sorted({c[2] for c in cuts}):
+            if m["hp"] <= 0:
+                break
+            cut = absorb(m, sum(c[1] for c in cuts if c[2] == k) * petpower.agony(posts[k][1], m["ache"]) * DT)
+            if corruption:
+                pst[k]["efetivo"] += min(m["hp"], cut)
+            m["hp"] -= cut
+            m["burned"] += cut
+            pst[k]["sangria"] += cut
+            if "bs" in m:
+                m["bs"].dot(cut, "sangria")
+        return {"cuts": cuts} | {e: petpower.agony(o, m["ache"]) for e, o in owner.items()}
+
     def shielded(m: dict, i: int) -> bool:
         """O protegido não sente quem tem o elemento dele (o combo passa: quem chama checa)."""
         return bool(m.get("immune")) and 0 <= i < len(posts) and posts[i][1]["element"] == m["immune"]
@@ -1291,9 +1322,11 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
                 m["last"] = i
         if "bs" in m:
             m["bs"].hurt(dmg, kind, i, posts[i][1]["element"] if 0 <= i < len(posts) else None)
+        if dmg > 0 and kind != 9 and 0 <= i < len(posts) and posts[i][1].get("scar"):
+            mark(m, "scar", t + petpower.SCAR_TIME, posts[i][1]["scar"], i)
         if surv and 0 <= i < len(posts) and posts[i][1].get("lifesteal") and pdown[i] is None:  # o roubo de vida
             before_ = php[i]
-            php[i] = min(php_max[i], php[i] + dmg * posts[i][1]["lifesteal"])
+            php[i] = min(php_max[i], php[i] + dmg * posts[i][1]["lifesteal"] * posts[i][1].get("mend", 1.0))
             pst[i]["cura"] += php[i] - before_
             gored[i] += php[i] - before_  # a cura entra na reprise com o Vigor (03/12/2026: a vida subia sem a barra mostrar)
         if record:
@@ -1375,11 +1408,12 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
         if f.get("far_spell"):  # o poder de longe (o lendário), como a Mira de longe do golpe
             focus *= pettalents.ranged(f["far_spell"], pdist(j, target), f["reach"])
         restore = f.get("spell_heal", 0.0) if php_max[j] else 0.0
+        rage = petpower.fierce(f, php[j], php_max[j])  # a Coleira da Fome: quanto menos vida, mais forte
         spill = 0.0
         others = []
         for m in active:
             if m["hp"] > 0 and mdist(m, target) <= radius:
-                dmg = f["splash"] * petpower.POWER_K * _edge(f, m) * echo
+                dmg = f["splash"] * petpower.POWER_K * _edge(f, m) * echo * rage
                 if f.get("spell_crit") and rng.random() < f["crit"] * f["spell_crit"]:  # o poder que acerta crítico (o lendário)
                     dmg *= 2 + f.get("critdmg", 0.0)
                 if m is target:
@@ -1388,7 +1422,7 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
                     spill = max(0.0, dealt - before) * f.get("overflow_spell", 0.0)
                     if restore and pdown[j] is None:
                         healed_ = php[j]
-                        php[j] = min(php_max[j], php[j] + min(before, dealt) * restore / (1 - restore))
+                        php[j] = min(php_max[j], php[j] + min(before, dealt) * restore / (1 - restore) * f.get("mend", 1.0))
                         if corruption:
                             pst[j]["cura"] += php[j] - healed_
                         gored[j] += php[j] - healed_  # o Alento: a cura do poder aparece na barra, como a do Vigor
@@ -1575,6 +1609,12 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
                 got = [m for m in active if m["hp"] > 0 and by.get(m["id"])]
                 for m in got:
                     hurt(m, by[m["id"]] * float(petpower.V2.get("casca_volta", st["skill"].get("back", 0.0))), i, 9)
+                f = posts[i][1]
+                if f.get("shell_heal") and pdown[i] is None:  # a Casca de Tartaruga: parte do que ela segurou vira vida
+                    before_ = php[i]
+                    php[i] = min(php_max[i], php[i] + sh[2] * f["shell_heal"] * f.get("mend", 1.0))
+                    pst[i]["cura"] += php[i] - before_
+                    gored[i] += php[i] - before_
                 skill_log.append([round(t, 1), i, "carapaca", len(got), round(sh[2])])
             if st["sk_mode"] == "furia" and hits[i] < st["skill"]["spend"]:
                 st["sk_until"] = min(st["sk_until"], t)
@@ -1764,6 +1804,7 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
                 m["at_center"] = True
                 m["x"] = PATH - stop
             fire_ = on(m, "burn")  # o fogo que ainda queima
+            grown = suffer(m) if sore and m["hp"] > 0 else {}  # o quanto cada dor cresceu; as feridas que somam correm lá
             if m["regen"] and m["hp"] > 0 and not fire_ and t >= m.get("recover_at", 0):  # fogo e golpes fortes interrompem a cura
                 mend(m, m["max"] * m["regen"] * DT)
             if m["heals"] and m["hp"] > 0 and not fire_:  # a curandeira cura quem anda perto (queimando, não)
@@ -1774,7 +1815,7 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
                 boss_turn(m)
             if fire_ and m["hp"] > 0:
                 vuln = on(m, "vuln")
-                burn = absorb(m, fire_[1] * DT * (1 + (vuln[1] if vuln else 0.0)))
+                burn = absorb(m, fire_[1] * grown.get("burn", 1.0) * DT * (1 + (vuln[1] if vuln else 0.0)))
                 if corruption and len(fire_) > 2 and 0 <= fire_[2] < len(posts):
                     pst[fire_[2]]["efetivo"] += min(m["hp"], burn)
                 m["hp"] -= burn
@@ -1784,7 +1825,7 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
                 if "bs" in m:
                     m["bs"].dot(burn, "fogo")
             blood = on(m, "bleed")  # a ferida da Sangria (o fogo não apaga, e a casca não segura)
-            cut = absorb(m, blood[1] * DT) if blood and m["hp"] > 0 else 0.0
+            cut = absorb(m, blood[1] * grown.get("bleed", 1.0) * DT) if blood and m["hp"] > 0 else 0.0
             if cut:
                 if corruption and len(blood) > 2 and 0 <= blood[2] < len(posts):
                     pst[blood[2]]["efetivo"] += min(m["hp"], cut)
@@ -1797,7 +1838,7 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
                 fire_ = fire_ or blood
             venom = on(m, "venom") if armed else None  # o veneno da Agulha, por cima do fogo e da ferida
             if venom and m["hp"] > 0:
-                sting = absorb(m, venom[1] * DT)
+                sting = absorb(m, venom[1] * grown.get("venom", 1.0) * DT)
                 if corruption:
                     pst[venom[2]]["efetivo"] += min(m["hp"], sting)
                 m["hp"] -= sting
@@ -1806,6 +1847,8 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
                 if "bs" in m:
                     m["bs"].dot(sting, "sangria")
                 fire_ = fire_ or venom
+            if grown.get("cuts"):
+                fire_ = fire_ or grown["cuts"][0]
             if record and m["burned"] and (round(t / DT) % 5 == 0 or m["hp"] <= 0):
                 shots.append([round(t, 1), (fire_ or [0, 0, 0])[2], m["id"], round(m["burned"], 1), 4])
                 m["burned"] = 0.0
@@ -1884,7 +1927,7 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
                 f = posts[i][1]
                 if f.get("regen"):  # o Vigor, o Colosso: as feridas fecham devagar
                     before = php[i]
-                    php[i] = min(php_max[i], php[i] + php_max[i] * f["regen"] * DT)
+                    php[i] = min(php_max[i], php[i] + php_max[i] * f["regen"] * DT * f.get("mend", 1.0))
                     pst[i]["cura"] += php[i] - before
                     gored[i] += php[i] - before
                 if record and gored[i] and round(t / DT) % 5 == 0:
@@ -1929,6 +1972,7 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
             if php[i] > 0 and t >= stun[i]:
                 restored = pettalents.control_recovery(talent_memory[i], False, php[i], posts[i][1].get("recover_control", 0.0))
                 if restored:
+                    restored *= posts[i][1].get("mend", 1.0)
                     php[i] = min(php_max[i], php[i] + restored)
                     if record:
                         bites.append([round(t, 1), -1, i, -round(restored, 1)])
@@ -2074,8 +2118,9 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
             guard = max((o["guards"] for o in active if o["guards"] and o is not target and o["hp"] > 0
                          and mdist(o, target) <= GUARD_REACH), default=0.0)  # a carapaça do tatu protege os vizinhos
             armor = min(.8, target["armor"] + guard) * (crack[1] if crack else 1.0)
+            armor *= 1 - petpower.bare(f, target["element"])  # as Luvas de Gosma: a casca do parente não segura
             base = _edge(f, target) * (1 - armor * (CRIT_PIERCE * (1 - min(1.0, f.get("pierce", 0.0))) if crit else 1))  # o lendário e a Ponta da Lança furam mais
-            dmg = f["dmg"] * base * (2 + f.get("critdmg", 0.0) if crit else 1)
+            dmg = f["dmg"] * base * (2 + f.get("critdmg", 0.0) if crit else 1) * petpower.fierce(f, php[i], php_max[i])
             if sure:  # o Tiro certeiro
                 dmg *= st["skill"]["k"]
                 st["sk_sure"] = False
@@ -2094,6 +2139,10 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
                         target["bs"].dot(cut, "sangria")
                     if record:
                         shots.append([round(t, 1), i, target["id"], round(cut, 1), 4])
+                elif f.get("bleed") and f.get("wounds") and not target.get("thief"):  # as Pinças do Escorpião-rei: as feridas somam
+                    target["st"].setdefault("cuts", []).append([t + BLEED_TIME, dmg * f["bleed"] / BLEED_TIME, i])
+                    if record:
+                        target["fx"].append([round(t, 1), round(t + BLEED_TIME, 1), "cut"])
                 elif f.get("bleed"):
                     mark(target, "bleed", t + BLEED_TIME, dmg * f["bleed"] / BLEED_TIME, i)
             double = f.get("double", 0.0) + pettalents.streak(talent_memory[i], target["id"], f.get("hunt_streak", 0.0))

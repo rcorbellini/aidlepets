@@ -17,7 +17,7 @@ import math
 import re
 
 from . import pet, petarena, petcall, pethora, petlive, petnoite, petreunion, petsessions, petchest, petdefense, petdex, petarms, petgear, petgoals, petlair, petlegacy, petleague, petpower
-from . import petbehavior, petbond, petidentity, petlean, petmind, petlook, petmoments, petnatal, petranch, petreunion, petshop, petskills, petsupport, pettalents, pettrios, petversions
+from . import petbehavior, petbond, petidentity, petlean, petmind, petlook, petmoments, petnatal, petranch, petreunion, petshop, petskills, petsupport, pettalents, pettrios, petunique, petversions
 
 VERSION = petversions.of("manual")  # a publicação dá a nova quando o texto muda (os programas usam para saber que precisam reler)
 PATH = "/api/pet/manual"
@@ -488,6 +488,9 @@ def _arvore_nova() -> str:
   voltaram. Na troca, cada bichinho que tinha pontos ganhou **um refazer grátis**, uma vez na vida, que não gasta o elixir.
 - **A faixa pessoal:** quem investe no crítico (o Certeiro) ou no alcance (o Olho de águia) alarga a própria faixa, então o
   talento rende mais para quem é daquele galho.
+- **O perto e o longe:** o **Olho de águia** faz o golpe e o poder alcançarem bem mais longe. Em troca, ele anda mais devagar e tem um
+  pouco menos de vida. O **Corpo a corpo**, do tanque, é o contrário: ele alcança menos, anda mais rápido e, na Arena, só para colado no
+  rival, onde a lentidão em volta do tanque pega.
 - **A trava de outro galho:** o grau III de um talento de outro galho pede {petskills.LOCK_NEED} pontos no galho dele.
 - **As pedras-chave:** um grau só, que custa {petskills.STONE_COST} pontos e pede pontos no galho ({pedras}).
 - **A habilidade da build:** com {petskills.NEED} pontos no galho dele, o bichinho leva uma habilidade ({menu}).
@@ -587,6 +590,14 @@ conta sem mexer no seu, os monstrinhos que passaram e o que rendeu; no chefão, 
 É o retorno do que você mudou."""
 
 
+def _trade(key: str) -> str:
+    """A linha de um lendário da troca (`petunique.TRADES`) na tabela, com o texto que a página mostra no item."""
+    u, view = petunique.UNIQUES[key], petunique.describe(key, petgear.mod_text)
+    what = [view["always"]] + [f"**na Arena,** {c['text']}" for c in view["contexts"]]
+    where = f"{petgear.KINDS[u['kind']]['label'].lower()}, {petpower.BUILDS[u['build']].lower()}"
+    return f"| {u['label']} | {where} | {'; '.join(filter(None, what))} | {EL[u['element']]}: {view['res']} |"
+
+
 def _equipamento() -> str:
     kinds = _and([f"{k['label'].lower()} ({k['part'].lower()}, {ST[k['stat']].lower()})" for k in petgear.KINDS.values()])
     rar = _and([r["label"].lower() for r in petgear.RARITIES.values()])
@@ -609,6 +620,7 @@ def _equipamento() -> str:
                      f"Nos chefões, {f['chefoes'][0].lower() + f['chefoes'][1:]}" for k, f in petarms.FIELDS.items())
     notches = "; ".join(f"**{n['label'].lower()}**: {n['text'][0].lower() + n['text'][1:].rstrip('.')}" for n in petarms.NOTCHES.values())
     rungs = _and([f"{n} para o {q}" for q, n in petarms.RUNGS.items()])
+    trades = "\n".join(_trade(key) for key in petunique.TRADES)
     return f"""\
 Seis tipos, um em cada parte do corpo: {kinds}. Cinco raridades: {rar}. O item multiplica o golpe e amplia as forças
 treinadas; os seis tipos pesam igual, então suba todos e não só um. O item do mesmo elemento dele rende
@@ -620,6 +632,17 @@ chance. Ela multiplica o bônus do atributo: na principal, de {_pct(lend * lo)} 
 (o 50 é os {_pct(lend)} de sempre); nas outras, a metade. O refino soma por cima do valor com a qualidade. A qualidade
 geral é a média dos atributos, e a peça com todos no 100 é **perfeita** (nasce assim 1 vez em {born}). O lendário achado
 antes de 07/12/2026 tem 50 em todos. O épico que vira lendário no cubo também sorteia.
+
+### Os lendários que viram a balança
+Cada um destes ajuda a vencer quem costuma ganhar da build dele, e **paga por isso** nos outros duelos, na defesa ou nos chefões. Vale
+guardar um equipamento para cada rival. O que aparece como "na Arena" só vale lá, e "os dois elementos dele" são os do bichinho que veste.
+
+| O lendário | Tipo e build | O que faz | A ressonância (no bichinho do mesmo elemento) |
+|---|---|---|---|
+{trades}
+
+- **A ferida que soma:** as Pinças, o Chapéu e o Dente andam juntos. Um deles sozinho não vence um tanque completo; os três viram a luta.
+- **O corte da cura** não soma com outro igual: dois Dentes cortam o mesmo que um.
 
 ### A arma
 O oitavo lugar do bichinho, sempre lendária. A arma não soma força nem poder: ela traz a **habilidade de um chefão**, que

@@ -908,6 +908,8 @@ Contra o arcano, a favor do golpe, pelo vento (o Escudo de vento desvia o poder 
 - ✓ as arrancadas mais vezes derrubam na Reunião: `quedas:ajuste` 32 (10 ou mais)
 - ✓ furioso, arranca mais: `quedas:lore` 374 na fúria (a da Reunião mais 100)
 - ✓ ✓ a dificuldade: `dano` 45.732 (de 38.872 a 52.592)
+- No 400 da árvore v2, quem mais ameaça é o golpe, e a arrancada pega mais ele: `ga:lore` +10,7 com 1.024 sementes (a proposta de
+  29/12/2026: acima de 0)
 
 Com a regra da tinta (o vento também cega), segue 8 de 8 (o vento a −11 com 16 sementes).
 
@@ -1453,7 +1455,8 @@ antes da árvore) não é nenhum bichinho da v2: ele fica para os testes de cada
   cumpre, e a `razao_n` guarda a posição do chefão na escala onde a razão fura pela escala.
 - **A faixa da dificuldade em cada nível** (`DANO_NIVEL`, o trio do evento com 64 sementes, com os chefões que passavam a faixa de
   08/12 com os fatores dos bichinhos). De 0,85 a 1,15 vez, em cada nível. A cabeça da Rainha, a terça, a manhã e a semana entram
-  uma vez, no 400 (as três últimas são de bichinhos de verdade).
+  uma vez, no 400 (as três últimas são de bichinhos de verdade). Em 29/12/2026, o 400 ganhou o fator do Olho de águia (`AGUIA_K`), e o
+  Kraken e a Gosmatriz, uma referência nova: é proposta e espera o dono ("O Olho de águia e os lendários novos nos chefões").
 
 **As exceções.** O alvo que não vale num nível leva a exceção daquele nível (`Excecao`), com o porquê e a medida de quando entrou
 (16 sementes). Ela passa no teste, mas só até a folga (20% da medida, ou 3 pontos; 0,15 na razão): a mudança que piora o alvo
@@ -1515,7 +1518,7 @@ as arrancadas do Grifo na Reunião (sem a Fúria, 10,3 → 5,6: passou de ≈ a 
 |---|---|---|
 | **A razão da Reunião com o Leque.** O Leque do arcano abre com os três irmãos ao alcance e põe 60% do poder em cada um: o irmão medido leva menos, os outros dois mais. O mecanismo segue (a tinta, o escuro e a ninhada contra o golpe na Reunião, +18 a +33) | Kraken (60, 120, 400), Sombra (60, 400), Gosmatriz (60, 120, 400): o arcano à frente na Reunião | o Kraken 1,43 · 1,15 · 2,19 (sem o Leque, 0,88 no 60); a Sombra 1,03 · 3,04 (sem o Leque, 0,70); a Gosmatriz 2,46 · 1,79 · 3,83 (desde que o Leque mirando uma cria sai em mais alvos, 24/12/2026; antes, 2,95 · 2,18 · 4,16), e sem a v2, com a árvore, já 1,67 · 2,42 · 1,79 |
 | **A escala do 400 na razão.** No 400 o golpe vence os doze, com a Fúria e sem ela (o meio, 5,37; sem a Fúria, 2,91) | Gosmatriz, a área vale mais (400); Sapo-rei e Ent, o golpe não dispara (400) | a Gosmatriz 4,05 (sem a v2, 1,88; na escala, 0,76); o Sapo-rei 5,14 e o Ent 5,26 (na escala, 0,98 os dois) |
-| **No 400 quem mais ameaça é o golpe** | Grifo: a arrancada pega mais o arcano (400) | +14,0 (sem a Fúria, +9,1): a arrancada vai no golpe, que tira 3,6 vezes o arcano dele. O jeito (contra quem mais bate) segue; o sinal da medida inverte, como já acontecia na Reunião (o ponto 7 do "O que pede atenção") |
+| **No 400 quem mais ameaça é o golpe** | Grifo: a arrancada pega mais o arcano (400) | +14,0 (sem a Fúria, +9,1): a arrancada vai no golpe, que tira 3,6 vezes o arcano dele. O jeito (contra quem mais bate) segue; o sinal da medida inverte, como já acontecia na Reunião (o ponto 7 do "O que pede atenção"). Reescrito na proposta de 29/12/2026: no 400, pega mais o golpe (acima de 0) |
 | **O golpe do 400 bate de longe** (a Águia e o Atirador da árvore) | Escorpião: o ferrão no que cola (400); o ferrão não pede o tanque (400, na beira com 8 sementes) | −13,2 desde o ganho por fase (era −1,9; sem a Fúria, −7,1; o alvo, 5 ou mais); 27,0 contra 23,5 (com 16 sementes, passa) |
 | **A amostra pequena** (a saída de cena sobre a Rede Neural v2, 22/12/2026) | Escorpião: o ferrão não pede o tanque (120, na beira com 8 sementes) | 58,5 contra 55,0 com 8 sementes; com 24, 49,5, e com 48, 47,2: passa |
 | **O arcano da árvore baixa solta pouco poder** (a cada 4 golpes no 60 e 3 no 120; o kit de antes, a cada golpe): menos dois poderes juntos | Golem: o combo faz boa parte do dano (60, 120, 400), a Casca de pedra (120); a casca no 400 (o evento e a Reunião) | o combo 8,1 · 5,4 · 6,5 (sem a Fúria, 10,6 · 10,8 · 13,6; o alvo, 15); a Casca de pedra 1,2 (sem a Fúria, 3,6); a casca no 400, 1,9 e −1,4 (sem a Fúria, 4,1 e 4,8; o alvo, 8): o golpe do 400 atravessa a casca |
@@ -1683,6 +1686,83 @@ da Ave na Reunião (60 e 400) e o ferrão do Escorpião não pede o tanque (400)
 irmão) e na Rainha (a cabeça presa); o escuro do Devorador chega no evento, no covil, na Reunião e na Rainha, e na defesa do
 lugar o escuro de antes segue (lá o golpe já não acha quem some).
 
+## O Olho de águia e os lendários novos nos chefões (29/12/2026)
+
+Os dez lendários com troca (`petunique.TRADES`) e o par de talentos (o Olho de águia com preço e o Corpo a corpo) têm o sim do dono
+registrado em `docs/decisoes.md`. Esta é a revisão deles pelo lado dos chefões, e nenhum chefão mudou. **As metas novas desta seção são
+uma proposta do `bichinho-chefoes` e esperam o dono no PR.**
+
+**O jeito dos doze fica.** Com 64 sementes no evento e 128 na sala, nenhum alvo do jeito deixou de passar. O 60 e o 120 não mudam em
+nada: o golpe da régua só leva o Olho de águia no 400. Ali, a tinta do Kraken segue tirando do golpe bem mais que do arcano (62,2 → 62,7
+pontos), a razão do Grifo fica em 6,7, e a da Ave vai de 6,0 para 6,1.
+
+**O que muda é a dificuldade, pelo preço do talento.** O golpe do 400 alcança mais (24,2 → 29,1), anda menos (10,9 → 7,7) e tem menos
+vida (804 → 752). Os frágeis, que derrubam o golpe, sentem mais. No Kraken é a vida: o golpe cai 0,8 vez por luta (era 0,15), e sem o
+preço da vida o trio tiraria 1% a mais que antes. O trio do evento, com as mesmas 512 sementes (o ruído, ±0,5%):
+
+| Chefão | O trio no 400: antes → depois | O fator (`AGUIA_K`) | A referência da faixa: hoje → proposta | Os alvos no 400 (8 sementes) |
+|---|---|---|---|---|
+| Kraken | 92.592 → 88.403 | 0,955 | 106.764 → 88.425 | 9 de 12 · 1 ≈ · 2 ○ |
+| Gosmatriz | 249.152 → 249.360 | 1,001 | 308.768 → 249.401 | 9 de 11 · 2 ○ |
+| Dragão | 856.237 → 811.233 | 0,947 | 834.655 → 790.418 | 10 de 10 |
+| Ave | 624.369 → 589.129 | 0,944 | 625.254 → 590.240 | 10 de 11 · 1 ○ |
+| Grifo | 780.348 → 754.638 | 0,967 | 755.861 → 730.918 | 10 de 10 |
+| Sombra | 219.775 → 212.936 | 0,969 | 229.037 → 221.937 | 10 de 12 · 1 ≈ · 1 ○ |
+| Devorador | 533.662 → 517.764 | 0,970 | 524.063 → 508.341 | 7 de 7 |
+| Mamute | 311.462 → 318.122 | 1,021 | 305.728 → 312.148 | 11 de 11 |
+| Escorpião | 363.484 → 370.077 | 1,018 | 336.656 → 342.716 | 10 de 11 · 1 ○ |
+| Golem | 306.436 → 305.311 | 0,996 | 307.065 → 305.837 | 7 de 11 · 1 ≈ · 3 ○ |
+| Sapo-rei | 510.176 → 510.794 | 1,001 | 506.173 → 506.679 | 11 de 12 · 1 ○ |
+| Ent | 344.038 → 344.237 | 1,001 | 334.616 → 334.951 | 11 de 13 · 2 ○ |
+
+Nos três níveis, **345 de 345** passam com as exceções (308 passam limpo, 11 ≈ e 26 ○), fora a terça, a manhã e a semana, que leem o
+banco. Os −8,3% do Dragão e os −10,1% da Ave que a conferência mostrou eram em parte a sorte das 8 sementes: de verdade, −5,3% e −5,6%.
+
+**Duas referências estavam velhas, e isso não é do talento.** A faixa do 400 foi medida em 21/12/2026, antes de duas mudanças que o
+dono já tinha aprovado:
+
+| Chefão | O que mudou depois da medida | Sem a mudança | Com ela, na main |
+|---|---|---|---|
+| Kraken | todo erro quebra a sequência da Fúria (21/12) | 107.852 (1,01 da referência) | 92.592 (0,87; o piso é 0,85) |
+| Gosmatriz | a cria em volta de quem abre a Fúria nela (24/12) | 326.383 (1,06) | 249.152 (0,81: já abaixo do piso) |
+
+O Kraken passava por 2%, menos que o ruído das 8 sementes (±4%), e a Gosmatriz, só pela sorte da amostra. A proposta põe a referência
+dos dois no que valem na main, e o fator do talento por cima. O que o dono precisa saber: no 400, o trio tira do Kraken 17% menos que em
+21/12 (14% pela regra do erro, 4,5% pelo talento), e da Gosmatriz, 19% menos, pela cria que ele pediu. Se for demais, a saída é a vida do
+chefão (a escala), e não a meta nem o jeito.
+
+**O Grifo no 400: o alvo da arrancada, reescrito.** O jeito dele é ir em quem mais ameaça. No 60 e no 120 é o arcano; no 400 é o golpe,
+que tira 3,6 vezes o arcano dele, e a medida (`ga:lore`, até −10) inverte o sinal. Era um ponto aberto (o 18c), e a conferência o pôs
+fora da folga (14,65 → 19,17). Com 1.024 sementes, a mudança é de 10,0 para 10,7: a amostra de 8 anda ±4 pontos, e a folga é de 3.
+Registrar 19,17 seria registrar o ruído. A proposta escreve no 400 o lado certo: a arrancada pega mais o golpe (acima de 0,
+`Reescrito`).
+
+**As peças, uma a uma** (o golpe e o tanque do nível 600, vestidos, contra a peça lendária de hoje no mesmo espaço):
+
+| A peça | A medida | O veredito |
+|---|---|---|
+| Dente do Devorador | O Kraken numa sala de cinco: de ×1,16 a ×1,19 com um, de ×1,11 a ×1,16 com três e ×1,10 com cinco (a marca não soma). Com três Garfos e um Dente, no máximo ×1,39 (×1,12 nos pontos do prêmio); os Garfos sozinhos já dão até ×1,27. As quedas são as mesmas. Nos outros que se curam, de 0,91 a 1,05. No covil, no grau da beira, ×1,17 no Kraken e 0,98 na média | fica com os 15% |
+| Coleira da Fome (30% menos vida) | Sozinho, ×1,18 na fase 1 (o maior, a Gosmatriz, ×1,38) e ×1,19 na 3, com quase uma queda a mais. A fase 3 da Gosmatriz, a que mais sobe, rende 0,38 da fase 1 de hoje (era 0,16). Numa sala de cinco, quem veste sozinho rende 0,94 e 0,89; com todas as Coleiras, a sala rende ×1,03 e ×1,00, com 1,9 e 1,2 quedas a mais. Na Reunião, 0,99 com uma e de 0,95 a 0,97 com três (nenhum trio passa de ×1,01). No covil, no grau da beira, 0,98 com uma e 0,94 com todas (o maior, o Golem, ×1,16: três níveis de grau). A tinta tira dela 73% e a ninhada, 29% (72% e 31% do golpe de hoje); o escuro da Sombra, 39% (47%) | nenhum chefão vira passeio |
+| Luvas de Gosma no Golem | No parente, 0,89 das luvas de hoje, com as mesmas rachaduras; a Casca de pedra segue fechada. Como único lendário, contra os Punhos de Magma: ×1,96 no 120, ×1,17 no 200 e ×1,08 no 400 | a rachadura segue a resposta |
+| Casca de Tartaruga | No Devorador a fome barra a cura inteira: o tanque sozinho curou 0, com 1,6 vida barrada. Nos outros, o tanque vestido não perde vida, e não há o que curar | a fome segue a marca dele |
+| Pinças e Chapéu de Cogumelo | No evento, em oito chefões, sozinhas, de 0,73 a 0,90; as duas juntas, de 0,80 (Kraken) a 1,20 (Escorpião). A tinta, o escuro e a casca tiram delas o mesmo ou mais que do golpe de hoje. A ferida aberta segue sangrando até 3 s no escuro, como a Sangria sempre fez. Na Reunião, de 0,95 a 1,02 | o jeito fica |
+
+Nada fura a imunidade da Rainha (quatro cabeças medidas): nenhuma abre sem a resposta. Do golpe cujo elemento principal é o imune entra
+0%, com qualquer peça; quando o imune é só o segundo elemento, entra o mesmo de hoje ou menos (até 5,6%).
+
+A revisão achou quatro furos no motor com as peças novas, consertados antes de elas saírem (o ponto de melhoria 21). As medidas acima já
+são com os consertos.
+
+**A observar:**
+- **A Reunião fica uns 5% mais dura** para a sala cujo golpe leva o Olho de águia no grau V (0,949 do dano de antes na média dos doze,
+  128 sementes; furiosa, 0,985), e 8% com o Corpo a corpo no tanque. A trava do dono (ela não fica mais fácil) segue. Mas o Kraken chega
+  ao piso da faixa de 0,85 a 1,15 (0,846), e com os dois talentos passa dele (0,80), para o lado duro.
+- **O Corpo a corpo não está no tanque da régua** (`H.TANK_ORDER`). Com ele, nenhum alvo dos doze deixa de passar no 400, contando as
+  exceções.
+- **Na beira, no 400:** o fogo triplo do Dragão em quem luta sem tanque (63,0 contra 58,0 com 8 sementes; 61,3 contra 52,4 com 64) e a
+  tinta do Kraken furioso (32,4 → 26,5; a exceção vai até 24,9).
+- **Não medido:** a semana (`semana`), a terça e a manhã, que leem o banco.
+
 ## Os pontos de melhoria
 
 Em ordem de quanto apagam a identidade. Nenhum está decidido: cada um passa pelo `bichinho-design` (a escada e a medida) e
@@ -1806,7 +1886,8 @@ pelo dono antes de virar código.
     jeito): (a) a razão da Reunião com o Leque (o arcano espalha o poder nos três irmãos; o mecanismo, a tinta, o escuro e a
     ninhada, segue contra o golpe): medir a Reunião pelo mecanismo, ou pela razão do que a build tira dos três; (b) a razão no 400
     dos equilibrados e da Gosmatriz pela escala do nível (a `razao_n`, que eles cumprem); (c) a arrancada do Grifo no 400 vai em
-    quem mais ameaça, que é o golpe (o sinal do alvo, contra o golpe no 400). Os outros são do jogo, para a vez de cada chefão: os
+    quem mais ameaça, que é o golpe (o sinal do alvo, contra o golpe no 400; reescrito na proposta de 29/12/2026, que espera o
+    dono no PR). Os outros são do jogo, para a vez de cada chefão: os
     combos do Golem com o arcano da árvore baixa, o ferrão do Escorpião com o golpe de longe do 400, a fúria do Mamute e do Ent, o
     raio da Ave no 400. E a cabeça da Rainha no 60 e no 120, com a resposta do arcano e do grupo.
     Desde 21/12/2026 (todo erro quebra a sequência da Fúria), o "furioso, a tinta pega o golpe ainda mais" do Kraken no 60 e no
@@ -1820,6 +1901,23 @@ pelo dono antes de virar código.
     etapa própria, com a vida da cria (`BROOD["hp"]`) revista junto. **O pedido do dono para essa etapa:** "na hora que for fazer
     isso precisa ver se o % do dano nas magia extra do leque não tá muito alto" (o `k` 0,6 do Leque em cada alvo,
     `petskills.SKILLS`). Medir o Leque inteiro (os três alvos somam 1,8 poder) na defesa, na arena, no evento e na Reunião.
+21. ~~**Quatro furos dos lendários novos no motor dos chefões.**~~ Resolvido em 29/12/2026, no mesmo PR deles: achados na revisão e
+    consertados antes de saírem. As medidas são do nível 600, vestidos, contra as peças de hoje (antes → depois do conserto). As lutas com
+    as peças de hoje saem idênticas.
+    - **(1) A Reunião não via a ferida que soma.** A conta côncava dela (`petreunion.tame`) sai da ficha, e a ferida das Pinças e a dor do
+      Cogumelo não estavam lá. Numa sala de seis, três golpes com as Pinças davam até ×1,29, e com as duas peças, ×1,88 (até ×2,15): a
+      trava do dono é que a dificuldade da Reunião não cai. A conta passou a ver metade da ferida (`WOUND_SEEN` 0,5). Agora, de 0,95 a
+      1,02 na média dos seis trios (com 0,4 sobra, até ×1,10; com 0,6 falta, de 0,91 a 0,99).
+    - **(2) A ferida que soma não contava como ameaça.** Com as Pinças, o golpe sumia da mira de quem vai em quem mais ameaça, e esse é o
+      jeito do Grifo, do Devorador e do Sapo-rei. A parte dos golpes deles que vai em quem veste (48%, 42% e 37% com as peças de hoje) caía
+      para 5%, 12% e 2%. Agora, 50%, 43% e 37% (`suffer`).
+    - **(3) A Manta do Mamute não segurava o veneno do ferrão.** O tanque sozinho nas Dunas levava 1,04 vida de veneno na fase 1 e 2,55 na
+      fase 3, e caía 2 vezes; com a capa de hoje, zero. Agora a dose do Escorpião desconta a guarda do avesso (`turned`), e volta a zero.
+    - **(4) A Coleira da Fome enfraquecia o chefão para a sala inteira.** O golpe dele mede pela vida do meio da sala, e a Coleira tirava 35%
+      dela: com ela na maioria, todos apanhavam 35% menos, e a sala rendia ×1,07 na fase 1 e ×1,12 na 3, sem queda a mais. Agora a régua
+      devolve o preço da peça (`life_line`, que o lê do catálogo). Parte do que ela rendia sozinha vinha daí (×1,17 → ×1,13 na fase 1), e o
+      preço dela passou de 35% para 30% da vida no mesmo dia: sozinho, ×1,18; com todas, a sala rende ×1,03 e ×1,00. A raiva dela também
+      entrou na conta côncava da Reunião (três Coleiras, de ×1,08 a ×1,11 → de 0,95 a 0,97).
 
 ## O que mudou
 
@@ -1943,6 +2041,10 @@ pelo dono antes de virar código.
   hora da reprise, agora dos pontos da pintura. A pose que prepara é o aviso, e a cansada é a janela, em todo contexto. A fúria é a
   mesma pintura com o olho e a luz em outra cor. O corpo cresceu na tela (64 a 83 unidades), e o raio da regra não: quem está perto é a
   regra que diz. Na Reunião, os três se afastam só no desenho (`petReuApart`). Cada um cai do jeito dele e tem o baú dele.
+- **29/12/2026, a revisão dos lendários novos e do Olho de águia** (a seção "O Olho de águia e os lendários novos nos chefões"): o
+  jeito dos doze fica, e nenhum chefão mudou. As metas do 400 têm uma proposta que espera o dono no PR: o fator do talento na
+  dificuldade (`AGUIA_K`), a referência nova do Kraken e da Gosmatriz (as de 21/12 eram de antes de duas mudanças já aprovadas) e o
+  alvo da arrancada do Grifo com o sinal certo. A revisão achou quatro furos do motor com as peças novas, já consertados (o ponto 21).
 
 ## O pacote 3 do motor único no covil (14/12/2026)
 

@@ -137,9 +137,9 @@ TWO = frozenset({"idle", "happy", "eat", "sleep", "watch", "walk"})  # as poses 
 OLDER = {"filhote": 0, "jovem": 1, "adulto": 2, "veterano": 3}
 # o equipamento: o tipo, onde fica e os três desenhos de cada um (gear.py dá os nomes e as cores)
 GEAR_KINDS = ("elmo", "oculos", "lenco", "amuleto", "luvas", "botas")
-# os vinte únicos (`petunique.UNIQUES`) têm o desenho deles no corpo (`_gear_unico`): o número do desenho passa de
+# os trinta únicos (`petunique.UNIQUES`) têm o desenho deles no corpo (`_gear_unico`): o número do desenho passa de
 # UNIQUE_SHAPE, um para cada, e o item comum continua nos três desenhos do tipo. Os oito de 02/12/2026 (`petunique.NEW`)
-# vêm primeiro e os doze de 17/11/2026 depois, para o número de cada um não mudar quando a lista cresce
+# vêm primeiro, os doze de 17/11/2026 depois e os dez de 29/12/2026 no fim, para o número de cada um não mudar quando a lista cresce
 UNIQUE_SHAPE = 8
 UNIQUE_LOOKS = petunique.NEW + tuple(k for k in petunique.UNIQUES if k not in petunique.NEW)
 
@@ -1377,11 +1377,13 @@ def _gear_lendario(sh: _Sheet, kind: str, shape: int, at: dict, body: str, s: fl
 
 
 def _gear_unico(sh: _Sheet, kind: str, key: str, at: dict, body: str, s: float, frame: int) -> None:
-    """Os vinte únicos (`petunique.UNIQUES`), cada um com o traço dele no corpo, pela lore (a bíblia de arte, seção 2):
+    """Os trinta únicos (`petunique.UNIQUES`), cada um com o traço dele no corpo, pela lore (a bíblia de arte, seção 2):
     a pena do Grifo, a faixa de vidro do Abismo, as placas da casca, a água que sobe, a pedra rachada, o gorro do Mamute, o
     musgo que brota e as lascas no cordão (os de 02/12/2026); o magma que pinga, as pontas em brasa, a lente da onda, as
     pontas de tentáculo, a semente que bate, a asa de folha, o estalo, a nuvem sobre os olhos, o véu da lua, o eclipse, o
-    pico nevado e o espinho de pedra (os de 17/11/2026). Como o lendário genérico: uma zona por peça, um brilho no máximo, e o
+    pico nevado e o espinho de pedra (os de 17/11/2026); a pinça aberta, a aba do cogumelo, o dente só, a gosma que pinga, os
+    olhos da Sombra, a coleira com a medalha mordida, o pelo do Mamute, a garra do Grifo, o casco com o coral e o vidro negro
+    (os de 29/12/2026). Como o lendário genérico: uma zona por peça, um brilho no máximo, e o
     corpo continua à vista. As cores são as do item (`palette(gear=...)`): GEAR_D a escura, GEAR a cor, GEAR_L a clara e
     GEM a do elemento."""
     top, half, hx = at["head"]
@@ -1601,6 +1603,102 @@ def _gear_unico(sh: _Sheet, kind: str, key: str, at: dict, body: str, s: float, 
                 light(r, cc, GEM, over=True)
             light(r, c - 1, GEAR_L)  # o espinho, para fora
             light(r, SIZE - c, GEAR_L)
+    elif key == "pincas_escorpiao":  # a pinça na pata: as duas pontas abertas para fora, que fecham no outro passo
+        for r, c in at.get("hands") or [at["side"]]:
+            for cc, side in ((c, -1), (SIZE - 1 - c, 1)):
+                light(r, cc, GEAR, over=True)
+                light(r + 1, cc, GEAR_D, over=True)
+                light(r - 1, cc, GEAR_L, over=True)
+                light(r - 1 + frame % 2, cc + side, GEAR_L)
+                light(r + 1, cc + side, GEAR)
+    elif key == "chapeu_cogumelo":  # o chapéu vermelho de pintas, a aba que passa da cabeça e o esporo que cai
+        band = [c for c in range(cx - w, cx + w) if sh.filled(top + 1, c)]
+        for c in band:
+            col = GEAR_L if (c - band[0]) % 3 == 1 else GEAR
+            sh.mark(top, c, col, over=True) if sh.filled(top, c) else light(top, c, col)
+            sh.mark(top + 1, c, GEAR_D, over=True)  # as lamelas, na sombra da aba
+        for c in band[1:-1]:
+            light(top - 1, c, GEAR)
+        if band:
+            for c in (band[0] - 1, band[-1] + 1):
+                light(top + 1, c, GEAR)
+            light(top + 3 + frame % 2, band[-1] + 2, GEAR_L)
+    elif key == "dente_devorador":  # um dente só, grosso em cima e curvo embaixo, com a rachadura acesa
+        r = min(FLOOR - 4, max(at["neck"] + 2, at["chest"]))
+        cx = _chest_col(sh, r + 1, cx)
+        light(r - 1, cx - 1, GEAR_D, over=True)  # o cordão
+        for dr, dc, col in ((0, -1, GEAR_D), (0, 0, GEAR_D), (1, -1, GEAR_L), (1, 0, GEM), (2, -1, GEAR_L), (2, 0, GEAR), (3, -2, GEAR_L)):
+            light(r + dr, cx + dc, col, over=True)
+    elif key == "luvas_gosma":  # a pata de gelatina, com o brilho em cima e a gota que se estica
+        for r, c in at.get("hands") or [at["side"]]:
+            for dr, dc in ((0, 0), (1, 0), (0, 1), (1, 1)):
+                for cc in (c + dc, SIZE - 1 - c - dc):
+                    light(r + dr, cc, GEAR_L if dr == 0 else GEAR, over=True)
+            light(r, c, SPARK, over=True)
+            for cc in (c, SIZE - 1 - c):
+                light(r + 2, cc, GEAR)
+                if frame % 2:
+                    light(r + 3, cc, GEAR_L)
+    elif key == "olhos_famintos":  # a tira de sombra de um lado ao outro, os olhos acesos e o fiapo que se desfaz para trás
+        c1 = (lenses[-1] + ew) if len(lenses) > 1 else lenses[0] + ew
+        for r in range(eye - eh, eye + 1):
+            for c in range(lenses[0] - 1, c1 + 1):
+                if sh.filled(r, c):
+                    sh.mark(r, c, GEAR_L if sh.ink[r][c] in (WHITE, PUPIL) and r > eye - eh else GEAR_D, over=True)
+        light(eye - eh, lenses[0], GEAR_L, over=True)  # o olho pequeno, em cima
+        light(eye - eh, lenses[0] - 2, GEAR)
+        light(eye - eh - 1, lenses[0] - 2 - frame % 2, GEAR)
+    elif key == "coleira_fome":  # a coleira de couro com os furos e a medalha do nome, com a mordida
+        r = min(FLOOR - 3, max(at["neck"], (at.get("mouth") or 0) + 1))
+        cols = [c for c in range(SIZE) if sh.part[r][c] in ("B", "C") and not sh.ink[r][c]]
+        for c in cols:
+            sh.mark(r, c, GEAR_D if c % 3 == 2 else GEAR, over=True)
+        mid = _chest_col(sh, r + 1, cx)
+        for dr, dc in ((1, -1), (1, 0), (2, -1)):  # falta um canto: a mordida
+            light(r + dr, mid + dc, GEAR_L, over=True)
+    elif key == "manta_mamute":  # a gola clara, o pelo comprido caindo dos dois lados e o gelo no ombro
+        r = min(FLOOR - 3, max(at["neck"], (at.get("mouth") or 0) + 1))
+        for c in range(SIZE):
+            if sh.part[r][c] in ("B", "C") and not sh.ink[r][c]:
+                sh.mark(r, c, GEAR_L, over=True)
+        cols = [c for c in range(SIZE) if sh.part[r][c] is not None]
+        if cols:
+            for edge, side in ((min(cols) - 1, -1), (max(cols) + 1, 1)):
+                for k in range(3 + (side > 0)):
+                    light(r + k, edge, GEAR if k % 2 == 0 else GEAR_D)
+            light(r - 1, min(cols) - 1, GEM)  # o gelo
+            light(r, min(cols), SPARK, over=True)
+    elif key == "patas_grifo":  # a pata cor de leão, a penugem clara do tornozelo e as garras na frente
+        for c in range(SIZE):
+            if sh.part[FLOOR][c] is not None:
+                sh.mark(FLOOR, c, GEAR, over=True)
+        for r, c in at.get("feet") or [(at.get("bottom", FLOOR), cx - 3)]:
+            for col, side in ((c, -1), (SIZE - 1 - c, 1)):
+                for cc in (col, col - side):
+                    if sh.filled(FLOOR - 1, cc):
+                        sh.mark(FLOOR - 1, cc, GEAR_L, over=True)
+                light(FLOOR, col + side, SPARK)  # a garra
+                light(FLOOR - 1, col + side, GEAR_L)  # a pena
+    elif key == "casca_tartaruga":  # o casco nas costas da pata, com a beira clara e o coral em cima
+        for r, c in at.get("hands") or [at["side"]]:
+            for dr, dc in ((0, 0), (1, 0), (0, 1), (1, 1)):
+                for cc in (c + dc, SIZE - 1 - c - dc):
+                    light(r + dr, cc, GEAR if dr == 0 else GEAR_L, over=True)
+            for cc, side in ((c, -1), (SIZE - 1 - c, 1)):
+                light(r, cc, GEAR_D, over=True)
+                light(r - 1, cc, GEM)
+                light(r + 1, cc + side, GEAR_L)
+    elif key == "oculos_obsidiana":  # as lentes negras de quina, com um brilho só, e a brasa na armação
+        for col in lenses:
+            for r in range(eye - eh + 1, eye + 2):
+                for c in range(col, col + ew):
+                    if sh.ink[r][c] in (WHITE, PUPIL):
+                        sh.mark(r, c, GEAR_D, over=True)
+            for c in range(col - 1, col + ew + 1):
+                if sh.filled(eye - eh, c):
+                    sh.mark(eye - eh, c, GEAR_L if c == col else GEAR, over=True)
+            sh.mark(eye - eh + 1, col, SPARK, over=True)
+        light(eye - eh, lenses[-1] + ew, GEM, over=True)
     else:
         _gear_lendario(sh, kind, 0, at, body, s, frame)
 

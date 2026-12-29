@@ -1,5 +1,12 @@
-"""O desenho dos vinte únicos: o traço de cada um no corpo e os rastros das botas (as Sandálias da Maré Cheia, as do
-Vento Verde e as Grevas do Trovão)."""
+"""O desenho dos trinta únicos no sprite de reserva: o traço de cada um no corpo e os rastros das botas (as Sandálias da Maré
+Cheia, as do Vento Verde e as Grevas do Trovão). E o que as Pinças e o Dente deixam em quem levou, na página. A pintura de cada
+um é conferida em `test_scene_bundle.py`."""
+
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
 
 from cardline import pet, petart, petunique
 
@@ -14,6 +21,8 @@ def test_each_unique_has_its_own_look_on_every_body():
     shapes = [petart.unique_shape(k) for k in petunique.UNIQUES]
     assert len(set(shapes)) == len(petunique.UNIQUES) and all(s >= petart.UNIQUE_SHAPE for s in shapes)
     assert [petart.unique_shape(k) for k in petunique.NEW] == list(range(8, 16))  # o número dos de 02/12/2026 não mudou
+    assert petart.unique_shape("punhos_magma") == 16 and petart.unique_shape("bracadeiras_golem") == 27  # nem o dos de 17/11/2026
+    assert [petart.unique_shape(k) for k in petunique.TRADES] == list(range(28, 38))  # os de 29/12/2026 vêm depois
     for key, u in petunique.UNIQUES.items():
         looks = set()
         for body in BODIES:
@@ -59,3 +68,28 @@ def test_a_lentidao_de_cada_contexto_fala_so_do_lugar_dela():
     assert ctx["pve"].endswith("de lentidão em volta (no movimento)") and "arena" not in ctx["pve"]
     assert "(no movimento e no ataque)" in ctx["pvp"]
     assert "na arena, no movimento e no ataque" in petgear.mod_text({"slow": 1.3})
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="sem o node")
+def test_the_wounds_that_stack_are_counted_on_who_took_them():
+    """Cada golpe das Pinças abre uma ferida, e a reprise manda as marcas juntas: uma gota por ferida, até seis. A da Sangria é a
+    mesma ferida renovada, e a marca que a página não conhece é ignorada."""
+    js = (Path(__file__).parents[1] / "cardline/web/petmagic.js").read_text(encoding="utf-8")
+    code = js[js.index("  const BLOOD = ["):js.index("  // -- as armas em uso")]
+    subprocess.run(["node", "-e", """
+const assert = require('node:assert/strict');
+const GLOW = {}, GOLD = [], toneOf = () => [], calmMotion = () => false, petHalo = () => {}, petFade = () => {};
+let drawn = [];
+const bit = (c, kind, x, y, px, tones) => drawn.push(tones === GORE ? ['ferida', x, y] : [kind]), piece = (c, name) => drawn.push([name]);
+""" + code + """
+const see = (fx, top = 76, who) => { drawn = []; wear({}, fx, 1, 50, 100, top, 0, who); return drawn; };
+const open = (n, kind) => Array.from({ length: n }, () => [0, 3, kind]), wounds = seen => seen.filter(d => d[0] === 'ferida');
+assert.deepEqual([1, 2, 4, 6, 9].map(n => wounds(see(open(n, 'cut'))).length), [1, 2, 4, 6, 6]);
+assert.equal(wounds(see([...open(2, 'cut'), [2, 5, 'cut'], [0, .5, 'cut']])).length, 2);  // só a que está aberta agora
+assert.equal(see(open(5, 'bleed')).length, see(open(1, 'bleed')).length);
+assert.equal(wounds(see([[0, 3, 'cut', 0], [0, 3, 'cut', 2]], 76, 2)).length, 1);  // na Arena, a de cada um
+assert.ok(see(open(3, 'scar')).filter(d => d[0] === 'sinal-corte').length === 1);
+assert.deepEqual(see(open(1, 'marca_nova')), []);
+assert.ok(wounds(see(open(3, 'cut'))).every(([, , y]) => y > 100));  // no pé
+assert.ok(wounds(see(open(3, 'cut'), 30)).every(([, , y]) => y < 40));  // no chefão, embaixo da barra de vida
+"""], check=True, timeout=10)
