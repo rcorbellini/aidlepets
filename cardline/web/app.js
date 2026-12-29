@@ -11543,7 +11543,10 @@ function petAgendaRow(p, x, live, map = false) {  // uma linha de evento; o toqu
     const up = bosses.filter(b => !b.down);
     state = x.kind === 'arena' || x.kind === 'trios' ? ui('agenda.until', { time: petHour(x.ends_at) })
       : !up.length ? ui('map.down') : `${bosses.length > 1 ? ui('agenda.left', { n: nint(up.length) }) : `${nint(up[0].hp_pct)}%`} · ${ui('agenda.until', { time: petHour(x.ends_at) })}`;
-  } else state = `${petHour(x.starts_at)}–${petHour(x.ends_at)}`;
+  } else {  // na aba, o dia vem no título acima; no cartão do lugar, na própria linha (sem ele, o de amanhã parecia o de agora)
+    const hours = `${petHour(x.starts_at)}–${petHour(x.ends_at)}`;
+    state = map ? `${petAgendaDay(x.starts_at)}, ${hours}` : hours;
+  }
   const tags = (x.experimental ? `<span class="betatag">Experimental${x.power && x.power !== 1 ? ` ×${x.power.toLocaleString(uiLocale)}` : ''}</span>` : '')
     + (x.by?.mine ? `<span class="betatag">${ui('agenda.summon')}</span>` : '')
     + (x.queen === 'oferecida' ? `<span class="betatag petqueentag">${ui('agenda.withQueen')}</span>` : x.queen === 'aberta' ? `<span class="betatag">${ui('agenda.open')}</span>` : '');
@@ -11566,7 +11569,9 @@ function petEventGroups() {  // o que está rodando e o que vem, com a Ruptura n
   const A = S.agenda;
   if (!A || A.error || !A.now) return { now: [], next: [] };
   const R = A.rupture || {}, soon = R.announced || R.upcoming;
-  const now = [...A.now.filter(x => x.kind !== 'ruptura'), ...(R.active ? [{ ...R.active, kind: 'ruptura' }] : [])];
+  // a luta em que todos já caíram sai daqui na hora (o servidor já tira; a agenda guardada pode ser de antes da queda)
+  const fell = x => !!x.bosses?.length && x.bosses.every(b => b.down);
+  const now = [...A.now.filter(x => x.kind !== 'ruptura' && !fell(x) && Date.parse(x.ends_at) > Date.now()), ...(R.active ? [{ ...R.active, kind: 'ruptura' }] : [])];
   const next = [...A.next.filter(x => x.kind !== 'ruptura'), ...(soon && !R.active ? [{ ...soon, kind: 'ruptura' }] : [])]
     .filter(x => Date.parse(x.starts_at) > Date.now()).sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
   return { now, next };
@@ -11674,8 +11679,9 @@ function petMapEventsHtml(p, key, x) {  // no cartão do lugar: o que está roda
   if (!found.length) return '';
   return `<div class="petmapevents"><h4 class="petevh">${ui('agenda.here')}</h4><ul class="petagenda">${found.map(([e, live]) => petAgendaRow(p, e, live, found.length === 1 ? 'alone' : true)).join('')}</ul></div>`;
 }
-// -- o evento e os berrantes por cima da cena (29/12/2026, o pedido do dono): no alto, uma linha fina com um evento só (o que
-//    está rodando ou, sem nenhum, o próximo) e quanto falta; o toque abre Lugares → Eventos nele. Embaixo, junto das
+// -- o evento e os berrantes por cima da cena (29/12/2026, o pedido do dono): à direita, com os outros botões da cena, uma linha
+//    fina com um evento só (o que está rodando ou, sem nenhum, o próximo) e quanto falta; o toque abre o pop-up dele, com o
+//    Ir até lá, a preparação e o caminho para a central (Lugares → Eventos). Embaixo, junto das
 //    habilidades, o botão das trombetas e dos berrantes abre um pop-up (`#pet-pop`): no celular, uma folha que sobe de baixo;
 //    no computador, um cartão ao lado do botão. Nada de regra nova: os controles são os que já existem
 function petEventNext() {  // o da cena: o que está rodando (o que acaba antes; o chamado dos outros por último) ou o próximo
@@ -11708,7 +11714,7 @@ function petEventRailHtml(d) {
   if (!x) return '';
   const time = petEvShort(x.on ? x.ends_at : x.starts_at);  // quanto falta: para acabar, no que roda (âmbar); para começar, no que vem
   const say = [petEventName(x), x.on ? ui('pop.running') : `${petAgendaDay(x.starts_at)}, ${petHour(x.starts_at)}`, time].join(', ');
-  return `<div class="petevrail" role="group" aria-label="${gameText('Eventos')}"><button type="button" class="petev${x.on ? ' on' : ''}" data-pet-ev-go="${esc(petEventId(x))}" data-pet-ev-tab="${x.on ? 'now' : 'next'}" aria-label="${esc(say)}"><span class="petevfig" aria-hidden="true">${petEventFig(d.pet, x)}</span><span class="num">${esc(time)}</span></button></div>`;
+  return `<div class="petevrail" role="group" aria-label="${gameText('Eventos')}"><button type="button" class="petev${x.on ? ' on' : ''}" data-pet-pop="ev:${esc(petEventId(x))}" aria-haspopup="dialog" aria-label="${esc(say)}"><span class="petevfig" aria-hidden="true">${petEventFig(d.pet, x)}</span><span class="num">${esc(time)}</span></button></div>`;
 }
 function petEventsShow(tab, id) {  // abre Lugares → Eventos na linha pedida
   Object.assign(PET, { evTab: tab, evOpen: id || null });
@@ -11800,15 +11806,27 @@ function petEventBodyHtml(p, x, map = false) {
   }
   return life + prep + go;
 }
+function petPopEvent(key) {  // o evento do pop-up, entre os de agora e os que vêm (sumiu: caiu, acabou ou começou outro)
+  if (!key?.startsWith('ev:')) return null;
+  const { now, next } = petEventGroups();
+  const on = now.find(x => `ev:${petEventId(x)}` === key);
+  if (on) return { ...on, on: true };
+  const later = next.find(x => `ev:${petEventId(x)}` === key);
+  return later ? { ...later, on: false } : null;
+}
 function petPopDraw() {
   const dlg = $('#pet-pop');
   if (!dlg?.open) return;
   const p = S.pet?.mine && !RO() ? S.pet.pet : null;
-  if (!p) { petPopClose(); return; }
-  patch(dlg.querySelector('.petpophead'), `<h2 id="pet-pop-title">${esc(ui('pop.horns'))}</h2><p class="sub">${esc(ui('pop.hornsSub'))}</p>`);
+  const ev = PET.popup !== 'horns', x = p && ev ? petPopEvent(PET.popup) : null;
+  if (!p || (ev && !x)) { petPopClose(); return; }  // o evento caiu ou acabou, ou o bichinho saiu
+  const sub = x ? [x.place_label && gameText(x.place_label), x.on ? ui('agenda.until', { time: petHour(x.ends_at) })
+    : `${petAgendaDay(x.starts_at)}, ${petHour(x.starts_at)}–${petHour(x.ends_at)}`].filter(Boolean).join(' · ') : ui('pop.hornsSub');
+  patch(dlg.querySelector('.petpophead'), `<h2 id="pet-pop-title">${esc(x ? petEventName(x) : ui('pop.horns'))}</h2><p class="sub">${esc(sub)}</p>`);
   const say = PET.say && PET.sayAt >= PET.popAt ? PET.say : '';  // o que ele respondeu ao que se fez aqui: a cena está coberta
   patch(dlg.querySelector('.petpopsay'), esc(say));
-  patch(dlg.querySelector('.petpopbody'), petHornsPopHtml(p));
+  const central = x ? `<div class="actions"><button type="button" class="linkbtn" data-pet-ev-go="${esc(petEventId(x))}" data-pet-ev-tab="${x.on ? 'now' : 'next'}">${ui('pop.central')}</button></div>` : '';
+  patch(dlg.querySelector('.petpopbody'), x ? petEventBodyHtml(p, x) + central : petHornsPopHtml(p));
 }
 function petPopPlace(anchor) {  // no computador, o pop-up fica ao lado do ícone tocado, sem escurecer a cena
   const dlg = $('#pet-pop'), wide = matchMedia('(min-width: 960px)').matches;
@@ -11816,15 +11834,28 @@ function petPopPlace(anchor) {  // no computador, o pop-up fica ao lado do ícon
   dlg.style.left = dlg.style.top = '';
   if (!wide || !anchor) return;
   const at = anchor.getBoundingClientRect(), box = dlg.getBoundingClientRect();
-  dlg.style.left = `${Math.max(8, Math.min(at.right + 12, innerWidth - box.width - 8))}px`;
+  const side = at.right + 12 + box.width <= innerWidth - 8 ? at.right + 12 : at.left - 12 - box.width;  // sem lugar à direita (o evento fica na beira direita da cena), abre à esquerda dele
+  dlg.style.left = `${Math.max(8, Math.min(side, innerWidth - box.width - 8))}px`;
   dlg.style.top = `${Math.max(8, Math.min(at.top, innerHeight - box.height - 8))}px`;
 }
-function petPopOpen(anchor) {
+function petPopOpen(anchor) {  // no celular, uma folha que sobe de baixo; no computador, um cartão ao lado do botão
   const dlg = $('#pet-pop');
+  PET.popup = anchor?.dataset.petPop || 'horns';
   PET.popAt = Date.now() + 1;
   if (!dlg.open) dlg.showModal();
   petPopDraw();
   petPopPlace(anchor);
+  if (PET.popup !== 'horns') loadAgenda(true);  // a vida dos chefões de agora
+}
+function petEvRailPlace() {  // o evento fica na coluna da direita, logo embaixo dos outros botões dela (os saldos, o baú, as metas, os postos e o foco)
+  const scene = $('#pet-top .petscene');
+  if (!scene) return;
+  const rail = scene.querySelector('.petevrail');
+  if (!rail || !scene.classList.contains('petoval')) { scene.style.removeProperty('--petevtop'); return; }
+  const top = scene.getBoundingClientRect().top;
+  const low = [...scene.querySelectorAll('.petovalright, .petpostsbtn, .petreufocus')]
+    .reduce((m, el) => { const r = el.getBoundingClientRect(); return r.height ? Math.max(m, r.bottom - top) : m; }, 0);
+  if (low) scene.style.setProperty('--petevtop', `${Math.round(low + 6)}px`); else scene.style.removeProperty('--petevtop');
 }
 function petPopClose() { $('#pet-pop')?.close(); }
 
@@ -13354,6 +13385,7 @@ function renderPet() {
   patch($('#pet-bossbar'), trip ? '' : petBossBarHtml(p));
   patch($('#pet-events'), petEventRailHtml(d));
   patch($('#pet-hornbar'), petHornButtonHtml(d));
+  petEvRailPlace();
   petPopDraw();
   patch($('#pet-stalls'), trip ? '' : petStallsHtml(d));
   patch($('#pet-under'), wide ? '' : tall ? petTallUnderHtml(d) : focus ? petFocusHtml(d, focus) : trip ? petTripUnderHtml(d, trip) : arena ? petArenaUnderHtml(d) : petUnderHtml(d));
@@ -16657,7 +16689,7 @@ $('#home-bichinho').addEventListener('click', async ev => {
   const popBtn = hit('[data-pet-pop]');
   if (popBtn) { petPopOpen(popBtn); return; }
   if (hit('[data-pet-pop-close]')) { petPopClose(); return; }
-  if (hit('#pet-pop') && hit('[data-call-open]')) petPopClose();  // o que vem depois é outra tela
+  if (hit('#pet-pop') && hit('[data-call-open], [data-pet-event-map], [data-pet-trios], [data-pet-ev-see]')) petPopClose();  // o que vem depois é outra tela
   const evGo = hit('[data-pet-ev-go]');
   if (evGo) { petEventsShow(evGo.dataset.petEvTab, evGo.dataset.petEvGo); return; }
   if (hit('[data-pet-ev-see]')) { $('#pet-top').scrollIntoView({ block: 'start', behavior: calmMotion() ? 'auto' : 'smooth' }); return; }

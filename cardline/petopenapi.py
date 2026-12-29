@@ -104,7 +104,8 @@ bichinho. As atualizações do jogo estão em `GET /api/pet/changelog`.
 ## Os eventos e os chefões no campo
 `GET /api/pet/eventos` é a agenda, a mesma para todo mundo: em `now`, o que está acontecendo agora em todos os lugares
 (o chefão de evento, o da Trombeta do Desafiante, a Reunião dos Filhos, a Noite da Arena, a Hora dos Chefes e os chefões chamados no
-covil, com o grau, a vida em %, até que horas ficam e quem chamou, em `by`); em `next`, o que vem nos próximos sete dias, com o lugar e a hora.
+covil, com o grau, a vida em %, até que horas ficam e quem chamou, em `by`; a luta em que todos os chefões já caíram sai de `now` na hora e passa a
+vir em `GET /api/pet/eventos/passados`); em `next`, o que vem nos próximos sete dias, com o lugar e a hora.
 Na Hora dos Chefes (`kind` = `hora`, todo domingo das 21h à meia-noite), há um chefão de evento em cada lugar ao mesmo tempo: o item
 traz os doze em `bosses[]`, cada um com `place`. O bloco `hora` traz a de agora ou a próxima, a rota do ativo (`route`, montada com
 a ação `rota_hora`) e, na de agora, as quedas e a parte da conta (`mine`).
