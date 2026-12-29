@@ -1,5 +1,5 @@
 // A página de entrada: os primeiros do servidor (GET /api/pet/vitrine, aberto) no palco e na lista, a semana e o recado
-// para o agente. O palco é o do jogo: os mesmos desenhos (petPortraitHtml, petImg, do app.js), só ampliados.
+// para o agente. O palco é o do jogo: os mesmos desenhos (petPortraitHtml, petImg, do app.js), com a pintura inteira de cada um.
 const landing = (() => {
   const UNITS = { arena: 'landing.arena', defesa: 'landing.defense' };
   const TURN = 9000;  // de quanto em quanto tempo o palco troca sozinho, até a pessoa escolher alguém
@@ -24,7 +24,7 @@ const landing = (() => {
     const p = data.pets[on], box = $('#ld-stage');
     if (!p) return;
     const others = data.tops[by].filter(r => r.id !== on).slice(0, 4);
-    box.innerHTML = `${others.map((r, i) => `<span class="ld-other o${i}" aria-hidden="true">${petImg(data.pets[r.id].sprite, 'ld-mini', true)}</span>`).join('')}
+    box.innerHTML = `${others.map((r, i) => `<span class="ld-other o${i}" aria-hidden="true">${petImg(data.pets[r.id].sprite, 'ld-mini', true, true)}</span>`).join('')}
       <div class="ld-star">${petPortraitHtml({ ...p, habits: null })}</div>
       <p class="ld-plate"><b>${esc(p.name)}</b><span>${esc(gameText(p.element_label))} · ${esc(gameText(p.stage_label))} · ${ui('landing.level', { level: nint(p.level) })}</span><small>${esc(place(p))}${p.agent ? ` · ${esc(ui('landing.plays', { agent: gameText(p.agent_label) }))}` : ''}</small></p>`;
   }
@@ -35,7 +35,7 @@ const landing = (() => {
       : UNITS[by] ? ui(UNITS[by]) : '';
     $('#ld-rows').innerHTML = data.tops[by].map((r, i) => {
       const p = data.pets[r.id];
-      return `<li><button type="button" data-pet="${r.id}" aria-pressed="${r.id === on}"><span class="ld-n">${i + 1}</span>${petImg(p.sprite, 'ld-mini', true)}
+      return `<li><button type="button" data-pet="${r.id}" aria-pressed="${r.id === on}"><span class="ld-n">${i + 1}</span>${petImg(p.sprite, 'ld-mini', true, true)}
         <span class="ld-who"><b>${esc(p.name)}</b><small>${esc(gameText(p.element_label))} · ${esc(gameText(p.stage_label))}</small></span>${p.agent ? agentIcon(p.agent, gameText(p.agent_label)) : '<span></span>'}<span class="ld-v">${nint(r.value)}</span></button></li>`;
     }).join('') || `<li class="ld-none">${ui(by === 'arena' ? 'landing.emptyArena' : 'landing.empty')}</li>`;
     document.querySelectorAll('#ld-top5 [data-top]').forEach(b => b.setAttribute('aria-pressed', b.dataset.top === by));

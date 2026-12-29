@@ -107,32 +107,39 @@ const petBones = (() => {
 
   const deep = new Float32Array(W * H), off = new Float32Array(W * H), own = new Uint8Array(W * H), tint = new Float32Array(W * H * 4);
   let spot = new Int32Array(0);
-  // Põe cada grão no lugar novo. Em cada pixel fica a peça que está na frente, com a média da cor dos grãos dela que caíram ali: pegar
-  // um grão só fazia a linha fina entrar num pixel e faltar no outro, e o corpo que gira saía pontilhado.
-  function splat(S, list, ox, oy, front) {
+  // Põe cada grão no lugar novo. Em cada pixel fica a peça que está na frente, com a cor do grão dela mais perto da média dos que caíram
+  // ali. Pegar um grão qualquer fazia a linha fina entrar num pixel e faltar no outro. Ficar com a média inventava uma cor no meio do
+  // caminho, e o rosto saía esfumaçado (o dono, 29/12/2026).
+  function splat(G, list, ox, oy, front) {
     const out = new Uint32Array(W * H), M = new Float32Array(list.length * 6);
     list.forEach((m, i) => M.set(m, i * 6));
     deep.fill(-1e9); off.fill(9); own.fill(0); tint.fill(0);
-    if (spot.length < S.n) spot = new Int32Array(S.n);
-    for (let i = 0; i < S.n; i++) {
-      const x = S.x[i], y = S.y[i], a = S.one[i] * 6, b = S.two[i] * 6, k = S.k[i];
+    if (spot.length < G.n) spot = new Int32Array(G.n);
+    for (let i = 0; i < G.n; i++) {
+      const x = G.x[i], y = G.y[i], a = G.one[i] * 6, b = G.two[i] * 6, k = G.k[i];
       let u = M[a] * x + M[a + 2] * y + M[a + 4], v = M[a + 1] * x + M[a + 3] * y + M[a + 5];
       if (k < 1) { const q = 1 - k; u = u * k + (M[b] * x + M[b + 2] * y + M[b + 4]) * q; v = v * k + (M[b + 1] * x + M[b + 3] * y + M[b + 5]) * q; }
       u += ox; v += oy;
       const c = Math.floor(u), r = Math.floor(v);
       spot[i] = -1;
       if (c < 0 || r < 0 || c >= W || r >= H) continue;
-      const at = r * W + c, d = S.z[i] + (front ? front[S.one[i]] || 0 : 0), e = Math.max(Math.abs(u - c - .5), Math.abs(v - r - .5));
+      const at = r * W + c, d = G.z[i] + (front ? front[G.one[i]] || 0 : 0), e = Math.max(Math.abs(u - c - .5), Math.abs(v - r - .5));
       spot[i] = at;
-      if (d > deep[at] || (d === deep[at] && e < off[at])) { out[at] = S.ink[i]; deep[at] = d; off[at] = e; own[at] = S.one[i] + 1; }
+      if (d > deep[at] || (d === deep[at] && e < off[at])) { out[at] = G.ink[i]; deep[at] = d; off[at] = e; own[at] = G.one[i] + 1; }
     }
-    for (let i = 0; i < S.n; i++) {
+    for (let i = 0; i < G.n; i++) {
       const at = spot[i];
-      if (at < 0 || own[at] !== S.one[i] + 1 || S.z[i] + (front ? front[S.one[i]] || 0 : 0) < deep[at]) continue;
-      const c = S.ink[i], j = at * 4;
+      if (at < 0 || own[at] !== G.one[i] + 1 || G.z[i] + (front ? front[G.one[i]] || 0 : 0) < deep[at]) continue;
+      const c = G.ink[i], j = at * 4;
       tint[j] += c & 255; tint[j + 1] += c >> 8 & 255; tint[j + 2] += c >> 16 & 255; tint[j + 3]++;
     }
-    for (let i = 0, j = 0; i < W * H; i++, j += 4) if (tint[j + 3] > 1) { const n = tint[j + 3]; out[i] = (255 << 24 | Math.round(tint[j + 2] / n) << 16 | Math.round(tint[j + 1] / n) << 8 | Math.round(tint[j] / n)) >>> 0; }
+    for (let i = 0, j = 0; i < W * H; i++, j += 4) { const n = tint[j + 3]; if (n > 1) { tint[j] /= n; tint[j + 1] /= n; tint[j + 2] /= n; off[i] = 1e9; } else off[i] = 0; }
+    for (let i = 0; i < G.n; i++) {
+      const at = spot[i];
+      if (at < 0 || off[at] < 30) continue;  // já tem um grão quase igual à média
+      const c = G.ink[i], j = at * 4, r = (c & 255) - tint[j], g = (c >> 8 & 255) - tint[j + 1], b = (c >> 16 & 255) - tint[j + 2], e = r * r + g * g + b * b;
+      if (e < off[at] && own[at] === G.one[i] + 1 && G.z[i] + (front ? front[G.one[i]] || 0 : 0) >= deep[at]) { off[at] = e; out[at] = c; }
+    }
     return out;
   }
   function mend(out) {  // fecha o furo de um pixel e tira o pixel que ficou sozinho
