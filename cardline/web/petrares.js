@@ -101,14 +101,20 @@ const petRares = (() => {
     petFaces.stamp(px, EYE, Math.round(cx + ox - 2.5), Math.round(cy + oy - 3.5), THIRD, heads, true);
   }
   const ORB = ['..ooo..', '.oyyyo.', 'oywwyyo', 'oywyyyo', 'oyyyyyo', '.oyyyo.', '..ooo..'], TONES = { o: '#a86410', y: '#ffd640', w: '#fffbe0' };
-  let orb = null;
+  let orb = null, ball = null;
   function orbs(ctx, head, half, x, y, flip, unit, front) {  // três esferas de energia em volta da cabeça: metade da volta passa por trás
     if (!orb) { orb = canvas(7, 7); const c = orb.getContext('2d'); ORB.forEach((row, j) => [...row].forEach((k, i) => { if (TONES[k]) { c.fillStyle = TONES[k]; c.fillRect(i, j, 1, 1); } })); }
-    const t = calmMotion() ? 0 : performance.now() / 900;
+    if (unit === 1 && !ball) {  // na ficha, a esfera lisa: a de pixel destoava da pintura
+      ball = canvas(112, 112); const c = ball.getContext('2d'), g = c.createRadialGradient(42, 38, 4, 56, 56, 52);
+      g.addColorStop(0, '#fffbe0'); g.addColorStop(.4, '#ffd640'); g.addColorStop(1, '#c47a14'); c.beginPath(); c.arc(56, 56, 48, 0, 7); c.fillStyle = g; c.fill(); c.strokeStyle = '#7c4a10'; c.lineWidth = 6; c.stroke();
+    }
+    const t = calmMotion() ? 0 : performance.now() / 900, smooth = ctx.imageSmoothingEnabled;
+    ctx.imageSmoothingEnabled = unit === 1;
     for (let i = 0; i < 3; i++) {
       const a = t + i * 2.0944, near = Math.sin(a) > 0;
-      if (near === front) ctx.drawImage(orb, Math.round((flip ? -1 : 1) * head[0] + Math.cos(a) * (half + 7) - 3.5) / unit + x, Math.round(head[1] + Math.sin(a) * 5 - 3.5) / unit + y, 7 / unit, 7 / unit);
+      if (near === front) ctx.drawImage(unit === 1 ? ball : orb, Math.round((flip ? -1 : 1) * head[0] + Math.cos(a) * (half + 7) - 3.5) / unit + x, Math.round(head[1] + Math.sin(a) * 5 - 3.5) / unit + y, 7 / unit, 7 / unit);
     }
+    ctx.imageSmoothingEnabled = smooth;
   }
   return { build, cracks, orbs, pose, third };
 })();

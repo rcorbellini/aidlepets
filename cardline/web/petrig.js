@@ -501,13 +501,14 @@ const petRig = (() => {
           const late = wants && !fr.fine && (this.waits = (this.waits || 0) + 1) < 80;
           if (late && this.waits < 12) { clearTimeout(this.timer); this.timer = setTimeout(paint, 90); return; }  // espera um pouco pela pintura, em vez de piscar o desenho de pixel antes dela
           const S = fr.fine || 1, k = fr.fine || clamp(Math.ceil(D - .02), 2, 16);
-          if (this.zoom !== k) { this.zoom = k; this.art = canvas(Math.round(span * k), Math.round(span * k)); this.art.setAttribute('aria-hidden', 'true'); this.replaceChildren(this.art); }
+          if (this.zoom !== k || this.wide !== span) { this.zoom = k; this.wide = span; this.art = canvas(Math.round(span * k), Math.round(span * k)); this.art.setAttribute('aria-hidden', 'true'); this.replaceChildren(this.art); }
           const c = this.art.getContext('2d'), left = span / 2 - this.mid, grid = v => Math.round(v * k) / k; c.setTransform(k, 0, 0, k, 0, 0); c.imageSmoothingEnabled = false; c.clearRect(0, 0, span, span);
           drawEmblem(c, kit, fr, left, foot, false, 1);
           if (kit.orbit) petRares.orbs(c, fr.anchors.orbit, kit.girth, left, foot, false, 1, false);
           c.drawImage(fr.cv, grid(left + fr.x), grid(foot + fr.y), fr.cv.width / S, fr.cv.height / S);
           if (kit.orbit) petRares.orbs(c, fr.anchors.orbit, kit.girth, left, foot, false, 1, true);
-          if (late || (fr.anchors.halo && !emblems?.naturalWidth)) this.timer = setTimeout(paint, 150);  // a pintura ou o emblema ainda não chegou
+          const bare = PET_PACKS.raros.pecas[kit.look.rare] && !kit.rare && (this.lacks = (this.lacks || 0) + 1) < 80;
+          if (late || bare || (fr.anchors.halo && !emblems?.naturalWidth)) this.timer = setTimeout(paint, 150);  // a pintura, a asa da forma rara ou o emblema ainda não chegou
         }
         if (!fr || (moving && fr.act)) clearTimeout(this.timer), this.timer = setTimeout(paint, fr ? 110 : 150);
       };
