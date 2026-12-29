@@ -112,6 +112,28 @@ antes e agora estão na [revisão](revisao-itens/README.md).
 - **O que ficou como estava:** o Ladrão de Presentes e a decoração do Natal, por serem de temporada (o baú dele, que fica no lugar até alguém abrir, já é
   pintura), e os ícones de um tom só do menu (`PET_ICONS`), que são letra, e não coisa.
 
+## As magias pintadas, 29/12/2026
+
+O dono (28/12/2026): "agora vamos focar os efeitos de magia... deixo ao seu critério o refactory, tanto das skill como dos ícones e efeito". Os poderes, os
+combos, o golpe de todo dia, as habilidades, as armas em uso e os ícones viraram pintura. O caminho está em [Magias: da ideia ao jogo](magias-producao.md), e o
+antes e agora, na [revisão](revisao-magias/README.md). As notas das seções 7 e 8 com data anterior contam o porquê de cada regra. Onde falam do desenho em código,
+vale o que está aqui.
+
+- **O primeiro elemento dita a forma, e o segundo, a matéria.** O dono: "exemplo fogo + pedra diferente de fogo + agua". São 37 poderes. A forma se lê em
+  preto e não muda com o par. A cor de quem manda ocupa dois terços do desenho.
+- **O par aparece em tudo:** no poder, no rastro do golpe, na carga, no que fica no chão e no canto do ícone. O tempero do arcano é efeito de verdade, e
+  continua na beira.
+- **A sonda mostra a regra.** O dono: "uma sonda no chão pra mostrar até onde vai o alcance sem poluir muito". O tamanho vem do servidor. Só a do bichinho de
+  quem está vendo aparece. Longe dos inimigos ela descansa, e acende quando um chega perto.
+- **A pintura é o corpo, e a vida é o que anda em volta.** A luz e a sombra ficam atrás. A miudeza voa na frente, na cor da matéria.
+- **O branco é do impacto,** um quadro só. Depois, a cor.
+- **O golpe comum fica pequeno.** Só o combo é maior que o poder. O tamanho e a transparência do combo no chefão são os que o dono aprovou.
+- **O bichinho continua à vista.** A aura e a casca deixam ver o rosto, e o ícone que sobe em cima dele tem o tamanho simples.
+- **A raiva é vapor.** A Fúria solta dois jatos dos lados da cabeça. O X vermelho na testa saiu: é sinal de desenho japonês, e não do vale.
+- **Cada ícone é uma coisa.** São 94 ladrilhos, com o fundo na cor do galho, em 48, 38 e 24. Nenhum é igual a outro.
+- **O que ficou como estava:** os sinais de uma cor ao lado de texto (`PET_ICONS` e `PET_SKILL_ICONS`), o tremor e o clarão da cena (`PET_SCREEN`) e os golpes
+  dos chefões.
+
 ## Antes de mexer num cenário
 
 O tom de Eastward substitui o Estudo 2 das Dunas, de 24/12/2026. A planta, as peças e a vida de cada lugar estão em
@@ -214,7 +236,8 @@ marcada como **proposta**.
 | Ícone do rastro (desde 03/12/2026) | 48×48: o pixel da cena em 4 vezes, a meia-grade em 2; três marcas do próprio rastro, de idades diferentes | o pé em (·, 10,5) da cena | `petTrailImg` (pinta com `PET_TRAIL_FX`) |
 | Rastro na cena (desde 03/12/2026) | a meia-grade: cada pixel do desenho mede meio pixel da cena, o pixel dos personagens de 48 numa caixa de 24 | o meio em x, o pé em y | `PET_TRAIL_ART`, `petTrailDraw` |
 | Ícone do menu | 9×8 | | `PET_ICONS` (vira SVG, `petIcon`) |
-| Ícone de talento | 9×9 | | `PET_SKILL_ICONS` |
+| Ícone de talento, escolha, habilidade e poder | 48, 38 e 24 | nunca numa medida do meio | `petMagic.icon` |
+| Sinal ao lado de texto | 9×9 | uma cor | `PET_SKILL_ICONS` |
 | Cena de um lugar (os 17) | 300 de altura, 188 de largura. A pintura tem 376×600 | o chão anda de 22 (a Praça) ou 44 (os outros) até 254, dentro da camada de onde se anda; o meio da luta fica em 150 | `PET_TALL`, `petFit(cv, H)`, `petMidY`, `petScenery` |
 | Mapa | 324×288 px da pintura (162×144 unidades) | o ponto de cada lugar | `PET_MAP`, `PET_MAP2`, `PET_MAP_H` (`petmap.js`) |
 | Sala da expedição | 480×216 px da pintura (240×108 unidades). A cena mostra de 127 a 240 de largura | a trilha entre as linhas 66 e 79; o pé dele na 73 | `PET_TRIP_H`, `PET_TRIP_FOOT`, `petTripRoom`, `petRooms` |
@@ -422,7 +445,7 @@ marcada como **proposta**.
 
 - **A linguagem das formas por elemento** (**proposta**, a conferir com o dono antes de refazer o que existe): brasa com
   pontas e chamas (triângulos), maré redonda e em onda, folha orgânica e em folha, raio em ziguezague, sombra em fiapos
-  e vazada, rocha em blocos e facetas. Já é assim nos enfeites (`_ornament`) e nos poderes (`PET_POWER_FX`).
+  e vazada, rocha em blocos e facetas. Já é assim nos enfeites (`_ornament`) e nos poderes (`petMagic`).
 
 ## 3. Personagens e expressões
 
@@ -812,7 +835,7 @@ recebe tratamento mais intenso e conserva a silhueta do chefão local na versão
   mudou de tamanho nem de moldura.
 - **A barra de habilidades** (23/12/2026, o dono: "na parte de baixo da cena tivesse os ícones das skills (...) semelhante a um
   World of Warcraft, que mostra o cooldown, se tá sem garra, talvez fique com uma cor diferente"). Três encaixes de 46 px no pé da
-  cena: o poder do elemento (`PET_POWER_ICONS`, 9×9, pelo que ele faz), a habilidade dos talentos (`PET_ABILITY_ICONS`) e a da
+  cena: o poder do elemento, com a matéria do segundo no canto (`petMagic.icon` e `petMagic.chip`), a habilidade dos talentos e a da
   arma equipada (24/12/2026), com o ícone colorido dela em três vezes sobre o verde-azulado `#2f6672`, mais claro que o da
   habilidade para o contorno escuro da arma não sumir; sem garra, o ícone perde a cor. O estado se lê pela cor: o aro âmbar é pronto; o relógio escuro com os segundos é a recarga; a ardósia
   com o lilás subindo é a falta de garra (o lilás é só da garra, o mesmo da barra em cima dele); o aro branco e mais luz é em uso;
@@ -837,8 +860,8 @@ recebe tratamento mais intenso e conserva a silhueta do chefão local na versão
 - **As etiquetas do mapa são estacas** (22/12/2026, o dono escolheu a B entre a placa de papel, a estaca e a fita): a
   placa escura de contorno claro, em Jersey de 14 px, com a pontinha que aponta o lugar; o aberto em âmbar. Não use
   placa clara sobre o mapa: ela rouba a leitura do desenho (`docs/design.md`, "As etiquetas do mapa são estacas").
-- **Os ícones são de pixel e de uma cor** (`PET_ICONS`, `PET_SKILL_ICONS`): viram SVG na cor do texto (`petIcon`). No
-  medalhão do talento, o desenho em branco sobre a cor da raridade (`petSkillBadge`). Ícones de um mesmo conjunto têm
+- **Os ícones do menu são de pixel e de uma cor** (`PET_ICONS`, `PET_SKILL_ICONS`): viram SVG na cor do texto (`petIcon`). O talento, a
+  escolha e a habilidade têm um ladrilho pintado, com o fio na cor da raridade (`petSkillBadge`, desde 29/12/2026). Ícones de um mesmo conjunto têm
   silhuetas diferentes entre si (os iguais levam a toque errado).
 - **O ícone do talento junta as marcas do que ele mexe.** O escudo é a guarda (a Casca, a Pedra, a Guarda arcana); o
   leque de raios é o poder que estoura (a Vastidão, o Estouro); a lança na diagonal é o crítico (a Ponta da Lança). O
@@ -850,7 +873,7 @@ recebe tratamento mais intenso e conserva a silhueta do chefão local na versão
   e 26 px, nos dois temas, ao lado dos vizinhos da árvore (`bichinho_vitrine.py --parte icones` mostra todos juntos).
 - **O talento na árvore é uma janela, não um medalhão** (23/12/2026, o mapa dos talentos): quadrada, com a cor cheia da
   raridade, o xadrez e o contorno em degrau (`.ptal-win`), e o desenho de 9 em pixel inteiro (27, 36 ou 45 px). De papel
-  enquanto não tem ponto. O medalhão redondo (`petSkillBadge`) segue nas listas, no caminho e no histórico.
+  enquanto não tem ponto. O ladrilho com o fio da raridade (`petSkillBadge`) segue nas listas, no caminho e no histórico.
 - **As pedras-chave** (23/12/2026): foram ao ar sem desenho e sem cor, e apareciam como a estrela do Brilho, branca sobre o
   papel. Agora cada uma tem o seu, em ouro sobre petróleo: a mira (Atirador), a caveira (Execução), a revoada de estilhaços
   (Lançador), o raio (Sobrecarga), a torre (Bastião) e o muro de tijolos (Muralha). Talento novo sem desenho quebra o
@@ -1267,59 +1290,33 @@ recebe tratamento mais intenso e conserva a silhueta do chefão local na versão
   habilidade, o mesmo em toda luta.** As lutas (a Arena, a defesa, a Reunião, o covil e os chefões, que usam as reprises da
   defesa e da Reunião) guardam o registro `skills` (`[hora, quem, a habilidade, quantos pegou, ...]`; o modo leva a hora em
   que acabou de verdade, e o Meteoro, o ponto da queda) e chamam `petAbilityLayer`, que só pergunta onde está cada um. Para
-  uma habilidade nova: o desenho em `PET_ABILITY_FX`, o ícone em `PET_ABILITY_ICONS` e o tempo em `PET_ABILITY`; nenhuma
-  luta muda. A forma de cada uma se lê sem cor e em um segundo:
-  - **Fúria:** a aura vermelha atrás do corpo, as labaredas de 2 px subindo pelas beiras até acima da cabeça, o chão
-    vermelho e a marca da raiva piscando ao lado da cabeça; ao abrir, a onda; ao acabar, a fumaça cinza.
-  - **Tiro certeiro:** a mira (anel com quatro marcas) que fecha no alvo e a linha pontilhada da visada durante o 0,8 s; o
-    tiro sai numa linha reta de luz, com o clarão e as faíscas no alvo.
-  - **Cambalhota:** o arco branco por cima dele, a poeira no pé e a estrela amarela do golpe que vai critar.
-  - **Leque:** os três raios que abrem em leque e as três esferas do elemento girando em volta enquanto dura.
-    Cada poder do Leque tem o seu desenho no alvo dele: na defesa, a chave do `petLive` leva o número do poder na leva. Com a
-    chave só da hora e de quem soltou, a camada guardava o primeiro e descartava os outros (o dono, 24/12/2026: "não vejo mais
-    que um poder das plantinha saindo"). Na Reunião, a luta grava em
-    `replay.area` quem mais o poder pegou: cada alvo do Leque ganha o poder no pé dele, e o irmão que só estava perto, o acerto
-    do elemento no corpo; nos do seu bichinho, cada um com o seu número (o dono, 24/12/2026: "não dão hit em um único chefe,
-    então deveria sim ver").
-  - **Meteoro:** o anel no chão e a sombra que cresce no segundo antes (quem anda rápido sai de baixo), a pedra com o rastro
-    do elemento caindo na diagonal, e a cratera, a onda, as lascas e o estouro do elemento (onde a luta já desenha o poder
-    dele, como na Arena, o estouro é o do poder).
-  - **Avatar do elemento:** a coluna de luz ao abrir, a aura do elemento atrás do corpo, o círculo duplo com as seis runas
-    girando no chão, as chamas do elemento subindo e a coroa de três pontas.
-  - **Investida de pedra:** o chão que racha em oito linhas, a onda de pedra, as lascas e a poeira; as placas de pedra em
-    volta do corpo enquanto ele segura mais, que caem no fim.
-  - **Brado:** as três ondas que abrem da boca, o "!" grande que pula e fica o tempo do chamado, e o chão laranja que chama.
-  - **Carapaça:** a casca de mel, de borda grossa com a luz em cima à esquerda e os favos por dentro, que racha uma vez a
-    cada quarto do tempo e estoura em lascas no fim.
-  - Em toda habilidade, o ícone da habilidade sobe em cima de quem soltou, em pixel dobrado e na cor da build (o golpe
-    `#ff7a5a`, o arcano `#c4a0ff`, o tanque `#f0c060`). O seu ganha o nome embaixo da cena, e a Arena diz na frase de baixo
-    ("Lito soltou o brado!"). O tremor só no Meteoro, que é poder. Com "reduzir movimento", fica a marca parada (a mira, a
-    casca, o círculo, o "!"), sem partícula nem tremor.
-  - Na Ficha, cada opção da habilidade leva o ícone no medalhão (o da escolhida em épico). Os ícones são outro conjunto
-    (`PET_ABILITY_ICONS`), porque `PET_SKILL_ICONS.furia` já é o do talento antigo e o do afixo "furioso".
-  - A vitrine: `scripts/bichinho_vitrine.py --parte habilidades` (as nove pelo mesmo `petAbilityLayer`, a folha e o GIF).
+  uma habilidade nova: o desenho em `petMagic.skills`, o ladrilho em `icones` e o tempo em `PET_ABILITY`; nenhuma luta muda. O que
+  se vê em cada uma está na [lore](bichinho-lore/magias/habilidades.md). As regras:
+  - **Cada poder do Leque tem o seu desenho no alvo dele.** Na defesa, a chave do `petLive` leva o número do poder na leva. Com a chave
+    só da hora e de quem soltou, a camada guardava o primeiro e descartava os outros (o dono, 24/12/2026: "não vejo mais que um poder
+    das plantinha saindo"). Na Reunião, a luta grava em `replay.area` quem mais o poder pegou: cada alvo do Leque ganha o poder no pé
+    dele, e o irmão que só estava perto, o acerto do elemento no corpo; nos do seu bichinho, cada um com o seu número (o dono,
+    24/12/2026: "não dão hit em um único chefe, então deveria sim ver").
+  - **O Meteoro avisa:** a sombra cresce no segundo antes, e quem anda rápido sai de baixo.
+  - **A Carapaça racha com o tempo.** É por ela que se vê quanto falta.
+  - Em toda habilidade, o ícone sobe em cima de quem soltou. O seu ganha o nome embaixo da cena, e a Arena diz na frase de baixo
+    ("Lito soltou o brado!"). O tremor só no Meteoro, que é poder. Com "reduzir movimento", fica a marca parada, sem partícula nem tremor.
+  - A vitrine: `scripts/bichinho_vitrine.py --parte habilidades` (as doze pelo mesmo `petAbilityLayer`, a folha e o GIF).
 - **A arma em cena** (24/12/2026, o oitavo item; a lore em `docs/bichinho-lore/itens/armas.md`). É o golpe do chefão em ponto
   pequeno, e entra pela mesma camada das habilidades: as lutas passam `arms`, e a camada pergunta o ponto da regra (`spot`) e
-  onde está quem ela pegou (`foes`). O nome, a frase, as cores e os tempos ficam em `PET_ARMS`, e o desenho, em `PET_ARM_FX`,
+  onde está quem ela pegou (`foes`). O nome, a frase, as cores e os tempos ficam em `PET_ARMS`, e o desenho, em `petMagic.arms`,
   com até quatro alturas: `floor` (embaixo de todos), `back` e `near` (em volta de quem usa) e `air` (por cima). A cor é a da
-  arma; **onde há dano (o raio, o veneno e a mordida), é a do elemento do bichinho**. A forma de cada uma:
-  - **Raio do céu:** a nuvem junta em cima do ponto, a sombra cresce e o anel fecha até a hora; o raio grosso cai com o clarão
-    e deixa o chão chamuscado. **Sumiço:** o breu fecha em bolos, ele quase some e ficam os dois olhos roxos.
-    O corpo apaga em 0,12 s e volta em 0,15 s debaixo da fumaça das duas pontas (`petArmDim`, o mesmo nos três campos; de uma vez,
-    piscava). Na luta dos chefões (24/12/2026, a Adaga o tira da mira), sumido: o chefão e as crias não se viram para ele, o laço do
-    chamado e a mira do pulo o largam, e a aura, as asas, o rastro e o brilho dele param. **O golpe que sai do breu é o que se lê:**
-    sem o véu de `PET_ON_BOSS.shot` e por cima do ícone da Adaga, com o número amarelo do crítico de sempre, sem efeito novo.
-  - **Onda:** o anel de água com altura e crista de espuma, a poça no pé e a água escorrendo. **Baforada:** a puxada de ar, o
-    cone de fogo em quatro camadas e as chamas em quem levou. **Raízes:** quatro arcos grossos com broto que cruzam o corpo.
-  - **Chão gelado:** a placa com a beira de cristais, as pontas que furam no começo e o gelo no pé. **Puxão:** a língua
-    sai, gruda e enlaça. **Desvio:** dois anéis de vento em sentidos contrários, com duas penas.
-  - **Ferroada:** doze espinhos que abrem, e depois as bolhas e as gotas. **Mordida:** a boca do Devorador que fecha na hora, e
-    a boquinha que come a cura enquanto dura. **Gosminhas:** três, com olhos, aos pulinhos na frente dele até estourarem.
-    **Pisão:** a marreta de cabeça para baixo que cai na hora, as rachaduras acesas e as estrelas nos tontos.
-  - O ícone da arma sobe em cima de quem usou, em pixel dobrado e nas cores dela, e o seu ganha o nome embaixo da cena. Com
-    mais de quatro na sala, o dos outros vem em pixel simples e o golpe, a 65%: doze armas juntas cobriam a luta.
+  arma; **onde há dano (o raio, o veneno e a mordida), é a do elemento do bichinho**. As regras:
+  - **O Sumiço apaga aos poucos.** O corpo some em 0,12 s e volta em 0,15 s debaixo da fumaça das duas pontas (`petArmDim`, o mesmo nos
+    três campos; de uma vez, piscava). Na luta dos chefões (24/12/2026, a Adaga o tira da mira), sumido: o chefão e as crias não se viram
+    para ele, o laço do chamado e a mira do pulo o largam, e a aura, as asas, o rastro e o brilho dele param. **O golpe que sai do breu é o
+    que se lê:** sem o véu de `PET_ON_BOSS.shot` e por cima do ícone da Adaga, com o número amarelo do crítico de sempre, sem efeito novo.
+  - **Quem recebe mostra.** O gelo no pé, a raiz que cruza o corpo, a bolha do veneno, as estrelas no tonto: o efeito fica em quem levou
+    enquanto dura.
+  - O ícone da arma sobe em cima de quem usou, no tamanho simples (no Pisão não sobe: a marreta já está em cena). O seu ganha o nome
+    embaixo da cena. Com mais de quatro na sala, o golpe dos outros vem a 65%: doze armas juntas cobriam a luta.
   - Nenhuma arma treme a cena (o tremor é do poder). Com "reduzir movimento", fica a marca parada. Na Arena, quem se atrapalha
-    com a arma ganha a gota de suor e o bafo cinza (`PET_STATUS_FX.slip`).
+    com a arma ganha a gota de suor e o bafo cinza (`petMagic.mark`, `slip`).
 - **A opacidade do poder subiu de novo** (21/12/2026, o dono: "nos colocamos os poderes meio opaco e eu já não gostei muito,
   até pode subir um pouco mais a opacidade de novo"): no chefão, de 60% para 75% (`PET_ON_BOSS.power`); na Reunião, o seu de
   60% para 75% e o dos outros de 45% para 55%. O combo ficou como ele aprovou (60%).
@@ -1352,8 +1349,8 @@ recebe tratamento mais intenso e conserva a silhueta do chefão local na versão
   dissipação (some devagar, em partículas que perdem o tamanho e a cor). O golpe rápido pode pular a antecipação; o
   poder grande não (1,3 s).
 - **O desenho do elemento em todo efeito:** a bola de fogo com fagulhas, a gota com o brilho, a folha girando, o raio
-  que acende de uma vez, a bola de sombra com fumaça, a pedra em arco (`PET_SHOT_FX`, `PET_HIT_FX`, `PET_POWER_FX`,
-  `PET_STATUS_FX`). As cores vêm de `PET_EL`.
+  que acende de uma vez, a bola de sombra com fumaça, a pedra em arco (`petMagic.shot`, `hit`, `cast` e
+  `mark`). As cores vêm de `PET_EL`.
 - **O suco (*juice*) com medida:** o tremor e o clarão da cena (`PET_SCREEN`, `petScreen`) só no poder e no combo, mais
   fortes no combo. Efeito em toda ação cansa e esconde o que importa.
 - **Os três tempos a 8 quadros por segundo** (23/11/2026, a reforma dos poderes, com a referência do pixelfx): o poder
@@ -1369,8 +1366,7 @@ recebe tratamento mais intenso e conserva a silhueta do chefão local na versão
   `lighter`), a fumaça e a poeira são discos translúcidos com volume (a sombra embaixo à direita, o corpo e a luz em cima
   à esquerda) e o que está no ar deixa a sombra no chão (`petShade`: a pedrinha, o olho da Maldição, a bola do Plasma).
   O pixel continua inteiro: nada de desfoque nem de escala quebrada.
-- **As partículas** (`petParts`, 24/11/2026): cada poder solta de 100 a 250, em emissores (`PET_POWER_PARTS`,
-  `PET_COMBO_PARTS`), e o caminho de cada uma é conta (o arrasto, o peso e o chão, sorteados pela semente), não
+- **As partículas** (`petParts`, 24/11/2026): cada poder solta as dele, em emissores (`FLY` e `SPARKLE`, no `petmagic.js`; são pintadas e tomam a cor da matéria), e o caminho de cada uma é conta (o arrasto, o peso e o chão, sorteados pela semente), não
   simulação: a reprise, a vitrine e o quadro pulado dão sempre o mesmo desenho. Os tipos (`PET_PART`): a faísca (o risco
   na direção em que voa, que para no chão), a brasa (pisca subindo), a labareda solta (encolhe e esfria pela rampa), a
   fumaça e a poeira (translúcidas, crescem), o ponto de luz (com o rastro e o brilhinho), a estrelinha, a pedrinha (com a
@@ -1422,8 +1418,8 @@ recebe tratamento mais intenso e conserva a silhueta do chefão local na versão
   faces de luz e de sombra nas pedras, as lascas que pulam e a poeira atrás.
 - **O combo tem a cara dele** (23/11/2026, o dono: "queria que o combo mudasse visualmente"). Antes eram os dois
   poderes um em cima do outro, e o Vapor era fogo e onda juntos. Agora todo combo abre igual, que é o que diz "combo"
-  de relance (`petComboIntro`: as duas bolas das cores giram para o meio em cima do círculo de runas, que fecha; no
-  encontro, o clarão e os dois anéis, um de cada cor), e o resto é o desenho do par (`PET_COMBO_FX`), que conta o nome e a
+  de relance (`meet`, no `petmagic.js`: as duas bolas das cores giram para o meio em cima do círculo de runas, que fecha; no
+  encontro, o clarão e os dois anéis, um de cada cor), e o resto é o desenho do par (`petMagic.combo`), que conta o nome e a
   regra dele (`petpower._PAIRS`). A identidade é o nome: o desenho responde a ele.
   | Par | Combo | O desenho |
   |---|---|---|
@@ -1455,11 +1451,11 @@ recebe tratamento mais intenso e conserva a silhueta do chefão local na versão
   defesa, 25% na arena, 5% com a brasa de segundo na arena). Com A = fração / 0,5: as formas na beira são 4 × A (4, 2 ou
   nenhuma), as partículas e a luz vão na mesma conta, e o anel de choque na cor do segundo só aparece de 25% para cima.
   Na carga (`petCharge`), uma parte dos dez riscos é do segundo (5, 2 ou nenhum). A assinatura de cada um
-  (`PET_SPICE_FX`): a brasa, as línguas de fogo e as brasas subindo; a maré, as poças molhadas e a coroa de gotas; a
+  (`RIM` e `spice`, no `petmagic.js`): a brasa, as línguas de fogo e as brasas subindo; a maré, as poças molhadas e a coroa de gotas; a
   folha, os brotos que furam o chão (`petSprout`) e as folhas soltas; o raio, os estalos na beira e o salto da Corrente
   até quem levou; a sombra, as mãos de fumaça roxa e as almas; a rocha, as lascas que pulam do chão (`petShard`) e as
   pedrinhas; a luz, o pó de estrela. As formas somem no pontilhado (`petFade`); as partículas e a luz, sozinhas. Sem o
-  tempero, o poder sai igual, pixel a pixel. O efeito de estado no alvo já vinha das marcas reais (`PET_STATUS_FX`).
+  tempero, o poder sai igual, pixel a pixel. O efeito de estado no alvo já vinha das marcas reais (`petMagic.mark`).
 - **O efeito também é pixel:** sem desfoque, sem transparência em degradê fino (o sumiço é o pontilhado do `petFade`). A transparência vale para a sombra de
   contato, o halo de luz (em degraus de elipse, como a luz do bichinho), a névoa e a coisa que passa na frente do seu
   (inteira, de uma vez).
@@ -1885,8 +1881,9 @@ recebe tratamento mais intenso e conserva a silhueta do chefão local na versão
 | Tudo o que ele faz na página (os cuidados, os treinos, as atividades, os encontros), atrás de erro | servidor de teste no ar e `uv run -q --with playwright python scripts/qa_vida.py "$SCRATCH/qa"` (`--so par:danca` com uma saída, para ver) |
 | Os itens nas telas em que aparecem, em 390, 320 e 1200 px, atrás do esticado, do que não chegou e do que vaza | servidor de teste no ar e `uv run -q --with playwright python scripts/qa_itens.py "$SCRATCH/qa"` (`--so bau,feira`, `--calmo`) |
 | O sprite de reserva (corpos, fases, poses, silhuetas, sementes, raridades) | `uv run python scripts/bichinho_folha.py "$SCRATCH/folha" --modo corpos` |
-| Os desenhos da página (cenas, salas das expedições, monstros, espécies, chefões, coisas, rancho, comidas, equipamento, ícones, mapas, as barracas de cada nível e a obra) | servidor de teste no ar e `uv run -q --with playwright python scripts/bichinho_vitrine.py "$SCRATCH/qa" --parte todas` (`--parte poderes` e `--parte combos`: cada poder e os 28 combos, um quadro em cada três na folha e andando juntos num GIF a 24 quadros por segundo, com `--fundo escuro` para a noite; `--parte salas`: as 29 salas das expedições, cada uma nas três variantes, sem ele, na largura de `--largura`; `--parte barracas`: as quatro barracas do 1 ao 10 lado a lado (em outra porta que não a 8765, exporte `CARDLINE_QA_PORT`); `--parte obra`: os quadros da obra) |
+| Os desenhos da página (cenas, salas das expedições, monstros, espécies, chefões, coisas, rancho, comidas, equipamento, ícones, mapas, as barracas de cada nível e a obra) | servidor de teste no ar e `uv run -q --with playwright python scripts/bichinho_vitrine.py "$SCRATCH/qa" --parte todas` (`--parte poderes` e `--parte combos`: os 37 poderes e os combos, um quadro em cada três na folha; `--parte habilidades` e `--parte talentos`: as doze habilidades e os 94 ícones e andando juntos num GIF a 24 quadros por segundo, com `--fundo escuro` para a noite; `--parte salas`: as 29 salas das expedições, cada uma nas três variantes, sem ele, na largura de `--largura`; `--parte barracas`: as quatro barracas do 1 ao 10 lado a lado (em outra porta que não a 8765, exporte `CARDLINE_QA_PORT`); `--parte obra`: os quadros da obra) |
 | A aba como a pessoa vê (com outra sessão usando a porta 8765: `--port 8770` no servidor de teste e `CARDLINE_QA_PORT=8770` nos scripts) | `uv run -q --with playwright python scripts/qa_shots.py "$SCRATCH/qa" "#/inicio/bichinho"` (o servidor de teste não cria bichinho; para ver a cena com ele, use a cópia `scripts/qa_copia.py`) |
+| As magias no tempo (os poderes por par, os combos, os golpes, as habilidades, as armas em uso e as marcas), num lugar de verdade | servidor de teste no ar e `uv run -q --with playwright python scripts/qa_magia.py "$SCRATCH/qa" praia --poder todos` (`--combo`, `--golpe`, `--habilidade`, `--arma`, `--marca`, `--tamanho`, `--noite`, `--calmo`; `--saida` em .gif para ver andando) |
 | Os chefões, a Rainha com cada cabeça, os baús e os golpes | a mesma vitrine, com `--parte chefoes`, `rainha`, `baus` ou `golpes` |
 | A luta de um chefão, quadro a quadro (o evento, a Reunião e a Rainha com as cabeças que você escolher) | servidor de teste no ar e `uv run -q --with playwright python scripts/qa_chefao.py "$SCRATCH/qa" praia --golpe tinta` (`--momento`, `--segundos`, `--fase`, `--tipo`, `--cabecas`; `--saida` em .gif para ver andando) |
 | A leitura do bichinho na cena (a borda contra o fundo, o quanto fica coberto e o ruído em volta, em cada lugar e elemento, de dia e de noite) | servidor de teste no ar e `uv run -q --with playwright python scripts/bichinho_leitura.py "$SCRATCH/qa" --noite` (`--tempo` com o tempo de cada lugar; `--marcar` pinta de magenta a borda que se funde; `--ajuste "JS"` compara uma afinação sem mexer no app.js) |
@@ -1916,6 +1913,7 @@ As folhas se olham com a ferramenta de leitura. Para mostrar ao dono, mande o PN
 14. Ferido não sangra: o estrago é na matéria dele, e o vermelho fica no olho e na boca.
 15. O corpo se confere se mexendo. O defeito de junta (a pata que se solta, a cauda que atravessa o chão) não aparece parado.
 16. O que fica em volta do bichinho se confere no menor e no maior corpo: a Moringa filhote e o Tamanduá veterano.
+17. A magia não promete área maior que a da regra, e dois pares do mesmo elemento se separam de longe.
 
 ### Os problemas conhecidos, por prioridade (a conferência de 18/11/2026)
 
@@ -2021,9 +2019,8 @@ item 8 é o que mais muda a cara do jogo. O que entra na cena com os itens 8 e 9
 
 10. ~~**Os monstrinhos são de outro estilo.**~~ **Resolvido em 25/12/2026** (seção 2, "Os monstrinhos das fases"): as 74
    espécies foram pintadas no tom dos cenários, cada uma é um bicho, todas mudam com o elemento e o gigante tem folha própria.
-11. **Os ícones repetidos:** "cuidar" e "carinho" são o mesmo coração (`PET_ICONS`, `app.js:1108` e `1114`), e uns
-   cinco talentos são o mesmo círculo concêntrico (`PET_SKILL_ICONS`, `app.js:4829`). Fere a regra de silhuetas
-   diferentes no mesmo conjunto. Barato.
+11. **Os ícones repetidos:** "cuidar" e "carinho" são o mesmo coração (`PET_ICONS`). ~~Uns cinco talentos eram o mesmo círculo~~: resolvido em
+   29/12/2026, cada talento tem o seu ladrilho pintado.
 12. **A cor da raridade mora em três lugares** com tons diferentes (`petart.GLOWS`, mais escuro; `PET_RARITY_GLOW` e
    `PET_LOOT_GLOW` no `app.js`). Correção: uma fonte só. (A outra metade deste item, a raridade que
    não se lia no corpo, foi resolvida em 19/11/2026: seção 2, "Cada estrela muda o desenho".)
@@ -2377,7 +2374,7 @@ vivo). Conta que chega a zero por divisão leva `Math.max(0, …)` antes de vira
   e a cura do poder e o revide não têm marca própria. Com a marca (um tipo novo no tiro, decisão do `bichinho-design`,
   porque mexe na reprise), sai barato: a Viseira pisca a faixa roxa e o tiro volta roxo (`PET_HIT_FX`); o Cachecol solta
   duas folhinhas que sobem de quem soltou o poder; o Colar acende a lasca do meio por meio segundo e o golpe seguinte sai
-  com o brilho turquesa; as Luvas do Tremor fazem o poder crítico rachar o chão (`PET_STATUS_FX`). Nada disso pinta
+  com o brilho turquesa; as Luvas do Tremor fazem o poder crítico rachar o chão (`petMagic.mark`). Nada disso pinta
   todo quadro: só no instante do tiro, como os outros efeitos.
 - **O "Recursos" da ficha rola de lado no celular** com os números da conta real (902,1 mil moedas, 12,8 mil pó de
   forja): o `summary` passa de 390 px. Visto em 02/12/2026, na cópia com os dados reais; não é dos ícones novos.
@@ -2422,6 +2419,13 @@ O dono, sobre os três: "deixa anotado, vamos pegar depois esses pontos". Nenhum
 - **O Golem ferido e cansado** tem o núcleo à vista, mas não a pedra rachada das outras quatro poses.
 - **O Ent quase não se mexe andando:** o passo é o mesmo desenho com o tronco inclinado. Um passo de verdade pede outra pintura das
   raízes.
+
+### Para depois das magias pintadas (29/12/2026)
+
+- **A poça dos combos podia deixar ver o chão:** o Pântano, o Choque d'água e o Fogo-fátuo tapam o monstrinho que está dentro. **Proposta:** só a parte de
+  chão a 78%.
+- **As marcas dos chefões** (a raiz, o frio e a lentidão no bichinho) ainda são desenhadas em código. As peças pintadas das armas servem.
+- **O combo dos chefões** na Reunião usa o desenho dos bichinhos. Falta a diferença.
 
 ## 10. Como esta bíblia se mantém
 
@@ -2563,6 +2567,18 @@ Lidas em 18/11/2026, para montar esta bíblia e o agente.
 - **A interface:** o [Game UI Database](https://www.gameuidatabase.com/) (telas de jogos por tipo: inventário, barra de
   vida, mapa) e os princípios de ícone em conjunto (a silhueta diferente, a cor de cada barra sempre a mesma, a cor que
   não é a única pista).
+
+- **As magias** (28/12/2026), para a forma, a matéria e a sonda. Nada foi copiado: saiu só a regra.
+  - [Riot, a clareza no League](https://www.leagueoflegends.com/en-us/news/dev/clarity-in-league/) e [as revisões de efeito](https://www.leagueoflegends.com/en-pl/news/dev/dev-behind-the-scenes-of-vfx-updates/):
+    a área desenhada é a área da regra, e o golpe comum não disputa com o grande.
+  - [VFX Apprentice, dez dicas](https://www.vfxapprentice.com/blog/10-league-of-legends-vfx-design-tips): um elemento domina e o outro entra nos realces; o claro
+    só no impacto; não empilhar transparência.
+  - O alcance no chão: [Heroes of the Storm](https://us.forums.blizzard.com/en/heroes/t/tower-boundary-indicators/56942),
+    [Age of Empires](https://forums.ageofempires.com/t/building-range-indicators-now-in-game/125001.md) e
+    [um tower defense independente](https://fairytalesgames.itch.io/justd/devlog/674768/turret-selection-and-range-indicator). O anel sempre aceso polui, e daí a
+    sonda que descansa.
+  - Os ícones: [Pixune](https://pixune.com/blog/how-to-design-game-icons/), [Made Good Designs](https://madegooddesigns.com/?p=5494) e
+    [mobilegamer.biz](https://mobilegamer.biz/how-to-make-an-iconic-icon/): uma ideia só, a silhueta forte e a cor do fundo por família.
 
 ## O sprite de reserva
 

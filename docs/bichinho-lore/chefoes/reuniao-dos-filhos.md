@@ -90,7 +90,7 @@ momento de um; pede o `petreunion.replay`).
 
 O funcional de 03/12/2026: cada golpe sai do corpo do irmão que soltou, com a pose de ataque (a carga e o golpe), um raio
 até quem levou e o poder do elemento nele; o momento de cada um leva um "!" em cima dele; o combo dos chefões liga os dois
-do par com dois feixes até o meio do campo, estoura com o desenho do combo dos bichinhos (`petComboFx`) e põe o nome na faixa
+do par com dois feixes até o meio do campo, estoura com o desenho do combo dos bichinhos (`petComboFx`, com a pintura do `petMagic`) e põe o nome na faixa
 ("Combo dos chefões: ..."). Falta: o desenho próprio do golpe de cada irmão na Reunião (o fogo do Dragão, a língua do Sapo,
 a onda saindo do pé de quem é de área, hoje só no chefão de evento comum, `petBossStrikeDraw`), o desenho do momento de quem
 não é o do seu foco e um jeito de o combo dos chefões se diferenciar do dos bichinhos (a cor do anel de runas, por exemplo).
