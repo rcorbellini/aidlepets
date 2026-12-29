@@ -365,6 +365,7 @@ def test_the_challenger_horn_shows_on_the_map_places_it_plays_and_plays_by_the_b
         assert horn == set(petsessions.places(petsessions.HORN)) and "praca" in horn
         assert not {"rancho", "arena", "feira", "forte"} & horn
         assert p["arena_board"]["night"]["horns"] == 2 and p["horn_why"] is None  # toca: o botão fica ativo
+        assert p["call_horns"] == []  # sem berrante guardado, o botão da cena só tem a trombeta
         out = client.post("/api/pet/act", json={"action": "trombeta"}, headers=head)
         assert out.status_code == 200 and "para todos" in out.json()["result"]["text"]
         after = out.json()["pet"]
@@ -373,6 +374,10 @@ def test_the_challenger_horn_shows_on_the_map_places_it_plays_and_plays_by_the_b
         assert after["horn_why"].startswith("Tem chefão de evento agora: tente depois das ")
         again = client.post("/api/pet/act", json={"action": "trombeta"}, headers=head)
         assert again.status_code != 200 and after["arena_board"]["night"]["horns"] == 1
+        with con:
+            petgear.give(con, u.id, "berrante", 2, "teste")
+        calls = client.get("/api/pet", headers=head).json()["pet"]["call_horns"]
+        assert calls == [{"key": "berrante", "label": "Berrante de laço", "n": 2}]
     boss = petdefense.boss_at(now + 60)
     assert boss and boss["place"] == "praca" and petsessions.horn_host(boss["slot"]) == u.id
 

@@ -4198,6 +4198,9 @@ def view(con: sqlite3.Connection, owner_id: int, viewer: auth.User, now: float |
         pet["horns"] = [{"key": k, "label": f["label"], "form": f["form"], "n": owned[k], "calls": f["calls"], "long": f["long"],
                          "why": (pet["horn_why"] if k == petnoite.HORN_KEY else petsessions.horn_why(con, place, now, k)) if place in horn_at else None}
                         for k, f in petsessions.HORN_FORMS.items() if owned.get(k, 0)]
+        calls = {"berrante": petshop.BERRANTE_LABEL, petshop.RANCH_HORN: petshop.RANCH_HORN_LABEL,
+                 **{k: label for k, (label, _) in petshop.HORNS.items()}}  # os berrantes guardados (o botão na cena)
+        pet["call_horns"] = [{"key": k, "label": label, "n": owned[k]} for k, label in calls.items() if owned.get(k, 0)]
         pet["places"] = [{"key": k, "label": p["label"], "short": p.get("short", p["label"]), "text": p["text"], "here": k == place,
                           "min": p.get("min"), "locked": locked_for(state, k) and not (visit := petdefense.event_open(con, k, now)),
                           "visit": locked_for(state, k) and visit, "region": bool(p.get("region")), "found": k in state.get("found", []),

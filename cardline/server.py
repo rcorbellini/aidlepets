@@ -1016,6 +1016,11 @@ def create_app(settings: Settings) -> FastAPI:
         found = pet_mod._living(c, me(), time.time())
         return pet_call(pet_lair_mod.view, c, me(), found[1]["place"] if found else "", time.time())
 
+    @app.get("/api/pet/eventos/passados")
+    def pet_events_past():
+        """O que acabou nos últimos sete dias, com o placar de cada luta, a parte e o prêmio da conta. Só leitura."""
+        return pet_agenda_mod.past_items(con(), time.time(), viewer().user)
+
     @app.get("/api/pet/eventos")
     def pet_events_agenda():
         """A agenda dos eventos, a mesma para todo mundo (com a sessão ou o token): o que está acontecendo agora (o chefão de

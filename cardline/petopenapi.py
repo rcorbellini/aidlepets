@@ -319,12 +319,28 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
                                   "os graus perto da beira com o custo e o prêmio de cada um (`part`: a parte do prêmio grande inteiro que o grau "
                                   "paga, já aplicada às quantidades e à chance do item; `relic`, `egg` e `stone`, o bônus da semana, vêm inteiros "
                                   "no grau já vencido e com a parte a mais no grau novo, que paga mais que o já vencido; a comida do grau novo "
-                                  "também vem na parte dele). Cada grau é `step` níveis de "
+                                  "também vem na parte dele). `next` de cada grau é o que o próximo chamado nele paga de verdade a quem faz "
+                                  "todo o dano, decidido como no pagamento: `kind` (`new` grau novo, `first` a primeira da semana num grau da "
+                                  "beira já vencido antes, `best` repetir o melhor já vencido na semana, `cleared` já vencido abaixo dele, `low` "
+                                  "abaixo da beira), `item` (a chance), `po`, `coins` (com a Grande Ruptura do lugar, `boost`, em pontos "
+                                  "percentuais), `xp`, `stone`, `relic` e `egg` (as chances; zero fora da primeira da semana na beira), "
+                                  "`relic_frags` (a relíquia que a conta já tem vira esses fragmentos), `frags` (zero passado o limite do dia, "
+                                  "`frags_ok`) e `again` (os fragmentos de repetir o grau depois, na mesma semana). Os graus que caíram e ainda "
+                                  "esperam a contagem do dano contam como vencidos, e `arm.open` também. Cada grau é `step` níveis de "
                                   "defesa acima do anterior (10, desde 08/12/2026); do 11 em diante, o `roman` vem em algarismos. "
                                   "`cake.rares` diz quantas raras que faltam cada Bolo de festa cobre, com `use_cake` (até 23/12/2026 era `cake.per_rare`, os bolos por rara). "
                                   "O equipamento do prêmio sai com 90% do nível de defesa do grau, até o teto do bichinho, em qualquer lugar. "
                                   "`arm`, em cada chefão, é a arma dele: `chance` (na primeira vitória da semana contra ele, em qualquer grau) e `open` "
                                   "(se a chance desta semana ainda está de pé)."),
+    ("GET", "/api/pet/eventos/passados"): ("Chefões", "O resultado dos eventos que acabaram",
+                                           "Os últimos sete dias (desde `since`), do mais novo para o mais velho, em `items`: o chefão de evento, a "
+                                           "Trombeta, a Hora dos Chefes, a Reunião dos Filhos, a Rainha, os chamados no covil em que você entrou, a "
+                                           "Noite da Arena, o Torneio dos Trios e a Grande Ruptura. Nos chefões: `fell` (caíram), `bosses[]` com "
+                                           "`hp_pct`, `players[]` (os dez que mais bateram e você: `rank`, `share`, `combos`, e `owner` e `pet` só "
+                                           "de quem você pode ver), `fighters` (quantos lutaram), `mine` (a sua linha, ou nulo) e `reward` (o que o "
+                                           "seu baú teve: `row`, `gear`, `relics`, `looks`, `egg`; `opened` diz se já foi aberto; nulo sem prêmio). "
+                                           "Na Noite, `night` é o mesmo de `GET /api/pet/arena/noite`. O resultado dos Trios está em "
+                                           "`GET /api/pet/trios` e o da Ruptura em `rupture.last` de `GET /api/pet/eventos`."),
     ("GET", "/api/pet/eventos"): ("Chefões", "A agenda dos eventos",
                                   "A mesma para todo mundo. `now`: o que está acontecendo agora (o chefão de evento, o da Trombeta do "
                                   "Desafiante (`kind` = `trombeta`), a Reunião dos Filhos, a Noite da Arena e os chamados no covil e a Rainha que estão no campo; a Rainha "
@@ -818,7 +834,7 @@ def spec(app) -> dict:
                 "talents": "a árvore e o que está oferecido", "gear": "o que veste", "arm_swap": "de cada habilidade de arma que a conta tem, a arma mais melhorada (refino e qualidade) para `vestir`, sem as que os moradores usam",
                 "avesso": "o par de elementos (null sem o segundo): quem lidera, quantos elixires a conta tem (`have`) e, em `next`, o elemento e o poder que passam a valer com um gole", "goals": "os objetivos do dia, da semana e da vida",
                 "places": "os lugares, abertos ou não, com a defesa de cada um; `horn`, se a Trombeta do Desafiante toca ali (a ação `trombeta`, com o ativo no lugar)",
-                "horn_why": "para quem guarda a Trombeta do Desafiante, com o ativo num lugar em que ela toca: por que ela não toca agora (com a hora em que dá, quando é o chefão de evento), ou null se toca", "horns": "as trombetas guardadas, uma por forma (`key`, `label`, `form`, `n`, `calls`), com `why` (por que não toca agora onde ele está, ou null)", "trips": "os destinos de expedição",
+                "horn_why": "para quem guarda a Trombeta do Desafiante, com o ativo num lugar em que ela toca: por que ela não toca agora (com a hora em que dá, quando é o chefão de evento), ou null se toca", "horns": "as trombetas guardadas, uma por forma (`key`, `label`, `form`, `n`, `calls`), com `why` (por que não toca agora onde ele está, ou null)", "call_horns": "os berrantes guardados (`key`, `label`, `n`): o de laço (`berrante`), o do rancho (`berrante_rancho`), o de reforço (`berrante_reforco`) e o de comando (`berrante_comando`)", "trips": "os destinos de expedição",
                 "arena_board": "o placar da Arena do dia; `alert`, o aviso quando o morador escalado saiu da Arena sem o dono mandar voltar e os ciclos pararam (null sem alerta); `fighter`, quem luta pela conta; `night`, a Noite da Arena de agora ou a próxima (`starts_at`, `ends_at`, `live`, "
                                "`cycles`, `presence`; durante ela, `mine` com os pontos, os ciclos e a parte, e `fighting`; `last`, os campeões da "
                                "última com a contagem de cada um; `titles`, as vitórias da conta; `horns`, as Trombetas do Desafiante guardadas; `points`, durante ela, a soma dos pontos de todas as contas, e `legend_min`, a "

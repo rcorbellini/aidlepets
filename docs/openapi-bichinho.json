@@ -1330,6 +1330,9 @@
        "avesso": {
         "description": "o par de elementos (null sem o segundo): quem lidera, quantos elixires a conta tem (`have`) e, em `next`, o elemento e o poder que passam a valer com um gole"
        },
+       "call_horns": {
+        "description": "os berrantes guardados (`key`, `label`, `n`): o de laço (`berrante`), o do rancho (`berrante_rancho`), o de reforço (`berrante_reforco`) e o de comando (`berrante_comando`)"
+       },
        "chest": {
         "description": "Quantidade de itens guardados no baú da conta. A capacidade é chest_cap e o pó de forja fica em resources (key po, saldo n)."
        },
@@ -4916,6 +4919,76 @@
     ]
    }
   },
+  "/api/pet/eventos/passados": {
+   "get": {
+    "description": "Os últimos sete dias (desde `since`), do mais novo para o mais velho, em `items`: o chefão de evento, a Trombeta, a Hora dos Chefes, a Reunião dos Filhos, a Rainha, os chamados no covil em que você entrou, a Noite da Arena, o Torneio dos Trios e a Grande Ruptura. Nos chefões: `fell` (caíram), `bosses[]` com `hp_pct`, `players[]` (os dez que mais bateram e você: `rank`, `share`, `combos`, e `owner` e `pet` só de quem você pode ver), `fighters` (quantos lutaram), `mine` (a sua linha, ou nulo) e `reward` (o que o seu baú teve: `row`, `gear`, `relics`, `looks`, `egg`; `opened` diz se já foi aberto; nulo sem prêmio). Na Noite, `night` é o mesmo de `GET /api/pet/arena/noite`. O resultado dos Trios está em `GET /api/pet/trios` e o da Ruptura em `rupture.last` de `GET /api/pet/eventos`.\n\nO que acabou nos últimos sete dias, com o placar de cada luta, a parte e o prêmio da conta. Só leitura.",
+    "operationId": "pet_events_past_api_pet_eventos_passados_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "falta algo ou a regra não deixa"
+     },
+     "401": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "token inválido, vencido ou revogado"
+     },
+     "403": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "fora do escopo do token"
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "não existe para você"
+     },
+     "429": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "o limite do dia acabou"
+     }
+    },
+    "summary": "O resultado dos eventos que acabaram",
+    "tags": [
+     "Chefões"
+    ]
+   }
+  },
   "/api/pet/feira": {
    "get": {
     "description": "As barracas, os preços e o estoque do dia do ferreiro. Comprar exige ele na feira (`ir` `feira`).\n\nA feira de quem entrou: as barracas, o que cada uma vende e o estoque do dia do ferreiro (comprar vai pelo\n`/api/pet/act`, com `comprar`, `estilo` ou `ferreiro`, e só com o bichinho lá).",
@@ -5242,7 +5315,7 @@
   },
   "/api/pet/lair": {
    "get": {
-    "description": "A mecânica da semana e, de cada chefão, o grau aberto, os vencidos, a relíquia e os graus perto da beira com o custo e o prêmio de cada um (`part`: a parte do prêmio grande inteiro que o grau paga, já aplicada às quantidades e à chance do item; `relic`, `egg` e `stone`, o bônus da semana, vêm inteiros no grau já vencido e com a parte a mais no grau novo, que paga mais que o já vencido; a comida do grau novo também vem na parte dele). Cada grau é `step` níveis de defesa acima do anterior (10, desde 08/12/2026); do 11 em diante, o `roman` vem em algarismos. `cake.rares` diz quantas raras que faltam cada Bolo de festa cobre, com `use_cake` (até 23/12/2026 era `cake.per_rare`, os bolos por rara). O equipamento do prêmio sai com 90% do nível de defesa do grau, até o teto do bichinho, em qualquer lugar. `arm`, em cada chefão, é a arma dele: `chance` (na primeira vitória da semana contra ele, em qualquer grau) e `open` (se a chance desta semana ainda está de pé).\n\nO covil dos chefões: a mecânica da semana e, de cada chefão, o grau aberto, os vencidos, os chamados, o chefão no campo e a relíquia.",
+    "description": "A mecânica da semana e, de cada chefão, o grau aberto, os vencidos, a relíquia e os graus perto da beira com o custo e o prêmio de cada um (`part`: a parte do prêmio grande inteiro que o grau paga, já aplicada às quantidades e à chance do item; `relic`, `egg` e `stone`, o bônus da semana, vêm inteiros no grau já vencido e com a parte a mais no grau novo, que paga mais que o já vencido; a comida do grau novo também vem na parte dele). `next` de cada grau é o que o próximo chamado nele paga de verdade a quem faz todo o dano, decidido como no pagamento: `kind` (`new` grau novo, `first` a primeira da semana num grau da beira já vencido antes, `best` repetir o melhor já vencido na semana, `cleared` já vencido abaixo dele, `low` abaixo da beira), `item` (a chance), `po`, `coins` (com a Grande Ruptura do lugar, `boost`, em pontos percentuais), `xp`, `stone`, `relic` e `egg` (as chances; zero fora da primeira da semana na beira), `relic_frags` (a relíquia que a conta já tem vira esses fragmentos), `frags` (zero passado o limite do dia, `frags_ok`) e `again` (os fragmentos de repetir o grau depois, na mesma semana). Os graus que caíram e ainda esperam a contagem do dano contam como vencidos, e `arm.open` também. Cada grau é `step` níveis de defesa acima do anterior (10, desde 08/12/2026); do 11 em diante, o `roman` vem em algarismos. `cake.rares` diz quantas raras que faltam cada Bolo de festa cobre, com `use_cake` (até 23/12/2026 era `cake.per_rare`, os bolos por rara). O equipamento do prêmio sai com 90% do nível de defesa do grau, até o teto do bichinho, em qualquer lugar. `arm`, em cada chefão, é a arma dele: `chance` (na primeira vitória da semana contra ele, em qualquer grau) e `open` (se a chance desta semana ainda está de pé).\n\nO covil dos chefões: a mecânica da semana e, de cada chefão, o grau aberto, os vencidos, os chamados, o chefão no campo e a relíquia.",
     "operationId": "pet_lair_api_pet_lair_get",
     "responses": {
      "200": {
