@@ -1043,7 +1043,8 @@ aqui fica a história de cada tela.
   observatório). Na cena do rancho, os postos ficam em lugares fixos (`PET_DECOR_SLOTS`, longe da casa, do poço, da horta
   e do laguinho; as coisas soltas do cenário não ficam em cima), e à toa ele usa o item da atividade (`use`: dorme na
   cama, brinca com a bola, come no comedouro, se molha na fonte). No mapa, o Rancho tem os atalhos **Bichinhos**,
-  **Itens** e **Sugestões**. Cada atalho abre um painel por vez. Em **Itens** (`petHomeHtml`), os lugares ficam numa
+  **Itens** e **Sugestões**. Cada atalho abre um painel por vez. O atalho aberto (`aria-expanded`) usa o mesmo
+  contraste dos filtros selecionados (`aria-pressed`) nos temas claro e escuro. Em **Itens** (`petHomeHtml`), os lugares ficam numa
   grade de cartões (`.petslot`: o desenho, o nome e as estrelas; o vazio tracejado;
   o que ainda não abriu diz com quantos itens abre), tocar num lugar escolhe (`aria-pressed`) e mostra o item com
   **Guardar**, o que tudo junto faz por ele, a máquina (o desenho dela, as chances e os botões: **Abrir a cápsula
