@@ -1,14 +1,15 @@
-// A pintura inteira do bichinho, para onde ele aparece grande. A cena usa a pele de dois pixels por unidade; aqui é a pintura de
-// verdade, no tamanho em que foi feita, com os mesmos ossos e os mesmos movimentos (o dono, 29/12/2026: "se o desenho original já sai em
-// qualidade alta, por que não usa ele na ficha?"). Cada osso leva o pedaço dele, numa malha que a placa de vídeo dobra. O petRig diz a pose.
+// A pintura inteira do bichinho, com os mesmos ossos e os mesmos movimentos. Na ficha e na página de entrada ela vem no tamanho em que foi feita
+// (o dono, 29/12/2026: "se o desenho original já sai em qualidade alta pq não usa ele na ficha?"). Na cena, em meia medida: quatro pixels por
+// unidade, o dobro do chão ("Vamos de opcao 2"). Cada osso leva o pedaço dele, numa malha que a placa de vídeo dobra. O petRig diz a pose.
 const petWhole = (() => {
   const { LUM, apply, blend, canvas, clamp, hex, shade } = petBones;
-  const Z = 8, UNDER = 4;  // pixels da pintura por pixel da cena; quanto cada peça continua por baixo da que está na frente dela
+  const FULL = 8, HALF = 4, UNDER = 4;  // pixels da pintura por pixel da cena, na ficha e na própria cena; quanto cada peça continua por baixo da que está na frente dela
+  const SLICE = 7, line = new Map();  // na cena, os bichinhos esperam em fila e são montados aos poucos, em fatias de milissegundos: a Praça cheia não pode engasgar
   const sheets = new Map(), painted = new Map();
   const css = c => `rgb(${c & 255},${c >> 8 & 255},${c >> 16 & 255})`;
 
   // -- a placa de vídeo: uma tela só, que desenha para todos
-  let gl = null, off = false, prog, size, veil, spots, order;
+  let gl = null, off = false, prog, size, veil, spots, order, edge, tint, step, page, sheetOf, wideOf = [0, 0];
   function start() {
     if (gl && !gl.isContextLost()) return gl;
     if (off) return null;
@@ -22,6 +23,14 @@ const petWhole = (() => {
     gl.attachShader(prog, make(gl.FRAGMENT_SHADER, '#version 300 es\nprecision mediump float; in vec2 uv; uniform sampler2D art; uniform float veil; out vec4 ink; void main() { ink = texture(art, uv, -.4); ink.rgb = mix(ink.rgb, vec3(ink.a), veil); }'));
     gl.linkProgram(prog);
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { off = true; gl = null; return null; }
+    // A segunda passada, só na cena: a beira da silhueta pronta ganha a linha de fora, também onde o golpe ou o sono descobriu a pele
+    edge = gl.createProgram();
+    gl.attachShader(edge, make(gl.VERTEX_SHADER, '#version 300 es\nvoid main() { gl_Position = vec4(vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1., 0., 1.); }'));
+    gl.attachShader(edge, make(gl.FRAGMENT_SHADER, '#version 300 es\nprecision mediump float; uniform sampler2D art; uniform vec3 tint; uniform ivec2 size; out vec4 ink; float at(ivec2 p) { return any(lessThan(p, ivec2(0))) || any(greaterThanEqual(p, size)) ? 0. : texelFetch(art, p, 0).a; } void main() { ivec2 p = ivec2(gl_FragCoord.xy); ink = texelFetch(art, p, 0); float low = min(min(at(p + ivec2(1, 0)), at(p - ivec2(1, 0))), min(at(p + ivec2(0, 1)), at(p - ivec2(0, 1)))); ink.rgb = mix(ink.rgb, min(ink.rgb, tint * ink.a), .92 * (1. - smoothstep(.15, .6, low))); }'));
+    gl.linkProgram(edge);
+    if (!gl.getProgramParameter(edge, gl.LINK_STATUS)) { off = true; gl = null; return null; }
+    tint = gl.getUniformLocation(edge, 'tint'); step = gl.getUniformLocation(edge, 'size');
+    page = gl.createFramebuffer(); sheetOf = gl.createTexture(); wideOf = [0, 0];
     gl.useProgram(prog);
     size = gl.getUniformLocation(prog, 'size'); veil = gl.getUniformLocation(prog, 'veil');
     spots = gl.createBuffer(); order = gl.createBuffer();
@@ -43,27 +52,28 @@ const petWhole = (() => {
   }
 
   // -- a pintura: a pele sem os olhos em cima, os olhos embaixo; ao lado, de que osso é cada pixel
-  function fetched(name, files, open) {  // o que já chegou, ou nada enquanto não chega
+  function fetched(name, files, open, part = 1) {  // `part`: a parte da medida inteira que se lê  // o que já chegou, ou nada enquanto não chega
     let entry = sheets.get(name);
     if (entry && !(entry.failed && performance.now() > entry.retry)) return entry.art || null;
     sheets.set(name, entry = {});
     const load = src => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = src; });
-    const read = im => { const cv = canvas(im.width, im.height), c = cv.getContext('2d', { willReadFrequently: true }); c.drawImage(im, 0, 0); return new Uint32Array(c.getImageData(0, 0, im.width, im.height).data.buffer); };
+    const read = (im, n) => { const w = im.width * part, h = im.height * part, cv = canvas(w, h), c = cv.getContext('2d', { willReadFrequently: true }); c.imageSmoothingEnabled = !n;  /* o mapa dos ossos não se mistura: a média de dois ossos seria um terceiro */ c.imageSmoothingQuality = 'high'; c.drawImage(im, 0, 0, w, h); return new Uint32Array(c.getImageData(0, 0, w, h).data.buffer); };
     Promise.all(files.map(load)).then(all => {
       entry.art = open(all.map(read));
       if (!entry.art) { entry.failed = true; entry.retry = Infinity; }
-      if (sheets.size > 12) sheets.delete(sheets.keys().next().value);
+      else api.wake?.();
+      if (sheets.size > 16) sheets.delete(sheets.keys().next().value);
     }).catch(() => { entry.failed = true; entry.retry = performance.now() + 5000; });
     return null;
   }
-  function sheet(model, stage) {
+  function sheet(model, stage, Z = FULL) {
     const F = PET_MODELS[model].idades[stage];
     if (!F?.pintura || !start()) return null;
-    return fetched(`${model}/${stage}`, [F.pintura, F.partes], ([all, map]) => {
+    return fetched(`${model}/${stage}/${Z}`, [F.pintura, F.partes], ([all, map]) => {
       const n = F.w * Z * F.h * Z;
       if (map.some(c => (c & 255) !== (c >> 8 & 255) || (c & 255) > F.ossos.length)) return null;  // o navegador que altera os pixels fica com a pele da cena
       return { one: Uint8Array.from(map, c => (c & 255) - 1), ink: all.slice(0, n), eyes: all.slice(n) };
-    });
+    }, Z / FULL);
   }
 
   // -- o que é só dele, desenhado na própria pele: as marcas que na cena são de poucos pixels aqui são um traço
@@ -125,27 +135,69 @@ const petWhole = (() => {
   }
 
   // -- o recorte: cada osso com o pedaço dele, e a malha que o dobra
-  function build(kit) {
-    const { F, age, bones, look } = kit, art = sheet(look.model, kit.stage);
-    const spec = kit.rare && PET_PACKS.raros.pecas[look.rare], extra = spec && fetched(look.rare, [spec.pintura], ([ink]) => ink);  // a peça da forma rara, também inteira
+  function* build(kit, Z) {  // cada `yield` é um ponto em que a fila pode parar e continuar depois
+    const { F, age, bones, look } = kit, art = sheet(look.model, kit.stage, Z);
+    const spec = kit.rare && PET_PACKS.raros.pecas[look.rare], extra = spec && fetched(`${look.rare}/${Z}`, [spec.pintura], ([ink]) => ink, Z / FULL);  // a peça da forma rara, também inteira
     if (!art || (spec && !extra)) return null;
     const { w, h } = F, W = w * Z, H = h * Z, first = kit.first;
     const wide = bones.slice(0, first).map(b => ({ ...b, a: b.a.map(v => v * Z), b: b.b.map(v => v * Z) }));
     const inked = kit.dress({ F: { ...F, w: W, h: H, olhos: F.olhos.map(o => o.map(v => v * Z)) }, grey: age.grey }, look, wide, art.ink, art.one, 0);
     const cloth = new Set(bones.map((b, i) => /^(scarf|knot)/.test(b.name) ? i : -1));
     for (let i = 0; i < inked.length; i++) { if (kit.cracked && !cloth.has(art.one[i])) inked[i] = shade(inked[i], .74); inked[i] = (inked[i] & 0xffffff | art.ink[i] & 0xff000000) >>> 0; }
+    yield;
     const skin = canvas(W, H), c = skin.getContext('2d', { willReadFrequently: true });
     c.putImageData(new ImageData(new Uint8ClampedArray(inked.buffer), W, H), 0, 0);
     c.scale(Z, Z);
     if (kit.cracked) { c.globalCompositeOperation = 'source-atop'; lava(c, kit); c.globalCompositeOperation = 'source-over'; }
     mark(c, kit, (x, y) => inked[clamp(Math.floor(y * Z), 0, H - 1) * W + clamp(Math.floor(x * Z), 0, W - 1)]);
     const px = new Uint32Array(c.getImageData(0, 0, W, H).data.buffer), one = art.one.slice();
-    for (let i = 0; i < px.length; i++) if (px[i] >>> 24 && one[i] === 255) one[i] = kit.knot >= 0 ? kit.knot : 0;  // o broche que passou da beira do pano
+    for (let i = 0; i < px.length; i++) if (px[i] >>> 24 && one[i] === 255) {  // a beira suave é do osso ao lado; o que sobra é o broche que passou do pano
+      const near = [i - 1, i + 1, i - W, i + W, i - W - 1, i - W + 1, i + W - 1, i + W + 1, i - 2, i + 2, i - 2 * W, i + 2 * W].find(j => art.one[j] < 255);
+      one[i] = near != null ? art.one[near] : kit.knot >= 0 ? kit.knot : 0;
+    }
+    yield;
+    if (Z === HALF) {  // o que está solto no ar (a faísca, a semente do dente-de-leão) nesse tamanho parecia sujeira
+      const seen = new Uint8Array(px.length);
+      for (let i = 0; i < px.length; i++) {
+        if (seen[i] || !(px[i] >>> 24)) continue;
+        const group = [i]; seen[i] = 1;
+        for (let k = 0; k < group.length; k++) for (const d of [-1, 1, -W, W]) { const j = group[k] + d; if (px[j] >>> 24 && !seen[j]) { seen[j] = 1; group.push(j); } }
+        if (group.length < 90) for (const j of group) { px[j] = 0; one[j] = 255; }
+      }
+    }
+    yield;
+    // A linha escura entre duas peças é da que está na frente e vai com ela: no corpo, ficava o risco do braço que já saiu dali
+    const dim = [], rim = new Map(), reach = Z * 5 / 4 | 0, look8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]], before = one.slice(), over = (a, b) => a !== 255 && a < first && (kit.Z[a] > kit.Z[b] || (kit.Z[a] === kit.Z[b] && a > b));
+    const near = new Map();  // quem está perto de uma peça da frente: qual, e a que distância
+    for (let i = 0; i < px.length; i++) {
+      const o = before[i];
+      if (o === 255 || (before[i - 1] === o && before[i + 1] === o && before[i - W] === o && before[i + W] === o)) continue;
+      for (const [u, v] of look8) for (let r = 1; r <= reach; r++) { const j = i + (v * W + u) * r, b = before[j]; if (b === undefined || b === 255 || b >= first || b === o || !(px[j] >>> 24) || !over(o, b)) continue; const had = near.get(j); if (!had || had[1] > r) near.set(j, [o, r]); }
+    }
+    for (const [i, [front, far]] of near) {
+      const b = before[i];
+      if (look8.some(([u, v]) => !(px[i + (v * W + u) * (Z * 3 / 4)] >>> 24))) continue;  // a linha de fora fica onde está
+      let light = 0;
+      for (const [u, v] of look8) for (const r of [reach + 1, reach * 2]) { const j = i + (v * W + u) * r; if (before[j] === b) light = Math.max(light, LUM(px[j])); }
+      if (light && LUM(px[i]) < light * .66) { if (far <= Z / 2) rim.set(i, front); else dim.push(i); }  // a sombra larga é do corpo: ela se apaga, com a cor de quem está em volta
+    }
+    for (let more = true; more;) {  // só o que encosta na peça da frente: um risco solto viraria um cisco no ar
+      more = false;
+      for (const [i, front] of rim) if (one[i - 1] === front || one[i + 1] === front || one[i - W] === front || one[i + W] === front) { one[i] = front; rim.delete(i); more = true; }
+    }
+    const dull = new Set(dim);
+    for (const i of dim) {
+      let r = 0, g = 0, l = 0, k = 0;
+      for (const [u, v] of look8) for (let d = 2; d <= reach * 2; d += 2) { const j = i + (v * W + u) * d; if (one[j] === one[i] && !dull.has(j)) { r += px[j] & 255; g += px[j] >> 8 & 255; l += px[j] >> 16 & 255; k++; break; } }
+      if (k) px[i] = (px[i] & 0xff000000 | l / k << 16 | g / k << 8 | r / k) >>> 0;
+    }
     const pieces = [];
     // Por baixo de quem está na frente, a peça continua um pouco, com a cor dela: a beira de uma cai sempre em cima da outra
+    const reaches = Array.from({ length: first }, () => [W, H, -1, -1]);
+    for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) if (one[i] < first) { const q = reaches[one[i]]; if (x < q[0]) q[0] = x; if (y < q[1]) q[1] = y; if (x > q[2]) q[2] = x; if (y > q[3]) q[3] = y; }
     for (let b = 0; b < first; b++) {
-      let x0 = W, y0 = H, x1 = -1, y1 = -1;
-      for (let i = 0; i < px.length; i++) if (one[i] === b) { const x = i % W, y = i / W | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      yield;
+      let [x0, y0, x1, y1] = reaches[b];
       if (x1 < 0) continue;
       x0 = Math.max(0, x0 - UNDER); y0 = Math.max(0, y0 - UNDER); x1 = Math.min(W - 1, x1 + UNDER); y1 = Math.min(H - 1, y1 + UNDER);
       const n = x1 - x0 + 1, m = y1 - y0 + 1, out = new Uint32Array(n * m);
@@ -167,30 +219,72 @@ const petWhole = (() => {
       }
       pieces.push({ bone: b, z: kit.Z[b], x: x0, y: y0, w: n, h: m, ink: out });
     }
-    // A pele que a peça da frente esconde: vem da cena, lisa, e nunca passa da silhueta
-    const back = canvas(w, h), soft = canvas(W, H), s = soft.getContext('2d', { willReadFrequently: true });
-    for (const b of new Set(age.below)) {
-      if (b >= first) continue;
-      const only = kit.back.map((ink, i) => age.below[i] === b ? ink : 0);
-      if (!only.some(ink => ink >>> 24)) continue;
-      back.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(only.buffer), w, h), 0, 0);
-      s.globalCompositeOperation = 'copy'; s.drawImage(back, 0, 0, W, H);
-      s.globalCompositeOperation = 'destination-in'; s.drawImage(skin, 0, 0);
-      pieces.push({ bone: b, z: kit.Z[b] - .5, x: 0, y: 0, w: W, h: H, ink: new Uint32Array(s.getImageData(0, 0, W, H).data.buffer), rigid: true });
+    // A pele que a peça da frente esconde: a da cena, onde ela existe, e a cor do próprio membro estendida no resto. A forma é a do membro
+    // inteiro, sem furo e ligada pelo osso (a pata que aparece embaixo do lenço é da mesma perna), e alisada, para não sair em degraus
+    const n = w * h, cell = i => px[Math.min(H - 1, ((i / w | 0) + .5) * Z | 0) * W + ((i % w + .5) * Z | 0)];
+    for (let b = 0; b < first; b++) {
+      yield;
+      const mine = i => age.one[i] === b && age.front[i] >>> 24, veiled = i => age.front[i] >>> 24 && over(age.one[i], b), [ax, ay] = bones[b].a, [bx, by] = bones[b].b, len = (bx - ax) ** 2 + (by - ay) ** 2 || 1;
+      const ink = new Uint32Array(n), limb = /^(leg|arm)/.test(bones[b].name);
+      let shape = new Float32Array(n), some = false;
+      for (let i = 0; i < n; i++) {
+        const hidden = age.below[i] === b && kit.back[i] >>> 24;
+        if (hidden) ink[i] = (kit.back[i] | 0xff000000) >>> 0;
+        else if (mine(i) && mine(i - 1) && mine(i + 1) && mine(i - w) && mine(i + w)) ink[i] = (cell(i) | 0xff000000) >>> 0;
+        let on = hidden || mine(i);
+        if (!on && limb && veiled(i)) { const x = i % w + .5, y = (i / w | 0) + .5, t = clamp(((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / len, 0, 1); on = Math.hypot(x - ax - (bx - ax) * t, y - ay - (by - ay) * t) < 3; }
+        if (on) { shape[i] = 1; some ||= !mine(i); }
+      }
+      const out = new Uint8Array(n), open = [0]; out[0] = 1;  // o que não se alcança pela borda é furo
+      while (open.length) { const i = open.pop(); for (const d of [-1, 1, -w, w]) { const j = i + d; if (j >= 0 && j < n && !out[j] && !shape[j] && (Math.abs(d) > 1 || (j / w | 0) === (i / w | 0))) { out[j] = 1; open.push(j); } } }
+      for (let i = 0; i < n; i++) if (!out[i] && !shape[i] && veiled(i)) { shape[i] = 1; some = true; }
+      if (!some) continue;
+      if (!ink.some(Boolean)) for (let i = 0; i < n; i++) if (mine(i)) ink[i] = (cell(i) | 0xff000000) >>> 0;  // da perna quase toda coberta só se vê a ponta
+      for (let k = 0; k < 2; k++) shape = shape.map((v, i) => (v * 4 + 2 * (shape[i - 1] + shape[i + 1] + shape[i - w] + shape[i + w]) + shape[i - w - 1] + shape[i - w + 1] + shape[i + w - 1] + shape[i + w + 1]) / 16 || 0);
+      let bare = [];
+      for (let i = 0; i < n; i++) if (!ink[i] && shape[i] > .15) bare.push(i);
+      for (let k = 0; k < 12 && bare.length; k++) {  // a cor chega aonde a forma chega
+        const more = [];
+        for (const i of bare) {
+          let r = 0, g = 0, l = 0, m = 0;
+          for (let q = 0; q < 4; q++) { const c = ink[i + (q === 0 ? -1 : q === 1 ? 1 : q === 2 ? -w : w)]; if (c) { r += c & 255; g += c >> 8 & 255; l += c >> 16 & 255; m++; } }
+          if (m) more.push(i, (0xff000000 | l / m << 16 | g / m << 8 | r / m) >>> 0);
+        }
+        if (!more.length) break;
+        for (let q = 0; q < more.length; q += 2) ink[more[q]] = more[q + 1];
+        bare = bare.filter(i => !ink[i]);
+      }
+      let x0 = w, y0 = h, x1 = -1, y1 = -1;
+      for (let i = 0; i < n; i++) if (shape[i] > .2) { const x = i % w, y = i / w | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      if (x1 < 0) continue;
+      x0 *= Z; y0 *= Z; x1 = (x1 + 1) * Z; y1 = (y1 + 1) * Z;
+      const w2 = x1 - x0, h2 = y1 - y0, cut = new Uint32Array(w2 * h2);
+      for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+        const solid = px[y * W + x] >>> 24;  // nunca passa da silhueta do desenho
+        if (!solid) continue;
+        const u = clamp((x + .5) / Z - .5, 0, w - 1.001), v = clamp((y + .5) / Z - .5, 0, h - 1.001), i = (v | 0) * w + (u | 0), p = u % 1, q = v % 1;
+        const a = clamp(((shape[i] * (1 - p) + shape[i + 1] * p) * (1 - q) + (shape[i + w] * (1 - p) + shape[i + w + 1] * p) * q - .4) * 5, 0, 1);
+        if (!a) continue;
+        let r = 0, g = 0, l = 0, m = 0;
+        for (let k = 0; k < 4; k++) { const c = ink[i + (k & 1) + (k >> 1) * w], z = (k & 1 ? p : 1 - p) * (k >> 1 ? q : 1 - q); if (c) { r += (c & 255) * z; g += (c >> 8 & 255) * z; l += (c >> 16 & 255) * z; m += z; } }
+        if (m) cut[(y - y0) * w2 + x - x0] = (Math.round(solid * a) << 24 | l / m << 16 | g / m << 8 | r / m) >>> 0;
+      }
+      pieces.push({ bone: b, z: kit.Z[b] - .5, x: x0, y: y0, w: w2, h: h2, ink: cut, rigid: true });
     }
     for (const { one: own, size: [pw, ph], put, dim = 1 } of kit.rare?.layers || []) pieces.push({ bone: own[0], z: kit.Z[own[0]], x: 0, y: 0, w: pw * Z, h: ph * Z, ink: dim === 1 ? extra.slice() : extra.map(c => (shade(c, dim) & 0xffffff | c & 0xff000000) >>> 0), put });
     pieces.sort((a, b) => a.z - b.z);
+    yield;
     // tudo numa folha só, em fileiras
     const span = 2048;
     let x = 24, y = 24, tall = 0;  // com folga: a célula da beira da malha não pode alcançar a peça vizinha
     for (const p of [...pieces].sort((a, b) => b.h - a.h)) { if (x + p.w + 24 > span) { x = 24; y += tall + 24; tall = 0; } p.at = [x, y]; x += p.w + 24; tall = Math.max(tall, p.h); }
     const atlas = canvas(span, y + tall + 24), a = atlas.getContext('2d');
-    for (const p of pieces) { a.putImageData(new ImageData(new Uint8ClampedArray(p.ink.buffer), p.w, p.h), ...p.at); mesh(p, kit, atlas); delete p.ink; }
-    return { art: texture(atlas), pieces, faces: new Map(), eyes: art.eyes, bare: art.ink, box: boxes(F, art, W, H), rare: !!kit.rare, W, H };
+    for (const p of pieces) { a.putImageData(new ImageData(new Uint8ClampedArray(p.ink.buffer), p.w, p.h), ...p.at); mesh(p, kit, atlas, Z); delete p.ink; yield; }
+    return { Z, art: texture(atlas), pieces, faces: new Map(), eyes: art.eyes, bare: art.ink, box: boxes(F, art, W, H, Z), rare: !!kit.rare, W, H };
   }
   // O tamanho do olho pintado, pela linha escura dele: o da cena é maior em quem nasceu de olho miúdo
   const apartOf = (ink, skin) => Math.hypot((ink & 255) - (skin & 255), (ink >> 8 & 255) - (skin >> 8 & 255), (ink >> 16 & 255) - (skin >> 16 & 255));
-  function boxes(F, art, W, H) {
+  function boxes(F, art, W, H, Z) {
     return F.olhos.map(([x, y, w, h], n) => {
       const o = F.olhos[1 - n], cols = new Map(), rows = new Map();
       for (let v = Math.max(0, Math.floor((y - h * .8) * Z)); v < Math.min(H, (y + h * .8) * Z); v++) for (let u = Math.max(0, Math.floor((x - w * .8) * Z)); u < Math.min(W, (x + w * .8) * Z); u++) {
@@ -215,10 +309,10 @@ const petWhole = (() => {
     const all = out.reduce((sum, o) => sum + o[3], 0);
     return all ? out.map(([p, q, k, n]) => [p, q, k / n, n / all]) : [[Math.max(0, b), Math.max(0, b), 1, 1]];
   }
-  function mesh(p, kit, sheetCv) {
-    const spots = [], faces = [], [ax, ay] = p.at;
+  function mesh(p, kit, sheetCv, Z) {
+    const spots = [], faces = [], [ax, ay] = p.at, step = FULL / Z, side = Z * step;  // na cena, a malha é de dois em dois pixels
     if (p.put || p.rigid) {
-      const m = p.put || [1, 0, 0, 1, 0, 0], k = 1 / Z;
+      const k = 1 / Z, m = p.put || [1, 0, 0, 1, p.x * k, p.y * k];
       for (const [u, v] of [[0, 0], [p.w, 0], [0, p.h], [p.w, p.h]]) spots.push({ x: m[0] * u * k + m[2] * v * k + m[4], y: m[1] * u * k + m[3] * v * k + m[5], u: (ax + u) / sheetCv.width, v: (ay + v) / sheetCv.height, hold: [[p.bone, p.bone, 1, 1]] });
       faces.push(0, 1, 2, 1, 3, 2);
     } else {
@@ -228,9 +322,9 @@ const petWhole = (() => {
         return known.get(key);
       };
       const full = new Set();
-      for (let i = 0; i < p.ink.length; i++) if (p.ink[i] >>> 24) full.add(((i / p.w | 0) + p.y >> 3) * 1000 + (i % p.w + p.x >> 3));
+      for (let i = 0; i < p.ink.length; i++) if (p.ink[i] >>> 24) full.add((((i / p.w | 0) + p.y) / side | 0) * 1000 + ((i % p.w + p.x) / side | 0));
       for (const cell of [...full]) for (const d of [-1, 1, -1000, 1000]) full.add(cell + d);  // uma célula de folga, para a beira lisa caber
-      for (const cell of full) { const gx = cell % 1000, gy = cell / 1000 | 0; if (gx > 990 || gy < 0) continue; const a = corner(gx, gy), b = corner(gx + 1, gy), c = corner(gx, gy + 1), d = corner(gx + 1, gy + 1); faces.push(a, b, c, b, d, c); }
+      for (const cell of full) { const gx = cell % 1000, gy = cell / 1000 | 0; if (gx > 990 || gy < 0) continue; const x = gx * step, y = gy * step, a = corner(x, y), b = corner(x + step, y), c = corner(x, y + step), d = corner(x + step, y + step); faces.push(a, b, c, b, d, c); }
     }
     p.spots = spots; p.faces = faces;
   }
@@ -240,10 +334,10 @@ const petWhole = (() => {
     const key = `${mood}|${open ? 1 : 0}`;
     let face = P.faces.get(key);
     if (face) return face;
-    const { F } = kit, { W, H } = P, cv = canvas(W, H), c = cv.getContext('2d', { willReadFrequently: true });
+    const { F } = kit, { W, H, Z } = P, cv = canvas(W, H), c = cv.getContext('2d', { willReadFrequently: true });
     const lids = [];
     P.box.forEach(([x, y, w, h], n) => {
-      const moody = n === kit.lazy ? 'meia' : mood, closed = ['feliz', 'dorme', 'dor', 'zonza'].includes(moody), tone = kit.eye[n] || kit.eye[0], line = '#2a1620';
+      const moody = n === kit.lazy ? 'meia' : mood, closed = ['feliz', 'dorme', 'dor', 'zonza'].includes(moody), tone = kit.eye[n] || kit.eye[0], hide = P.bare[clamp(y * Z | 0, 0, H - 1) * W + clamp(x * Z | 0, 0, W - 1)], line = closed && LUM(hide) < 62 ? css(blend(hide, 0xffffffff, .62)) : '#2a1620';  // na máscara escura, a pálpebra é clara
       c.save(); c.scale(Z, Z);
       if (closed) {
         const r = w * .46, side = n ? -1 : 1;
@@ -252,7 +346,7 @@ const petWhole = (() => {
           if (moody === 'dorme') { c.moveTo(x - r, y); c.quadraticCurveTo(x, y + h * .34, x + r, y); }
           else if (moody === 'feliz') { c.moveTo(x - r, y + h * .16); c.quadraticCurveTo(x, y - h * .4, x + r, y + h * .16); }
           else if (moody === 'dor') { c.moveTo(x - r * side * .8, y - h * .28); c.lineTo(x + r * side * .7, y); c.lineTo(x - r * side * .8, y + h * .28); }
-          else for (let t = 0; t < 14; t += .3) c.lineTo(x + Math.cos(t) * r * t / 14, y + Math.sin(t) * r * t / 14);
+          else { const far = Z === FULL ? 14 : 8.6, wide = Z === FULL ? r : r * 1.25; if (Z !== FULL) c.lineWidth = .7; for (let t = 0; t < far; t += .3) c.lineTo(x + Math.cos(t) * wide * t / far, y + Math.sin(t) * wide * t / far); }  // na cena, uma volta e meia: mais que isso fecha num borrão
           c.stroke();
         });
       } else {
@@ -296,21 +390,38 @@ const petWhole = (() => {
     }
     c.restore();
     const p = { at: [0, 0], x: 0, y: 0, w: W, h: H, bone: -1, ink: new Uint32Array(c.getImageData(0, 0, W, H).data.buffer) };
-    mesh(p, kit, cv); delete p.ink;
+    mesh(p, kit, cv, Z); delete p.ink;
     P.faces.set(key, face = { art: texture(cv), piece: p });
     return face;
   }
 
+  function keep(name, P) {
+    painted.set(name, P);
+    if (painted.size > 40) { const [last, old] = painted.entries().next().value; painted.delete(last); gl.deleteTexture(old.art); for (const f of old.faces.values()) gl.deleteTexture(f.art); }
+  }
+  function work() {
+    if (!line.size || !start()) { line.clear(); return; }
+    const from = performance.now(), until = from + SLICE, [name, job] = line.entries().next().value;
+    job.steps ||= build(job.kit, HALF);
+    let step;
+    do step = job.steps.next(); while (!step.done && performance.now() < until);
+    if (step.done) { line.delete(name); if (step.value) { keep(name, step.value); api.wake?.(); } }
+    if (line.size) setTimeout(work, Math.max(12, performance.now() - from));  // no aparelho lento, no mínimo metade do tempo é da cena
+  }
+
   // -- um quadro: `list`, a matriz de cada osso; `D`, os pixels da tela por pixel da cena. Devolve a tela e o canto dela, a partir do pé
-  function render(kit, list, { mood, open, gaze, flash, drop = 0 }, D) {
+  function render(kit, list, { mood, open, gaze, flash, drop = 0 }, D, scene = false) {
     if (!start()) return null;
-    let P = painted.get(kit.key);
+    const Z = scene ? HALF : FULL, name = `${kit.key}@${Z}`;
+    let P = painted.get(name);
     if (!P || P.rare !== !!kit.rare) {  // a peça rara pode chegar depois dele
-      P = build(kit);
-      if (!P) return null;
-      painted.set(kit.key, P);
-      if (painted.size > 24) { const [name, old] = painted.entries().next().value; painted.delete(name); gl.deleteTexture(old.art); for (const f of old.faces.values()) gl.deleteTexture(f.art); }
-    }
+      if (scene) { if (sheet(kit.look.model, kit.stage, Z) && !line.has(name)) { line.set(name, { kit }); if (line.size === 1) setTimeout(work, 0); } return null; }
+      const steps = build(kit, Z);
+      let step;
+      do step = steps.next(); while (!step.done);
+      if (!(P = step.value)) return null;
+      keep(name, P);
+    } else { painted.delete(name); painted.set(name, P); }
     const face = faceOf(P, kit, mood, open), runs = [], at = [], faces = [], level = kit.Z[kit.head] + .05;
     let count = 0, x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
     const add = (p, art, gx = 0, gy = 0) => {
@@ -337,13 +448,29 @@ const petWhole = (() => {
     for (let i = 0; i < at.length; i += 4) { at[i] = (at[i] - fx) * D - left; at[i + 1] = (at[i + 1] - fy) * D - high; }
     const G = gl.canvas;
     if (G.width < w || G.height < h) { G.width = Math.max(G.width, w); G.height = Math.max(G.height, h); }
-    gl.viewport(0, G.height - h, w, h); gl.uniform2f(size, w, h); gl.uniform1f(veil, flash ? .62 : 0);
+    if (scene) {
+      gl.bindTexture(gl.TEXTURE_2D, sheetOf);
+      if (wideOf[0] < w || wideOf[1] < h) {
+        wideOf = [Math.max(wideOf[0], w), Math.max(wideOf[1], h)];
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, ...wideOf, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+      }
+      gl.bindFramebuffer(gl.FRAMEBUFFER, page); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, sheetOf, 0);
+    }
+    gl.useProgram(prog); gl.viewport(0, scene ? 0 : G.height - h, w, h); gl.uniform2f(size, w, h); gl.uniform1f(veil, flash ? .62 : 0);
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(at), gl.STREAM_DRAW); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(faces), gl.STREAM_DRAW);
     for (const run of runs) { gl.bindTexture(gl.TEXTURE_2D, run.art); gl.drawElements(gl.TRIANGLES, run.n, gl.UNSIGNED_SHORT, run.from * 2); }
+    if (scene) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindTexture(gl.TEXTURE_2D, sheetOf); gl.useProgram(edge);
+      gl.viewport(0, 0, w, h); gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.uniform3f(tint, (kit.ink & 255) / 255, (kit.ink >> 8 & 255) / 255, (kit.ink >> 16 & 255) / 255); gl.uniform2i(step, w, h);
+      gl.disable(gl.BLEND); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.enable(gl.BLEND);
+    }
     const cv = canvas(w, h);
-    cv.getContext('2d').drawImage(G, 0, 0, w, h, 0, 0, w, h);
+    cv.getContext('2d').drawImage(G, 0, scene ? G.height - h : 0, w, h, 0, 0, w, h);
     return { cv, x: left / D, y: high / D + drop, fine: D };
   }
-  return { ready: (model, stage) => !!sheet(model, stage), render, works: () => !!start() };
+  const api = { ready: (model, stage) => !!sheet(model, stage), render, wake: null, works: () => !!start() };  // `wake`: quem redesenha a cena parada quando um deles fica pronto
+  return api;
 })();

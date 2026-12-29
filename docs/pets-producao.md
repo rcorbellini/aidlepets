@@ -14,7 +14,7 @@ São 63 espécies: nove corpos em sete elementos. O corpo e o elemento de nascen
 | O quê | Onde |
 |---|---|
 | A pintura de cada idade | `docs/cenas/bichinhos/<espécie>/<idade>.png` |
-| A pintura inteira, para a ficha: a pele sem os olhos em cima e os olhos embaixo | `docs/cenas/bichinhos/<espécie>/<idade>-pintura.webp` |
+| A pintura inteira, para a ficha e a cena: a pele sem os olhos em cima e os olhos embaixo | `docs/cenas/bichinhos/<espécie>/<idade>-pintura.webp` |
 | De que osso é cada pixel dela (o osso + 1) | `docs/cenas/bichinhos/<espécie>/<idade>-partes.png` |
 | Os ossos, os olhos e a boca | `docs/cenas/bichinhos/<espécie>/boneco.json` |
 | O nome, quem é, o pedido e a semente | [docs/cenas/bichinhos/pedidos.json](cenas/bichinhos/pedidos.json) |
@@ -33,7 +33,7 @@ A página faz o resto, em seis arquivos:
 | [petmoves.js](../cardline/web/petmoves.js) | as 35 ações, e o jeito de cada família |
 | [petfaces.js](../cardline/web/petfaces.js) | os olhos, a boca, a cicatriz, a medalha, a bochecha |
 | [petrares.js](../cardline/web/petrares.js) | as formas raras |
-| [petwhole.js](../cardline/web/petwhole.js) | a pintura inteira, na ficha |
+| [petwhole.js](../cardline/web/petwhole.js) | a pintura inteira, na ficha e na cena |
 | [petrig.js](../cardline/web/petrig.js) | junta tudo, desenha e diz onde estão a boca, os olhos e as mãos (`petRig`) |
 | [petcares.js](../cardline/web/petcares.js) | as coisas dos cuidados |
 
@@ -54,7 +54,8 @@ O arquivo da idade traz quatro quadros do mesmo tamanho, um embaixo do outro:
 | 3 | a pele escondida: o que aparece quando o braço sai da frente da barriga |
 | 4 | de que osso é cada pixel escondido |
 
-São dois pixels por unidade da cena, a mesma grade dos lugares. A linha de fora fica de fora da pintura de propósito: girada, ela
+São dois pixels por unidade da cena, a mesma grade dos lugares. Esta pele é a das listas, da tela pequena e de quem ainda está sendo montado; no
+mapa, ele tem o dobro ([No mapa](#no-mapa-o-dobro-dos-pixels)). A linha de fora fica de fora da pintura de propósito: girada, ela
 quebraria. A página a refaz em cada quadro.
 
 No `boneco.json`, cada idade diz:
@@ -95,11 +96,25 @@ mim foi quase imperceptível, se o desenho original já sai em qualidade alta pq
 - **O que é só dele continua:** o laço da raridade, a afinidade nas pontas, a íris, o brilhante, a cicatriz, o dente, a medalha e a forma rara. O que na
   cena é um carimbo de pixels aqui é um traço. Marca nova se desenha nos dois lugares.
 - **Os olhos são os da pintura**, com a íris dele por cima. Fechado, bravo ou com dor, a pálpebra é um traço.
-- **Ela só chega quando é pedida:** perto de 30 KB por bichinho, na ficha e na página de entrada (`whole` no `<pet-portrait>`). Nas listas do jogo, com
-  dezenas deles, fica a pele da cena.
-- **Sem placa de vídeo, ou num navegador que altera os pixels**, fica a pele da cena.
+- **Ela só chega quando é pedida:** perto de 30 KB por bichinho, na ficha, na página de entrada (`whole` no `<pet-portrait>`) e na cena. Nas listas do
+  jogo, com dezenas deles, fica a pele de dois pixels.
+- **Sem placa de vídeo, ou num navegador que altera os pixels**, fica a pele de dois pixels.
 - A peça da forma rara tem a dela em `docs/cenas/raros/<peça>-pintura.webp`.
-- **Ainda não serve para o golpe nem para o sono.** Quando a peça da frente sai muito do lugar, aparece a pele escondida, que vem da cena e é borrada.
+
+## No mapa, o dobro dos pixels
+
+O dono (29/12/2026): "E pq quando ele vai por mapa perde tanto q qualidade?". De três tamanhos lado a lado, ele escolheu o do meio: "Vamos de opcao
+2". Na cena, ele tem **quatro pixels por unidade**, o dobro do chão e dos monstrinhos. Isso também o separa deles, que é um pedido antigo.
+
+- **A mesma pintura, em meia medida.** O `petwhole.js` a lê com quatro pixels por unidade (`HALF`) e usa a mesma malha da ficha (`FULL`, oito).
+- **Só onde a tela mostra.** Precisa de quatro pixels de tela por unidade: todo celular e o computador de tela boa. Na tela com dois, fica a pele de
+  dois pixels. Tela nova que desenha o bichinho se registra em `PET_SCENE_CANVASES`, ou passa por `petSharp`.
+- **Ele é montado aos poucos, numa fila:** um por vez, em fatias de 7 ms, e no aparelho lento metade do tempo continua da cena. Até ficar pronto,
+  aparece a pele de dois pixels. Uma Praça com vinte leva uns três segundos.
+- **A linha entre duas peças vai com a da frente.** No corpo, ela ficava como um risco do braço que já saiu dali.
+- **A pele escondida é refeita da forma do membro inteiro**, na cor de quem está em volta. A da pele de dois pixels, ampliada, era um borrão.
+- **A linha de fora se fecha por último**, em cada quadro, depois de dobrar. Sem ela, a beira que dobra sai cortada.
+- **O roteiro de captura espera** `petRig.painted(sprite)`, ou fotografa a pele de dois pixels.
 
 ## As ações
 
@@ -179,7 +194,7 @@ fazer os quatro quadros e o `boneco.json` em qualquer editor: a página só lê 
 
 ## No campo
 
-- **A tela tem um número par de pixels por unidade** (`petSceneDensity`: 2, 4 ou 6). A pintura tem dois, e com três ela saía serrilhada.
+- **A tela tem um número par de pixels por unidade** (`petSceneDensity`: 2, 4 ou 6). O chão tem dois, e com três ele saía serrilhado.
 - **Tudo em volta dele se mede por ele.** A meia largura é `petRig.girth`, e o alto é `petTopRow`. Um número fixo servia para o bichinho de 24 pixels e hoje
   cai dentro do corpo de um e longe de outro.
 - **O que é do olho pousa no olho** (`petEyesAt`): a faixa de quem ficou cego, a tinta, o vento.
@@ -224,7 +239,8 @@ fazer os quatro quadros e o `boneco.json` em qualquer editor: a página só lê 
 - **Troque só o que está errado.** A redução nova no corpo inteiro apagou as rachaduras do Mino, os veios do Breu e as escamas da serpente. Na cena, ela vale só em volta
   dos olhos e na boca curta.
 - **Quem pinta o quadro escolhe um grão de verdade.** Ficar com a média dos grãos inventava uma cor a cada quadro. Agora a média escolhe, e fica o grão mais perto dela.
-- **Antes de melhorar a redução, pergunte se precisa reduzir.** O dobro dos pixels deu trabalho e o dono quase não viu diferença. O desenho bom já existia.
+- **Antes de melhorar a redução, pergunte se precisa reduzir.** O dobro dos pixels da pele antiga deu trabalho, e o dono quase não viu diferença na ficha.
+  O desenho bom já existia. No mapa, o dobro só valeu quando passou a sair dele.
 - **A marca pousa na pele, e não na cabeça.** O capuz do Jougofix e a franja do Taku são do osso da cabeça. A cicatriz, o dente e a sobrancelha procuram a cor da pele embaixo do
   olho, e o broche procura o pano do laço.
 

@@ -28,7 +28,8 @@ da fronteira, as 40 bancas, as miniaturas e as 29 salas da expedição estão pi
 - **A luz e a sombra já estão na pintura.** O plano leva `shaded`, e o montador não soma outra sombra embaixo das peças.
 - **Uma mão só em todo lugar.** O lugar, o mapa, a miniatura, a sala da expedição e a banca aparecem lado a lado na mesma tela. Um
   desenho antigo no meio dos novos parece erro. Pintou uma coisa, olhe o que está em volta dela.
-- **O pixel é um só.** A arte tem dois pixels por unidade da cena, e a tela mostra um número inteiro de vezes. No computador a
+- **O pixel é um só.** A arte tem dois pixels por unidade da cena, e a tela mostra um número inteiro de vezes. A exceção é o bichinho, que tem quatro no
+  mapa (o dono, 29/12/2026: "Vamos de opcao 2"): o pixel fino é de quem é de casa, e o monstrinho e o chefão continuam com o do chão. No computador a
   expedição aparece em 4 vezes, porque em 3 cada pixel da pintura ficaria com largura quebrada.
 - **Os monstrinhos das fases, os chefões e os bichinhos seguem o mesmo tom** (de 25 a 28/12/2026), na mesma grade de pixel: seção 2, "Os
   monstrinhos das fases" e "Os chefões são pinturas", e a seção logo abaixo.
@@ -94,7 +95,7 @@ qualidade alta pq não usa ele na ficha?". Nenhum dos 252 desenhos foi pintado d
 
 - **No rosto não há cor no meio do caminho.** O pixel é do traço ou é da pele. Mancha em volta do olho e boca marrom são defeito.
 - **Onde ele aparece grande, é a pintura inteira**, sem pixel à mostra, com os mesmos ossos. Vale para a ficha e para a página de entrada. Na cena,
-  dois pixels por unidade, como os lugares; o dobro, que o dono escolheu para o mapa, vem em outra entrega (`mapa-tres.webp`).
+  quatro pixels por unidade, o dobro dos lugares: o dono escolheu entre três tamanhos (`mapa-tres.webp` e `mapa.webp`).
 - **A boca fechada é um traço carimbado, como o olho.** Ela não se parte quando ele deita, e some quando a boca abre.
 - **A marca pousa na pele do rosto:** a cicatriz, o dente e a sobrancelha prateada. O broche fica no pano.
 - O caminho está em [pets-producao.md](pets-producao.md#a-ficha-a-pintura-inteira), e o antes e o agora, em [revisao-bichinhos](revisao-bichinhos/README.md).

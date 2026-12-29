@@ -15,7 +15,7 @@ class Screen {
     const cv = this, skip = () => {};
     if (kind === 'webgl2') return new Proxy({ canvas: cv, isContextLost: () => false, getProgramParameter: () => true }, { get: (gl, name) => name in gl ? gl[name] : () => ({}) });  // a placa de vídeo do teste não pinta: só a medida importa
     return { ...Object.fromEntries(['arc', 'beginPath', 'clip', 'ellipse', 'fill', 'lineTo', 'moveTo', 'quadraticCurveTo', 'stroke'].map(name => [name, skip])), createRadialGradient: () => ({ addColorStop: skip }), canvas: cv, save: skip, restore: skip, translate: skip, scale: skip, fillRect: skip, clearRect: skip, setTransform: skip,
-      drawImage(im, x, y, w) { if (w === undefined) for (let r = 0; r < im.height; r++) cv.ink.set(im.ink.subarray(r * im.width, (r + 1) * im.width), (y + r) * cv.width + x); else this.drawn = [im, ...arguments].slice(1); },
+      drawImage(im, x, y, w, high) { if (arguments.length === 5 && im.ink && w <= im.width) { for (let r = 0; r < high; r++) for (let q = 0; q < w; q++) cv.ink[r * cv.width + q] = im.ink[(r * im.height / high | 0) * im.width + (q * im.width / w | 0)]; } else if (w === undefined) for (let r = 0; r < im.height; r++) cv.ink.set(im.ink.subarray(r * im.width, (r + 1) * im.width), (y + r) * cv.width + x); else this.drawn = [im, ...arguments].slice(1); },
       createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4), width: w, height: h }),
       getImageData(x, y, w, h) { const out = new Uint32Array(w * h); for (let r = 0; r < h; r++) out.set(cv.ink.subarray((y + r) * cv.width + x, (y + r) * cv.width + x + w), r * w); return { data: new Uint8ClampedArray(out.buffer), width: w, height: h }; },
       putImageData(d, x, y) { const from = new Uint32Array(d.data.buffer); for (let r = 0; r < d.height; r++) cv.ink.set(from.subarray(r * d.width, (r + 1) * d.width), (y + r) * cv.width + x); } };
@@ -24,8 +24,8 @@ class Screen {
 class Picture {
   set src(path) { [this.width, this.height] = sizes[path]; this.naturalWidth = this.width; const raw = readFileSync(`${folder}/${path.split('/').pop()}.raw`); this.ink = new Uint32Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength)); this.onload?.(); }
 }
-let calm = false;
-Object.assign(globalThis, { PET_S: 24, calmMotion: () => calm, Image: Picture, requestAnimationFrame: () => 1, petDraw() {}, document: { createElement: () => new Screen(), querySelector: () => null },
+let calm = false, density = 2;
+Object.assign(globalThis, { PET_S: 24, petSceneDensity: () => density, calmMotion: () => calm, Image: Picture, requestAnimationFrame: () => 1, petDraw() {}, document: { createElement: () => new Screen(), querySelector: () => null },
   ImageData: class { constructor(data, width, height) { Object.assign(this, { data, width, height }); } }, HTMLElement: class {}, customElements: { define() {} }, IntersectionObserver: class { observe() {} unobserve() {} } });
 const { petRig, petBones, petMoves, PET_MODELS } = vm.runInThisContext(['petpacks', 'petmodels', 'petbones', 'petmoves', 'petfaces', 'petrares', 'petwhole', 'petrig'].map(read).join('\n') + '\n({ petRig, petBones, petMoves, PET_MODELS });');
 
@@ -95,6 +95,20 @@ assert.deepEqual(bad, []);
       const past = [small.x - fr.x, small.y - fr.y, fr.x + fr.cv.width / D - small.x - small.cv.width, fr.y + fr.cv.height / D - small.y - small.cv.height];  // quanto ela passa da da cena em cada lado: a folga da malha, e nada mais
       assert.ok(past.every(v => v > -2 && v < 11), `${model} ${act}: a pintura saiu do lugar da cena (${past})`);
     }
+    // na cena, quatro pixels por unidade. Ele entra numa fila e é montado aos poucos; até lá, e na tela que não comporta, fica a pele de dois
+    for (let i = 0; i < 400 && !petRig.painted(sprite); i++) await new Promise(done => setTimeout(done, 5));
+    const fine = petRig.frame(sprite, act, 0, { scene: true, whole: 2 });
+    assert.equal(fine.fine, 2, `${model} ${act}: a cena ficou com a pele de dois pixels`);
+    assert.ok([small.x - fine.x, small.y - fine.y].every(v => v > -2 && v < 11), `${model} ${act}: na cena, ele saiu do lugar`);
+    for (const [dens, S] of [[2, 1], [4, 2], [6, 2]]) {
+      density = dens;
+      const pen = new Screen().getContext(), put = [];
+      pen.drawImage = (cv, ...rest) => put.push([cv, ...rest]);
+      petRig.draw(pen, sprite, act, 0, 80, 100, false);
+      const [cv, , , , , , , w] = put.at(-1);
+      assert.equal(cv.width / w, 2 * S, `${model} ${act}: numa tela de ${dens} por unidade, ele tem ${2 * S}`);
+    }
+    density = 2;
   }
 })().catch(err => { console.error(err); process.exit(1); });
 

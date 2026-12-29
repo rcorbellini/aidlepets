@@ -378,7 +378,7 @@ const petRanch = (() => {
 // -- as duas aberturas. A tela delas tem 128 × 96 pixels da pintura, e tudo nelas se mede neles
 const PET_STAGE = { w: 128, h: 96, cx: 64, foot: 76 };  // o meio e o pé de quem está no palco
 function petStage(id, label, name) {  // a tela da abertura e o relógio dela: `tick(segundos)` desenha um quadro, 16 vezes por segundo. `name`: o fundo pintado (docs/cenas/itens/palco-*.png), que é mais alto que a tela: `back(up)` o desenha com a câmera `up` pixels acima
-  const cv = $(id), c = cv.getContext('2d'), calm = calmMotion(), t0 = performance.now();
+  const cv = $(id), c = petSharp(cv, PET_STAGE.w, PET_STAGE.h, 2), calm = calmMotion(), t0 = performance.now();
   cv.setAttribute('aria-label', label);
   c.imageSmoothingEnabled = false;
   let timer = null, tick = () => {};
