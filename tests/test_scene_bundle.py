@@ -13,7 +13,7 @@ import numpy as np
 import pytest
 from PIL import Image, ImageDraw
 
-from cardline import pet, petarms, petranch, petsessions, petshop
+from cardline import pet, petarms, petpower, petranch, petsessions, petshop, petskills
 from cardline.pet import ELEMENTS, PLACES, STALLS, TRIP_FIND_ROOMS, TRIP_ROOMS, TRIPS, WHEEL
 from cardline.petdefense import BOSSES, FORTS, LANES, MONSTERS, REGIONS, SURV_LANES, SURVIVAL, species
 from cardline.petgear import CHEST, KINDS, MATERIALS, RELICS
@@ -537,6 +537,93 @@ def test_every_item_painting_says_where_it_came_from():
     keys = {key for name, sheet in packs()["itens"]["folhas"].items() for key in sheet["chaves"]}
     assert set(told["itens"]) == keys and set(told["pecas"]) == set(packs()["itens"]["pecas"]["rects"])
     assert all(paint.get("de") or (paint["pedido"] and paint["semente"]) for paint in [*told["itens"].values(), *told["pecas"].values()])
+
+
+# -- as magias. O dono (28/12/2026): "as skill do elemento primário ditam a forma mas a secundária ainda deveria mudar visualmente em algo,
+#    exemplo fogo + pedra diferente de fogo + agua"
+SIZES = ("", "-m", "-p")
+
+
+def spell_art(sheet, rect):  # um quadro de uma magia, como a página o recorta (`petMagic`)
+    x, y, w, h = rect[:4]
+    return np.array(pack_sheet(packs()["magias"]["atlas"][sheet]).crop((x, y, x + w, y + h)))
+
+
+def test_the_second_element_changes_the_power_and_keeps_its_shape():
+    """Cada elemento tem o poder puro e um com cada segundo. Os seis têm o tamanho parecido (a forma é a do primeiro), e nenhum é igual a outro."""
+    powers = packs()["magias"]["poderes"]
+    assert set(powers) == {*petpower.ELEMENTS, "neutro"}
+    for size in SIZES:
+        seen_arts = set()
+        for el, power in powers.items():
+            lines = power["q" + size]
+            assert set(lines) == ({""} if el == "neutro" else {"", *petpower.ELEMENTS} - {el}), f"{el}{size}"
+            for own, beats in lines.items():
+                assert len(beats) == 4 and all(w > 4 and h > 4 for _, _, w, h, _, _ in beats), f"{el}+{own}{size}: nasce, cheia, quebra e o resto"
+                assert all(-w <= dx <= 0 and -h - 4 <= dy <= 0 for _, _, w, h, dx, dy in beats), f"{el}+{own}{size}: o pé fica dentro do desenho"
+                seen_arts.add(spell_art(el + size, beats[1]).tobytes())
+                for i in (2, 3):
+                    full, pure = beats[1][i], lines[""][1][i]
+                    assert .7 < full / pure < 1.45, f"{el}+{own}{size}: a forma é a do {el}"
+        assert len(seen_arts) == 37, f"dois poderes iguais no tamanho {size or 'inteiro'}"
+
+
+def test_every_pair_of_elements_has_a_combo_of_its_own():
+    """Os vinte e um pares e a Estrela cadente, que é um só com qualquer um (`petMagic.comboKey`)."""
+    combos = packs()["magias"]["combos"]
+    order = re.search(r"PET_COMBO_ORDER = \[(.*?)\]", (WEB / "app.js").read_text())[1].replace("'", "").split(", ")
+    assert set(order) == {*petpower.ELEMENTS, "neutro"}
+    assert {"+".join(sorted(key.split("+"))) for key in combos if "neutro" not in key} == {
+        "+".join(sorted((a, b))) for i, a in enumerate(petpower.ELEMENTS) for b in petpower.ELEMENTS[i:]}
+    assert sum("neutro" in key for key in combos) == 1
+    for size in SIZES:
+        arts = {key: spell_art(combo["folha"] + size, combo["q" + size][1]).tobytes() for key, combo in combos.items()}
+        assert len(set(arts.values())) == len(arts), "dois combos com o mesmo desenho"
+
+
+def test_every_strike_ability_and_weapon_in_use_is_painted():
+    """O golpe de cada elemento, a habilidade de cada galho e a arma de cada chefão: o servidor cria uma, a página precisa desenhar."""
+    pack, code = packs()["magias"], (WEB / "petmagic.js").read_text()
+    assert {*petpower.ELEMENTS, "neutro"} <= set(pack["golpes"])
+    for el in (*petpower.ELEMENTS, "neutro"):
+        strike = pack["golpes"][el]
+        assert all(len(row) == 4 for row in strike["acerto"]) and (el == "raio" or all(strike["tiro"])), el  # o raio é um risco de ponta a ponta
+    body = lambda name: code.split(f"\n  const {name} = {{")[1].split("\n  };")[0]
+    keys = lambda name: set(re.findall(r"^    (\w+)(?:: |\()", body(name), re.M))
+    assert set(petskills.SKILLS) <= keys("skills"), set(petskills.SKILLS) - keys("skills")
+    assert set(petarms.ARMS) == keys("arms"), set(petarms.ARMS) ^ keys("arms")
+    named = re.findall(r"piece\(\w+, '([\w-]+)'", code)  # o nome que acaba em traço leva o elemento no fim
+    used = {name + el for name in named for el in ((*petpower.ELEMENTS, "neutro") if name.endswith("-") else ("",))}
+    assert used <= {*pack["habilidades"], *pack["armas"]}, used - {*pack["habilidades"], *pack["armas"]}
+
+
+def test_the_small_pieces_come_in_four_tones():
+    """A fumaça, a gota e a pedra são cinzas: a página tinge cada uma com a rampa do elemento, e uma cor aqui vazaria em todas."""
+    art = np.array(pack_sheet(packs()["magias"]["atlas"]["miudezas"]))
+    solid = art[art[..., 3] > 0]
+    assert (solid[:, 0] == solid[:, 1]).all() and (solid[:, 1] == solid[:, 2]).all() and len(np.unique(solid[:, 0])) == 4
+
+
+def test_every_spell_painting_says_where_it_came_from():
+    """O pedido, a semente e o quadro de cada desenho, para quem for refazer."""
+    told, pack = json.loads((ROOT / "docs/cenas/magias/pedidos.json").read_text()), packs()["magias"]
+    assert {el: {own or "puro" for own in power["q"]} for el, power in pack["poderes"].items()} == {el: set(lines) for el, lines in told["poderes"].items()}
+    for kind in ("combos", "golpes", "miudezas", "habilidades"):
+        assert set(told[kind]) == set(pack[kind]), kind
+    assert set(told["armas"]) == {*pack["armas"], *pack["rumos"]} and set(told["icones"]) == set(pack["icones"]["chaves"])
+
+    def sheets(value):  # cada desenho é [a folha, o quadro], por dentro das listas e dos nomes
+        if isinstance(value, dict):
+            return set().union(*map(sheets, value.values()))
+        if isinstance(value, list):
+            return {value[0]} if value and isinstance(value[0], str) else set().union(set(), *map(sheets, value))
+        return {value}
+
+    used = set().union(*(sheets(told[kind]) for kind in ("poderes", "combos", "golpes", "miudezas", "habilidades", "armas", "icones")))
+    assert used == set(told["folhas"])
+    for name, sheet in told["folhas"].items():
+        assert sheet["pedido"] and sheet["semente"] and all(ref in told["referencias"] for ref in sheet["partiu"]), name
+        assert "texto" not in sheet or sheet["texto"] in told["textos"], name
 
 
 def test_the_packs_come_from_the_recipes(tmp_path):
