@@ -1623,3 +1623,18 @@ Uma prévia ou uma sessão de outra conta não consome o link. Ele vale 7 dias e
 O agente não recebe cookie nem pode gerar outro link com o token de jogo.
 O aviso de visitante explica que o perfil não dá acesso. **Entregar rancho** abre a confirmação antes de gerar um link. Cada emissão
 invalida a anterior. Assumir o rancho encerra as sessões anteriores e preserva os tokens de jogo.
+
+## Monstrodex em Mais → Álbum (29/12/2026)
+
+O catálogo agrupa as 63 espécies por família. A grade usa a largura da coluna disponível, com três, quatro ou
+sete posições por linha. A busca aceita o nome da espécie, o apelido, a família e a natureza, sem depender de
+acentos. Os filtros continuam selecionados ao voltar. A estrela de pesquisa e o símbolo ✦ de brilhante têm
+leituras diferentes. Quem só viu a espécie vê o nome, quem a criou também vê o retrato. O atalho Formas raras
+evita percorrer as nove famílias.
+
+A ficha ocupa o lugar da grade. Um único retrato animado usa a pintura da ficha em tamanho grande. Cada botão
+demonstra uma ação e depois devolve o bichinho ao repouso. Com movimento reduzido, mostra uma pose. As miniaturas
+ficam paradas. A idade só vai até onde aquele exemplar chegou. Abaixo da história, as linhas de afinidade cruzam
+as colunas Normal e Brilhante. Um traço indica que falta registro. Os botões da lista de exemplares identificam
+cada um pelo apelido, idade, brilho, origem e data. A coleção do dono também aparece depois das opções de nascimento
+quando ele já criou bichinhos e está sem ativo.

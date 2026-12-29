@@ -5,6 +5,9 @@ A página abre em inglês. Escolha **Português** na entrada ou, no jogo, pelo r
 **Preferences → Language**. A escolha fica neste navegador. A [estratégia de tradução](docs/idiomas.md) indica as
 telas já disponíveis nos dois idiomas e as que ainda estão em português.
 
+Em **Mais → Álbum**, o Monstrodex reúne as espécies por família. Abra uma que você criou para rever as idades,
+as afinidades e os brilhantes de cada bichinho. Pelo token, consulte `dex.species[].specimens` em `GET /api/pet`.
+
 ## A virada do Cardline
 
 O bichinho nasceu dentro do [Cardline](https://github.com/rcorbellini/Cardline) e, desde 22/12/2026, mora só aqui: este

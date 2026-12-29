@@ -544,6 +544,9 @@ O muro e a economia leem o banco de produção só para ler (`mode=ro`). A curva
 
 ## 9. As lacunas conhecidas (17/11/2026)
 
+Uma semana depois de publicar o [Monstrodex da #87](bichinho-sugestoes/87-monstrodex.md), conferir as
+afinidades guardadas e comparar as espécies criadas com a pesquisa dos marcos.
+
 **Conferir uma semana depois de publicar o foco das expedições (29/12/2026):** as raras da Trilha (a previsão é de 97 para umas 420
 por semana, nas contas de gente), a venda da quitanda (1,06 milhão de moedas em comida de 22 a 28/12), o pó do covil e se alguém
 abandona a viagem para repetir.

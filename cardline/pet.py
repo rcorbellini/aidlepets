@@ -1390,6 +1390,14 @@ def _element(row: sqlite3.Row, state: dict) -> str:
     second, had = (rest[0] if rest else None), state.get("element2")
     if second and had in aff and had != nature and aff[had] >= AFF_SECOND_MIN and aff[second] <= aff[had] * AFF_SWAP:
         second = had  # o segundo de agora só perde o lugar com folga (senão cada biscoito trocaria a cor)
+    # A afinidade anterior deixa de aparecer na ficha. O Monstrodex guarda cada uma só uma vez.
+    # Ao montar o ovo ainda não houve troca. O despertar do neutro muda a natureza, não a afinidade.
+    if row["element"] == "neutro":
+        state["dex_awakened"] = True
+    elif second != had and "id" in row.keys():
+        history = state.setdefault("dex_affinities", [])
+        if (had or "neutro") not in history:
+            history.append(had or "neutro")
     state["element2"] = second
     return nature
 
@@ -3961,8 +3969,10 @@ def view(con: sqlite3.Connection, owner_id: int, viewer: auth.User, now: float |
     gacha = {"reserve": reserve(con, owner_id), "pulls": pull_runs(con, owner_id), "reserve_max": RESERVE, "pull_max": PULL_MAX,
              "hall_total": gone, "hall_eggs": hall_eggs(con, owner_id),  # o salão inteiro e os ovos que ele só conta
              "eggs": eggs(con, owner_id, now),  # os ovos guardados, para a chocadeira do rancho
-             "legacy": petlegacy.view(con, owner_id), "dex": petdex.view(con, viewer)} if mine else {}
+             "legacy": petlegacy.view(con, owner_id)} if mine else {}
     if row is None:
+        if mine:
+            gacha["dex"] = petdex.view(con, viewer)
         seed = _ranch_seed(con, owner_id)
         return {"pet": None, "mine": mine, "hall": hall, "discs": discs(con, owner_id) if mine else [], "album": album(con, owner_id) if mine else None,
                 "egg": _egg(seed, "neutro") | {"suggest": suggest(seed)}, "name_max": NAME_MAX} | natal | gacha
@@ -4011,10 +4021,12 @@ def view(con: sqlite3.Connection, owner_id: int, viewer: auth.User, now: float |
             helped |= pettrios.settle(con, row, state, now)  # o do Torneio dos Trios
             helped |= pethora.settle(con, row, state, now)  # e o da Hora dos Chefes
             moved |= _grow(con, row, state, before, now)  # o nível que a defesa, a ajuda ou o treino sozinho no campo trouxeram
-            if moved or fought or helped or _element(row, state) != row["element"] or fresh or gift:
+            if (moved or fought or helped or _element(row, state) != row["element"]
+                    or state["element2"] != raw.get("element2") or fresh or gift):
                 with petmetrics.source("defesa" if fought else petmetrics.src()):  # o fluxo anota na gravação: o que a defesa rendeu é dela
                     _save(con, row, state, now)
                 row = con.execute("SELECT * FROM pets WHERE id = ?", (row["id"],)).fetchone()
+        gacha["dex"] = petdex.view(con, viewer)  # já com o despertar, a troca de afinidade e os marcos desta visita
     else:
         defense = None
         _element(row, state)  # o segundo elemento, para a cor (sem gravar)
