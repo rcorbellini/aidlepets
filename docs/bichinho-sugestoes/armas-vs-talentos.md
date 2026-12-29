@@ -3,7 +3,23 @@
 Proposta, ainda sem mudança no jogo. O pedido do dono (29/12/2026): as armas parecem fracas pelo que gastam de garra e de
 recarga, perto das habilidades dos talentos, e são bem mais difíceis de conseguir. Cabe um buff geral?
 
-## A conclusão
+## Correção (29/12/2026): o treino do dono mostra que a recomendação abaixo não basta
+
+No treino com o Professor Apito, um arcano forte, 30 s: o poder fez 13.124.591 (386.017 por uso, 34 usos) e a Agulha das
+Dunas saiu uma vez, com 54.705. É **0,4% do dano**, e um uso dela vale um sétimo de um poder.
+
+A causa está no código. O dano da arma é `petreunion.dps(ficha) × v` (`petfighter._arm`), e esse `dps` é a conta seca da
+ficha: taxa de ataques × golpe ou poder. Ele não vê o que a luta põe por cima do poder (`petarena.py`, o estouro:
+`POWER_K`, a Estrela, o Eco, o foco, a sobra da garra, o crítico do poder). Quanto mais a build cresce, mais a arma fica para
+trás. A medida anterior (bichinhos sintéticos, chefões com +81 de Fúria e arma de até +15) não pegou isso no treino.
+
+**Recomendação revista:** o dano da arma sai do poder de verdade, pela mesma conta do estouro, e não da ficha seca. Partida a
+medir: um uso da arma nova vale 2 poderes e o da perfeita, 4 (hoje, 0,14 no caso acima). As de efeito (segundos e parte) não
+mudam com isso. A garra zero e a espera da Fúria continuam valendo como segundo passo.
+
+**Falta:** medir na Arena, nos chefões e na defesa; entender por que ela saiu só uma vez em 30 s, com recarga de 14 s.
+
+## A conclusão (antes da correção)
 
 **Não cabe subir a força de todas.** O que pesa é a garra: a arma tira do poder e da Fúria quase tanto quanto entrega.
 A recomendação é **a arma deixar de gastar garra (só a recarga a segura) e esperar a Fúria acabar**, sem mexer na força.
