@@ -786,7 +786,8 @@ def _hunt_step(fighter: dict) -> tuple[float, float, float, float]:
         angle *= .5
         reach *= .65
         pace = max(1.08, pace)
-    return HUNT_SPEED * DT * pace, reach, math.cos(angle), math.sin(angle)
+    # o passo do talento (o Corpo a corpo anda mais depressa; o Olho de águia, mais devagar), por fora do teto do jeito dele
+    return HUNT_SPEED * DT * pace * fighter.get("steps", 1.0), reach, math.cos(angle), math.sin(angle)
 
 
 def half(charge: int, every: int, caller: int) -> bool:
@@ -824,7 +825,7 @@ def room_signature(place: str, fighters: list[dict]) -> str:
     caça). É o sorteio da rodada das levas e a chave do muro guardado de cada conta."""
     sig = signature(fighters)
     if place in SURVIVAL:
-        sig = "caca2:" + sig + ":" + ",".join(str(f["hunt_pace"]) for f in fighters)
+        sig = "caca2:" + sig + ":" + ",".join(f"{f['hunt_pace']}" + (f"*{f['steps']:g}" if "steps" in f else "") for f in fighters)
     return sig
 
 

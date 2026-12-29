@@ -198,6 +198,8 @@ def as_defense(f: dict, owner: bool, place: str, ctx: str | None) -> dict:
     return _arm(f, {"pet": row["id"], "user": row["user_id"], "name": row["name"], "element": f["element"], "element2": f["element2"],
             "awake": f["awake"], "owner": owner, "power": round(k["power"], 3), "cond": k["cond"],
             "hunt_pace": pet.rhythm(row, state, f["traits"])["pace"] if place in petdefense.SURVIVAL and ctx is None else 1.0,
+            # o passo do talento na caça (`petdefense._hunt_step`): só quem tem leva o campo, e a rodada dos outros não muda
+            **({"steps": round(m["steps"], 3)} if m["steps"] != 1 else {}),
             "dmg": round(f["dmg"], 3), "rate": round(f["rate"], 3), "gain": f["gain"], "reach": round(f["reach"], 2), "crit": round(f["crit"], 3),
             "every": f["every"], "miss": round(f["miss"], 3), "splash": round(f["splash"], 3), "slow": round(f["slow"], 3),
             "lives": min(petdefense.LIVES_MAX - petdefense.LIVES, int(s["vida"] // 60) + m["lives"]) if owner else 0,
