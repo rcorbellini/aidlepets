@@ -4994,6 +4994,70 @@ def test_the_lair_pays_more_for_climbing_a_new_tier_than_for_repeating_one(setti
     assert tiers[12]["relic"] > tiers[11]["relic"] == petlair.relic_chance(11) * petlair.WEEK_BASE and tiers[12]["egg"] > tiers[11]["egg"] == petlair.EGG_CHANCE * petlair.WEEK_BASE
 
 
+def test_the_lair_panel_shows_what_the_next_summon_really_pays(settings, people):
+    """O painel do grau mostra o que o próximo chamado nele paga de verdade (29/12/2026, o dono: "precisa ser contextualizada,
+    se é ou não primeira da semana, se tá subindo ou indo no mesmo"): os mesmos números do pagamento, para o grau novo, a
+    primeira da semana na beira, repetir o melhor e abaixo da beira; a relíquia que a conta tem vira fragmentos; o limite de
+    fragmentos do dia; e o chefão que caiu e espera a contagem já gasta a semana (e a chance da arma)."""
+    import json
+    from datetime import datetime
+
+    from cardline import petlair
+    con, boss, _, _ = people
+    pid = pet.hatch(con, boss.id, None, "Gota", now=T0)
+    patch_state(con, pid, **WELL)
+    with con:  # o melhor é o 30
+        con.execute("INSERT INTO pet_lairs(user_id, boss, best, week, won, day, tries) VALUES (?, 'reigosma', 30, ?, '[]', NULL, 0)",
+                    (boss.id, petlair.week(T0)))
+    frag = "frag:reigosma"
+
+    def shown(at):
+        here = next(b for b in petlair.view(con, boss.id, "praca", at)["bosses"] if b["here"])
+        return {t["tier"]: t["next"] for t in here["tiers"]}, here["arm"]["open"]
+
+    def fall(tier, at):
+        with con:
+            petlair.settle(con, row_of(con, pid), state_of(con, pid), "praca", tier, 1.0, at)
+        return json.loads(con.execute("SELECT data FROM pet_chests WHERE user_id = ? AND kind = 'covil' ORDER BY id DESC",
+                                      (boss.id,)).fetchone()["data"])
+
+    nx, arm = shown(T0 + 5)
+    assert arm
+    assert nx[31]["kind"] == "new" and nx[31]["frags"] == petlair.prize(31, petlair.NEW_PART)["frags"]
+    assert nx[31]["relic"] == round(petlair.relic_chance(31) * petlair.WEEK_BASE * (1 + petlair.NEW_PART), 4)
+    # a primeira da semana no melhor: a chance da semana inteira e os fragmentos inteiros, não os da parte
+    assert nx[30]["kind"] == "first" and nx[30]["relic"] == round(petlair.relic_chance(30) * petlair.WEEK_BASE, 4)
+    assert nx[30]["frags"] == petlair.prize(30, petlair.REPEAT_PART, False)["frags"] > nx[31]["frags"]
+    assert nx[27]["kind"] == "low" and nx[27]["relic"] == nx[27]["po"] == 0 and nx[27]["frags"] == petlair.prize(27)["repeat"]
+    assert nx[31]["again"] == petlair.prize(31, petlair.REPEAT_PART, False)["frags"]  # depois, repetir o 31 (o melhor) paga os inteiros
+    climb = fall(31, T0 + 10)
+    assert climb["mats"][frag] == nx[31]["frags"] and climb["mats"]["po"] == nx[31]["po"] and climb["coins"] == nx[31]["coins"]
+    nx, arm = shown(T0 + 20)
+    assert not arm  # a arma já teve a chance desta semana
+    # repetir o melhor: o item, o pó, as moedas e os fragmentos inteiros, sem a pedra, a relíquia e o ovo
+    assert nx[31]["kind"] == "best" and nx[31]["stone"] == nx[31]["relic"] == nx[31]["egg"] == 0
+    again = fall(31, T0 + 30)
+    assert again["mats"][frag] == nx[31]["frags"] == petlair.prize(31, petlair.REPEAT_PART, False)["frags"] and again["mats"]["po"] == nx[31]["po"]
+    # a relíquia que a conta já tem vira fragmentos, e o painel diz quantos
+    with con:
+        petlair._relic(con, boss.id, petlair.bosses()["praca"], 30, T0 + 40)
+    assert shown(T0 + 50)[0][29]["relic_frags"] == round(10 * min(petlair.worth(29), petlair.TIERS))
+    # passado o limite do dia, repetir não dá fragmentos
+    with con:
+        con.execute("UPDATE pet_lairs SET day = ?, tries = ? WHERE user_id = ?",
+                    (datetime.fromtimestamp(T0 + 60).date().isoformat(), petlair.FRAG_CALLS, boss.id))
+    nx, _ = shown(T0 + 60)
+    assert nx[31]["frags"] == 0 and not nx[31]["frags_ok"] and nx[29]["frags"] > 0  # a primeira da semana na beira ainda dá
+    # na semana seguinte, o chefão que caiu e espera a contagem do dano já conta como vencido
+    later = T0 + 8 * DAY
+    assert shown(later)[1] and shown(later)[0][29]["kind"] == "first"
+    with con:
+        con.execute("INSERT INTO pet_bosses(slot, place, hp, hp_max, starts_at, ends_at, owner, tier, t0, t1, done)"
+                    " VALUES (-50, 'praca', 0, 1, '', '', ?, 29, ?, ?, ?)", (boss.id, later, later + 3600, later + 10))
+    nx, arm = shown(later + 20)
+    assert not arm and nx[29]["kind"] == "cleared" and nx[29]["relic"] == 0
+
+
 def test_the_reunion_and_the_queen_fight_with_the_real_pets_on_the_arena_scale(settings, people):
     """A opção A (08/12/2026, o dono: "essa escala de grandeza quebra o jogo"): na Reunião e na Rainha, os bichinhos de verdade
     (as forças e os itens deles), o dano de cada um na Reunião pela conta côncava do evento (`tame`), e o golpe da Rainha do
