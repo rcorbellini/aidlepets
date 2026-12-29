@@ -3658,3 +3658,15 @@ quando concluir." Espera o aval dele no PR.
   `sprite.rig`.
 - **A fábrica saiu também daqui.** As pinturas são as do mesmo gerador dos cenários, só com referências nossas (`docs/cenas/README.md`), e a ferramenta que corta os ossos
   fica no PC do dono. O jogo não depende de nenhum dos dois.
+
+## A fábrica de arte é o gerador das pinturas (29/12/2026, pedido do dono)
+
+O dono: "o projeto asset factory que tem aí na máquina foi uma tentativa frustada de gerar os assets, sei que você criou um outro e ele deu sucesso, quero que
+limpe o antigo e move esse novo pra lá pra fazer o commit e ajustar as issue pra poder fazer pedidos novos via portal do Github".
+
+- **O que mudou:** o [repositório da fábrica](https://github.com/rcorbellini/asset-factory-aidlepets) passou a guardar o gerador dos cenários, bichinhos, monstrinhos, chefões, itens e
+  magias. O antigo (ComfyUI, Blender e o ator por código) saiu, e está na etiqueta `fabrica-antiga` de lá.
+- **O pedido é uma issue**, em três formulários: pintura nova, variar uma pintura e cenário. Só o dono pede, e a resposta traz as propostas lado a lado.
+- **Nada entra no jogo sozinho.** O corte, o esqueleto e a montagem continuam numa sessão, com os guias daqui. O jogo não depende da fábrica.
+- **Os guias não citam jogos de fora** (o dono, no mesmo dia: "já temos identidade visual própria não precisamos fazer referência externa"). Os documentos de regra
+  e de equilíbrio ficam como estão ("deixa como tá por hora").

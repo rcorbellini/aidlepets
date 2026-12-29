@@ -2,8 +2,8 @@
 
 O caminho para fazer ou refazer um chefão, o baú dele e a Rainha das Doze. A regra visual está na [bíblia](bichinho-arte.md) (seções
 2, 6 e 8). Quem é cada um está na [lore](bichinho-lore/chefoes/). O jeito dele em cada contexto (a defesa, o evento, o covil, a
-Reunião, a Rainha) está na [ficha dos chefões](bichinho-chefoes-identidade.md), guardada pelo agente `bichinho-chefoes`. O dono
-(25/12/2026): "A fábrica é inútil não olhe pra ela". Nada aqui passa pela Asset Factory.
+Reunião, a Rainha) está na [ficha dos chefões](bichinho-chefoes-identidade.md), guardada pelo agente `bichinho-chefoes`. As pinturas saem da
+[fábrica de arte](https://github.com/rcorbellini/asset-factory-aidlepets) (`~/asset-factory`). Os scripts estão em `oficina/chf`.
 
 O desenho nunca mexe na regra. A vida, o golpe, o tempo do momento e a janela são do `petdefense.py` e do `petreunion.py`.
 

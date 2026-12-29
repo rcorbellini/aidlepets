@@ -5,7 +5,7 @@ description: Use ao pintar, importar, atualizar, animar ou validar cenários do 
 
 # Receber um cenário
 
-Nos cenários a Asset Factory não entra. O dono (25/12/2026): "A fábrica é inútil não olhe pra ela".
+A pintura sai da [fábrica de arte](https://github.com/rcorbellini/asset-factory-aidlepets) (`~/asset-factory`). O corte, as camadas e a montagem são daqui.
 
 1. Leia [Cenários: da pintura ao jogo](../../../docs/cenas-modulares.md), o tom dos cenários no começo da [bíblia](../../../docs/bichinho-arte.md) e a lore do lugar em `docs/bichinho-lore/lugares/`. A planta manda: cada marco, contato e saída fica onde está.
 2. Mostre ao dono a base de 376 × 600 sem interface, vazia e com os quatro bichinhos adultos (`scripts/qa_identidade.py PASTA --base pintura.png`), antes de recortar. Decisão de gosto é dele, com o antes e o depois.

@@ -131,7 +131,7 @@ done
 
 ## Pintar um lugar de novo
 
-A pintura é feita fora do repositório e entra pronta. A origem de cada uma, com o modelo, a semente e o pedido, está em
+A pintura é feita na [fábrica de arte](https://github.com/rcorbellini/asset-factory-aidlepets) e entra pronta. A origem de cada uma, com o modelo, a semente e o pedido, está em
 [docs/cenas/README.md](cenas/README.md). O que vale para qualquer pintura nova:
 
 1. **A planta manda.** Comece da captura do lugar de hoje, sem interface. Cada marco, contato e saída continua onde está. O que

@@ -1,8 +1,8 @@
 # Monstrinhos: da ideia ao jogo
 
 O caminho para fazer ou refazer um monstrinho das fases. A regra visual está na [bíblia](bichinho-arte.md) (seções 2, 6 e 8). Quem é
-cada um está na [lore](bichinho-lore/README.md). O dono (25/12/2026): "A fábrica é inútil não olhe pra ela". Nada aqui passa pela
-Asset Factory.
+cada um está na [lore](bichinho-lore/README.md). As pinturas saem da
+[fábrica de arte](https://github.com/rcorbellini/asset-factory-aidlepets) (`~/asset-factory`). Os scripts estão em `oficina/mon`.
 
 O desenho nunca mexe na regra. A vida, o passo, a defesa e o dano são do `petdefense.py`. Mudar um deles é assunto do agente
 `bichinho-design`.

@@ -2,8 +2,8 @@
 
 O caminho para fazer ou refazer qualquer coisa que se guarda, se veste, se come ou se põe no rancho. A regra visual está na
 [bíblia](bichinho-arte.md#os-itens-pintados-28122026). Quem é cada coisa está na [lore](bichinho-lore/itens/) e, no rancho, em
-[lugares/rancho.md](bichinho-lore/lugares/rancho.md). O dono (25/12/2026): "A fábrica é inútil não olhe pra ela". Nada aqui passa pela
-Asset Factory.
+[lugares/rancho.md](bichinho-lore/lugares/rancho.md). As pinturas saem da
+[fábrica de arte](https://github.com/rcorbellini/asset-factory-aidlepets) (`~/asset-factory`). Os scripts estão em `oficina/itens`.
 
 O desenho nunca mexe na regra. O efeito, o preço, a chance e o nome são do servidor.
 

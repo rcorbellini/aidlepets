@@ -10,8 +10,8 @@ respeitar os objetos e interações, pra continuar existindo, não pode ser uma 
 da fronteira, as 40 bancas, as miniaturas e as 29 salas da expedição estão pintados e esperam o aval dele no PR
 ([antes e agora](revisao-cenarios/README.md)).
 
-- **A fábrica não entra em desenho nenhum.** O dono (25/12/2026): "A fábrica é inútil não olhe pra ela". Nada de Asset Factory, dos guias
-  dela nem do exportador. O que vale é [este caminho](cenas-modulares.md), que termina sem placa de vídeo.
+- **A pintura sai da [fábrica de arte](https://github.com/rcorbellini/asset-factory-aidlepets)** (`~/asset-factory`). Desde 29/12/2026 ela é o gerador que fez estas pinturas; a fábrica antiga, que
+  o dono achava inútil, saiu. Dela vem só a pintura: o corte e a montagem são [este caminho](cenas-modulares.md), que termina sem placa de vídeo.
 - **O lugar é feito de peças.** A pintura se reparte no que tem frente e fundo, no que se mexe e no que se usa, com as rotas e os
   nascimentos em [camadas invisíveis](cenas-modulares.md#as-camadas-invisíveis).
 - **A câmera fica longe.** O dono: "parece que ficou muito próximo diminuindo o tamanho do cenário". A qualidade não depende
