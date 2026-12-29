@@ -28,7 +28,8 @@ da fronteira, as 40 bancas, as miniaturas e as 29 salas da expedição estão pi
 - **A luz e a sombra já estão na pintura.** O plano leva `shaded`, e o montador não soma outra sombra embaixo das peças.
 - **Uma mão só em todo lugar.** O lugar, o mapa, a miniatura, a sala da expedição e a banca aparecem lado a lado na mesma tela. Um
   desenho antigo no meio dos novos parece erro. Pintou uma coisa, olhe o que está em volta dela.
-- **O pixel é um só.** A arte tem dois pixels por unidade da cena, e a tela mostra um número inteiro de vezes. No computador a
+- **O pixel é um só.** A arte tem dois pixels por unidade da cena, e a tela mostra um número inteiro de vezes. A exceção é o bichinho, que tem quatro no
+  mapa (o dono, 29/12/2026: "Vamos de opcao 2"): o pixel fino é de quem é de casa, e o monstrinho e o chefão continuam com o do chão. No computador a
   expedição aparece em 4 vezes, porque em 3 cada pixel da pintura ficaria com largura quebrada.
 - **Os monstrinhos das fases, os chefões e os bichinhos seguem o mesmo tom** (de 25 a 28/12/2026), na mesma grade de pixel: seção 2, "Os
   monstrinhos das fases" e "Os chefões são pinturas", e a seção logo abaixo.
@@ -85,6 +86,19 @@ em movimento. O caminho, da ideia ao jogo, está em [Bichinhos: da ideia ao jogo
   equipamento", 01/12/2026). Ele fica no inventário, no combate e no ícone.
 - **O sprite do `petart.py` virou reserva.** Ele serve aos programas que jogam pelo token e ao navegador que embaralha a leitura do canvas. As regras dele
   foram para [o fim desta bíblia](#o-sprite-de-reserva).
+
+### O rosto limpo e a pintura inteira na ficha (29/12/2026)
+
+O dono: "Tô achando taku meio esfumaçado a feição do rosto dele, e os personagens quando clica no perfil deles que amplia fica distorcido, conseguimos
+fazer algum ajuste sem ter que redesenhar todos?". E, depois da primeira tentativa: "Pra mim foi quase imperceptível, se o desenho original já sai em
+qualidade alta pq não usa ele na ficha?". Nenhum dos 252 desenhos foi pintado de novo. As originais eram limpas, e a perda estava na redução.
+
+- **No rosto não há cor no meio do caminho.** O pixel é do traço ou é da pele. Mancha em volta do olho e boca marrom são defeito.
+- **Onde ele aparece grande, é a pintura inteira**, sem pixel à mostra, com os mesmos ossos. Vale para a ficha e para a página de entrada. Na cena,
+  quatro pixels por unidade, o dobro dos lugares: o dono escolheu entre três tamanhos (`mapa-tres.webp` e `mapa.webp`).
+- **A boca fechada é um traço carimbado, como o olho.** Ela não se parte quando ele deita, e some quando a boca abre.
+- **A marca pousa na pele do rosto:** a cicatriz, o dente e a sobrancelha prateada. O broche fica no pano.
+- O caminho está em [pets-producao.md](pets-producao.md#a-ficha-a-pintura-inteira), e o antes e o agora, em [revisao-bichinhos](revisao-bichinhos/README.md).
 
 ## Os itens pintados, 28/12/2026
 

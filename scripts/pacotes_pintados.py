@@ -70,7 +70,10 @@ def save(im, folder, name, web):
     """Grava em WebP sem perda. O nome leva o começo do hash: mudou o desenho, mudou o endereço."""
     buf = io.BytesIO()
     im.save(buf, "WEBP", lossless=True, quality=91, method=4)
-    raw = buf.getvalue()
+    return keep(buf.getvalue(), folder, name, web)
+
+
+def keep(raw, folder, name, web):
     file = f"{name}-{hashlib.sha256(raw).hexdigest()[:16]}.webp"
     dest = web / "scenes" / folder
     dest.mkdir(parents=True, exist_ok=True)
@@ -458,7 +461,8 @@ def chiefs(web=WEB):
 
 def companions(web=WEB):
     """Os bichinhos: uma folha por espécie, com as idades lado a lado. Em cada idade, de cima para baixo, a pele, os ossos de
-    cada pixel, a pele escondida atrás das peças da frente e os ossos dela (docs/pets-producao.md)."""
+    cada pixel, a pele escondida atrás das peças da frente e os ossos dela (docs/pets-producao.md). A `pintura` é o desenho inteiro,
+    para onde o bichinho aparece grande: uma por idade, com os olhos embaixo, e as `partes`, o osso de cada pixel."""
     out = {}
     for folder in sorted(p for p in (CENAS / "bichinhos").iterdir() if p.is_dir()):
         plan, x, ages = json.loads((folder / "boneco.json").read_text()), 0, {}
@@ -466,7 +470,10 @@ def companions(web=WEB):
         sheet = Image.new("RGBA", (sum(im.width + 1 for im in arts.values()) - 1, max(im.height for im in arts.values())))
         for age, im in arts.items():
             sheet.paste(im, (x, 0))
-            ages[age] = {"q": [x, 0]} | plan["idades"][age]
+            whole, parts = folder / f"{age}-pintura.webp", Image.open(folder / f"{age}-partes.png").convert("L")
+            if parts.size != (im.width * 8, im.height * 2) or Image.open(whole).size != (im.width * 8, im.height * 4):
+                raise ValueError(f"{folder.name}/{age}-pintura.webp e -partes.png precisam de 8 pixels por pixel da pele: {im.width * 8} × {im.height * 2}.")
+            ages[age] = {"q": [x, 0]} | plan["idades"][age] | {"pintura": keep(whole.read_bytes(), "bichinhos", f"{folder.name}-{age}", web), "partes": save(parts.convert("RGB"), "bichinhos", f"{folder.name}-{age}-partes", web)}
             x += im.width + 1
         body, element = folder.name.split("-")
         out[folder.name] = {"src": save(sheet, "bichinhos", folder.name, web), "corpo": body, "elemento": element, "idades": ages}
@@ -491,8 +498,15 @@ def pieces(folder, web, roots=None):
 
 
 def rares(web=WEB):
-    """As peças das formas raras. `raiz` é o ponto de cada uma que encosta no corpo (petrares.js)."""
-    return pieces("raros", web, json.loads((CENAS / "raros/raiz.json").read_text()))
+    """As peças das formas raras. `raiz` é o ponto de cada uma que encosta no corpo (petrares.js), e `pintura`, a mesma peça com oito
+    pixels por pixel da cena, para a ficha (petwhole.js)."""
+    pack = pieces("raros", web, json.loads((CENAS / "raros/raiz.json").read_text()))
+    for name, piece in pack["pecas"].items():
+        whole = CENAS / f"raros/{name}-pintura.webp"
+        if Image.open(whole).size != (piece["q"][2] * 8, piece["q"][3] * 8):
+            raise ValueError(f"{name}-pintura.webp precisa de 8 pixels por pixel da peça: {piece['q'][2] * 8} × {piece['q'][3] * 8}.")
+        piece["pintura"] = keep(whole.read_bytes(), "raros", f"{name}-pintura", web)
+    return pack
 
 
 def treats(web=WEB):
