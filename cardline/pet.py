@@ -159,15 +159,18 @@ RARE_GAIN = 10  # o que despertar a forma rara dá em todas as forças
 # ativo), a experiência (para o morador), a comida, a chance da comida rara, do visual que não se vende, da cápsula e, só
 # na Ilha, do cristal de memória e do ovo selvagem
 TRIPS = {
-    # a Trilha traz moedas de verdade (23/11/2026, o dono: "ele não tá sobrando"): a conta que mais joga gasta tudo na
-    # feira (`petshop.COINS`: 329 mil já postos nas barracas, e faltam uns 2,9 milhões para as três no nível 10). 600 a
-    # 1.000 por viagem; três por dia, uns 10% do que ela ganha
-    "trilha": {"label": "Trilha da mata", "hours": 2, "coins": (600, 1000), "xp": 12, "rare": .25, "remedy": .20, "look": 0.0,
-               "food": ("fruta", "castanha", "mel"), "text": "Perto e rápida: moedas, comida e, às vezes, uma comida rara ou um remédio.",
-               "end": {"coins": (800, 1200), "po": 20}},
+    # cada uma tem um foco, algo que não se farma fácil (29/12/2026, o dono: "tem uma que deveria ser comidas raras aleatória,
+    # outra cristal e assim por diante"): a Trilha, a comida rara; as Ruínas, o pó; a Ilha, o cristal, que "precisa ser o recurso
+    # mais escasso do jogo" e fica em 20%, só nela. `rares`: a rara certa, de um elemento sorteado entre os seis (é o que o covil
+    # come). A Trilha trazia 600 a 1.000 moedas (e 800 a 1.200 no fim) desde 23/11, quando elas não sobravam; hoje a moeda é o que
+    # mais se farma, e as raras no lugar dela valem no covil mais ou menos o mesmo
+    "trilha": {"label": "Trilha da mata", "hours": 2, "coins": (8, 16), "xp": 12, "rares": 1, "rare": .25, "remedy": .20, "look": 0.0,
+               "food": ("fruta", "castanha", "mel"),
+               "text": "Perto e rápida: a da comida rara, de um elemento sorteado. Às vezes, um remédio.",
+               "end": {"rares": 1}},
     "ruinas": {"label": "Ruínas antigas", "hours": 4, "coins": (18, 32), "xp": 28, "rare": .45, "look": .05, "capsule": .2, "po": 90,
-               "food": ("amora", "castanha", "mel"), "text": "Mais longe: o pó de forja das pedras, mais comida rara e, às vezes, uma cápsula ou o visual que não se vende.",
-               "end": {"po": 60, "capsule": .5, "crystal": .05}},
+               "food": ("amora", "castanha", "mel"), "text": "Mais longe: o pó de forja das pedras e, às vezes, uma comida rara, uma cápsula ou o visual que não se vende.",
+               "end": {"po": 80, "capsule": .5}},
     "ilha": {"label": "Ilha distante", "hours": 8, "coins": (40, 70), "xp": 60, "rare": .65, "look": .15, "capsule": .4, "crystal": .05, "egg": .01,
              "food": ("alga", "pimenta", "fruta"),
              "text": "A noite toda: a que mais rende, e a única que traz, com sorte, um cristal de memória ou um ovo selvagem.",
@@ -175,9 +178,10 @@ TRIPS = {
 }
 # o prêmio do fim (23/11/2026, a sugestão #11 da caixa, o dono: "o conteúdo antes dele é com recompensa early game, o depois
 # dele late"): o que vem acima (`coins`, `rare`, `capsule`, `crystal`...) é o prêmio do começo e cai nas salas antes do
-# guardião, para todo mundo, como antes. O `end` só vem para quem passa o guardião, nas salas depois dele, e cresce com as
-# salas que sobram (`end_share`): o guardião é calibrado pelo mais forte do jogo, então o fim é de quem chega no topo. O
-# cristal segue cinco vezes mais comum que o ovo (o ovo vale mais: é uma vida, que deixa cristais na despedida)
+# guardião, para todo mundo, como antes; o certo (`po`, `rares`) cai na última sala, também para todo mundo. O `end` só vem
+# para quem passa o guardião, nas salas depois dele, e cresce com as salas que sobram (`end_share`): o guardião é calibrado
+# pelo mais forte do jogo, então o fim é de quem chega no topo. O cristal segue cinco vezes mais comum que o ovo (o ovo vale
+# mais: é uma vida, que deixa cristais na despedida)
 TRIP_LOOKS = ("pegadas",)  # o visual que só as expedições trazem
 # as salas (o estilo do Pitfall, decidido pelo design em 20/11/2026): a viagem é uma fila de salas que viram de tela, uma
 # a cada `TRIP_ROOM` segundos, sorteadas da semente da viagem. A primeira de cada destino é fixa; nunca duas iguais
@@ -1837,8 +1841,16 @@ def trip_plan(seed: int, key: str, traits: dict[str, float], stars: int, hours: 
         food = +food
         lines.append("comeu no caminho metade do que achou: ele é guloso")
     finds = [{"kind": "comida", "key": k, "n": n} for k, n in food.items()]
+    sure = set()  # o prêmio certo do começo (o pó das Ruínas, a rara da Trilha) fica na última sala: largar a viagem cedo não o farma
     if spec.get("po"):  # o pó das Ruínas: sempre, e o sensível traz menos
+        sure.add(len(finds))
         finds.append({"kind": "po", "key": None, "n": round(spec["po"] * scale)})
+    raras = random.Random(f"{seed}:raras")  # a rara certa da Trilha, de um elemento sorteado, e a de quem passa o guardião
+    for amount, late in ((spec.get("rares", 0) * scale, {}), ((spec.get("end") or {}).get("rares", 0) * share * scale, {"end": True})):
+        for _ in range(int(amount) + (raras.random() < amount % 1)):  # a fração é a chance de mais uma
+            if not late:
+                sure.add(len(finds))
+            finds.append({"kind": "rara", "key": raras.choice(sorted(RARE_OF.values())), "n": 1} | late)
     if rng.random() < spec["rare"] * luck * scale:  # a comida rara de um elemento (o açaí não: a energia é escassa)
         finds.append({"kind": "rara", "key": rng.choice(sorted(RARE_OF.values())), "n": 1})
     if spec.get("remedy") and random.Random(f"{seed}:remedio").random() < spec["remedy"] * scale:
@@ -1933,7 +1945,7 @@ def trip_plan(seed: int, key: str, traits: dict[str, float], stars: int, hours: 
             close = {types[j] for j in (i - 1, i + 1) if 0 <= j < n}
             types[i] = rr.choice([t for t in pools[i] if t not in near] or [t for t in pools[i] if t not in close] or list(pools[i]))
     for j, f in enumerate(finds):
-        f["room"] = room_of[j] if j in room_of else rr.choice(late_rooms if f.get("end") else early_rooms)
+        f["room"] = room_of[j] if j in room_of else n - 1 if j in sure else rr.choice(late_rooms if f.get("end") else early_rooms)
     return {"coins": coins, "xp": xp, "finds": finds, "lines": lines, "train": traits.get("disciplinado", 0) >= PERSONA_MIN,
             "rooms": [{"type": t, "variant": rr.randrange(3)} for t in types],
             "event": {"kind": event, "room": event_room} if event else None,
@@ -2002,13 +2014,19 @@ def _trip_go(con: sqlite3.Connection, row: sqlite3.Row, state: dict, arg: str | 
 def trip_gives(key: str) -> list[dict]:
     """O que uma expedição pode trazer, para o cartão do mapa: a experiência dele, a comida e as chances (as de um
     morador de uma estrela, sem personalidade forte)."""
+    def rares(n: int) -> str:
+        return "uma comida rara" if n == 1 else f"{n} comidas raras"
+
     t = TRIPS[key]
     out = [{"kind": "xp", "label": f"{t['xp']} de experiência para ele", "chance": 1.0}, {"kind": "comida", "label": "comida", "chance": 1.0}]
     if t["coins"][0] >= 100:  # as moedas só entram no cartão onde pesam (na Trilha)
         out.append({"kind": "moedas", "label": f"{t['coins'][0]:,} a {t['coins'][1]:,} moedas".replace(",", "."), "chance": 1.0})
     if t.get("po"):
         out.append({"kind": "po", "label": f"{t['po']} de pó de forja", "chance": 1.0})
-    for kind, field, label in (("rara", "rare", "a comida rara"), ("remedio", "remedy", "um remédio"),
+    if t.get("rares"):  # a certa, e a chance de mais uma na mesma linha
+        out.append({"kind": "rara", "label": f"{rares(t['rares'])} de elemento sorteado, e {round(t['rare'] * 100)}% de chance de mais uma",
+                    "chance": 1.0})
+    for kind, field, label in (("rara", "" if t.get("rares") else "rare", "a comida rara"), ("remedio", "remedy", "um remédio"),
                                ("capsula", "capsule", "uma cápsula"), ("visual", "look", "o visual que não se vende"),
                                ("cristal", "crystal", "um cristal de memória"), ("ovo", "egg", "um ovo selvagem")):
         if t.get(field):
@@ -2020,6 +2038,8 @@ def trip_gives(key: str) -> list[dict]:
             out.append({"kind": "moedas", "label": f"{end['coins'][0]:,} a {end['coins'][1]:,} moedas {after}".replace(",", "."), "chance": 1.0, "end": True})
         if end.get("po"):
             out.append({"kind": "po", "label": f"{end['po']} de pó de forja {after}", "chance": 1.0, "end": True})
+        if end.get("rares"):
+            out.append({"kind": "rara", "label": f"mais {rares(end['rares'])} {after}", "chance": 1.0, "end": True})
         for kind, field, label in (("capsula", "capsule", "uma cápsula"), ("cristal", "crystal", "um cristal de memória"), ("ovo", "egg", "um ovo selvagem")):
             if end.get(field):
                 out.append({"kind": kind, "label": f"{label} {after}", "chance": end[field], "end": True})

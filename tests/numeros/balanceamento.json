@@ -1067,8 +1067,7 @@
    ],
    "end": {
     "capsule": 0.5,
-    "crystal": 0.05,
-    "po": 60
+    "po": 80
    },
    "food": [
     "amora",
@@ -1080,20 +1079,16 @@
    "look": 0.05,
    "po": 90,
    "rare": 0.45,
-   "text": "Mais longe: o pó de forja das pedras, mais comida rara e, às vezes, uma cápsula ou o visual que não se vende.",
+   "text": "Mais longe: o pó de forja das pedras e, às vezes, uma comida rara, uma cápsula ou o visual que não se vende.",
    "xp": 28
   },
   "trilha": {
    "coins": [
-    600,
-    1000
+    8,
+    16
    ],
    "end": {
-    "coins": [
-     800,
-     1200
-    ],
-    "po": 20
+    "rares": 1
    },
    "food": [
     "fruta",
@@ -1104,8 +1099,9 @@
    "label": "Trilha da mata",
    "look": 0.0,
    "rare": 0.25,
+   "rares": 1,
    "remedy": 0.2,
-   "text": "Perto e rápida: moedas, comida e, às vezes, uma comida rara ou um remédio.",
+   "text": "Perto e rápida: a da comida rara, de um elemento sorteado. Às vezes, um remédio.",
    "xp": 12
   }
  },

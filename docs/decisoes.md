@@ -1491,8 +1491,8 @@ está em `docs/bichinho-sugestoes/7-8-expedicoes.md`. O dono: "Faz as duas junta
   equipamento, e com a roda dos monstrinhos. A luta come salas, e os achados raros ficam nas salas depois dele. Na média,
   o morador traz o mesmo que antes; o forte ou de elemento bom traz mais, e o fraco, menos. Ninguém se machuca: o pior é
   voltar antes do fim. A Trilha continua sem perigo.
-- **As moedas da Trilha** (23/11/2026, o dono: "ele não tá sobrando, só olha a conta do admin"): a medida deu razão a
-  ele. A conta 1 recebe de 7 mil a 32 mil moedas por dia (o covil, o trabalho dos moradores, os objetivos) e gasta tudo na
+- **As moedas da Trilha** (23/11/2026, o dono: "ele não tá sobrando, só olha a conta do admin"; saíram em 29/12/2026, com
+  o foco de cada expedição, abaixo): a medida deu razão a ele. A conta 1 recebe de 7 mil a 32 mil moedas por dia (o covil, o trabalho dos moradores, os objetivos) e gasta tudo na
   feira: 329 mil já foram para as barracas, e faltam uns 2,9 milhões para as três chegarem ao nível 10 (`petshop.COINS`),
   mais o que se compra nelas. Os giros da máquina dela são os grátis, que não custam moedas. O saldo fica entre 2,5 mil e
   6,6 mil. As contas que guardam de 38 mil a 191 mil quase não subiram a feira: é moeda parada, não sobra. A análise
@@ -1548,6 +1548,8 @@ dele late".
   | Ruínas | 60 de pó, cápsula 50%, cristal 5% | metade |
   | Ilha | 2.000 a 3.000 moedas, 80 de pó, cristal 20%, ovo 4% | um terço |
 
+  Desde 29/12/2026, a Trilha traz mais uma comida rara no lugar das moedas e do pó, e as Ruínas, 80 de pó e nenhum cristal.
+
   O cristal continua cinco vezes mais comum que o ovo: o ovo selvagem é comum, solto não deixa cristal, e só vira
   cristais se viver a vida como ativo (1 × (1 + nível ÷ 50) na despedida, mais 2 por marco).
 - **Como o mais forte chega à expedição:** quem viaja é o morador. O ativo vai para a reserva (trocar de bichinho) com os
@@ -1582,6 +1584,31 @@ escolheu a opção recomendada (as salas em vezes). A parte do HP dos chefões d
 - **A economia:** o prêmio do fim, que ninguém levava, volta a sair. Pelas viagens da última semana, umas 10 mil moedas,
   300 de pó e 0,2 cristal por dia somando todas as contas. O pó vai para quem sobe item, onde a #50 diz que falta.
   **Conferir em 15/12.**
+
+## Cada expedição com um foco (29/12/2026, decisão do dono)
+
+A medida da economia de 22 a 28/12 propôs dobrar o cristal do fim da Ilha (de 20% para 40%), porque, por hora, ela pagava menos
+moedas que a Trilha. O dono recusou e deu a regra: "cada expedição tem um foco, tem uma que deveria ser comidas raras aleatória,
+outra cristal e assim por diante, algo que não se consegue fácil farmando mas cristal precisa ser o recurso mais escasso do jogo
+ele é o late game, mantém em 20%". A proposta passou pelo design (a escada: só números, nada novo).
+
+- **A Trilha, a comida rara:** uma certa, de um elemento sorteado, e mais uma no fim, para quem passa o guardião. Os 25% de antes
+  viram a chance de outra, e o remédio continua em 20%. As moedas saíram (600 a 1.000, e 800 a 1.200 com 20 de pó no fim): foram
+  pedido dele em 23/11, quando valiam uns 10% do que a conta que mais joga ganhava. Hoje valem 3%, e a moeda é o que mais se farma.
+- **As Ruínas, o pó:** 90 certos e até 80 no fim (eram 60). O cristal de 5% do fim saiu (veio um na semana inteira): só a Ilha
+  traz cristal, como o texto e a lore dela já diziam.
+- **A Ilha, o cristal:** como estava, 5% no caminho e 20% no fim.
+- **Por que a comida na Trilha, e não nas Ruínas:** lá, a comida entraria no lugar do pó, que é 63% do que uma conta de nível médio
+  consegue. Na Trilha, quem sai é a moeda.
+- **A dose:** a viagem traz de 1,2 rara (quem não passa o guardião) a 2,2 (quem passa com folga); eram 0,4. Pelas viagens da
+  semana, as contas de gente vão de 97 para umas 420 raras (10% do que entra) e deixam de receber 276 mil moedas (4%). Uma rara vale
+  no covil umas 670 moedas e 44 de pó, então o valor fica parecido, trocado pelo que falta a quem sobe o covil. O dobro foi medido e
+  recusado: devolveria ao covil até 29 mil de pó por semana e tiraria venda da quitanda, que levou 1,06 milhão de moedas em comida.
+- **O prêmio certo fica na última sala** (a rara da Trilha, o pó das Ruínas), para todo mundo. Desde 28/12 dá para abandonar a
+  viagem e trazer o que já se viu, menos uma unidade. Largar as Ruínas assim que o pó aparecia rendia 89 de pó por hora, contra 22 a
+  38 na viagem inteira. Agora o melhor abandono rende 14% a mais de pó, nada a mais de rara, e perde a experiência. A regra do
+  abandono não mudou.
+- **As viagens que já saíram** voltam com o que a saída decidiu.
 
 ## A liga diária, sem divisões (23/11/2026, a sugestão #11 da caixa)
 

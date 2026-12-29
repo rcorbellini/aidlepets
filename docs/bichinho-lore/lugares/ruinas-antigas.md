@@ -10,9 +10,9 @@ esquerda do mapa do vale (`PET_MAP.ruinas`, no `petmap.js`).
 
 | O quê | O que já existia |
 |---|---|
-| O nome e o texto | "Ruínas antigas": "Mais longe: mais comida rara e, às vezes, uma cápsula ou o visual que não se vende" |
+| O nome e o texto | "Ruínas antigas": "Mais longe: mais comida rara e, às vezes, uma cápsula ou o visual que não se vende" (desde 29/12/2026: "Mais longe: o pó de forja das pedras e, às vezes, uma comida rara, uma cápsula ou o visual que não se vende") |
 | No mapa | um platô verde-oliva no alto à esquerda, acima da trilha, com quatro colunas brancas, duas delas quebradas |
-| A regra | a do meio: 4 horas (8 salas); traz amora, castanha e mel, a comida rara mais vezes, às vezes a cápsula da máquina do rancho e o visual que não se vende |
+| A regra | a do meio: 4 horas (8 salas); traz amora, castanha e mel, às vezes a comida rara, a cápsula da máquina do rancho e o visual que não se vende; o foco dela é o pó de forja (29/12/2026) |
 | O que se sabia delas | nada além do nome: quem as fez não estava escrito em lugar nenhum |
 | A decisão do dono (20/11/2026) | as ruínas são as tábuas de pedra em forma de carta, entalhadas, ligadas ao lendário (a sugestão da arte, aceita). Desde 22/12/2026 ele leva o emblema do elemento, e não mais a carta |
 
@@ -44,7 +44,8 @@ o que outros viajantes perderam no caminho: uma cápsula da máquina do rancho, 
 | A regra (`pet.py`) | Na lore | No desenho |
 |---|---|---|
 | 4 horas e 8 salas, mais longe que a trilha | o platô, lá no alto | a primeira sala é a escada da encosta; o fundo é o platô com os arcos lá longe |
-| a comida rara vem mais vezes | as frutas do pátio, que crescem sem ninguém colher | o achado no caminho |
+| o foco é o pó de forja, na última sala (29/12/2026) | as pedras em forma de carta, que o tempo mói | o achado no fim do caminho |
+| às vezes, uma comida rara | as frutas do pátio, que crescem sem ninguém colher | o achado no caminho |
 | a cápsula e o visual que não se vende | o que outros viajantes perderam | a cápsula e o chapéu no chão de pedra |
 | o curioso acha mais coisa rara; o acontecimento dele é a cripta | a cripta das cartas mais antigas | ele desce e volta com o "!" |
 | o guloso e o carinhoso: o pátio da figueira | a figueira que engoliu o muro, com os figos e os bichinhos que vêm comer | ele come; ou a Mariposa chega e eles fazem amizade |

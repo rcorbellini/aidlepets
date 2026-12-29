@@ -3450,24 +3450,63 @@ def test_three_residents_travel_at_once_one_per_destination(settings, people, mo
     assert len(pet.travelers(con, boss.id)) == 3
 
 
-def test_the_trail_brings_real_coins_and_the_card_says_so():
-    """A Trilha traz moedas que pesam (23/11/2026, o dono): meio giro da máquina do rancho por viagem, e o cartão conta.
-    O sensível traz menos, como em tudo."""
+def _found(plan: dict, kind: str, end: bool = False) -> int:
+    return sum(f["n"] for f in plan["finds"] if f["kind"] == kind and bool(f.get("end")) == end)
+
+
+def test_each_expedition_has_its_focus_and_the_card_says_so():
+    """Cada expedição tem um foco, algo que não se farma fácil (29/12/2026, o dono): a Trilha, a comida rara; as Ruínas, o pó;
+    a Ilha, o cristal, que só ela traz. Na Trilha, uma rara certa, de um elemento sorteado, e mais uma para quem passa o
+    guardião (metade das vezes para quem passa raspando); o sensível traz menos, como em tudo."""
     calm = dict.fromkeys(pet.PERSONAS, 0.0)
-    coins = [pet.trip_plan(seed, "trilha", calm, 1, 2, None)["coins"] for seed in range(50)]
-    assert min(coins) >= pet.petranch.PRICE // 4 and max(coins) <= pet.petranch.PRICE
-    assert pet.trip_plan(1, "trilha", calm, 1, 1.2, "sensivel")["coins"] < min(coins)
-    assert [g["kind"] for g in pet.trip_gives("trilha") if not g.get("end")].count("moedas") == 1
-    assert not any(g["kind"] == "moedas" and not g.get("end") for k in ("ruinas", "ilha") for g in pet.trip_gives(k))
+
+    def trips(key, hours, why=None, fight=1):
+        return [pet.trip_plan(seed, key, calm, 1, hours, why, fight=fight) for seed in range(400)]
+
+    strong = trips("trilha", 2)
+    assert {_found(p, "rara") for p in strong} == {1, 2} and {_found(p, "rara", end=True) for p in strong} == {1}
+    assert {f["key"] for p in strong for f in p["finds"] if f["kind"] == "rara"} == set(pet.RARE_OF.values())
+    barely = [_found(p, "rara", end=True) for p in trips("trilha", 2, fight=2)]
+    assert .4 < sum(barely) / len(barely) < .6
+    held = trips("trilha", 2, fight=pet.GUARD_MAX)  # quem não passa volta com a do começo
+    assert all(_found(p, "rara") >= 1 and _found(p, "rara", end=True) == 0 for p in held)
+    shy = [_found(p, "rara") for p in trips("trilha", 1.2, "sensivel")]
+    assert min(shy) == 0 and sum(shy) < .8 * sum(_found(p, "rara") for p in held)
+    # a moeda se farma na defesa: no começo é um troco em todas, e a Trilha não a traz no fim. O cristal é só da Ilha
+    assert all(t["coins"][1] < 100 for t in pet.TRIPS.values()) and "coins" not in pet.TRIPS["trilha"]["end"]
+    assert [k for k, t in pet.TRIPS.items() if t.get("crystal") or t["end"].get("crystal")] == ["ilha"]
+    card = {k: [(g["kind"], g["chance"], bool(g.get("end"))) for g in pet.trip_gives(k)] for k in pet.TRIPS}
+    assert [g for g in card["trilha"] if g[0] == "rara"] == [("rara", 1.0, False), ("rara", 1.0, True)]
+    assert not any(g[0] == "moedas" for g in card["trilha"])
+    assert ("po", 1.0, False) in card["ruinas"] and ("cristal", .2, True) in card["ilha"]
+
+
+def test_leaving_an_expedition_early_does_not_farm_its_focus():
+    """O prêmio certo (a rara da Trilha, o pó das Ruínas) fica na última sala (29/12/2026): o abandono traz o que já se viu,
+    menos uma unidade, e mandar de novo a cada achado não pode render bem mais que a viagem inteira."""
+    calm = dict.fromkeys(pet.PERSONAS, 0.0)
+    for key, kind in (("trilha", "rara"), ("ruinas", "po")):
+        for fight in (1, 2, pet.GUARD_MAX):
+            plans = [pet.trip_plan(seed, key, calm, 1, pet.TRIPS[key]["hours"], None, fight=fight) for seed in range(400)]
+            rooms = len(plans[0]["rooms"])
+            whole = sum(_found(p, kind) + _found(p, kind, end=True) for p in plans) / rooms
+            for left in range(1, rooms):  # na hora em que a sala aparece: `left` salas de caminho
+                got = 0.0
+                for p in plans:
+                    seen = [f for f in p["finds"] if f["room"] <= left]
+                    mine = [f for f in seen if f["kind"] == kind]
+                    got += sum(f["n"] for f in mine) - (len(mine) / len(seen) if seen else 0)  # a unidade perdida, na média
+                assert got / left < 1.2 * whole
 
 
 def test_the_guardian_holds_the_resident_and_the_end_prize_waits_after_him():
     """O guardião (23/11/2026, as sugestões #7 e #11 da caixa): nos três destinos, ele segura o morador por tantas salas
     quanto o dano dele pede, e as salas da luta são as dele. O prêmio do começo (a comida, as coisas raras de sempre) cai
-    antes dele, para todo mundo; o do fim (as moedas, o pó, o cristal e o ovo a mais) só depois, para quem passa, e cresce
+    antes dele, para todo mundo; o do fim (as raras, as moedas, o pó, o cristal e o ovo a mais) só depois, para quem passa, e cresce
     com as salas que sobram. Quem não passa a tempo volta só com o do começo. O sensível dá meia-volta nele e não leva o
-    fim."""
+    fim. O prêmio certo do começo (a rara da Trilha, o pó das Ruínas) fica na última sala, para todo mundo (29/12/2026)."""
     calm = dict.fromkeys(pet.PERSONAS, 0.0)
+    focus = {"trilha": "rara", "ruinas": "po"}
     for key, g in pet.TRIP_GUARD.items():
         hours = pet.TRIPS[key]["hours"]
         late = {}
@@ -3478,9 +3517,12 @@ def test_the_guardian_holds_the_resident_and_the_end_prize_waits_after_him():
                 gd, n = plan["guard"], len(plan["rooms"])
                 assert [r["type"] for r in plan["rooms"][gd["room"]:gd["room"] + gd["rooms"]]] == [g["room"]] * gd["rooms"]
                 assert all(f["room"] >= gd["room"] + gd["rooms"] for f in plan["finds"] if f.get("end"))
-                assert all(f["room"] < (gd["room"] if gd["room"] > 1 else gd["room"] + gd["rooms"]) for f in plan["finds"] if not f.get("end"))
+                sure = [f for f in plan["finds"] if not f.get("end") and f["kind"] == focus.get(key) and f["room"] == n - 1]
+                assert sure or key == "ilha"  # o prêmio certo, na última sala, também para quem não passa
+                assert all(f["room"] < (gd["room"] if gd["room"] > 1 else gd["room"] + gd["rooms"]) for f in plan["finds"]
+                           if not f.get("end") and f not in sure)
                 assert gd["passed"] == (gd["room"] + gd["rooms"] < n)
-                total += sum(f["n"] for f in plan["finds"] if f.get("end") and f["kind"] in ("moedas", "po"))
+                total += sum(f["n"] for f in plan["finds"] if f.get("end") and f["kind"] in ("moedas", "po", "rara"))
             late[fight] = total / 300
         passing = [late[f] for f in range(1, pet.GUARD_MAX + 1) if pet.trip_plan(1, key, calm, 1, hours, None, fight=f)["guard"]["passed"]]
         assert passing and passing == sorted(passing, reverse=True) and passing[-1] > 0
@@ -3491,7 +3533,7 @@ def test_the_guardian_holds_the_resident_and_the_end_prize_waits_after_him():
         return sum(f["n"] for f in plan["finds"] if f["kind"] == "po")
 
     assert dust(pet.trip_plan(1, "ruinas", calm, 1, 4, None, fight=pet.GUARD_MAX)) == 90
-    assert dust(pet.trip_plan(1, "ruinas", calm, 1, 4, None, fight=1)) == 150
+    assert dust(pet.trip_plan(1, "ruinas", calm, 1, 4, None, fight=1)) == 170
     assert dust(pet.trip_plan(1, "ruinas", calm, 1, 2.4, "sensivel")) == 54
     # o cristal continua mais comum que o ovo, no começo e no fim
     for key, t in pet.TRIPS.items():
@@ -3631,9 +3673,9 @@ def test_the_trip_plan_lays_out_the_rooms_and_puts_each_find_in_one(monkeypatch)
 def test_the_trail_brings_medicine_and_all_trips_can_bring_rare_food(settings, people, monkeypatch):
     from cardline import petchest
 
-    chances = {"trilha": .25, "ruinas": .45, "ilha": .65}
+    chances = {"trilha": 1.0, "ruinas": .45, "ilha": .65}  # na Trilha, uma é certa (29/12/2026)
     for key, chance in chances.items():
-        gives = {f["kind"]: f["chance"] for f in pet.trip_gives(key)}
+        gives = {f["kind"]: f["chance"] for f in pet.trip_gives(key) if not f.get("end")}
         assert gives["rara"] == chance
         assert gives.get("remedio") == (.20 if key == "trilha" else None)
 
