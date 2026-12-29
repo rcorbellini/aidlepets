@@ -1,6 +1,6 @@
 # Revisão dos cenários
 
-Desde 25/12/2026 os 17 lugares estão no [tom de Eastward](../bichinho-arte.md#cenários-no-tom-de-eastward-25122026). O Bosque foi o
+Desde 25/12/2026 os 17 lugares estão no [nosso tom](../bichinho-arte.md#o-tom-dos-cenários-25122026). O Bosque foi o
 piloto aprovado, e o dono juntou os 17 no mesmo dia (PR #135). A planta de cada lugar foi mantida: os marcos, os contatos e as saídas
 continuam onde estavam, e o que mudou foi a pintura. Como se faz está em [Cenários: da pintura ao jogo](../cenas-modulares.md).
 

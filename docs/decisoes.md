@@ -3572,10 +3572,10 @@ pra quem quiser usar eles no lugar dos seus [...] ou até mesmo pra quando não 
 - **A semente dos sorteios fica no banco** e não aparece em lugar nenhum: o código é público, e a ordem sorteada não pode ser adivinhada.
 - **Fica em aberto:** com todos bem vestidos, só um terço a metade dos confrontos fica disputado. Conferir depois das duas primeiras quintas.
 
-## Os cenários no tom de Eastward (25/12/2026, pedido do dono)
+## O tom dos cenários (25/12/2026, pedido do dono)
 
-O dono pediu referências novas sem olhar para o estilo de então: "já fiz uns 5 refactory e nenhum eu gosto". Gostou de Sea of Stars e de
-Eastward, recusou a primeira rodada desenhada por código ("ficou bem inferior") e escolheu o tom de Eastward. O Bosque foi o piloto.
+O dono pediu referências novas sem olhar para o estilo de então: "já fiz uns 5 refactory e nenhum eu gosto".
+Recusou a primeira rodada desenhada por código ("ficou bem inferior") e escolheu a amostra que virou o Bosque, o piloto.
 
 - **O pedido inteiro:** os 17 lugares, "um a um [...] em draft no próximo pr"; depois "fazer em todos mapa", as bancas da Feira por
   nível com a obra ("precisa retomar") e "uma geral no mapa do jogo".
@@ -3631,8 +3631,7 @@ qualidade que precisamos ela é a peça central do jogo". Espera o aval dele no 
 - **A Rainha não tem braços** (o dono, vendo o primeiro desenho: "Tô achando estranho esses braços musculosos na rainha, não fica melhor
   sem eles? Ela já tem monte de cabeça"). A garra, que é uma das relíquias dela, foi para a ponta da cauda.
 - **O pescoço vira a cabeça aos poucos** (o dono: "tem detalhes no pescoço da cor da cabeça que faz ela não ficar tão deslocada no
-  contexto, algo que vai adaptando a forma inicial a forma da cabeça"). Saiu a gola de ouro. A referência que ele deu foi a Tiamat: ficou
-  a ideia da passagem, e o desenho é só nosso.
+  contexto, algo que vai adaptando a forma inicial a forma da cabeça"). Saiu a gola de ouro.
 - **A pintura e a origem** são as mesmas dos cenários (`docs/cenas/README.md`), e a fábrica continua de fora.
 - **A arte antiga saiu do código:** os corpos por código dos doze, a Rainha, a arca genérica e as funções de queda de cada um, umas três mil
   linhas do `app.js`. O que se aprendeu com ela está na bíblia ("O que ficou para trás nos chefões").

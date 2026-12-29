@@ -520,22 +520,13 @@ mesmo em todos os gráficos:
 - [DisclosureGroup, Apple](https://developer.apple.com/documentation/SwiftUI/DisclosureGroup): um rótulo fixo abre e recolhe o conteúdo do Chat do Bichinho.
 
 
-- Bichos virtuais (lidos em 10/11/2026, em enciclopédias e guias, sem abrir os jogos), para o bichinho: Tamagotchi (os
-  medidores de fome e de alegria em poucos segmentos, o chamado de atenção, a disciplina, e os erros de cuidado que
-  decidem a evolução; [Wikipedia](https://en.wikipedia.org/wiki/Tamagotchi),
-  [Tamagotchi Wiki, Care](https://tamagotchi.fandom.com/wiki/Care)), Monster Rancher (o monstro que nasce de um disco,
-  as seis forças, a lealdade como média do mimo e do medo, o elogio e a bronca depois do treino, a fadiga, e o monstro
-  de pouca lealdade que não obedece na luta; [Legend Cup](https://legendcup.com/),
-  [Monster Rancher Wiki, Stats](https://monster-rancher.fandom.com/wiki/Category:Stats)) e Tamagotchi Connection (a
-  visita, o presente e a amizade entre dois aparelhos;
-  [Wikipedia](https://en.wikipedia.org/wiki/Tamagotchi_Connection)). A rede de neurônios vem das ideias da documentação
+- O bichinho (10/11/2026): os medidores em poucos segmentos, o chamado de atenção, a lealdade como média do mimo e do medo, o monstro de pouca
+  lealdade que não obedece na luta, a visita e o presente. A rede de neurônios vem das ideias da documentação
   do [pestinha](https://github.com/mille-okws/pestinha) (`docs/REDE_NEURAL.md` e `docs/ARQUITETURA.md`: sentidos em
   Poisson com hábito, populações de humor, inibição entre os motores, temperamento e recompensa); só a documentação
-  foi lida, porque o projeto é GPL-3.0. Interpretação nossa: o disco é a pipeline; ele morre, com aviso antes (a primeira versão hibernava, e o dono pediu a
-  morte); a luta
-  acontece sem o outro dono, que nunca perde nada; o monitor da rede mostra grupos e frases, não neurônios soltos; e a
-  cena em pixels com barras de segmentos, sem imitar o aparelho nem os personagens. Na segunda rodada a referência
-  foi a foto que o dono mandou (um relógio com um mundo de pixels visto de cima): ficaram a vista de cima, o relógio e
+  foi lida, porque o projeto é GPL-3.0. Interpretação nossa: ele nasce da pipeline; ele morre, com aviso antes (a primeira versão hibernava, e o dono
+  pediu a morte); a luta acontece sem o outro dono, que nunca perde nada; o monitor da rede mostra grupos e frases, não neurônios soltos. Na segunda
+  rodada, da foto que o dono mandou (um relógio com um mundo de pixels visto de cima), ficaram a vista de cima, o relógio e
   as moedas por cima da cena e os botões redondos.
 - Editores com linha do tempo em camadas (lidos em 02/11/2026, em guias, sem abrir os apps), para a proposta do editor de
   vídeo (artifact "Editor de vídeo do cardline", ainda não aprovada): CapCut (dividir no cursor, as pontas que cortam,
@@ -828,7 +819,7 @@ alvo do grupo enquanto o comando vale. O Ferreiro usa o chifre da família ao la
   nada fica por cima da cena: ela fica na coluna da esquerda, e o resto vai para o cartão do lado, em cima dos cuidados.
   Os outros lugares seguem na faixa larga até virarem em pé, um de cada vez. A regra visual está na bíblia
   (`docs/bichinho-arte.md`, seções 4 e 7).
-- **Os lugares pintados** (25/12/2026, no tom de Eastward). O canvas mantém o espaço da luta e os controles do Bichinho. A pintura usa
+- **Os lugares pintados** (25/12/2026, no nosso tom). O canvas mantém o espaço da luta e os controles do Bichinho. A pintura usa
   376 × 600 pixels para 188 × 300 unidades, com o centro livre. As copas ficam translúcidas na frente dos personagens. Na Praia, a
   arrebentação ocupa o alto, com dois contatos no raso. A mancha com as cores do lugar cobre a carga. Reduzir movimento congela a água, o vento e a
   maré no primeiro quadro. Veja [a importação](cenas-modulares.md).
@@ -869,7 +860,7 @@ alvo do grupo enquanto o comando vale. O Ferreiro usa o chifre da família ao la
 As regras da arte (as medidas, as paletas, a luz, a animação, os efeitos e o checklist) ficam em `docs/bichinho-arte.md`;
 aqui fica a história de cada tela.
 
-- **O pedido do dono:** "um Tamagotchi multiplayer estilo 8bit, com uma pegada monster rancher e interações com as
+- **O pedido do dono:** um bichinho virtual com outras pessoas, em pixels, com "interações com as
   pipeline colocando um pouco de rede neural". Virou a aba **Bichinho** do Início (`#/inicio/bichinho`): o mascote da
   conta, que nasce de uma pipeline. Os nomes e os bichos são do cardline: nada na página cita ou imita os jogos de onde
   veio a ideia.
@@ -1304,7 +1295,7 @@ aqui fica a história de cada tela.
 - **A raridade com cara própria** (16/11/2026, o dono: "identidade visual dos itens épicos e dos pets épicos precisa
   ser diferente, pra dar de fato a sensação de ter algo único; o fundo dos itens na listagem pode ter cor de acordo com
   a raridade, assim como dos pets"). A regra de antes ("a raridade é uma palavra, sem cor") caiu: a escada de cores é a
-  de sempre dos jogos desde o Diablo (verde, azul, roxo, dourado), que as pessoas já sabem ler, e as cores são tokens
+  de sempre dos jogos (verde, azul, roxo, dourado), que as pessoas já sabem ler, e as cores são tokens
   (`--rar-incomum` … `--rar-lendario`, mais escuras no claro). A linha de uma lista ganha `.prar .prar-<raridade>` (o
   `.rar` já era a raridade das cartas: não reaproveitar): o comum fica como era; do incomum em diante, o fundo em degradê
   e a barra na cor à esquerda (no caderno, desde 23/12/2026, a carta com a janela na cor: veja "A raridade é a carta cheia"); o **épico** ganha a borda acesa, o brilho em volta e um reflexo que passa de tempos em

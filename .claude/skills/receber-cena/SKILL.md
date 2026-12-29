@@ -7,7 +7,7 @@ description: Use ao pintar, importar, atualizar, animar ou validar cenários do 
 
 Nos cenários a Asset Factory não entra. O dono (25/12/2026): "A fábrica é inútil não olhe pra ela".
 
-1. Leia [Cenários: da pintura ao jogo](../../../docs/cenas-modulares.md), o tom de Eastward no começo da [bíblia](../../../docs/bichinho-arte.md) e a lore do lugar em `docs/bichinho-lore/lugares/`. A planta manda: cada marco, contato e saída fica onde está.
+1. Leia [Cenários: da pintura ao jogo](../../../docs/cenas-modulares.md), o tom dos cenários no começo da [bíblia](../../../docs/bichinho-arte.md) e a lore do lugar em `docs/bichinho-lore/lugares/`. A planta manda: cada marco, contato e saída fica onde está.
 2. Mostre ao dono a base de 376 × 600 sem interface, vazia e com os quatro bichinhos adultos (`scripts/qa_identidade.py PASTA --base pintura.png`), antes de recortar. Decisão de gosto é dele, com o antes e o depois.
 3. Escreva as camadas e a receita em `docs/cenas/<lugar>/`. O lugar mantém os objetos, os contatos, as rotas dos monstrinhos e os nascimentos: ele nunca vira só uma imagem de fundo. Registre a origem da pintura em `docs/cenas/README.md`.
 4. Monte e importe:

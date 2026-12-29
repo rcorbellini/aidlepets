@@ -2,7 +2,7 @@
 
 Os 17 lugares seguem o mesmo caminho desde 25/12/2026. Um lugar **não é uma imagem de fundo**: é uma pintura repartida em
 peças que têm frente e fundo, que se mexem e que o bichinho usa, mais as camadas que ninguém vê e que dizem onde ele anda, onde
-aparece e de onde vêm os monstrinhos. O visual segue o [tom de Eastward](bichinho-arte.md#cenários-no-tom-de-eastward-25122026).
+aparece e de onde vêm os monstrinhos. O visual segue o [nosso tom](bichinho-arte.md#o-tom-dos-cenários-25122026).
 A conferência no jogo está em [Como testar um lugar vivo](cenarios-producao.md), e o antes e o depois de cada um, na
 [revisão dos cenários](revisao-cenarios/README.md).
 
@@ -136,7 +136,7 @@ A pintura é feita fora do repositório e entra pronta. A origem de cada uma, co
 
 1. **A planta manda.** Comece da captura do lugar de hoje, sem interface. Cada marco, contato e saída continua onde está. O que
    muda é a pintura. Assim as interações sobrevivem.
-2. **Duas referências:** a planta e a pintura aprovada do Bosque, que dá o traço. Captura de outro jogo serve para estudar e
+2. **Duas referências:** a planta e a pintura aprovada do Bosque, que dá o traço. Captura de outro jogo
    nunca entra no gerador.
 3. **Reduza para 376 × 600** pela cor do meio de cada célula, com até 240 cores. Não desenhe em 188 × 300 para ampliar.
 4. **Mostre ao dono a base vazia e com os quatro bichinhos adultos** antes de recortar
