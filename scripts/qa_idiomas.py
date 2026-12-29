@@ -322,6 +322,140 @@ def check_mind(page, url, root, tag, profile, example):
         page.unroute(route)
 
 
+def talents_example(profile, draft=False):
+    # Ficha de nível alto com os quatro atributos de Foco, as duas pedras e as seis escolhas únicas.
+    from cardline import pet, petarms, petgear, petpower, pettalents
+
+    state = pet._fresh(dict.fromkeys(pet.STATS, 60), 1_800_000_000, 1)
+    tree = pettalents.new_tree()
+    state.update(xp=pet.xp_for(557), talent_tree=tree, talents=[], paths={})
+    for key in ("foco", "raiz_funda", "canalizar", "vastidao", "eco_arcano", "selo_arcano", "transbordo"):
+        state["talents"].extend([key] * 5)
+        tree["gates"][key] = dict.fromkeys(pettalents.GATES, "inteligencia")
+        if draft:
+            break
+    if not draft:
+        state["talents"].extend(["lancador", "sobrecarga"] + ["firme"] * 2 + ["casca"] * 4)
+        tree["gates"].update(firme={"1": "forca"}, casca={"1": "vida", "2": "vida"})
+        tree["variants"]["vastidao"] = "area"
+        state["paths"] = {str(n): next(iter(g["options"])) for n, g in petpower.PATHS.items()}
+    talents = pet._talents_view(state, "folha")
+    p = profile["pet"]
+    talents["respec"] = p["talents"]["respec"] | {"have": 1}
+    state["element2"] = "brasa"
+    flip = {"on": False, "lead": "Folha", "second": "Brasa", "have": 1, "level": 100,
+            "next": {"element": "brasa", "label": "Brasa", "power": petpower.power("brasa")}}
+    power = petpower.power("folha") | {"partners": petpower.partners("folha"),
+                                       "done": {"brasa+folha": 2},
+                                       "spice": pet._spice_view({"element": "folha"}, state)}
+    pet_view = p | {"talents": talents, "element": "folha", "power": power, "avesso": flip, "level": p["level"] | {"n": 557}}
+    if draft:
+        pet_view["memory"] = {"from": "Foco", "options": [
+            {"key": k, "label": petpower.TALENTS[k]["label"], "text": petpower.TALENTS[k]["text"]} for k in ("duplo", "aguia")]}
+    else:
+        weapon = petarms.roll("avetrovao", 1) | {"id": 3, "pet_id": p["id"], "source": "chefe", "refine": 2}
+        pet_view["gear"] = [petgear.describe(weapon)]
+    numbers = {t["key"]: {"now": {}, "next": {}} for b in talents["tree"]["branches"] for t in b["talents"]}
+    numbers["foco"]["now"]["power"] = [99997, 76865]
+    return profile | {"pet": pet_view}, {"pet": p["id"], "base": {}, "talents": numbers}
+
+
+def check_talents(page, url, root, tag, profile):
+    # Reproduz a árvore avançada e uma segunda, com pontos por gastar e a primeira escolha em aberto.
+    active, values = talents_example(profile)
+    page.route("**/api/pet", lambda route: route.fulfill(json=active))
+    page.route("**/api/pet/talentos/valor", lambda route: route.fulfill(json=values))
+    page.goto(url + "/@dono#/inicio/bichinho?aba=talentos")
+    page.locator('[data-pettab="ficha"]:visible').first.click()
+    page.locator('[data-petsub="talentos"]:visible').first.click()
+    tree = page.locator(".pettalentpane:visible").first
+    detail = tree.locator("#pet-talent-detail")
+    tree.locator("#pet-talent-branch-arcano").click()
+    tree.locator("#pet-talent-card-foco").click()
+    expect(detail).to_contain_text("Arcano · 9 de 9")
+    expect(detail).to_contain_text("o poder sai 2 golpes antes")
+    expect(detail).to_contain_text("99.997")
+    page.locator("#app .language").click()
+    for text in ("Focus", "Arcane · 9 of 9", "at ranks II and IV", "powers charge 2 strikes sooner and hit 10% harder",
+                 "without", "with", "Power", "99,997", "76,865", "Each completed talent unlocks a one-time choice"):
+        expect(detail).to_contain_text(text)
+    expect(tree.locator(".ptal-branch")).to_have_text([re.compile(k) for k in ("Striker", "Tank", "Arcane", "Support")])
+    # Engloba também descrições de botões e textos recolhidos que não aparecem na captura.
+    for branch in active["pet"]["talents"]["tree"]["branches"]:
+        for talent in branch["talents"]:
+            node = tree.locator("#pet-talent-card-" + talent["key"])
+            assert talent["text"] not in node.get_attribute("title"), talent["key"]
+    expect(tree.locator(".ptal-ability")).to_contain_text("Arcane skill")
+    expect(tree.locator(".ptal-trail")).to_have_attribute("aria-label", "Talent path")
+    detail.evaluate("el => el.scrollIntoView({block:'center'})")
+    check(page, root, "talentos-en-" + tag)
+    for branch, card, name in (("golpe", "aguia", "Eagle Eye"), ("tanque", "gelo", "Icy Skin"),
+                               ("suporte", "socorro", "Healing Strike"), ("arcano", "lancador", "Caster")):
+        tree.locator("#pet-talent-branch-" + branch).click()
+        node = tree.locator("#pet-talent-card-" + card)
+        expect(node).to_have_attribute("aria-label", re.compile(name))
+        node.click()
+        expect(detail.locator("h4")).to_have_text(name)
+    expect(detail).to_contain_text("Keystone active")
+    tree.locator("#pet-ability-meteoro").click()
+    expect(tree.locator(".ptal-ability")).to_contain_text("Use Meteor")
+    history = tree.locator('[data-pet-fold="escolhas-unicas"]')
+    history.locator("summary").click()
+    expect(history).to_contain_text("Other options")
+    expect(history.locator("li")).to_have_count(6)
+    tree.locator('[data-pet-fold="regras-talentos"] summary').click()
+    expect(tree).to_contain_text("All four branches share the same points")
+    tree.locator("[data-pet-respec]").click()
+    dialog = page.locator("dialog.ask")
+    expect(dialog).to_contain_text("Reset Corrente’s talent tree")
+    dialog.locator('[data-ask=""]').click()
+    power = page.locator('[data-petcol="ficha"] .petpane:visible').filter(has_text="Matching elements double the effect")
+    expect(power).to_contain_text("Leaf Resonance")
+    expect(power).to_contain_text("2 times")
+    expect(power).to_contain_text("Reversal elixir")
+    page.locator("#app .language").click()
+    expect(detail.locator("h4")).to_have_text("Lançador")
+    expect(history).to_have_attribute("open", "")
+    expect(tree).to_contain_text("Usar Meteoro")
+    check(page, root, "talentos-pt-" + tag)
+    active, values = talents_example(profile, draft=True)
+    page.reload()
+    page.locator('[data-petsub="talentos"]:visible').first.click()
+    page.locator("#app .language").click()
+    memory = page.locator("#pet-tip .petmemory")
+    expect(memory).to_contain_text("A memory of Foco")
+    expect(memory).to_contain_text("One in five strikes hits twice")
+    memory.locator("[data-pet-memory]").first.click()
+    expect(dialog).to_contain_text("Should Corrente remember Double Strike?")
+    dialog.locator('[data-ask=""]').click()
+    tree.locator("[data-pet-path]").first.click()
+    expect(dialog).to_contain_text("for Corrente?")
+    dialog.locator('[data-ask=""]').click()
+    tree.locator("#pet-talent-branch-golpe").click()
+    tree.locator("#pet-talent-card-firme").click()
+    for _ in range(2):
+        detail.locator("#ptal-go").click()
+    expect(detail).to_contain_text("Choose an attribute")
+    detail.locator("#ptal-opt-0").click()
+    page.locator("#app .language").click()
+    expect(tree).to_contain_text("Confirmar 3 pontos")
+    page.locator("#app .language").click()
+    tree.locator("[data-pet-talent-ok]:visible").last.click()
+    expect(dialog).to_contain_text("Spend 3 points on talents?")
+    expect(dialog).to_contain_text("Heavy Strike · Rank I, Rank II, +3 Strength")
+    check(page, root, "talentos-confirmar-en-" + tag)
+    dialog.locator('[data-ask=""]').click()
+    tree.locator("#pet-talent-branch-arcano").click()
+    tree.locator("#pet-talent-card-vastidao").click()
+    for step in ("go", "go", "opt-0", "go", "opt-0", "go"):
+        detail.locator("#ptal-" + step).click()
+    expect(detail).to_contain_text("Choose a rank V variant")
+    expect(detail).to_contain_text("Focused Power")
+    page.unroute("**/api/pet")
+    page.unroute("**/api/pet/talentos/valor")
+    page.locator("#app .language").click()
+
+
 def run(root, port):
     url = f"http://127.0.0.1:{port}"
     tokens = json.loads((root / "tokens.json").read_text())
@@ -510,6 +644,7 @@ def run(root, port):
                 check(page, root, "album-pt-" + tag)
                 check_defense(page, url, root, tag, example)
                 check_mind(page, url, root, tag, example[0], mind)
+                check_talents(page, url, root, tag, example[0])
                 context.add_cookies([{"name": "cardline_sessao", "value": tokens["friend"], "url": url}])
                 page.goto(url + "/@dono")
                 expect(page.locator("#viewbanner")).to_be_visible()
