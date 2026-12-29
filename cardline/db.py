@@ -10,7 +10,7 @@ from pathlib import Path
 
 from . import dbhealth
 
-SCHEMA_VERSION = 106
+SCHEMA_VERSION = 107
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS sets (
@@ -1053,19 +1053,32 @@ def _respec_potions(con: sqlite3.Connection) -> None:
 
 
 def _eagle_potion(con: sqlite3.Connection) -> None:
-    """O Olho de águia mudou (29/12/2026: alcança bem mais longe, e cobra nos passos e na vida), e quem já o tinha não escolheu isso. A
-    conta com algum bichinho fora do salão com o talento ganha um Elixir do esquecimento (o dono: "Sim"), e o diário de cada um deles conta
-    o que mudou. O `ref` do diário é a trava: rodar de novo não dá outro elixir."""
+    """O Olho de águia mudou (29/12/2026: alcança bem mais longe, e cobra nos passos e na vida), e quem já o tinha não escolheu isso
+    (o dono: "Sim")."""
+    _talent_potion(con, "aguia", "aguia:2026-12-29",
+                   "O Olho de águia mudou: o golpe e o poder alcançam bem mais longe, e ele anda mais devagar e tem um pouco menos de vida. "
+                   "Um Elixir do esquecimento entrou na sua conta, para refazer a árvore se você quiser.")
+
+
+def _close_combat_potion(con: sqlite3.Connection) -> None:
+    """O Corpo a corpo não dava o passo na defesa (29/12/2026): quem investiu nele pagou o alcance sem levar a velocidade. O dono:
+    "Quero uma free troca pra quem investiu nela"."""
+    _talent_potion(con, "corpo_a_corpo", "corpo_a_corpo:2026-12-29",
+                   "O Corpo a corpo não deixava ele mais rápido na defesa, e isso foi consertado. Um Elixir do esquecimento entrou na sua "
+                   "conta: se quiser trocar o talento, a troca é por nossa conta.")
+
+
+def _talent_potion(con: sqlite3.Connection, talent: str, ref: str, text: str) -> None:
+    """A conta com algum bichinho fora do salão com o talento ganha um Elixir do esquecimento, e o diário de cada um deles diz o
+    porquê. O `ref` do diário é a trava: rodar de novo não dá outro elixir."""
     if not {"pets", "pet_mats", "pet_events"} <= {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}:
         return
-    text = ("O Olho de águia mudou: o golpe e o poder alcançam bem mais longe, e ele anda mais devagar e tem um pouco menos de vida. Um Elixir do "
-            "esquecimento entrou na sua conta, para refazer a árvore se você quiser.")
     owed = set()
     for pet_id, user_id, raw in con.execute("SELECT id, user_id, state FROM pets WHERE retired_at IS NULL ORDER BY id").fetchall():
-        if user_id is None or "aguia" not in (json.loads(raw or "{}").get("talents") or ()):
+        if user_id is None or talent not in (json.loads(raw or "{}").get("talents") or ()):
             continue
-        new = con.execute("INSERT OR IGNORE INTO pet_events(pet_id, user_id, at, kind, ref, text, link) VALUES (?, ?, ?, 'talent', 'aguia:2026-12-29', ?, ?)",
-                          (pet_id, user_id, now(), text, "#/inicio/bichinho?aba=talentos"))
+        new = con.execute("INSERT OR IGNORE INTO pet_events(pet_id, user_id, at, kind, ref, text, link) VALUES (?, ?, ?, 'talent', ?, ?, ?)",
+                          (pet_id, user_id, now(), ref, text, "#/inicio/bichinho?aba=talentos"))
         if new.rowcount > 0:
             owed.add(user_id)
     for user_id in sorted(owed):
@@ -1256,6 +1269,7 @@ MIGRATIONS = {
     104: lambda con: None,  # o link de consulta (view_links nasce pelo SCHEMA)
     105: lambda con: _add_column(con, "users", "last_pet_action", "REAL"),
     106: _eagle_potion,  # o Olho de águia mudou: um Elixir do esquecimento na conta de quem já o tinha
+    107: _close_combat_potion,  # o Corpo a corpo sem o passo na defesa: um elixir para quem investiu nele
 }
 OWNED = ("runs", "collection", "sealed", "jobs", "lists", "storages")  # tabelas com dono (user_id)
 

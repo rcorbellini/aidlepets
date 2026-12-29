@@ -2,11 +2,12 @@
 
 Um alcança mais longe e anda mais devagar; o outro anda mais depressa e alcança menos. Aqui se confere o que cada um faz na ficha e
 na luta, e que a página diz os dois lados. O equilíbrio é da régua (`scripts/bichinho_distancia.py`, docs/bichinho-sugestoes/perto-e-longe.md)."""
+import json
 import math
 
 import pytest
 
-from cardline import pet, petarena, petdefense, petpower, petreunion, petskills, pettalents
+from cardline import auth, db, pet, petarena, petdefense, petpower, petreunion, petskills, pettalents
 from test_pet import T0, WELL
 
 ROW = {"id": 1, "user_id": 1, "name": "A", "element": "folha", "seed": 7}
@@ -50,7 +51,7 @@ def test_the_eagle_eye_reaches_much_farther_and_pays_with_steps_and_health():
         w = wide[field]
         assert w["reach"] > f["reach"] * 1.4 and f["reach"] < one[field]["reach"] < w["reach"]  # a diferença se vê, e cada grau rende
         assert health(w) < health(f)
-        if "speed" in f:  # na defesa cada um fica no posto dele: lá não há passo para pagar
+        if "speed" in f:
             assert w["speed"] < f["speed"]
 
 
@@ -62,6 +63,22 @@ def test_the_close_combat_walks_faster_and_reaches_less():
         assert health(n) == health(f)  # o preço dele é só o alcance
         if "speed" in f:
             assert n["speed"] > one[field]["speed"] > f["speed"]
+
+
+def test_the_pair_changes_the_pace_of_the_hunt_in_the_defense():
+    """O dono, 29/12/2026: "meu bicho não anda mais rápido [...] durante a defesa". A caça tem o passo próprio, e o talento ficava de fora."""
+    plain, near, far = (petdefense.fighter(ROW, state(key), [], T0, True, "praca") for key in (None, "corpo_a_corpo", "aguia"))
+    stride = lambda f: petdefense._hunt_step(f)[0]  # noqa: E731
+    assert stride(near) > stride(plain) * 1.2 and stride(far) < stride(plain) * .8
+    assert "steps" not in plain  # quem não tem nenhum dos dois segue com a mesma ficha e a mesma rodada
+    assert petdefense.room_signature("praca", [near]) != petdefense.room_signature("praca", [near | {"steps": 1.0}])
+
+    def walked(f) -> float:  # o caminho que ele faz numa rodada gravada, por segundo andado
+        path = petdefense.simulate("praca", 20, [f], record=True, seed="passo")["hunter_paths"][0]
+        moved = [(math.dist(a[1:3], b[1:3]), b[0] - a[0]) for a, b in zip(path, path[1:]) if a[1:3] != b[1:3]]
+        return max(d / s for d, s in moved if s > 0)
+
+    assert walked(near) > walked(plain) > walked(far)
 
 
 def test_in_the_arena_the_pair_changes_where_the_pet_chooses_to_fight():
@@ -84,3 +101,28 @@ def test_the_page_tells_both_sides_of_each_one():
 def test_each_one_lives_in_its_own_branch():
     assert petpower.TALENTS["aguia"]["build"] == "golpe" and petpower.TALENTS["corpo_a_corpo"]["build"] == "tanque"
     assert "corpo_a_corpo" in petskills.ORDER["tanque"] and "aguia" in petskills.ORDER["golpe"]
+
+
+def test_who_invested_in_close_combat_gets_one_free_respec(tmp_path):
+    """O dono, 29/12/2026: "Quero uma free troca pra quem investiu nela"."""
+    path = tmp_path / "data" / "cardline.db"
+    con = db.connect(path)
+    invested = auth.upsert_user(con, "a@teste.dev", "Ana").id
+    other = auth.upsert_user(con, "b@teste.dev", "Bia").id
+    for user, talents, retired in ((invested, ["corpo_a_corpo"], None), (invested, ["corpo_a_corpo"], None),
+                                   (other, ["casca"], None), (other, ["corpo_a_corpo"], "2026-12-29")):
+        con.execute("INSERT INTO pets(user_id, name, element, seed, born_at, retired_at, state, updated_at)"
+                    " VALUES (?, 'A', 'folha', 1, '2026-12-29', ?, ?, '2026-12-29')", (user, retired, json.dumps({"talents": talents})))
+    con.execute("PRAGMA user_version = 106")
+    con.commit()
+    con.close()
+
+    def potions(con):
+        return dict(con.execute("SELECT user_id, n FROM pet_mats WHERE key = 'esquecimento'").fetchall())
+
+    con = db.connect(path)
+    assert potions(con) == {invested: 1}  # um por conta; o talento de quem está no salão não conta
+    con.execute("PRAGMA user_version = 106")
+    con.commit()
+    con.close()
+    assert potions(db.connect(path)) == {invested: 1}  # rodar de novo não dá outro
