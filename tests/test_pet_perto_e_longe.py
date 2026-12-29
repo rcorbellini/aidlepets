@@ -2,11 +2,12 @@
 
 Um alcança mais longe e anda mais devagar; o outro anda mais depressa e alcança menos. Aqui se confere o que cada um faz na ficha e
 na luta, e que a página diz os dois lados. O equilíbrio é da régua (`scripts/bichinho_distancia.py`, docs/bichinho-sugestoes/perto-e-longe.md)."""
+import json
 import math
 
 import pytest
 
-from cardline import pet, petarena, petdefense, petpower, petreunion, petskills, pettalents
+from cardline import auth, db, pet, petarena, petdefense, petpower, petreunion, petskills, pettalents
 from test_pet import T0, WELL
 
 ROW = {"id": 1, "user_id": 1, "name": "A", "element": "folha", "seed": 7}
@@ -100,3 +101,28 @@ def test_the_page_tells_both_sides_of_each_one():
 def test_each_one_lives_in_its_own_branch():
     assert petpower.TALENTS["aguia"]["build"] == "golpe" and petpower.TALENTS["corpo_a_corpo"]["build"] == "tanque"
     assert "corpo_a_corpo" in petskills.ORDER["tanque"] and "aguia" in petskills.ORDER["golpe"]
+
+
+def test_who_invested_in_close_combat_gets_one_free_respec(tmp_path):
+    """O dono, 29/12/2026: "Quero uma free troca pra quem investiu nela"."""
+    path = tmp_path / "data" / "cardline.db"
+    con = db.connect(path)
+    invested = auth.upsert_user(con, "a@teste.dev", "Ana").id
+    other = auth.upsert_user(con, "b@teste.dev", "Bia").id
+    for user, talents, retired in ((invested, ["corpo_a_corpo"], None), (invested, ["corpo_a_corpo"], None),
+                                   (other, ["casca"], None), (other, ["corpo_a_corpo"], "2026-12-29")):
+        con.execute("INSERT INTO pets(user_id, name, element, seed, born_at, retired_at, state, updated_at)"
+                    " VALUES (?, 'A', 'folha', 1, '2026-12-29', ?, ?, '2026-12-29')", (user, retired, json.dumps({"talents": talents})))
+    con.execute("PRAGMA user_version = 106")
+    con.commit()
+    con.close()
+
+    def potions(con):
+        return dict(con.execute("SELECT user_id, n FROM pet_mats WHERE key = 'esquecimento'").fetchall())
+
+    con = db.connect(path)
+    assert potions(con) == {invested: 1}  # um por conta; o talento de quem está no salão não conta
+    con.execute("PRAGMA user_version = 106")
+    con.commit()
+    con.close()
+    assert potions(db.connect(path)) == {invested: 1}  # rodar de novo não dá outro
