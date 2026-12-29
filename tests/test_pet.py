@@ -5146,6 +5146,17 @@ def test_the_lair_summoner_gets_half_the_prize_fixed_and_half_by_the_damage_shar
     assert some["cut"] == .7 and some["mats"]["po"] == petlair.prize(1, petlair.REPEAT_PART, False, cut=.7)["po"]
 
 
+def test_the_lair_helper_gets_less_dust_than_who_paid_the_food_for_the_same_damage():
+    """A ajuda no covil (29/12/2026, o ok do dono): no grau novo, com a mesma parte do dano, quem ajudou leva menos pó que quem
+    chamou e gastou a comida, em qualquer grau. A ajuda contra a Rainha, que não come comida de ninguém, segue o dobro."""
+    from cardline import petlair
+    for tier in (46, 146, 378, 541):
+        for share in (0, .25, .5):
+            caller = round(petlair.po(tier) * petlair.NEW_PART * petlair.cut(share))
+            assert 0 < petlair.help_po(tier, share) < caller
+        assert petlair.help_po(tier, .5, petlair.QUEEN_HELP_PO) == pytest.approx(2 * petlair.help_po(tier, .5), abs=1)
+
+
 def test_the_lair_jump_with_no_damage_pays_half_of_each_tier(settings, people, monkeypatch):
     """O salto sem bater (o caso do Devorador 141): cada grau do caminho paga a metade fixa, não o prêmio cheio."""
     import json

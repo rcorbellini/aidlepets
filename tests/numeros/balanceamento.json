@@ -3796,8 +3796,8 @@
  "petlair.FRAG_CALLS": 3,
  "petlair.GEAR_PERCENT": 90,
  "petlair.HELP_PO": [
-  0.1,
-  0.4
+  0.05,
+  0.2
  ],
  "petlair.JUMP": 10,
  "petlair.JUMPS": [
@@ -3823,6 +3823,10 @@
   "vulcao": 35.5
  },
  "petlair.QUEEN_HELP": 150,
+ "petlair.QUEEN_HELP_PO": [
+  0.1,
+  0.4
+ ],
  "petlair.QUEEN_HELP_RELIC": 0.05,
  "petlair.QUEEN_LEVEL": 3270,
  "petlair.QUEEN_MID": 2800000.0,
