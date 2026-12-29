@@ -380,8 +380,9 @@ como falha. Com **Sozinho** ligado, ele treina sem o mini jogo e a nota sai do f
 
 ### O treinador
 Na ficha, o treinador mede uma rodada de 30 segundos de **ataque** (o dano por segundo, os críticos, o dano médio de cada
-golpe e de cada poder, de quantos em quantos segundos o poder sai e, separado, o dano da habilidade do talento) ou de **defesa** (o que ele leva, esquiva e segura),
+golpe e de cada poder, de quantos em quantos segundos o poder sai e, em barras separadas, o dano da habilidade do talento e o da arma) ou de **defesa** (o que ele leva, esquiva e segura),
 sem gastar nada. O treinador nunca cai: a rodada vai sempre até o fim, e o dano por segundo é o que se sustenta.
+A barra da arma mostra quantas vezes ela saiu. O veneno da Agulha conta na barra da arma. A queima e a sangria ficam em Efeito.
 A habilidade pode não sair numa rodada: é ele quem escolhe a hora. Na defesa ele não bate, e só a habilidade do tanque sai: a
 rodada mostra quantas vezes ela saiu, quanto segurou e quanto dano ela deu.
 Use antes e depois de trocar um item ou um talento: o número de "poder do equipamento" sozinho não diz se a luta melhorou.

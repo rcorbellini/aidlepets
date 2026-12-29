@@ -379,6 +379,7 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
     skills: list[list] = []  # as habilidades (`petskills`, desligado no jogo): [tempo, quem, a habilidade, quantos pegou] (a Carapaça
     # que estoura leva também o quanto segurou)
     meteors: list[list] = []  # o Meteoro chamado: [quando cai, quem, x, y]
+    venom_log: list[list] = []  # só no treinador: quanto do efeito acumulado veio da Agulha em cada marca de tempo
     held_log: list[list] = []  # só no treino de defesa: [tempo, quem, o que a habilidade segurou, se o golpe parou inteiro nela]
     open_modes: dict[int, list] = {}  # o modo aberto de cada um (a linha dele em `skills`): ganha a hora em que acabou, para o desenho
     t, decision = 0.0, 0
@@ -1471,10 +1472,15 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
                                              "brasa" if effect == "burn" else fighters[f["st"]["venom"][2]]["element"] if effect == "venom" else None)
                               for effect in ("burn", "bleed", "venom") if on(f, effect))
                 f["hp"] = max(0.0, f["hp"] - dmg)
+                if f.get("endless") and on(f, "venom"):
+                    # No treino o alvo é só o professor, sem aliados ou proteção de suporte.
+                    f["poisoned"] = f.get("poisoned", 0.0) + dmg * on(f, "venom") / burn
                 f["burned"] = f.get("burned", 0.0) + dmg
             if f.get("burned") and (f["hp"] <= 0 or round(t / DT) % 5 == 0):
                 src = (f["st"].get("burn") if on(f, "burn") else None) or (f["st"].get("bleed") if on(f, "bleed") or not f["st"].get("venom") else f["st"]["venom"]) or [0, 0, -1]
                 shots.append([round(t, 1), src[2], i, round(f["burned"], 1), 4])
+                if poison := f.pop("poisoned", 0.0):
+                    venom_log.append([round(t, 1), round(poison, 1)])
                 f["burned"] = 0.0
             if f["regen"] and f["hp"] > 0:  # o Vigor, o Colosso: as feridas fecham devagar
                 heal(i, f["hp_max"] * f["regen"] * DT)
@@ -1648,6 +1654,7 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
     replay = {"time": round(t, 1), "field": list(FIELD), "tracks": [f["keys"] for f in fighters], "stances": stance_log, "shots": shots,
               "powers": powers, "combos": combos, "fx": marks, "downs": downs, "ups": ups, "breaks": breaks, "close": limit if last else None,
               "joins": joins, "leaves": leaves, "charge": charge_tracks, **({"skills": skills} if skills else {}), **({"arms": arms} if arms else {}),
+              **({"venom": venom_log} if venom_log else {}),
               **({"held": held_log} if held_log else {}),
               "hp": [round(f["hp"]) for f in fighters], "hp_max": [f["hp_max"] for f in fighters]}
     if support.active:
@@ -1850,8 +1857,15 @@ def tally(replay: dict, mode: str, upto: float) -> dict:
            "guardados": sum(s[4] == 8 for s in dealt), "maior": round(max((s[3] for s in dealt if s[4] in HIT_KINDS + POWER_KINDS), default=0)),
            "poderes": sum(p[1] == by and p[0] <= upto for p in replay["powers"]),
            "efeitos": sum(m[3] == to and m[0] <= upto and m[2] not in ("push", "disrupt") for m in replay["fx"])}
+    direct = 0
     if mode == "ataque":  # a habilidade do talento: o dano dela já está no golpe e no arcano, e aqui sai separado
-        skill = [s for s in dealt if len(s) > 5 and s[4] in HIT_KINDS + POWER_KINDS]
+        signed = [s for s in dealt if len(s) > 5 and s[4] in HIT_KINDS + POWER_KINDS]
+        skill = [s for s in signed if s[5] not in petarms.ARMS]
+        direct = round(sum(s[3] for s in signed if s[5] in petarms.ARMS))
+        venom = round(sum(d for at, d in replay.get("venom", []) if at <= upto))
+        # A queda do raio (duração zero) é o acerto do disparo anterior.
+        out.update(arma=direct + venom, arma_efeito=venom,
+                   arma_usos=sum(a[1] == by and a[0] <= upto and a[6] > 0 for a in replay.get("arms", [])))
         out.update(habilidade=round(sum(s[3] for s in skill)), habilidade_golpe=round(sum(s[3] for s in skill if s[4] in HIT_KINDS)),
                    habilidade_usos=skill_uses(replay, by, upto))
     else:  # a do tanque: o que ela segurou (a casca, a guarda) e o que devolveu ou bateu; o golpe que a casca segurou inteiro também acertou
@@ -1862,7 +1876,7 @@ def tally(replay: dict, mode: str, upto: float) -> dict:
                    habilidade_dano=round(sum(s[3] for s in shots if s[1] == to and s[2] == by and len(s) > 5)))
     out["ritmo"] = round(out["golpes"] / t, 2)
     out["por_golpe"] = round(out["golpe"] / out["acertos"]) if out["acertos"] else None  # o dano médio de cada golpe que acertou
-    out["por_poder"] = round(out["arcano"] / out["poderes"]) if out["poderes"] else None  # e de cada poder (os alvos somados)
+    out["por_poder"] = round((out["arcano"] - direct) / out["poderes"]) if out["poderes"] else None  # e de cada poder (os alvos somados)
     casts = [p[0] for p in replay["powers"] if p[1] == by and p[0] <= upto]
     out["recarga"] = round((casts[-1] - casts[0]) / (len(casts) - 1), 1) if len(casts) > 1 and casts[-1] > casts[0] else None  # os segundos entre um poder e o outro
     out["precisao"] = round(out["acertos"] / out["golpes"], 3) if out["golpes"] else None
@@ -1974,6 +1988,8 @@ def spar(row, state: dict, items, now: float, mode: str, salt: int, place: str =
     meter = [tally(replay, mode, s) for s in marks]
     sheet = spar_sheet(me, them, mode)
     key = (me.get("skill") or {}).get("key")
-    return {"mode": mode, "skill": {"key": key, "label": petskills.SKILLS[key]["label"], "defends": petskills.defends(me)} if key else None,
+    arm = (me.get("arm") or {}).get("key")
+    return {"mode": mode, "arm": {"key": arm, "label": petarms.ARMS[arm]["label"]} if arm else None,
+            "skill": {"key": key, "label": petskills.SKILLS[key]["label"], "defends": petskills.defends(me)} if key else None,
             "limit": SPAR_TIME, "replay": replay, "meter": meter, "total": meter[-1], "sheet": sheet, "coach": coach_stat(state),
             "cond": round(petdefense.kit(row, state, items, now, place)["cond"], 2)}
