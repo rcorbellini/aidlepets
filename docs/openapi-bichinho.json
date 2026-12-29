@@ -1330,6 +1330,9 @@
        "avesso": {
         "description": "o par de elementos (null sem o segundo): quem lidera, quantos elixires a conta tem (`have`) e, em `next`, o elemento e o poder que passam a valer com um gole"
        },
+       "call_horns": {
+        "description": "os berrantes guardados (`key`, `label`, `n`): o de laço (`berrante`), o do rancho (`berrante_rancho`), o de reforço (`berrante_reforco`) e o de comando (`berrante_comando`)"
+       },
        "chest": {
         "description": "Quantidade de itens guardados no baú da conta. A capacidade é chest_cap e o pó de forja fica em resources (key po, saldo n)."
        },
@@ -4911,6 +4914,76 @@
      }
     },
     "summary": "A agenda dos eventos",
+    "tags": [
+     "Chefões"
+    ]
+   }
+  },
+  "/api/pet/eventos/passados": {
+   "get": {
+    "description": "Os últimos sete dias (desde `since`), do mais novo para o mais velho, em `items`: o chefão de evento, a Trombeta, a Hora dos Chefes, a Reunião dos Filhos, a Rainha, os chamados no covil em que você entrou, a Noite da Arena, o Torneio dos Trios e a Grande Ruptura. Nos chefões: `fell` (caíram), `bosses[]` com `hp_pct`, `players[]` (os dez que mais bateram e você: `rank`, `share`, `combos`, e `owner` e `pet` só de quem você pode ver), `fighters` (quantos lutaram), `mine` (a sua linha, ou nulo) e `reward` (o que o seu baú teve: `row`, `gear`, `relics`, `looks`, `egg`; `opened` diz se já foi aberto; nulo sem prêmio). Na Noite, `night` é o mesmo de `GET /api/pet/arena/noite`. O resultado dos Trios está em `GET /api/pet/trios` e o da Ruptura em `rupture.last` de `GET /api/pet/eventos`.\n\nO que acabou nos últimos sete dias, com o placar de cada luta, a parte e o prêmio da conta. Só leitura.",
+    "operationId": "pet_events_past_api_pet_eventos_passados_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "falta algo ou a regra não deixa"
+     },
+     "401": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "token inválido, vencido ou revogado"
+     },
+     "403": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "fora do escopo do token"
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "não existe para você"
+     },
+     "429": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "o limite do dia acabou"
+     }
+    },
+    "summary": "O resultado dos eventos que acabaram",
     "tags": [
      "Chefões"
     ]
