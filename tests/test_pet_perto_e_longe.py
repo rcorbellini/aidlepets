@@ -50,7 +50,7 @@ def test_the_eagle_eye_reaches_much_farther_and_pays_with_steps_and_health():
         w = wide[field]
         assert w["reach"] > f["reach"] * 1.4 and f["reach"] < one[field]["reach"] < w["reach"]  # a diferença se vê, e cada grau rende
         assert health(w) < health(f)
-        if "speed" in f:  # na defesa cada um fica no posto dele: lá não há passo para pagar
+        if "speed" in f:
             assert w["speed"] < f["speed"]
 
 
@@ -62,6 +62,22 @@ def test_the_close_combat_walks_faster_and_reaches_less():
         assert health(n) == health(f)  # o preço dele é só o alcance
         if "speed" in f:
             assert n["speed"] > one[field]["speed"] > f["speed"]
+
+
+def test_the_pair_changes_the_pace_of_the_hunt_in_the_defense():
+    """O dono, 29/12/2026: "meu bicho não anda mais rápido [...] durante a defesa". A caça tem o passo próprio, e o talento ficava de fora."""
+    plain, near, far = (petdefense.fighter(ROW, state(key), [], T0, True, "praca") for key in (None, "corpo_a_corpo", "aguia"))
+    stride = lambda f: petdefense._hunt_step(f)[0]  # noqa: E731
+    assert stride(near) > stride(plain) * 1.2 and stride(far) < stride(plain) * .8
+    assert "steps" not in plain  # quem não tem nenhum dos dois segue com a mesma ficha e a mesma rodada
+    assert petdefense.room_signature("praca", [near]) != petdefense.room_signature("praca", [near | {"steps": 1.0}])
+
+    def walked(f) -> float:  # o caminho que ele faz numa rodada gravada, por segundo andado
+        path = petdefense.simulate("praca", 20, [f], record=True, seed="passo")["hunter_paths"][0]
+        moved = [(math.dist(a[1:3], b[1:3]), b[0] - a[0]) for a, b in zip(path, path[1:]) if a[1:3] != b[1:3]]
+        return max(d / s for d, s in moved if s > 0)
+
+    assert walked(near) > walked(plain) > walked(far)
 
 
 def test_in_the_arena_the_pair_changes_where_the_pet_chooses_to_fight():
