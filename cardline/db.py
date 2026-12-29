@@ -10,7 +10,7 @@ from pathlib import Path
 
 from . import dbhealth
 
-SCHEMA_VERSION = 104
+SCHEMA_VERSION = 105
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS sets (
@@ -317,6 +317,7 @@ CREATE TABLE IF NOT EXISTS users (  -- contas (entrar com o Google)
     photo      TEXT,                          -- a foto enviada no cardline (/fotos/<id>/<nome>.webp): vale mais que a do Google
     created_at TEXT NOT NULL,
     last_login TEXT,
+    last_pet_action REAL,                    -- instante da última ação de jogo bem-sucedida (página ou token)
     last_seen  TEXT,                          -- o último acesso ao site (a sessão renova, então não é só o login)
     name_edited INTEGER NOT NULL DEFAULT 0,   -- o nome foi escolhido no cardline: o do Google não o troca mais
     prefs      TEXT,                          -- JSON: as opções da última pipeline criada (moeda, chaves, cores)
@@ -552,6 +553,7 @@ CREATE TABLE IF NOT EXISTS pet_gear (  -- o baú de equipamentos da conta (petge
     arm      TEXT               -- só na arma (petarms): o tempo bom, os ruins, o entalhe, a qualidade e o conjunto, em JSON
 );
 CREATE INDEX IF NOT EXISTS pet_gear_user ON pet_gear(user_id, pet_id);
+CREATE INDEX IF NOT EXISTS pet_gear_worn ON pet_gear(pet_id) WHERE pet_id IS NOT NULL;
 CREATE TABLE IF NOT EXISTS pet_forge (  -- cada tentativa do refino (petmetrics.forge), para conferir a taxa real contra a chance
     id       INTEGER PRIMARY KEY AUTOINCREMENT,
     at       REAL NOT NULL,
@@ -1231,6 +1233,7 @@ MIGRATIONS = {
     102: lambda con: None,  # o link de reivindicação (claim_links nasce pelo SCHEMA)
     103: _public_profiles,
     104: lambda con: None,  # o link de consulta (view_links nasce pelo SCHEMA)
+    105: lambda con: _add_column(con, "users", "last_pet_action", "REAL"),
 }
 OWNED = ("runs", "collection", "sealed", "jobs", "lists", "storages")  # tabelas com dono (user_id)
 
