@@ -1164,18 +1164,29 @@ rodízio de treino. Na expedição e na Arena ele não descansa.
 
 ### As expedições
 Mande um morador viajar; o ativo continua defendendo. Um por destino, até três juntos.
-- **Trilha da mata** (2 h): Perto e rápida: moedas, comida e, às vezes, uma comida rara ou um remédio. O guardião: o Ouriço da toca.
-- **Ruínas antigas** (4 h): Mais longe: o pó de forja das pedras, mais comida rara e, às vezes, uma cápsula ou o visual que não se vende. O guardião: o guardião de pedra.
-- **Ilha distante** (8 h): A noite toda: a que mais rende, e a única que traz, com sorte, um cristal de memória ou um ovo selvagem. O guardião: o Caranguejo das pedras.
+- **Trilha da mata** (2 h): Perto e rápida: a da comida rara, de um elemento sorteado. Às vezes, um remédio. O guardião: o Ouriço da toca.
+- **Ruínas antigas** (4 h): Mais longe: o pó de forja das pedras e, às vezes, uma comida rara, uma cápsula ou o visual que não se vende. Muito raro, um cristal de memória. O guardião: o guardião de pedra.
+- **Ilha distante** (8 h): A noite toda: a que mais rende e a melhor chance de um cristal de memória. Só ela traz, com sorte, um ovo selvagem. O guardião: o Caranguejo das pedras.
 
 Para voltar antes da hora, abra a viagem no mapa e confirme **Abandonar expedição**. O morador retoma o ofício
 na hora, sem ganhar experiência nem as moedas de conclusão. Ele perde uma unidade de um dos achados da trouxinha,
 escolhido ao acaso, e traz os demais. Se ainda não achou nada, volta de mãos vazias. A sacola do ativo fica intacta.
 
-Para um morador de uma estrela sem efeito de personalidade, a chance de trazer uma comida rara é de
+Cada uma tem um foco:
+- **A Trilha, a comida rara:** 1 certa e mais 1 para quem passa o guardião, cada uma de um
+  elemento sorteado entre os seis.
+- **As Ruínas, o pó de forja:** 90 certos e mais 80 para quem passa o guardião.
+  Muito raro, um cristal de memória: 2% de chance, passando por ele ou não.
+- **A Ilha, o cristal de memória,** o recurso mais escasso do jogo: 5% de chance no caminho, para todo
+  mundo, e 20% para quem passa o guardião. A Trilha não traz.
+
+O prêmio certo (a comida rara da Trilha e o pó das Ruínas) e o cristal das Ruínas ficam na última sala: quem abandona a viagem
+antes dela volta sem eles.
+
+Para um morador de uma estrela sem efeito de personalidade, a chance de trazer uma comida rara (na Trilha, uma além da certa) é de
 25% na Trilha, 45% nas Ruínas e
 65% na Ilha. A Trilha também tem 20% de chance de
-trazer um remédio comum, em um sorteio separado. Moradores sensíveis voltam mais cedo e têm menos chance de achá-lo.
+trazer um remédio comum, em um sorteio separado. Moradores sensíveis voltam mais cedo e trazem menos.
 
 O prêmio do começo cai antes do guardião, para todos; o do fim só vem para quem passa por ele. O guardião mede a
 **força** do morador: o golpe e o poder por segundo, com os itens que ele veste, e o elemento conta

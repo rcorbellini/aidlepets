@@ -1228,10 +1228,21 @@ Para voltar antes da hora, abra a viagem no mapa e confirme **Abandonar expediç
 na hora, sem ganhar experiência nem as moedas de conclusão. Ele perde uma unidade de um dos achados da trouxinha,
 escolhido ao acaso, e traz os demais. Se ainda não achou nada, volta de mãos vazias. A sacola do ativo fica intacta.
 
-Para um morador de uma estrela sem efeito de personalidade, a chance de trazer uma comida rara é de
+Cada uma tem um foco:
+- **A Trilha, a comida rara:** {pet.TRIPS['trilha']['rares']} certa e mais {pet.TRIPS['trilha']['end']['rares']} para quem passa o guardião, cada uma de um
+  elemento sorteado entre os seis.
+- **As Ruínas, o pó de forja:** {pet.TRIPS['ruinas']['po']} certos e mais {pet.TRIPS['ruinas']['end']['po']} para quem passa o guardião.
+  Muito raro, um cristal de memória: {_pct(pet.TRIPS['ruinas']['crystal'])} de chance, passando por ele ou não.
+- **A Ilha, o cristal de memória,** o recurso mais escasso do jogo: {_pct(pet.TRIPS['ilha']['crystal'])} de chance no caminho, para todo
+  mundo, e {_pct(pet.TRIPS['ilha']['end']['crystal'])} para quem passa o guardião. A Trilha não traz.
+
+O prêmio certo (a comida rara da Trilha e o pó das Ruínas) e o cristal das Ruínas ficam na última sala: quem abandona a viagem
+antes dela volta sem eles.
+
+Para um morador de uma estrela sem efeito de personalidade, a chance de trazer uma comida rara (na Trilha, uma além da certa) é de
 {_pct(pet.TRIPS['trilha']['rare'])} na Trilha, {_pct(pet.TRIPS['ruinas']['rare'])} nas Ruínas e
 {_pct(pet.TRIPS['ilha']['rare'])} na Ilha. A Trilha também tem {_pct(pet.TRIPS['trilha']['remedy'])} de chance de
-trazer um remédio comum, em um sorteio separado. Moradores sensíveis voltam mais cedo e têm menos chance de achá-lo.
+trazer um remédio comum, em um sorteio separado. Moradores sensíveis voltam mais cedo e trazem menos.
 
 O prêmio do começo cai antes do guardião, para todos; o do fim só vem para quem passa por ele. O guardião mede a
 **força** do morador: o golpe e o poder por segundo, com os itens que ele veste, e o elemento conta

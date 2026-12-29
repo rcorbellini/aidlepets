@@ -10,7 +10,7 @@ travessias, no `app.js`), as salas pintadas em `docs/cenas/expedicao/` (da `plac
 
 | O quê | O que já existia |
 |---|---|
-| O nome e o texto | "Trilha da mata": "Perto e rápida: comida e, às vezes, a comida rara" |
+| O nome e o texto | "Trilha da mata": "Perto e rápida: comida e, às vezes, a comida rara" (desde 29/12/2026: "Perto e rápida: a da comida rara, de um elemento sorteado. Às vezes, um remédio") |
 | No mapa | a ponta esquerda do vale, depois do Bosque, onde a estradinha de terra sai do mapa, com a placa de madeira na beira |
 | A regra | a mais curta: 2 horas (4 salas de meia hora); traz fruta, castanha e mel, e às vezes a comida rara; não traz cápsula, visual, cristal nem ovo |
 | Quem vai | um morador do rancho, desde 20/11 (antes, o próprio bichinho) |
@@ -43,6 +43,7 @@ Quem vai volta antes do almoço, com a sacola cheia e as patas sujas de terra.
 |---|---|---|
 | a mais curta, 2 horas e 4 salas | o passeio de perto, que acaba antes do almoço | a primeira sala é a placa da entrada; a mata do Bosque no fundo |
 | traz fruta, castanha e mel | a fruta no pé, a castanha no chão, o mel do tronco oco | o achado no caminho, na sala sorteada |
+| é a da comida rara: uma certa, de um elemento sorteado, no fim do caminho, e mais uma para quem passa o Ouriço (29/12/2026) | na mata fechada dá de tudo, e ninguém escolhe o que está maduro no dia; atrás da toca, onde quase ninguém passa, as mais raras crescem sem ninguém colher | os achados no caminho, antes e depois da toca |
 | o guloso come metade (`trip_plan`) e o acontecimento dele é a amoreira | a amoreira que nenhum guloso deixa para trás | ele para embaixo dela e come |
 | o curioso acha mais coisa rara; o acontecimento dele é a toca | a toca da raiz, que ninguém sabe o que tem | ele entra e volta com o "!" |
 | o dorminhoco demora 30% mais; o acontecimento dele é o tronco oco | o tronco que dá sombra e silêncio | ele cochila dentro dele |
@@ -75,8 +76,9 @@ jogo, e o prêmio do fim fica depois dele (`pet.TRIP_GUARD["trilha"]`).
 A lore: o que mora na toca é o Ouriço mais velho do Bosque, tão grande que os espinhos raspam o teto da raiz. Ele dorme
 o dia inteiro e não gosta de visita: quando alguém passa, ele se enrola na boca da toca e vira uma bola de espinhos que
 fecha o caminho. Quem bate forte o bastante faz ele desenrolar e voltar a dormir; quem não consegue segue a trilha do
-lado de cá, com o que achou no começo. Atrás da toca fica a parte da mata que só os mais fortes conhecem, com as moedas
-perdidas dos primeiros moradores e o pó das pedras do riacho de cima.
+lado de cá, com o que achou no começo. Atrás da toca fica a parte da mata que só os mais fortes conhecem, onde as frutas
+mais raras amadurecem sem ninguém colher (até 29/12/2026, eram as moedas perdidas dos primeiros moradores e o pó do riacho
+de cima).
 
 | A regra | Na lore | No desenho (com o agente `bichinho-arte`) |
 |---|---|---|
