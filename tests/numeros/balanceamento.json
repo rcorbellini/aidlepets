@@ -4923,6 +4923,7 @@
  "petnoite.TZ": -3,
  "petnoite.WARN": 3600.0,
  "petnoite.WEEK": 604800.0,
+ "petpower.AGONY_TIME": 8.0,
  "petpower.BASIC": {
   "brasa": {
    "fx": {
@@ -5035,6 +5036,7 @@
   }
  },
  "petpower.NO_MOD": {
+  "agony": 0.0,
   "aid_bond": 0,
   "aid_call": 0,
   "aid_cleanse": 0,
@@ -5062,6 +5064,7 @@
   "caster": 0.0,
   "chain": 0,
   "chill": 0.0,
+  "close": 0.0,
   "crit": 0.0,
   "crit_band": 0.0,
   "critdmg": 0.0,
@@ -5078,12 +5081,18 @@
   "fx": 1.0,
   "guard": 0.0,
   "haste": 1.0,
+  "hollow": 0.0,
   "hp": 1.0,
   "hp_id": 1.0,
+  "hunger": 0.0,
   "hunt_streak": 0.0,
+  "kin_pierce": 0.0,
+  "kin_ward": 0.0,
   "lifesteal": 0.0,
   "lives": 0,
+  "no_crit": 0.0,
   "overflow_spell": 0.0,
+  "pact": 0.0,
   "pierce": 0.0,
   "radius": 1.0,
   "rate": 1.0,
@@ -5093,19 +5102,25 @@
   "reflect": 0.0,
   "regen": 0.0,
   "riposte": 0.0,
+  "scar": 0.0,
+  "shell_heal": 0.0,
   "slow": 1.0,
   "spell_crit": 0.0,
   "spell_guard": 0.0,
   "spell_heal": 0.0,
   "spell_mark": 0.0,
+  "spell_open": 0.0,
   "spell_pierce": 0.0,
   "splash": 1.0,
   "splash_id": 1.0,
   "spread": 0.0,
+  "steps": 1.0,
   "taunt": 0.0,
   "thorns": 0.0,
+  "turn": 0.0,
   "vel_armor": 0.0,
-  "vel_spell": 0.0
+  "vel_spell": 0.0,
+  "wounds": 0.0
  },
  "petpower.PATHS": {
   "10": {
@@ -5771,6 +5786,7 @@
    ]
   ]
  },
+ "petpower.SCAR_TIME": 4.0,
  "petpower.SLOW_BANDS": [
   [
    50,
@@ -5816,8 +5832,10 @@
    "label": "Olho de águia",
    "mark": "monoculo",
    "mod": {
-    "far": 1.15,
-    "reach_band": 2.0
+    "far": 1.25,
+    "hp_id": 0.97,
+    "reach_band": 6.0,
+    "steps": 0.85
    },
    "text": "Alcança 30% mais longe.",
    "tier": "comum",
@@ -5944,6 +5962,20 @@
    "text": "Dez pontos a mais de crítico.",
    "tier": "comum",
    "trait": "disciplinado"
+  },
+  "corpo_a_corpo": {
+   "build": "tanque",
+   "label": "Corpo a corpo",
+   "mark": "ombreiras",
+   "mod": {
+    "close": 1.0,
+    "far": 0.9,
+    "steps": 1.12
+   },
+   "text": "Anda mais rápido e, na Arena, só para colado no rival. O golpe e o poder alcançam menos.",
+   "tier": "comum",
+   "trait": "valente",
+   "tree_only": true
   },
   "corrente_longa": {
    "build": "arcano",
@@ -6414,6 +6446,8 @@
  },
  "petpower.TALENT_EVERY": 5,
  "petpower.TALENT_RANKS": 3,
+ "petpower.TURNED": 1.25,
+ "petpower.TURN_THORNS": 0.5,
  "petreunion.BASE": 10000000,
  "petreunion.BOSS_EXPLORE": 0.2,
  "petreunion.BOSS_MOVES": {
@@ -6757,6 +6791,7 @@
  "petreunion.TZ": -3,
  "petreunion.WARN": 3600.0,
  "petreunion.WEEK": 604800.0,
+ "petreunion.WOUND_SEEN": 0.5,
  "petrupture.BASE_HP": 1.15,
  "petrupture.BOSS_HP": {
   "bosque": 24.2,
@@ -6883,8 +6918,10 @@
  },
  "petskills.FAIXAS": {
   "aguia": {
-   "far": 1.15,
-   "reach_band": 2.0
+   "far": 1.25,
+   "hp_id": 0.97,
+   "reach_band": 6.0,
+   "steps": 0.85
   },
   "certeiro": {
    "crit": 0.05,
@@ -7584,6 +7621,51 @@
    },
    "shape": 2
   },
+  "casca_tartaruga": {
+   "build": "tanque",
+   "colors": [
+    "#0f2417",
+    "#3f7d4e",
+    "#c9e8b8",
+    "#3ab4ff"
+   ],
+   "ctx": {},
+   "element": "mare",
+   "k": 1,
+   "kind": "luvas",
+   "label": "Casca de Tartaruga",
+   "lore": "Guarda cada pancada, e descansa em cima delas.",
+   "mod": {
+    "shell_heal": 0.5
+   },
+   "res": {
+    "guard": 0.03
+   },
+   "shape": 2
+  },
+  "chapeu_cogumelo": {
+   "build": "golpe",
+   "colors": [
+    "#2a1020",
+    "#9f1239",
+    "#fecdd3",
+    "#5adc5a"
+   ],
+   "ctx": {},
+   "element": "folha",
+   "k": 1,
+   "kind": "elmo",
+   "label": "Chapéu de Cogumelo",
+   "lore": "Começa como coceira. No Pântano, ninguém ri dessa parte.",
+   "mod": {
+    "agony": 2.0,
+    "dmg_id": 0.85
+   },
+   "res": {
+    "agony": 0.2
+   },
+   "shape": 2
+  },
   "colar_lascas": {
    "build": "golpe",
    "colors": [
@@ -7613,6 +7695,29 @@
    },
    "shape": 0
   },
+  "coleira_fome": {
+   "build": "golpe",
+   "colors": [
+    "#1a0a0a",
+    "#7f1d1d",
+    "#fca5a5",
+    "#c45aff"
+   ],
+   "ctx": {},
+   "element": "sombra",
+   "k": 1,
+   "kind": "lenco",
+   "label": "Coleira da Fome",
+   "lore": "Quanto mais vazia a barriga, mais forte a mordida.",
+   "mod": {
+    "hp_id": 0.7,
+    "pact": 1.0
+   },
+   "res": {
+    "critdmg": 0.05
+   },
+   "shape": 0
+  },
   "coroa_cinzas": {
    "build": "arcano",
    "colors": [
@@ -7639,6 +7744,34 @@
    },
    "res": {
     "splash": 1.1
+   },
+   "shape": 2
+  },
+  "dente_devorador": {
+   "build": "golpe",
+   "colors": [
+    "#1f1b16",
+    "#a8a29e",
+    "#f5f5f4",
+    "#c45aff"
+   ],
+   "ctx": {
+    "pvp": {
+     "hollow": 0.35,
+     "scar": 0.35
+    }
+   },
+   "element": "sombra",
+   "k": 1,
+   "kind": "amuleto",
+   "label": "Dente do Devorador",
+   "lore": "O que ele morde não fecha. Em quem o carrega, também não.",
+   "mod": {
+    "hollow": 0.15,
+    "scar": 0.15
+   },
+   "res": {
+    "critdmg": 0.1
    },
    "shape": 2
   },
@@ -7732,6 +7865,32 @@
    },
    "shape": 2
   },
+  "luvas_gosma": {
+   "build": "golpe",
+   "colors": [
+    "#06262a",
+    "#0d9488",
+    "#99f6e4",
+    "#3ab4ff"
+   ],
+   "ctx": {
+    "pvp": {
+     "kin_pierce": 0.1
+    }
+   },
+   "element": "mare",
+   "k": 1,
+   "kind": "luvas",
+   "label": "Luvas de Gosma",
+   "lore": "Gosma passa por dentro do que é igual a ela.",
+   "mod": {
+    "kin_pierce": 0.65
+   },
+   "res": {
+    "double": 0.03
+   },
+   "shape": 1
+  },
   "luvas_tremor": {
    "build": "arcano",
    "colors": [
@@ -7760,6 +7919,29 @@
     "radius": 1.05
    },
    "shape": 0
+  },
+  "manta_mamute": {
+   "build": "tanque",
+   "colors": [
+    "#1e1b16",
+    "#7c5a3a",
+    "#e7d8c3",
+    "#3ab4ff"
+   ],
+   "ctx": {},
+   "element": "mare",
+   "k": 1,
+   "kind": "lenco",
+   "label": "Manta do Mamute",
+   "lore": "Segura o frio que vem de longe. O soco, não.",
+   "mod": {
+    "haste": 0.9,
+    "turn": 1.0
+   },
+   "res": {
+    "hp": 1.05
+   },
+   "shape": 1
   },
   "medalha_eclipse": {
    "build": "arcano",
@@ -7849,6 +8031,31 @@
    },
    "shape": 0
   },
+  "oculos_obsidiana": {
+   "build": "arcano",
+   "colors": [
+    "#0a0a0f",
+    "#27272a",
+    "#a1a1aa",
+    "#ff5a3a"
+   ],
+   "ctx": {
+    "pvp": {
+     "no_crit": 0.5,
+     "spell_open": 0.15
+    }
+   },
+   "element": "brasa",
+   "k": 1,
+   "kind": "oculos",
+   "label": "Óculos de Obsidiana",
+   "lore": "No vidro negro, ninguém acha a fresta.",
+   "mod": {},
+   "res": {
+    "splash": 1.05
+   },
+   "shape": 0
+  },
   "olho_tempestade": {
    "build": "arcano",
    "colors": [
@@ -7878,6 +8085,79 @@
     "echo": 0.05
    },
    "shape": 1
+  },
+  "olhos_famintos": {
+   "build": "golpe",
+   "colors": [
+    "#0b0716",
+    "#2e1f5e",
+    "#fde047",
+    "#c45aff"
+   ],
+   "ctx": {
+    "pvp": {
+     "hunger": 0.3
+    }
+   },
+   "element": "sombra",
+   "k": 1,
+   "kind": "oculos",
+   "label": "Olhos da Sombra Faminta",
+   "lore": "Quem cai perto deles vira jantar.",
+   "mod": {},
+   "res": {
+    "crit": 0.04
+   },
+   "shape": 1
+  },
+  "patas_grifo": {
+   "build": "tanque",
+   "colors": [
+    "#2b1a08",
+    "#b7791f",
+    "#fef3c7",
+    "#ffe23a"
+   ],
+   "ctx": {
+    "pvp": {
+     "kin_ward": 0.5,
+     "spell_open": 0.2
+    }
+   },
+   "element": "raio",
+   "k": 1,
+   "kind": "botas",
+   "label": "Patas do Grifo",
+   "lore": "Meio leão, meio águia: conhece os dois por dentro.",
+   "mod": {},
+   "res": {
+    "haste": 1.05
+   },
+   "shape": 2
+  },
+  "pincas_escorpiao": {
+   "build": "golpe",
+   "colors": [
+    "#3b1d0a",
+    "#b45309",
+    "#fbbf24",
+    "#ff5a3a"
+   ],
+   "ctx": {},
+   "element": "brasa",
+   "k": 1,
+   "kind": "luvas",
+   "label": "Pinças do Escorpião-rei",
+   "lore": "Uma segura, a outra corta, e nenhuma solta.",
+   "mod": {
+    "bleed": 0.05,
+    "dmg_id": 0.72,
+    "wounds": 1
+   },
+   "res": {
+    "bleed": 0.05
+   },
+   "shape": 0
   },
   "punhos_magma": {
    "build": "golpe",

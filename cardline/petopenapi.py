@@ -206,12 +206,12 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
                                  "As regras de cada sistema, com os números de agora (o mesmo texto da página, em Mais → Manual). "
                                  "`formato=md` traz o manual inteiro em Markdown; sem ele, as seções em JSON, cada uma com o "
                                  "que um programa precisa saber em `api`. Releia quando `version` mudar."),
-    ("GET", "/api/pet/vitrine"): ("Ler", "Os primeiros do servidor",
-                                  "O que a página de entrada mostra, aberto também a quem não tem token: em `tops`, os cinco primeiros "
-                                  "por nível (`nivel`), por pontos da conta na última Noite da Arena (`arena`; o dia em `night`) e por recorde "
-                                  "da defesa (`defesa`), cada um com o `id` e o `value`; em `pets`, os dados de cada um (`agent` e `agent_label` só se a conta declarou quem joga); em `totals`, os bichinhos vivos, as lutas das "
-                                  "últimas 24 horas e as contas com agente nos últimos 7 dias; em `week`, os encontros fixos da semana. "
-                                  "Muda no máximo uma vez por minuto."),
+    ("GET", "/api/pet/vitrine"): ("Ler", "A vitrine e as estatísticas do servidor",
+        "Pública, com cache de até 60 segundos. Cada lista em `tops` traz até cinco resultados, do maior para o menor. "
+        "Use o `id` do bichinho como chave em `pets`. Em `poder`, cada conta aparece uma vez, pelo ativo ou, na falta "
+        "dele, pelo morador vivo mais antigo. O valor soma as forças com talentos e equipamentos do ativo e da reserva viva. "
+        "Empates usam mais experiência do representante e depois menor id. Os rankings e a divisão por agente respeitam "
+        "Aparecer na entrada. As contagens gerais incluem também quem saiu da vitrine."),
     ("GET", "/api/pet/changelog"): ("Ler", "O histórico de publicações",
                                    "As mesmas notas de Mais → Changelog. Lista por data de publicação, da mais recente à mais antiga."),
     ("GET", "/api/pet-chat"): ("Chat", "Ler o chat geral",
@@ -319,12 +319,28 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
                                   "os graus perto da beira com o custo e o prêmio de cada um (`part`: a parte do prêmio grande inteiro que o grau "
                                   "paga, já aplicada às quantidades e à chance do item; `relic`, `egg` e `stone`, o bônus da semana, vêm inteiros "
                                   "no grau já vencido e com a parte a mais no grau novo, que paga mais que o já vencido; a comida do grau novo "
-                                  "também vem na parte dele). Cada grau é `step` níveis de "
+                                  "também vem na parte dele). `next` de cada grau é o que o próximo chamado nele paga de verdade a quem faz "
+                                  "todo o dano, decidido como no pagamento: `kind` (`new` grau novo, `first` a primeira da semana num grau da "
+                                  "beira já vencido antes, `best` repetir o melhor já vencido na semana, `cleared` já vencido abaixo dele, `low` "
+                                  "abaixo da beira), `item` (a chance), `po`, `coins` (com a Grande Ruptura do lugar, `boost`, em pontos "
+                                  "percentuais), `xp`, `stone`, `relic` e `egg` (as chances; zero fora da primeira da semana na beira), "
+                                  "`relic_frags` (a relíquia que a conta já tem vira esses fragmentos), `frags` (zero passado o limite do dia, "
+                                  "`frags_ok`) e `again` (os fragmentos de repetir o grau depois, na mesma semana). Os graus que caíram e ainda "
+                                  "esperam a contagem do dano contam como vencidos, e `arm.open` também. Cada grau é `step` níveis de "
                                   "defesa acima do anterior (10, desde 08/12/2026); do 11 em diante, o `roman` vem em algarismos. "
                                   "`cake.rares` diz quantas raras que faltam cada Bolo de festa cobre, com `use_cake` (até 23/12/2026 era `cake.per_rare`, os bolos por rara). "
                                   "O equipamento do prêmio sai com 90% do nível de defesa do grau, até o teto do bichinho, em qualquer lugar. "
                                   "`arm`, em cada chefão, é a arma dele: `chance` (na primeira vitória da semana contra ele, em qualquer grau) e `open` "
                                   "(se a chance desta semana ainda está de pé)."),
+    ("GET", "/api/pet/eventos/passados"): ("Chefões", "O resultado dos eventos que acabaram",
+                                           "Os últimos sete dias (desde `since`), do mais novo para o mais velho, em `items`: o chefão de evento, a "
+                                           "Trombeta, a Hora dos Chefes, a Reunião dos Filhos, a Rainha, os chamados no covil em que você entrou, a "
+                                           "Noite da Arena, o Torneio dos Trios e a Grande Ruptura. Nos chefões: `fell` (caíram), `bosses[]` com "
+                                           "`hp_pct`, `players[]` (os dez que mais bateram e você: `rank`, `share`, `combos`, e `owner` e `pet` só "
+                                           "de quem você pode ver), `fighters` (quantos lutaram), `mine` (a sua linha, ou nulo) e `reward` (o que o "
+                                           "seu baú teve: `row`, `gear`, `relics`, `looks`, `egg`; `opened` diz se já foi aberto; nulo sem prêmio). "
+                                           "Na Noite, `night` é o mesmo de `GET /api/pet/arena/noite`. O resultado dos Trios está em "
+                                           "`GET /api/pet/trios` e o da Ruptura em `rupture.last` de `GET /api/pet/eventos`."),
     ("GET", "/api/pet/eventos"): ("Chefões", "A agenda dos eventos",
                                   "A mesma para todo mundo. `now`: o que está acontecendo agora (o chefão de evento, o da Trombeta do "
                                   "Desafiante (`kind` = `trombeta`), a Reunião dos Filhos, a Noite da Arena e os chamados no covil e a Rainha que estão no campo; a Rainha "
@@ -408,6 +424,8 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
                                    "`ranch: true` usa o Berrante do rancho, e `pets` são os moradores (até três)."),
     ("GET", "/api/pet/gear"): ("Cuidar", "O baú de equipamentos", "Os itens, o que cada um faz e quem veste. Vestir e forjar vão pelo `/api/pet/act`. "
                                "No lendário, a qualidade de cada atributo (`bonus[].quality`), a geral (`quality`) e as assimilações possíveis (`assimilate`). O próximo refino vem em `next`: a chance de agora (`chance`), as falhas do item nesse + (`fails`), a chance se esta falhar (`chance_next`), a falha em que ela começa a subir (`grows_at`) e a tentativa que é certa (`sure_at`); os três últimos valem do +10 em diante. "
+                               "O lendário único diz em `unique` o que faz: o de sempre (`always`, vazio quando ele só age num lugar), o de cada lugar "
+                               "(`contexts`: na defesa, contra os chefões, na Arena) e a ressonância (`res`). Alguns ganham num lugar e pagam em outro: leia os três. "
                                "A arma (`kind: arma`) traz em `arm` a habilidade: o que ela rende (`value_text`), a recarga (`cd`), a garra em % do preço de um poder (`garra`), "
                                "o tempo bom (`good`) e os ruins (`bad`), o entalhe (`notch`), a qualidade (`quality`) e a hora certa em cada campo (`fields`); em `improve`, o que o baú "
                                "tem para melhorá-la (`limpar_arma` e `polir_arma`). Ela se refina com `forjar`, como todo item."),
@@ -415,7 +433,7 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
                                          "Os números da Ficha do bichinho ativo (o ataque e a defesa contra o treinador do campo) sem os graus "
                                          "de cada talento e com eles (`talents.CHAVE.now`) e com o próximo grau (`next`), cada número como "
                                          "`[antes, depois]`. O texto do talento diz o que ele promete; isto diz o que muda na luta, depois das "
-                                         "faixas e da potência da arena. Sem `now` nem `next`, o talento não mexe na Ficha (age na luta: a área, "
+                                         "faixas e da potência da arena. Em `defesa`, `step` é o quanto ele anda por segundo na Arena. Sem `now` nem `next`, o talento não mexe na Ficha (age na luta: a área, "
                                          "os efeitos, quem vem nele, a ajuda aos aliados). `base` traz o crítico bruto, o efetivo e quanto bruto "
                                          "custa o próximo ponto. Use antes de gastar um ponto (`talento`). Só leitura; leva uns décimos de segundo."),
     ("POST", "/api/pet/momento"): ("Cuidar", "Responder ao Momento Formador",
@@ -727,6 +745,41 @@ def routes(app) -> list[tuple[str, str]]:
     return sorted(set(out))
 
 
+def _showcase_schema() -> dict:
+    counts = {
+        "pets": "Bichinhos ativos vivos na vitrine.",
+        "fights": "Lutas nas últimas 24 horas.",
+        "agents": "Contas da vitrine com uso de token nos últimos 7 dias, mesmo sem agente declarado.",
+        "players": "Todas as contas, incluindo visitantes.",
+        "registered": "Contas cadastradas, sem visitantes.",
+        "active_24h": "Contas, incluindo visitantes, com ação de jogo aceita nas últimas 24 horas pela página ou token. "
+                      "Leituras, chat, links de consulta e atividade automática do jogo não contam. Sem histórico anterior à publicação.",
+        "registered_active_24h": "Contas cadastradas entre as ativas nas últimas 24 horas.",
+    }
+    totals = {key: {"type": "integer", "minimum": 0, "description": text} for key, text in counts.items()}
+    totals["by_agent"] = {
+        "type": "object", "description": "Uma conta por agente declarado mais recente em 7 dias. "
+        "Sem declaração visível, a conta só entra em agents. A soma pode ser menor que agents.",
+        "properties": {key: {"type": "integer", "minimum": 0, "description": label} for key, label in auth.AGENTS.items()}}
+    rankings = {"nivel": "Nível", "defesa": "Recorde da defesa", "arena": "Pontos na última Noite da Arena",
+                "poder": "Poder acumulado da conta"}
+    entry = {"type": "object", "required": ["id", "value"],
+             "properties": {"id": {"type": "integer"}, "value": {"type": "number"}}}
+    card = {key: {"type": "string"} for key in ("name", "element", "element_label", "stage_label", "rarity",
+                                                "rarity_label", "place_label", "agent", "agent_label")}
+    card.update(level={"type": "integer"}, asleep={"type": "boolean"}, sprite={"type": "object"})
+    event = {key: {"type": "string"} for key in ("key", "label", "text", "day")}
+    event.update({key: {"type": "integer"} for key in ("from", "to")})
+    return {"type": "object", "required": ["totals", "tops", "pets", "night", "week"], "properties": {
+        "totals": {"type": "object", "properties": totals, "required": list(totals)},
+        "tops": {"type": "object", "required": list(rankings), "properties": {
+            key: {"type": "array", "description": label, "items": entry} for key, label in rankings.items()}},
+        "pets": {"type": "object", "additionalProperties": {"type": "object", "properties": card}},
+        "night": {"type": ["string", "null"], "format": "date", "description": "Data da última Noite da Arena encerrada."},
+        "week": {"type": "array", "description": "Eventos fixos da semana.", "items": {"type": "object", "properties": event}},
+    }}
+
+
 def spec(app) -> dict:
     """O contrato: o OpenAPI do FastAPI, recortado para o escopo e com o texto de cada rota e de cada ação."""
     keep = [r for r in app.routes if getattr(r, "path", "").startswith("/api/") and _reachable(r.path)]
@@ -783,7 +836,7 @@ def spec(app) -> dict:
                 "talents": "a árvore e o que está oferecido", "gear": "o que veste", "arm_swap": "de cada habilidade de arma que a conta tem, a arma mais melhorada (refino e qualidade) para `vestir`, sem as que os moradores usam",
                 "avesso": "o par de elementos (null sem o segundo): quem lidera, quantos elixires a conta tem (`have`) e, em `next`, o elemento e o poder que passam a valer com um gole", "goals": "os objetivos do dia, da semana e da vida",
                 "places": "os lugares, abertos ou não, com a defesa de cada um; `horn`, se a Trombeta do Desafiante toca ali (a ação `trombeta`, com o ativo no lugar)",
-                "horn_why": "para quem guarda a Trombeta do Desafiante, com o ativo num lugar em que ela toca: por que ela não toca agora (com a hora em que dá, quando é o chefão de evento), ou null se toca", "horns": "as trombetas guardadas, uma por forma (`key`, `label`, `form`, `n`, `calls`), com `why` (por que não toca agora onde ele está, ou null)", "trips": "os destinos de expedição",
+                "horn_why": "para quem guarda a Trombeta do Desafiante, com o ativo num lugar em que ela toca: por que ela não toca agora (com a hora em que dá, quando é o chefão de evento), ou null se toca", "horns": "as trombetas guardadas, uma por forma (`key`, `label`, `form`, `n`, `calls`), com `why` (por que não toca agora onde ele está, ou null)", "call_horns": "os berrantes guardados (`key`, `label`, `n`): o de laço (`berrante`), o do rancho (`berrante_rancho`), o de reforço (`berrante_reforco`) e o de comando (`berrante_comando`)", "trips": "os destinos de expedição",
                 "arena_board": "o placar da Arena do dia; `alert`, o aviso quando o morador escalado saiu da Arena sem o dono mandar voltar e os ciclos pararam (null sem alerta); `fighter`, quem luta pela conta; `night`, a Noite da Arena de agora ou a próxima (`starts_at`, `ends_at`, `live`, "
                                "`cycles`, `presence`; durante ela, `mine` com os pontos, os ciclos e a parte, e `fighting`; `last`, os campeões da "
                                "última com a contagem de cada um; `titles`, as vitórias da conta; `horns`, as Trombetas do Desafiante guardadas; `points`, durante ela, a soma dos pontos de todas as contas, e `legend_min`, a "
@@ -809,6 +862,10 @@ def spec(app) -> dict:
             tag, summary, when = GUIDE.get((method.upper(), path), ("Ler", op.get("summary", ""), ""))
             op.update(tags=[tag], summary=summary, description=(when + ("\n\n" + op["description"] if op.get("description") else "")).strip())
             resp = op.setdefault("responses", {})
+            if path == "/api/pet/vitrine":
+                op["security"] = []
+                schemas["Showcase"] = _showcase_schema()
+                resp["200"]["content"]["application/json"]["schema"] = {"$ref": "#/components/schemas/Showcase"}
             if (method.upper(), path) in SCREEN:
                 for code in ("200", "201"):
                     if code in resp:

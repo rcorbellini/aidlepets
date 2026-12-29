@@ -28,7 +28,7 @@
   "unicos": {
    "lados": [48, 24],
    "colunas": 18,
-   "chaves": ["unico-punhos_magma", "unico-coroa_cinzas", "unico-monoculo_fundo", "unico-capa_kraken", "unico-raiz_antiga", "unico-sandalias_vento", "unico-grevas_trovao", "unico-olho_tempestade", "unico-veu_lua", "unico-medalha_eclipse", "unico-elmo_montanha", "unico-bracadeiras_golem", "unico-oculos_grifo", "unico-viseira_abismo", "unico-botas_carapaca", "unico-sandalias_mare", "unico-luvas_tremor", "unico-gorro_geleira", "unico-cachecol_musgo", "unico-colar_lascas", "marca-brasa", "marca-mare", "marca-folha", "marca-raio", "marca-sombra", "marca-rocha"]
+   "chaves": ["unico-punhos_magma", "unico-coroa_cinzas", "unico-monoculo_fundo", "unico-capa_kraken", "unico-raiz_antiga", "unico-sandalias_vento", "unico-grevas_trovao", "unico-olho_tempestade", "unico-veu_lua", "unico-medalha_eclipse", "unico-elmo_montanha", "unico-bracadeiras_golem", "unico-oculos_grifo", "unico-viseira_abismo", "unico-botas_carapaca", "unico-sandalias_mare", "unico-luvas_tremor", "unico-gorro_geleira", "unico-cachecol_musgo", "unico-colar_lascas", "unico-pincas_escorpiao", "unico-chapeu_cogumelo", "unico-dente_devorador", "unico-luvas_gosma", "unico-olhos_famintos", "unico-coleira_fome", "unico-manta_mamute", "unico-patas_grifo", "unico-casca_tartaruga", "unico-oculos_obsidiana", "marca-brasa", "marca-mare", "marca-folha", "marca-raio", "marca-sombra", "marca-rocha"]
   },
   "reliquias": {
    "lados": [48, 24],

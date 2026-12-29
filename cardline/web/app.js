@@ -744,14 +744,14 @@ function petPortraitUrl(sprite) {
 }
 function petPortraitHtml(p) {
   if (petRig.has(p.sprite)) {
-    return `<figure class="petportrait"><span class="petportraitcv" role="img" aria-label="${esc(p.name)} em tamanho grande">
+    return `<figure class="petportrait"><span class="petportraitcv" role="img" aria-label="${esc(ui('stats.portrait', { name: p.name }))}">
       <pet-portrait animated data-look="${esc(JSON.stringify(petRig.look(p.sprite)))}"></pet-portrait></span>
       <figcaption class="kvnote">${esc(p.name)}</figcaption></figure>`;
   }
   const { src, w, h, n } = petPortraitUrl(p.sprite), beat = (p.habits?.rhythm?.breathe || 4) / 8;
   const z = PET_PORT.box.map(b => Math.max(2, Math.min(12, Math.floor(b / Math.max(w, h)))));
   return `<figure class="petportrait${n > 1 ? ' two' : ''}" style="--w:${w}px;--h:${h}px;--z1:${z[0]};--z2:${z[1]};--z3:${z[2]};--beat:${(beat * n).toFixed(2)}s">
-    <span class="petportraitcv" role="img" aria-label="${esc(p.name)} em tamanho grande"><span><img src="${src}" alt="" width="${w * n}" height="${h}"></span></span>
+    <span class="petportraitcv" role="img" aria-label="${esc(ui('stats.portrait', { name: p.name }))}"><span><img src="${src}" alt="" width="${w * n}" height="${h}"></span></span>
     <figcaption class="kvnote">${esc(p.name)}</figcaption></figure>`;
 }
 const petEgg = d => d.discs?.find(x => x.run_id === PET.disc)?.egg || d.egg;  // o ovo escolhido na tela de chocar
@@ -798,7 +798,7 @@ function petResourcesHtml(p) {  // a mochila: o que a conta e o bichinho guardam
 function petUniqueHtml(u, summarized = false) {  // história, efeito de sempre, contextos e ressonância
   return `<span class="petuniq">${summarized ? '' : `<small class="uniqname">✦ ${esc(gameText(u.label))} · ${esc(gameText(PET_BUILDS[u.build] || u.build))}</small>`}
     <small class="uniqlore">${esc(gameText(u.lore))}</small>
-    ${summarized ? '' : `<small>${ui('gear.always')}: ${esc(petCatalogText(u.always))}</small>`}
+    ${summarized || !u.always ? '' : `<small>${ui('gear.always')}: ${esc(petCatalogText(u.always))}</small>`}
     ${u.contexts.map(c => `<small class="uniqctx"><b>${esc(gameText(c.label))}:</b> ${esc(petCatalogText(c.text))}</small>`).join('')}
     <small class="uniqctx"><b>${esc(ui('gear.resonance', { element: gameText(u.of) }))}:</b> ${esc(petCatalogText(u.res))}</small></span>`;
 }
@@ -1232,7 +1232,7 @@ function petLootLosses(ch) {
 function petLootWhen(ts) {  // "hoje, 14:20", "ontem, 21:40" ou "22/11, 09:10"
   const d = new Date(ts * 1000), day = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(), gap = Math.round((day(new Date()) - day(d)) / 864e5);
   const hm = d.toLocaleTimeString(uiLocale, { hour: '2-digit', minute: '2-digit' });
-  return gap === 0 ? `hoje, ${hm}` : gap === 1 ? `ontem, ${hm}` : `${d.toLocaleDateString(uiLocale, { day: '2-digit', month: '2-digit' })}, ${hm}`;
+  return gap === 0 ? `${gameText('hoje')}, ${hm}` : gap === 1 ? `${gameText('ontem')}, ${hm}` : `${d.toLocaleDateString(uiLocale, { day: '2-digit', month: '2-digit' })}, ${hm}`;
 }
 const petLootSpan = s => s < 3600 ? `${Math.max(1, Math.round(s / 60))} min` : `${Math.floor(s / 3600)} h${Math.round(s % 3600 / 60) ? ` ${Math.round(s % 3600 / 60)} min` : ''}`;
 function petUpMark(part, wornLevel) {  // a seta do item que passa o nível do que o bichinho veste no mesmo lugar (o lugar vazio conta)
@@ -1299,9 +1299,10 @@ function petLootEggs(ch) {
 const petEggLootTier = k => k.rarity || k.floor;  // o brilho do ovo no baú: a raridade fixa, ou o piso do sorteio (o piso comum não acende: o brilho não promete o que o sorteio não garante)
 function petLootEggHtml(e, extra = '') {  // o bloco aceso do ovo na ficha: o desenho grande, o que se sabe e o que fazer
   const k = e.known, gold = k.rarity === 'lendario', tier = petEggLootTier(k);
-  const title = gold ? 'Um ovo lendário' : k.rarity ? `Um ovo ${(PET_EGG_WORD[k.rarity] || k.rarity).toLowerCase()}` : `Um ovo ${(PET_EGG_WORD[k.floor] || k.floor).toLowerCase()} ou melhor`;
+  const rarity = gameText(PET_EGG_WORD[tier] || tier);
+  const title = ui(k.rarity ? 'incubator.loot' : 'incubator.better', { rarity: uiLocale === 'en' ? rarity : rarity.toLowerCase() });
   const odds = gold || k.rarity ? '' : petEggSay(k).split(' · ').slice(1).join(' · ');  // o piso já está no título: aqui, a chance do lendário (ou até onde vai)
-  const what = e.raw.hatched ? 'Já foi aberto na chocadeira.' : e.raw.warm ? 'Fica esquentando na chocadeira até a Rainha das Doze cair ou ir embora. Se ela cair com você lá, ela choca o ovo melhor.' : gold ? 'Ele nasce lendário. Abra na chocadeira do rancho.' : 'A raridade sai na hora de abrir, na chocadeira do rancho.';
+  const what = ui(e.raw.hatched ? 'incubator.opened' : e.raw.warm ? 'incubator.warm' : gold ? 'incubator.gold' : 'incubator.draw');
   return `<div class="petlootcrystal petlootegg prar prar-${tier}${gold ? ' gold' : ''}">${petRanch.eggs.img(e.raw.egg, k, 'petlootcrystalimg petlooteggimg')}
     <span class="petoptname"><b>${esc(title)}</b><small>${esc([odds, extra].filter(Boolean).join(' · '))}${odds || extra ? '<br>' : ''}${esc(what)}</small></span></div>`;
 }
@@ -1469,7 +1470,7 @@ function petPracaPush(x, y, reach) {  // o empurrão de quem passa perto: para o
   }
   return Math.max(-3, Math.min(3, b));
 }
-const petArenaRingAt = W => ({ x: Math.round(W / 2), y: petMidY(), rx: Math.round(W / 2) - 12, ry: 48 });  // o círculo da luta na Arena em pé (a luta ao vivo cabe nele)
+const petArenaRingAt = W => ({ x: Math.round(W / 2), y: petMidY() - 3, rx: Math.round(W / 2) + 4, ry: 62, w: W - 36, h: 66 });  // a areia da Arena em pé: até a corda pintada (rx, ry) e o quanto dela a luta usa (w por h: a margem dos lados é a da cena baixa, e o corpo e o número do dano cabem na tela)
 function petFit(cv, H = 108, trip = false, crop = false) {  // a cena ocupa a largura da caixa, num número inteiro de vezes o desenho; a em pé (H maior) tem a largura do celular; a baixa (`crop`) é um corte da pintura
   PET_H = H;
   const box = cv.parentElement.clientWidth, tall = H > 108, wide = tall && matchMedia('(min-width: 960px)').matches && !cv.closest('dialog');  // no diálogo (a reprise), a largura da caixa
@@ -5247,7 +5248,7 @@ function petDefenseDraw(c, W, t, things) {  // a rodada na cena: a entrada, a ca
       if (layer.count) petPx(c, layer.color, bx, by, Math.max(1, Math.round(bw * layer.fill)), 2);
       petText(c, `X${layer.count}`, bx + bw + 5, by - 2, '#ffffff');
       const mtop = Math.round(y) - high;  // o que o poder deixou nele: o fogo, a água, o cipó, as estrelas, a marca, a rachadura
-      for (const [a0, a1, kind] of m.fx || []) if (time >= a0 && time < a1) petMagic.mark(c, kind, Math.round(x), Math.round(y), mtop, tick);
+      petMagic.wear(c, m.fx, time, Math.round(x), Math.round(y), mtop, tick);
     } });
   }
   things.push({ y: 994, draw: () => PET.moScene?.() }, { y: petEventFoot(), draw: () => PET.moGround?.() });  // o momento que cobre a cena (a nevasca, o apagão), pintado pelo chefão de evento neste quadro
@@ -7764,6 +7765,7 @@ function petReuFreeDraw(c, W, t, things) {  // a rodada da Reunião solta na cen
       petReuBody(c, l, D, time, tick);
       if (S.pet?.pet?.scene?.boss?.rupture && !l.moOwn && !l.hide) petRuptureBossMark(c, l.cv, l.x, l.y, l.B.key, l.ph, tick);
       if (!l.moOwn) for (const m of l.scorch) petEntScorch(c, l.mx + m.off[0], l.my + m.off[1], time - m.at, m.e, m.sd);
+      if (!l.moOwn && !l.hide) petMagic.wear(c, rp.marks, time, l.fx, l.fy, l.top, tick, l.k);  // o que os golpes deixaram nele, na mesma lista da Arena: [de, até, qual, em que irmão]
       if (guard && !l.hide) petReuShell(c, l, tick);
       if (brood) petReuBubble(c, l, tick, (time - brood[0]) / .3); else if (burst) petReuBubblePop(c, l, (time - burst[1]) / .55, l.k * 5 + 1);
     } }, { y: 993, draw: () => petReuRim(c, l, tick, L) });  // pela altura do pé: quem está na frente aparece inteiro, e quem está atrás, pelo vulto (`petGhost`)
@@ -8412,15 +8414,17 @@ function petReunionWhen(R) {
 }
 function petReunionHtml(R) {  // o cartão da Reunião no lugar dela: quando, os três com o papel e a vida, o prêmio e o foco da conta
   const bros = R.bros.map(b => `<li><b>${esc(gameText(b.label))}</b> · ${esc(gameText(b.role_label))}${b.element ? ` · ${esc(gameText(b.element))}` : ''}${R.now ? (b.down ? ` · ${ui('map.down')}` : ` · ${Math.round(b.hp / (b.hp_max || 1) * 100)}%${b.furious ? ` · ${ui('reunion.furious')}` : ''}`) : ''}<br><small>${esc(gameText(b.role_text))}</small></li>`).join('');
-  const focus = R.focus_options.map(o => `<button type="button" class="petlairaff${R.focus === o.key ? ' hot' : ''}" data-pet-reufocus="${o.key}" aria-pressed="${R.focus === o.key}" title="${esc(gameText(o.text))}"><span>${esc(gameText(o.label))}</span></button>`).join('');
   return `<div class="petreunion"><p class="kvnote"><b>${ui('reunion.title')}</b> · ${ui('reunion.intro')} ${esc(petReunionWhen(R))}</p>
     ${petReunionOfferHtml(R)}
     ${petReunionLineupHtml(R)}
     <ul class="petreubros">${bros}</ul>
     <p class="kvnote">${esc(ui('reunion.rewards', { each: gameText(R.prize.each), all: gameText(R.prize.all) }))}</p>
     ${R.prize.queen ? `<p class="kvnote">${ui('reunion.queenPrize', { time: petReunionHour(R.ends_at) })}</p>` : ''}
-    <div class="petlairaffs" role="group" aria-label="${ui('reunion.target')}">${focus}</div>
+    ${petReunionFocusHtml(R)}
     ${R.now && !R.done ? `<div class="petencounteracts"><button type="button" class="btn ghost small" data-call-open>${petItemImg('berrante', 'pethornimg')}${ui('reunion.friends')}</button>${petRanchCallBtn()}</div>` : ''}</div>`;
+}
+function petReunionFocusHtml(R) {
+  return `<div class="petlairaffs" role="group" aria-label="${ui('reunion.target')}">${R.focus_options.map(o => `<button type="button" class="petlairaff${R.focus === o.key ? ' hot' : ''}" data-pet-reufocus="${o.key}" aria-pressed="${R.focus === o.key}" title="${esc(gameText(o.text))}"><span>${esc(gameText(o.label))}</span></button>`).join('')}</div>`;
 }
 function petReunionOfferHtml(R) {
   if (R.offering) return `<div class="petreuoffer on">${petIcon('coroa')}<p><b>${esc(R.offering.mine ? ui('reunion.mine') : ui('reunion.offered', { name: R.offering.by }))}</b>${esc(ui('reunion.descends', {
@@ -8653,7 +8657,8 @@ async function loadPet(quiet = false) {  // `quiet`: a releitura de fundo, que n
   petLiveSync();
   if (S.pet.pet && S.pet.mine && petSees('lugares') && !quiet) loadRanch();
   if (S.pet.pet && S.pet.mine && petSees('lugares', 'chefao')) loadLair(quiet);
-  if (S.pet.pet && S.pet.mine && petSees('lugares', 'eventos')) loadAgenda(quiet);
+  // a agenda alimenta os ícones por cima da cena: fora da aba Eventos, uma vez por minuto basta
+  if (S.pet.pet && S.pet.mine && (petSees('lugares', 'eventos') || Date.now() - (PET.agendaAt || 0) > 60e3)) { PET.agendaAt = Date.now(); loadAgenda(quiet); }
   if (S.pet.pet && S.pet.mine && PET_OF[S.pet.pet.scene.place] && (!PET.def || PET.def.place !== S.pet.pet.scene.place)) loadDefense();
   if (PET.wantFight) { const id = PET.wantFight; PET.wantFight = null; openFight(id); }
   if (PET.wantQueen) { PET.wantQueen = false; petQueenReport(); }
@@ -9311,17 +9316,12 @@ function petRadarHtml(p) {
       first: gameText(strong[0].label).toLowerCase(), second: gameText(strong[1].label).toLowerCase(), last: gameText(strong[n - 1].label).toLowerCase() }))}</figcaption></figure>`;
 }
 // o "i" de cada força: no que ela pesa (as contas de `petdefense.defender`, `petarena.fighter` e `pet.ease`)
-const PET_STAT_INFO = {
-  vida: 'Na arena e nas caças do mapa, é a vida dele: aguenta mais golpes antes de cair. No Forte, cada 60 pontos dão uma vida a mais ao Primeiro Ovo.',
-  forca: 'O dano de cada golpe, na defesa e na arena.',
-  inteligencia: 'A força do poder do elemento, o golpe especial que sai de tantos em tantos golpes: acerta todos em volta e traz o efeito do elemento. Na defesa, ele passa pela casca dos monstrinhos blindados, que segura boa parte do golpe comum. Na arena, a defesa do outro segura menos o poder do que o golpe comum.',
-  destreza: 'O alcance e a chance de crítico. Na arena, também a chance de acertar, contra a velocidade de quem leva. Depois que a média das forças passa de 400, o alcance conta a parte da destreza nelas, e ninguém alcança a tela inteira.',
-  velocidade: 'O ritmo: quantos golpes por segundo, na defesa e na arena. Na arena, ele também anda mais rápido e desvia mais dos golpes. Depois que a média das forças passa de 400, o ritmo conta a parte da velocidade nelas: quem treina velocidade bate bem mais que quem não treina. Acima de 4 golpes por segundo, o ritmo vira força em cada golpe.',
-  defesa: 'Segura parte do dano que ele leva na arena, nos chefões e nas caças do mapa. Na defesa, desacelera os monstrinhos perto dele. Acima de 50% de lentidão, cada ponto extra de lentidão custa mais Defesa. Na caça, a maior Defesa entre os bichinhos de pé também aumenta o limite de monstros vivos, com ganhos cada vez menores.',
-};
-const PET_POWER_INFO = 'O poder dos itens que ele veste. Os seis tipos pesam igual: subir só um item rende pouco, e o Poder cresce quando todos sobem juntos. Cada item vale pela raridade, pelo nível e pelo refino, e mais se for do elemento dele; o lugar vazio não soma nada, e a relíquia fica de fora. Na defesa, multiplica o golpe, o poder do elemento e, no Bosque e no Abismo, a vida dele: cada 10 a mais é 10 vezes mais forte, na mesma escala dos monstrinhos de cada nível. Na arena, aumenta bastante a vida e um pouco o golpe e o poder.';
-const PET_STAT_INFO_ALL = label => ` Quanto mais ${label}, mais fácil fica o mini jogo de ${label}.`;
-// a origem de cada ponto (o dono, 10/12/2026): a cor de cada parte da barra diz de onde ela veio
+function petStatInfo(s, mine) {
+  const stat = gameText(s.label).toLocaleLowerCase(uiLocale);
+  const explanation = ui('stats.about.' + s.key);
+  return infoBtn(explanation + (mine ? ' ' + ui('stats.minigame', { stat }) : ''), ui('stats.impact', { stat }));
+}
+// A cor de cada parte da barra mostra de onde vieram os pontos.
 const PET_ORIGIN = [['born', 'do nascimento', 'Nascimento'], ['level', 'dos níveis', 'Níveis'], ['invested', 'investidos', 'Investido'], ['tree', 'dos talentos', 'Talentos']];
 function petOriginBar(s, top) {
   const parts = { ...s.origin, tree: s.tree_bonus || 0 }, shown = PET_ORIGIN.filter(([k]) => parts[k] > 0);
@@ -9335,10 +9335,10 @@ function petStatsHtml(p, mine) {  // as seis forças: o talento nasce com ele, e
   const sub = s => [...(mine ? [gameText(s.game)] : []), ui('stats.talent', { talent: gameText(s.talent) }), ...(s.pull ? [ui('stats.boost')] : s.damp ? [ui('stats.weak')] : []),
     ...(mine && s.skill ? [ui('stats.practice', { n: Math.round(s.skill * 100) })] : []),
     ...(s.tree_bonus ? [ui('stats.tree', { n: nint(s.tree_bonus) })] : [])];
-  return `<ul class="petstats${mine ? '' : ' ro'}">${p.stats.map(s => `<li><span class="petstatname"><span>${esc(gameText(s.label))}${PET_STAT_INFO[s.key] ? infoBtn(PET_STAT_INFO[s.key] + (mine ? PET_STAT_INFO_ALL(s.label.toLowerCase()) : ''), `No que ${s.label.toLowerCase()} impacta`) : ''}</span>
+  return `<ul class="petstats${mine ? '' : ' ro'}">${p.stats.map(s => `<li><span class="petstatname"><span>${esc(gameText(s.label))}${petStatInfo(s, mine)}</span>
     ${origin ? petOriginBar(s, top) : `<span class="petstatbar"><i style="width:${(s.value / top * 100).toFixed(1)}%"></i></span>`}<small>${petSpans(sub(s))}</small></span><b class="num">${nint(s.value)}${s.bonus ? `<small class="petbonus">+${nint(s.bonus)}</small>` : ''}</b>
     ${mine ? petIconButton(petIcon('subir'), `${ui('train.verb')} ${gameText(s.label).toLowerCase()}`, `data-pet-train="${s.key}"${p.asleep ? ' disabled' : ''}`) : ''}</li>`).join('')}${origin ? petOriginKeys() : ''}${mine && p.loadout
-    ? `<li class="petpowerrow"><span class="petstatname"><span>${ui('stats.power')}${infoBtn(PET_POWER_INFO, ui('stats.powerInfo'))}</span><small>${p.gear?.length ? `${ui('stats.gear', { n: nint(Math.min(6, p.gear.filter(g => !petLastSlot(g.kind)).length)) })}` : ui('stats.none')}</small></span><b class="num">${nint(p.loadout.rating)}</b><span></span></li>` : ''}</ul>`;
+    ? `<li class="petpowerrow"><span class="petstatname"><span>${ui('stats.power')}${infoBtn(ui('stats.aboutPower'), ui('stats.powerInfo'))}</span><small>${p.gear?.length ? `${ui('stats.gear', { n: nint(Math.min(6, p.gear.filter(g => !petLastSlot(g.kind)).length)) })}` : ui('stats.none')}</small></span><b class="num">${nint(p.loadout.rating)}</b><span></span></li>` : ''}</ul>`;
 }
 const PET_GEAR_GHOST = ['#2e3138', '#5a5f6a', '#8a909c', '#b4b8c2'];  // o lugar vazio: o desenho do tipo, apagado
 // Nomes gerados por petgear.name. Só usar com peças do jogo, nunca com nomes dados por jogadores.
@@ -9395,7 +9395,7 @@ function petGearHtml(p) {  // os lugares do equipamento, o que tudo junto soma e
     ${fx.length ? `${kvHead(gameText('Efeitos únicos'))}<ul class="petshoplist petgeareffects">${fx.map(g => {
       const effect = `${petGearImg(g)}<span class="petoptname"><span class="petgeareffecttitle"><b>${esc(gameText(g.effect.label))}</b>
         ${g.name === g.effect.label ? '' : `<small class="petgeareffectitem">${esc(petGearName(g.name))}</small>`}</span>
-        <small>${esc(petCatalogText(g.unique?.always || g.effect.text))}</small></span>`;
+        <small>${esc(petCatalogText(g.unique?.always || g.unique?.contexts[0]?.text || g.effect.text))}</small></span>`;
       return `<li class="${petRar(g.rarity)}">${g.unique ? `<details class="petmore" data-pet-fold="efeito-${g.id}"><summary>${effect}</summary>
         <div class="petgeareffectmore"><small>${esc(gameText(PET_BUILDS[g.unique.build] || g.unique.build))}</small>${petUniqueHtml(g.unique, true)}</div></details>`
         : `<div class="petgeareffectrow">${effect}</div>`}</li>`;
@@ -9892,6 +9892,7 @@ const PET_REAL = {  // o número da Ficha: o nome e o formato (% fração; n int
   hit: ['talent.hit', '%'], through: ['talent.through', '%'], double: ['talent.double', '%'], bleed: ['talent.bleed', '%'],
   echo: ['talent.echo', '%'], disrupt: ['talent.disrupt', '%'], hold: ['spar.hold', '%'], hold_power: ['spar.holdPower', '%'],
   dodge: ['talent.dodge', '%'], hp: ['spar.hp', 'n'], thorns: ['spar.reflect', '%'], regen: ['talent.regen', 'n'], lifesteal: ['talent.lifesteal', '%'],
+  step: ['talent.step', 1],
 };
 function petRealValue(k, v, fine) {
   const f = PET_REAL[k][1];
@@ -10190,6 +10191,27 @@ function petBondHtml(p) {  // o Vínculo (`petbond`): as quatro barras, a Lealda
   return `${kvHead(esc(ui('bond.title', { loyalty: gameText(v.loyalty.word) })), infoBtn(ui('bond.help', { days: nint(v.window_days) }), ui('bond.about')))}
     <div class="pettemper petbond">${v.bars.map(b => petMeter(b.label, b.value, 5, false)).join('')}</div>${habits}`;
 }
+// A biografia de nascimento guarda os traços revelados naquele dia. Não mostre descobertas posteriores.
+function petBioText(p, entry) {
+  const b = p.birth;
+  if (uiLocale !== 'en' || !b?.traits || !entry.text) return entry.text;
+  const shown = b.traits.filter(t => !t.hidden);
+  if (entry.kind === 'traco') {
+    const t = shown.find(t => entry.text === `Mostrou que é ${t.label}: ${t.text.replace(/\.$/, '')}.`);
+    if (t) return ui('bio.revealed', { trait: gameText(t.label), text: gameText(t.text) });
+  }
+  if (entry.kind !== 'nasceu') return entry.text;
+  const start = `${p.name} saiu do ovo com a terra natal em ${b.home.label}: `;
+  if (!entry.text.startsWith(start)) return entry.text;
+  const match = entry.text.slice(start.length).match(/^(.+?)(?: e com (um|\d+) traços? que ainda não mostrou)?\.(?: Veio depois de (.+)\.)?$/);
+  if (!match) return entry.text;
+  const traits = match[1] === 'sem nada à vista' ? [] : match[1].split(/, | e /);
+  if (!traits.every(label => shown.some(t => t.label === label))) return entry.text;
+  const traitsText = traits.length ? petAnd(traits.map(gameText)) : ui('bio.none');
+  return [ui('bio.hatched', { name: p.name, place: gameText(b.home.label), traits: traitsText }),
+    match[2] && ui(match[2] === 'um' ? 'bio.hiddenOne' : 'bio.hidden', { n: match[2] }),
+    match[3] && ui('bio.after', { name: match[3] })].filter(Boolean).join(' ');
+}
 function petSignatureHtml(p) {  // a Assinatura (`petsignature`): a Constelação, o Lema e a biografia
   const g = p.signature;
   if (!g) return '';
@@ -10202,7 +10224,7 @@ function petSignatureHtml(p) {  // a Assinatura (`petsignature`): a Constelaçã
   const passions = c.passions.map(l => `<line x1="${(l.x1 * k).toFixed(1)}" y1="${(l.y1 * k).toFixed(1)}" x2="${(l.x2 * k).toFixed(1)}" y2="${(l.y2 * k).toFixed(1)}" class="petconstpassion ${l.kind}"><title>${esc({ amizade: 'Amizade por', rivalidade: 'Rivalidade com', saudade: 'Saudade de', respeito: 'Respeito por' }[l.kind] || '')} ${esc(l.who)}</title></line><circle cx="${(l.x2 * k).toFixed(1)}" cy="${(l.y2 * k).toFixed(1)}" r="1.6" class="petconstpassion ${l.kind}"/>`).join('');
   const stars = c.stars.map(s => `<circle cx="${(s.x * k).toFixed(1)}" cy="${(s.y * k).toFixed(1)}" r="${s.healed ? 1.6 : 2.6}" class="petconststar ${s.kind}${s.healed ? ' healed' : ''}"><title>${esc(s.label)}${s.healed ? ' (curada)' : ''}</title></circle>`).join('');
   const changed = c.born.some((q, i) => Math.abs(q.x - c.now[i].x) + Math.abs(q.y - c.now[i].y) > .002);
-  const bio = g.biography.length ? `<details class="petmore"><summary>${ui('identity.life', { n: nint(g.biography.length) })}</summary><ol class="petbio">${g.biography.map(b => `<li><small class="muted">${b.at ? esc(new Date(b.at * 1000).toLocaleDateString(uiLocale, { day: '2-digit', month: '2-digit' })) : ''}</small> ${esc(b.text)}</li>`).join('')}</ol></details>` : '';
+  const bio = g.biography.length ? `<details class="petmore"><summary>${ui('identity.life', { n: nint(g.biography.length) })}</summary><ol class="petbio">${g.biography.map(b => `<li><small class="muted">${b.at ? esc(new Date(b.at * 1000).toLocaleDateString(uiLocale, { day: '2-digit', month: '2-digit' })) : ''}</small> ${esc(petBioText(p, b))}</li>`).join('')}</ol></details>` : '';
   return `<div class="petsignature">${kvHead(esc(g.title), infoBtn(ui('identity.signature'), ui('identity.signatureAbout')))}
     <figure class="petconst"><svg viewBox="-36 -20 172 140" role="img" aria-label="${esc(ui('identity.stars', { name: p.name }))}" style="--oath:${color}">
       <polygon points="${pts(c.axes)}" class="petconstgrid"/>${spokes}
@@ -10657,17 +10679,6 @@ function petRuptureSceneHud(p) {
     <span>${ui(final ? 'rift.final' : 'rift.local')} <b class="num">${nint(f.corruption || 0)}</b></span></button>`;
 }
 
-function petRuptureMapNotice(p) {
-  const { active, announced, last } = petRupture(p), R = active || announced;
-  if (!R && !last) return '';
-  const focus = active?.last_front || R?.fronts?.[0]?.place;
-  const sub = active ? ui('rift.summary', { n: nint(R.corruption), waves: ui('rift.waves', { n: nint(R.waves), total: nint(R.waves_total) }) })
-    : ui(announced ? 'rift.starts' : last.won ? 'rift.win' : 'rift.timeout');
-  return `<div class="petrupturemapnotice"><button type="button" class="petmapalert" data-pet-rupture-report>
-    ${petIcon('frag')}<span><b>${ui('agenda.rift')}</b><small>${esc(sub)}${R ? ` · ${active ? ui('rift.remaining') + ' ' : ''}${petRuptureTimer(active ? R.ends_at : R.starts_at)}` : ''}</small></span>
-    <span class="chev" aria-hidden="true">›</span></button>
-    ${active?.last_front && focus ? `<button type="button" class="linkbtn" data-pet-event-map="${esc(focus)}">${ui('rift.front')} · ${esc(gameText(petRuptureRoom(R, focus)))}</button>` : ''}</div>`;
-}
 
 function petRuptureFrontHtml(p, place) {
   const { active, announced, last } = petRupture(p), R = petRuptureMapRun(p), f = petRuptureFront(R, place);
@@ -10709,15 +10720,6 @@ const PET_RUPTURE_RANKS = [
 const petRuptureName = p => p.pet || (p.owner ? petOwner(p.owner) : p.me ? 'Você' : 'Outra conta');
 const petRuptureAccount = p => [p.pet && p.owner ? petOwner(p.owner) : '', p.me ? 'você' : ''].filter(Boolean).join(' · ');
 const petRuptureOutcome = R => R.won ? 'Vitória completa' : R.waves ? 'Vitória parcial' : 'Derrota';
-
-function petRuptureResultCard(R) {
-  if (!R?.finished_at) return '';
-  return `<section class="panel tradegroup petpane"><div class="blockhead"><h3>Resultado da Grande Ruptura</h3></div>
-    <button type="button" class="petagendarow" data-pet-rupture-result aria-haspopup="dialog">
-      ${petIcon(R.won ? 'taca' : 'frag')}<span class="petoptname"><b>Ver resultado</b>
-      <small>${esc(petRuptureOutcome(R))} · ${esc(petRuptureDate(R.finished_at))}</small></span>
-      <span class="chev" aria-hidden="true">›</span></button></section>`;
-}
 
 function petRuptureResultPrize(R, participated) {
   const M = R.my, place = R.chest_place && R.chest_place !== 'praca' ? petRuptureRoom(R, R.chest_place) : 'Praça';
@@ -10822,20 +10824,6 @@ function openRuptureReport(R) {
   if (!dlg.open) dlg.showModal();
 }
 
-function petRuptureAgendaHtml(R) {
-  if (!R) return '';
-  const { active, announced, last } = R;
-  const event = (E, live) => !E ? '' : `<section class="panel tradegroup petpane petruptureagenda"><div class="blockhead">
-    <h3${live ? '' : ' id="pet-rupture-preview" tabindex="-1"'}>A Grande Ruptura</h3>
-    <span class="kindchip">${live ? 'Acontecendo agora' : petRuptureDate(E.starts_at)}</span></div>
-    <p class="kvnote">${live ? `Corrupção global <b>${nint(E.corruption)}</b> · ${nint(E.waves)}/${nint(E.waves_total)} levas · Restam` : 'Começa em'} ${petRuptureTimer(live ? E.ends_at : E.starts_at)}</p>
-    <ul class="petagenda">${(E.fronts || []).map(f => `<li><button type="button" class="petagendarow${live && !f.purified ? ' live' : ''}" data-pet-event-map="${esc(f.place)}">
-      ${petIcon(f.purified ? 'feito' : 'frag')}<span class="petoptname"><b>${esc(f.label)}${E.last_front === f.place ? ' · Última frente' : ''}</b>
-      <small>${esc(live ? `${petRuptureValue(f)} · ${nint(f.wins)}/${nint(f.total)} levas` : `${f.reaction_label || f.reaction} · recebe pulso de ${petRuptureRoom(E, f.source)}`)}</small>${f.arm ? `<small>${esc(`Se cair por último, sorteia: ${f.arm.label} (${f.arm.skill.toLowerCase()})`)}</small>` : ''}</span>
-      <span class="chev" aria-hidden="true">›</span></button></li>`).join('')}</ul>${petRuptureLineupHtml(E)}</section>`;
-  return event(active, true) + event(announced, false) + petRuptureResultCard(last);
-}
-
 // -- a escalação da Ruptura (petrupture.lineup, 20/12/2026, o pedido do dono): na prévia ou durante a edição, a ordem das
 //    frentes. Na hora, o jogo leva o ativo para a primeira que ainda não foi purificada, e de novo quando a dele for purificada.
 //    O editor guarda a ordem em montagem em `PET_LINEUP` até salvar (POST /api/pet/ruptura/escalar)
@@ -10843,32 +10831,30 @@ const PET_LINEUP = { event: null, draft: null };
 function petRuptureLineupHtml(E) {
   const L = E.lineup;
   if (!L?.open || RO()) return '';
-  const name = S.pet?.pet?.name || 'O bichinho', live = E.status === 'active';
-  const label = place => petRuptureRoom(E, place);
+  const name = S.pet?.pet?.name || gameText('O bichinho'), live = E.status === 'active';
+  const label = place => gameText(petRuptureRoom(E, place));
   const draft = PET_LINEUP.event === E.id ? PET_LINEUP.draft : null;
   if (draft) {
-    return `<div class="petrupturelineup" role="group" aria-label="Escalação da Grande Ruptura">
-      <p class="kvnote">Toque nas frentes na ordem em que ${esc(name)} deve ir. Toque de novo para tirar.</p>
+    return `<div class="petrupturelineup" role="group" aria-label="${ui('rift.lineup')}">
+      <p class="kvnote">${esc(ui('rift.instructions', { name }))}</p>
       <div class="petlineupgrid">${(E.fronts || []).map(f => {
         const i = draft.indexOf(f.place);
         return `<button type="button" class="petlineupopt${i >= 0 ? ' on' : ''}" data-pet-lineup-pick="${esc(f.place)}" aria-pressed="${i >= 0}"${f.purified ? ' disabled' : ''}>
-          <span class="petlineupn num" aria-hidden="true">${i >= 0 ? i + 1 : ''}</span>${esc(f.label)}${f.purified ? ' <small>purificada</small>' : ''}</button>`;
+          <span class="petlineupn num" aria-hidden="true">${i >= 0 ? i + 1 : ''}</span>${esc(gameText(f.label))}${f.purified ? ` <small>${ui('map.purified')}</small>` : ''}</button>`;
       }).join('')}</div>
-      <div class="actions"><button type="button" class="btn small" data-pet-lineup-save data-write${draft.length ? '' : ' disabled'}>Salvar escalação</button>
-        ${L.order.length ? '<button type="button" class="btn ghost small" data-pet-lineup-clear data-write>Tirar escalação</button>' : ''}
-        <button type="button" class="btn ghost small" data-pet-lineup-cancel>Cancelar</button></div></div>`;
+      <div class="actions"><button type="button" class="btn small" data-pet-lineup-save data-write${draft.length ? '' : ' disabled'}>${ui('rift.save')}</button>
+        ${L.order.length ? `<button type="button" class="btn ghost small" data-pet-lineup-clear data-write>${ui('rift.clear')}</button>` : ''}
+        <button type="button" class="btn ghost small" data-pet-lineup-cancel>${ui('cancel')}</button></div></div>`;
   }
   if (!L.order.length) {
-    return `<div class="petrupturelineup"><p class="kvnote">${esc(live
-      ? `Monte a escalação e ${name} vai agora para a primeira frente da ordem que ainda não foi purificada.`
-      : `Monte a escalação: quando a Ruptura começar, ${name} vai sozinho para a primeira frente da ordem que ainda não foi purificada.`)}</p>
-      <div class="actions"><button type="button" class="btn small" data-pet-lineup-edit="${esc(String(E.id))}" data-write>Montar escalação</button></div></div>`;
+    return `<div class="petrupturelineup"><p class="kvnote">${esc(ui(live ? 'rift.startNow' : 'rift.startLater', { name }))}</p>
+      <div class="actions"><button type="button" class="btn small" data-pet-lineup-edit="${esc(String(E.id))}" data-write>${ui('rift.setup')}</button></div></div>`;
   }
-  const status = L.why || (live && L.last ? `Última ida pelo jogo: ${L.last.label}.` : live ? '' :
-    `Primeira parada quando começar: ${label(L.next || L.order[0])}.`);
-  return `<div class="petrupturelineup"><p class="kvnote"><b>Sua escalação:</b> ${esc(L.order.map((place, i) => `${i + 1}. ${label(place)}`).join(' › '))}</p>
-    ${status ? `<p class="kvnote">${esc(status)}${live && L.next ? ` ${esc(`Quando a frente dele for purificada, ele vai para a próxima da ordem que estiver aberta.`)}` : ''}</p>` : ''}
-    <div class="actions"><button type="button" class="btn ghost small" data-pet-lineup-edit="${esc(String(E.id))}" data-write>Mudar escalação</button></div></div>`;
+  const status = gameText(L.why) || (live && L.last ? ui('rift.last', { place: gameText(L.last.label) }) : live ? '' :
+    ui('rift.first', { place: label(L.next || L.order[0]) }));
+  return `<div class="petrupturelineup"><p class="kvnote"><b>${ui('rift.yours')}:</b> ${esc(L.order.map((place, i) => `${i + 1}. ${label(place)}`).join(' › '))}</p>
+    ${status ? `<p class="kvnote">${esc(status)}${live && L.next ? ` ${ui('rift.onward')}` : ''}</p>` : ''}
+    <div class="actions"><button type="button" class="btn ghost small" data-pet-lineup-edit="${esc(String(E.id))}" data-write>${ui('rift.edit')}</button></div></div>`;
 }
 
 function petRuptureLineupEvent(id) {
@@ -10895,7 +10881,7 @@ async function petRuptureLineupClick(hit) {
       Object.assign(PET_LINEUP, { event: null, draft: null });
       if (S.agenda?.rupture && result.rupture) S.agenda.rupture = { ...result.rupture, upcoming: S.agenda.rupture.upcoming };
       if (result.rupture && S.pet?.pet) S.pet.pet.rupture = result.rupture;
-      if (result.message) petSay({ text: result.message });
+      if (result.message) petSay({ text: uiLocale === 'en' ? ui(order.length ? 'rift.placed' : 'rift.removed', { name: S.pet?.pet?.name || gameText('O bichinho') }) : result.message });
       await loadPet(true);
       loadAgenda(true);
     } catch (e) {
@@ -11046,6 +11032,7 @@ function petMapCardHtml(p) {  // o lugar escolhido: o que tem lá, o tempo, a de
     ${x.reunion ? petReunionHtml(x.reunion) : ''}
     ${x.trophy?.length ? `<p class="kvnote">${esc(ui('map.trophy', { names: petAnd(x.trophy) }))}</p>` : ''}
     ${horn}
+    ${petMapEventsHtml(p, key, x)}
     ${loot ? `<div class="petlootrow">${petLootPinImg(loot, 2)}<span class="petoptname"><b>${esc(petLootSay(loot))}</b><small>${ui('map.chest')}</small></span><button type="button" class="btn ghost small" data-pet-loot="${key}">${ui('map.open')}</button></div>` : ''}
     ${petDefensePrizesHtml(key, x.milestones)}
     ${arena ? petArenaPickHtml(p)
@@ -11489,7 +11476,7 @@ async function loadAgenda(quiet = false) {
     if (PET.agendaRequest !== request || (quiet && S.agenda)) return;
     S.agenda = { error: e.message };
   }
-  if (petSees('lugares', 'eventos')) renderPet();
+  renderPet();  // os ícones por cima da cena também leem a agenda
 }
 const PET_AGENDA_ICON = { evento: 'coroa', trombeta: 'onda', covil: 'alvo', rainha: 'reliquia', reuniao: 'curandeiro', arena: 'taca', trios: 'taca', hora: 'coroa', natal: 'presente' };
 // -- a Hora dos Chefes (pethora.py, 20/12/2026, o pedido do dono): todo domingo das 21h à meia-noite, todos os chefões de evento
@@ -11525,17 +11512,21 @@ function petHoraHtml(H) {
     <h4 class="petagendaday">${ui('agenda.route')}</h4><div class="chips pethorachips">${chips}</div>
     <p class="kvnote">${esc(routeText)}</p>${actions}</section>`;
 }
+function petDayGap(iso) {  // quantos dias de calendário faltam (0 é hoje)
+  const d = new Date(iso), t = new Date();
+  return Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(t.getFullYear(), t.getMonth(), t.getDate())) / 864e5);
+}
 function petAgendaDay(iso) {  // Hoje, Amanhã ou o dia da semana com a data
-  const d = new Date(iso), t = new Date(), k = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(t.getFullYear(), t.getMonth(), t.getDate())) / 864e5);
+  const d = new Date(iso), k = petDayGap(iso);
   if (k === 0) return gameText('Hoje');
   if (k === 1) return gameText('Amanhã');
   const w = d.toLocaleDateString(uiLocale, { weekday: 'long' });
   return `${w[0].toUpperCase()}${w.slice(1)}, ${d.toLocaleDateString(uiLocale, { day: '2-digit', month: '2-digit' })}`;
 }
-function petAgendaRow(x, live) {
-  if (x.kind === 'ruptura') return `<li><button type="button" class="petagendarow" data-pet-rupture-details${x.preview_at ? ' aria-haspopup="dialog"' : ''}>
-    ${petIcon('frag')}<span class="petoptname"><b>${ui('agenda.rift')}</b><small>${petHour(x.starts_at)}–${petHour(x.ends_at)}</small></span>
-    <span class="chev" aria-hidden="true">›</span></button></li>`;
+function petAgendaRow(p, x, live, map = false) {  // uma linha de evento; o toque abre a gestão dele ali mesmo (na aba e no cartão do lugar)
+  if (x.kind === 'ruptura') {
+    return petEventItem(p, x, live, map, `${petIcon('frag')}<span class="petoptname"><b>${ui('agenda.rift')}</b><small>${petHour(x.starts_at)}–${petHour(x.ends_at)}</small></span>`);
+  }
   if (x.kind === 'natal') return `<li><div class="petagendarow${live ? ' live' : ''}">${petIcon('presente')}<span class="petoptname"><b>${esc(gameText(x.kind_label))}</b>
     <small>${live ? ui('agenda.ends', { date: petAgendaDay(new Date(Date.parse(x.ends_at) - 1000).toISOString()) }) : ui('agenda.all')}</small></span></div></li>`;
   const bosses = x.bosses || [];
@@ -11557,31 +11548,286 @@ function petAgendaRow(x, live) {
     + (x.by?.mine ? `<span class="betatag">${ui('agenda.summon')}</span>` : '')
     + (x.queen === 'oferecida' ? `<span class="betatag petqueentag">${ui('agenda.withQueen')}</span>` : x.queen === 'aberta' ? `<span class="betatag">${ui('agenda.open')}</span>` : '');
   const bar = live && bosses.length === 1 && !bosses[0].down ? `<span class="petstatbar" aria-hidden="true"><i style="width:${bosses[0].hp_pct}%"></i></span>` : '';
-  return `<li><button type="button" class="petagendarow${live ? ' live' : ''}" data-pet-event-map="${esc(x.place)}">${petIcon(PET_AGENDA_ICON[x.kind] || 'coroa')}
-    <span class="petoptname"><b>${esc(gameText(name))} ${tags}</b><small>${esc((live ? [gameText(x.place_label), who, state] : [state, gameText(x.place_label), who]).filter(Boolean).join(' · '))}</small>${bar}</span>
-    <span class="chev" aria-hidden="true">›</span></button></li>`;
+  return petEventItem(p, x, live, map, `${petIcon(PET_AGENDA_ICON[x.kind] || 'coroa')}
+    <span class="petoptname"><b>${esc(gameText(name))} ${tags}</b><small>${esc((live ? [gameText(x.place_label), who, state] : [state, gameText(x.place_label), who]).filter(Boolean).join(' · '))}</small>${bar}</span>`);
 }
-function petAgendaHtml(p) {
+// -- a central dos eventos (Lugares → Eventos, 29/12/2026, o pedido do dono): os últimos sete dias com o resultado, o que está
+//    acontecendo e os próximos sete dias. Cada linha abre ali mesmo: no que passou, o placar, a sua parte e o prêmio; no que
+//    vem ou está rodando, a escala (Reunião, Hora, Ruptura, Noite) e o botão de ir, um por lugar quando são vários. O cartão do
+//    lugar no mapa mostra as mesmas linhas. A aba aberta fica em `PET.evTab` e a linha aberta em `PET.evOpen`
+const petEventId = x => `${x.kind}:${x.place || ''}:${x.starts_at}`;
+const petEventOpen = (id, map, alone) => map ? PET.mapEv?.[id] ?? alone : PET.evOpen === id;
+function petEventItem(p, x, live, map, inner, alone = map === 'alone') {
+  const id = petEventId(x), open = petEventOpen(id, map, alone);
+  return `<li class="petevitem${open ? ' open' : ''}" data-pet-evitem="${esc(id)}"><button type="button" class="petagendarow${live ? ' live' : ''}" data-pet-ev="${esc(id)}"${map ? ' data-pet-evmap' : ''} aria-expanded="${open}">
+    ${inner}<span class="chev" aria-hidden="true">›</span></button>${open ? `<div class="petevbody">${petEventBodyHtml(p, { ...x, on: live }, !!map)}</div>` : ''}</li>`;
+}
+function petEventGroups() {  // o que está rodando e o que vem, com a Ruptura no meio
   const A = S.agenda;
-  if (!A || A.error) return `<section class="panel tradegroup petpane"><div class="blockhead"><h3>${gameText('Eventos')}</h3></div><p class="kvnote">${A?.error ? esc(A.error) : ui('loading')}</p></section>`;
-  const guide = ui('agenda.help');
-  const exp = [...A.now, ...A.next].some(x => x.experimental) ? `<p class="kvnote petagendanote"><span class="betatag">Experimental</span> ${esc(gameText(A.experimental_text))}</p>` : '';
-  const rupture = A.rupture || petRupture(p), nextRupture = rupture.announced || rupture.upcoming;
-  const upcoming = A.next.filter(x => x.kind !== 'ruptura');
-  if (nextRupture) upcoming.push({ ...nextRupture, kind: 'ruptura' });
-  upcoming.sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
+  if (!A || A.error || !A.now) return { now: [], next: [] };
+  const R = A.rupture || {}, soon = R.announced || R.upcoming;
+  const now = [...A.now.filter(x => x.kind !== 'ruptura'), ...(R.active ? [{ ...R.active, kind: 'ruptura' }] : [])];
+  const next = [...A.next.filter(x => x.kind !== 'ruptura'), ...(soon && !R.active ? [{ ...soon, kind: 'ruptura' }] : [])]
+    .filter(x => Date.parse(x.starts_at) > Date.now()).sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
+  return { now, next };
+}
+function petByDay(items, at) {  // as linhas sob o nome do dia
   const days = [];
-  for (const x of upcoming) {
-    const d = petAgendaDay(x.starts_at);
+  for (const x of items) {
+    const d = petAgendaDay(x[at]);
     if (days.at(-1)?.d !== d) days.push({ d, items: [] });
     days.at(-1).items.push(x);
   }
-  return petXmasHtml(S.pet?.natal, p) + petQueenResultCard() + petRuptureAgendaHtml(rupture) + petHoraHtml(A.hora) + `<section class="panel tradegroup petpane"><div class="blockhead"><h3>${ui('agenda.live')}</h3>${infoBtn(guide, ui('agenda.about'))}</div>
-    ${A.now.some(x => x.kind !== 'ruptura') ? `<ul class="petagenda">${A.now.filter(x => x.kind !== 'ruptura').map(x => petAgendaRow(x, true)).join('')}</ul>` : `<p class="kvnote">${ui('agenda.none')}</p>`}
-    ${exp}</section>
-    <section class="panel tradegroup petpane"><div class="blockhead"><h3>${ui('agenda.upcoming')}</h3></div>
-    ${days.map(g => `<h4 class="petagendaday">${esc(g.d)}</h4><ul class="petagenda">${g.items.map(x => petAgendaRow(x, false)).join('')}</ul>`).join('')}</section>`;
+  return days;
 }
+async function loadPast() {
+  const request = PET.pastRequest = api('/api/pet/eventos/passados');
+  try {
+    const past = await request;
+    if (PET.pastRequest !== request) return;
+    S.past = past;
+  } catch (e) {
+    if (PET.pastRequest !== request || S.past?.items) return;
+    S.past = { error: e.message };
+  }
+  renderPet();
+}
+const petPastName = x => x.kind === 'rainha' ? gameText('Rainha das Doze') : x.kind === 'covil' ? `${gameText(x.bosses[0].label)} · ${ui('map.tier', { n: x.roman })}`
+  : x.kind === 'evento' || x.kind === 'trombeta' ? gameText(x.bosses[0].label) : x.kind === 'ruptura' ? ui('agenda.rift') : gameText(x.kind_label);
+function petPastOutcome(x) {  // como acabou, em poucas palavras
+  if (x.kind === 'hora') return ui('past.hora', { n: nint(x.down), total: nint(x.bosses.length) });
+  if (x.kind === 'ruptura') return ui(x.won ? 'past.won' : 'past.partial');
+  if (x.kind === 'arena') { const me = x.night.players.find(q => q.me); return me ? ui('past.rank', { n: nint(me.rank), of: nint(x.night.players.length) }) : ''; }
+  if (x.kind === 'trios') return '';
+  if (x.fell) return ui('past.fell');
+  const up = x.bosses.filter(b => !b.down);
+  return up.length === 1 ? ui('past.left', { n: nint(up[0].hp_pct) }) : ui('past.leftMany', { n: nint(up.length) });
+}
+function petPastRewardHtml(r) {  // o que o seu baú teve (o mesmo do baú aberto no lugar)
+  const row = r.row.length ? `<div class="petlairloot petlootrowicons">${r.row.map(q => `<span>${q.food ? petFoodImg(q.food, 24, 'petlootfood') : petStuffImg(q.icon)}<b class="num">${q.plus ? '+' : ''}${nint(q.n)}</b><small>${esc(gameText(q.label).toLowerCase())}</small></span>`).join('')}</div>` : '';
+  const gear = r.gear.length ? `<ul class="petchestgrid" aria-label="${ui('past.gear')}">${r.gear.map(g => {
+    const title = [g.name, g.rarity_label, g.kind_label].filter(Boolean).join(' · ');
+    return `<li class="${petRar(g.rarity)}"><span class="petchesttile" title="${esc(title)}">${petGearImg(g)}<small class="num">${g.level ? nint(g.level) : esc(g.kind_label)}</small></span></li>`;
+  }).join('')}</ul>` : '';
+  const notes = [...r.relics.map(x => ui('past.relic', { name: x })), ...r.looks.map(x => ui('past.look', { name: x })), ...(r.egg ? [r.egg] : [])]
+    .map(t => `<p class="kvnote">${esc(t)}</p>`).join('');
+  const wait = r.opened ? '' : `<div class="actions"><button type="button" class="btn small" data-pet-loot="${esc(r.place)}">${ui('past.openChest')}</button></div>`;
+  return `<h4 class="petevh">${ui('past.prize')}</h4>${row}${gear}${notes}${wait}`;
+}
+function petPastBoardHtml(x) {  // o placar: quem mais bateu e você
+  const rows = x.players.map(q => `<li class="${q.me ? 'me' : ''}"><span class="num">${nint(q.rank)}º</span><span class="petoptname"><b>${esc(q.pet || (q.me ? ui('past.you') : ui('past.hidden')))}</b>${q.owner ? `<small>${esc(petOwner(q.owner))}</small>` : ''}</span>
+    <span class="petevshare"><b class="num">${petShare(q.share)}</b>${q.combos ? `<small class="num">${esc(plural(q.combos, 'combo', 'combos'))}</small>` : ''}</span></li>`).join('');
+  return `<h4 class="petevh">${ui('past.board')} <small>${esc(plural(x.fighters, 'conta', 'contas'))}</small></h4><ol class="petevboard">${rows}</ol>`;
+}
+function petPastBodyHtml(p, x) {
+  if (x.kind === 'ruptura') {
+    const last = S.agenda?.rupture?.last;
+    return last?.finished_at ? `<p class="kvnote">${esc(petRuptureOutcome(last))}</p><div class="actions"><button type="button" class="btn ghost" data-pet-rupture-result aria-haspopup="dialog">${ui('past.see')}</button></div>` : '';
+  }
+  if (x.kind === 'trios') return `<div class="actions"><button type="button" class="btn ghost" data-pet-trios>${ui('pop.trios')}</button></div>`;
+  if (x.kind === 'arena') {
+    const rows = x.night.players.map(q => `<li class="${q.me ? 'me' : ''}"><span class="num">${nint(q.rank)}º</span><span class="petoptname"><b>${esc(petNightPet(q))}</b><small>${esc(petNightAcct(q))}</small></span><span class="petevshare"><b class="num">${nint(q.pontos)} pts</b></span></li>`).join('');
+    return `<ol class="petevboard">${rows}</ol><div class="actions"><button type="button" class="btn ghost" data-pet-past-night="${esc(x.id)}" aria-haspopup="dialog">${ui('past.see')}</button></div>`;
+  }
+  const bosses = x.bosses.length > 1 ? `<ul class="petevbosses">${x.bosses.map(b => `<li><span>${esc(gameText(b.label))}${x.kind === 'hora' ? ` <small>${esc(gameText(b.place_label))}</small>` : ''}</span><b class="num">${b.down ? ui('map.down') : `${nint(b.hp_pct)}%`}</b></li>`).join('')}</ul>` : '';
+  const me = x.mine ? `<p class="kvnote"><b>${esc(ui('past.mine', { rank: nint(x.mine.rank), of: nint(x.fighters), share: petShare(x.mine.share) }))}</b></p>` : `<p class="kvnote">${ui('past.absent')}</p>`;
+  const queen = x.kind === 'rainha' && S.pet?.pet?.queen_result && x === S.past.items.find(q => q.kind === 'rainha')
+    ? `<div class="actions"><button type="button" class="btn ghost" data-pet-queen-result aria-haspopup="dialog">${ui('past.queen')}</button></div>` : '';
+  return bosses + me + (x.reward ? petPastRewardHtml(x.reward) : x.mine ? `<p class="kvnote">${ui('past.noPrize')}</p>` : '') + (x.players.length ? petPastBoardHtml(x) : '') + queen;
+}
+function petPastRow(p, x) {
+  const open = PET.evOpen === x.id, outcome = petPastOutcome(x);
+  const tags = (x.mine || (x.kind === 'arena' && x.night.players.some(q => q.me)) ? `<span class="betatag">${ui('past.joined')}</span>` : '')
+    + (x.reward && !x.reward.opened ? `<span class="betatag petqueentag">${ui('past.chest')}</span>` : '') + (x.experimental ? '<span class="betatag">Experimental</span>' : '');
+  return `<li class="petevitem${open ? ' open' : ''}" data-pet-evitem="${esc(x.id)}"><button type="button" class="petagendarow" data-pet-ev="${esc(x.id)}" aria-expanded="${open}">
+    ${petIcon(PET_AGENDA_ICON[x.kind] || (x.kind === 'ruptura' ? 'frag' : 'coroa'))}<span class="petoptname"><b>${esc(petPastName(x))} ${tags}</b><small>${esc([petHour(x.ends_at), gameText(x.place_label), outcome].filter(Boolean).join(' · '))}</small></span>
+    <span class="chev" aria-hidden="true">›</span></button>${open ? `<div class="petevbody">${petPastBodyHtml(p, x)}</div>` : ''}</li>`;
+}
+function petAgendaHtml(p) {
+  const A = S.agenda;
+  const head = `<div class="blockhead"><h3>${gameText('Eventos')}</h3>${infoBtn(ui('agenda.help'), ui('agenda.about'))}</div>`;
+  if (!A || A.error) return `<section class="panel tradegroup petpane">${head}<p class="kvnote">${A?.error ? esc(A.error) : ui('loading')}</p></section>`;
+  const { now, next } = petEventGroups();
+  const tab = PET.evTab || (now.length ? 'now' : 'next');
+  const tabs = `<div class="petfilter petevtabs" role="group" aria-label="${gameText('Eventos')}">${[['past', ui('past.tab')], ['now', `${ui('agenda.now')}${now.length ? ` (${nint(now.length)})` : ''}`], ['next', ui('agenda.nextTab')]]
+    .map(([k, l]) => `<button type="button" data-pet-evtab="${k}" aria-pressed="${tab === k}">${esc(l)}</button>`).join('')}</div>`;
+  const exp = [...now, ...next].some(x => x.experimental) && tab !== 'past' ? `<p class="kvnote petagendanote"><span class="betatag">Experimental</span> ${esc(gameText(A.experimental_text))}</p>` : '';
+  const list = (items, at, row) => petByDay(items, at).map(g => `<h4 class="petagendaday">${esc(g.d)}</h4><ul class="petagenda">${g.items.map(row).join('')}</ul>`).join('');
+  let body;
+  if (tab === 'past') {
+    if (!RO() && Date.now() - (PET.pastAt || 0) > 60e3) { PET.pastAt = Date.now(); loadPast(); }
+    const P = S.past;
+    body = !P ? `<p class="kvnote">${ui('loading')}</p>` : P.error ? `<p class="kvnote">${esc(P.error)}</p>`
+      : P.items.length ? list(P.items, 'ends_at', x => petPastRow(p, x)) : `<p class="kvnote">${ui('past.none')}</p>`;
+  } else if (tab === 'now') body = now.length ? `<ul class="petagenda">${now.map(x => petAgendaRow(p, x, true)).join('')}</ul>` : `<p class="kvnote">${ui('agenda.none')}</p>`;
+  else body = next.length ? list(next, 'starts_at', x => petAgendaRow(p, x, false)) : `<p class="kvnote">${ui('agenda.none')}</p>`;
+  return petXmasHtml(S.pet?.natal, p) + `<section class="panel tradegroup petpane petevcentral">${head}${tabs}${body}${exp}</section>`;
+}
+function petMapEventsHtml(p, key, x) {  // no cartão do lugar: o que está rodando ou se prepara ali (até um dia antes), com a mesma gestão
+  if (!p || RO()) return '';
+  const { now, next } = petEventGroups(), H = S.agenda?.hora;
+  const here = e => e.kind === 'hora' ? (H?.places || []).some(q => q.place === key) : e.place === key;
+  const covered = (e, live) => e.kind === 'natal' || e.kind === 'ruptura' || (e.kind === 'reuniao' && x.reunion) || (e.kind === 'arena' && p.arena_board)
+    || (live && e.kind === 'evento' && p.event?.place === key);  // o que o cartão já mostra acima ou no encontro
+  const found = [...now.filter(e => here(e) && !covered(e, true)).map(e => [e, true]),
+    ...next.filter(e => here(e) && !covered(e, false) && Date.parse(e.starts_at) - Date.now() < 864e5).map(e => [e, false])];
+  if (!found.length) return '';
+  return `<div class="petmapevents"><h4 class="petevh">${ui('agenda.here')}</h4><ul class="petagenda">${found.map(([e, live]) => petAgendaRow(p, e, live, found.length === 1 ? 'alone' : true)).join('')}</ul></div>`;
+}
+// -- o evento e os berrantes por cima da cena (29/12/2026, o pedido do dono): no alto, uma linha fina com um evento só (o que
+//    está rodando ou, sem nenhum, o próximo) e quanto falta; o toque abre Lugares → Eventos nele. Embaixo, junto das
+//    habilidades, o botão das trombetas e dos berrantes abre um pop-up (`#pet-pop`): no celular, uma folha que sobe de baixo;
+//    no computador, um cartão ao lado do botão. Nada de regra nova: os controles são os que já existem
+function petEventNext() {  // o da cena: o que está rodando (o que acaba antes; o chamado dos outros por último) ou o próximo
+  const { now, next } = petEventGroups();
+  const soon = now.filter(x => x.kind !== 'natal').sort((a, b) => Number(a.kind === 'covil') - Number(b.kind === 'covil') || Date.parse(a.ends_at) - Date.parse(b.ends_at));
+  if (soon.length) return { ...soon[0], on: true };
+  const later = next.find(x => x.kind !== 'natal');
+  return later ? { ...later, on: false } : null;
+}
+function petEvShort(iso) {  // só as horas; com menos de uma, só os minutos
+  const min = Math.max(1, Math.ceil((Date.parse(iso) - Date.now()) / 60e3));
+  return min < 60 ? `${min}min` : `${Math.floor(min / 60)}h`;
+}
+const petEventName = x => x.kind === 'ruptura' ? ui('agenda.rift') : x.kind === 'rainha' ? gameText('Rainha das Doze')
+  : ['evento', 'trombeta', 'covil'].includes(x.kind) ? gameText(x.bosses?.[0]?.label) : gameText(x.kind_label);
+function petEventFig(p, x) {  // o desenho dele no mapa, em miniatura
+  const bosses = x.bosses || [];
+  if (x.kind === 'reuniao') {  // os três, como no pino: antes da hora, só a silhueta
+    const R = p.reunion;
+    return R && Date.parse(R.starts_at) === Date.parse(x.starts_at) ? petReunionPinFigs(R)
+      : bosses.map(b => petChiefs.img(b.key, `petpinreufig${x.on ? '' : ' shade'}`, 20)).join('');
+  }
+  if (x.kind === 'rainha') return petQueenImg(bosses[0]?.key, 'petmini', 48);
+  if (['evento', 'trombeta', 'covil'].includes(x.kind) && bosses[0]) return petChiefs.img(bosses[0].key, 'petpinbossfig', 32);
+  return petIcon(PET_AGENDA_ICON[x.kind] || (x.kind === 'ruptura' ? 'frag' : 'coroa'));
+}
+function petEventRailHtml(d) {
+  if (!d?.mine || !d.pet || RO()) return '';
+  const x = petEventNext();
+  if (!x) return '';
+  const time = petEvShort(x.on ? x.ends_at : x.starts_at);  // quanto falta: para acabar, no que roda (âmbar); para começar, no que vem
+  const say = [petEventName(x), x.on ? ui('pop.running') : `${petAgendaDay(x.starts_at)}, ${petHour(x.starts_at)}`, time].join(', ');
+  return `<div class="petevrail" role="group" aria-label="${gameText('Eventos')}"><button type="button" class="petev${x.on ? ' on' : ''}" data-pet-ev-go="${esc(petEventId(x))}" data-pet-ev-tab="${x.on ? 'now' : 'next'}" aria-label="${esc(say)}"><span class="petevfig" aria-hidden="true">${petEventFig(d.pet, x)}</span><span class="num">${esc(time)}</span></button></div>`;
+}
+function petEventsShow(tab, id) {  // abre Lugares → Eventos na linha pedida
+  Object.assign(PET, { evTab: tab, evOpen: id || null });
+  petPopClose();
+  petGo('lugares', 'eventos');
+  renderPet();
+  loadAgenda();
+  (document.querySelector(`.petevcentral [data-pet-evitem="${CSS.escape(id || '')}"]`) || petCol('lugares'))?.scrollIntoView({ block: 'start', behavior: calmMotion() ? 'auto' : 'smooth' });
+}
+function petHornButtonHtml(d) {  // o botão das trombetas e dos berrantes: só para quem guarda algum
+  const p = d?.pet;
+  if (!d?.mine || !p || RO() || petTripOn(d)) return '';
+  const all = [...(p.horns || []), ...(p.call_horns || [])], n = all.reduce((sum, h) => sum + h.n, 0);
+  if (!n) return '';
+  return `<button type="button" class="petsk pethornfab" data-pet-pop="horns" aria-haspopup="dialog" aria-label="${esc(`${ui('pop.horns')}: ${nint(n)}`)}"><span class="petskart">${petItemImg(all[0].key, 'petgearimg', 48)}</span><span class="pethornn num" aria-hidden="true">${nint(n)}</span></button>`;
+}
+function petHornsPopHtml(p) {
+  const here = p.places.find(x => x.here), R = p.reunion;
+  const row = (key, label, n, note, button) => `<div class="petlootrow pethorn">${petItemImg(key, 'pethornimg', 48)}<span class="petoptname"><b>${esc(label)}${n > 1 ? ` ×${nint(n)}` : ''}</b><small>${esc(note)}</small></span>${button}</div>`;
+  const trumpets = (p.horns || []).map(h => {
+    const why = p.trip ? ui('map.hornAway', { name: p.name }) : !here?.horn || here.locked ? ui('pop.hornNoPlace', { name: p.name }) : petHornWhy(h.why);
+    return row(h.key, gameText(h.label), h.n, why || ui('map.hornHere', { what: gameText(h.calls), duration: gameText(h.long) }),
+      `<button type="button" class="btn small pethornsend" data-pet-act="trombeta" data-arg="${esc(h.key)}" data-write${why ? ' disabled' : ''}>${ui('map.horn')}</button>`);
+  });
+  const boss = (p.scene.boss && !p.scene.boss.down) || (R?.now && !R.done && R.place === p.scene.place), D = S.def?.defense;
+  const calls = (p.call_horns || []).map(h => {
+    const [mode, can, note] = h.key === 'berrante' ? ['', boss && !p.called && !p.trip, ui('pop.callBoss')]
+      : h.key === 'berrante_rancho' ? ['ranch', boss && !p.called && !p.trip && !!p.residents?.list?.length, ui('pop.callRanch')]
+      : h.key === 'berrante_reforco' ? ['defense', !!D?.holding && !D.siege && !p.asleep && !p.called && !p.trip, ui('pop.callWall')]
+      : [null, false, ui('pop.callCommand')];
+    return row(h.key, gameText(h.label), h.n, note, mode === null ? ''
+      : `<button type="button" class="btn small pethornsend" data-call-open="${mode}" data-write${can ? '' : ' disabled'}>${ui('pop.call')}</button>`);
+  });
+  return [...trumpets, ...calls].join('') || `<p class="kvnote">${ui('pop.noHorns')}</p>`;
+}
+function petEventGoHtml(p, x, main = true, map = false) {  // ir até o lugar do evento, ou ver a luta de quem já está lá
+  const place = x.place, pl = p.places.find(q => q.key === place);
+  if (!pl) return '';
+  if (pl.here && !p.trip) return `<div class="actions"><button type="button" class="btn ghost" data-pet-ev-see>${ui(x.on ? 'pop.see' : 'pop.there', { name: p.name })}</button></div>`;
+  const why = p.trip ? ui('map.onTrip', { name: p.name }) : p.asleep ? ui('map.asleep', { name: p.name }) : pl.locked ? ui('map.unlock', { n: nint(pl.min) }) : '';
+  return `${why ? `<p class="kvnote">${esc(why)}</p>` : ''}<div class="actions">${map ? '' : `<button type="button" class="btn ghost" data-pet-event-map="${esc(place)}">${ui('pop.map')}</button>`}
+    <button type="button" class="btn${main ? '' : ' ghost'}" data-pet-act="ir" data-arg="${esc(place)}"${why ? ' disabled' : ''}>${ui('pop.go')}</button></div>`;
+}
+function petEventPlacesHtml(p, list) {  // o evento em vários lugares: um "Ir" para cada um
+  return `<ul class="petevplaces">${list.map(x => {
+    const pl = p.places.find(q => q.key === x.place), here = pl?.here && !p.trip, why = !pl || pl.locked || p.trip || p.asleep || x.done;
+    return `<li><span class="petoptname"><b>${esc(x.label)}</b>${x.note ? `<small>${esc(x.note)}</small>` : ''}</span>
+      ${here ? `<span class="kindchip">${ui('map.here')}</span>` : `<button type="button" class="btn ghost small" data-pet-act="ir" data-arg="${esc(x.place)}" data-write${why ? ' disabled' : ''}>${ui('pop.goShort')}</button>`}</li>`;
+  }).join('')}</ul>`;
+}
+function petNightPickHtml(p) {  // a escala da Noite no pop-up: quem vai e um botão para cada um que pode ir
+  const N = p.arena_board?.night, L = N?.lineup;
+  if (!L) return '';
+  if (!L.open) return `<p class="kvnote">${esc(ui('pop.nightLater', { when: L.opens_at ? dtShort(L.opens_at) : dtShort(N.starts_at) }))}</p>`;
+  const rows = L.candidates.map(c => `<li class="petlootrow"><span class="petoptname"><b>${esc(c.name)}${c.picked ? ` <span class="kindchip">${ui('pop.picked')}</span>` : ''}</b>${c.why_not ? `<small>${esc(gameText(c.why_not))}</small>` : ''}</span>
+    ${c.picked ? `<button type="button" class="btn ghost small" data-pet-act="desescalar" data-write>${ui('pop.unpick')}</button>`
+    : `<button type="button" class="btn small" data-pet-act="escalar" data-arg="${c.pet}" data-write${c.can ? '' : ' disabled'}>${ui('pop.pick')}</button>`}</li>`).join('');
+  return `<ul class="petpoplist">${rows}</ul>`;
+}
+function petEventBodyHtml(p, x, map = false) {
+  const bosses = x.bosses || [], A = S.agenda;
+  const life = x.on && x.kind !== 'hora' ? bosses.map(b => `<div class="petpopboss"><span>${esc(gameText(b.label))}</span><b class="num">${b.down ? ui('map.down') : `${nint(b.hp_pct)}%`}</b>${b.down ? '' : `<span class="petstatbar" aria-hidden="true"><i style="width:${b.hp_pct}%"></i></span>`}</div>`).join('') : '';
+  const toMap = map || !x.place ? '' : `<div class="actions"><button type="button" class="btn ghost" data-pet-event-map="${esc(x.place)}">${ui('pop.map')}</button></div>`;
+  let prep = '', go = '';
+  if (x.kind === 'reuniao') {
+    const R = p.reunion;
+    prep = R && Date.parse(R.starts_at) === Date.parse(x.starts_at)
+      ? petReunionOfferHtml(R) + petReunionLineupHtml(R) + petReunionFocusHtml(R)
+        + (R.now && !R.done ? `<div class="petencounteracts"><button type="button" class="btn ghost small" data-call-open>${petItemImg('berrante', 'pethornimg')}${ui('reunion.friends')}</button>${petRanchCallBtn()}</div>` : '')
+      : `<p class="kvnote">${ui('pop.reunionLater')}</p>`;
+    go = petEventGoHtml(p, x, false, map);  // o principal aqui é a preparação
+  } else if (x.kind === 'hora') {
+    prep = petHoraHtml(A.hora);
+    if (x.on) go = petEventPlacesHtml(p, (A.hora?.bosses || []).map(b => ({ place: b.place, label: gameText(b.label), note: `${gameText(p.places.find(q => q.key === b.place)?.label || '')} · ${b.down ? ui('map.down') : `${nint(b.hp_pct)}%`}`, done: b.down })));
+  } else if (x.kind === 'ruptura') {
+    const E = A.rupture?.active || A.rupture?.announced;
+    if (!E) prep = `<p class="kvnote">${esc(ui('pop.ruptureLater', { when: petRuptureDate(x.preview_at) }))}</p>`;
+    else {
+      const live = !!A.rupture.active;
+      prep = `<p class="kvnote">${live ? `${ui('rift.global')} <b>${nint(E.corruption)}</b> · ${ui('rift.waves', { n: nint(E.waves), total: nint(E.waves_total) })} · ${ui('rift.remaining')}` : ui('rift.starts')} ${petRuptureTimer(live ? E.ends_at : E.starts_at)}</p>` + petRuptureLineupHtml(E);
+      go = petEventPlacesHtml(p, (E.fronts || []).map(f => ({ place: f.place, label: `${gameText(f.label)}${E.last_front === f.place ? ' · ' + ui('rift.front') : ''}`,
+        note: live ? `${petRuptureValue(f)} · ${ui('rift.waves', { n: nint(f.wins), total: nint(f.total) })}` : ui('rift.pulse', { reaction: gameText(f.reaction_label || f.reaction), place: gameText(petRuptureRoom(E, f.source)) }), done: f.purified })));
+    }
+  } else if (x.kind === 'arena') { prep = petNightPickHtml(p); go = toMap; }
+  else if (x.kind === 'trios') { prep = `<div class="actions"><button type="button" class="btn" data-pet-trios>${ui('pop.trios')}</button></div>`; go = toMap; }
+  else if (x.kind !== 'natal') {
+    prep = x.on ? '' : `<p class="kvnote">${esc(ui('pop.noPrep', { name: p.name }))}</p>`;
+    go = petEventGoHtml(p, x, true, map);
+  }
+  return life + prep + go;
+}
+function petPopDraw() {
+  const dlg = $('#pet-pop');
+  if (!dlg?.open) return;
+  const p = S.pet?.mine && !RO() ? S.pet.pet : null;
+  if (!p) { petPopClose(); return; }
+  patch(dlg.querySelector('.petpophead'), `<h2 id="pet-pop-title">${esc(ui('pop.horns'))}</h2><p class="sub">${esc(ui('pop.hornsSub'))}</p>`);
+  const say = PET.say && PET.sayAt >= PET.popAt ? PET.say : '';  // o que ele respondeu ao que se fez aqui: a cena está coberta
+  patch(dlg.querySelector('.petpopsay'), esc(say));
+  patch(dlg.querySelector('.petpopbody'), petHornsPopHtml(p));
+}
+function petPopPlace(anchor) {  // no computador, o pop-up fica ao lado do ícone tocado, sem escurecer a cena
+  const dlg = $('#pet-pop'), wide = matchMedia('(min-width: 960px)').matches;
+  dlg.classList.toggle('anchored', wide);
+  dlg.style.left = dlg.style.top = '';
+  if (!wide || !anchor) return;
+  const at = anchor.getBoundingClientRect(), box = dlg.getBoundingClientRect();
+  dlg.style.left = `${Math.max(8, Math.min(at.right + 12, innerWidth - box.width - 8))}px`;
+  dlg.style.top = `${Math.max(8, Math.min(at.top, innerHeight - box.height - 8))}px`;
+}
+function petPopOpen(anchor) {
+  const dlg = $('#pet-pop');
+  PET.popAt = Date.now() + 1;
+  if (!dlg.open) dlg.showModal();
+  petPopDraw();
+  petPopPlace(anchor);
+}
+function petPopClose() { $('#pet-pop')?.close(); }
+
 // -- o covil dos chefões (petlair.py): o chefão do lugar em graus sem fim, chamado ao campo (23/11/2026, a sugestão #14: a
 //    luta é a do chefão de evento, coletiva, com a vida pelo grau), a mecânica da semana, os chamados do dia e a relíquia
 //    dele. Abre na sub-aba Chefão de Lugares
@@ -11714,8 +11960,11 @@ function petLairHtml(p) {
     // o salto (08/12/2026, o dono: "estou no 10, quero ter opção de ir pro 11 e também de ir pro 15 e 20 direto"): o ×5 e o
     // ×10 vêm na grade depois do grau aberto. O toque escolhe (o custo e o prêmio trocam para os somados do caminho) e passa a
     // cor da ação para ele; o segundo toque abre a confirmação do pagamento.
+    // o grau da grade também se escolhe no primeiro toque (29/12/2026, o dono: o prêmio precisa dizer se é a primeira da semana,
+    // se sobe ou repete): o painel mostra o que o próximo chamado nele paga de verdade (`next`, do servidor), e o segundo toque chama
     const jumps = here.jumps || [], J = PET.lairJump?.place === here.place ? jumps.find(j => j.tier === PET.lairJump.tier) : null;
-    const t0 = here.tiers.find(x => x.tier === here.open) || here.tiers[here.tiers.length - 1], c0 = J ? J.cost : t0.cost, r0 = J ? J.roman : t0.roman;
+    const T = !J && PET.lairJump?.place === here.place ? here.tiers.find(x => x.tier === PET.lairJump.tier && x.tier < here.open) : null;
+    const t0 = T || here.tiers.find(x => x.tier === here.open) || here.tiers[here.tiers.length - 1], c0 = J ? J.cost : t0.cost, r0 = J ? J.roman : t0.roman;
     const romanOf = n => (here.tiers.find(x => x.tier === n) || {}).roman || nint(n);
     const chip = (key, n, ok = have(key) >= n) => `<span class="petlairfood${ok ? '' : ' short'}">${petFoodImg(key || rares[0])}<span><b class="num">×${nint(n)}</b><small class="num">${ui('shop.have', { n: nint(have(key)) })}</small></span></span>`;
     const cake0 = useCake(c0), need0 = cakeNeed(c0);
@@ -11731,16 +11980,17 @@ function petLairHtml(p) {
       <small>${ui('lair.required', { tier: r0 })}</small><div class="petlairtries">${chip(c0.common, c0.n)}${chip(c0.rare, c0.rare_n, have(c0.rare) >= c0.rare_n || cake0)}${cake0 ? `<span class="petlairplus">+</span>${chip('bolo', need0)}` : ''}</div></div>${cakeRow}</div>`;
     const crown = t => t.tier === here.best ? `<span class="petlairbest">${ico('coroa')}</span>` : '';
     const tiers = here.tiers.map(t => {
-      const won = here.won.includes(t.tier) && t.tier !== here.best, shut = t.tier > here.open, next = t.tier === here.open && !won;
-      if (next && J) return `<button type="button" class="petlairtier pick" data-pet-lairpick="0" aria-label="${esc(ui('lair.single', { tier: t.roman }))}">${crown(t)}<b>${t.roman}</b><small>×1</small></button>`;
-      const fed = afford(t.cost), off = shut || busy;
-      const cls = won ? ' won' : shut ? ' shut' : !fed ? ' pick' : next ? ' next' : '';
-      const sub = won ? ico('feito') : shut ? ico('cadeado') : !fed ? `<small>${ui('lair.see')}</small>` : next ? `<small>${ui('lair.call')}</small>`
-        : !t.big ? `<small>${ico('frag')}</small>` : `<small>${ico('reliquia')}${petPct(t.relic)}</small>`;
-      const action = ui(off ? 'lair.tier' : fed ? 'lair.summon' : 'lair.price', { tier: t.roman });
-      const state = ui(won ? 'lair.cleared' : shut ? 'lair.locked' : !t.big ? 'lair.low' : 'lair.relicOdds', { chance: petPct(t.relic) });
+      const won = here.won.includes(t.tier) && t.tier !== here.best, shut = t.tier > here.open, open = t.tier === here.open, N = t.next || {};
+      if (open && !won && (J || T)) return `<button type="button" class="petlairtier pick" data-pet-lairpick="0" aria-label="${esc(ui('lair.single', { tier: t.roman }))}">${crown(t)}<b>${t.roman}</b><small>×1</small></button>`;
+      const chosen = !J && t === t0, fed = afford(t.cost), off = shut || busy, low = N.kind ? N.kind === 'low' : !t.big;
+      const cls = chosen ? (fed ? ' next' : ' pick chosen') : won ? ' won' : shut ? ' shut' : '';
+      const sub = chosen ? `<small>${ui(fed ? 'lair.call' : 'lair.see')}</small>` : won ? ico('feito') : shut ? ico('cadeado')
+        : low || !N.relic && N.kind ? `<small>${ico('frag')}</small>` : `<small>${ico('reliquia')}${petPct(N.kind ? N.relic : t.relic)}</small>`;
+      const action = ui(!chosen ? 'lair.pickTier' : off ? 'lair.tier' : fed ? 'lair.summon' : 'lair.price', { tier: t.roman });
+      const state = ui(won ? 'lair.cleared' : shut ? 'lair.locked' : low ? 'lair.low' : 'lair.relicOdds', { chance: petPct(N.kind ? N.relic : t.relic) });
       const say = [action, state, t.tier === here.best && ui('lair.record'), !shut && !fed && ui('lair.lack', costs(t.cost))].filter(Boolean).join(', ');
-      return `<button type="button" class="petlairtier${cls}" data-pet-lair="${t.tier}" aria-label="${esc(say)}"${off ? ' disabled' : ''}>${crown(t)}<b>${t.roman}</b>${sub}</button>`;
+      const act = chosen ? `data-pet-lair="${t.tier}"` : `data-pet-lairpick="${open ? 0 : t.tier}"`;
+      return `<button type="button" class="petlairtier${cls}" ${act} aria-label="${esc(say)}"${chosen ? (off ? ' disabled' : '') : shut ? ' disabled' : ''}>${crown(t)}<b>${t.roman}</b>${sub}</button>`;
     }).join('') + jumps.map(j => {
       const fed = afford(j.cost), path = ui('lair.path', { n: j.grades, from: romanOf(j.from), to: j.roman });
       if (j !== J) return `<button type="button" class="petlairtier pick" data-pet-lairpick="${j.tier}" aria-label="${esc(ui('lair.preview', { tier: j.roman, path }))}"><b>${j.roman}</b><small>${ico('subir')}×${j.grades}</small></button>`;
@@ -11748,7 +11998,7 @@ function petLairHtml(p) {
       return `<button type="button" class="petlairtier ${fed ? 'next' : 'pick'}" data-pet-lair="${j.tier}" aria-label="${esc(say)}"${busy ? ' disabled' : ''}><b>${j.roman}</b><small>${ui(fed ? 'lair.call' : 'lair.see')}</small></button>`;
     }).join('');
     const legend = infoBtn(ui('lair.legend') + (jumps.length ? ' ' + ui('lair.jumps', { list: petAnd(jumps.map(j => '×' + j.grades)) }) : ''), ui('lair.read'));
-    const t = here.tiers.find(x => x.tier === here.open) || here.tiers[here.tiers.length - 1], again = here.won.includes(t.tier) && t.tier !== here.best;
+    const t = t0, N = t.next || {}, owned = !!here.relic.stars;
     const field = C ? `<div class="petlairfield"><span class="petoptname"><b>${ui(C.down ? 'lair.down' : 'lair.active')} · ${esc(ui('map.tier', { n: C.roman }))}</b>
       <small>${C.down ? ui('lair.reward')
         : ui('lair.hp', { n: Math.max(1, Math.round(C.hp / C.hp_max * 100)), time: petHour(C.ends_at) }) + (C.mine ? '' : ' · ' + ui('lair.other'))}</small></span>
@@ -11760,17 +12010,33 @@ function petLairHtml(p) {
     const avg = n => n.toLocaleString(uiLocale, { maximumFractionDigits: 1 });
     const leap = J && `<div class="petlairprize"><small class="petlairprizehead leap">${ui('lair.leap', { from: romanOf(J.from), to: J.roman, n: J.grades })}
         ${infoBtn(ui('lair.leapHelp', { xp: nint(J.xp) }), ui('lair.aboutLeap'))}</small>
-      <div class="petlairloot">${[['item', avg(J.items), J.items > 1 ? 'itens' : 'item'], ['po', nint(J.po), 'pó'], ['pedra', petPct(J.stone), 'pedra'], ['reliquia', petPct(J.relic), 'relíquia'], ['ovo', petPct(J.egg), 'ovo'], ['frag', nint(J.frags), 'fragm.'], ['moeda', nint(J.coins), 'moedas']]
-        .map(([k, n, l]) => `<span>${stuff(k)}<b class="num">${n}</b><small>${gameText(l)}</small></span>`).join('')}</div>
+      <div class="petlairloot">${[['item', avg(J.items), J.items > 1 ? 'itens' : 'item'], ['po', nint(J.po), 'pó'], ['pedra', petPct(J.stone), 'pedra'], ['reliquia', petPct(J.relic), owned ? null : 'relíquia'], ['ovo', petPct(J.egg), 'ovo'], ['frag', nint(J.frags), 'fragm.'], ['moeda', nint(J.coins), 'moedas']]
+        .map(([k, n, l]) => `<span>${stuff(k)}<b class="num">${n}</b><small>${l ? gameText(l) : ui('lair.relicAsFrags')}</small></span>`).join('')}</div>
+      ${owned ? `<small class="petlairagain">${ui('lair.ownedJump')}</small>` : ''}
       <small class="petlairrisk">${ui('lair.risk', { hours: L.stay === 3600 ? ui('lair.hour') : ui('lair.hours', { n: nint(Math.round(L.stay / 3600)) }), n: nint(J.grades) })}</small></div>`;
-    const prize = leap || `<div class="petlairprize"><small class="petlairprizehead">${ui('lair.tier', { tier: t.roman })} · ${ui(again ? 'lair.paid' : 'lair.first')}</small>
-      <div class="petlairloot">${again ? `<span>${stuff('frag')}<b class="num">${nint(t.repeat)}</b><small>${gameText('fragmentos')}</small></span>`
-        : [['item', t.part < 1 ? petPct(t.part) : '', 'item'], ['po', nint(t.po), 'pó'], ['pedra', petPct(t.stone), 'pedra'], ['reliquia', petPct(t.relic), 'relíquia'], ['ovo', petPct(t.egg), 'ovo'], ['frag', nint(t.frags), 'fragm.'], ['moeda', nint(t.coins), 'moedas']]
-          .map(([k, n, l]) => `<span>${stuff(k)}${n ? `<b class="num">${n}</b>` : ''}<small>${gameText(l)}</small></span>`).join('')}</div>
-      ${again ? '' : `<small class="petlairagain">${here.element ? esc(ui('lair.egg', { element: uiLocale === 'en' ? gameText(here.egg_element[0].toUpperCase() + here.egg_element.slice(1)) : here.egg_element })) : ui('lair.neutral')}: ${esc(eggSay)}</small>`}
-      <small class="petlairagain">${!here.won.includes(t.tier) && t.big ? ui('lair.new')
-        : fragsLeft ? ui(fragsLeft === 1 ? 'lair.last' : 'lair.more', { n: nint(fragsLeft) }) : ui('lair.tomorrow')}</small>
-      <small class="petlairagain">${ui('lair.repeat')} · ${ico('frag')}<b class="num">${nint(t.repeat)}</b>
+    // o prêmio do próximo chamado no grau escolhido, como o servidor vai pagar (`petlair.outlook`): grau novo, a primeira da
+    // semana num grau já vencido, repetir o melhor, já vencido abaixo dele ou abaixo da beira; a relíquia que a conta já tem
+    // vira fragmentos; o limite de fragmentos do dia e a Grande Ruptura entram nos números
+    const big = N.kind === 'new' || N.kind === 'first', paid = big || N.kind === 'best';
+    const signed = n => `${n > 0 ? '+' : '−'}${nint(Math.abs(n))}%`;
+    const fragNote = N.kind === 'new' ? ui('lair.new') : N.kind === 'first' ? ui('lair.firstFrags')
+      : fragsLeft ? ui(fragsLeft === 1 ? 'lair.last' : 'lair.more', { n: nint(fragsLeft) }) : ui('lair.tomorrow');
+    const loot = paid ? [['item', petPct(N.item), 'item'], ['po', nint(N.po), 'pó'], ...(big ? [['pedra', petPct(N.stone), 'pedra'],
+        ['reliquia', petPct(N.relic), N.relic_frags ? null : 'relíquia'], ['ovo', petPct(N.egg), 'ovo']] : []),
+        ['frag', nint(N.frags), 'fragm.'], ['moeda', nint(N.coins), 'moedas']]
+      : [['frag', nint(N.frags), 'fragmentos']];
+    const notes = [
+      big && N.egg ? `${here.element ? esc(ui('lair.egg', { element: uiLocale === 'en' ? gameText(here.egg_element[0].toUpperCase() + here.egg_element.slice(1)) : here.egg_element })) : ui('lair.neutral')}: ${esc(eggSay)}` : '',
+      N.relic_frags ? ui('lair.owned', { n: nint(N.relic_frags) }) : '',
+      N.kind === 'best' ? ui('lair.bestNote') : N.kind === 'cleared' ? ui('lair.clearedNote') : N.kind === 'low' ? ui('lair.lowNote') : '',
+      fragNote,
+      N.boost ? ui('lair.boost', { n: signed(N.boost) }) : '',
+      paid ? ui('lair.share') : '',
+    ].filter(Boolean).map(x => `<small class="petlairagain">${x}</small>`).join('');
+    const prize = leap || `<div class="petlairprize"><small class="petlairprizehead">${ui('lair.tier', { tier: t.roman })} · ${ui(`lair.kind.${N.kind || 'new'}`)}</small>
+      <div class="petlairloot">${loot.map(([k, n, l]) => `<span>${stuff(k)}<b class="num">${n}</b><small>${l ? gameText(l) : ui('lair.relicFrags', { n: nint(N.relic_frags) })}</small></span>`).join('')}</div>
+      ${notes}
+      <small class="petlairagain">${ui('lair.repeat')} · ${ico('frag')}<b class="num">${nint(N.again ?? t.repeat)}</b>
         ${infoBtn(ui('lair.repeatHelp', { window: nint(L.window), calls: nint(L.frag_calls) }), ui('lair.repeatTitle'))}</small></div>`;
     const rl = here.relic, need = rl.need;
     const relic = `<div class="petlairrelic">${petItems.img(`reliquia-${here.key}`, { cls: 'petgearimg' })}<span class="rowtitle"><b>${esc(gameText(rl.label))}</b>${rl.text ? infoBtn(petCatalogText(rl.text), ui('lair.about', { name: gameText(rl.label) })) : ''}</span>
@@ -12057,8 +12323,6 @@ function petPlacesHtml(p, part = 'mapa') {  // os lugares: o evento e o mapa com
   return `<section class="panel tradegroup petpane"><div class="blockhead"><h3>${ui('map.title')}</h3>${infoBtn(guide, ui('map.help'))}<span class="kindchip">${esc(gameText(p.trip ? p.trip.label : here?.short || here?.label || ''))}</span></div>
     <div class="petfilter petmapview" role="group" aria-label="${ui('map.choose')}"><button type="button" data-pet-mapview="vale" aria-pressed="${view === 'vale'}">${ui('map.valley')}</button>
       <button type="button" data-pet-mapview="fronteira" aria-pressed="${view === 'fronteira'}">${ui('map.front', { n: nint(open), total: nint(total) })}</button></div>
-    ${petXmasMapNotice()}${petRuptureMapNotice(p)}
-    ${event ? `<button type="button" class="petmapalert" data-pet-event-map="${esc(event.place)}">${petIcon('coroa')}<span><b>${esc(gameText(event.label))}</b><small>${esc(gameText(event.place_label))} · ${event.down ? ui('map.down') : `${Math.round(event.hp / event.hp_max * 100)}% · ${ui('map.until')} ${petHour(event.ends_at)}`}</small></span><span class="chev" aria-hidden="true">›</span></button>` : ''}
     <div class="petmapbox"><div class="petmap"><canvas id="pet-map" width="324" height="288" role="img"
       aria-label="${ui('map.locations')}${p.trip || here ? ` · ${esc(ui('map.location', { name: p.name, place: gameText(p.trip?.label || here.label) }))}` : ''}"></canvas>
       <div class="petpins">${petPinsHtml(p)}</div></div></div>
@@ -12071,65 +12335,68 @@ function petPlacesHtml(p, part = 'mapa') {  // os lugares: o evento e o mapa com
 const IDEA = { order: 'votos', show: 'abertas', draft: '', replies: {}, busy: false };
 async function loadIdeas() {
   if (!S.me?.user) { S.ideas = null; return; }
-  try { S.ideas = await api(`/api/ideas?order=${IDEA.order}`); } catch (e) { S.ideas = { error: e.message }; }
+  try { S.ideas = await api(`/api/ideas?order=${IDEA.order}`); } catch (e) { S.ideas = { error: petCatalogText(e.message) }; }
   renderPet();
 }
 async function ideaCall(path, opts, onOk) {  // uma ação da caixa: `onOk` limpa o rascunho antes da página ser redesenhada; depois a caixa é lida de novo
   if (IDEA.busy) return false;
   IDEA.busy = true;
   let ok = false;
-  try { await api(path, opts); ok = true; if (onOk) onOk(); await loadIdeas(); } catch (e) { notice(e.message); }
+  try { await api(path, opts); ok = true; if (onOk) onOk(); await loadIdeas(); } catch (e) { notice(petCatalogText(e.message)); }
   IDEA.busy = false;
   return ok;
 }
 const ideaDay = iso => new Date(iso).toLocaleDateString(uiLocale, { day: '2-digit', month: 'short' });
+function ideaCounter(n) {
+  const { limits, left_today } = S.ideas;
+  return ui('idea.counter', { n: nint(n), max: nint(limits.max), left: nint(left_today), day: nint(limits.day) });
+}
 function ideasHtml() {
   const I = S.ideas;
   if (!S.me?.user || !I) return '';
   const done = x => x.status === 'feita' || x.status === 'nao';  // concluída: feita ou decidida que não vai ser feita
   const all = I.error ? [] : I.ideas, nOpen = all.filter(x => !done(x)).length, nDone = all.length - nOpen;
   const shown = all.filter(x => (IDEA.show === 'feitas') === done(x));
-  const head = `<div class="blockhead"><h3>Caixa de sugestões</h3>${I.error ? '' : `<span class="kindchip">${nint(nOpen)} ${nOpen === 1 ? 'aberta' : 'abertas'}</span>`}</div>`;
+  const head = `<div class="blockhead"><h3>${ui('idea.title')}</h3>${I.error ? '' : `<span class="kindchip">${ui(nOpen === 1 ? 'idea.one' : 'idea.open', { n: nint(nOpen) })}</span>`}</div>`;
   if (I.error) return `<section class="panel tradegroup petpane ideas" id="ideas">${head}<p class="kvnote">${esc(I.error)}</p></section>`;
   const L = I.limits, left = I.left_today;
-  const order = `<div class="petfilter ideaorder" role="group" aria-label="Ordem das sugestões">${[['votos', 'Mais votadas'], ['novas', 'Mais novas']]
+  const order = `<div class="petfilter ideaorder" role="group" aria-label="${ui('idea.order')}">${[['votos', ui('idea.popular')], ['novas', ui('idea.latest')]]
     .map(([k, l]) => `<button type="button" data-idea-order="${k}" aria-pressed="${IDEA.order === k}">${l}</button>`).join('')}</div>`;
-  const show = `<div class="petfilter ideaorder" role="group" aria-label="Filtrar as sugestões">${[['abertas', `Abertas (${nint(nOpen)})`], ['feitas', `Concluídas (${nint(nDone)})`]]
+  const show = `<div class="petfilter ideaorder" role="group" aria-label="${ui('idea.filter')}">${[['abertas', ui('idea.active', { n: nint(nOpen) })], ['feitas', ui('idea.closed', { n: nint(nDone) })]]
     .map(([k, l]) => `<button type="button" data-idea-show="${k}" aria-pressed="${IDEA.show === k}">${l}</button>`).join('')}</div>`;
   const rows = shown.map(x => {
-    const who = x.user.name || (x.user.handle ? `@${x.user.handle}` : 'Alguém');
+    const who = x.user.name || (x.user.handle ? `@${x.user.handle}` : gameText('Alguém'));
     const decide = !I.admin ? '' : `<form class="ideadecide" data-idea-decide="${x.id}">
-      <label>Status<select name="status">${I.statuses.map(st => `<option value="${esc(st.key)}"${st.key === x.status ? ' selected' : ''}>${esc(st.label)}</option>`).join('')}</select></label>
-      <label>Resposta da equipe<textarea id="idea-reply-${x.id}" name="reply" rows="2" maxlength="${L.reply}" data-idea-reply="${x.id}">${esc(x.id in IDEA.replies ? IDEA.replies[x.id] : x.reply || '')}</textarea></label>
-      <div class="actions"><button type="submit" class="btn ghost small">Salvar decisão</button></div></form>`;
+      <label>Status<select name="status">${I.statuses.map(st => `<option value="${esc(st.key)}"${st.key === x.status ? ' selected' : ''}>${esc(gameText(st.label))}</option>`).join('')}</select></label>
+      <label>${ui('idea.team')}<textarea id="idea-reply-${x.id}" name="reply" rows="2" maxlength="${L.reply}" data-idea-reply="${x.id}">${esc(x.id in IDEA.replies ? IDEA.replies[x.id] : x.reply || '')}</textarea></label>
+      <div class="actions"><button type="submit" class="btn ghost small">${ui('idea.save')}</button></div></form>`;
     return `<li class="idea${x.mine ? ' mine' : ''}">
-      <div class="ideahead"><span class="ideawho">${avatar(x.user, 'small')}<span><b>${esc(who)}</b><small>#${nint(x.id)} · ${esc(ideaDay(x.created_at))}${x.mine ? ' · sua' : ''}</small></span></span>
-        <span class="kindchip">${esc(x.status_label)}</span></div>
+      <div class="ideahead"><span class="ideawho">${avatar(x.user, 'small')}<span><b>${esc(who)}</b><small>#${nint(x.id)} · ${esc(ideaDay(x.created_at))}${x.mine ? ' · ' + ui('idea.mine') : ''}</small></span></span>
+        <span class="kindchip">${esc(gameText(x.status_label))}</span></div>
       <p class="ideatext">${esc(x.text)}</p>
-      ${x.reply ? `<div class="ideareply"><b>Decisão da equipe${x.replied_at ? ` · ${esc(ideaDay(x.replied_at))}` : ''}</b><p>${esc(x.reply)}</p></div>` : ''}
+      ${x.reply ? `<div class="ideareply"><b>${ui('idea.decision')}${x.replied_at ? ` · ${esc(ideaDay(x.replied_at))}` : ''}</b><p>${esc(x.reply)}</p></div>` : ''}
       <div class="ideaacts">
-        <button type="button" class="react" data-idea="${x.id}" data-idea-vote="1" aria-pressed="${x.vote === true}" aria-label="Gostei${x.up ? ` (${nint(x.up)})` : ''}"><span aria-hidden="true">👍</span><span class="n">${nint(x.up)}</span></button>
-        <button type="button" class="react" data-idea="${x.id}" data-idea-vote="0" aria-pressed="${x.vote === false}" aria-label="Não gostei${x.down ? ` (${nint(x.down)})` : ''}"><span aria-hidden="true">👎</span><span class="n">${nint(x.down)}</span></button>
-        ${x.can_delete ? `<button type="button" class="linkbtn danger" data-idea-del="${x.id}">Apagar</button>` : ''}
+        <button type="button" class="react" data-idea="${x.id}" data-idea-vote="1" aria-pressed="${x.vote === true}" aria-label="${ui('idea.like')}${x.up ? ` (${nint(x.up)})` : ''}"><span aria-hidden="true">👍</span><span class="n">${nint(x.up)}</span></button>
+        <button type="button" class="react" data-idea="${x.id}" data-idea-vote="0" aria-pressed="${x.vote === false}" aria-label="${ui('idea.dislike')}${x.down ? ` (${nint(x.down)})` : ''}"><span aria-hidden="true">👎</span><span class="n">${nint(x.down)}</span></button>
+        ${x.can_delete ? `<button type="button" class="linkbtn danger" data-idea-del="${x.id}">${gameText('Apagar')}</button>` : ''}
       </div>${decide}</li>`;
   }).join('');
   return `<section class="panel tradegroup petpane ideas" id="ideas">${head}
-    <p class="kvnote">Mande uma ideia para o aidlepets. A equipe lê as sugestões: as que viram decisão ficam aqui, com a resposta.</p>
-    <form class="ideaform" id="idea-form"><label for="idea-text">Sua sugestão</label>
-      <textarea id="idea-text" rows="3" maxlength="${L.max}" placeholder="O que deixaria o aidlepets melhor?">${esc(IDEA.draft)}</textarea>
-      <div class="actions"><small class="ideacount" id="idea-count">${nint(IDEA.draft.length)} de ${nint(L.max)} · ${nint(left)} de ${nint(L.day)} hoje</small>
-        <button type="submit" class="btn ghost"${left ? '' : ' disabled'}>Enviar sugestão</button></div></form>
+    <p class="kvnote">${ui('idea.about')}</p>
+    <form class="ideaform" id="idea-form"><label for="idea-text">${ui('idea.input')}</label>
+      <textarea id="idea-text" rows="3" maxlength="${L.max}" placeholder="${ui('idea.prompt')}">${esc(IDEA.draft)}</textarea>
+      <div class="actions"><small class="ideacount" id="idea-count">${ideaCounter(IDEA.draft.length)}</small>
+        <button type="submit" class="btn ghost"${left ? '' : ' disabled'}>${ui('idea.submit')}</button></div></form>
     ${show}${order}
-    ${rows ? `<ul class="idealist">${rows}</ul>` : `<p class="kvnote">${IDEA.show === 'feitas' ? 'Nenhuma sugestão concluída ainda.' : all.length ? 'Nenhuma sugestão aberta agora.' : 'Ainda não tem sugestão. Seja a primeira.'}</p>`}
-    <details class="petmore pethow"><summary>Como funciona</summary><p class="kvnote">Cada conta manda até ${nint(L.day)} sugestões por dia. Gostei e não gostei mostram o que mais importa para quem joga; uma pessoa vota uma vez em cada ideia, e votar de novo tira o voto.
-      Só a equipe decide: a decisão aparece na ideia e quem mandou recebe um aviso. Enquanto a ideia está na fila, quem mandou pode apagá-la.</p></details></section>`;
+    ${rows ? `<ul class="idealist">${rows}</ul>` : `<p class="kvnote">${ui(IDEA.show === 'feitas' ? 'idea.noClosed' : all.length ? 'idea.noOpen' : 'idea.empty')}</p>`}
+    <details class="petmore pethow"><summary>${ui('how')}</summary><p class="kvnote">${ui('idea.rules', { day: nint(L.day) })}</p></details></section>`;
 }
 function ideaClick(el) {  // os botões da caixa: votar, apagar, o filtro e a ordem da lista
   if (el.dataset.ideaShow) { IDEA.show = el.dataset.ideaShow; renderPet(); return; }
   if (el.dataset.ideaOrder) { IDEA.order = el.dataset.ideaOrder; loadIdeas(); return; }
   if (el.dataset.ideaVote) { ideaCall(`/api/ideas/${el.dataset.idea}/vote`, json({ up: el.dataset.ideaVote === '1' })); return; }
   if (el.dataset.ideaDel) {
-    ask('Apagar a sugestão?', { text: 'Ela sai da caixa. Depois que a equipe responder, a sugestão fica registrada e não dá para apagar.', ok: 'Apagar', danger: true })
+    ask(ui('idea.remove'), { text: ui('idea.removing'), ok: gameText('Apagar'), danger: true })
       .then(ok => ok && ideaCall(`/api/ideas/${el.dataset.ideaDel}`, { method: 'DELETE' }));
   }
 }
@@ -12137,7 +12404,7 @@ function ideaInput(ev) {  // o rascunho vai guardado a cada tecla, para a págin
   const t = ev.target;
   if (t.id === 'idea-text') {
     IDEA.draft = t.value;
-    const c = $('#idea-count'); if (c) c.textContent = `${nint(t.value.length)} de ${nint(S.ideas?.limits?.max || 400)} · ${nint(S.ideas?.left_today ?? 0)} de ${nint(S.ideas?.limits?.day || 5)} hoje`;
+    const c = $('#idea-count'); if (c) c.textContent = ideaCounter(t.value.length);
   } else if (t.dataset.ideaReply) IDEA.replies[t.dataset.ideaReply] = t.value;
 }
 function ideaSubmit(ev) {  // o envio da sugestão e a decisão da equipe (sem recarregar a página)
@@ -12161,112 +12428,118 @@ $('#home-bichinho').addEventListener('submit', ideaSubmit);
 // Mais → Salão e os Moradores) num painel só no Rancho. Quem é quem em grupos, na ordem da vida: o ativo, quem trabalha,
 // quem descansa na reserva, o novo monstrinho e o salão (dobrado, com os ovos soltos no nível 1 numa linha). Cada saída
 // diz o que deixa ("deixa 3 cristais") antes do toque; o Despedir do ativo fica no fim da linha, longe do Mudar o nome
-const petLeft = n => n ? `deixa ${plural(n, 'cristal', 'cristais')}` : 'não deixa cristais';
+const petLeft = n => n ? ui('reserve.leaves', { n: uiCount(n, 'cristal', 'cristais') }) : ui('reserve.none');
 const petBye = r => `<button type="button" class="linkbtn danger" data-pet-release="${r.id}" data-name="${esc(r.name)}" data-leaves="${r.leaves || 0}" data-marks="${r.leaves_marks || 0}" data-goals="${r.leaves_goals || 0}">${ui('glance.release')}</button>`;
 // de onde vêm os cristais da despedida: a raridade e o nível, e os marcos da vida ("4 pelos 2 marcos da vida")
-const petLeftWhy = (n, marks, goals) => !n ? '' : !marks ? ` (pela raridade e pelo nível)` : marks === n ? ` (pelos ${plural(goals, 'marco', 'marcos')} da vida)`
-  : `: ${nint(n - marks)} pela raridade e pelo nível, ${nint(marks)} pelos ${plural(goals, 'marco', 'marcos')} da vida`;
+function petLeftCrystals(n, marks, goals) {
+  const source = ui(!marks ? 'reserve.why' : marks === n ? 'reserve.marks' : 'reserve.both', {
+    base: nint(n - marks), marks: nint(marks), milestones: uiCount(goals, 'marco da vida', 'marcos da vida'),
+  });
+  return `${uiCount(n, 'cristal de memória', 'cristais de memória')} (${source})`;
+}
 // os marcos da vida de cada um (o dono, 23/11/2026: "mostrar os marcos de vida deles aí na lista, como tá cada um"): o
 // número na linha, e o toque abre a lista com o caminho dos que faltam
 const petMarksBtn = (life, id) => {
   if (!life?.length) return '';
   const done = life.filter(m => m.done).length, progress = `${nint(done)}/${nint(life.length)}`;
   const crystals = done * (S.pet?.pet?.goals?.life_crystals || 2);
-  const label = `Marcos da vida, ${progress}${crystals ? ` · ${plural(crystals, 'cristal', 'cristais')}` : ''}`;
+  const label = `${ui('reserve.life')}, ${progress}${crystals ? ` · ${uiCount(crystals, 'cristal', 'cristais')}` : ''}`;
   return `<button type="button" class="linkbtn petmarksbtn" data-pet-marks="${id}" aria-label="${esc(label)}" title="${esc(label)}">${petIcon('alvo')}${progress}${crystals ? ` ${petIcon('cristal')}${nint(crystals)}` : ''}</button>`;
 };
 function petMarks(id) {  // o diálogo dos marcos de um bichinho do painel (o ativo ou um da reserva)
   const p = S.pet?.pet, x = id === 'ativo' ? { name: p?.name, life: p?.goals?.life } : (S.pet?.reserve || []).find(r => String(r.id) === id);
   if (!x?.life) return;
   const each = p?.goals?.life_crystals || 2, done = x.life.filter(m => m.done).length, worth = done * each;
-  $('#dlgbody').innerHTML = `<div class="editcard"><button class="iconbtn close" type="button" data-close aria-label="Fechar">✕</button>
-    <h2>A vida de ${esc(x.name)}</h2><p class="kvnote"><span class="num">${nint(done)} de ${nint(x.life.length)}</span> marcos.
-      Cada um vale ${plural(each, 'cristal', 'cristais')} de memória na despedida${worth ? `: os dele já valem ${plural(worth, 'cristal', 'cristais')}` : ''}.
-      ${id === 'ativo' ? '' : 'No rancho ele sobe de nível e alcança os marcos de nível; os dias de vida ficam parados.'}</p>
-    <ul class="petmarklist">${x.life.map(m => `<li class="${m.done ? 'on' : ''}">${petIcon(null, (PET_LIFE_ICONS[m.key] || (() => PET_ICONS.alvo))())}<span>${esc(m.label)}</span>${m.done ? petIcon('feito') : ''}</li>`).join('')}</ul></div>`;
+  $('#dlgbody').innerHTML = `<div class="editcard"><button class="iconbtn close" type="button" data-close aria-label="${ui('close')}">✕</button>
+    <h2>${esc(ui('goal.life', { name: x.name }))}</h2><p class="kvnote"><span class="num">${ui('album.count', { n: nint(done), total: nint(x.life.length) })}</span> · ${ui('reserve.life')}.
+      ${ui('goal.worth', { crystals: uiCount(each, 'cristal', 'cristais') })}. ${worth ? ui('goal.earned', { crystals: uiCount(worth, 'cristal', 'cristais') }) + '.' : ''}
+      ${id === 'ativo' ? '' : ui('reserve.rest')}</p>
+    <ul class="petmarklist">${x.life.map(m => `<li class="${m.done ? 'on' : ''}">${petIcon(null, (PET_LIFE_ICONS[m.key] || (() => PET_ICONS.alvo))())}<span>${esc(gameText(m.label))}</span>${m.done ? petIcon('feito') : ''}</li>`).join('')}</ul></div>`;
   $('#dlg').className = 'dlg narrow';
   $('#dlgbody').onclick = null;
   if (!$('#dlg').open) $('#dlg').showModal();
 }
-const petAway = x => x.trip ? `<small class="pettripaway">${petIcon('trouxa')}${esc(`Na expedição: ${x.trip.label}, volta às ${petHour(x.trip.end)}`)}</small>`
-  : x.boss ? `<small class="pettripaway">${petIcon('alvo')}${esc(`No chefão, ${x.boss.where}, até ${petHour(x.boss.until)}`)}</small>`
-  : x.arena ? `<small class="pettripaway">${petIcon('desafiar')}Na Arena, lutando os ciclos</small>` : '';
+const petAway = x => x.trip ? `<small class="pettripaway">${petIcon('trouxa')}${esc(ui('reserve.trip', { place: gameText(x.trip.label), time: petHour(x.trip.end) }))}</small>`
+  : x.boss ? `<small class="pettripaway">${petIcon('alvo')}${esc(ui('reserve.boss', { where: uiLocale === 'en' ? gameText(S.pet?.pet?.places.find(place => place.key === x.boss.place)?.label || x.boss.place) : x.boss.where, time: petHour(x.boss.until) }))}</small>`
+  : x.arena ? `<small class="pettripaway">${petIcon('desafiar')}${ui('reserve.arena')}</small>` : '';
 // a troca do ativo (07/12/2026, a sugestão #44): "Trocar" com o preço da hora embaixo (a primeira de cada um no dia é grátis)
-const petSwapPrice = x => x.swap_cost ? `${petIcon('moeda')}${nint(x.swap_cost)}` : 'grátis hoje';
-const petSwapBtn = x => !S.pet?.pet ? `<button type="button" class="btn ghost small" data-pet-swap="${x.id}">Trazer</button>`  // sem o ativo, ele só vem
+const petSwapPrice = x => x.swap_cost ? `${petIcon('moeda')}${nint(x.swap_cost)}` : gameText('grátis hoje');
+const petSwapBtn = x => !S.pet?.pet ? `<button type="button" class="btn ghost small" data-pet-swap="${x.id}">${gameText('Trazer')}</button>`  // sem o ativo, ele só vem
   : `<span class="petswapcell"><button type="button" class="btn ghost small" data-pet-swap="${x.id}"
-  aria-label="Trocar por ${esc(x.name)}, ${x.swap_cost ? plural(x.swap_cost, 'moeda', 'moedas') : 'grátis hoje'}">Trocar</button><small class="num">${petSwapPrice(x)}</small></span>`;
+  aria-label="${esc(ui('reserve.price', { name: x.name, price: x.swap_cost ? uiCount(x.swap_cost, 'moeda', 'moedas') : gameText('grátis hoje') }))}">${gameText('Trocar')}</button><small class="num">${petSwapPrice(x)}</small></span>`;
 function petBichosHtml(d, { derive = true } = {}) {
   const p = d.pet, R = p?.residents, reserve = d.reserve || [], pulls = d.pulls || [], L = d.legacy;
   const byId = new Map(reserve.map(r => [r.id, r])), free = new Set(R && R.list.length < R.room ? R.free.map(x => x.id) : []);
   // quem não é o ativo abre a ficha só para ler no toque no desenho ou no nome (a sugestão #44: antes, trocava-se o ativo só para ver)
   const row = (x, body, acts, sheet = false) => `<li class="${petRar(x.rarity)}"><span class="runrow petrow still">${sheet ? `<button type="button" class="petglanceimg" data-pet-sheet="${x.id}" tabindex="-1" aria-hidden="true">${petImg(x.sprite)}</button>` : petImg(x.sprite)}<span class="rinfo">${body}</span></span>${acts ? `<span class="rowacts">${acts}</span>` : ''}</li>`;
   const title = (x, sheet = false) => { const name = `${esc(x.name)}${x.plus ? ` +${nint(x.plus)}` : ''}`;
-    return `<span class="rtitle">${sheet ? `<button type="button" class="linkbtn petglancename" data-pet-sheet="${x.id}" aria-label="Ver a ficha de ${esc(x.name)}"><b>${name}</b></button>` : `<b>${name}</b>`}${x.stars ? petRarChip(x.rarity, `${x.rarity_label} ${PET_STARS(x.stars)}`) : ''}</span>`; };
+    return `<span class="rtitle">${sheet ? `<button type="button" class="linkbtn petglancename" data-pet-sheet="${x.id}" aria-label="${esc(ui('reserve.sheet', { name: x.name }))}"><b>${name}</b></button>` : `<b>${name}</b>`}${x.stars ? petRarChip(x.rarity, `${gameText(x.rarity_label)} ${PET_STARS(x.stars)}`) : ''}</span>`; };
   // o ativo: o Mudar o nome embaixo do nome, o Despedir no fim da linha (a ação mais cara do jogo, separada)
-  const active = p ? `${kvHead('Ativo')}<ul class="slist listrows petreserve petwho">${row(p, `${title(p)}
-      <small>${petSpans([`nível ${nint(p.level?.n || 1)}`, p.stage_label, petElement(p)])}</small>
-      <small class="petrowlinks"><button type="button" class="linkbtn petrename" data-pet-rename aria-label="Mudar o nome" title="Mudar o nome">${PENCIL}</button>${petMarksBtn(p.goals?.life, 'ativo')}</small>`,
+  const active = p ? `${kvHead(gameText('Ativo'))}<ul class="slist listrows petreserve petwho">${row(p, `${title(p)}
+      <small>${petSpans([ui('gear.level', { n: nint(p.level?.n || 1) }), gameText(p.stage_label), petElement(p)])}</small>
+      <small class="petrowlinks"><button type="button" class="linkbtn petrename" data-pet-rename aria-label="${gameText('Mudar o nome')}" title="${gameText('Mudar o nome')}">${PENCIL}</button>${petMarksBtn(p.goals?.life, 'ativo')}</small>`,
     `<button type="button" class="linkbtn danger" data-pet-retire>${ui('glance.release')}</button>`)}</ul>` : '';
   // quem trabalha: os moradores (com o ativo, a lista do servidor; sem ele, os da reserva que têm ofício)
   const workers = R ? R.list.map(x => ({ ...byId.get(x.id), ...x })) : reserve.filter(r => r.job);
   const work = workers.map(x => row(x, `${title(x, !!byId.get(x.id))}
-      ${petAway(x) || `<small>${petSpans([x.job === true ? 'morador' : x.job || 'morador'])}</small>`}
-      <small>${petSpans([`nível ${nint(x.level)}`, ...(x.trip || x.arena || x.away || x.boss ? [] : [...(x.energy != null ? [`energia ${nint(x.energy)}`] : []), petLeft(x.leaves)])])}</small>
+      ${petAway(x) || `<small>${petSpans([petCatalogText(x.job === true ? 'morador' : x.job || 'morador')])}</small>`}
+      <small>${petSpans([ui('gear.level', { n: nint(x.level) }), ...(x.trip || x.arena || x.away || x.boss ? [] : [...(x.energy != null ? [ui('reserve.energy', { n: nint(x.energy) })] : []), petLeft(x.leaves)])])}</small>
       ${x.life ? `<small>${petMarksBtn(x.life, x.id)}</small>` : ''}`,
-    x.trip ? petIconButton(petIcon('trouxa'), 'Ver a viagem', `data-pet-tripopen="${esc(x.trip.to)}"`)
-      : x.boss ? `<button type="button" class="btn ghost small" data-pet-act="voltar_rancho" data-arg="${x.id}">Tirar de lá</button>`
+    x.trip ? petIconButton(petIcon('trouxa'), gameText('Ver a viagem'), `data-pet-tripopen="${esc(x.trip.to)}"`)
+      : x.boss ? `<button type="button" class="btn ghost small" data-pet-act="voltar_rancho" data-arg="${x.id}">${gameText('Tirar de lá')}</button>`
       : x.away && !x.arena ? ''  // na Arena ele troca (o ativo assume o posto); o "Trazer de volta" fica no cartão da Arena
-      : `${byId.get(x.id) ? petSwapBtn(x) : ''}${x.arena ? petIconButton(petIcon('desafiar'), 'Ver a arena', 'data-pet-arenaopen')
-        : R ? `<button type="button" class="btn ghost small" data-pet-act="morador" data-arg="tirar:${x.id}">Tirar</button>` : ''}${x.arena || !byId.get(x.id) ? '' : petBye(byId.get(x.id))}`, !!byId.get(x.id))).join('');
+      : `${byId.get(x.id) ? petSwapBtn(x) : ''}${x.arena ? petIconButton(petIcon('desafiar'), gameText('Ver a arena'), 'data-pet-arenaopen')
+        : R ? `<button type="button" class="btn ghost small" data-pet-act="morador" data-arg="tirar:${x.id}">${gameText('Tirar')}</button>` : ''}${x.arena || !byId.get(x.id) ? '' : petBye(byId.get(x.id))}`, !!byId.get(x.id))).join('');
   // o Despedir na linha de quem trabalha e de quem descansa (10/12/2026, o dono: "não acho o botão"; antes ficava só na ficha). Some
   // só para quem está fora: na Arena, na expedição ou no chefão, como no servidor (`pet.release`). A Arena, na ficha. Com muitos, os de baixo dobram
   const resting = reserve.filter(r => !r.job), FEW = 4;
   const rest = resting.map(r => row(r, `${title(r, true)}
-      <small>${petSpans([`nível ${nint(r.level || 1)}`, r.kind || r.stage_label, petElement(r), ...(r.shiny ? ['Brilhante'] : [])])}</small>
+      <small>${petSpans([ui('gear.level', { n: nint(r.level || 1) }), petKind(r) || gameText(r.stage_label), petElement(r), ...(r.shiny ? [gameText('Brilhante')] : [])])}</small>
       <small class="petleaves">${petIcon('cristal')}${esc(petLeft(r.leaves))}</small>
       <small>${petMarksBtn(r.life, r.id)}</small>`,
-    r.away ? '' : `${petSwapBtn(r)}${free.has(r.id) ? `<button type="button" class="btn ghost small" data-pet-act="morador" data-arg="por:${r.id}">Morar</button>` : ''}${petBye(r)}`, true));
+    r.away ? '' : `${petSwapBtn(r)}${free.has(r.id) ? `<button type="button" class="btn ghost small" data-pet-act="morador" data-arg="por:${r.id}">${ui('glance.move')}</button>` : ''}${petBye(r)}`, true));
   const full = reserve.length >= d.reserve_max;
   const eggs = d.hall_eggs || 0, lived = Math.max(d.hall.length, (d.hall_total || 0) - eggs), gone = lived + eggs;
-  const left = h => h.fused ? 'virou fusão' : h.legacy?.crystals ? `deixou ${plural(h.legacy.crystals, 'cristal', 'cristais')}` : '';
+  const left = h => h.fused ? gameText('virou fusão') : h.legacy?.crystals ? ui('reserve.left', { n: uiCount(h.legacy.crystals, 'cristal', 'cristais') }) : '';
   const pct = v => `${Math.round(v * 100)}%`;
-  const sum = [p && '1 ativo', workers.length && `${nint(workers.length)} trabalhando`, resting.length && `${nint(resting.length)} descansando`, gone && `${nint(gone)} no salão`].filter(Boolean);
-  const chip = (a, b) => `<span class="kindchip num">${a}${b != null ? ` de ${b}` : ''}</span>`;
+  const sum = [p && ui('reserve.active'), workers.length && ui('reserve.working', { n: nint(workers.length) }), resting.length && ui('reserve.resting', { n: nint(resting.length) }), gone && ui('reserve.inHall', { n: nint(gone) })].filter(Boolean);
+  const chip = (a, b) => `<span class="kindchip num">${b != null ? ui('album.count', { n: a, total: b }) : a}</span>`;
   // a chocadeira (03/12/2026): com ovo esperando, no alto do painel; vazia, junto do Novo monstrinho, que é onde se nasce
-  const hatch = !d.eggs ? '' : `${kvHead('Chocadeira', d.eggs.length ? chip(nint(d.eggs.length)) : '')}
-      <div class="pethatchpanel">${petRanch.nestImg(d.eggs)}<div><p class="kvnote">${d.eggs.length ? `${plural(d.eggs.length, 'ovo esperando', 'ovos esperando')} no calor da lamparina. O que vai nascer só aparece quando ele sai da casca.`
-        : 'Os ovos da Reunião dos Filhos, do covil, da Rainha das Doze e das expedições chocam aqui.'}</p>
-        ${d.eggs.length ? '<button type="button" class="btn small" data-pet-hatchery>Abrir a chocadeira</button>' : ''}</div></div>`;
-  return `<section class="panel tradegroup petpane petbichos" id="pet-bichos"><div class="blockhead"><h3>Bichinhos</h3></div>
+  const hatch = !d.eggs ? '' : `${kvHead(gameText('Chocadeira'), d.eggs.length ? chip(nint(d.eggs.length)) : '')}
+      <div class="pethatchpanel">${petRanch.nestImg(d.eggs)}<div><p class="kvnote">${d.eggs.length ? ui('reserve.warm', { eggs: uiCount(d.eggs.length, 'ovo esperando', 'ovos esperando') })
+        : ui('reserve.incubator')}</p>
+        ${d.eggs.length ? `<button type="button" class="btn small" data-pet-hatchery>${gameText('Abrir a chocadeira')}</button>` : ''}</div></div>`;
+  return `<section class="panel tradegroup petpane petbichos" id="pet-bichos"><div class="blockhead"><h3>${gameText('Bichinhos')}</h3></div>
     ${sum.length ? `<p class="kvnote petcommon">${petSpans(sum)}</p>` : ''}
     ${d.eggs?.length ? hatch : ''}
     ${active}
-    ${R || workers.length ? `${kvHead('Trabalhando', R ? chip(nint(R.list.length), nint(R.room)) : '')}${work ? `<ul class="slist listrows petreserve">${work}</ul>` : '<p class="kvnote">Ninguém mora no rancho ainda: ponha um da reserva para trabalhar.</p>'}` : ''}
-    ${kvHead('Descansando na reserva', resting.length ? chip(nint(resting.length)) : '')}
+    ${R || workers.length ? `${kvHead(gameText('Trabalhando'), R ? chip(nint(R.list.length), nint(R.room)) : '')}${work ? `<ul class="slist listrows petreserve">${work}</ul>` : `<p class="kvnote">${ui('reserve.noWorkers')}</p>`}` : ''}
+    ${kvHead(gameText('Descansando na reserva'), resting.length ? chip(nint(resting.length)) : '')}
     ${rest.length ? `<ul class="slist listrows petreserve">${rest.slice(0, resting.length > FEW + 1 ? FEW : FEW + 1).join('')}</ul>
-      ${resting.length > FEW + 1 ? `<details class="petmore"><summary>Mais ${nint(resting.length - FEW)} na reserva</summary><ul class="slist listrows petreserve">${rest.slice(FEW).join('')}</ul></details>` : ''}`
-      : '<p class="kvnote">Ninguém descansando. O monstrinho novo de uma pipeline chega aqui.</p>'}
+      ${resting.length > FEW + 1 ? `<details class="petmore"><summary>${ui('reserve.more', { n: nint(resting.length - FEW) })}</summary><ul class="slist listrows petreserve">${rest.slice(FEW).join('')}</ul></details>` : ''}`
+      : `<p class="kvnote">${ui('reserve.nobody')}</p>`}
     ${d.eggs && !d.eggs.length ? hatch : ''}
-    ${derive ? `${kvHead('Novo monstrinho', `<span class="kindchip num">${nint(reserve.length)} de ${nint(d.reserve_max)} na reserva</span>`)}
-      <p class="kvnote">Cada pipeline de abertura ou de cadastro vira um monstrinho uma vez, e ele vem descansar na reserva (quem trabalha no rancho também ocupa um lugar dela).${pulls.length ? ` ${plural(pulls.length, 'pipeline pronta', 'pipelines prontas')} para usar.` : ''}</p>
-      <div class="petacts"><button type="button" class="btn" data-pet-derive${pulls.length && !(p && full) ? '' : ' disabled'}>Derivar um monstrinho</button></div>
-      ${p && full ? '<p class="kvnote">A reserva está cheia: despeça-se de um para derivar outro.</p>' : !pulls.length ? '<p class="kvnote">Nenhuma pipeline para usar agora: faça uma abertura ou um cadastro.</p>' : ''}` : ''}
-    ${gone || L?.crystals ? `${kvHead('Salão', L ? `<span class="kindchip">${plural(L.crystals, 'cristal', 'cristais')}</span>` : '')}
-      <p class="kvnote">${gone ? `${petSpans([plural(lived, 'viveu', 'viveram'), ...(eggs ? [`${nint(eggs)} ${eggs === 1 ? 'saiu' : 'saíram'} no nível 1`] : [])])}.` : 'Ninguém no salão ainda.'}</p>
-      ${L?.pool.length >= 2 ? '<div class="petacts"><button type="button" class="btn ghost small" data-pet-fuse>Fundir dois bichinhos</button></div>' : ''}
-      <details class="petmore"><summary>Ver o salão e a herança</summary>
-        ${L ? `<dl class="kv">${kv('Linhagem', `${nint(L.lineage)} de ${nint(L.lineage_max)} · +${pct(L.lineage * L.lineage_k)} nas forças de quem nasce`)}
-          ${kv('Herança', `${pct(L.heir)} das forças do último que se foi`)}${L.catchup ? kv('Volta rápida', `o dobro de experiência até o nível ${nint(L.catchup)}`) : ''}</dl>` : ''}
+    ${derive ? `${kvHead(gameText('Novo monstrinho'), `<span class="kindchip num">${ui('reserve.size', { n: nint(reserve.length), max: nint(d.reserve_max) })}</span>`)}
+      <p class="kvnote">${ui('reserve.help')}${pulls.length ? ' ' + ui('reserve.ready', { n: uiCount(pulls.length, 'pipeline pronta', 'pipelines prontas') }) : ''}</p>
+      <div class="petacts"><button type="button" class="btn" data-pet-derive${pulls.length && !(p && full) ? '' : ' disabled'}>${gameText('Derivar um monstrinho')}</button></div>
+      ${p && full ? `<p class="kvnote">${ui('reserve.full')}</p>` : !pulls.length ? `<p class="kvnote">${ui('reserve.noPipeline')}</p>` : ''}` : ''}
+    ${gone || L?.crystals ? `${kvHead(gameText('Salão'), L ? `<span class="kindchip">${uiCount(L.crystals, 'cristal', 'cristais')}</span>` : '')}
+      <p class="kvnote">${gone ? `${petSpans([uiCount(lived, 'viveu', 'viveram'), ...(eggs ? [ui(eggs === 1 ? 'reserve.oneLevel1' : 'reserve.level1', { n: nint(eggs) })] : [])])}.` : gameText('Ninguém no salão ainda.')}</p>
+      ${L?.pool.length >= 2 ? `<div class="petacts"><button type="button" class="btn ghost small" data-pet-fuse>${gameText('Fundir dois bichinhos')}</button></div>` : ''}
+      <details class="petmore"><summary>${gameText('Ver o salão e a herança')}</summary>
+        ${L ? `<dl class="kv">${kv(gameText('Linhagem'), ui('reserve.lineage', { n: nint(L.lineage), max: nint(L.lineage_max), pct: pct(L.lineage * L.lineage_k) }))}
+          ${kv(gameText('Herança'), ui('reserve.inherit', { pct: pct(L.heir) }))}${L.catchup ? kv(gameText('Volta rápida'), ui('reserve.catchup', { n: nint(L.catchup) })) : ''}</dl>` : ''}
         ${d.hall.length ? `<ul class="slist listrows">${d.hall.map(h => `<li class="${petRar(h.rarity)}"><span class="runrow petrow still">${petImg(h.sprite)}<span class="rinfo"><span class="rtitle"><b>${esc(h.name)}${h.plus ? ` +${nint(h.plus)}` : ''}</b></span>
           <small>${petSpans([...petLine(h), petFate(h), left(h)].filter(Boolean))}</small></span></span></li>`).join('')}</ul>` : ''}
-        ${lived > d.hall.length || eggs ? `<p class="kvnote">${petSpans([...(lived > d.hall.length ? [`e mais ${nint(lived - d.hall.length)} de antes`] : []), ...(eggs ? [`e mais ${nint(eggs)} que ${eggs === 1 ? 'saiu' : 'saíram'} no nível 1, sem viver`] : [])])}.</p>` : ''}
+        ${lived > d.hall.length || eggs ? `<p class="kvnote">${petSpans([...(lived > d.hall.length ? [ui('reserve.before', { n: nint(lived - d.hall.length) })] : []), ...(eggs ? [ui(eggs === 1 ? 'reserve.egg' : 'reserve.eggs', { n: nint(eggs) })] : [])])}.</p>` : ''}
       </details>` : ''}
-    <details class="petmore pethow"><summary>Como funciona</summary>
-      <p class="kvnote">O ativo é o que vive: come, treina, defende e envelhece. Na reserva o tempo não passa (não come, não cresce, não envelhece); trazer um de lá guarda o ativo no lugar dele.${R ? ` Até ${nint(R.room)} da reserva moram no rancho (o rancho com mais lugares abre mais, até ${nint(R.max)}) e trabalham no ofício do elemento (a Brasa forja pó, a Maré pesca, a Folha cuida da horta, o Raio faz moedas, a Sombra garimpa fragmentos, a Rocha tira pó e, às vezes, uma pedra de proteção), comendo uma comida da sacola por dia: sem comida, param. Eles não envelhecem e ganham ${nint(R.xp_day)} de experiência por dia, até o nível ${nint(R.cap)} (10 abaixo de ${esc(p.name)}). Em casa eles descansam: a energia enche em ${String(R.rest_h).replace('.', ',')} h (8 h sem item; a cama, a rede e a nuvem encurtam até 4 h), e quem volta a ser o ativo chega descansado. Na expedição e na Arena, não. Os itens do rancho ajudam: a cama faz trabalhar mais depressa, o comedouro faz comer menos, o boneco de treino e os brinquedos dão mais experiência, e o item de um elemento faz o morador dele render mais.` : ''}</p>
-      <p class="kvnote">Despedir manda para o salão, e ele não volta. O ativo deixa cristais de memória pela raridade (comum 1, incomum 2, raro 4, épico 8, lendário 16) e pelo quanto viveu, pontos de linhagem, a herança das forças e a volta rápida para o próximo. Quem sai da reserva ou do trabalho deixa só cristais: do raro para cima e o que o nível somou acima do 1.</p>
-      ${L ? `<p class="kvnote">Quem chega a adulto deixa 1 ponto de linhagem; veterano, 2; o nível 100, mais 1. Cada ponto dá 1% nas forças de quem nasce depois e mais 1% na herança das forças do último (de 10% até 25%). O bichinho novo ganha o dobro de experiência até 70% do nível do último que se foi, e até 85% se ele cumpriu todos os marcos da vida.</p>
-      <p class="kvnote">A fusão junta dois do salão ou da reserva num ovo: o filho adianta um grau de talento de cada pai. Os graus herdados usam os primeiros pontos da árvore. Ele recebe o elemento do mais velho e o "+" (o maior dos dois, mais um; quanto maior o "+", mais chance de ele voltar um em vez de subir), e cada "+" dá 3% nas forças e um pouco mais de chance de a raridade subir. Subir fica mais difícil a cada raridade. Os dois viram ele, e o filho tem um piso maior no sorteio das forças iniciais. A fusão gasta ${nint(L.fuse_k)} fragmentos de chefões por estrela dos dois, usando primeiro os saldos maiores. Os cristais também trocam o efeito único de um item épico ou lendário e vão de presente para os amigos, um por dia.</p>` : ''}</details></section>`;
+    <details class="petmore pethow"><summary>${ui('how')}</summary>
+      <p class="kvnote">${ui('reserve.lifeHelp')}${R ? ' ' + esc(ui('reserve.jobs', {
+        room: nint(R.room), max: nint(R.max), xp: nint(R.xp_day), cap: nint(R.cap), name: p.name, hours: nint(R.rest_h),
+      })) : ''}</p>
+      <p class="kvnote">${ui('reserve.farewell')}</p>
+      ${L ? `<p class="kvnote">${ui('reserve.lineageHelp')}</p>
+      <p class="kvnote">${ui('reserve.fusion', { n: nint(L.fuse_k) })}</p>` : ''}</details></section>`;
 }
 const PET_SPINS = [1, 5, 10];
 function petHomeHtml(p) {  // os itens do rancho: os lugares (o que está posto), o que tudo junto faz por ele, a máquina e os guardados
@@ -12278,30 +12551,30 @@ function petHomeHtml(p) {  // os itens do rancho: os lugares (o que está posto)
   // quantas de uma vez (23/12/2026, o dono: 1, 5 ou 10, como os saltos do covil); a grátis abre até as que tem
   const spins = PET_SPINS.includes(PET.spins) ? PET.spins : 1, cost = r.price * spins, gratis = Math.min(spins, r.capsules);
   const cells = r.slots.map(x => `<button type="button" class="petslot${x.item ? petRar(x.item.rarity) : ' empty'}" data-pet-slot="${x.n}" aria-pressed="${pick === x.n}"
-      aria-label="${esc(x.item ? `Lugar ${x.n}: ${x.item.label}, ${x.item.level} de 3 estrelas` : `Lugar ${x.n}: vazio`)}">${x.item ? `${petDecorImg(x.item.key)}<small>${esc(x.item.label)}</small><i>${stars(x.item.level)}</i>` : '<small>Vazio</small>'}</button>`).join('')
-    + (r.room < r.room_max ? `<span class="petslot locked"><small>Abre com ${nint(r.more_at)} itens diferentes</small></span>` : '');
+      aria-label="${esc(x.item ? ui('home.pick', { n: x.n, item: gameText(x.item.label), level: x.item.level }) : ui('home.empty', { n: x.n }))}">${x.item ? `${petDecorImg(x.item.key)}<small>${esc(gameText(x.item.label))}</small><i>${stars(x.item.level)}</i>` : `<small>${gameText('Vazio')}</small>`}</button>`).join('')
+    + (r.room < r.room_max ? `<span class="petslot locked"><small>${ui('home.more', { n: nint(r.more_at) })}</small></span>` : '');
   const info = !sel ? '' : sel.item
-    ? `<div class="petslotinfo"><span class="petoptname"><b>${esc(sel.item.label)} ${stars(sel.item.level)}</b><small>${esc(sel.item.text)}</small></span>
-        <button type="button" class="btn ghost small" data-pet-act="rancho" data-arg="guardar:${sel.n}">Guardar</button></div>`
-    : `<p class="kvnote petslotinfo">${r.stored.length ? `Escolha um item guardado para pôr no lugar ${sel.n}.` : 'Nada guardado: os itens saem da máquina de cápsulas.'}</p>`;
-  const stored = r.stored.map(x => `<li class="${petRar(x.rarity)}">${petDecorImg(x.key)}<span class="petoptname"><b>${esc(x.label)} ${stars(x.level)}</b><small>${esc(x.text)}</small>
-      <small>${petRarChip(x.rarity, x.rarity_label)} ${petSpans([x.kind_label, x.next ? `${stars(x.level + 1)} com ${x.next} cópias (tem ${x.copies})` : 'no nível máximo'])}</small></span>
-      <button type="button" class="btn ghost small" data-pet-act="rancho" data-arg="por:${target}:${x.key}"${target ? '' : ' disabled'}>${pick ? 'Pôr aqui' : 'Pôr'}</button></li>`).join('');
-  return `<section class="panel tradegroup petpane"><div class="blockhead"><h3>Itens do rancho</h3><span class="kindchip">${nint(r.found)} de ${nint(r.total)}</span></div>
-    <div class="petslots" role="group" aria-label="Os lugares do rancho">${cells}</div>${info}
-    ${r.effects.length ? `${kvHead(home ? 'O que o rancho faz por ele agora' : 'O que o rancho faz por ele em casa')}<ul class="petmaplines">${r.effects.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}
-    ${!home && r.effects.length ? `<p class="kvnote">Os itens só valem com ${esc(p.name)} em casa.</p>` : ''}
-    ${kvHead('Máquina de cápsulas')}
+    ? `<div class="petslotinfo"><span class="petoptname"><b>${esc(gameText(sel.item.label))} ${stars(sel.item.level)}</b><small>${esc(petCatalogText(sel.item.text))}</small></span>
+        <button type="button" class="btn ghost small" data-pet-act="rancho" data-arg="guardar:${sel.n}">${ui('home.store')}</button></div>`
+    : `<p class="kvnote petslotinfo">${r.stored.length ? ui('home.choose', { n: sel.n }) : ui('home.none')}</p>`;
+  const stored = r.stored.map(x => `<li class="${petRar(x.rarity)}">${petDecorImg(x.key)}<span class="petoptname"><b>${esc(gameText(x.label))} ${stars(x.level)}</b><small>${esc(petCatalogText(x.text))}</small>
+      <small>${petRarChip(x.rarity, gameText(x.rarity_label))} ${petSpans([gameText(x.kind_label), x.next ? ui('home.copies', { stars: stars(x.level + 1), n: nint(x.next), have: nint(x.copies) }) : gameText('no nível máximo')])}</small></span>
+      <button type="button" class="btn ghost small" data-pet-act="rancho" data-arg="por:${target}:${x.key}"${target ? '' : ' disabled'}>${gameText(pick ? 'Pôr aqui' : 'Pôr')}</button></li>`).join('');
+  return `<section class="panel tradegroup petpane"><div class="blockhead"><h3>${ui('home.title')}</h3><span class="kindchip">${ui('album.count', { n: nint(r.found), total: nint(r.total) })}</span></div>
+    <div class="petslots" role="group" aria-label="${ui('home.slots')}">${cells}</div>${info}
+    ${r.effects.length ? `${kvHead(ui(home ? 'home.current' : 'home.later'))}<ul class="petmaplines">${r.effects.map(l => `<li>${esc(petCatalogText(l))}</li>`).join('')}</ul>` : ''}
+    ${!home && r.effects.length ? `<p class="kvnote">${esc(ui('home.away', { name: p.name }))}</p>` : ''}
+    ${kvHead(gameText('Máquina de cápsulas'))}
     <div class="petmachine">${petMachineImg()}<div class="petmachineacts">
-      <div class="seg petspins" role="group" aria-label="Quantas cápsulas abrir de uma vez">${PET_SPINS.map(n => `<button type="button" class="num" data-pet-spins="${n}" aria-pressed="${n === spins}">×${n}</button>`).join('')}</div>
-      ${r.capsules ? `<button type="button" class="btn small" data-pet-act="rancho" data-arg="capsula:${gratis}" aria-label="Abrir ${plural(gratis, 'cápsula', 'cápsulas')} grátis, ${plural(r.capsules, 'disponível', 'disponíveis')}">Grátis${gratis > 1 ? ` ×${gratis}` : ''}${r.capsules > gratis ? ` (${nint(r.capsules)})` : ''}</button>` : ''}
-      <button type="button" class="btn small${r.capsules ? ' ghost' : ''}" data-pet-act="rancho" data-arg="girar:${spins}"${p.coins < cost ? ' disabled' : ''}>Girar${spins > 1 ? ` ×${spins}` : ''} ${petCoinAmount(cost)}</button></div></div>
-    ${p.coins >= r.price && p.coins < cost ? `<p class="kvnote">Faltam ${petCoinAmount(cost - p.coins)} para girar ${spins} de uma vez.</p>` : ''}
-    ${p.coins < r.price && !r.capsules ? `<p class="kvnote">Faltam moedas. A cápsula grátis vem dos chefões e das expedições de longe.</p>` : ''}
-    ${stored ? `${kvHead('Guardados')}<ul class="petshoplist petstored">${stored}</ul>` : ''}
-    <details class="petmore pethow"><summary>Como funciona</summary><p class="kvnote">Só os itens postos no rancho fazem efeito. Eles ajudam no descanso, na fome e na alegria, rendem comida ou puxam um elemento.</p>
-      <p class="kvnote">A máquina sorteia um dos ${nint(r.total)} itens e favorece os que faltam. Os repetidos sobem para ${stars(2)} com 2 cópias e ${stars(3)} com 4.</p>
-      <p class="kvnote">${esc(r.odds.map(o => `${o.label.toLowerCase()} ${petPct(o.chance)}`).join(' · '))}</p></details></section>`;
+      <div class="seg petspins" role="group" aria-label="${ui('home.spins')}">${PET_SPINS.map(n => `<button type="button" class="num" data-pet-spins="${n}" aria-pressed="${n === spins}">×${n}</button>`).join('')}</div>
+      ${r.capsules ? `<button type="button" class="btn small" data-pet-act="rancho" data-arg="capsula:${gratis}" aria-label="${ui(r.capsules === 1 ? 'home.freeOne' : 'home.free', { capsules: uiCount(gratis, 'cápsula', 'cápsulas'), available: nint(r.capsules) })}">${gameText('Grátis')}${gratis > 1 ? ` ×${gratis}` : ''}${r.capsules > gratis ? ` (${nint(r.capsules)})` : ''}</button>` : ''}
+      <button type="button" class="btn small${r.capsules ? ' ghost' : ''}" data-pet-act="rancho" data-arg="girar:${spins}"${p.coins < cost ? ' disabled' : ''}>${gameText('Girar')}${spins > 1 ? ` ×${spins}` : ''} ${petCoinAmount(cost)}</button></div></div>
+    ${p.coins >= r.price && p.coins < cost ? `<p class="kvnote">${ui('home.missing', { coins: petCoinAmount(cost - p.coins), n: spins })}</p>` : ''}
+    ${p.coins < r.price && !r.capsules ? `<p class="kvnote">${ui('home.coins')}</p>` : ''}
+    ${stored ? `${kvHead(gameText('Guardados'))}<ul class="petshoplist petstored">${stored}</ul>` : ''}
+    <details class="petmore pethow"><summary>${ui('how')}</summary><p class="kvnote">${ui('home.help')}</p>
+      <p class="kvnote">${ui('home.odds', { n: nint(r.total) })}</p>
+      <p class="kvnote">${esc(r.odds.map(o => `${gameText(o.label).toLocaleLowerCase(uiLocale)} ${petPct(o.chance)}`).join(' · '))}</p></details></section>`;
 }
 // -- a chocadeira (03/12/2026; o dono: "O ovo de recompensa precisa ser um ovo, e ele precisa ser aberto, não pode vir o
 //    bichinho se não acaba a experiência de abrir e ver o que veio... ter uma chocadeira e usar ela pra abrir, algo parecido
@@ -12313,19 +12586,30 @@ function petHomeHtml(p) {  // os itens do rancho: os lugares (o que está posto)
 const PET_HATCH_AT = [.64, 88];  // a chocadeira do rancho, entre o feno e o poço (x em fração da largura, y do pé)
 const PET_EGG_WORD = { comum: 'Comum', incomum: 'Incomum', raro: 'Raro', epico: 'Épico', lendario: 'Lendário' };
 function petEggSay(k) {  // "Lendário", "Raro ou melhor · 17% de lendário", "Comum"
-  if (k.rarity) return PET_EGG_WORD[k.rarity] || k.rarity;
-  return [`${PET_EGG_WORD[k.floor] || k.floor} ou melhor`, k.legend > 0 ? `${petPct(k.legend)} de lendário` : k.best && k.best !== k.floor ? `até ${(PET_EGG_WORD[k.best] || k.best).toLowerCase()}` : ''].filter(Boolean).join(' · ');
+  const rarity = key => gameText(PET_EGG_WORD[key] || key);
+  if (k.rarity) return rarity(k.rarity);
+  return [ui('incubator.minimum', { rarity: rarity(k.floor) }), k.legend > 0 ? ui('incubator.chance', { pct: petPct(k.legend) })
+    : k.best && k.best !== k.floor ? ui('incubator.best', { rarity: rarity(k.best).toLowerCase() }) : ''].filter(Boolean).join(' · ');
 }
-const petEggWhen = e => petLootWhen(e.at);
+function petEggNameLabel(e) {
+  const origin = uiLocale === 'en' && e.origin === 'covil' ? e.label.replace(/^d[ao] /, '') : e.label;
+  return ui('incubator.egg', { origin: gameText(origin) });
+}
+function petEggWhen(e) {
+  if (!e.warm) return petLootWhen(e.at);
+  if (uiLocale !== 'en') return e.warm.text;
+  return ui(e.warm.text.startsWith('Esse ovo') ? 'incubator.wait' : 'incubator.payout', { time: petHour(e.warm.until) });
+}
 function petHatchery(note = '') {  // a chocadeira: os ovos guardados, de onde veio cada um, e o Chocar
   const eggs = S.pet?.eggs || [], one = eggs.length === 1;
-  $('#dlgbody').innerHTML = `<div class="editcard pethatchery"><button class="iconbtn close" type="button" data-close aria-label="Fechar">✕</button>
-    <h2>A chocadeira</h2>
-    <div class="pethatchhead">${petRanch.nestImg(eggs)}<p class="kvnote">${eggs.length ? `${plural(eggs.length, 'ovo esperando', 'ovos esperando')} no calor da lamparina. Quem vai nascer só aparece quando ele sai da casca${eggs.some(e => !e.rarity) ? '; no ovo de sorteio, a raridade também' : ''}.`
-      : 'Nenhum ovo esperando. Eles vêm da Reunião dos Filhos, do covil, da Rainha das Doze e das expedições, e chocam aqui.'}</p></div>
+  $('#dlgbody').innerHTML = `<div class="editcard pethatchery"><button class="iconbtn close" type="button" data-close aria-label="${ui('close')}">✕</button>
+    <h2>${ui('incubator.title')}</h2>
+    <div class="pethatchhead">${petRanch.nestImg(eggs)}<p class="kvnote">${eggs.length
+      ? ui(eggs.some(e => !e.rarity) ? 'incubator.random' : 'incubator.fixed', { eggs: uiCount(eggs.length, 'ovo esperando', 'ovos esperando') })
+      : ui('incubator.empty')}</p></div>
     ${eggs.length ? `<ul class="petshoplist pethatchlist">${eggs.map(e => { const k = petRanch.eggs.known(e, e.origin); return `<li class="${petRar(k.rarity || 'comum').trim()}">${petRanch.eggs.img(e.egg, k, 'pethatchegg')}
-      <span class="petoptname"><b>${esc(`Ovo ${e.label}`)}</b><small>${k.rarity === 'lendario' ? petRarChip(k.rarity, petEggSay(k)) : esc(petEggSay(k))} · ${esc(e.warm ? e.warm.text : petEggWhen(e))}</small></span>
-      <button type="button" class="btn small${one ? '' : ' ghost'}" data-egg-open="${e.id}"${e.warm ? ' disabled' : ''}>${e.warm ? 'Esquentando' : 'Chocar'}</button></li>`; }).join('')}</ul>` : ''}
+      <span class="petoptname"><b>${esc(petEggNameLabel(e))}</b><small>${k.rarity === 'lendario' ? petRarChip(k.rarity, petEggSay(k)) : esc(petEggSay(k))} · ${esc(petEggWhen(e))}</small></span>
+      <button type="button" class="btn small${one ? '' : ' ghost'}" data-egg-open="${e.id}"${e.warm ? ' disabled' : ''}>${gameText(e.warm ? 'Esquentando' : 'Chocar')}</button></li>`; }).join('')}</ul>` : ''}
     <p class="error" role="alert"${note ? '' : ' hidden'}>${esc(note)}</p></div>`;
   $('#dlg').className = 'dlg narrow';
   if (!$('#dlg').open) { $('#dlg').showModal(); $('#dlg').addEventListener('close', () => { if (PET.hatchDirty) { PET.hatchDirty = false; loadPet(true); } }, { once: true }); }
@@ -12334,7 +12618,7 @@ function petHatchery(note = '') {  // a chocadeira: os ovos guardados, de onde v
 async function petEggOpen(id) {  // choca um ovo: a manivela gira enquanto o servidor responde, e a abertura segue com o que nasceu
   const egg = (S.pet?.eggs || []).find(e => e.id === id);
   if (!egg) return;
-  const show = petHatchShow({ egg: egg.egg, known: petRanch.eggs.known(egg, egg.origin), name: '' }, { wait: true, origin: `Ovo ${egg.label}` });
+  const show = petHatchShow({ egg: egg.egg, known: petRanch.eggs.known(egg, egg.origin), name: '' }, { wait: true, origin: petEggNameLabel(egg) });
   try {
     const d = await api('/api/pet/eggs/open', json({ egg_id: id }));
     S.pet = d; PET.hatchDirty = true;
@@ -12348,7 +12632,7 @@ async function petEggName(res, name) {  // o nome que a pessoa deu depois de ver
   catch (e) {  // não salvou: volta o nome que ele já tem e diz por quê; o próximo toque fecha
     const err = $('#pet-reverr'), inp = $('#pet-ename');
     if (inp) inp.value = res.name;
-    if (err) { err.textContent = `O nome não mudou: ${e.message}`; err.hidden = false; }
+    if (err) { err.textContent = ui('incubator.error', { message: e.message }); err.hidden = false; }
     return false;
   }
 }
@@ -12368,7 +12652,9 @@ function petRanchHtml(p) {  // os bichinhos das contas que você pode ver, em qu
     <ul class="slist listrows petranch">${rows}</ul>
     <details class="petmore pethow" data-pet-fold="turma-ajuda"><summary>${ui('mind.how')}</summary><p class="kvnote">${ui('friends.help')}</p></details></section>`;
 }
-const petFate = h => h.dead ? `morreu ${h.dead.label}${h.days != null ? `, com ${plural(h.days, 'dia', 'dias')}` : ''}` : `despediu-se em ${dayShort(h.retired_at.slice(0, 10))}`;
+const petFate = h => h.dead ? [ui('reserve.died', { cause: gameText(h.dead.label) }),
+  h.days != null && ui('reserve.age', { days: uiCount(h.days, 'dia', 'dias') })].filter(Boolean).join(', ')
+  : ui('reserve.date', { date: dayShort(h.retired_at.slice(0, 10)) });
 function petDexHtml(d) {  // o Monstrodex: as espécies vistas e criadas, a pesquisa de cada uma e os marcos
   const X = d.dex;
   if (!X) return '';
@@ -12425,8 +12711,8 @@ function petLegacyHtml(d) {  // a herança da conta: os cristais de memória, a 
   if (!L || (!d.hall.length && !L.crystals)) return '';
   const pct = v => `${Math.round(v * 100)}%`;
   return `<section class="panel tradegroup petpane"><div class="blockhead"><h3>Herança</h3><span class="kindchip">${plural(L.crystals, 'cristal', 'cristais')}</span></div>
-    <dl class="kv">${kv('Cristais de memória', nint(L.crystals))}${kv('Linhagem', `${nint(L.lineage)} de ${nint(L.lineage_max)} · +${pct(L.lineage * L.lineage_k)} nas forças de quem nasce`)}
-      ${kv('Herança', `${pct(L.heir)} das forças do último que se foi`)}${L.catchup ? kv('Volta rápida', `o dobro de experiência até o nível ${nint(L.catchup)}`) : ''}</dl>
+    <dl class="kv">${kv('Cristais de memória', nint(L.crystals))}${kv(gameText('Linhagem'), ui('reserve.lineage', { n: nint(L.lineage), max: nint(L.lineage_max), pct: pct(L.lineage * L.lineage_k) }))}
+      ${kv(gameText('Herança'), ui('reserve.inherit', { pct: pct(L.heir) }))}${L.catchup ? kv(gameText('Volta rápida'), ui('reserve.catchup', { n: nint(L.catchup) })) : ''}</dl>
     ${L.pool.length >= 2 ? `<div class="actions"><button type="button" class="btn ghost small" data-pet-fuse>Fundir dois bichinhos</button></div>` : ''}
     <details class="petmore pethow"><summary>Como funciona</summary><p class="kvnote">Quem vai para o salão deixa cristais de memória, pela raridade (comum 1, incomum 2, raro 4, épico 8, lendário 16) e pelo quanto viveu; quem sai da reserva, do raro para cima e o que o nível somou acima do 1. A linhagem, a herança e a volta rápida são só do ativo.
       Quem chega a adulto deixa 1 ponto de linhagem; veterano, 2; o nível 100, mais 1. Cada ponto dá 1% nas forças de quem nasce depois e mais 1% na herança das forças do último (de 10% até 25%).
@@ -12436,7 +12722,7 @@ function petLegacyHtml(d) {  // a herança da conta: os cristais de memória, a 
 }
 function petHallHtml(d) {  // o salão: os que morreram e os que se aposentaram (com a herança da conta em cima)
   if (!d.hall.length) return petLegacyHtml(d);
-  const left = h => h.fused ? 'virou fusão' : h.legacy?.crystals ? `deixou ${plural(h.legacy.crystals, 'cristal', 'cristais')}` : '';
+  const left = h => h.fused ? gameText('virou fusão') : h.legacy?.crystals ? ui('reserve.left', { n: uiCount(h.legacy.crystals, 'cristal', 'cristais') }) : '';
   return `${petLegacyHtml(d)}<section class="panel tradegroup petpane"><div class="blockhead"><h3>Salão</h3><span class="kindchip">${d.hall.length}</span></div>
     <ul class="slist listrows">${d.hall.map(h => `<li class="${petRar(h.rarity)}"><span class="runrow petrow still">${petImg(h.sprite)}<span class="rinfo"><span class="rtitle"><b>${esc(h.name)}${h.plus ? ` +${nint(h.plus)}` : ''}</b></span>
       <small>${petSpans([...petLine(h), petFate(h), left(h)].filter(Boolean))}</small></span></span></li>`).join('')}</ul></section>`;
@@ -12482,7 +12768,11 @@ async function petFuse() {  // a fusão: escolher dois, ver o preço, dar o nome
     try {
       const parents = L.pool.filter(x => F.pick.includes(x.id)).map(x => x.name), d = await api('/api/pet/fuse', json({ a: F.pick[0], b: F.pick[1], name: F.name.trim() }));
       S.pet = d; renderPet();
-      petHatchShow(d.result, { line: r => `Nasceu da fusão de ${petAnd(parents)}, +${nint(r.plus)}.${r.up ? ' A raridade subiu!' : ''}${r.talents?.length ? ` Herdou ${petAnd(r.talents)}.` : ''} ${r.reserve ? 'Foi para a reserva.' : 'Está no rancho.'}` });
+      petHatchShow(d.result, { line: r => [
+        ui('incubator.parents', { parents: petAnd(parents), n: nint(r.plus) }), r.up && gameText('A raridade subiu!'),
+        r.talents?.length && ui('incubator.talents', { talents: petAnd(r.talents.map(t => t === 'Foco' ? ui('talent.focus') : gameText(t))) }),
+        gameText(r.reserve ? 'Foi para a reserva.' : 'Já está no rancho.'),
+      ].filter(Boolean).join(' ') });
       return;
     } catch (e) { F.error = e.message; }
     F.busy = false; draw(); renderPet();
@@ -12721,18 +13011,22 @@ async function petSwap(id) {
   const a = S.pet?.pet, x = (S.pet?.reserve || []).find(r => r.id === id);
   if (!x) return;
   const cost = a ? x.swap_cost || 0 : 0;
+  const dest = { reserva: 'reserve.switch.reserve', rancho: 'reserve.switch.ranch', arena: 'reserve.switch.arena' }[x.swap_to];
+  const where = a && dest ? ui(dest, { name: a.name, other: x.name }) : '';
+  const coins = uiCount(cost, 'moeda', 'moedas');
   if (a) {
-    const where = { reserva: `${a.name} vai para a reserva, com o tempo parado.`, rancho: `${a.name} fica na vaga de ${x.name}, no rancho.`,
-      arena: `${a.name} vai lutar na Arena no lugar de ${x.name}.` }[x.swap_to] || '';
-    const price = cost ? `A primeira troca de cada bichinho no dia é grátis; esta custa ${plural(cost, 'moeda', 'moedas')}.` : 'Grátis: é a primeira troca dele hoje.';
-    if (!await ask(`Trocar por ${x.name}?`, { text: [where, price], ok: cost ? `Pagar ${nint(cost)} e trocar` : 'Trocar' })) return;
+    const price = cost ? ui('reserve.paid', { price: coins }) : ui('reserve.free');
+    if (!await ask(ui('reserve.ask', { name: x.name }), { text: [where, price], ok: cost ? ui('reserve.pay', { n: nint(cost) }) : gameText('Trocar') })) return;
   }
   try {
     const r = await api('/api/pet/swap', json({ pet_id: id, cost }));
     S.pet = r; PET.actors = new Map(); PET.def = S.def = null; petGo('ficha', 'resumo');
-    if (r.swap?.text) Object.assign(PET, { say: r.swap.text, sayAt: Date.now() });
+    if (r.swap?.text) {
+      const say = uiLocale === 'en' ? [ui('reserve.switched', { name: x.name }), where, cost && ui('reserve.cost', { coins })].filter(Boolean).join(' ') : r.swap.text;
+      Object.assign(PET, { say, sayAt: Date.now() });
+    }
   } catch (e) {
-    if (e.status === 409) { await notice('O preço da troca mudou', e.message); await loadPet(); return; }
+    if (e.status === 409) { await notice(gameText('O preço da troca mudou'), e.message); await loadPet(); return; }
     notice(e.message);
   }
   renderPet();
@@ -12781,7 +13075,8 @@ async function petSheet(id) {
 }
 async function petRelease(btn) {  // a despedida de quem está na reserva: deixa só cristais, pelo que viveu
   const name = btn.dataset.name, n = +btn.dataset.leaves;
-  if (!await ask(`Despedir-se de ${name}?`, { text: `${name} vai para o salão e não volta. ${n ? `Deixa ${plural(n, 'cristal', 'cristais')} de memória${petLeftWhy(n, +btn.dataset.marks, +btn.dataset.goals)}.` : 'Não deixa cristais: deixa quem é raro, quem subiu de nível ou quem tem marcos da vida.'}`, ok: `Despedir ${name}`, danger: true })) return;
+  const left = n ? ui('reserve.keeps', { items: petLeftCrystals(n, +btn.dataset.marks, +btn.dataset.goals) }) : ui('reserve.noCrystals');
+  if (!await ask(ui('reserve.bye', { name }), { text: [ui('reserve.permanent', { name }), left], ok: ui('reserve.confirm', { name }), danger: true })) return;
   try { S.pet = await api('/api/pet/release', json({ pet_id: +btn.dataset.petRelease })); } catch (e) { notice(e.message); }
   renderPet();
 }
@@ -12798,7 +13093,7 @@ function petHatchHtml(d) {  // sem bichinho no rancho: derivar de uma pipeline, 
     ${d.hall.length || d.hall_eggs || d.legacy?.crystals ? petBichosHtml(d, { derive: false }) : ''}`;
 }
 const PET_CARD = `<section class="panel petcard"><div id="pet-head"></div>
-  <div class="petscene"><canvas id="pet-scene" width="96" height="${PET_H}" role="img"></canvas><canvas id="pet-fxl" class="petfxl" aria-hidden="true"></canvas><div class="petstalls" id="pet-stalls"></div><div class="pethud" id="pet-hud"></div><div id="pet-bossbar"></div><div id="pet-posts"></div><div id="pet-skills"></div>
+  <div class="petscene"><canvas id="pet-scene" width="96" height="${PET_H}" role="img"></canvas><canvas id="pet-fxl" class="petfxl" aria-hidden="true"></canvas><div class="petstalls" id="pet-stalls"></div><div class="pethud" id="pet-hud"></div><div id="pet-bossbar"></div><div id="pet-posts"></div><div id="pet-actbar"><div id="pet-skills"></div><div id="pet-hornbar"></div></div><div id="pet-events"></div>
     <div class="pethud pethudlow"><span class="pethudchip num" id="pet-hud2" role="status"></span></div><div class="pettallover" id="pet-over"></div><aside id="pet-detail" hidden></aside></div><div id="pet-age"></div>
   <div id="pet-arenaview" hidden></div><div id="pet-chat-extra"></div><div id="pet-under"></div></section>`;
 function petXpWatch(d) {  // compara a experiência com a última vista: o "+N XP" na cena e o "Nível N!" quando sobe
@@ -12853,6 +13148,11 @@ function renderPet() {
       + '<div id="pet-tree"></div><div id="pet-diary-feedback" role="status"></div></div>';
     // Fora das colunas, a conversa mantém o rascunho e não desloca a cena ao abrir.
     box.insertAdjacentHTML('beforeend', '<dialog id="pet-chat-body" class="dlg narrow" aria-labelledby="pet-chat-title"></dialog>');
+    box.insertAdjacentHTML('beforeend', `<dialog id="pet-pop" class="dlg narrow pethornpop" aria-labelledby="pet-pop-title">
+      <button type="button" class="iconbtn close" data-pet-pop-close data-i18n-aria-label="close" aria-label="${ui('close')}">✕</button>
+      <div class="petpophead"></div><div class="petpopscroll"><p class="petpopsay" role="status"></p><div class="petpopbody"></div></div></dialog>`);
+    const pop = $('#pet-pop');
+    pop.addEventListener('click', ev => { if (ev.target === pop) pop.close(); });
     const chat = $('#pet-chat-body');
     chat.onclick = ev => { if (ev.target === chat || ev.target.closest('[data-chat-close]')) chat.close(); };
     chat.onclose = petChatRender;
@@ -12919,6 +13219,9 @@ function renderPet() {
   patch($('#pet-head'), tall ? '' : focus ? petFocusHeadHtml(focus, PET.glance?.id === focus.id ? PET.glance.data : null) : trip ? petTripHeadHtml(d, trip) : arena ? petArenaHeadHtml(p) : petHeadHtml(d));
   if (patch($('#pet-hud'), oval ? petOvalHud(p) : wide ? '' : trip ? petTripHudHtml(trip) : petHudHtml(d))) petCloseDetail();
   patch($('#pet-bossbar'), trip ? '' : petBossBarHtml(p));
+  patch($('#pet-events'), petEventRailHtml(d));
+  patch($('#pet-hornbar'), petHornButtonHtml(d));
+  petPopDraw();
   patch($('#pet-stalls'), trip ? '' : petStallsHtml(d));
   patch($('#pet-under'), wide ? '' : tall ? petTallUnderHtml(d) : focus ? petFocusHtml(d, focus) : trip ? petTripUnderHtml(d, trip) : arena ? petArenaUnderHtml(d) : petUnderHtml(d));
   $('#pet-scene').setAttribute('aria-label', trip ? petTripLabel(trip) : `${gameText(p.scene.label)}: ${petMoodText(p.name, p.mood)}${p.scene.others.length ? ' ' + ui('scene.with', { names: petAnd(p.scene.others.map(o => o.name)) }) : ''}`);
@@ -13084,6 +13387,34 @@ function petTalentResult(action, arg, before, after, result) {
   }
   return result;
 }
+// A resposta do rancho já traz as cápsulas e a posição de cada item e morador.
+function petRanchResult(action, arg, before, after, result) {
+  if (uiLocale !== 'en' || !before || !after || before.id !== after.id) return result;
+  const [verb, id] = (arg || '').split(':');
+  const tell = text => ({ ...result, text });
+  if (action === 'morador') {
+    if (verb === 'por') {
+      const resident = after.residents?.list.find(x => x.id === +id);
+      if (resident) return tell(ui('home.moved', { name: resident.name, job: petCatalogText(resident.job) }));
+    } else if (verb === 'tirar') {
+      const resident = before.residents?.list.find(x => x.id === +id);
+      if (resident) return tell([ui('home.resting', { name: resident.name }), resident.arena && ui('home.pause')].filter(Boolean).join(' '));
+    }
+    return result;
+  }
+  if (result.capsules?.length) {
+    const [x] = result.capsules;
+    if (result.capsules.length > 1) return tell(ui('home.opened', { n: uiCount(result.capsules.length, 'cápsula', 'cápsulas') }));
+    const item = gameText(x.label);
+    return tell(x.new ? ui('home.got', { item, rarity: gameText(x.rarity_label).toLowerCase() }) : `${item}. ${petCapsuleDescription(x)}`);
+  }
+  const slot = pet => pet.ranch?.slots.find(x => x.n === +id)?.item;
+  const prev = slot(before), next = slot(after);
+  const lines = [];
+  if (next) lines.push(ui('home.placed', { item: gameText(next.label) }));
+  if (prev && prev.key !== next?.key) lines.push(ui('home.stored', { item: gameText(prev.label) }));
+  return lines.length ? tell(lines.join(' ')) : result;
+}
 async function petAct(action, arg, btn) {  // um cuidado: comer, carinho, bronca, brincar, dormir, acordar, viajar
   if (PET.busy) return;
   PET.busy = true;
@@ -13093,7 +13424,8 @@ async function petAct(action, arg, btn) {  // um cuidado: comer, carinho, bronca
     const d = await api('/api/pet/act', json({ action, arg: arg || null }));
     const before = S.pet?.pet;
     S.pet = d;
-    petSay(petTalentResult(action, arg, before, d.pet, d.result));
+    const feedback = action === 'rancho' || action === 'morador' ? petRanchResult : petTalentResult;
+    petSay(feedback(action, arg, before, d.pet, d.result));
     PET.menu = null;
     if (action === 'molde') PET.molde = null;  // a divisão nova vira a de agora
     if (talentAction || action === 'refazer') {
@@ -13124,6 +13456,7 @@ async function petAct(action, arg, btn) {  // um cuidado: comer, carinho, bronca
   }
   PET.busy = false;
   if (btn?.isConnected) btn.disabled = false;
+  if (action === 'ir' && S.pet?.pet?.scene.place === arg) petPopClose();  // chegou: o pop-up sai da frente
   renderPet();
   if (action === 'ir' || (action === 'expedicao' && petTripOn())) $('#pet-top').scrollIntoView({ block: 'nearest', behavior: calmMotion() ? 'auto' : 'smooth' });  // a cena do lugar novo (ou a primeira sala) fica à vista
 }
@@ -13875,10 +14208,10 @@ function petLoadSave() {  // salvar o que ele veste agora, com um nome
 }
 function petRename() {
   $('#dlgbody').innerHTML = `<form class="editcard" id="pet-form">
-    <button class="iconbtn close" type="button" data-close aria-label="Fechar">✕</button>
-    <h2>Mudar o nome</h2>
-    <div class="kv formrows">${setRow('<label for="pet-newname">Nome</label>', `<input id="pet-newname" class="grow" maxlength="${S.pet.name_max}" required autocomplete="off" value="${esc(S.pet.pet.name)}">`)}</div>
-    <div class="actions"><button class="btn">Salvar</button></div>
+    <button class="iconbtn close" type="button" data-close aria-label="${ui('close')}">✕</button>
+    <h2>${gameText('Mudar o nome')}</h2>
+    <div class="kv formrows">${setRow(`<label for="pet-newname">${ui('name')}</label>`, `<input id="pet-newname" class="grow" maxlength="${S.pet.name_max}" required autocomplete="off" value="${esc(S.pet.pet.name)}">`)}</div>
+    <div class="actions"><button class="btn">${ui('save')}</button></div>
     <p class="error" id="pet-form-error" role="alert" hidden></p></form>`;
   $('#dlg').className = 'dlg narrow';
   $('#dlgbody').onclick = null;
@@ -13891,9 +14224,11 @@ function petRename() {
 }
 async function petRetire() {  // a despedida do ativo: a confirmação diz o que ele deixa (a mesma conta do servidor)
   const name = S.pet.pet.name, F = S.pet.pet.farewell || {};
-  const left = [F.crystals && plural(F.crystals, 'cristal', 'cristais') + ' de memória' + petLeftWhy(F.crystals, F.marks || 0, F.goals || 0).replace(/^: (.*)$/, ' ($1)'), F.lineage && plural(F.lineage, 'ponto', 'pontos') + ' de linhagem'].filter(Boolean);
-  const text = `${name} vai para o salão e não volta. ${left.length ? `Deixa ${petAnd(left)}. ` : ''}O próximo herda ${Math.round((F.heir || 0) * 100)}% das forças dele${F.catchup ? ` e ganha o dobro de experiência até o nível ${nint(F.catchup)}` : ''}.`;
-  if (!await ask(`Despedir-se de ${name}?`, { text, ok: `Despedir ${name}`, danger: true })) return;
+  const left = [F.crystals && petLeftCrystals(F.crystals, F.marks || 0, F.goals || 0),
+    F.lineage && uiCount(F.lineage, 'ponto de linhagem', 'pontos de linhagem')].filter(Boolean);
+  const text = [ui('reserve.permanent', { name }), left.length ? ui('reserve.keeps', { items: petAnd(left) }) : '',
+    ui(F.catchup ? 'reserve.bonus' : 'reserve.successor', { pct: nint(Math.round((F.heir || 0) * 100)), n: nint(F.catchup || 0) })];
+  if (!await ask(ui('reserve.bye', { name }), { text, ok: ui('reserve.confirm', { name }), danger: true })) return;
   try { S.pet = await api('/api/pet/retire', { method: 'POST' }); Object.assign(PET, { say: null, brain: null, did: null, disc: undefined, name: null }); renderPet(); }
   catch (e) { notice(e.message); }
 }
@@ -15210,11 +15545,11 @@ function openArena(f, opt = {}) {  // a luta da arena: a reprise em tempo real (
   };
   fit();
   const X0 = 18, Y0 = 50, Y1 = H - 28;  // onde ficam os pés: a areia entre a arquibancada e a moldura da frente
-  const ring = tallH ? petArenaRingAt(W) : null;  // em pé, a luta fica dentro do círculo de areia batida (o fundo do campo, 30, vira 56 px: um pouco mais fundo que o da cena baixa)
-  const px = ([x, y]) => ring ? [Math.round(ring.x - 64 + 128 * x / R.field[0]), Math.round(ring.y - 28 + 56 * y / R.field[1])]
+  const ring = tallH ? petArenaRingAt(W) : null;  // em pé, a luta usa quase toda a areia de dentro da corda, para um não ficar em cima do outro
+  const px = ([x, y]) => ring ? [Math.round(ring.x + ring.w * (x / R.field[0] - .5)), Math.round(ring.y + ring.h * (y / R.field[1] - .5))]
     : [Math.round(X0 + (W - 2 * X0) * x / R.field[0]), Math.round(Y0 + (Y1 - Y0) * y / R.field[1])];
   const at = (i, t) => px(petArenaAt(R.tracks[i], Math.min(t, downSince(i, t))));
-  const unit = () => ring ? [128 / R.field[0], 56 / R.field[1]] : [(W - 2 * X0) / R.field[0], (Y1 - Y0) / R.field[1]];  // o tamanho de um passo da regra na cena
+  const unit = () => ring ? [ring.w / R.field[0], ring.h / R.field[1]] : [(W - 2 * X0) / R.field[0], (Y1 - Y0) / R.field[1]];  // o tamanho de um passo da regra na cena
   const shotDelay = kind => [0, 1, 3, 8].includes(kind) ? .25 : 0;  // o golpe comum voa antes de acertar
   petMagicWarm(F, (R.combos || []).map(x => x[4]), R.arms?.length, [.65], [.9]);
   const A = { base: performance.now(), speed: 1, raf: 0, shake: null, flash: null, said: '', seen: new Set() };
@@ -15318,7 +15653,7 @@ function openArena(f, opt = {}) {  // a luta da arena: a reprise em tempo real (
         else petBlitActor(c, x.sprite, act, elapsed, frame, sx, sy, flip, { trophy, aim, repaint: calmMotion() || over ? draw : undefined });
         c.globalAlpha = 1;
         if (cup) petTrophyFront(c, sx, top, tick, x.sprite, sy, flip);
-        if (!down) for (const [t0, t1, kind, who] of R.fx) if (who === i && time >= t0 && time < t1) petMagic.mark(c, kind, fx, fy, top, tick);
+        if (!down) petMagic.wear(c, R.fx, time, fx, fy, top, tick, i);
         if (!down && !over && !x.endless) {  // a vida, em cima da cabeça
           const k = hp[i] / R.hp_max[i], bw = 14, by = top - (charge?.[i] ? 6 : 4);
           c.globalAlpha = .55; petPx(c, '#000000', fx - bw / 2 - 1, by - 1, bw + 2, 4); c.globalAlpha = 1;
@@ -15962,13 +16297,6 @@ function petQueenAuto() {  // abre sozinho uma vez, para quem lutou, quando o pr
   PET.queenAsk = true;
   petQueenReport().finally(() => { PET.queenAsk = false; });
 }
-function petQueenResultCard() {  // a porta do desfecho em Eventos, por uma semana
-  const r = S.pet?.pet?.queen_result;
-  if (!r) return '';
-  return `<section class="panel tradegroup petpane"><div class="blockhead"><h3>Rainha das Doze</h3></div>
-    <button type="button" class="petagendarow" data-pet-queen-result aria-haspopup="dialog">${petIcon('coroa')}<span class="petoptname"><b>Ver o desfecho</b>
-      <small>${esc(`${r.fell ? 'Ela caiu' : 'Ela foi embora de pé'} · ${r.place_label} · ${petLootWhen(Date.parse(r.ended_at) / 1000)}`)}</small></span><span class="chev" aria-hidden="true">›</span></button></section>`;
-}
 function openSpar(r) {
   const atk = r.mode === 'ataque', name = r.fighters[0].name, R = r.replay, end = R.time, S_ = r.sheet, total = r.total;
   const zero = { ...total, t: 0, ...Object.fromEntries(Object.keys(total).filter(k => typeof total[k] === 'number' && k !== 'vida').map(k => [k, 0])),
@@ -16193,11 +16521,31 @@ async function openFight(id, data = null) {
 }
 $('#home-bichinho').addEventListener('click', async ev => {
   const hit = sel => ev.target.closest(sel);
+  const popBtn = hit('[data-pet-pop]');
+  if (popBtn) { petPopOpen(popBtn); return; }
+  if (hit('[data-pet-pop-close]')) { petPopClose(); return; }
+  if (hit('#pet-pop') && hit('[data-call-open]')) petPopClose();  // o que vem depois é outra tela
+  const evGo = hit('[data-pet-ev-go]');
+  if (evGo) { petEventsShow(evGo.dataset.petEvTab, evGo.dataset.petEvGo); return; }
+  if (hit('[data-pet-ev-see]')) { $('#pet-top').scrollIntoView({ block: 'start', behavior: calmMotion() ? 'auto' : 'smooth' }); return; }
+  const evTab = hit('[data-pet-evtab]');
+  if (evTab) { Object.assign(PET, { evTab: evTab.dataset.petEvtab, evOpen: null }); renderPet(); document.querySelector(`[data-pet-evtab="${PET.evTab}"]`)?.focus({ preventScroll: true }); return; }
+  const evRow = hit('[data-pet-ev]');
+  if (evRow) {  // abre e fecha a linha ali mesmo (na aba e no cartão do lugar)
+    const id = evRow.dataset.petEv, open = evRow.getAttribute('aria-expanded') === 'true';
+    if (evRow.hasAttribute('data-pet-evmap')) (PET.mapEv ||= {})[id] = !open;
+    else PET.evOpen = open ? null : id;
+    renderPet();
+    document.querySelector(`[data-pet-ev="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
+    return;
+  }
+  const pastNight = hit('[data-pet-past-night]');
+  if (pastNight) { const n = S.past?.items.find(x => x.id === pastNight.dataset.petPastNight); if (n) openNightReport(n.night); return; }
   const tab = hit('[data-pettab]'), menu = hit('[data-pet-menu]'), act = hit('[data-pet-act]'), train = hit('[data-pet-train]'), solo = hit('[data-pet-solo]'),
     disc = hit('[data-pet-disc]'), cheer = hit('[data-pet-cheer]'), fight = hit('[data-pet-fight]'), luta = hit('[data-pet-luta]');
   const sub = hit('[data-petsub]');
   if (hit('[data-pet-tree-jump]')) { $('#pet-tree').scrollIntoView({ block: 'start', behavior: calmMotion() ? 'auto' : 'smooth' }); return; }
-  const rupture = hit('[data-pet-rupture-hold]'), ruptureReport = hit('[data-pet-rupture-report]');
+  const rupture = hit('[data-pet-rupture-hold]');
   if (rupture) { petRuptureHold(rupture); return; }
   if (hit('[data-pet-xmas-arm]')) { petXmasGift(); return; }
   if (hit('[data-pet-lineup-edit], [data-pet-lineup-pick], [data-pet-lineup-cancel], [data-pet-lineup-save], [data-pet-lineup-clear]')) {
@@ -16205,23 +16553,6 @@ $('#home-bichinho').addEventListener('click', async ev => {
     return;
   }
   if (hit('[data-pet-rupture-result]')) { openRuptureReport(S.agenda?.rupture?.last || petRupture(S.pet?.pet).last); return; }
-  if (ruptureReport) {
-    const R = petRupture(S.pet?.pet);
-    if (!R.active && !R.announced && R.last) openRuptureReport(R.last);
-    else { petGo('lugares', 'eventos'); renderPet(); loadAgenda(); }
-    return;
-  }
-  if (hit('[data-pet-rupture-details]')) {
-    const preview = $('#pet-rupture-preview');
-    if (preview) {
-      preview.focus({ preventScroll: true });
-      preview.scrollIntoView({ block: 'center' });
-    } else if (S.agenda?.rupture?.upcoming) {
-      const { starts_at, preview_at } = S.agenda.rupture.upcoming;
-      notice('A Grande Ruptura', `Começa em ${petRuptureDate(starts_at)}. As cinco frentes aparecem no mapa em ${petRuptureDate(preview_at)}. Horário de Brasília.`);
-    }
-    return;
-  }
   const horaPlace = hit('[data-pet-hora-place]');
   if (horaPlace) {  // a rota da Hora dos Chefes: põe no fim ou tira (o rascunho, até salvar)
     const k = horaPlace.dataset.petHoraPlace, draft = [...(PET.horaDraft || S.agenda?.hora?.route?.places || [])];

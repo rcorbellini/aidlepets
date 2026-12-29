@@ -10,7 +10,7 @@ from pathlib import Path
 
 from . import dbhealth
 
-SCHEMA_VERSION = 104
+SCHEMA_VERSION = 106
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS sets (
@@ -317,6 +317,7 @@ CREATE TABLE IF NOT EXISTS users (  -- contas (entrar com o Google)
     photo      TEXT,                          -- a foto enviada no cardline (/fotos/<id>/<nome>.webp): vale mais que a do Google
     created_at TEXT NOT NULL,
     last_login TEXT,
+    last_pet_action REAL,                    -- instante da última ação de jogo bem-sucedida (página ou token)
     last_seen  TEXT,                          -- o último acesso ao site (a sessão renova, então não é só o login)
     name_edited INTEGER NOT NULL DEFAULT 0,   -- o nome foi escolhido no cardline: o do Google não o troca mais
     prefs      TEXT,                          -- JSON: as opções da última pipeline criada (moeda, chaves, cores)
@@ -552,6 +553,7 @@ CREATE TABLE IF NOT EXISTS pet_gear (  -- o baú de equipamentos da conta (petge
     arm      TEXT               -- só na arma (petarms): o tempo bom, os ruins, o entalhe, a qualidade e o conjunto, em JSON
 );
 CREATE INDEX IF NOT EXISTS pet_gear_user ON pet_gear(user_id, pet_id);
+CREATE INDEX IF NOT EXISTS pet_gear_worn ON pet_gear(pet_id) WHERE pet_id IS NOT NULL;
 CREATE TABLE IF NOT EXISTS pet_forge (  -- cada tentativa do refino (petmetrics.forge), para conferir a taxa real contra a chance
     id       INTEGER PRIMARY KEY AUTOINCREMENT,
     at       REAL NOT NULL,
@@ -1050,6 +1052,27 @@ def _respec_potions(con: sqlite3.Connection) -> None:
     _pet_talent_tree(con)
 
 
+def _eagle_potion(con: sqlite3.Connection) -> None:
+    """O Olho de águia mudou (29/12/2026: alcança bem mais longe, e cobra nos passos e na vida), e quem já o tinha não escolheu isso. A
+    conta com algum bichinho fora do salão com o talento ganha um Elixir do esquecimento (o dono: "Sim"), e o diário de cada um deles conta
+    o que mudou. O `ref` do diário é a trava: rodar de novo não dá outro elixir."""
+    if not {"pets", "pet_mats", "pet_events"} <= {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}:
+        return
+    text = ("O Olho de águia mudou: o golpe e o poder alcançam bem mais longe, e ele anda mais devagar e tem um pouco menos de vida. Um Elixir do "
+            "esquecimento entrou na sua conta, para refazer a árvore se você quiser.")
+    owed = set()
+    for pet_id, user_id, raw in con.execute("SELECT id, user_id, state FROM pets WHERE retired_at IS NULL ORDER BY id").fetchall():
+        if user_id is None or "aguia" not in (json.loads(raw or "{}").get("talents") or ()):
+            continue
+        new = con.execute("INSERT OR IGNORE INTO pet_events(pet_id, user_id, at, kind, ref, text, link) VALUES (?, ?, ?, 'talent', 'aguia:2026-12-29', ?, ?)",
+                          (pet_id, user_id, now(), text, "#/inicio/bichinho?aba=talentos"))
+        if new.rowcount > 0:
+            owed.add(user_id)
+    for user_id in sorted(owed):
+        con.execute("INSERT INTO pet_mats(user_id, key, n) VALUES (?, 'esquecimento', 1)"
+                    " ON CONFLICT(user_id, key) DO UPDATE SET n = n + 1", (user_id,))
+
+
 def _unique_gems(con: sqlite3.Connection) -> None:
     """A pedra do lendário (05/12/2026): a de cada único vira o elemento da lore dele (`petgear.unique_gems`)."""
     from . import petgear
@@ -1231,6 +1254,8 @@ MIGRATIONS = {
     102: lambda con: None,  # o link de reivindicação (claim_links nasce pelo SCHEMA)
     103: _public_profiles,
     104: lambda con: None,  # o link de consulta (view_links nasce pelo SCHEMA)
+    105: lambda con: _add_column(con, "users", "last_pet_action", "REAL"),
+    106: _eagle_potion,  # o Olho de águia mudou: um Elixir do esquecimento na conta de quem já o tinha
 }
 OWNED = ("runs", "collection", "sealed", "jobs", "lists", "storages")  # tabelas com dono (user_id)
 

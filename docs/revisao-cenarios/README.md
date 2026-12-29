@@ -111,3 +111,7 @@ Dunas e Cidadela.
 O Rancho e o Bosque com o dobro dos pixels: sol, nublado, chuva e noite. Como se faz: [A luz do dia](../cenas-modulares.md#a-luz-do-dia).
 
 ![O Rancho e o Bosque no sol, no nublado, na chuva e de noite](luz-do-dia.webp)
+
+Os outros oito, cada um no sol, no nublado e de noite: a Praça, a Praia, as Dunas, o Campo, a Arena, o Forte, a Pedreira e a Feira.
+
+![Oito lugares no sol, no nublado e de noite](luz-do-dia-2.webp)

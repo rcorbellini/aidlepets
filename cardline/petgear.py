@@ -30,7 +30,7 @@ import random
 import sqlite3
 from datetime import datetime
 
-from . import petarms, petunique
+from . import petarms, petpower, petunique
 
 STATS = ("vida", "forca", "inteligencia", "destreza", "velocidade", "defesa")
 STAT_LABELS = {"vida": "vida", "forca": "força", "inteligencia": "inteligência", "destreza": "destreza",
@@ -198,7 +198,21 @@ MOD_TEXT = {"dmg": "dano do golpe", "splash": "dano do poder", "rate": "golpes m
             "reflect": "do poder devolvido a quem soltou", "def_dmg": "da defesa contando como força no golpe",
             "vel_armor": "da velocidade contando como defesa", "vel_spell": "da velocidade contando como inteligência no poder",
             "spell_heal": "do dano do poder em cura", "riposte": "da pancada guardada para o revide",
-            "far_spell": "a mais no poder na ponta do alcance (a menos colado)"}
+            "far_spell": "a mais no poder na ponta do alcance (a menos colado)",
+            "dmg_id": "dano do golpe", "hp_id": "vida"}  # os que valem inteiros também na arena, fora da potência dela
+
+# as regras dos lendários de 29/12/2026 (`petpower.GEAR_RULES`): cada uma vale a porcentagem inteira, e não "a mais"
+RULE_TEXT = {
+    "wounds": "cada golpe abre uma ferida, e as feridas somam",
+    "agony": f"o fogo, o veneno e a ferida que ele causa crescem até {{}}% a mais em {petpower.AGONY_TIME:.0f} s, enquanto não param",
+    "scar": f"quem ele fere se cura {{}}% menos, por {petpower.SCAR_TIME:.0f} s", "hollow": "quem veste também se cura {}% menos",
+    "pact": "quanto menos vida, mais forte: até {}% a mais no golpe e no poder, mas nada cura quem veste",
+    "kin_pierce": "contra quem é de um dos dois elementos dele, {}% da casca não segura o golpe (a defesa, a guarda e os espinhos)",
+    "turn": f"a guarda deixa de segurar o golpe e segura o poder, com {petpower.TURNED - 1:.0%} a mais; os espinhos caem {petpower.TURN_THORNS:.0%}",
+    "kin_ward": "o poder de quem é de um dos dois elementos dele pega {}% menos",
+    "no_crit": "{}% dos críticos que ele leva viram golpe comum",
+    "hunger": "quando um rival cai ao alcance dele, cura {}% da vida, enche a garra e a habilidade volta",
+    "shell_heal": "a habilidade Carapaça cura {}% do que segurou"}
 
 
 # a lentidão em volta tira coisas diferentes em cada lugar: na defesa e contra os chefões (o motor da defesa), só o
@@ -221,10 +235,17 @@ def mod_text(mod: dict, ctx: str | None = None) -> str:
             out.append(f"o raio salta em mais {v}")
         elif k == "regen":
             out.append(f"+{v * 100:.1f}% {MOD_TEXT[k]}".replace(".", ","))
+        elif k in RULE_TEXT:
+            out.append(RULE_TEXT[k].format(f"{v * 100:.0f}"))
+        elif k == "spell_open":
+            out.append(f"o poder dos outros pega {v * 100:.0f}% mais" if "kin_ward" in mod else f"o poder pega {v * 100:.0f}% mais nele")
+        elif k == "haste":
+            out.append(f"golpes {abs(v - 1) * 100:.0f}% mais {'rápidos' if v > 1 else 'lentos'}")
         else:
-            pct = (v - 1) * 100 if k in ("dmg", "splash", "rate", "hp", "slow", "fx", "radius", "reach") else v * 100
-            out.append(f"+{pct:.0f}% {MOD_TEXT.get(k, k)}" + (f" {SLOW_WHERE.get(ctx, SLOW_WHERE[None])}" if k == "slow" else ""))
-    return ", ".join(out)
+            pct = (v - 1) * 100 if k in ("dmg", "splash", "rate", "hp", "slow", "fx", "radius", "reach", "dmg_id", "hp_id") else v * 100
+            out.append((f"+{pct:.0f}%" if pct >= 0 else f"{-pct:.0f}% menos") + f" {MOD_TEXT.get(k, k)}"
+                       + (f" {SLOW_WHERE.get(ctx, SLOW_WHERE[None])}" if k == "slow" else ""))
+    return ("; " if RULE_TEXT.keys() & mod.keys() else ", ").join(out)  # a regra é uma frase inteira
 
 
 def sets_view(item) -> list[dict]:

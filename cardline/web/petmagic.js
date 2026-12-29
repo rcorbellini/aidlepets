@@ -804,7 +804,7 @@ const petMagic = (() => {
 
   // -- o que fica em quem levou, enquanto dura: miúdo, colado no corpo e cada um no seu lugar (no pé, escorrendo ou em cima da cabeça), para
   //    se ler no meio da briga e caber com os outros. (x, y) é o pé dele; top, o alto da cabeça
-  const BLOOD = ['#4a0410', '#8a1020', '#d02a38', '#ff9a90'], WATER = toneOf('mare');
+  const BLOOD = ['#4a0410', '#8a1020', '#d02a38', '#ff9a90'], GORE = ['#2a0410', '#7a0c1c', '#c01828', '#f04a50'], WATER = toneOf('mare');  // a gota que cai, a que já caiu e a da água
   const drip = (c, x, y, top, tk, tones) => { for (let i = 0; i < 2; i++) { const p = ((tk + i * 5) % 10) / 10; bit(c, 'gota', x + (i ? 5 : -5), top + 4 + p * Math.max(6, y - top - 5), 7, tones, 0); } };
   const marks = {
     burn(c, x, y, top, tk) { const h = y - top; for (const [i, dx, v, px] of [[0, -8, .12, 17], [1, 8, .4, 12], [2, 2, 1, 12]]) bit(c, 'labareda', x + dx, y - h * v - 2, px, toneOf('brasa'), tk + i * 2, (tk + i) % 4 > 1); },
@@ -813,14 +813,30 @@ const petMagic = (() => {
     stun(c, x, y, top, tk) { for (let i = 0; i < 3; i++) { const a = tk * .55 + i * 2.094; if (Math.sin(a) < -.3) bit(c, 'brilho', x + Math.cos(a) * 7, top - 3 + Math.sin(a) * 2, 7, GOLD, 0); else piece(c, 'sinal-estrela-p', x + Math.cos(a) * 7, top - 3 + Math.sin(a) * 2); } },
     vuln(c, x, y, top, tk) { petHalo(c, x, top - 9, 9, GLOW.sombra, .3, 1); piece(c, 'sinal-caveira', x, top - 9 - (tk >> 2) % 2 * .5); },
     crack(c, x, y, top) { piece(c, 'sinal-rachado', x + 9, top + 3); },
-    bleed(c, x, y, top, tk) { drip(c, x, y, top, tk + 3, BLOOD); },
+    bleed(c, x, y, top, tk) { drip(c, x, y, top, tk + 3, BLOOD); },  // a da Sangria: cada golpe renova a mesma ferida, então é sempre uma
+    cut(c, x, y, top, tk, n) {  // as que somam (as Pinças do Escorpião-rei): uma gota no chão, na frente do pé, para cada ferida aberta, até seis; a partir da terceira, cai mais uma do corpo
+      const k = Math.min(6, n), boss = y - top > 44;  // no chefão, quem luta colado cobre o pé dele: a fila vai para baixo da barra de vida, ao lado do corta-cura
+      for (let i = 0; i < k; i++) { const u = i - (k - 1) / 2; bit(c, 'gota', boss ? x - 2 + i * 4 : x + u * 4, boss ? top + 3 : y + 4 - Math.abs(u) * .6, 7, GORE, 0); }
+      drip(c, x, y, top, tk + 3, BLOOD);
+      if (k > 2) { const p = ((tk + 7) % 10) / 10; bit(c, 'gota', x + (k > 4 ? -1 : 1), top + 10 + p * Math.max(4, y - top - 10), k > 4 ? 10 : 7, BLOOD, 0); }
+    },
+    scar(c, x, y, top, tk) {  // a ferida que não fecha (o Dente do Devorador): a cruz da cura partida, que quase junta e abre de novo
+      petHalo(c, x - 10, top + 4, 8, GLOW.sombra, tk % 8 < 2 ? .5 : .28, 1); piece(c, 'sinal-corte', x - 10, top + 4, tk % 8 < 2 ? 0 : 1);
+    },
     disrupt(c, x, y, top, tk) { piece(c, 'sinal-espiral', x, top - 7, 0, { flip: (tk >> 1) % 2 > 0 }); },
     slip(c, x, y, top, tk) {  // ele se atrapalhou com a arma (`petarms`, só na Arena): a gota de suor e o bafo cinza que não virou nada
       const k = tk % 6;
       bit(c, 'gota', x + 9, top + 1 + k * .5, 10, WATER, 0); petFade(c, 1 - k / 8, c2 => bit(c2, 'fumaca', x - 10, top + 3 - k * .6, 14, ['#3a3e48', '#5a606c', '#8a909c', '#b8bec8'], tk >> 2));
     },
   };
-  const mark = (c, kind, x, y, top, tk) => marks[kind]?.(c, x, y, top, calmMotion() ? 2 : tk);
+  const mark = (c, kind, x, y, top, tk, n = 1) => marks[kind]?.(c, x, y, top, calmMotion() ? 2 : tk, n);
+  // Tudo o que está em alguém agora. `fx` é a lista da reprise, [de, até, qual] ou, na Arena, [de, até, qual, em quem]. A mesma marca aberta mais
+  // de uma vez se desenha uma só, com quantas são: repetida por cima, a segunda não se via
+  function wear(c, fx, time, x, y, top, tk, who) {
+    const open = {};
+    for (const [t0, t1, kind, on] of fx || []) if (time >= t0 && time < t1 && on === who) open[kind] = (open[kind] || 0) + 1;
+    for (const kind in open) mark(c, kind, x, y, top, tk, open[kind]);
+  }
 
   // -- as armas em uso: a habilidade de cada arma é o golpe do chefão de quem ela veio, em miniatura (`petarms.ARMS`). As partes são as
   //    das habilidades: `floor`, embaixo de todos; `back` e `near`, atrás e na frente de quem usa; `air`, por cima. u: os segundos desde a
@@ -1196,5 +1212,5 @@ const petMagic = (() => {
     return [...need].map(k => !!sheet(k)).every(Boolean);
   }
 
-  return { sheet, cast, charge, stream, leap, shot, hit, bolt, matter, warm, stamp, sized, poderes, combo, comboKey, skills, arms, mark, marks, icon, chip, glyph, piece, bit, mix, outline, probe, oval, far, SPARK, MIST, STONE, EARTH, GLOW };
+  return { sheet, cast, charge, stream, leap, shot, hit, bolt, matter, warm, stamp, sized, poderes, combo, comboKey, skills, arms, mark, marks, wear, icon, chip, glyph, piece, bit, mix, outline, probe, oval, far, SPARK, MIST, STONE, EARTH, GLOW };
 })();

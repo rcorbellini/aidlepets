@@ -183,6 +183,10 @@ conta e os prêmios não têm prefixo: `berrante`, `bau-60`, `taca`.
 - **A parte da cor do fundo fura.** O creme da cápsula e o reflexo do vidro sumiam no recorte. Encha o miolo depois de tirar o fundo.
 - **O ouro miúdo apaga na redução.** A linha entre as moedas vence a cor delas. Clareie a linha antes de reduzir.
 - **Símbolo vira letra.** O redemoinho do elixir saiu como um S escrito. Descreva as duas cores que se abraçam, e não a letra.
+- **O emblema tapa o canto.** No único, o elemento vai por cima do desenho, no alto, à direita. A ponta que diz o que a peça é olha para a esquerda. Se saiu virada,
+  pinte de novo a partir dela, com a luz de volta à esquerda. Espelhar só serve quando a luz vem de frente.
+- **Risco dentro de um círculo vira rosto.** A medalha com o nome riscado lia como uma cara a 24 pixels. Lisa e com a mordida na beira, ela lê. O cogumelo virado, com o
+  furo no meio, virou um olho.
 - **O pequeno perde coisa.** A folha solta, a corda e a etiqueta que ajudam em 48 viram sujeira em 24. Tire-as só do pequeno.
 
 ## Conferir

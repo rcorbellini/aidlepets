@@ -403,6 +403,49 @@ def prize(tier: int, part: float = 1.0, new: bool | None = None, cut: float = 1.
             "xp": round(XP_GRADE * t * k) if new else 0, "repeat": math.ceil(round(w) * cut - 1e-9), "part": part, "odds": k}
 
 
+def outlook(tier: int, best: int, won: list[int] | set[int], calls: int, owned: bool, boost: int = 0) -> dict:
+    """O que o próximo chamado neste grau paga a quem faz todo o dano, decidido como em `_grade` (29/12/2026, o dono: o
+    painel do grau precisa dizer se é a primeira da semana, se sobe ou repete, e a chance que vale de verdade). `won` são os
+    graus vencidos na semana (os que caíram e esperam o prêmio contam), `calls` os chamados de hoje em grau já vencido
+    neste chefão, `owned` se a conta já tem a relíquia (então ela vira fragmentos) e `boost` o efeito da Grande Ruptura no
+    lugar (`petrupture.effect`), em pontos percentuais no pó e nas moedas. `again`: os fragmentos de repetir este grau
+    depois, na mesma semana. `kind`: `new` (grau ainda não vencido), `first`
+    (a primeira da semana num grau da beira já vencido antes), `best` (repetir o melhor, já vencido na semana), `cleared`
+    (já vencido na semana, abaixo do melhor) e `low` (abaixo da beira). Só mostra: o pagamento continua em `_grade`."""
+    new = tier > best
+    first = tier not in won
+    big = first and tier >= best - WINDOW
+    top = tier == best and not first
+    pz = prize(tier, part(tier, best), new)
+    frags_ok = big or calls < FRAG_CALLS  # o grau da beira na primeira da semana sempre; o resto, nos primeiros do dia
+    kind = "new" if new else "first" if big else "best" if top else "cleared" if not first else "low"
+    # e depois, repetir este grau na mesma semana (nos primeiros chamados do dia): o melhor paga os fragmentos inteiros (`top`),
+    # e o abaixo dele, os de sempre
+    again = prize(tier, REPEAT_PART, False)["frags"] if tier >= best else pz["repeat"]
+    out = {"kind": kind, "item": 0.0, "po": 0, "coins": 0, "xp": 0, "stone": 0.0, "relic": 0.0, "relic_frags": 0, "egg": 0.0,
+           "frags": 0, "frags_ok": frags_ok, "boost": boost, "again": again}
+    if big or top:
+        lift = lambda n: n * (100 + boost) // 100 if boost else n  # noqa: E731 (a conta de `petrupture.farm`, sem a sobra)
+        out |= {"item": pz["odds"], "po": lift(pz["po"]), "coins": lift(pz["coins"]), "xp": pz["xp"],
+                "frags": pz["frags"] if frags_ok else 0}
+        if big:
+            out |= {"stone": pz["stone"], "relic": round(min(1.0, relic_chance(tier) * pz["week"]), 4),
+                    "egg": round(min(1.0, EGG_CHANCE * pz["week"]), 4)}
+            if owned:  # a relíquia repetida vira fragmentos (`_relic`)
+                out["relic_frags"] = round(10 * min(worth(tier), TIERS))
+    elif frags_ok:
+        out["frags"] = pz["repeat"]
+    return out
+
+
+def _fallen_this_week(con: sqlite3.Connection, user_id: int, place: str, now: float) -> set[int]:
+    """Os graus que caíram nesta semana em chamados da conta, pagos ou ainda na contagem do dano."""
+    d = datetime.fromtimestamp(now)
+    monday = (d - timedelta(days=d.weekday())).replace(hour=0, minute=0, second=0, microsecond=0).timestamp()
+    return {t for (t,) in con.execute("SELECT DISTINCT tier FROM pet_bosses WHERE owner = ? AND place = ? AND tier > 0"
+                                       " AND done IS NOT NULL AND done >= ? AND done <= ?", (user_id, place, monday, now))}
+
+
 def star_cost(stars: int | None) -> int | None:
     """Os fragmentos da próxima estrela da relíquia (`star`); sem a relíquia ou com todas as estrelas, nenhum."""
     return petgear.STAR_FRAG * max(1, stars) if stars and stars < petgear.STARS_MAX else None
@@ -422,6 +465,7 @@ def view(con: sqlite3.Connection, user_id: int, here: str, now: float) -> dict:
     """O covil para a página: a mecânica da semana e cada chefão (o grau aberto, o melhor, os vencidos na semana, os
     chamados de hoje, o chefão chamado de pé no lugar, a relíquia que a conta tem e os fragmentos). Os graus mostrados são
     os perto da beira: os cinco abaixo do aberto e ele."""
+    from . import petrupture
     wk, day = week(now), datetime.fromtimestamp(now).date().isoformat()
     mats = petgear.mats(con, user_id)
     have = {r["effect"]: petgear.refine_of(r) for r in con.execute("SELECT * FROM pet_gear WHERE user_id = ? AND kind = ?", (user_id, petgear.RELIC))}
@@ -432,10 +476,14 @@ def view(con: sqlite3.Connection, user_id: int, here: str, now: float) -> dict:
         best = _best_defeated(con, user_id, place, r["best"], now)
         top = best + 1
         arm = petarms.ARMS[petarms.OF_BOSS[spec["key"]]]
+        # a semana de verdade do próximo chamado: o que já caiu e ainda espera a contagem do dano conta como vencido
+        won = set(r["won"] if r["week"] == wk else []) | _fallen_this_week(con, user_id, place, now)
+        calls = r["tries"] if r["day"] == day else 0
+        boost = petrupture.effect(con, place, now)
         out.append({"place": place,
                     # a arma do chefão: a chance da primeira vitória da semana, e se ela ainda está de pé
                     "arm": {"key": petarms.OF_BOSS[spec["key"]], "label": arm["label"], "skill": arm["skill"], "text": arm["text"], "colors": list(arm["colors"]),
-                            "chance": petarms.COVIL_CHANCE, "open": not (r["won"] and r["week"] == wk)}, "key": spec["key"], "label": spec["label"], "here": place == here, "element": spec["element"],
+                            "chance": petarms.COVIL_CHANCE, "open": not won}, "key": spec["key"], "label": spec["label"], "here": place == here, "element": spec["element"],
                     "egg_element": pet.ELEMENTS[spec["element"] or "neutro"]["label"].lower(),
                     "text": spec["text"], "best": best, "best_roman": roman(best) if best else None, "open": top,
                     "won": r["won"] if r["week"] == wk else [], "calls": r["tries"] if r["day"] == day else 0,
@@ -446,6 +494,7 @@ def view(con: sqlite3.Connection, user_id: int, here: str, now: float) -> dict:
                                "cost": cost(place, t, cost_part(t, best)), "big": t >= r["best"] - WINDOW, "egg": min(1.0, EGG_CHANCE * week_odds(t > best)),
                                "egg_odds": [[pet.MON_RARITIES[k]["label"], v] for k, v in egg_odds(t).items() if v >= .001]}
                               | prize(t, part(t, best), t > best)
+                              | {"next": outlook(t, best, won, calls, spec["key"] in have, boost)}
                               for t in range(max(1, top - 5), top + 1)],
                     "jumps": [jump_view(place, best, best + k) for k in JUMPS if k <= JUMP]})
     return {"week": wk, "affixes": affixes(now), "bosses": out, "frag_calls": FRAG_CALLS, "window": WINDOW, "jump": JUMP, "rares": sorted(pet.RARE_OF.values()),

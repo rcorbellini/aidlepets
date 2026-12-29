@@ -62,7 +62,7 @@ import sqlite3
 import zlib
 from datetime import datetime, timedelta, timezone
 
-from . import auth, feed, notify, pet, petarena, petarms, petbrain, petchest, petchronicle, petdefense, petgear, petlean, petmind, petpower, petsessions, petskills, petsupport
+from . import auth, feed, notify, pet, petarena, petarms, petbrain, petchest, petchronicle, petdefense, petgear, petlean, petmind, petpower, petsessions, petskills, petsupport, petunique
 
 DAY, HOUR, TZ = 1, 16, -3  # a terça (segunda é 0), às 16h, no horário de Brasília (UTC-3)
 # a Reunião em duas fases (11/12/2026, o dono): ela começa às 16h (era 19h), com a mesma batalha e a mesma janela de 5 h, e
@@ -722,6 +722,9 @@ FX_LABEL = {"stun": "atordoado", "disarm": "sem bater", "blind": "erra a metade"
 # tira 14 vezes; a parte de quem investiu é a maior, e a Reunião não depende de uma conta só
 # (scripts/bichinho_chefoes_arena.py: sem a mais forte, 5,5 h em vez de nunca; com ela em dobro, 3,6 h)
 TAME_REF = 500.0  # o dano por segundo que entra inteiro (o do bichinho do meio dos ativos de 08/12/2026)
+# quanto da ferida que soma (as Pinças do Escorpião-rei, 29/12/2026) a conta côncava vê: com a metade, a Reunião fica de 0,95 a 1,02 vez a
+# de antes (com 0,4 chega a 1,10, e com 0,6 cai a 0,91). Sem ver, três golpes com as Pinças e o Chapéu de Cogumelo a encurtavam quase pela metade
+WOUND_SEEN = .5
 
 
 def dps(p: dict) -> float:
@@ -735,8 +738,18 @@ def dps(p: dict) -> float:
 def tame(p: dict) -> float:
     """O quanto o dano de um bichinho de verdade vale na Reunião: a conta côncava do evento no dano por segundo da ficha dele
     (`dps`). No evento e na Rainha a conta côncava vai no dano que cada um tirou, e já vê a garra; aqui ela sai da ficha, e sem o
-    `gain` a garra passava inteira: a terça de 08/12 refeita encurtava 21%, contra 9% com ele (11/12/2026)."""
-    return (max(dps(p), 1e-9) / TAME_REF) ** (petdefense.FREE_EXPONENT - 1)
+    `gain` a garra passava inteira: a terça de 08/12 refeita encurtava 21%, contra 9% com ele (11/12/2026). A ferida que soma (as
+    Pinças do Escorpião-rei) e a dor que cresce nela (o Chapéu de Cogumelo) também são dano, e o `dps` não as vê."""
+    power = dps(p)
+    if p.get("wounds"):
+        power += p["rate"] * p["dmg"] * p["bleed"] * (1 + p.get("agony", 0.0)) * WOUND_SEEN
+    return (max(power, 1e-9) / TAME_REF) ** (petdefense.FREE_EXPONENT - 1)
+
+
+def life_line(p: dict) -> float:
+    """A vida com que ele entra na régua do golpe dos irmãos (a do meio da sala). A Coleira da Fome deixa quem a veste com menos, e esse
+    preço é dele: sem devolver aqui, o chefão batia mais fraco em todo mundo quando a maioria a vestia."""
+    return p["hp_max"] / (petunique.UNIQUES["coleira_fome"]["mod"]["hp_id"] if p.get("pact") else 1.0)
 
 
 def brawler(row: sqlite3.Row, state: dict, items, now: float, place: str, level: bool = True, profile: str = "chefoes") -> dict:
@@ -900,7 +913,7 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
     kit_rng = random.Random(zlib.crc32(f"reuniao-kit:{salt}".encode()))  # o Eco, o Duplo e o Golpe firme, à parte também
     W, H = FIELD
     base = [p for p in pets if not p.get("join")] or pets  # a sala do começo da rodada
-    lives = sorted(p["hp_max"] for p in base) or [1.0]
+    lives = sorted(map(life_line, base)) or [1.0]
     ref = (event or {}).get("ref") or {}  # o chamado do covil: o chefão na escala do grau (`lair_ref`)
     # a vida do bichinho do meio da sala: a régua do golpe dos irmãos (com `mid` no evento, um número fixo: o chefão bate do
     # jeito que ele é, seja qual for a sala; no covil, o do grau)
@@ -933,7 +946,7 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
                   "hp": EVENT_HP * scale if event else float(b["hp"]), "down": None, "x": x, "y": y, "target": None,
                   "cd": 1.0 + .7 * b["k"], "big": 4.0 + 2.0 * b["k"], "quick": quick,
                   "dash": DASH[0] * quick * .5 if b["role"] == "golpe" and skill != "arrancada" else None,
-                  "taunt": TAUNT_EVERY / 2, "heal": HEAL_EVERY, "wound": 0.0, "taken": 0.0, "healed": 0.0, "hide": 0.0, "meal": None, "bleed": None, "bled": 0.0, "ail": {},
+                  "taunt": TAUNT_EVERY / 2, "heal": HEAL_EVERY, "wound": 0.0, "taken": 0.0, "healed": 0.0, "hide": 0.0, "meal": None, "bleed": None, "bled": 0.0, "scar": (0.0, 0.0), "cuts": [], "ache": 0.0, "ail": {},
                   "defense": DEFENSE.get(b["key"], (0.0, 0.0))[0] * scale, "guard": DEFENSE.get(b["key"], (0.0, 0.0))[1],
                   "guard_out": (DEFENSE.get(b["key"], (0.0, 0.0)) + (None,))[2],
                   "hp0": max(1e-9, EVENT_HP * scale if event else float(b["hp"])), "keys": [[0.0, round(x, 1), round(y, 1), round(b["hp"], 2)]]})
@@ -996,7 +1009,7 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
     capacity = [p["every"] for p in P]
     S: list[dict] = []  # as crias (a ninhada da Gosmatriz)
     rec = {"cracks": [], "breaths": [], "shots": [], "area": [], "hits": [], "heals": [], "taunts": [], "tells": [], "fx": [], "downs": [], "ups": [], "hides": [], "eats": [],
-           "dashes": [], "bro_downs": [], "broods": [], "joins": [], "leaves": [], "aims": [], "moments": [], "moments_bro": [], "scares": [], "meals": []} if record else None
+           "dashes": [], "bro_downs": [], "broods": [], "joins": [], "leaves": [], "aims": [], "moments": [], "moments_bro": [], "scares": [], "meals": [], "marks": []} if record else None
     charge_tracks = [[[0.0, 0.0]] for _ in P] if record else []
     powers: list[tuple] = []  # (tempo, irmão, bichinho, elemento)
     tell = None  # o combo dos irmãos no ar: (hora do estouro, x, y, força, o par, a chave)
@@ -1195,6 +1208,16 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
             doses.remove(dose)
         return left
 
+    def mended(p: dict, gain: float) -> None:
+        """A cura que entra em `p`: menos em quem veste o Dente do Devorador ou a Coleira da Fome (`mend`), e nenhuma com a fome do chefão
+        Devorador (a que não entrou fica anotada, para a régua)."""
+        gain = min(p["hp_max"] - p["hp"], gain * p.get("mend", 1.0))
+        if on(p, "fome"):
+            p["starved"] += gain
+        else:
+            p["hp"] += gain
+            p["healed"] += gain
+
     def relay(i: int, j: int) -> None:
         delay = min(1 / P[i]["rate"], max(0.0, P[j]["cd"]))
         P[j]["cd"] -= delay
@@ -1212,6 +1235,7 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
             amount *= boss_k
         else:
             extra = p["tguard"][1] if p.get("tguard") and t < p["tguard"][0] else 0.0  # a pedra da Investida, o Brado (a v2)
+            extra += 0.0 if common else p.get("turned", 0.0)  # a guarda do avesso (a Manta do Mamute): só contra o poder
             amount *= boss_k * max(0.0, 1 - p["guard"] - extra) * petarena.through(p["armor"], kind != "golpe", amount / max(1.0, p["hp_max"]) * 100)
         if common and p.get("goo"):  # as gosminhas do Frasco levam o golpe no lugar dele
             before_goo = amount
@@ -1584,6 +1608,8 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
                     if b is not None and p["down"] is None:
                         bro_hurt(b, held * petarena.shell_back(p), p)
                         got += 1
+                if p.get("shell_heal") and p["down"] is None:  # a Casca de Tartaruga: parte do que ela segurou vira vida
+                    mended(p, sh[2] * p["shell_heal"])
                 skill_log.append([round(t, 1), p["i"], "carapaca", got, round(sh[2])])
             if p["sk_mode"] == "furia" and p["hits"] < p["skill"]["spend"]:
                 p["sk_until"] = min(p["sk_until"], t)  # acabou a garra: a fúria acaba
@@ -1614,6 +1640,9 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
     def bitten_heal(b: dict, gain: float) -> float:
         """A cura do irmão com a mordida do Garfo nele: entra só `1 - petarms.BITE_CUT`. A cura do chefão vem de uma vez, e cortar
         ela toda deixava o Kraken até 79% mais fácil para cinco Garfos."""
+        if gain > 0 and t < b["scar"][0]:  # o Dente do Devorador: o que ele morde fecha menos
+            log["cura cortada pelo Dente"] += gain * b["scar"][1]
+            gain *= 1 - b["scar"][1]
         if gain <= 0 or not ailing(b, "starve"):
             return gain
         log["arma efeito:cura cortada"] += gain * petarms.BITE_CUT
@@ -1753,12 +1782,31 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
         for b in alive():  # o veneno da Agulha pinga
             for i, (until, drip) in b.get("sting", {}).items():
                 if t < until and b["down"] is None:
-                    log["arma efeito:veneno"] += bro_hurt(b, drip * DT, P[i])
+                    log["arma efeito:veneno"] += bro_hurt(b, drip * petpower.agony(P[i], b["ache"]) * DT, P[i])
         for p in P:
             if p.get("arm") and not p["out"] and p["down"] is None:
                 p["arm_wait"] -= DT
                 log["arma efeito:vulto"] += DT * on(p, "veil")
                 arm_try(p)
+
+    sore = any(p.get("wounds") or p.get("agony") for p in P)  # alguém com a ferida que soma ou com a dor que cresce
+
+    def suffer(b: dict) -> None:
+        """A dor num irmão neste passo: há quanto tempo ele sofre sem parar do que alguém com o Chapéu de Cogumelo causou, e as feridas
+        que somam (o dano conta para quem abriu cada uma)."""
+        b["cuts"] = cuts = [c for c in b["cuts"] if t < c[0]]
+        hurting = [P[c[2]] for c in cuts] + [P[i] for i, v in b.get("sting", {}).items() if t < v[0]]
+        hurting += [P[b["bleed"][2]]] if b["bleed"] and t < b["bleed"][0] else []
+        b["ache"] = b["ache"] + DT if any(p.get("agony") for p in hurting) else 0.0
+        bled = b.setdefault("cut_by", {})
+        for i in sorted({c[2] for c in cuts}):
+            felt = bro_hurt(b, sum(c[1] for c in cuts if c[2] == i) * petpower.agony(P[i], b["ache"]) * DT, P[i])
+            log["feridas que somam"] += felt
+            P[i]["threat"] += felt  # é dele: sem isto, quem luta de ferida some da mira de quem vai em quem mais ameaça
+            bled[i] = bled.get(i, 0.0) + felt
+        if record and round(t / DT) % 5 == 0:
+            for i in [i for i, v in bled.items() if v >= 1]:
+                rec["shots"].append([round(t, 1), i, b["k"], 4, round(bled.pop(i))])
 
     armed = any(p.get("arm") for p in P)
     while t < length - 1e-9 and alive():
@@ -1865,7 +1913,7 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
                 p["starved"] += min(p["hp_max"] - p["hp"], p["hp_max"] * p["regen"] * DT)
             elif p["regen"]:
                 before = p["hp"]
-                p["hp"] = min(p["hp_max"], p["hp"] + p["hp_max"] * p["regen"] * DT)
+                p["hp"] = min(p["hp_max"], p["hp"] + p["hp_max"] * p["regen"] * DT * p.get("mend", 1.0))
                 p["healed"] += p["hp"] - before
             g = goal(p)
             if g is None:
@@ -2040,6 +2088,9 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
             if sk and blow:
                 p["sk_crit"] = False
             luck = rng.uniform(*petarena.LUCK) if blow else 1.0  # a sorte no dano do golpe, a da arena (o pacote 1)
+            rage = petpower.fierce(p, p["hp"], p["hp_max"])  # a Coleira da Fome: quanto menos vida, mais forte
+            if p.get("tame"):  # na Reunião, a conta côncava sai da ficha, que não vê a raiva: ela entra pela mesma curva
+                rage **= petdefense.FREE_EXPONENT
             splash_r = SPLASH_R * (petskills.avatar_radius(sk) if mode == "avatar" else 1.0)  # o raio do estouro, nos irmãos e nas crias
             if "kit" not in g:  # a cria: o golpe e o poder nela, e o poder pega as outras em volta
                 if sk:  # o acerto na cria é outro alvo: a sequência da Fúria recomeça
@@ -2048,7 +2099,7 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
                 mother = next((b_ for b_ in B if b_["k"] == g["of"]), None)
                 if power and mother is not None and moment_on(mother):
                     power_in(mother, p)  # o poder em área que limpa a ninhada conta para abrir a mãe (a resposta do arcano)
-                basic = p["dmg"] * (petarena.CRIT_K + p["critdmg"] if crit else 1.0) * luck * soak if blow else 0.0
+                basic = p["dmg"] * (petarena.CRIT_K + p["critdmg"] if crit else 1.0) * luck * soak * rage if blow else 0.0
                 if basic and (support.openings or p.get("aid_open")):
                     basic = support.hit(i, ("cria", g["j"]), t, basic, partners(i))
                 amount = basic + (p["splash"] * pk if power else 0.0)
@@ -2071,12 +2122,13 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
             # a roda da arena, com o segundo elemento (o pacote 1, 15/12/2026; antes, só o primeiro). A roda é a dos bichinhos (1,08 e
             # 0,93), e não a dos monstrinhos da defesa: o chefão sente o elemento como um bichinho (a exceção com nome é o monstrinho)
             edge = petarena.edge(p, g)
-            basic = 0.0 if dark(g) or not blow else p["dmg"] * (petarena.CRIT_K + p["critdmg"] if crit else 1.0) * luck  # no escuro, só o poder e o combo acertam
+            basic = 0.0 if dark(g) or not blow else p["dmg"] * (petarena.CRIT_K + p["critdmg"] if crit else 1.0) * luck * rage  # no escuro, só o poder e o combo acertam
             # a guarda do chefão, que pode valer só na janela do poder dele (o terceiro número de `DEFENSE`, a guarda fora dela;
             # no Kraken, a janela é a tinta: o manto que o golpe não acha é para quem está nela)
             gd = guard(g, p)
             # o crítico que atravessa (o lendário, a Ponta da Lança; a conta da arena, 15/12/2026): a defesa e a guarda seguram menos
-            pierce = min(1.0, p.get("pierce", 0.0)) if crit else 0.0
+            # e o golpe das Luvas de Gosma, no chefão de um dos dois elementos dele: vale o maior
+            pierce = max(petpower.bare(p, g["element"]), min(1.0, p.get("pierce", 0.0)) if crit else 0.0)
             basic *= petarena.through(g["defense"] * (1 - pierce), False, basic) * (1 - gd * (1 - pierce))  # a defesa e a guarda do chefão, a conta da arena
             basic *= gate("hit", p, g, crit)
             if sk and blow:
@@ -2093,7 +2145,7 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
                 amount = support.hit(i, ("irmao", g["k"]), t, amount, partners(i))
             if power:  # o poder (com a força do estouro da arena e o Eco do arcano), e o combo com o de outro bichinho no mesmo irmão
                 size = (p["splash"] * pk + (petskills.take_surplus(p, True) * p["splash0"] if model else 0.0)) * petpower.POWER_K \
-                    * (ECHO_K if p.get("echo") and kit_rng.random() < p["echo"] else 1.0)
+                    * (ECHO_K if p.get("echo") and kit_rng.random() < p["echo"] else 1.0) * rage
                 splash = power_damage(g, size, edge, gd)
                 mate = None if solo else next((x for x in reversed(powers) if x[1] == g["k"] and x[2] != p["i"] and t - x[0] <= PET_COMBO[0]), None)
                 if mate and combo_rng.random() >= petpower.COMBO_CHANCE:  # o combo dos bichinhos sai às vezes, como na defesa
@@ -2138,12 +2190,7 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
                             if record:
                                 key(s, True)
                 if p["spell_heal"]:
-                    gain = min(p["hp_max"] - p["hp"], splash * p["spell_heal"])
-                    if on(p, "fome"):
-                        p["starved"] += gain
-                    else:
-                        p["hp"] += gain
-                        p["healed"] += gain
+                    mended(p, splash * p["spell_heal"])
             if amount > 0 and moment_on(g) and (g["MO"].get("end") or {}).get("pass") and beats(p, g):
                 g["mo"]["passes"] += 1  # quem vence o elemento dele acha o irmão, no golpe ou no poder (o poder toma o lugar do golpe)
             felt_ = bro_hurt(g, amount, p) if amount > 0 else 0.0
@@ -2177,16 +2224,22 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
                         rec["shots"].append([round(t, 1), p["i"], g["k"], kind, round(again)])
                 if p.get("bleed"):  # a Sangria: a ferida sangra `BLEED_TIME` segundos (vale a mais forte)
                     rate_ = basic * edge * p["bleed"] / petarena.BLEED_TIME
-                    if not g["bleed"] or t >= g["bleed"][0] or rate_ >= g["bleed"][1]:
+                    if p.get("wounds"):  # as Pinças do Escorpião-rei: cada golpe abre a própria ferida, e elas somam
+                        g["cuts"].append((t + petarena.BLEED_TIME, rate_, p["i"]))
+                        if record:  # o que fica nele, para a cena: [de, até, qual, em qual irmão]
+                            rec["marks"].append([round(t, 1), round(t + petarena.BLEED_TIME, 1), "cut", g["k"]])
+                    elif not g["bleed"] or t >= g["bleed"][0] or rate_ >= g["bleed"][1]:
                         g["bleed"] = (t + petarena.BLEED_TIME, rate_, p["i"])
             p["threat"] += felt_
+            if p.get("scar") and amount > 0:  # o Dente do Devorador: o que ele morde fecha menos (dois Dentes não somam)
+                g["scar"] = (t + petpower.SCAR_TIME, max(p["scar"], g["scar"][1] if t < g["scar"][0] else 0.0))
+                if record:  # a mordida nova estica a marca aberta, em vez de abrir outra
+                    if last := next((m for m in reversed(rec["marks"]) if m[2:] == ["scar", g["k"]] and m[1] >= round(t, 1)), None):
+                        last[1] = round(t + petpower.SCAR_TIME, 1)
+                    else:
+                        rec["marks"].append([round(t, 1), round(t + petpower.SCAR_TIME, 1), "scar", g["k"]])
             if p["lifesteal"] and amount > 0:
-                gain = min(p["hp_max"] - p["hp"], felt_ * p["lifesteal"])
-                if on(p, "fome"):
-                    p["starved"] += gain
-                else:
-                    p["hp"] += gain
-                    p["healed"] += gain
+                mended(p, felt_ * p["lifesteal"])
             if record:
                 rec["shots"].append([round(t, 1), p["i"], g["k"], kind, round(felt_)])
         powers = [x for x in powers if t - x[0] <= PET_COMBO[0]]
@@ -2214,10 +2267,12 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
         for b in alive():  # a refeição da Sombra que chegou ao fim
             if b["meal"] is not None and t >= b["meal"]["until"] - 1e-6:
                 meal_end(b)
+        for b in alive() if sore else ():
+            suffer(b)
         for b in alive():  # a ferida da Sangria sangra (o dano conta para quem cortou)
             if b["bleed"] and t < b["bleed"][0]:
                 src = P[b["bleed"][2]]
-                bled = bro_hurt(b, b["bleed"][1] * DT, src)
+                bled = bro_hurt(b, b["bleed"][1] * petpower.agony(src, b["ache"]) * DT, src)
                 b["bled"] += bled
                 if record and (b["bled"] >= 1 and round(t / DT) % 5 == 0):
                     rec["shots"].append([round(t, 1), src["i"], b["k"], 4, round(b["bled"])])
@@ -2412,7 +2467,7 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
                         near_, far_, floor_ = sk["close"]
                         gap = dist(near, b) - BOSS_R
                         dose = sk["venom"] * mid * bdmg_big * max(floor_, min(1.0, 1 - (1 - floor_) * (gap - near_) / (far_ - near_)))
-                        dose *= boss_k * (1 - near["guard"]) * petarena.through(near["armor"], True, dose / max(1.0, near["hp_max"]) * 100)
+                        dose *= boss_k * max(0.0, 1 - near["guard"] - near.get("turned", 0.0)) * petarena.through(near["armor"], True, dose / max(1.0, near["hp_max"]) * 100)
                         if on(near, "ward"):  # o Catavento desvia a dose como o resto do poder
                             log["arma efeito:vento"] += dose * near["arm"]["v"]
                             dose *= 1 - near["arm"]["v"]

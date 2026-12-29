@@ -24,14 +24,25 @@ de lutar (o dono: "itens que mudem a forma de jogar"; `petpower.ITEM_RULES`, mai
 efeito fica gravado no item de quem já tem; a exceção é só para fortalecer, a pedido do dono (em 02/12/2026, o Monóculo do
 Fundo do Mar e o Olho da Tempestade, que venciam menos que o mesmo bichinho sem eles na arena).
 
-A régua: `scripts/bichinho_unicos.py` (o espelho, o triângulo dos jeitos, o muro e o arcano de longe).
+Em 29/12/2026 entraram dez (`TRADES`), e cada um **vira a balança num lugar e paga nos outros** (o dono: "os itens tão aí pra
+mudar essa balança natural, um tank que naturalmente perderia pra um mage, com uma combinação de item pode ganhar dele, mas não
+ficar tão efetivo na defesa dos mapa ou nos boss, ou em pvp contra golpe, sempre precisa ter uma troca"). A regra de cada um
+está em `petpower.GEAR_RULES`, igual nos três campos de luta; a que só vale na arena fica no contexto dela (`pvp`). O segundo
+elemento entra numa regra só, usada por duas peças: "quem é de um dos seus dois elementos" (`petpower.kin`). A proposta, os
+números e o que foi medido e saiu: docs/bichinho-sugestoes/unicos-novos.md.
+
+As réguas: `scripts/bichinho_unicos.py` (o espelho, o triângulo dos jeitos, o muro e o arcano de longe) e
+`scripts/bichinho_unicos_situacao.py` (onde cada um ganha e onde perde).
 """
 
 from __future__ import annotations
 
-STRENGTH = 1.5  # a força de lendário: a parte de cada efeito do catálogo que passa do neutro, vezes isto
+from .petpower import GEAR_RULES
+
+STRENGTH = 1.5  # a força de lendário: a parte de cada efeito do catálogo que passa do neutro, vezes isto. Os de 29/12/2026 já trazem o
+# número final (`"k": 1`): o que se lê aqui é o que o item faz
 CONTEXTS = {"pve": "Na defesa", "pvm": "Contra os chefões", "pvp": "Na arena"}
-MULT = ("reach", "rate", "slow", "splash", "fx", "dmg", "hp", "radius")  # os que multiplicam (como petpower.MULT)
+MULT = ("reach", "rate", "slow", "splash", "fx", "dmg", "hp", "radius", "haste", "dmg_id", "hp_id")  # os que multiplicam (como petpower.MULT)
 WHOLE = ("every", "chain", "lives", "taunt")  # os inteiros
 
 UNIQUES = {
@@ -124,7 +135,51 @@ UNIQUES = {
         "label": "Colar de Lascas", "kind": "amuleto", "shape": 0, "element": "rocha", "build": "golpe",
         "colors": ("#171717", "#57534e", "#fafaf9", "#5ae2d2"), "lore": "Lascas da Pedreira: cada pancada que leva, devolve no golpe seguinte.",
         "mod": {"riposte": .3, "dmg": 1.08}, "ctx": {"pvm": {"bleed": .08}, "pvp": {"critdmg": .15}}, "res": {"dmg": 1.04}},
+    # os de 29/12/2026 (`TRADES`): cada um vira a balança num lugar e paga nos outros. Os três da ferida somam (as Pinças, o
+    # Cogumelo e o Dente): juntos, o golpe vence o tanque completo, e perde para os outros dois
+    "pincas_escorpiao": {
+        "label": "Pinças do Escorpião-rei", "kind": "luvas", "shape": 0, "element": "brasa", "build": "golpe", "k": 1,
+        "colors": ("#3b1d0a", "#b45309", "#fbbf24", "#ff5a3a"), "lore": "Uma segura, a outra corta, e nenhuma solta.",
+        "mod": {"wounds": 1, "bleed": .05, "dmg_id": .72}, "ctx": {}, "res": {"bleed": .05}},
+    "chapeu_cogumelo": {
+        "label": "Chapéu de Cogumelo", "kind": "elmo", "shape": 2, "element": "folha", "build": "golpe", "k": 1,
+        "colors": ("#2a1020", "#9f1239", "#fecdd3", "#5adc5a"), "lore": "Começa como coceira. No Pântano, ninguém ri dessa parte.",
+        "mod": {"agony": 2.0, "dmg_id": .85}, "ctx": {}, "res": {"agony": .2}},
+    "dente_devorador": {
+        "label": "Dente do Devorador", "kind": "amuleto", "shape": 2, "element": "sombra", "build": "golpe", "k": 1,
+        "colors": ("#1f1b16", "#a8a29e", "#f5f5f4", "#c45aff"), "lore": "O que ele morde não fecha. Em quem o carrega, também não.",
+        "mod": {"scar": .15, "hollow": .15}, "ctx": {"pvp": {"scar": .35, "hollow": .35}}, "res": {"critdmg": .1}},
+    "luvas_gosma": {
+        "label": "Luvas de Gosma", "kind": "luvas", "shape": 1, "element": "mare", "build": "golpe", "k": 1,
+        "colors": ("#06262a", "#0d9488", "#99f6e4", "#3ab4ff"), "lore": "Gosma passa por dentro do que é igual a ela.",
+        "mod": {"kin_pierce": .65}, "ctx": {"pvp": {"kin_pierce": .1}}, "res": {"double": .03}},
+    "olhos_famintos": {
+        "label": "Olhos da Sombra Faminta", "kind": "oculos", "shape": 1, "element": "sombra", "build": "golpe", "k": 1,
+        "colors": ("#0b0716", "#2e1f5e", "#fde047", "#c45aff"), "lore": "Quem cai perto deles vira jantar.",
+        "mod": {}, "ctx": {"pvp": {"hunger": .3}}, "res": {"crit": .04}},
+    "coleira_fome": {
+        "label": "Coleira da Fome", "kind": "lenco", "shape": 0, "element": "sombra", "build": "golpe", "k": 1,
+        "colors": ("#1a0a0a", "#7f1d1d", "#fca5a5", "#c45aff"), "lore": "Quanto mais vazia a barriga, mais forte a mordida.",
+        "mod": {"pact": 1.0, "hp_id": .7}, "ctx": {}, "res": {"critdmg": .05}},
+    "manta_mamute": {
+        "label": "Manta do Mamute", "kind": "lenco", "shape": 1, "element": "mare", "build": "tanque", "k": 1,
+        "colors": ("#1e1b16", "#7c5a3a", "#e7d8c3", "#3ab4ff"), "lore": "Segura o frio que vem de longe. O soco, não.",
+        "mod": {"turn": 1.0, "haste": .9}, "ctx": {}, "res": {"hp": 1.05}},
+    "patas_grifo": {
+        "label": "Patas do Grifo", "kind": "botas", "shape": 2, "element": "raio", "build": "tanque", "k": 1,
+        "colors": ("#2b1a08", "#b7791f", "#fef3c7", "#ffe23a"), "lore": "Meio leão, meio águia: conhece os dois por dentro.",
+        "mod": {}, "ctx": {"pvp": {"kin_ward": .5, "spell_open": .2}}, "res": {"haste": 1.05}},
+    "casca_tartaruga": {
+        "label": "Casca de Tartaruga", "kind": "luvas", "shape": 2, "element": "mare", "build": "tanque", "k": 1,
+        "colors": ("#0f2417", "#3f7d4e", "#c9e8b8", "#3ab4ff"), "lore": "Guarda cada pancada, e descansa em cima delas.",
+        "mod": {"shell_heal": .5}, "ctx": {}, "res": {"guard": .03}},
+    "oculos_obsidiana": {
+        "label": "Óculos de Obsidiana", "kind": "oculos", "shape": 0, "element": "brasa", "build": "arcano", "k": 1,
+        "colors": ("#0a0a0f", "#27272a", "#a1a1aa", "#ff5a3a"), "lore": "No vidro negro, ninguém acha a fresta.",
+        "mod": {}, "ctx": {"pvp": {"no_crit": .5, "spell_open": .15}}, "res": {"splash": 1.05}},
 }
+TRADES = ("pincas_escorpiao", "chapeu_cogumelo", "dente_devorador", "luvas_gosma", "olhos_famintos", "coleira_fome", "manta_mamute", "patas_grifo",
+          "casca_tartaruga", "oculos_obsidiana")
 NEW = ("oculos_grifo", "viseira_abismo", "botas_carapaca", "sandalias_mare", "luvas_tremor", "gorro_geleira", "cachecol_musgo", "colar_lascas")
 
 
@@ -156,7 +211,7 @@ def mods(key: str, ctx: str | None, element: str | None, gem: str | None = None)
     Desde 05/12/2026 (a ideia do dono, docs/bichinho-pedra-lendario.md) é a pedra do item (`gem`, o `pet_gear.element`)
     que manda na ressonância, e ela se troca na forja; sem pedra, vale o elemento da lore."""
     u = UNIQUES[key]
-    k = STRENGTH
+    k = u.get("k", STRENGTH)
     out = [scale(u["mod"], k)]
     if ctx in u["ctx"]:
         out.append(scale(u["ctx"][ctx], k))
@@ -167,10 +222,12 @@ def mods(key: str, ctx: str | None, element: str | None, gem: str | None = None)
 
 def describe(key: str, mod_text) -> dict:
     """O único para a página: o nome, a história, o elemento, o jeito e, em palavras, o efeito de sempre, o de cada
-    contexto e a ressonância (`mod_text` é o `petgear.mod_text`)."""
+    contexto e a ressonância (`mod_text` é o `petgear.mod_text`). O contexto que mexe numa regra de sempre (`GEAR_RULES`) diz o total
+    dela ali ("na arena, 50% menos"), e não a diferença. Quem só age num lugar vem com `always` vazio."""
     u = UNIQUES[key]
-    k = STRENGTH
+    k = u.get("k", STRENGTH)
+    there = {c: {n: v + (u["mod"].get(n, 0.0) if n in GEAR_RULES else 0.0) for n, v in scale(mod, k).items()} for c, mod in u["ctx"].items()}
     return {"key": key, "label": u["label"], "lore": u["lore"], "element": u["element"],
             "build": u["build"], "always": mod_text(scale(u["mod"], k)),
-            "contexts": [{"key": c, "label": CONTEXTS[c], "text": mod_text(scale(u["ctx"][c], k), c)} for c in CONTEXTS if c in u["ctx"]],
+            "contexts": [{"key": c, "label": CONTEXTS[c], "text": mod_text(there[c], c)} for c in CONTEXTS if c in there],
             "res": mod_text(scale(u["res"], k))}

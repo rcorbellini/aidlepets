@@ -16,6 +16,9 @@ efeitos). A pintura de cada um está em `docs/cenas/itens/unicos.png` (`docs/ite
 | O efeito | o de sempre, o de cada contexto (a defesa, os chefões, a arena) e a ressonância no bichinho do mesmo elemento |
 | As regras (desde 02/12/2026) | os 8 novos mudam o jeito de lutar, e não só o número (o dono: "itens que mudem a forma de jogar"): uma força que conta como outra, o crítico que atravessa, o poder que acerta crítico, o poder refletido, o poder de longe, o revide e a cura pelo poder |
 
+Desde 29/12/2026 são **trinta**: entraram os dez que viram a balança (mais abaixo). O elmo e o amuleto têm quatro opções; o lenço e
+as botas, cinco; os óculos e as luvas, seis.
+
 ## A identidade
 
 Os únicos são pedaços do mundo que alguém carregou para casa: a coroa do rei que virou fumaça, a casca do escorpião,
@@ -89,16 +92,71 @@ gorro leva o pelo e a presa do Mamute com o gelo da Geleira, o cachecol é musgo
 guarda a pancada na lasca do meio. No corpo, cada um deixa um traço só dele; as Sandálias deixam a poça e a gota onde ele
 pisa. O padrão e as medidas estão na bíblia (seção 2, "Os lendários de 02/12/2026").
 
+## Os de 29/12/2026, que viram a balança num lugar e pagam em outro
+
+Os vinte de antes servem em qualquer luta. Estes dez, não: cada um vence onde quem veste costumava perder, e cobra por isso em outro
+lugar. A lore conta os dois lados, porque o preço também vem do bicho de onde a peça saiu: o dente que não deixa a ferida do outro
+fechar também não deixa a de quem o carrega.
+
+| Único | Tipo, jeito, elemento | De onde vem | A regra | A frase | A ideia visual |
+|---|---|---|---|---|---|
+| Pinças do Escorpião-rei | luvas, golpe, Brasa | o Escorpião-rei, nas Dunas | cada golpe abre uma ferida, e as feridas somam; o golpe sai mais fraco | Uma segura, a outra corta, e nenhuma solta. | a pinça dele vestida na pata, escancarada, com a casca cor de âmbar cozida no sol e o aro do punho ainda em brasa |
+| Chapéu de Cogumelo | elmo, golpe, Folha | o Pântano | o veneno, o fogo e a ferida crescem enquanto não param; o golpe sai mais fraco | Começa como coceira. No Pântano, ninguém ri dessa parte. | um cogumelo murcho e vermelho da margem, de ponta caída, com as lamelas à mostra, o talo oco por onde a cabeça entra e dois esporos no chão |
+| Dente do Devorador | amuleto, golpe, Sombra | o Devorador do abismo | corta a cura de quem leva o golpe, e a de quem veste também | O que ele morde não fecha. Em quem o carrega, também não. | um dente só, enorme e curvo, com a raiz no couro azul da casca e uma rachadura roxa que não fecha |
+| Luvas de Gosma | luvas, golpe, Maré | a Gosmatriz, na Praça | atravessa a casca de quem é de um dos dois elementos dele; contra os outros, nada | Gosma passa por dentro do que é igual a ela. | a pata de gelatina que escorre pelos dedos, com uma cria rosa dentro |
+| Olhos da Sombra Faminta | óculos, golpe, Sombra | a Sombra Faminta, na Gruta | na Arena, come quando um rival cai ao alcance dele | Quem cai perto deles vira jantar. | três olhos amarelos dela, dois grandes e um pequeno em cima, numa tira de sombra que se desfaz |
+| Coleira da Fome | lenço, golpe, Sombra | a Múmia, o cão de guarda da tumba das Dunas | quanto menos vida, mais forte; tem menos vida, e nada o cura | Quanto mais vazia a barriga, mais forte a mordida. | a coleira vermelha do chacal, larga demais para quem emagreceu, com a medalha de prata mordida |
+| Manta do Mamute | lenço, tanque, Maré | o Mamute de gelo, na Geleira | a guarda passa a segurar o poder e deixa passar o golpe; bate mais devagar | Segura o frio que vem de longe. O soco, não. | o pelo comprido dele, de gola branca, com o gelo ainda preso no ombro e uma presa de fecho |
+| Patas do Grifo | botas, tanque, Raio | o Grifo da tempestade, na Cidadela do céu | o poder de quem é de um dos dois elementos dele pega pela metade; o dos outros, mais | Meio leão, meio águia: conhece os dois por dentro. | a pata de leão embaixo, com as garras, e a penugem de águia em cima, com três penas azuis |
+| Casca de Tartaruga | luvas, tanque, Maré | a Tartaruga da Praia, o recife que anda | a Carapaça cura parte do que segurou | Guarda cada pancada, e descansa em cima delas. | o casco preso nas costas da pata por duas tiras de couro, com o coral do recife em cima |
+| Óculos de Obsidiana | óculos, arcano, Brasa | o Vulcão | metade dos críticos que leva vira golpe comum; segura menos o poder | No vidro negro, ninguém acha a fresta. | duas lentes lascadas de vidro negro, com a lava ainda acesa na armação |
+
+### A história de cada um
+
+- **Pinças do Escorpião-rei.** Quando a casca fica apertada, ele sai dela pelas costas e deixa tudo para trás, com as pinças abertas. Os
+  escaravelhos limpam a areia em volta e não encostam: já viram uma fechar sozinha.
+- **Chapéu de Cogumelo.** Os cogumelos vermelhos da margem do Pântano soltam os esporos no fim da tarde. Quem veste um se coça primeiro.
+  Quem luta contra se coça depois, e não para.
+- **Dente do Devorador.** Os dentes dele se cruzam, e a boca nunca fecha inteira. De vez em quando cai um, e a ferida que ele deixou fica
+  igual à boca: aberta.
+- **Luvas de Gosma.** A Gosmatriz pega a cor do que comeu por último. A luva feita dela entra em quem é da mesma cor como uma gota entra na
+  outra. Em quem é de outra cor, escorre.
+- **Olhos da Sombra Faminta.** Cada brilho que ela come vira um olho, e por isso cada um é de um tamanho. Estes escaparam na última queda
+  dela e não perderam o costume.
+- **Coleira da Fome.** O chacal guarda a tumba do rei há tanto tempo que o enfaixaram junto, e desde então ninguém trouxe a janta. A medalha
+  tinha o nome dele. Ele comeu.
+- **Manta do Mamute.** O pelo que ele larga no degelo, com mil anos de frio preso nas mechas. O frio de fora não entra. O pisão entra.
+- **Patas do Grifo.** O leão do portão e a águia do céu eram dois, e a tempestade os juntou num só. A pata ainda lembra dos dois, e
+  estranha todo o resto.
+- **Casca de Tartaruga.** A Tartaruga da Praia tem tanta idade que nasceu um recife nas costas dela. Os pequenos dormem na sombra do casco.
+  Quem se fecha ali dentro também dorme, e a pancada vira cama.
+- **Óculos de Obsidiana.** A lava do Vulcão que esfria de susto vira vidro preto. É liso por inteiro: quem procura a fresta acha a própria
+  cara.
+
+### O desenho (29/12/2026)
+
+Cada um é um pedaço do que já está pintado: a pinça do chefão das Dunas, o dente da boca do Devorador, o coral da Tartaruga da Praia. E
+o desenho mostra os dois lados da regra. A rachadura do dente é a ferida que não fecha, e está nele também. A medalha da coleira foi
+mordida por quem a usava. A manta tem o pelo aberto embaixo, por onde o soco entra.
+
+- **A parte que diz o que a peça é olha para a esquerda:** a ponta da pinça, a ponta caída do chapéu, as penas, o coral. No canto de cima, à
+  direita, vai o emblema do elemento, e ele tapava justo isso.
+- **Na luta, duas regras aparecem em quem levou.** Cada ferida das Pinças é uma gota na frente do pé dele, até seis. No chefão, elas ficam
+  embaixo da barra de vida. A mordida do Dente é a cruz verde da cura, partida por um rasgo roxo (`petMagic.mark`, `cut` e `scar`).
+- **O corpo do bichinho continua livre.** O traço de cada um existe só no sprite de reserva, o dos programas (`petart._gear_unico`).
+
 ## As âncoras (o que não muda)
 
 - O nome diz de onde o único veio: um lugar ou um chefão que já existe no jogo.
 - A regra é contada pela lore, e não o contrário: o Gorro bate com a defesa porque é do Mamute, que aguenta o frio.
 - Um único lançado nunca fica mais fraco: o efeito fica gravado no item de quem já tem.
-- Os vinte têm o desenho próprio. Ele muda com a lore, nunca vira o desenho genérico do tipo. Único novo entra já com o dele.
+- Os trinta têm o desenho próprio. Ele muda com a lore, nunca vira o desenho genérico do tipo. Único novo entra já com o dele.
 - A pedra se troca na forja, e o corpo do único é sempre o mesmo: mudam a pedra, a luz em volta e o emblema do canto.
 
 ## O que mudou
 
+- **29/12/2026** (o dono: "os itens tão aí pra mudar essa balança natural [...] sempre precisa ter uma troca"): entraram os dez que viram a
+  balança num lugar e pagam em outro, cada um já com a pintura e a história dele.
 - **28/12/2026** (o dono: "Nossa próxima prioridade, refactory visual dos itens"): os vinte viraram pintura, no tom dos cenários e
   dos bichinhos novos, com a ideia visual das tabelas acima. O equipamento não se veste mais: o traço no corpo saiu com os bichinhos
   pintados, e o único aparece no ícone, na ficha e no combate.

@@ -391,6 +391,9 @@ somam no atributo do ramo: o 1º (+3) abre o grau III, o 2º (+5) abre os graus 
   voltaram. Na troca, cada bichinho que tinha pontos ganhou **um refazer grátis**, uma vez na vida, que não gasta o elixir.
 - **A faixa pessoal:** quem investe no crítico (o Certeiro) ou no alcance (o Olho de águia) alarga a própria faixa, então o
   talento rende mais para quem é daquele galho.
+- **O perto e o longe:** o **Olho de águia** faz o golpe e o poder alcançarem bem mais longe. Em troca, ele anda mais devagar e tem um
+  pouco menos de vida. O **Corpo a corpo**, do tanque, é o contrário: ele alcança menos, anda mais rápido e, na Arena, só para colado no
+  rival, onde a lentidão em volta do tanque pega.
 - **A trava de outro galho:** o grau III de um talento de outro galho pede 20 pontos no galho dele.
 - **As pedras-chave:** um grau só, que custa 4 pontos e pede pontos no galho (golpe: Atirador (20) e Execução (40); arcano: Lançador (20) e Sobrecarga (40); tanque: Bastião (20) e Muralha (40); suporte: Triagem (20) e Cura que Transborda (40)).
 - **A habilidade da build:** com 10 pontos no galho dele, o bichinho leva uma habilidade (golpe: Fúria, Tiro certeiro, Cambalhota; arcano: Leque, Meteoro, Avatar do elemento; tanque: Investida de pedra, Brado, Carapaça; suporte: Casca Emprestada, Abraço, Compasso).
@@ -529,6 +532,26 @@ chance. Ela multiplica o bônus do atributo: na principal, de 48% a 72% das for�
 (o 50 é os 60% de sempre); nas outras, a metade. O refino soma por cima do valor com a qualidade. A qualidade
 geral é a média dos atributos, e a peça com todos no 100 é **perfeita** (nasce assim 1 vez em 625). O lendário achado
 antes de 07/12/2026 tem 50 em todos. O épico que vira lendário no cubo também sorteia.
+
+### Os lendários que viram a balança
+Cada um destes ajuda a vencer quem costuma ganhar da build dele, e **paga por isso** nos outros duelos, na defesa ou nos chefões. Vale
+guardar um equipamento para cada rival. O que aparece como "na Arena" só vale lá, e "os dois elementos dele" são os do bichinho que veste.
+
+| O lendário | Tipo e build | O que faz | A ressonância (no bichinho do mesmo elemento) |
+|---|---|---|---|
+| Pinças do Escorpião-rei | luvas, golpe | cada golpe abre uma ferida, e as feridas somam; +5% do golpe em sangria; 28% menos dano do golpe | Brasa: +5% do golpe em sangria |
+| Chapéu de Cogumelo | elmo, golpe | o fogo, o veneno e a ferida que ele causa crescem até 200% a mais em 8 s, enquanto não param; 15% menos dano do golpe | Folha: o fogo, o veneno e a ferida que ele causa crescem até 20% a mais em 8 s, enquanto não param |
+| Dente do Devorador | amuleto, golpe | quem ele fere se cura 15% menos, por 4 s; quem veste também se cura 15% menos; **na Arena,** quem ele fere se cura 50% menos, por 4 s; quem veste também se cura 50% menos | Sombra: +10% dano do crítico |
+| Luvas de Gosma | luvas, golpe | contra quem é de um dos dois elementos dele, 65% da casca não segura o golpe (a defesa, a guarda e os espinhos); **na Arena,** contra quem é de um dos dois elementos dele, 75% da casca não segura o golpe (a defesa, a guarda e os espinhos) | Maré: +3% chance de golpe duplo |
+| Olhos da Sombra Faminta | óculos, golpe | **na Arena,** quando um rival cai ao alcance dele, cura 30% da vida, enche a garra e a habilidade volta | Sombra: +4% chance de crítico |
+| Coleira da Fome | lenço, golpe | quanto menos vida, mais forte: até 100% a mais no golpe e no poder, mas nada cura quem veste; 30% menos vida | Sombra: +5% dano do crítico |
+| Manta do Mamute | lenço, tanque | a guarda deixa de segurar o golpe e segura o poder, com 25% a mais; os espinhos caem 50%; golpes 10% mais lentos | Maré: +5% vida |
+| Patas do Grifo | botas, tanque | **na Arena,** o poder de quem é de um dos dois elementos dele pega 50% menos; o poder dos outros pega 20% mais | Raio: golpes 5% mais rápidos |
+| Casca de Tartaruga | luvas, tanque | a habilidade Carapaça cura 50% do que segurou | Maré: +3% do golpe segurado |
+| Óculos de Obsidiana | óculos, arcano | **na Arena,** 50% dos críticos que ele leva viram golpe comum; o poder pega 15% mais nele | Brasa: +5% dano do poder |
+
+- **A ferida que soma:** as Pinças, o Chapéu e o Dente andam juntos. Um deles sozinho não vence um tanque completo; os três viram a luta.
+- **O corte da cura** não soma com outro igual: dois Dentes cortam o mesmo que um.
 
 ### A arma
 O oitavo lugar do bichinho, sempre lendária. A arma não soma força nem poder: ela traz a **habilidade de um chefão**, que
@@ -728,8 +751,13 @@ e o poder, quando sai, toma o lugar do golpe. O que muda é o chefão: o jeito, 
 ### O chefão de evento
 A cada 6 horas um chefão aparece num lugar do mapa e fica até 3 horas ou até cair.
 Todo domingo à noite, na Hora dos Chefes, vêm todos de uma vez, cada um no lugar dele (a seção dela conta como funciona).
-**Lugares → Eventos** mostra onde ele está agora e onde vem nos próximos sete dias, com a Trombeta, a Reunião, a Noite da Arena, a Hora dos Chefes e os
-chefões chamados no covil que estão no campo. O que tem o selo **Experimental** é uma sessão da equipe para validar o jogo: a
+**Na cena**, no alto, uma linha mostra um evento só, o que está rodando ou o próximo, e quanto falta: o toque abre
+**Lugares → Eventos** nele. No pé da cena, junto das habilidades, o botão do berrante reúne as suas trombetas e os seus berrantes.
+**Lugares → Eventos** é a central: os **últimos 7 dias** (o placar, a sua parte, o seu prêmio e o baú que ficou esperando), o
+que está rodando **agora** e os **próximos 7 dias**. Tocar num evento abre a gestão dele: a escalação e o alvo da Reunião, a
+rota da Hora dos Chefes, as frentes da Ruptura, quem luta na Noite e o **Ir até lá** (um para cada lugar, quando são vários).
+No mapa, o cartão de um lugar mostra o que roda ou se prepara ali. Os chamados no covil aparecem enquanto estão no campo.
+O que tem o selo **Experimental** é uma sessão da equipe para validar o jogo: a
 potência dela pode deixar o chefão mais forte ou mais fraco, e o prêmio sai igual.
 Quando ele visita a fronteira, ela abre para quem ainda não tem o nível. Basta ir ao lugar e ficar: todo bichinho
 acordado lá entra na luta. Ela é a **luta solta**, a mesma da Reunião: cada um anda pelo campo, na distância que a
@@ -1077,7 +1105,7 @@ A saúde dele não muda por isso: ele volta com a que tinha, com o tempo que pas
 **O campeão da Noite** é o 1º do placar entre quem levou o baú, e a conta guarda quantas vezes venceu. Ele leva a
 **Trombeta do Desafiante**, que só sai daqui: tocada num lugar de defesa (toque no lugar no mapa: com o bichinho lá, o
 cartão mostra **Tocar a trombeta**; longe, leve ele antes; quando ela não pode tocar, o botão fica desativado e o
-cartão diz o motivo e, se for o chefão de evento, a hora em que dá), chama na hora um chefão de evento para todos,
+cartão diz o motivo e, se for o chefão de evento, a hora em que dá; o botão do berrante na cena faz o mesmo), chama na hora um chefão de evento para todos,
 por 60 minutos, fora das horas do chefão da agenda (ou depois que ele caiu). Quem bate nele leva o prêmio de sempre do
 chefão de evento; quem tocou leva também um item épico ou melhor, se ele cair com a conta batendo.
 

@@ -31,7 +31,7 @@ def test_the_two_languages_have_the_same_fields_and_cover_the_page():
             assert messages[key][0] == text, key
         for attr, text, key in re.findall(r'(aria-label|title|content)="([^"]*)" data-i18n-\1="([^"]+)"', page):
             assert messages[key][0] == text, (attr, key)
-    for name in ("app.js", "landing.js", "petnatal.js"):
+    for name in ("app.js", "landing.js", "petnatal.js", "petranch.js"):
         source = (WEB / name).read_text()
         keys = re.findall(r"\bui\('([^']+)'(?=[,)])", source)
         for info, label in re.findall(r"localInfoBtn\('([^']+)', '([^']+)'\)", source):
@@ -348,5 +348,33 @@ def test_inherited_talents_and_item_details_also_have_english_text():
         for context in item["contexts"]:
             assert context["label"] in labels
             check_numeric_label(context["text"], labels)
-        for text in (item["always"], item["res"]):
+        for text in filter(None, (item["always"], item["res"])):  # quem só age num lugar vem sem o "sempre"
             check_numeric_label(text, labels)
+
+
+def test_ranch_items_jobs_and_ideas_have_translations():
+    from cardline import ideas, petranch
+
+    labels = catalog("GAME_LABELS")
+    assert set(ideas.STATUS.values()) <= labels.keys()
+    assert set(petranch.KINDS.values()) <= labels.keys()
+    for key, item in petranch.ITEMS.items():
+        assert item["label"] in labels
+        for level in range(1, len(petranch.LEVELS) + 1):
+            check_numeric_label(petranch.describe(key, level), labels)
+            for line in petranch.summary([(key, level)], "folha"):
+                check_numeric_label(line, labels)
+    for element in petranch.JOBS:
+        for amount in (None, 1, 1.75):
+            check_numeric_label(petranch.job_text(element, amount), labels)
+
+
+def test_stat_help_and_the_next_steps_match_the_game():
+    labels, messages = catalog("GAME_LABELS"), catalog("UI_MESSAGES")
+    assert {f"stats.about.{key}" for key in pet.STATS} <= messages.keys()
+    levels = {pet.level_of(xp) for _, _, xp in pet.STAGES}
+    levels.update(place["min"] for place in pet.PLACES.values() if place.get("min"))
+    for level in levels:
+        for step in pet._road({"xp": pet.xp_for(max(1, level - 1))}):
+            for item in step["items"]:
+                assert item["label"] in labels and item["text"] in labels, item

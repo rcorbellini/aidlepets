@@ -372,7 +372,10 @@ def sheet(state: dict, lean: str | None, every: int) -> dict | None:
 STONE_COST = 4  # cada pedra-chave custa tantos pontos (o galho puro fecha nos 80 com as duas)
 FAIXAS = {  # a faixa pessoal: o grau I (os graus seguem `pettalents.WEIGHTS`)
     "impeto": {"haste": 1.2, "dmg": .92, "every": 1},  # a pressa fora da potência; o golpe menor (o veloz sente a casca)
-    "aguia": {"far": 1.15, "reach_band": 2.0},  # o longe fora da potência e a faixa do alcance mais larga para quem investe
+    # o longe fora da potência e a faixa do alcance mais larga para quem investe; e o preço, nos passos e na vida (29/12/2026, o dono:
+    # "precisa ajustar o olho de águia pq ele quase não faz diferença alguma [...] nem que pra isso ele ganhe uma desvantagem, tipo
+    # andar mais lento"). Era 1,15 com a faixa de 2: no V, +33% de alcance. Sem o preço, o golpe vencia o arcano em mais de 90%
+    "aguia": {"far": 1.25, "reach_band": 6.0, "steps": .85, "hp_id": .97},
     "certeiro": {"crit": .05, "crit_band": .05},  # a faixa do crítico: o grau V leva o 1 por 1 de 50% a 61%
     "ponta_lanca": {"pierce": .22},  # a fresta do crítico, menor: com a faixa pessoal, o golpe crita mais (era 0,2636)
 }
@@ -412,7 +415,7 @@ ORDER = {  # a ordem da régua: o galho, as pedras quando o galho deixa (`need`)
     "arcano": ("canalizar", "eco_arcano", "foco", "fresta_arcana", "vastidao", "elemento", "selo_arcano", "transbordo", "lancador", "sobrecarga"),
     # o tanque leva as magias com o que sobra (o híbrido do dono); com a trava do grau III, cada uma para no II e os pontos que sobram
     # vão para a próxima
-    "tanque": ("casca", "vigor", "espinhos", "provocar", "gelo", "guarda_arcana", "bastiao", "muralha", "canalizar", "foco",
+    "tanque": ("casca", "vigor", "espinhos", "provocar", "gelo", "guarda_arcana", "corpo_a_corpo", "bastiao", "muralha", "canalizar", "foco",
                "eco_arcano", "fresta_arcana", "vastidao"),
     # os oito talentos (72 pontos) e as duas pedras fecham os 80
     "suporte": (*petsupport.TALENTS, "triagem", "transborda"),

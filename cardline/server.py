@@ -435,9 +435,25 @@ class AuthGate:
             owner = int(view)
         token = auth.CURRENT.set(auth.Viewer(user, owner))
         try:
-            await self.app(scope, receive, send)
+            await self.play(scope, receive, send, user.id)
         finally:
             auth.CURRENT.reset(token)
+
+    async def play(self, scope, receive, send, uid):
+        """Só escritas de jogo aceitas contam. Ler a tela, conversar e gerar links não são jogadas."""
+        path = scope["path"]
+        if (scope["method"] not in ("POST", "PATCH", "PUT", "DELETE") or path == "/api/pet/view-link"
+                or not (path == "/api/pet" or path.startswith("/api/pet/"))):
+            return await self.app(scope, receive, send)
+
+        async def track(message):
+            if message["type"] == "http.response.start" and 200 <= message["status"] < 300:
+                # Uma falha de medição não pode fazer o cliente repetir uma compra já concluída.
+                with contextlib.suppress(sqlite3.Error):
+                    await run_in_threadpool(self._lookup, petshowcase.record_action, uid, time.time())
+            await send(message)
+
+        await self.app(scope, receive, track)
 
     async def looking(self, scope, receive, send, path: str, looker: auth.Viewer):
         """Um link de consulta: só ler, e só o que o escopo do bichinho já deixa ler."""
@@ -475,7 +491,7 @@ class AuthGate:
         token = auth.CURRENT.set(found)
         acting = auth.API_ACTION.set(scope["method"] not in ("GET", "HEAD"))
         try:
-            await self.app(scope, receive, send)
+            await self.play(scope, receive, send, user.id)
         finally:
             auth.API_ACTION.reset(acting)
             auth.CURRENT.reset(token)
@@ -840,8 +856,7 @@ def create_app(settings: Settings) -> FastAPI:
 
     @app.get(petshowcase.PATH)
     def pet_showcase():
-        """Os primeiros do servidor (`tops`: por nível, pontos na última Noite da Arena e recorde da defesa), os números do dia e a semana de
-        eventos. É aberta, sem conta: mostra o bichinho, nunca de quem ele é."""
+        """A vitrine pública mostra o bichinho, sem identificar a pessoa."""
         return petshowcase.view(con(), str(settings.db_path))
 
     @app.get("/api/pet/defense")
@@ -1000,6 +1015,11 @@ def create_app(settings: Settings) -> FastAPI:
         c = con()
         found = pet_mod._living(c, me(), time.time())
         return pet_call(pet_lair_mod.view, c, me(), found[1]["place"] if found else "", time.time())
+
+    @app.get("/api/pet/eventos/passados")
+    def pet_events_past():
+        """O que acabou nos últimos sete dias, com o placar de cada luta, a parte e o prêmio da conta. Só leitura."""
+        return pet_agenda_mod.past_items(con(), time.time(), viewer().user)
 
     @app.get("/api/pet/eventos")
     def pet_events_agenda():

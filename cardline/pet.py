@@ -4147,7 +4147,7 @@ def view(con: sqlite3.Connection, owner_id: int, viewer: auth.User, now: float |
         pet["loadouts_max"] = LOADOUTS
         pet["goals"] = petgoals.view(row, state, now, petgoals.can_travel(con, owner_id))  # os objetivos de hoje, da semana e da vida
         memory = state.get("memory") or {}
-        memory_options = [{"key": k, "label": petpower.TALENTS[k]["label"], "text": petpower.TALENTS[k]["text"]}
+        memory_options = [{"key": k, "label": petpower.TALENTS[k]["label"], "text": pettalents.description(k)}
                           for k in memory.get("options") or [] if pettalents.remembered(k) == k
                           and petpower.TALENTS[k].get("element", row["element"]) == row["element"]]
         pet["memory"] = {"from": memory["from"], "options": memory_options} if memory_options else None
@@ -4198,6 +4198,9 @@ def view(con: sqlite3.Connection, owner_id: int, viewer: auth.User, now: float |
         pet["horns"] = [{"key": k, "label": f["label"], "form": f["form"], "n": owned[k], "calls": f["calls"], "long": f["long"],
                          "why": (pet["horn_why"] if k == petnoite.HORN_KEY else petsessions.horn_why(con, place, now, k)) if place in horn_at else None}
                         for k, f in petsessions.HORN_FORMS.items() if owned.get(k, 0)]
+        calls = {"berrante": petshop.BERRANTE_LABEL, petshop.RANCH_HORN: petshop.RANCH_HORN_LABEL,
+                 **{k: label for k, (label, _) in petshop.HORNS.items()}}  # os berrantes guardados (o botão na cena)
+        pet["call_horns"] = [{"key": k, "label": label, "n": owned[k]} for k, label in calls.items() if owned.get(k, 0)]
         pet["places"] = [{"key": k, "label": p["label"], "short": p.get("short", p["label"]), "text": p["text"], "here": k == place,
                           "min": p.get("min"), "locked": locked_for(state, k) and not (visit := petdefense.event_open(con, k, now)),
                           "visit": locked_for(state, k) and visit, "region": bool(p.get("region")), "found": k in state.get("found", []),

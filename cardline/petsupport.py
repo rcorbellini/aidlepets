@@ -241,12 +241,12 @@ class Support:
         if rank and (urgent or s.basics % HEAL_EVERY[rank] == 0):
             if f.get("aid_triage"):
                 damage = max(damage, TRIAGE_HIT * self.life[i])
-            injured = sorted((j for j in allies if hp[j] < maxhp[j]), key=lambda j: hp[j] / maxhp[j])
+            injured = sorted((j for j in allies if hp[j] < maxhp[j] and self.f[j].get("mend", 1.0)), key=lambda j: hp[j] / maxhp[j])  # quem nada cura (a Coleira da Fome) não toma a vez
             if not injured and f.get("aid_spill"):  # ninguém ferido: a cura inteira transborda em quem tem a menor bolha
                 injured = sorted(allies, key=lambda j: self.bubble(j, t))[:1]
             splits = (.7, .3) if f.get("aid_tide") else (1,)
             for j, fraction in zip(injured, splits):
-                amount = damage * (.5 + .075 * (rank - 1)) * fraction * self.strength(i)
+                amount = damage * (.5 + .075 * (rank - 1)) * fraction * self.strength(i) * self.f[j].get("mend", 1.0)  # e quem se cura menos pelo que veste
                 if f.get("aid_bond"):
                     if s.bonded is None:
                         s.bonded = j

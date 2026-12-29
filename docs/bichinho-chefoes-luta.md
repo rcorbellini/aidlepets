@@ -440,6 +440,7 @@ campo é `field` (70 de largura, 110 de altura; y cresce para baixo, os irmãos 
 | `boss_r`, `guard_r`, `taunt_r` | O tamanho de um irmão (os raios dos golpes contam até a borda dele), o alcance da blindagem do Escudo e o do chamado |
 | `joins`, `leaves` | `[t, i]`: quem chegou no meio da rodada (o caminho dele começa nesse segundo, pela entrada) e quem foi embora (a luta ao vivo) |
 | `aims` | `[t, i, k]`: a troca de foco da conta do bichinho `i`, para o irmão `k`, nesse segundo |
+| `marks` | `[de, até, qual, k]`: o que os golpes deixaram no irmão `k`. `cut` é uma ferida das Pinças do Escorpião-rei (uma linha para cada, e elas somam) e `scar`, a cura cortada do Dente do Devorador |
 
 No chefão (o de evento, o chamado e a Rainha), a reprise da defesa traz também `post_moves` (`[t, posto, "entra" ou
 "sai"]`), e `team[i]` traz `join` e `leave` (o segundo) e, para quem a conta não vê, `anon` com o desenho em `look`.

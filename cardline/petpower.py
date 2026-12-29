@@ -204,6 +204,13 @@ TALENTS = {
               "trait": "valente", "mod": {"riposte": .15}, "mark": "ombreiras", "tree_only": True},
     "guarda_arcana": {"tier": "raro", "build": "tanque", "label": "Guarda Arcana", "text": "Segura mais dano de poderes diretos, mas deixa passar mais dano nos golpes comuns.",
                      "trait": "sereno", "mod": {"spell_guard": .06}, "mark": "ombreiras", "tree_only": True},
+    # o Corpo a corpo (29/12/2026, o dono: "o jogo incentiva várias build pra atacar de longe mas não de ir lá perto [...] talvez algo no
+    # talento do tank (que tá faltando)"): o contrário do Olho de águia. Ele encurta o alcance e, em troca, anda mais rápido e chega
+    # colado, onde a lentidão em volta do tanque pega (ele parava a 24, e ela vai até 19). A medida:
+    # docs/bichinho-sugestoes/perto-e-longe.md
+    "corpo_a_corpo": {"tier": "comum", "build": "tanque", "label": "Corpo a corpo",
+                      "text": "Anda mais rápido e, na Arena, só para colado no rival. O golpe e o poder alcançam menos.",
+                      "trait": "valente", "mod": {"far": .9, "steps": 1.12, "close": 1.0}, "mark": "ombreiras", "tree_only": True},
     "retomada": {"tier": "raro", "build": "tanque", "label": "Retomada", "text": "Ao sair de um atordoamento ou raiz, recupera parte da vida perdida durante o controle.",
                  "trait": "disciplinado", "mod": {"recover_control": .14}, "mark": "ombreiras", "tree_only": True},
     "selo_arcano": {"tier": "raro", "build": "arcano", "label": "Selo Arcano", "text": "O segundo poder seguido no mesmo alvo principal tem um impacto mais forte. A marca se desfaz ao reforçar o acerto.",
@@ -309,14 +316,60 @@ NO_MOD.update(haste=1.0, far=1.0, crit_band=0.0, reach_band=0.0, atirador=0.0, c
 NO_MOD.update(dmg_id=1.0, splash_id=1.0, hp_id=1.0)
 # os alvos a mais do poder (a Vastidão da v2, o dono, 16/12/2026: "soma alvos de verdade, não só raio"); sem a v2, 0
 NO_MOD.update(spread=0.0)
+# o par do perto e do longe (29/12/2026, docs/bichinho-sugestoes/perto-e-longe.md): os passos, que o Olho de águia encurta e o
+# Corpo a corpo alonga, e o brigar colado, que só o Corpo a corpo tem
+NO_MOD.update(steps=1.0, close=0.0)
+# as regras dos dez lendários de 29/12/2026 (docs/bichinho-sugestoes/unicos-novos.md; o dono: "os itens tão aí pra mudar essa
+# balança natural [...] sempre precisa ter uma troca"). Cada uma vale a fração escrita no item, igual nos três campos de luta, e
+# só quem veste leva o campo na ficha (`petfighter._rules`)
+GEAR_RULES = (
+    "wounds",  # cada golpe abre a própria ferida, e elas somam (a Sangria de sempre: vale só a mais forte)
+    "agony",  # o fogo, o veneno e a ferida dele crescem enquanto não param de doer
+    "scar", "hollow",  # quem ele fere se cura menos por `SCAR_TIME`, e quem veste também se cura menos
+    "pact",  # quanto menos vida, mais forte ele bate; e nada o cura
+    "kin_pierce",  # a casca de quem é de um dos dois elementos dele não segura o golpe
+    "kin_ward", "spell_open",  # o poder de quem é de um dos dois elementos dele pega menos; o dos outros, mais
+    "turn",  # a guarda do avesso: segura o poder, e não o golpe
+    "no_crit",  # parte dos críticos que ele leva vira golpe comum
+    "hunger",  # a queda de um rival ao alcance dele o cura e enche a garra
+    "shell_heal")  # a Carapaça cura parte do que segurou
+NO_MOD.update(dict.fromkeys(GEAR_RULES, 0.0))
+SCAR_TIME, AGONY_TIME = 4.0, 8.0  # quanto dura o corta-cura; em quanto tempo a dor chega ao máximo
+TURNED, TURN_THORNS = 1.25, .5  # a guarda do avesso: quanto segura do poder por ponto que segurava do golpe, e a parte dos espinhos que vai junto
 V2: dict = {}  # as regras do protótipo ligadas nesta rodada (vazio: o jogo de hoje)
 TREE_COMBAT_MODS = petsupport.MODS + ("hunt_streak", "bleed_cashout", "riposte", "spell_guard", "recover_control",
                     "spell_mark", "overflow_spell", "spell_heal", "focused_spell", "spell_pierce")
 ITEM_RULES = ("pierce", "spell_crit", "reflect", "def_dmg", "vel_armor", "vel_spell", "far_spell")  # as regras dos lendários (a fresta também na Ponta da Lança)
 TAKE_MAX = ("basic_chance", "pierce")  # os que não somam: vale a maior fonte (a Raiz funda; a fresta do crítico, 11/12/2026)
-COMBAT_MODS = TREE_COMBAT_MODS + ITEM_RULES + ("crit_band", "atirador", "caster", "spread")  # o que vai do kit para o lutador, na defesa e na arena
-MULT = ("reach", "rate", "slow", "splash", "fx", "dmg", "hp", "radius", "haste", "far", "dmg_id", "splash_id", "hp_id")  # os que multiplicam; o resto soma
+COMBAT_MODS = TREE_COMBAT_MODS + ITEM_RULES + ("crit_band", "atirador", "caster", "spread", "close")  # o que vai do kit para o lutador, na defesa e na arena
+MULT = ("reach", "rate", "slow", "splash", "fx", "dmg", "hp", "radius", "haste", "far", "dmg_id", "splash_id", "hp_id", "steps")  # os que multiplicam; o resto soma
 CAPS = {"guard": .6, "thorns": .6, "chill": .6, "echo": .6, "lifesteal": .3, "taunt": 1.0, "disrupt": .5}  # o teto dos que somam
+
+
+def kin(f: dict, element: str | None) -> bool:
+    """O parente: `element` é um dos dois elementos de `f`. É a regra do segundo elemento nos lendários de 29/12/2026."""
+    return bool(element) and element in (f["element"], f["element2"])
+
+
+def bare(f: dict, element: str | None) -> float:
+    """Quanto da casca de um alvo desse elemento (a defesa, a guarda e os espinhos) não segura o golpe de `f`: as Luvas de Gosma."""
+    return min(1.0, f["kin_pierce"]) if f.get("kin_pierce") and kin(f, element) else 0.0
+
+
+def warded(f: dict, element: str | None) -> float:
+    """Quanto do poder de quem é desse elemento entra em `f`: as Patas do Grifo (o parente pega menos, os outros mais) e o preço dos
+    Óculos de Obsidiana (todos mais)."""
+    return 1 - f["kin_ward"] if f.get("kin_ward") and kin(f, element) else 1 + f.get("spell_open", 0.0)
+
+
+def agony(f: dict | None, ache: float) -> float:
+    """O quanto cresceu a dor que `f` causa, em quem sofre dela sem parar há `ache` segundos: o Chapéu de Cogumelo."""
+    return 1 + f["agony"] * min(1.0, ache / AGONY_TIME) if f and f.get("agony") else 1.0
+
+
+def fierce(f: dict, hp: float, hp_max: float) -> float:
+    """O quanto mais forte `f` bate com a vida que tem agora: a Coleira da Fome."""
+    return 1 + f["pact"] * (1 - max(0.0, hp) / hp_max) if f.get("pact") and hp_max else 1.0
 
 
 def mods(talents: list[str], extra: list[dict] | None = None, caps: bool = True) -> dict:
@@ -534,6 +587,10 @@ def _phrases(vals: dict[str, float]) -> list[str]:
             "spell_heal": f"converte {pc}% do dano direto em cura",
             "spell_pierce": f"o poder atravessa {pc}% da guarda",
             "focused_spell": f"o alvo principal recebe {pc}% mais dano direto do poder",
+            "far": f"o golpe e o poder alcançam {pc}% {'mais longe' if more else 'menos'}", "steps": f"anda {pc}% {'mais rápido' if more else 'mais devagar'}",
+            "haste": f"bate {pc}% {'mais rápido' if more else 'mais devagar'}", "dmg_id": f"o golpe comum sai {pc}% {'mais forte' if more else 'mais fraco'}",
+            "hp_id": f"{pc}% {'mais' if more else 'menos'} de vida", "splash_id": f"o poder sai {pc}% {'mais forte' if more else 'mais fraco'}",
+            "spread": f"{pc}% de chance de o poder pegar mais um alvo",
             "every": f"o poder sai {abs(round(v))} {'golpe' if abs(round(v)) == 1 else 'golpes'} {'antes' if v < 0 else 'depois'}",
             "chain": f"o raio salta em mais {round(v)}",
         }.get(name, ""))

@@ -391,15 +391,16 @@ def _sheet(a: dict, table: dict | None) -> dict:
     return out
 
 
-def report(con: sqlite3.Connection, user_id: int, now: float) -> dict:
-    """O resultado da última Noite que acabou (até `BACK`): o painel de cada conta e os rankings de quem causou mais dano,
+def report(con: sqlite3.Connection, user_id: int, now: float, night: dict | None = None) -> dict:
+    """O resultado da última Noite que acabou (até `BACK`), ou o de `night` (o histórico da agenda): o painel de cada conta e os rankings de quem causou mais dano,
     quem levou mais (o tanque) e quem curou mais. Só tem nome quem a conta de quem olha vê (`feed.visible`, como a Arena ao
     vivo); os outros aparecem sem nome. Sem Noite acabada, LookupError."""
     from . import auth, feed, pet, petarena
-    done = [n for n in nights(now - BACK, now) if n["end"] <= now]
-    if not done:
-        raise LookupError("Nenhuma Noite da Arena acabou ainda. O resultado aparece quando a próxima terminar.")
-    night = done[-1]
+    if night is None:
+        done = [n for n in nights(now - BACK, now) if n["end"] <= now]
+        if not done:
+            raise LookupError("Nenhuma Noite da Arena acabou ainda. O resultado aparece quando a próxima terminar.")
+        night = done[-1]
     sums, table = tally(con, night), standing(con, night)
     u = auth.get_user(con, user_id)
     seen = (feed.visible(con, u) if u else set()) | {user_id}

@@ -1330,6 +1330,9 @@
        "avesso": {
         "description": "o par de elementos (null sem o segundo): quem lidera, quantos elixires a conta tem (`have`) e, em `next`, o elemento e o poder que passam a valer com um gole"
        },
+       "call_horns": {
+        "description": "os berrantes guardados (`key`, `label`, `n`): o de laço (`berrante`), o do rancho (`berrante_rancho`), o de reforço (`berrante_reforco`) e o de comando (`berrante_comando`)"
+       },
        "chest": {
         "description": "Quantidade de itens guardados no baú da conta. A capacidade é chest_cap e o pó de forja fica em resources (key po, saldo n)."
        },
@@ -1828,6 +1831,265 @@
       ]
      }
     },
+    "type": "object"
+   },
+   "Showcase": {
+    "properties": {
+     "night": {
+      "description": "Data da última Noite da Arena encerrada.",
+      "format": "date",
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "pets": {
+      "additionalProperties": {
+       "properties": {
+        "agent": {
+         "type": "string"
+        },
+        "agent_label": {
+         "type": "string"
+        },
+        "asleep": {
+         "type": "boolean"
+        },
+        "element": {
+         "type": "string"
+        },
+        "element_label": {
+         "type": "string"
+        },
+        "level": {
+         "type": "integer"
+        },
+        "name": {
+         "type": "string"
+        },
+        "place_label": {
+         "type": "string"
+        },
+        "rarity": {
+         "type": "string"
+        },
+        "rarity_label": {
+         "type": "string"
+        },
+        "sprite": {
+         "type": "object"
+        },
+        "stage_label": {
+         "type": "string"
+        }
+       },
+       "type": "object"
+      },
+      "type": "object"
+     },
+     "tops": {
+      "properties": {
+       "arena": {
+        "description": "Pontos na última Noite da Arena",
+        "items": {
+         "properties": {
+          "id": {
+           "type": "integer"
+          },
+          "value": {
+           "type": "number"
+          }
+         },
+         "required": [
+          "id",
+          "value"
+         ],
+         "type": "object"
+        },
+        "type": "array"
+       },
+       "defesa": {
+        "description": "Recorde da defesa",
+        "items": {
+         "properties": {
+          "id": {
+           "type": "integer"
+          },
+          "value": {
+           "type": "number"
+          }
+         },
+         "required": [
+          "id",
+          "value"
+         ],
+         "type": "object"
+        },
+        "type": "array"
+       },
+       "nivel": {
+        "description": "Nível",
+        "items": {
+         "properties": {
+          "id": {
+           "type": "integer"
+          },
+          "value": {
+           "type": "number"
+          }
+         },
+         "required": [
+          "id",
+          "value"
+         ],
+         "type": "object"
+        },
+        "type": "array"
+       },
+       "poder": {
+        "description": "Poder acumulado da conta",
+        "items": {
+         "properties": {
+          "id": {
+           "type": "integer"
+          },
+          "value": {
+           "type": "number"
+          }
+         },
+         "required": [
+          "id",
+          "value"
+         ],
+         "type": "object"
+        },
+        "type": "array"
+       }
+      },
+      "required": [
+       "nivel",
+       "defesa",
+       "arena",
+       "poder"
+      ],
+      "type": "object"
+     },
+     "totals": {
+      "properties": {
+       "active_24h": {
+        "description": "Contas, incluindo visitantes, com ação de jogo aceita nas últimas 24 horas pela página ou token. Leituras, chat, links de consulta e atividade automática do jogo não contam. Sem histórico anterior à publicação.",
+        "minimum": 0,
+        "type": "integer"
+       },
+       "agents": {
+        "description": "Contas da vitrine com uso de token nos últimos 7 dias, mesmo sem agente declarado.",
+        "minimum": 0,
+        "type": "integer"
+       },
+       "by_agent": {
+        "description": "Uma conta por agente declarado mais recente em 7 dias. Sem declaração visível, a conta só entra em agents. A soma pode ser menor que agents.",
+        "properties": {
+         "dot": {
+          "description": "Dots",
+          "minimum": 0,
+          "type": "integer"
+         },
+         "duet": {
+          "description": "Duet",
+          "minimum": 0,
+          "type": "integer"
+         },
+         "muse": {
+          "description": "Muse",
+          "minimum": 0,
+          "type": "integer"
+         },
+         "outro": {
+          "description": "Outro agente",
+          "minimum": 0,
+          "type": "integer"
+         },
+         "script": {
+          "description": "Script",
+          "minimum": 0,
+          "type": "integer"
+         }
+        },
+        "type": "object"
+       },
+       "fights": {
+        "description": "Lutas nas últimas 24 horas.",
+        "minimum": 0,
+        "type": "integer"
+       },
+       "pets": {
+        "description": "Bichinhos ativos vivos na vitrine.",
+        "minimum": 0,
+        "type": "integer"
+       },
+       "players": {
+        "description": "Todas as contas, incluindo visitantes.",
+        "minimum": 0,
+        "type": "integer"
+       },
+       "registered": {
+        "description": "Contas cadastradas, sem visitantes.",
+        "minimum": 0,
+        "type": "integer"
+       },
+       "registered_active_24h": {
+        "description": "Contas cadastradas entre as ativas nas últimas 24 horas.",
+        "minimum": 0,
+        "type": "integer"
+       }
+      },
+      "required": [
+       "pets",
+       "fights",
+       "agents",
+       "players",
+       "registered",
+       "active_24h",
+       "registered_active_24h",
+       "by_agent"
+      ],
+      "type": "object"
+     },
+     "week": {
+      "description": "Eventos fixos da semana.",
+      "items": {
+       "properties": {
+        "day": {
+         "type": "string"
+        },
+        "from": {
+         "type": "integer"
+        },
+        "key": {
+         "type": "string"
+        },
+        "label": {
+         "type": "string"
+        },
+        "text": {
+         "type": "string"
+        },
+        "to": {
+         "type": "integer"
+        }
+       },
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "required": [
+     "totals",
+     "tops",
+     "pets",
+     "night",
+     "week"
+    ],
     "type": "object"
    },
    "ValidationError": {
@@ -4657,6 +4919,76 @@
     ]
    }
   },
+  "/api/pet/eventos/passados": {
+   "get": {
+    "description": "Os últimos sete dias (desde `since`), do mais novo para o mais velho, em `items`: o chefão de evento, a Trombeta, a Hora dos Chefes, a Reunião dos Filhos, a Rainha, os chamados no covil em que você entrou, a Noite da Arena, o Torneio dos Trios e a Grande Ruptura. Nos chefões: `fell` (caíram), `bosses[]` com `hp_pct`, `players[]` (os dez que mais bateram e você: `rank`, `share`, `combos`, e `owner` e `pet` só de quem você pode ver), `fighters` (quantos lutaram), `mine` (a sua linha, ou nulo) e `reward` (o que o seu baú teve: `row`, `gear`, `relics`, `looks`, `egg`; `opened` diz se já foi aberto; nulo sem prêmio). Na Noite, `night` é o mesmo de `GET /api/pet/arena/noite`. O resultado dos Trios está em `GET /api/pet/trios` e o da Ruptura em `rupture.last` de `GET /api/pet/eventos`.\n\nO que acabou nos últimos sete dias, com o placar de cada luta, a parte e o prêmio da conta. Só leitura.",
+    "operationId": "pet_events_past_api_pet_eventos_passados_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "falta algo ou a regra não deixa"
+     },
+     "401": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "token inválido, vencido ou revogado"
+     },
+     "403": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "fora do escopo do token"
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "não existe para você"
+     },
+     "429": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "o limite do dia acabou"
+     }
+    },
+    "summary": "O resultado dos eventos que acabaram",
+    "tags": [
+     "Chefões"
+    ]
+   }
+  },
   "/api/pet/feira": {
    "get": {
     "description": "As barracas, os preços e o estoque do dia do ferreiro. Comprar exige ele na feira (`ir` `feira`).\n\nA feira de quem entrou: as barracas, o que cada uma vende e o estoque do dia do ferreiro (comprar vai pelo\n`/api/pet/act`, com `comprar`, `estilo` ou `ferreiro`, e só com o bichinho lá).",
@@ -4821,7 +5153,7 @@
   },
   "/api/pet/gear": {
    "get": {
-    "description": "Os itens, o que cada um faz e quem veste. Vestir e forjar vão pelo `/api/pet/act`. No lendário, a qualidade de cada atributo (`bonus[].quality`), a geral (`quality`) e as assimilações possíveis (`assimilate`). O próximo refino vem em `next`: a chance de agora (`chance`), as falhas do item nesse + (`fails`), a chance se esta falhar (`chance_next`), a falha em que ela começa a subir (`grows_at`) e a tentativa que é certa (`sure_at`); os três últimos valem do +10 em diante. A arma (`kind: arma`) traz em `arm` a habilidade: o que ela rende (`value_text`), a recarga (`cd`), a garra em % do preço de um poder (`garra`), o tempo bom (`good`) e os ruins (`bad`), o entalhe (`notch`), a qualidade (`quality`) e a hora certa em cada campo (`fields`); em `improve`, o que o baú tem para melhorá-la (`limpar_arma` e `polir_arma`). Ela se refina com `forjar`, como todo item.\n\nO baú de equipamentos de quem entrou (vestir, forjar e desmontar vão pelo `/api/pet/act`).",
+    "description": "Os itens, o que cada um faz e quem veste. Vestir e forjar vão pelo `/api/pet/act`. No lendário, a qualidade de cada atributo (`bonus[].quality`), a geral (`quality`) e as assimilações possíveis (`assimilate`). O próximo refino vem em `next`: a chance de agora (`chance`), as falhas do item nesse + (`fails`), a chance se esta falhar (`chance_next`), a falha em que ela começa a subir (`grows_at`) e a tentativa que é certa (`sure_at`); os três últimos valem do +10 em diante. O lendário único diz em `unique` o que faz: o de sempre (`always`, vazio quando ele só age num lugar), o de cada lugar (`contexts`: na defesa, contra os chefões, na Arena) e a ressonância (`res`). Alguns ganham num lugar e pagam em outro: leia os três. A arma (`kind: arma`) traz em `arm` a habilidade: o que ela rende (`value_text`), a recarga (`cd`), a garra em % do preço de um poder (`garra`), o tempo bom (`good`) e os ruins (`bad`), o entalhe (`notch`), a qualidade (`quality`) e a hora certa em cada campo (`fields`); em `improve`, o que o baú tem para melhorá-la (`limpar_arma` e `polir_arma`). Ela se refina com `forjar`, como todo item.\n\nO baú de equipamentos de quem entrou (vestir, forjar e desmontar vão pelo `/api/pet/act`).",
     "operationId": "pet_gear_api_pet_gear_get",
     "responses": {
      "200": {
@@ -4983,7 +5315,7 @@
   },
   "/api/pet/lair": {
    "get": {
-    "description": "A mecânica da semana e, de cada chefão, o grau aberto, os vencidos, a relíquia e os graus perto da beira com o custo e o prêmio de cada um (`part`: a parte do prêmio grande inteiro que o grau paga, já aplicada às quantidades e à chance do item; `relic`, `egg` e `stone`, o bônus da semana, vêm inteiros no grau já vencido e com a parte a mais no grau novo, que paga mais que o já vencido; a comida do grau novo também vem na parte dele). Cada grau é `step` níveis de defesa acima do anterior (10, desde 08/12/2026); do 11 em diante, o `roman` vem em algarismos. `cake.rares` diz quantas raras que faltam cada Bolo de festa cobre, com `use_cake` (até 23/12/2026 era `cake.per_rare`, os bolos por rara). O equipamento do prêmio sai com 90% do nível de defesa do grau, até o teto do bichinho, em qualquer lugar. `arm`, em cada chefão, é a arma dele: `chance` (na primeira vitória da semana contra ele, em qualquer grau) e `open` (se a chance desta semana ainda está de pé).\n\nO covil dos chefões: a mecânica da semana e, de cada chefão, o grau aberto, os vencidos, os chamados, o chefão no campo e a relíquia.",
+    "description": "A mecânica da semana e, de cada chefão, o grau aberto, os vencidos, a relíquia e os graus perto da beira com o custo e o prêmio de cada um (`part`: a parte do prêmio grande inteiro que o grau paga, já aplicada às quantidades e à chance do item; `relic`, `egg` e `stone`, o bônus da semana, vêm inteiros no grau já vencido e com a parte a mais no grau novo, que paga mais que o já vencido; a comida do grau novo também vem na parte dele). `next` de cada grau é o que o próximo chamado nele paga de verdade a quem faz todo o dano, decidido como no pagamento: `kind` (`new` grau novo, `first` a primeira da semana num grau da beira já vencido antes, `best` repetir o melhor já vencido na semana, `cleared` já vencido abaixo dele, `low` abaixo da beira), `item` (a chance), `po`, `coins` (com a Grande Ruptura do lugar, `boost`, em pontos percentuais), `xp`, `stone`, `relic` e `egg` (as chances; zero fora da primeira da semana na beira), `relic_frags` (a relíquia que a conta já tem vira esses fragmentos), `frags` (zero passado o limite do dia, `frags_ok`) e `again` (os fragmentos de repetir o grau depois, na mesma semana). Os graus que caíram e ainda esperam a contagem do dano contam como vencidos, e `arm.open` também. Cada grau é `step` níveis de defesa acima do anterior (10, desde 08/12/2026); do 11 em diante, o `roman` vem em algarismos. `cake.rares` diz quantas raras que faltam cada Bolo de festa cobre, com `use_cake` (até 23/12/2026 era `cake.per_rare`, os bolos por rara). O equipamento do prêmio sai com 90% do nível de defesa do grau, até o teto do bichinho, em qualquer lugar. `arm`, em cada chefão, é a arma dele: `chance` (na primeira vitória da semana contra ele, em qualquer grau) e `open` (se a chance desta semana ainda está de pé).\n\nO covil dos chefões: a mecânica da semana e, de cada chefão, o grau aberto, os vencidos, os chamados, o chefão no campo e a relíquia.",
     "operationId": "pet_lair_api_pet_lair_get",
     "responses": {
      "200": {
@@ -6481,7 +6813,7 @@
   },
   "/api/pet/talentos/valor": {
    "get": {
-    "description": "Os números da Ficha do bichinho ativo (o ataque e a defesa contra o treinador do campo) sem os graus de cada talento e com eles (`talents.CHAVE.now`) e com o próximo grau (`next`), cada número como `[antes, depois]`. O texto do talento diz o que ele promete; isto diz o que muda na luta, depois das faixas e da potência da arena. Sem `now` nem `next`, o talento não mexe na Ficha (age na luta: a área, os efeitos, quem vem nele, a ajuda aos aliados). `base` traz o crítico bruto, o efetivo e quanto bruto custa o próximo ponto. Use antes de gastar um ponto (`talento`). Só leitura; leva uns décimos de segundo.\n\nO valor de verdade de cada talento do bichinho ativo de quem entrou: os números da Ficha sem os graus dele e com eles\n(`now`) e com o próximo grau (`next`), depois das faixas e da potência da arena. O texto do talento diz o que ele promete;\nisto diz o que muda na luta. Só leitura.",
+    "description": "Os números da Ficha do bichinho ativo (o ataque e a defesa contra o treinador do campo) sem os graus de cada talento e com eles (`talents.CHAVE.now`) e com o próximo grau (`next`), cada número como `[antes, depois]`. O texto do talento diz o que ele promete; isto diz o que muda na luta, depois das faixas e da potência da arena. Em `defesa`, `step` é o quanto ele anda por segundo na Arena. Sem `now` nem `next`, o talento não mexe na Ficha (age na luta: a área, os efeitos, quem vem nele, a ajuda aos aliados). `base` traz o crítico bruto, o efetivo e quanto bruto custa o próximo ponto. Use antes de gastar um ponto (`talento`). Só leitura; leva uns décimos de segundo.\n\nO valor de verdade de cada talento do bichinho ativo de quem entrou: os números da Ficha sem os graus dele e com eles\n(`now`) e com o próximo grau (`next`), depois das faixas e da potência da arena. O texto do talento diz o que ele promete;\nisto diz o que muda na luta. Só leitura.",
     "operationId": "pet_talent_values_api_pet_talentos_valor_get",
     "responses": {
      "200": {
@@ -7084,13 +7416,15 @@
   },
   "/api/pet/vitrine": {
    "get": {
-    "description": "O que a página de entrada mostra, aberto também a quem não tem token: em `tops`, os cinco primeiros por nível (`nivel`), por pontos da conta na última Noite da Arena (`arena`; o dia em `night`) e por recorde da defesa (`defesa`), cada um com o `id` e o `value`; em `pets`, os dados de cada um (`agent` e `agent_label` só se a conta declarou quem joga); em `totals`, os bichinhos vivos, as lutas das últimas 24 horas e as contas com agente nos últimos 7 dias; em `week`, os encontros fixos da semana. Muda no máximo uma vez por minuto.\n\nOs primeiros do servidor (`tops`: por nível, pontos na última Noite da Arena e recorde da defesa), os números do dia e a semana de\neventos. É aberta, sem conta: mostra o bichinho, nunca de quem ele é.",
+    "description": "Pública, com cache de até 60 segundos. Cada lista em `tops` traz até cinco resultados, do maior para o menor. Use o `id` do bichinho como chave em `pets`. Em `poder`, cada conta aparece uma vez, pelo ativo ou, na falta dele, pelo morador vivo mais antigo. O valor soma as forças com talentos e equipamentos do ativo e da reserva viva. Empates usam mais experiência do representante e depois menor id. Os rankings e a divisão por agente respeitam Aparecer na entrada. As contagens gerais incluem também quem saiu da vitrine.\n\nA vitrine pública mostra o bichinho, sem identificar a pessoa.",
     "operationId": "pet_showcase_api_pet_vitrine_get",
     "responses": {
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/Showcase"
+        }
        }
       },
       "description": "Successful Response"
@@ -7146,7 +7480,8 @@
       "description": "o limite do dia acabou"
      }
     },
-    "summary": "Os primeiros do servidor",
+    "security": [],
+    "summary": "A vitrine e as estatísticas do servidor",
     "tags": [
      "Ler"
     ]

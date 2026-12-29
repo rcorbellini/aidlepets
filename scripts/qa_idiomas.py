@@ -456,6 +456,52 @@ def check_talents(page, url, root, tag, profile):
     page.locator("#app .language").click()
 
 
+def check_ranch(page, url, root, tag):
+    # A sugestão fica só no navegador. Trocar de idioma precisa preservar o que a pessoa digitou.
+    page.goto(url + "/@dono#/inicio/bichinho?aba=cuidar")
+    page.locator('[data-pettab="lugares"]:visible').first.click()
+    page.locator('[data-petsub="mapa"]:visible').first.click()
+    places = page.locator('[data-petcol="lugares"]')
+    places.locator('[data-pet-pin="rancho"]').first.click()
+    for panel, pt, en in (("bichos", "Descansando na reserva", "Resting in reserve"),
+                          ("itens", "Itens do rancho", "Ranch items"),
+                          ("ideias", "Caixa de sugestões", "Suggestion box")):
+        button = places.locator(f'[data-pet-ranch-panel="{panel}"]')
+        if button.get_attribute("aria-expanded") != "true":
+            button.click()
+        expect(places).to_contain_text(pt)
+        if panel == "ideias":
+            places.locator("#idea-text").fill("Rancho e Folha")
+        page.locator("#app .language").click()
+        expect(places).to_contain_text(en)
+        expect(places).not_to_contain_text(pt)
+        if panel == "bichos":
+            expect(places).to_contain_text("Time stands still in reserve")
+        elif panel == "itens":
+            expect(places).to_contain_text("Capsule machine")
+        else:
+            expect(places.locator("#idea-text")).to_have_value("Rancho e Folha")
+            expect(places.locator("#idea-text")).to_have_attribute("placeholder", "What would make aidlepets better?")
+        # O atalho aberto precisa continuar legível, inclusive no tema escuro automático.
+        contrast = button.evaluate("""el => {
+          const style = getComputedStyle(el);
+          const light = rgb => rgb.match(/[0-9]+/g).slice(0, 3).reduce((sum, v, i) => {
+            const c = Number(v) / 255;
+            const value = c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4;
+            return sum + value * [.2126, .7152, .0722][i];
+          }, 0);
+          const a = light(style.backgroundColor), b = light(style.color);
+          return (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+        }""")
+        assert contrast >= 4.5, (panel, tag, contrast)
+        button.scroll_into_view_if_needed()
+        check(page, root, f"rancho-{panel}-en-{tag}")
+        page.locator("#app .language").click()
+        expect(places).to_contain_text(pt)
+    expect(places.locator("#idea-text")).to_have_value("Rancho e Folha")
+    places.locator("#idea-text").fill("")
+
+
 def run(root, port):
     url = f"http://127.0.0.1:{port}"
     tokens = json.loads((root / "tokens.json").read_text())
@@ -645,6 +691,7 @@ def run(root, port):
                 check_defense(page, url, root, tag, example)
                 check_mind(page, url, root, tag, example[0], mind)
                 check_talents(page, url, root, tag, example[0])
+                check_ranch(page, url, root, tag)
                 context.add_cookies([{"name": "cardline_sessao", "value": tokens["friend"], "url": url}])
                 page.goto(url + "/@dono")
                 expect(page.locator("#viewbanner")).to_be_visible()

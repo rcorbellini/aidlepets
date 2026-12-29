@@ -216,13 +216,12 @@ nav.tabs a[aria-current="page"] { background: var(--panel); color: var(--text); 
 .petfilter { gap: 7px 5px; }
 .petfilter button { padding: 0 9px; border: 1px solid var(--ink); border-radius: 6px; background: var(--panel-2); color: var(--text);
   box-shadow: 0 0 0 1px var(--ink), 0 2px 0 var(--ink); font-weight: 600; }
-.petfilter button[aria-pressed="true"], .petfilter button[data-pet-ranch-panel][aria-expanded="true"] { background: var(--ink); color: var(--panel); }
-:root[data-theme="dark"] .petfilter button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .petfilter button[aria-pressed="true"] { background: var(--text); color: var(--bg); } }
+.petfilter button:is([aria-pressed="true"], [data-pet-ranch-panel][aria-expanded="true"]) { background: var(--ink); color: var(--panel); }
+:root[data-theme="dark"] .petfilter button:is([aria-pressed="true"], [data-pet-ranch-panel][aria-expanded="true"]) { background: var(--text); color: var(--bg); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .petfilter button:is([aria-pressed="true"], [data-pet-ranch-panel][aria-expanded="true"]) { background: var(--text); color: var(--bg); } }
 .petopt:hover { background: var(--panel-2); }
 details.petmore summary { color: var(--text); }
 details.petmore.petresourcefold > summary { width: 100%; }  /* o `max-content` do petmore vencia e a aba Itens rolava de lado em 390 px */
-.petmapalert { background: var(--panel-2); box-shadow: 0 0 0 2px var(--ink), 0 3px 0 var(--ink); border-radius: 6px; }
 .kindchip { border-radius: 4px; }
 
 /* ---- o computador largo: a ficha, a cena e as colunas (pedidos do dono, 22 e 24/12/2026; a sugestão #27) ----
@@ -720,6 +719,64 @@ header.top > nav.tabs { display: none !important; }
 .petsk[data-st="espera"] { filter: saturate(.35) brightness(.75); }  /* trocada no meio da luta: entra na próxima */
 .petsk[data-st="vazia"] { background: repeating-linear-gradient(45deg, #1b2c34 0 4px, #263a43 4px 8px); color: #6d828a; }
 .petsk:focus-visible { outline: 3px solid #fff; outline-offset: 7px; }
+/* os eventos no alto da cena (29/12/2026): uma linha fina por evento, como as do tempo, com o desenho do mapa e quanto
+   falta; o de agora tem o contorno âmbar. É mídia, igual nos dois temas. Nos lugares baixos elas deitam e quebram a linha */
+.petevrail { position: absolute; z-index: 2; left: 8px; top: 40px; right: 8px; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px; pointer-events: none; line-height: 1; }
+.petscene:has(.petbossbar) .petevrail { top: 80px; }
+.pettall .petscene .petevrail { top: 98px; right: auto; flex-direction: column; flex-wrap: nowrap; }
+.petev { position: relative; flex: none; display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 7px 0 4px; border: 1px solid #fff3da25; border-radius: 8px;
+  background: #0a151ce0; color: #f2eee2; box-shadow: 0 1px 3px #0003; font: 550 11.5px/22px var(--body); font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: auto; cursor: pointer; }
+.petev::after { content: ""; position: absolute; inset: -2px 0; }
+.petev.on { border-color: #ffb23e; }
+.petev:focus-visible { outline: 3px solid #fff; outline-offset: 1px; }
+.petevfig { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; }
+.petevfig img { flex: none; width: auto; height: auto; max-width: 22px; max-height: 22px; margin: 0; }
+.petevfig img:not(.shade) { filter: drop-shadow(0 0 2px #fff8); }  /* nesta medida o contorno do pino come o desenho; a luz fraca solta o escuro do fundo */
+.petevfig img + img { margin-left: -8px; }
+.petevfig .petico { width: 14px; height: 14px; }
+/* a central dos eventos (Lugares → Eventos) e as mesmas linhas no cartão do lugar: a linha abre ali mesmo, numa folha colada */
+.petevtabs { flex-wrap: wrap; }
+.petevitem.open { border: 2px solid var(--ink); border-radius: 6px; background: var(--panel-2); }
+.petevitem.open > .petagendarow { border-radius: 4px 4px 0 0; }
+.petevitem .chev { transition: transform .12s; }
+.petevitem.open > .petagendarow > .chev { transform: rotate(90deg); }
+.petevbody { display: grid; gap: 10px; min-width: 0; padding: 4px 10px 12px; }
+.petevbody > * { min-width: 0; margin: 0; }
+.petevbody > .panel { padding: 0; border: 0; background: none; box-shadow: none; }
+.petevbody .actions { margin: 0; flex-wrap: wrap; }
+.petevbody > .pethora > .blockhead > h3 { display: none; }  /* a linha já diz o nome */
+.petevh { margin: 4px 0 0; font-size: 13px; }
+.petevh small { color: var(--muted); font-weight: 400; }
+.petevboard, .petevbosses, .petevplaces, .petpoplist { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.petevboard li { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 4px; font-size: 13px; }
+.petevboard li.me { background: color-mix(in srgb, var(--text) 9%, transparent); }
+.petevboard li > .num:first-child { flex: none; width: 3ch; color: var(--muted); }
+.petevboard .petoptname, .petevplaces .petoptname { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.petevshare { display: grid; justify-items: end; flex: none; margin-left: auto; }
+.petevshare small { color: var(--muted); }
+.petevbosses li, .petevplaces li { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.petevbosses small { color: var(--muted); }
+.petpopboss { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; }
+.petpopboss .petstatbar { grid-column: 1 / -1; }
+.petmapevents { display: grid; gap: 6px; min-width: 0; }
+/* o botão das trombetas e dos berrantes entra na fila das habilidades, do mesmo tamanho e na mesma linha */
+#pet-actbar { position: absolute; z-index: 2; left: 0; right: 0; bottom: 37px; display: flex; justify-content: center; align-items: flex-end; gap: 17px; line-height: 1; pointer-events: none; }
+#pet-actbar #pet-skills:empty { display: none; }
+.pethornn { position: absolute; z-index: 2; right: -5px; top: -5px; min-width: 18px; padding: 2px 4px; border-radius: 4px; background: #0c1f27; color: #fff; font: 700 11px/1.2 var(--body); }
+/* o pop-up dos eventos e dos berrantes: no celular, uma folha presa embaixo; no computador, um cartão ao lado do ícone */
+dialog.pethornpop.narrow { width: min(460px, calc(100vw - 16px)); max-height: 80dvh; }
+dialog.pethornpop:not([open]) { display: none; }  /* a grade do bichinho dá `display` ao filho, e o fechado aparecia vazio */
+.petpophead { flex: none; padding: 16px 56px 0 16px; text-align: left; }
+.petpophead h2 { margin: 0; }
+.petpophead .sub { margin: 2px 0 0; }
+.pethornpop > .close { position: absolute; top: 12px; right: 12px; z-index: 3; }
+.petpopscroll { min-height: 0; overflow: auto; padding: 12px 16px 16px; display: grid; gap: 12px; align-content: start; }
+.petpopbody { display: grid; gap: 12px; min-width: 0; }
+.petpopsay { margin: 0; font-weight: 600; }
+.petpopsay:empty { display: none; }
+@media (max-width: 959px) { dialog.pethornpop.narrow { margin: auto auto 8px; } }
+dialog.pethornpop.anchored { position: fixed; margin: 0; width: 420px; max-height: min(640px, calc(100dvh - 16px)); }
+dialog.pethornpop.anchored::backdrop { background: transparent; }
 .petsktip { position: absolute; left: 50%; bottom: calc(100% + 16px); transform: translateX(-50%); z-index: 3; display: grid; gap: 4px; width: 264px; pointer-events: auto; padding: 10px 12px;
   border: 2px solid #0c1f27; border-radius: 6px; background: #fffaf0; color: #0c1f27; box-shadow: 0 3px 0 #0c1f27; font: 500 13px/1.35 var(--body); }
 .petsktip[hidden] { display: none; }
@@ -743,8 +800,8 @@ header.top > nav.tabs { display: none !important; }
 }
 @media (min-width: 960px) {  /* a janela baixa corta o pé da cena: a barra gruda no pé da janela (o `clip` corta igual ao `hidden` e deixa grudar) */
   .pettallwide .petcard.pettall, .pettallwide .pettall .petscene { overflow: clip; }
-  .pettallwide #pet-skills { position: absolute; inset: 0; z-index: 2; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 37px; pointer-events: none; }
-  .pettallwide #pet-skills .petskills { position: sticky; left: auto; bottom: 37px; transform: none; }
+  .pettallwide #pet-actbar { top: 0; bottom: 0; padding-bottom: 37px; }
+  .pettallwide #pet-actbar > * { position: sticky; bottom: 37px; }
 }
 
 /* ---- o presente do primeiro Natal (24/12/2026): o pino e o aviso do mapa, e o diálogo embrulhado. O papel listrado é a
@@ -756,7 +813,7 @@ header.top > nav.tabs { display: none !important; }
 .petxpin.open > b { background: #ffb23e; color: #0c1f27; }
 .petxpin.open .petxpinimg { animation: petxhop 1.2s steps(1, end) infinite; }
 @keyframes petxhop { 0%, 24%, 48% { transform: none; } 12%, 36% { transform: translateY(-4px); } }
-.petxalertimg, .petxrowimg { flex: none; image-rendering: pixelated; }
+.petxrowimg { flex: none; image-rendering: pixelated; }
 .petxrowimg { margin: 8px 7px; }
 
 dialog.dlg.petxmasdlg { width: min(900px, calc(100vw - 24px)); background: repeating-linear-gradient(135deg, #a12a32 0 12px, #fff4e0 12px 18px, #256a3a 18px 24px, #fff4e0 24px 30px); }
@@ -853,11 +910,10 @@ dialog.dlg.petxmasdlg { width: min(900px, calc(100vw - 24px)); background: repea
   .petoval .petovalwave .pethuntcount { padding-left: 3px; margin-left: 2px; }
 }
 
-/* Os dois atalhos de fora sobem. O balão da habilidade fica acima do arco. */
-#pet-skills .petskills { bottom: 37px; gap: 17px; }
-#pet-skills .petsk { width: 38px; height: 38px; border-radius: 6px; }
-#pet-skills .petsk:not(:nth-of-type(2)) { bottom: 14px; }
-#pet-skills .petsktip { bottom: calc(100% + 28px); }
+/* Os encaixes numa linha só (29/12/2026, o dono: "os centrais não tão alinhado, pode alinhar"; antes os de fora subiam em arco). */
+#pet-skills .petskills { position: relative; left: auto; bottom: auto; transform: none; gap: 17px; }
+#pet-actbar .petsk { width: 38px; height: 38px; border-radius: 6px; }
+#pet-skills .petsktip { bottom: calc(100% + 16px); }
 .petoval .pettallsay { bottom: 103px; }
 
 .pettallover .petchatline.pettallsay { height: auto; left: 10px; bottom: 21px; transform: none; padding: 0; }
@@ -869,7 +925,7 @@ dialog.dlg.petxmasdlg { width: min(900px, calc(100vw - 24px)); background: repea
 .pettallover .petchatline b::before { content: ""; display: block; margin: 5px auto 0; width: 2px; height: 2px;
   background: #0a151c; box-shadow: -4px 0 #0a151c, 4px 0 #0a151c; }
 @media (min-width: 561px) {
-  .petscene:has(.pettallover .petdock) #pet-skills .petskills { bottom: 105px; }
+  .petscene:has(.pettallover .petdock) #pet-actbar { bottom: 105px; }
   .pettall .pettallover:has(.petdock) { bottom: 16px; }
   .pettallover:has(.petdock) .petchatline.pettallsay { bottom: 80px; }
 }
