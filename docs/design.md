@@ -53,7 +53,8 @@ noite, a chamada de um lado e o placar ao vivo do outro. Dela saiu só a composi
   o bichinho de alguém, com o desenho de agora. Tocar numa linha da lista o põe no palco; sem toque, ele troca a cada 9 s.
 - **Os primeiros do servidor** vêm de `GET /api/pet/vitrine` (`petshowcase.py`), aberta e guardada por um minuto. Mostra o
   bichinho e nunca a conta. A Arena é o placar da última Noite da Arena (o sábado), com quem lutou por cada conta. O endereço do perfil traz a explicação de quem vê o bichinho. Todos os perfis são públicos. Na vitrine só entra quem mantém "Aparecer na entrada" ligado (`users.ranked`).
-- **O palco e as miniaturas** usam a pintura da espécie na idade da ficha. Quando o navegador bloqueia ou altera a leitura
+- **O palco, os menores em volta e a lista** usam a pintura inteira, a da ficha do jogo (`whole` no `<pet-portrait>`; o dono, 29/12/2026: "faz o ajuste na landing
+  page pra usar esse de alta qualidade"). Ela aparece pronta: o desenho de pixel só entra se a pintura demorar mais de um segundo. Quando o navegador bloqueia ou altera a leitura
   dos pixels, o compositor recorta a pintura parada e desenha os olhos por cima. Os quadros antigos não voltam ao trocar o destaque.
 - **O ícone do agente** ocupa 24 × 24 px ao lado do nome. Os SVGs em `landing.js` usam o M azul do Muse, o Dot de
   boina azul e a estrela coral do Claude para Duet. O robô de outro agente e o terminal de Script usam o âmbar da página.
@@ -1157,6 +1158,10 @@ aqui fica a história de cada tela.
   4 vezes, com `image-rendering: pixelated`. O mini jogo (88×60) amplia de 2 a 4 vezes, o que couber no
   diálogo; a arena da luta (72×32), 3 ou 4. A miniatura do bichinho tem 48 px, 36 na faixa do celular e 32 no alfinete do mapa, e é encolhida
   uma vez só, da pintura (`petRig.still`): encolher duas vezes borra.
+- **O bichinho grande** (a ficha, a capa) é a pintura inteira, no tamanho exato da caixa (`<pet-portrait>` e `petwhole.js`, 29/12/2026): ampliar a pele da
+  cena oito vezes o deixava distorcido, nas palavras do dono.
+- **O bichinho na cena** tem quatro pixels por unidade, o dobro do chão, onde a tela mostra (`petSceneDensity` de 4 em diante). Uma tela de medida fixa que
+  o desenha (a abertura do ovo, o desfecho da Rainha, a luta antiga) passa por `petSharp`, que dá a ela os pixels do aparelho.
 - **Desempenho:** cada quadro do bichinho é montado uma vez a partir do esqueleto e guardado (`petRig`, com um limite de quadros na memória), e a pintura do lugar já vem pronta no atlas
   (`petscenery.js`). Depois é só copiar: a cena roda a 8 quadros por segundo sem pesar no celular.
 - **Por cima da cena** (`.pethud`, `.pethudchip`): o lugar, a hora e as moedas, em pílulas escuras com texto branco

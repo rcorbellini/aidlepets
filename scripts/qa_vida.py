@@ -89,7 +89,7 @@ def main() -> int:
         page.wait_for_function("() => PET.actors?.get('me') && petRig.frame(PET.actors.get('me').sprite, 'idle', 0)", timeout=30000)
         page.wait_for_timeout(1200)
         found = page.evaluate(SETUP, [s for s in args.especies.split(",") if s])
-        page.wait_for_function("() => window.qaPair.every(a => petRig.frame(a.sprite, 'idle', 0))", timeout=30000)
+        page.wait_for_function("() => window.qaPair.every(a => petRig.frame(a.sprite, 'idle', 0) && petRig.painted(a.sprite))", timeout=30000)
         todo = CARES + [f"ato:{k}" for k in found["acts"]] + [f"par:{k}" for k in found["pairs"]] + [f"toque:{k}" for k in found["touches"]]
         for name in [t for t in todo if not only or any(t == s or t.startswith(s + ":") for s in only)]:
             group, kind, *rest = name.split(":")
