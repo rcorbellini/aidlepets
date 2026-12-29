@@ -163,7 +163,7 @@ const petMobs = (() => {
   function plan(D, road, W) {
     const rp = D.data.replay, got = plans.get(rp), { key: here, scene } = PET.layout || {}, ground = here === D.data.place ? scene?.free : null;  // o chão livre deste lugar
     if (got && got.W === W && got.ground === ground) return got;
-    const P = { W, ground, of: new Map(), kids: new Map() }, tracks = petDefAims(rp).tracks, fights = [];
+    const P = { W, ground, of: new Map(), kids: new Map(), rooms: new Map() }, tracks = petDefAims(rp).tracks, fights = [];
     const hits = [...(rp.bites || []).map(([t, id, slot, n]) => [t, id, slot, n]), ...(rp.core_log || []).map(([t, id, n]) => [t, id, CORE, n])];
     for (const [t, id, slot, n] of hits) {
       const m = tracks.get(id);
@@ -205,6 +205,21 @@ const petMobs = (() => {
     const half = size(key, mod)[0] / 2, gap = half + 9 + (bichos[key].tiro ? FAR : NEAR) + ring * 12 - Math.abs(row) * 3;
     const s = at[0] + s0 * gap < half - 3 || at[0] + s0 * gap > W - half + 3 ? -s0 : s0;  // na beira da cena, passa para o outro lado
     return { x: at[0] + s * gap, y: at[1] + row * (row < 0 ? 15 : 11) + (ring ? 3 - ring : 0), dir: -s, reach: gap - half - 2, foe: at };
+  }
+  // O quanto a briga abre em volta de quem apanha nesta rodada, em meia largura e meia altura: até o lugar mais longe que algum deles
+  // ocupou. A sonda (`petDefReach`) nunca passa por dentro disso, porque quem morde está sempre ao alcance
+  function room(D, road, W, slot) {
+    const P = plan(D, road, W), got = P.rooms.get(slot);
+    if (got) return got;
+    let far = 0;
+    for (const hits of P.of.values()) for (const h of hits) if (h.slot === slot && !h.fight.seen) {
+      h.fight.seen = true;
+      const [, row, ring] = h.fight.seat, gap = spot([0, 0], 1e6, keyOf(h.fight.m.kind, h.fight.m.species), h.fight.m.mod, [1, row, ring]);
+      far = Math.max(far, Math.hypot(gap.x, gap.y * 2));
+    }
+    far = far && Math.min(46, far + 3);
+    P.rooms.set(slot, [far, far / 2]);
+    return P.rooms.get(slot);
   }
   // Onde ele está: no caminho e, na briga, no lugar ao lado do alvo. Os golpes e os poderes miram aqui também.
   function where(D, road, W, m, time) {
@@ -342,7 +357,7 @@ const petMobs = (() => {
       if (healed >= 0 && healed < .5) for (let i = 0; i < 2; i++) petGlyph(c, PET_GLYPHS.plus, x - 5 + i * 8, Y - h - 2 - ((tick + i * 2) % 4), '#7cf09a');
       if (br) petBreathDraw(c, br, x, Y, tick, m, 'ar');
       bar(c, W, x, Y - h - (sealed ? 7 : 4), left, br);
-      for (const [t0, t1, kind] of m.fx || []) if (time >= t0 && time < t1) PET_STATUS_FX[kind]?.(c, Math.round(x), Math.round(y), Math.round(Y - h), tick);
+      for (const [t0, t1, kind] of m.fx || []) if (time >= t0 && time < t1) petMagic.mark(c, kind, Math.round(x), Math.round(y), Math.round(Y - h), tick);
     } });
   }
   function bar(c, W, x, y, left, br) {  // a vida que falta e, na entrada, o fôlego por cima dela
@@ -420,5 +435,5 @@ const petMobs = (() => {
     return `<img class="petmini" src="${src || EMPTY}"${src ? '' : ` data-mob="${key}:${el}"`} alt="" width="48" height="48">`;
   }
 
-  return { act, aim, beat, bichos, clank, draw, flinch, img, keyOf, kit: { canvas, dress, keep }, look, pace, piece, push, shadow, sheet, size, STAND, STEP, READY, STRIKE, HURT };
+  return { act, aim, beat, bichos, clank, draw, flinch, img, keyOf, kit: { canvas, dress, keep }, look, pace, piece, push, room, shadow, sheet, size, STAND, STEP, READY, STRIKE, HURT };
 })();
