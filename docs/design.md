@@ -1160,6 +1160,8 @@ aqui fica a história de cada tela.
   uma vez só, da pintura (`petRig.still`): encolher duas vezes borra.
 - **O bichinho grande** (a ficha, a capa) é a pintura inteira, no tamanho exato da caixa (`<pet-portrait>` e `petwhole.js`, 29/12/2026): ampliar a pele da
   cena oito vezes o deixava distorcido, nas palavras do dono.
+- **O bichinho na cena** tem quatro pixels por unidade, o dobro do chão, onde a tela mostra (`petSceneDensity` de 4 em diante). Uma tela de medida fixa que
+  o desenha (a abertura do ovo, o desfecho da Rainha, a luta antiga) passa por `petSharp`, que dá a ela os pixels do aparelho.
 - **Desempenho:** cada quadro do bichinho é montado uma vez a partir do esqueleto e guardado (`petRig`, com um limite de quadros na memória), e a pintura do lugar já vem pronta no atlas
   (`petscenery.js`). Depois é só copiar: a cena roda a 8 quadros por segundo sem pesar no celular.
 - **Por cima da cena** (`.pethud`, `.pethudchip`): o lugar, a hora e as moedas, em pílulas escuras com texto branco

@@ -87,6 +87,7 @@ const petRig = (() => {
   // -- a pele dele: a pintura da espécie com o que é só dele por cima
   const ramp = (colors, v) => { const t = clamp(v, 0, .999) * (colors.length - 1), i = Math.floor(t); return blend(colors[i], colors[i + 1], t - i); };
   const inks = Object.fromEntries([...Object.entries(DYE), ...Object.entries(SCARF)].map(([k, list]) => [k, list.map(hex)]));
+  petWhole.wake = wakePainters;
   function shift(c, [dh, ds, dl]) {  // gira o tom e mexe na cor e na luz, de leve
     const r = (c & 255) / 255, g = (c >> 8 & 255) / 255, b = (c >> 16 & 255) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn, l = (mx + mn) / 2;
     if (d < .02) return shade(c, 1 + dl);
@@ -320,26 +321,34 @@ const petRig = (() => {
     const spot = (at, p) => { const q = apply(at, ...p); return [q[0] - F.pe[0], q[1] - F.pe[1] + settle]; }, bone = name => { const i = bones.findIndex(b => b.name === name); return i < 0 ? null : spot(list[i], bones[i].b); };
     const mouth = spot(m, F.bico || F.boca || bones[kit.head].b), ex0 = Math.min(...F.olhos.map(o => o[0] - o[2] / 2)), ex1 = Math.max(...F.olhos.map(o => o[0] + o[2] / 2));
     const left = x0 - PX, high = y0 - PY + settle;
-    fr = { cv, act, bed, list, face: { mood: mood || (P.eyes === 'aberta' ? kit.gaze : P.eyes), open: !!P.mouth, gaze: [gaze[0] + P.look, gaze[1]], flash: P.flash, drop: settle }, x: left, y: high, dx: P.dx, lift: P.lift, quake: P.quake, band: [(ex1 - ex0) / 2 / U, Math.max(...F.olhos.map(o => o[3])) / 2 / U], anchors: { mouth, contact: mouth, eyes: spot(m, [(ex0 + ex1) / 2, F.olhos.reduce((s, o) => s + o[1], 0) / F.olhos.length]), crest: [spot(m, bones[kit.head].b)[0], high], crown: spot(m, kit.crown), belly: spot(list[0], kit.belly), head: spot(m, bones[kit.head].a), handRight: bone('armf') || bone('armn') || mouth, handLeft: bone('armn') || mouth,
+    fr = { cv, act, bed, list, ring: P.glow && glow,  face: { mood: mood || (P.eyes === 'aberta' ? kit.gaze : P.eyes), open: !!P.mouth, gaze: [gaze[0] + P.look, gaze[1]], flash: P.flash, drop: settle }, x: left, y: high, dx: P.dx, lift: P.lift, quake: P.quake, band: [(ex1 - ex0) / 2 / U, Math.max(...F.olhos.map(o => o[3])) / 2 / U], anchors: { mouth, contact: mouth, eyes: spot(m, [(ex0 + ex1) / 2, F.olhos.reduce((s, o) => s + o[1], 0) / F.olhos.length]), crest: [spot(m, bones[kit.head].b)[0], high], crown: spot(m, kit.crown), belly: spot(list[0], kit.belly), head: spot(m, bones[kit.head].a), handRight: bone('armf') || bone('armn') || mouth, handLeft: bone('armn') || mouth,
       shoulderLeft: [left + w * .22, high + h * .3], shoulderRight: [left + w * .8, high + h * .24], back: spot(list[0], bones[0].a), halo: kit.halo && spot(m, kit.halo), orbit: kit.orbit && spot(m, kit.orbit) } };
     if (gold) {  // a silhueta em ouro do campeão da Arena, um fio para cada lado
-      const s = canvas(w, h), g = s.getContext('2d'); g.drawImage(cv, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = gold; g.fillRect(0, 0, w, h); fr.gold = s;
+      fr.gold = tinted(cv, gold);
     }
     frames.set(key, fr);
     if (frames.size > 700) frames.delete(frames.keys().next().value);
     return fr;
   }
 
+  function tinted(cv, color) {  // a silhueta numa cor só, para o contorno do campeão e o brilho do golpe
+    const s = canvas(cv.width, cv.height), g = s.getContext('2d'); g.drawImage(cv, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = color; g.fillRect(0, 0, s.width, s.height); return s;
+  }
   // O mesmo quadro com a pintura inteira, `D` pixels da tela por pixel da cena. Enquanto ela não chega, ou sem placa de vídeo, nada
-  const whole = new Map();
-  function paintedOf(kit, fr, D) {
+  const whole = new Map(), FINE = 2;  // `FINE`: na cena, quantos pixels dele cabem em um do chão
+  let held = 0;  // os pixels guardados: um quadro da ficha pesa como dezenas da cena
+  const weigh = f => f.cv.width * f.cv.height;
+  function paintedOf(kit, fr, D, scene, gold) {
     if (!fr.list) return null;
     let own = whole.get(fr);
-    if (own?.fine === D) return own;
-    const made = petWhole.render(kit, fr.list, fr.face, D);
+    if (own?.fine === D) { whole.delete(fr); whole.set(fr, own); return own; }
+    const made = petWhole.render(kit, fr.list, fr.face, D, scene);
     if (!made) return null;
-    whole.set(fr, own = { ...fr, ...made });
-    if (whole.size > 90) whole.delete(whole.keys().next().value);
+    if (own) held -= weigh(own);
+    whole.set(fr, own = { ...fr, ...made }); held += weigh(own);
+    if (gold) own.gold = tinted(own.cv, gold);
+    if (scene && fr.ring) own.ring = tinted(own.cv, fr.ring);
+    while (held > 12e6 && whole.size > 1) { const [old, f] = whole.entries().next().value; whole.delete(old); held -= weigh(f); }
     return own;
   }
 
@@ -362,13 +371,17 @@ const petRig = (() => {
     const [act, k] = beat(kit.kind, pose, elapsed, opts.who);
     const glow = opts.glow || DYE[PET_MODELS[look.model].elemento]?.[2] || '#fff6d0';
     const fr = frameOf(kit, act, k, { gaze: opts.gaze || [0, 0], gold: opts.gold, glow, mood: pose === 'blink' ? 'dorme' : opts.mood });
-    if (opts.whole) return paintedOf(kit, fr, opts.whole) || fr;
+    if (!opts.scene) return opts.whole && paintedOf(kit, fr, opts.whole) || fr;
     shown.set(sprite, fr);
-    return fr;
+    return opts.whole && paintedOf(kit, fr, opts.whole, true, opts.gold) || fr;
   }
 
   // O bote vai no rumo do alvo e para na frente dele: `aim` é [para o lado, para baixo, meia largura do alvo], do pé dele ao do
   // alvo, em unidades da cena. Quem está longe solta o golpe e volta. Sem alvo, fica o avanço da pose. Devolve a correção da posição
+  function painted(sprite) {  // já está pintado para a cena? Para os roteiros de conferência não fotografarem antes
+    const look = lookOf(sprite), kit = look && kitOf(look);
+    return !look || !!kit && (!!kit.still || !kit.F.pintura || !petWhole.works() || !!frame(sprite, 'idle', 0, { scene: true, whole: FINE }).fine);
+  }
   function slide(sprite, fr, aim, flip) {
     if (!aim || !fr.dx) return [0, 0];
     const kit = kitOf(lookOf(sprite)), act = fr.act, full = (kit.lunges ||= {})[act] ??= Math.max(1, ...Array.from({ length: petMoves.find(kit.kind, act).n }, (_, k) => petMoves.pose(kit.kin, act, k).dx)) / U;
@@ -377,15 +390,17 @@ const petRig = (() => {
   }
   // Desenha com o pé no meio de baixo da caixa de 24 unidades que começa em (x, y), como as outras peças da cena
   function draw(ctx, sprite, pose, elapsed, x, y, flip, { rows = 0, trophy, repaint, who, gaze, mood, aim } = {}) {
-    const fr = frame(sprite, pose, elapsed, { gold: trophy?.color, who, gaze: gaze && [flip ? -gaze[0] : gaze[0], gaze[1]], mood });
+    // Na cena ele tem quatro pixels por unidade, o dobro do chão (o dono, 29/12/2026). A tela que não os tem fica com a pele de dois
+    const dens = petSceneDensity(ctx.canvas), fr = frame(sprite, pose, elapsed, { scene: true, whole: dens >= 2 * FINE ? FINE : 0, gold: trophy?.color, who, gaze: gaze && [flip ? -gaze[0] : gaze[0], gaze[1]], mood });
     if (!fr) {
       if (repaint) repaints.set(ctx.canvas, repaint);
       return false;
     }
+    if (repaint && !fr.fine && dens >= 2 * FINE) repaints.set(ctx.canvas, repaint);  // a pintura fina está a caminho
     const [mx, my] = slide(sprite, fr, aim, flip);
     x = Math.round(x) + mx; y = Math.round(y) + my;
     stood.set(sprite, [fr, x + PET_S / 2, y + PET_S, flip]);
-    const left = fr.x / U, top = fr.y / U, w = fr.cv.width / U, full = fr.cv.height / U, h = rows ? clamp(rows - PET_S - top, 0, full) : full;
+    const S = fr.fine || 1, src = U * S, left = fr.x / U, top = fr.y / U, w = fr.cv.width / src, full = fr.cv.height / src, h = rows ? clamp(rows - PET_S - top, 0, full) : full;
     if (!h) return true;
     ctx.save(); ctx.imageSmoothingEnabled = false;
     const kit = kitOf(lookOf(sprite)), orbs = near => { if (!rows && kit.orbit) petRares.orbs(ctx, fr.anchors.orbit, kit.girth, x + PET_S / 2, y + PET_S, flip, U, near); };
@@ -393,12 +408,15 @@ const petRig = (() => {
     orbs(false);
     ctx.save(); ctx.translate(x + PET_S / 2, y + PET_S);
     if (flip) ctx.scale(-1, 1);
+    ctx.imageSmoothingEnabled = S > 1 && dens % src > 0;  // três pixels da tela para cada dois dele: o do meio é a mistura dos dois, e nenhum sai mais gordo que o outro
+    const put = (cv, dx = 0, dy = 0) => ctx.drawImage(cv, 0, 0, cv.width, h * src, left + dx, top + dy, w, h);
+    if (fr.ring) for (const d of [-.5, .5]) { if (fr.fine) { put(fr.ring, d); put(fr.ring, 0, d); } }
     if (trophy && fr.gold) {
       ctx.save(); ctx.globalAlpha *= trophy.alpha;
-      for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) ctx.drawImage(fr.gold, 0, 0, fr.cv.width, h * U, left + dx, top + dy, w, h);
+      for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) put(fr.gold, dx, dy);
       ctx.restore();
     }
-    ctx.drawImage(fr.cv, 0, 0, fr.cv.width, h * U, left, top, w, h);
+    put(fr.cv);
     ctx.restore();
     orbs(true);
     ctx.restore();
@@ -524,5 +542,5 @@ const petRig = (() => {
     if (!clock || clock.pose !== pose || time < clock.start) clocks.set(actor, clock = { pose, start: time });
     return time - clock.start;
   }
-  return { DYE, SCARF, age, contactOffset, cue, draw, eyes, frame, fruitPoint, girth, has: sprite => !!lookOf(sprite), look: lookOf, point, projectile, release, shadow, top };
+  return { DYE, SCARF, age, contactOffset, cue, draw, eyes, frame, fruitPoint, girth, has: sprite => !!lookOf(sprite), look: lookOf, painted, point, projectile, release, shadow, top };
 })();

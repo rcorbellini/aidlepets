@@ -497,6 +497,12 @@ let PET_H = 108;  // a altura da cena, em pixels do desenho; a largura acompanha
 const PET_S = 24;  // o alto, o meio e o chão dos bichinhos usam a caixa de 24 da cena
 const PET_SCENE_CANVASES = new WeakMap();
 const petSceneDensity = canvas => PET_SCENE_CANVASES.get(canvas) || 1;
+function petSharp(cv, w, h, units = 1) {  // uma tela de medida fixa (`w` × `h`) com os pixels que o aparelho mostra: nela o bichinho tem quatro por unidade. `units`: pixels da medida por unidade
+  const k = Math.max(4 / units, Math.min(8 / units, Math.round((cv.clientWidth || w * 2) * (window.devicePixelRatio || 1) / w))), c = cv.getContext('2d');
+  cv.width = w * k; cv.height = h * k;
+  PET_SCENE_CANVASES.set(cv, k * units); c.setTransform(k, 0, 0, k, 0, 0); c.imageSmoothingEnabled = false;
+  return c;
+}
 const petFrameScale = (frame, native = false) => frame.length === 48 && !native ? .5 : 1;
 const petShadowR = (frame, native = false) => 7 + (frame[0].length * petFrameScale(frame, native) - PET_S) / 4;
 function petFootShadow(c, sprite, frame, cx, foot, flip, pose, elapsed, opts) {  // a sombra vai com o corpo: anda com o bote e encolhe quando ele sai do chão
@@ -6554,15 +6560,15 @@ function petReuCovered(D, x, top, foot) {  // o bichinho está atrás do corpo d
   });
 }
 function petGhost(c, x, y, ink, body) {  // o bichinho atrás de um chefão continua à vista por cima dele: meio transparente e com a beira clara (a do seu, dourada)
-  const m = 22, n = (PET_S + 2 * m) * 2, [a, b] = PET.ghost ||= [0, 1].map(() => { const cv = document.createElement('canvas'); cv.width = cv.height = n; return cv; });
+  const m = 22, K = 4, n = (PET_S + 2 * m) * K, [a, b] = PET.ghost ||= [0, 1].map(() => { const cv = document.createElement('canvas'); cv.width = cv.height = n; PET_SCENE_CANVASES.set(cv, K); return cv; });
   const g = a.getContext('2d'), e = b.getContext('2d');
   for (const k of [g, e]) { k.setTransform(1, 0, 0, 1, 0, 0); k.globalCompositeOperation = 'source-over'; k.globalAlpha = 1; k.clearRect(0, 0, n, n); k.imageSmoothingEnabled = false; }
-  g.setTransform(2, 0, 0, 2, 2 * (m - x), 2 * (m - y)); body(g);
-  for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) e.drawImage(a, dx, dy);
+  g.setTransform(K, 0, 0, K, K * (m - x), K * (m - y)); body(g);
+  for (const [dx, dy] of [[-2, 0], [2, 0], [0, -2], [0, 2]]) e.drawImage(a, dx, dy);
   e.globalCompositeOperation = 'source-in'; e.fillStyle = ink; e.fillRect(0, 0, n, n);
   e.globalCompositeOperation = 'destination-out'; e.drawImage(a, 0, 0);
-  c.globalAlpha = .55; c.drawImage(a, x - m, y - m, n / 2, n / 2);
-  c.globalAlpha = .9; c.drawImage(b, x - m, y - m, n / 2, n / 2); c.globalAlpha = 1;
+  c.globalAlpha = .55; c.drawImage(a, x - m, y - m, n / K, n / K);
+  c.globalAlpha = .9; c.drawImage(b, x - m, y - m, n / K, n / K); c.globalAlpha = 1;
 }
 function petCvTint(cv, ink) {  // a silhueta do corpo numa cor só (o clarão do golpe, o rastro) ou, com 'cinza', o corpo apagado de quem caiu
   let m = PET_CV_TINT.get(cv);
@@ -15726,10 +15732,9 @@ function petQueenPanelHtml(R, p) {  // a ficha de luta de quem está tocado, com
 }
 const PET_QUEEN_END = { H: 148, stand: 14, fall: 34, relic: 18 };  // a altura da cena e os tempos, em quadros: ela em pé, a queda e a relíquia que voa
 function petQueenStage(cv, R) {  // a cena do desfecho; devolve como pular para o fim
-  const E = PET_QUEEN_END, H = E.H, box = cv.parentElement.clientWidth, zoom = box >= 560 ? 3 : 2, W = Math.min(188, Math.floor(box / zoom)), c = cv.getContext('2d');
-  Object.assign(cv, { width: W * 2, height: H * 2 });
+  const E = PET_QUEEN_END, H = E.H, box = cv.parentElement.clientWidth, zoom = box >= 560 ? 3 : 2, W = Math.min(188, Math.floor(box / zoom));
   Object.assign(cv.style, { width: `${W * zoom}px`, height: `${H * zoom}px` });
-  c.setTransform(2, 0, 0, 2, 0, 0); c.imageSmoothingEnabled = false;
+  const c = petSharp(cv, W, H);
   let ground;
   const Q = PET_QUEEN, heads = R.heads.map(h => h.key), [front, back] = petQueenHeads({ heads, phase: 3 }, heads[2] || 'dragao');
   const mid = Math.round(W / 2), l = { Q: { front, back, phase: 3 }, dir: 1, fx: mid, fy: 112 };
@@ -15936,7 +15941,7 @@ function openArenaTurns(f) {  // a luta da arena de antes (até 16/11/2026), jog
   $('#dlg').className = 'dlg narrow';
   $('#dlgbody').onclick = null;
   if (!$('#dlg').open) $('#dlg').showModal();
-  const cv = $('#pet-arena'), ctx = cv.getContext('2d');
+  const cv = $('#pet-arena'), ctx = petSharp(cv, AW, AH);
   let step = -1, timer = null, t0 = 0, raf = 0;
   const draw = (prog = 1) => {
     const turn = f.turns[Math.min(step, n - 1)], over = step >= n, rnd = petRng(f.id || 1), tick = Math.floor(prog * 10);
@@ -16034,7 +16039,7 @@ async function openFight(id, data = null) {
   $('#dlg').className = 'dlg narrow';
   $('#dlgbody').onclick = null;
   if (!$('#dlg').open) $('#dlg').showModal();
-  const cv = $('#pet-arena'), ctx = cv.getContext('2d'), n = f.turns.length;
+  const cv = $('#pet-arena'), ctx = petSharp(cv, AW, AH), n = f.turns.length;
   let step = -1, timer = null, t0 = 0, raf = 0;
   const draw = (prog = 1) => {  // `step`: -1 antes da primeira jogada, n depois da última; `prog`, o andamento da jogada (o poder anima)
     const turn = f.turns[Math.min(step, n - 1)], over = step >= n, rnd = petRng(f.id || 1);

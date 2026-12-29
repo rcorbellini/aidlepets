@@ -84,6 +84,7 @@ def run(a) -> None:
         page.goto(url + "/#/inicio/bichinho", wait_until="domcontentloaded")
         page.wait_for_function("k => PET.layout?.key === k && PET.def?.place === k && !!PET.def.data.replay?.bros", arg=a.lugar, timeout=60000)
         page.wait_for_timeout(2500)  # as folhas do chefão chegam com a cena
+        page.wait_for_function("() => [...PET.actors.values()].every(a => petRig.painted(a.sprite))", timeout=60000)
         page.evaluate(FREEZE)
         page.evaluate(SETUP, [a.fase, heads[0] if heads else None])
         if a.golpe or a.momento:

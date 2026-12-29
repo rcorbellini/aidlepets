@@ -75,7 +75,7 @@ imperceptível" para ele, que perguntou por que não usar o desenho original. A 
 - `ficha.webp`: cinco bichinhos na ficha do celular, antes e agora.
 - `ficha-todos.webp`: os 63 adultos com a pintura inteira.
 - `entrada.webp`: a página de entrada, no computador e no celular.
-- `mapa-tres.webp`: a mesma cena com o bichinho de hoje, com o dobro dos pixels e com a pintura inteira. O dono escolheu o dobro (29/12/2026), que
-  vai em outra entrega.
+- `mapa-tres.webp`: a mesma cena com o bichinho de hoje, com o dobro dos pixels e com a pintura inteira. O dono escolheu o dobro (29/12/2026).
+- `mapa.webp`: seis bichinhos no Bosque, antes e agora, com o dobro dos pixels.
 - `taku-dormindo.webp`: a mancha que aparecia de olho fechado, na cena.
 - `rostos.webp`: o rosto dos 63 adultos na cena, antes (à esquerda) e agora. O asterisco marca quem ganhou a boca carimbada.
