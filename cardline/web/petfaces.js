@@ -108,10 +108,12 @@ const petFacesAt = bones => {
   function mouth(out, [x, y], ox, oy, head, size) { const rows = pick(MOUTH, size); return stamp(out, rows, Math.round((x + ox - rows[0].length / 2) * S), Math.round((y + oy - .5) * S), MARKS, head); }  // `y` é o meio da boca pintada: a aberta começa nela
   // A boca fechada, com o traço da pintura (`riso`: o canto, as linhas e a cor). Carimbada, ela não se parte quando o rosto achata
   function smile(out, [x, y, rows, tone], m, ox, oy, head) { const [cx, cy] = apply(m, x + rows[0].length / 2, y + rows.length / 2); return stamp(out, rows, Math.round((cx + ox - rows[0].length / 2) * S), Math.round((cy + oy - rows.length / 2) * S), { d: hex(tone), w: 0xffffffff }, head); }
-  function toothy([x, y, rows, tone], side) {  // a mesma boca com o dente pendurado no traço, do lado dele
-    const c = side ? rows[0].length - 1 : 0, r = rows.findIndex(row => row[c] !== '.'), out = [...rows];
-    while (out.length < r + 3) out.push('.'.repeat(rows[0].length));
-    return [x, y, out.map((row, i) => i === r + 1 || i === r + 2 ? row.slice(0, c) + 'w' + row.slice(c + 1) : row), tone];
+  function toothy([x, y, rows, tone], side, bare) {  // a mesma boca com o dente pendurado no traço, do lado dele (ou onde ainda há queixo embaixo)
+    const wide = rows[0].length, under = c => rows.findIndex(row => row[c] !== '.') + 1, cols = [...Array(wide).keys()], c = (side ? cols.reverse() : cols).find(c => TOOTH.every((_, i) => bare(x + c, y + under(c) + i)));
+    if (c === undefined) return null;
+    const r = under(c), out = [...rows];
+    while (out.length < r + 2) out.push('.'.repeat(wide));
+    return [x, y, out.map((row, i) => i === r || i === r + 1 ? row.slice(0, c) + 'w' + row.slice(c + 1) : row), tone];
   }
   // Onde cabem o dente, a bochecha e as cicatrizes: a pele mais perto do lugar pedido, medida uma vez na pintura. Assim a marca aparece em todo
   // corpo e não pula de um quadro para o outro. `bare` diz se o pixel é pele da cabeça, fora dos olhos

@@ -279,7 +279,8 @@ const petRig = (() => {
     if (stage === 'veterano') kit.brows = petFaces.browsAt(F.olhos, hide);
     if (kit.knot >= 0) kit.pin = petFaces.pin(bones[kit.knot].b, cloth);
     if (look.style === 'mimado' || look.stage === 'filhote') kit.cheeks = petFaces.cheeks(F.olhos, bare);
-    if (F.riso) kit.smile = look.quirks?.tooth || look.style === 'selvagem' ? petFaces.toothy(F.riso, look.quirks?.side) : F.riso;
+    const hung = F.riso && (look.quirks?.tooth || look.style === 'selvagem') && petFaces.toothy(F.riso, look.quirks?.side, bare);
+    if (F.riso) kit.smile = hung || F.riso;
     if (F.boca && (look.quirks?.tooth || look.style === 'selvagem')) kit.fang = petFaces.fang(F.boca, look.quirks?.side, bare);
     if (look.rare === 'orbes') { const { x0, y0, x1, y1 } = headBox(age, head); kit.orbit = [(x0 + x1) / 2, Math.min(y0 + (y1 - y0) * .16, ...F.olhos.map(o => o[1] - o[3] / 2 - 10))];  // a volta passa acima dos olhos
       kit.girth = (x1 - x0) / 2; }
@@ -324,7 +325,7 @@ const petRig = (() => {
     if (kit.brows) faces.brows(px, kit.brows, m, ox, oy, kit.heads);
     if (kit.cheeks) faces.blush(px, kit.cheeks, m, ox, oy, kit.heads);
     if (F.riso && !P.mouth && !fine) faces.smile(px, kit.smile, m, ox, oy, kit.heads);  // a pele fina tem a boca na pintura
-    if (kit.fang && !P.mouth && (fine || !F.riso)) faces.tooth(px, kit.fang, m, ox, oy, kit.heads);
+    if (kit.fang && !P.mouth && (fine || kit.smile === F.riso)) faces.tooth(px, kit.fang, m, ox, oy, kit.heads);
     if (kit.scars) faces.scars(px, kit.scars, m, ox, oy, kit.heads);
     if (P.mouth && F.boca) faces.mouth(px, apply(m, ...F.boca), ox, oy, kit.heads, F.olhos[0][3] * 1.22);
     if (kit.look.stage === 'veterano' && !kit.look.marks?.medal && kit.knot >= 0) faces.brooch(px, apply(list[kit.knot], ...kit.pin), ox, oy);
