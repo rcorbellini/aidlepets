@@ -9773,21 +9773,25 @@ function petEffectHtml(t) {  // o efeito total e o que a graduação acrescentou
   if (!e.gain && /^[A-ZÁÉÍÓÚ]/.test(e.total)) return `<small class="peteffect">${esc(e.total)}</small>`;
   return `<small class="peteffect"><b>${t.rank > 1 ? `No grau ${esc(t.roman)}` : 'Rende'}</b> ${esc(e.total)}${e.gain ? ` <span class="muted">(neste grau, ${esc(e.gain)})</span>` : ''}</small>`;
 }
-function petBuildHtml(p) {  // os números da build, sem lutar: a mesma conta da rodada com o treinador (`petarena.build`)
+function petPowerInterval(sheet) {
+  return sheet.power_s != null ? `${petDec(sheet.power_s)} s` : ui('spar.strikes', { n: nint(sheet.every) });
+}
+function petBuildHtml(p) {  // os números da build, sem lutar: a mesma conta da rodada com o treinador (petarena.build)
   const B = p.build;
   if (!B) return '';
   const a = B.ataque, d = B.defesa, soft = a.raw_crit > .5 + 1e-6;  // acima de 50%, as faixas do crítico (petpower.CRIT_BANDS)
-  const kv = rows => `<dl class="petmeterkv">${rows.map(([k, v, w]) => `<div><dt>${esc(k)}${w ? ` <small>${esc(w)}</small>` : ''}</dt><dd class="num">${v}</dd></div>`).join('')}</dl>`;
+  const kv = rows => `<dl class="petmeterkv">${rows.map(([k, v, w]) => `<div><dt>${esc(k)}${w ? ` <small>${esc(w)}</small>` : ''}</dt><dd class="num">${esc(v)}</dd></div>`).join('')}</dl>`;
   return `
-    <p class="kvnote">O que ${esc(p.name)} é agora, com os talentos, os itens e as forças. Vale como na luta contra o treinador, no campo.</p>
-    <p class="petbuildhead">Ataque</p>
-    ${kv([['Dano por segundo', petDec(a.dps), 'golpe comum, com os críticos'], ['Golpes por segundo', petDec(a.rate, 2)],
-      ['Crítico', soft ? `${petDec(a.crit * 100)}%` : petShare(a.crit), soft ? `só o golpe comum; ${petShare(a.raw_crit)} de bruto` : 'só o golpe comum'], ['O crítico multiplica por', petDec(a.crit_k), 'só o golpe comum'],
-      ['O poder sai a cada', a.power_s != null ? `${petDec(a.power_s)} s` : `${nint(a.every)} golpes`, 'o poder não dá crítico'], ['Alcance', petDec(a.reach)]])}
-    ${soft ? `<p class="kvnote">Acima de 50%, cada ponto de crítico custa mais pontos do bruto (a destreza, os talentos e os itens): 10 até 60%, 30 até 70%, 50 até 80%, 70 até 90% e 100 depois. O próximo de ${esc(p.name)} custa ${nint(a.crit_cost)}.</p>` : ''}
-    <p class="petbuildhead">Defesa</p>
-    ${kv([['Segura do golpe', petShare(d.hold)], ['Segura do poder', petShare(d.hold_power), 'o poder sente menos a defesa'], ['Esquiva', petShare(d.dodge)],
-      ['Vida', nint(d.hp)], ...(d.thorns ? [['Devolve', petShare(d.thorns), 'do golpe que leva']] : []), ...(d.regen ? [['Cura', `${petDec(d.regen)} por segundo`]] : [])])}`;
+    <p class="kvnote">${esc(ui('spar.intro', { name: p.name }))}</p>
+    <p class="petbuildhead">${ui('train.attack')}</p>
+    ${kv([[ui('spar.dps'), petDec(a.dps), ui('spar.baseCrit')], [ui('spar.rate'), petDec(a.rate, 2)],
+      [ui('spar.crit'), soft ? `${petDec(a.crit * 100)}%` : petShare(a.crit), soft ? ui('spar.raw', { pct: petShare(a.raw_crit) }) : ui('spar.basic')],
+      [ui('spar.multiplier'), petDec(a.crit_k), ui('spar.basic')], [ui('spar.powerEvery'), petPowerInterval(a), ui('spar.noCrit')], [ui('spar.range'), petDec(a.reach)]])}
+    ${soft ? `<p class="kvnote">${esc(ui('spar.bands', { name: p.name, n: nint(a.crit_cost) }))}</p>` : ''}
+    <p class="petbuildhead">${ui('defense')}</p>
+    ${kv([[ui('spar.hold'), petShare(d.hold)], [ui('spar.holdPower'), petShare(d.hold_power), ui('spar.reduced')], [gameText('Esquiva'), petShare(d.dodge)],
+      [ui('spar.hp'), nint(d.hp)], ...(d.thorns ? [[ui('spar.reflect'), petShare(d.thorns), ui('spar.incoming')]] : []),
+      ...(d.regen ? [[ui('spar.heal'), ui('spar.perSecond', { n: petDec(d.regen) })]] : [])])}`;
 }
 const PET_TALENT_TRACKS = { golpe: 'firme', tanque: 'casca', arcano: 'foco', suporte: 'socorro' };
 
@@ -15066,7 +15070,7 @@ function openArena(f, opt = {}) {  // a luta da arena: a reprise em tempo real (
   const absent = (i, t) => (R.joins || []).some(([jt, j]) => j === i && t < jt) || (R.leaves || []).some(([lt, j]) => j === i && t >= lt);
   const root = opt.host || $('#dlgbody');  // no lugar (`host`, o ciclo de agora da Arena) ou no diálogo
   root.innerHTML = `<div class="editcard petfight${opt.host ? ' petarenalivebox' : ''}">
-    ${opt.host ? '' : '<button class="iconbtn close" type="button" data-close aria-label="Fechar">✕</button>'}
+    ${opt.host ? '' : `<button class="iconbtn close" type="button" data-close aria-label="${ui('close')}">✕</button>`}
     <h2>${opt.title ? esc(opt.title) : opt.host ? `Ciclo atual <small class="muted">${n} nesta luta</small>` : f.trios ? `Torneio dos Trios: ${esc(names([0, 1]).replace(' e ', ' × '))}` : f.round ? `Rodada da arena <small class="muted">${n} na areia</small>` : `Arena: ${esc(names([0, 1]).replace(' e ', ' × '))}${n > 2 ? ` <small class="muted">e mais ${n - 2}</small>` : ''}`}</h2>
     ${opt.hps === false ? '' : `<div class="pethps petarenahps">${F.map((x, i) => x.endless ? '' : `<div class="pethp" data-i="${i}"><span><b><i class="petside" style="--c:${teams[0].colors[i]}"></i> ${esc(x.name)}</b><small class="num"></small></span>
       <span class="petstatbar"><i></i></span>${R.charge?.[i]?.length ? `<span class="petstatbar petchargebar" role="meter" aria-label="Garra de ${esc(x.name)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></span>` : ''}<small class="muted">${esc([petElement(x), x.power_label, ...(x.owner ? [`de ${petOwner(x.owner)}`] : [])].filter(Boolean).join(' · '))}</small></div>`).join('')}</div>`}
@@ -15076,7 +15080,7 @@ function openArena(f, opt = {}) {  // a luta da arena: a reprise em tempo real (
     ${opt.host ? '' : opt.note != null ? opt.note : f.trios ? '<p class="kvnote petwhere">Um contra um: quem cai perde o duelo. A rede de cada um escolhe a hora de avançar, guardar, cercar ou recuar.</p>' : `<p class="kvnote petwhere">A rede de cada um escolhe o jeito o tempo todo: avançar, guardar (segura metade do golpe; o poder passa), cercar (o poder sai um golpe antes) ou recuar. A cor embaixo de cada um é o lado: a aliança sai da personalidade e muda a cada luta, e quando só sobram aliados ela se desfaz${f.cycle ? ' (no ciclo da Arena, os times se refazem)' : ''}. Vence o último em pé.${f.revenge ? ' Foi uma revanche: não gastou o desafio do dia, e a vitória vale o dobro na liga.' : ''}</p>`}
     ${f.why ? `<details class="petmore petwhy"><summary>Por que ${esc(f.why.name)} perdeu</summary><ul class="petfoodtext">${f.why.lines.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
       ${f.why.tips.length ? `<p class="kvnote"><b>O que tentar:</b> ${esc(f.why.tips.join(' '))}</p>` : ''}</details>` : ''}
-    ${opt.host ? '' : `<div class="actions"><button type="button" class="btn ghost" id="pet-fightfast" aria-pressed="false">2×</button><button type="button" class="btn ghost" id="pet-fightskip">Pular</button>${opt.again ? '<button type="button" class="btn ghost" id="pet-fightagain">Outra rodada</button>' : ''}${f.trios && PET_TRIOS.data ? '<button type="button" class="btn ghost" data-trios-back>Voltar</button>' : ''}</div>`}</div>`;
+    ${opt.host ? '' : `<div class="actions"><button type="button" class="btn ghost" id="pet-fightfast" aria-pressed="false">2×</button><button type="button" class="btn ghost" id="pet-fightskip">${ui('spar.skip')}</button>${opt.again ? `<button type="button" class="btn ghost" id="pet-fightagain">${ui('spar.again')}</button>` : ''}${f.trios && PET_TRIOS.data ? '<button type="button" class="btn ghost" data-trios-back>Voltar</button>' : ''}</div>`}</div>`;
   const $r = q => root.querySelector(q);
   // Em uma Noite cheia, as barras poderiam empurrar a luta inteira para fora da tela.
   if (opt.host && n > 6 && $r('.petarenahps')) $r('#pet-fightline').after($r('.petarenahps'));
@@ -15322,7 +15326,7 @@ function openArena(f, opt = {}) {  // a luta da arena: a reprise em tempo real (
     }
     const say = line(time, team);
     if (say !== A.said) { A.said = say; $r('#pet-fightline').textContent = say; }
-    if ($r('#pet-fightskip')) $r('#pet-fightskip').textContent = over ? 'Ver de novo' : 'Pular';
+    if ($r('#pet-fightskip')) $r('#pet-fightskip').textContent = ui(over ? 'spar.replay' : 'spar.skip');
     return time;
   };
   const loop = () => {
@@ -15357,35 +15361,41 @@ function openArena(f, opt = {}) {  // a luta da arena: a reprise em tempo real (
 //    segundo em segundo (a medida vem pronta do servidor, `petarena.tally`). Não gasta nem rende nada
 const petDec = (v, d = 1) => v == null ? '–' : v.toLocaleString(uiLocale, { minimumFractionDigits: d, maximumFractionDigits: d });
 const petShare = v => v == null ? '–' : `${Math.round(v * 100)}%`;  // a fração inteira (o petPct mostra o décimo)
-const petBig = (v, d = 1) => v == null ? '–' : v >= 1e9 ? `${petDec(v / 1e9)} bi` : v >= 1e6 ? `${petDec(v / 1e6)} mi` : v >= 1e5 ? `${nint(Math.round(v / 1e3))} mil` : petDec(v, d);  // o número do quadro grande cabe em três colunas no celular
+const petBig = (v, d = 1) => v == null ? '–' : uiLocale === 'en' && v >= 1e5 ? nbig(v) : v >= 1e9 ? `${petDec(v / 1e9)} bi` : v >= 1e6 ? `${petDec(v / 1e6)} mi` : v >= 1e5 ? `${nint(Math.round(v / 1e3))} mil` : petDec(v, d);  // o número do quadro grande cabe em três colunas no celular
 function petMeterHtml(r, m) {  // o painel do treino: três números grandes, de onde veio o dano e o resto da medida
   const atk = r.mode === 'ataque', F = r.fighters, hp = r.replay.hp_max[0], name = F[0].name;
   const tile = (label, value, sub) => `<div class="petmetertile"><small>${esc(label)}</small><b class="num">${value}</b>${sub ? `<small class="petmetersub">${sub}</small>` : ''}</div>`;
   const tiles = atk
-    ? tile('DPS', petBig(m.dps), 'dano por segundo') + tile('Dano total', petBig(m.dano, 0)) + tile('Críticos', nint(m.criticos), `${petShare(m.crit_pct)} dos acertos`)
-    : tile('DPS levado', petBig(m.dps), 'dano por segundo') + tile('Vida', `${nint(m.vida)}<small>/${nint(hp)}</small>`, m.caiu != null ? `caiu aos ${petDec(m.caiu)} s` : petShare(m.vida / hp))
-      + tile('Esquivas', nint(m.erros), `${petShare(m.esquiva_pct)} dos golpes`);
-  const K = atk && r.skill, kHit = K ? m.habilidade_golpe : 0, kPow = K ? m.habilidade - kHit : 0;  // o dano da habilidade sai do golpe e do arcano: cada dano numa barra só
-  const parts = [['Golpe', Math.max(0, m.golpe - kHit), atk ? 'com os críticos' : 'as bolas'], [atk ? 'Arcano' : 'Poder', Math.max(0, m.arcano - kPow), atk ? `o poder: ${F[0].power_label}` : `o dele: ${F[1].power_label}`],
-    ...(K ? [[K.label, m.habilidade, m.habilidade_usos ? `saiu ${plural(m.habilidade_usos, 'vez', 'vezes')}` : m.t >= r.replay.time ? 'não saiu' : 'a habilidade']] : []),
-    ...(atk ? [['Efeito', m.efeito, 'queima e sangria']] : [])];  // o treinador não tem elemento: na defesa, nada fica
-  // na defesa só a habilidade do tanque sai (`skill.defends`): o que ela segurou não é dano levado, então vai na lista e não nas barras
-  const guard = !atk && r.skill?.defends ? m.habilidade_usos ? `saiu ${plural(m.habilidade_usos, 'vez', 'vezes')}` : m.t >= r.replay.time ? 'não saiu' : '–' : '';
+    ? tile('DPS', petBig(m.dps), ui('spar.dps')) + tile(ui('spar.total'), petBig(m.dano, 0))
+      + tile(ui('spar.crits'), nint(m.criticos), ui('spar.ofHits', { pct: petShare(m.crit_pct) }))
+    : tile(ui('spar.taken'), petBig(m.dps), ui('spar.dps'))
+      + tile(ui('spar.hp'), `${nint(m.vida)}<small>/${nint(hp)}</small>`, m.caiu != null ? ui('spar.down', { time: petDec(m.caiu) }) : petShare(m.vida / hp))
+      + tile(ui('spar.dodges'), nint(m.erros), ui('spar.ofStrikes', { pct: petShare(m.esquiva_pct) }));
+  const K = atk && r.skill, kHit = K ? m.habilidade_golpe : 0, kPow = K ? m.habilidade - kHit : 0;  // cada dano numa barra só
+  const uses = () => m.habilidade_usos ? ui('spar.used', { count: uiCount(m.habilidade_usos, 'vez', 'vezes') })
+    : m.t >= r.replay.time ? ui('spar.unused') : atk ? ui('spar.skill') : '–';
+  const parts = [[ui('spar.strike'), Math.max(0, m.golpe - kHit), ui(atk ? 'spar.withCrit' : 'spar.balls')],
+    [atk ? gameText('Arcano') : ui('spar.power'), Math.max(0, m.arcano - kPow), ui(atk ? 'spar.ownPower' : 'spar.theirPower', { power: gameText(F[atk ? 0 : 1].power_label) })],
+    ...(K ? [[gameText(K.label), m.habilidade, uses()]] : []),
+    ...(atk ? [[ui('spar.effect'), m.efeito, ui('spar.burn')]] : [])];
+  // Na defesa, o que a habilidade segurou não é dano levado. Vai na lista e não nas barras.
+  const guard = !atk && r.skill?.defends;
   const top = Math.max(1, m.dano);
-  const each = v => v == null ? '–' : nint(v);  // a média de cada golpe e de cada poder (a sugestão #52 da caixa)
-  const gap = m.recarga != null ? `${petDec(m.recarga)} s` : atk ? (r.sheet.power_s != null ? `${petDec(r.sheet.power_s)} s` : `${nint(r.sheet.every)} golpes`) : '–';  // a recarga medida; antes do 2º poder, a regra
-  const bars = `<ul class="petmeterparts">${parts.map(([label, v, sub]) => `<li><span><b>${label}</b><small>${esc(sub)}</small></span>
+  const each = v => v == null ? '–' : nint(v);
+  const gap = m.recarga != null ? `${petDec(m.recarga)} s` : atk ? petPowerInterval(r.sheet) : '–';
+  const bars = `<ul class="petmeterparts">${parts.map(([label, v, sub]) => `<li><span><b>${esc(label)}</b><small>${esc(sub)}</small></span>
     <span class="petstatbar" aria-hidden="true"><i style="width:${(v / top * 100).toFixed(1)}%"></i></span><b class="num">${nint(v)}</b></li>`).join('')}</ul>`;
   const rows = atk
-    ? [['Dano por golpe', each(m.por_golpe)], ['Dano por poder', each(m.por_poder)], ['Poder a cada', gap],
-       ['Acertos', `${nint(m.acertos)} de ${nint(m.golpes)} (${petShare(m.precisao)})`], ['Maior golpe', nint(m.maior)], ['Poderes', nint(m.poderes)],
-       ['Golpes por segundo', petDec(m.ritmo, 2)], ['Efeitos que deixou', nint(m.efeitos)]]
-    : [['Dano por golpe levado', each(m.por_golpe)], ['Dano por poder levado', each(m.por_poder)], ['Poder dele a cada', gap],
-       ['Golpes guardados', nint(m.guardados)], ['Críticos levados', nint(m.criticos)], ['Maior golpe levado', nint(m.maior)], ['Poderes levados', nint(m.poderes)],
-       ...(guard ? [[r.skill.label, guard], ['Segurado por ela', nint(m.habilidade_segurado)], ['Dano dela', nint(m.habilidade_dano)]] : []),
-       ['Devolvido (espinhos)', nint(m.devolvido)], ['Curado', nint(m.curado)], ['Efeitos sofridos', nint(m.efeitos)]];
-  return `<div class="petmeterhead"><b>${atk ? `O ataque de ${esc(name)}` : `A defesa de ${esc(name)}`}</b><small class="num">${nint(Math.min(Math.floor(m.t), Math.round(r.limit)))} s de ${nint(Math.round(r.limit))}</small></div>
-    <div class="petmetertiles">${tiles}</div>${bars}<dl class="petmeterkv">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd class="num">${v}</dd></div>`).join('')}</dl>`;
+    ? [[ui('spar.perHit'), each(m.por_golpe)], [ui('spar.perPower'), each(m.por_poder)], [ui('spar.powerEvery'), gap],
+       [ui('spar.hits'), ui('spar.accuracy', { hits: nint(m.acertos), total: nint(m.golpes), pct: petShare(m.precisao) })],
+       [ui('spar.max'), nint(m.maior)], [ui('spar.powers'), nint(m.poderes)], [ui('spar.rate'), petDec(m.ritmo, 2)], [ui('spar.inflicted'), nint(m.efeitos)]]
+    : [[ui('spar.hitTaken'), each(m.por_golpe)], [ui('spar.powerTaken'), each(m.por_poder)], [ui('spar.theirInterval'), gap],
+       [ui('spar.guarded'), nint(m.guardados)], [ui('spar.critsTaken'), nint(m.criticos)], [ui('spar.maxTaken'), nint(m.maior)], [ui('spar.powersTaken'), nint(m.poderes)],
+       ...(guard ? [[gameText(r.skill.label), uses()], [ui('spar.saved'), nint(m.habilidade_segurado)], [ui('spar.skillDamage'), nint(m.habilidade_dano)]] : []),
+       [ui('spar.thorns'), nint(m.devolvido)], [ui('spar.healed'), nint(m.curado)], [ui('spar.suffered'), nint(m.efeitos)]];
+  const elapsed = ui('spar.progress', { n: nint(Math.min(Math.floor(m.t), Math.round(r.limit))), total: nint(Math.round(r.limit)) });
+  return `<div class="petmeterhead"><b>${esc(ui(atk ? 'spar.attack' : 'spar.defense', { name }))}</b><small class="num">${elapsed}</small></div>
+    <div class="petmetertiles">${tiles}</div>${bars}<dl class="petmeterkv">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd class="num">${esc(v)}</dd></div>`).join('')}</dl>`;
 }
 // -- o resultado da Noite da Arena (09/12/2026, o dono: "ao finalizar esse evento deveria ter um painel semelhante a esse do
 //    treinador Apito por jogador e ter também um ranking de quem causou mais dano, quem tankou mais, quem curou mais"): os três
@@ -15858,30 +15868,34 @@ function openSpar(r) {
     vida: R.hp_max[0], caiu: null, crit_pct: null, precisao: null, esquiva_pct: null, por_golpe: null, por_poder: null, recarga: null };
   const at = time => time >= end ? total : r.meter.filter(m => m.t <= time + 1e-6).at(-1) || zero;
   const fell = !atk && total.caiu != null;
-  const sheet = atk  // o que a rodada não mede: o resto (o crítico, o ritmo, os acertos) vem medido no painel, com o andar e o humor da luta
-    ? `O crítico multiplica o dano por ${petDec(S_.crit_k)}, o poder sai a cada ${S_.power_s != null ? `${petDec(S_.power_s)} s` : `${nint(S_.every)} golpes`}, e ${petShare(S_.through)} do golpe passa pela defesa do treinador.`
-    : `A defesa segura ${petShare(S_.hold)} do golpe e ${petShare(S_.hold_power)} do poder${S_.thorns ? `, os espinhos devolvem ${petShare(S_.thorns)} do golpe` : ''}${S_.regen ? `, a vida volta ${petDec(S_.regen)} por segundo` : ''}, e guardando ele segura metade do golpe (o poder passa).`;
-  const say = atk ? PET_STANCE_SAY : { ataca: 'encarou o treinador', especial: 'rodeou o treinador', defende: 'levantou a guarda', hesita: 'recuou' };
-  const cond = r.cond < 1 ? ` ${name} não está bem (fome, tristeza ou doença): os números saem ${petShare(1 - r.cond)} menores que o normal.` : '';
+  const sheet = atk ? ui('spar.attackSheet', { factor: petDec(S_.crit_k), interval: petPowerInterval(S_), pct: petShare(S_.through) })
+    : [ui('spar.defenseSheet', { strike: petShare(S_.hold), power: petShare(S_.hold_power) }),
+      S_.thorns && ui('spar.reflectSheet', { pct: petShare(S_.thorns) }),
+      S_.regen && ui('spar.healSheet', { n: petDec(S_.regen) }), ui('spar.guardSheet')].filter(Boolean).join(' ');
+  const say = { ataca: atk ? 'spar.advance' : 'spar.face', especial: atk ? 'spar.circle' : 'spar.around', defende: 'spar.guard', hesita: 'spar.retreat' };
+  const note = [ui('spar.coach', { name, n: nint(r.coach) }), sheet,
+    r.cond < 1 && ui('spar.condition', { name, pct: petShare(1 - r.cond) }), ui('spar.sample')].filter(Boolean).join(' ');
   openArena({ fighters: r.fighters, replay: R, winners: atk || !fell ? [0] : [1], mine: 0 }, {
-    place: r.place, mode: r.mode, hps: false, title: atk ? `Treino: o ataque de ${name}` : `Treino: a defesa de ${name}`,
-    label: atk ? `${name} bate no saco que o treinador segura, no campo de treino` : `O treinador joga as bolas de treino em ${name}, no campo de treino`,
-    line: time => time >= end
-      ? (atk ? `Fim: ${petDec(total.dps)} de dano por segundo, ${nint(total.criticos)} ${total.criticos === 1 ? 'crítico' : 'críticos'}.`
-        : fell ? `${name} caiu aos ${petDec(total.caiu)} s.` : `${name} aguentou os ${nint(Math.round(end))} s com ${petShare(total.vida / R.hp_max[0])} da vida.`)
-      : time < 1.5 ? (atk ? 'Começou! O treinador segura o saco: pode bater.' : `Começou! O treinador joga as bolas, e ${name} só se defende.`)
-      : (() => {  // o poder que acabou de sair; senão, o jeito que a rede dele escolheu
-        const p = R.powers.filter(x => x[0] <= time && time - x[0] < 2.2).at(-1), F = r.fighters;
-        if (p) return p[1] === 0 ? `${name} soltou ${F[0].power_label} no treinador.` : `O treinador soltou ${F[1].power_label} em ${name}.`;
-        const st = R.stances.filter(x => x[1] === 0 && x[0] <= time).at(-1);
-        return st ? `${name} ${say[st[2]] || 'segue'}.` : '';
-      })(),
+    place: r.place, mode: r.mode, hps: false, title: ui(atk ? 'spar.attackTitle' : 'spar.defenseTitle', { name }),
+    label: ui(atk ? 'spar.attackLabel' : 'spar.defenseLabel', { name }),
+    line: time => {
+      if (time >= end) {
+        if (atk) return ui('spar.endAttack', { dps: petDec(total.dps), count: uiCount(total.criticos, 'crítico', 'críticos') });
+        return fell ? ui('spar.fell', { name, time: petDec(total.caiu) })
+          : ui('spar.survived', { name, time: nint(Math.round(end)), hp: petShare(total.vida / R.hp_max[0]) });
+      }
+      if (time < 1.5) return ui(atk ? 'spar.startAttack' : 'spar.startDefense', { name });
+      const p = R.powers.filter(x => x[0] <= time && time - x[0] < 2.2).at(-1);
+      if (p) return ui(p[1] === 0 ? 'spar.petCast' : 'spar.coachCast', { name, power: gameText(r.fighters[p[1]].power_label) });
+      const st = R.stances.filter(x => x[1] === 0 && x[0] <= time).at(-1);
+      return st ? ui(say[st[2]] || 'spar.continue', { name }) : '';
+    },
     meter: time => petMeterHtml(r, at(time)),
-    note: `<p class="kvnote petwhere">O Professor Apito luta do tamanho do aluno: ${nint(r.coach)} em cada força (a média das de ${esc(name)}), sem talentos, sem itens e sem elemento. ${esc(sheet)}${esc(cond)} Cada rodada é outra amostra, e não gasta nem rende nada.</p>`,
+    note: `<p class="kvnote petwhere">${esc(note)}</p>`,
     again: btn => petSpar(r.mode, btn),
   });
 }
-async function petSpar(mode, btn) {  // validar o ataque ou a defesa: ele vai até o campo, e a rodada abre no diálogo
+async function petSpar(mode, btn) {  // a rodada com o treinador abre no diálogo, sem tirar o bichinho de onde está
   if (PET.busy) return;
   PET.busy = true;
   btn.disabled = true;
@@ -15890,7 +15904,11 @@ async function petSpar(mode, btn) {  // validar o ataque ou a defesa: ele vai at
     const d = await api('/api/pet/spar', json({ mode }));
     S.pet = d; r = d.result;
     if (r.went) { petMoved(); Object.assign(PET, { say: r.text, sayAt: Date.now() }); }
-  } catch (e) { notice(e.message); }
+  } catch (e) {
+    const name = S.pet.pet.name;
+    const key = ['spar.trip', 'spar.asleep'].find(k => UI_MESSAGES[k][1].replace('{name}', () => name) === e.message);
+    notice(key ? ui(key, { name }) : gameText(e.message));
+  }
   PET.busy = false;
   if (btn.isConnected) btn.disabled = false;
   renderPet();

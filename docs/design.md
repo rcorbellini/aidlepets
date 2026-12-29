@@ -1342,7 +1342,7 @@ aqui fica a história de cada tela.
 - **O treino com o treinador** (19/11/2026, o dono: "dois botões validar ataque e validar defesa… um personagem fake que
   é seu treinador… e os dados coletados vão aparecer na parte inferior"): na aba Treino, embaixo das forças, o grupo
   **Com o treinador** (`kvHead`) com a frase do que cada um mede e os dois botões lado a lado (`.petspar`, `ghost`: a
-  ação principal da aba é o Treinar de cada força). Tocar leva ele ao campo e abre a rodada no diálogo da luta: é o
+  ação principal da aba é o Treinar de cada força). Tocar abre a rodada no diálogo sem mudar o lugar dele. É o
   `openArena` com opções (`openSpar`: a cena do campo, o título, a frase do começo e do fim, sem a lista da vida em cima,
   que o painel já mostra). **O painel de baixo** (`.petmeter`, `petMeterHtml`) conta junto com a luta, de segundo em
   segundo: três números grandes (no ataque, o DPS, o dano total e os críticos; na defesa, o DPS levado, a vida e as
@@ -1354,7 +1354,9 @@ aqui fica a história de cada tela.
   **Outra rodada** (`ghost`) mede de novo, com outra amostra. Cabe em 320 px.
   Desde 09/12/2026 (a sugestão #52), o treinador nunca cai, e a lista ganha o dano médio por golpe, por poder e a
   recarga do poder; os números grandes do quadro saem curtos (`petBig`: "584 mil", "17,6 mi") para caberem em três
-  colunas no celular.
+  colunas no celular. Em inglês, o título curto “Damage” alinha os três números mesmo em 320 px. Só no
+  `#pet-meter`, as legendas das barras e dos valores quebram linha para mostrar todo o nome do poder. A vida
+  numérica permanece em uma linha.
   Desde 23/12/2026 (o dono), quem tem a habilidade do talento ganha uma barra com o nome dela, entre o arcano e o efeito,
   com quantas vezes saiu ("não saiu", se a rodada acabou sem ela). O dano dela sai do golpe e do arcano: cada dano fica
   numa barra só. O resultado da Noite faz igual, na barra **Habilidade**.

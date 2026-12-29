@@ -16,6 +16,52 @@ def check(page, folder, name):
     page.screenshot(path=folder / f"{name}.png")
 
 
+def check_coach(page, column, root, tag):
+    build = column.locator('[data-pet-fold^="build-"]')
+    build.locator("summary").click()
+    for text in ("Damage per second", "Critical chance", "Power interval", "Strike damage blocked", "HP"):
+        expect(build).to_contain_text(text)
+    build.evaluate("el => el.scrollIntoView({block: 'center'})")
+    check(page, root, "build-en-" + tag)
+    page.locator("#app .language").click()
+    expect(build).to_have_attribute("open", "")
+    expect(build).to_contain_text("O crítico multiplica por")
+    page.locator("#app .language").click()
+    build.locator("summary").click()
+    dialog = page.locator("#dlg .petfight")
+    meter = dialog.locator("#pet-meter")
+    # Com movimento reduzido, a rodada já abre no fim. Confira também a narração e a ida ao placar.
+    page.emulate_media(reduced_motion="no-preference")
+    for mode, title, stat in (("ataque", "Attack practice", "Damage per hit"), ("defesa", "Defense practice", "Strikes guarded")):
+        with page.expect_request("**/api/pet/spar") as req:
+            column.locator(f'[data-pet-spar="{mode}"]').click()
+        assert req.value.post_data_json == {"mode": mode}
+        expect(dialog.locator("h2")).to_contain_text(title)
+        expect(dialog.locator("#pet-fightskip")).to_have_text("Skip")
+        expect(dialog).to_contain_text("Sparring costs nothing")
+        expect(meter).to_contain_text(stat)
+        expect(meter).not_to_contain_text("Golpe")
+        dialog.locator("#pet-fightskip").click()
+        expect(dialog.locator("#pet-fightskip")).to_have_text("Watch again")
+        expect(dialog.locator("#pet-fightagain")).to_have_text("Another round")
+        expect(dialog.locator("#pet-fightline")).to_contain_text(re.compile(r"Round over|lasted all|fell after"))
+        assert page.locator("#dlg").evaluate("d => d.scrollWidth <= d.clientWidth"), tag
+        assert meter.locator(".petmeterparts small, .petmetertile > small").evaluate_all(
+            "labels => labels.every(el => el.scrollWidth <= el.clientWidth)"), tag
+        meter.evaluate("el => el.scrollIntoView({block: 'center'})")
+        check(page, root, "professor-" + mode + "-en-" + tag)
+        dialog.locator("#pet-fightskip").click()
+        expect(dialog.locator("#pet-fightskip")).to_have_text("Skip")
+        dialog.locator("[data-close]").click()
+    page.emulate_media(reduced_motion="reduce")
+    page.locator("#app .language").click()
+    column.locator('[data-pet-spar="ataque"]').click()
+    expect(meter).to_contain_text("Dano por golpe")
+    expect(dialog.locator("#pet-fightskip")).to_have_text("Ver de novo")
+    dialog.locator("[data-close]").click()
+    page.locator("#app .language").click()
+
+
 def check_market(page, root, tag):
     # A feira de uma conta nova só vende comida comum. Mostre no ensaio também a cota esgotada de nível 9.
     from cardline import pet
@@ -423,6 +469,7 @@ def run(root, port):
                         expect(column.locator(".petbond")).to_contain_text("Trust")
                     if mode == "treino":
                         expect(column).to_contain_text("Defense right now")
+                        check_coach(page, column, root, tag)
                     column.scroll_into_view_if_needed()
                     check(page, root, mode + "-en-" + tag)
                     page.locator("#app .language").click()

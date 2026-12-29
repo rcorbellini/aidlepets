@@ -3074,6 +3074,16 @@ def test_the_coach_measures_the_attack_and_the_defense_without_costing_or_paying
         done = client.post("/api/pet/spar", json={"mode": "defesa"}).json()
         assert done["pet"]["place"] != pet.TRAIN_PLACE and done["result"]["mode"] == "defesa" and done["result"]["meter"]
         assert client.post("/api/pet/spar", json={"mode": "x"}).status_code == 400
+        # O idioma muda só na página. Os agentes continuam recebendo as duas fichas e as chaves da rodada.
+        token, _ = auth.new_token(con, boss.id, "Professor", "bichinho", 30)
+        client.cookies.clear()
+        headers = {"Authorization": f"Bearer {token}", "Accept-Language": "en"}
+        reply = client.post("/api/pet/spar", headers=headers, json={"mode": "ataque"})
+        assert reply.status_code == 200
+        view = reply.json()
+        assert set(view["pet"]["build"]) >= {"ataque", "defesa"}
+        assert view["result"]["mode"] == "ataque" and "criticos" in view["result"]["total"]
+        assert view["result"]["fighters"][0]["name"] == "Saco"
 
 
 def test_the_mood_from_the_brain_changes_how_he_defends_and_each_care_says_what_it_changed(settings, people):
