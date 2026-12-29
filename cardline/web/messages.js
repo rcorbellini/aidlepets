@@ -1552,7 +1552,7 @@ const GAME_LABELS = {
   "Leve": "Light",
   "Recarrega 15% mais depressa, com 12% menos força.": "Recharges 15% faster with 12% less power.",
   "12% mais força, e recarrega 15% mais devagar.": "12% more power, but recharges 15% more slowly.",
-  "Gasta 30% menos garra, com 8% menos força.": "Uses 30% less grit with 8% less power.",
+  "Recarrega 8% mais depressa, com 8% menos força.": "Recharges 8% faster with 8% less power.",
   "Um golpe em cada cinco sai dobrado.": "One in five strikes hits twice.",
   "Alcança 30% mais longe.": "Increases range by 30%.",
   "Dez pontos a mais de crítico.": "Adds 10 percentage points to critical chance.",

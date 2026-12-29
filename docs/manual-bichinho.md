@@ -532,7 +532,7 @@ antes de 07/12/2026 tem 50 em todos. O épico que vira lendário no cubo também
 
 ### A arma
 O oitavo lugar do bichinho, sempre lendária. A arma não soma força nem poder: ela traz a **habilidade de um chefão**, que
-sai sozinha na hora certa e gasta 50% da garra de um poder. Conta como uma peça do conjunto. São doze:
+sai sozinha na hora certa e não gasta garra: só a recarga a segura. Conta como uma peça do conjunto. São doze:
 
 | Arma | Chefão | O que faz | Força no +0, qualidade 50 | Recarga |
 |---|---|---|---|---|
@@ -552,13 +552,13 @@ sai sozinha na hora certa e gasta 50% da garra de um poder. Conta como uma peça
 O dano da arma sai no **elemento do bichinho**, com as vantagens e as resistências do poder dele. De vez em quando
 (10% das vezes, mais no teimoso e menos no disciplinado) ele se atrapalha e perde 3 segundos.
 
-**Contra chefão, quem é de golpe paga mais caro:** o poder dele é grande, e a arma gasta parte da garra. As que seguram o chefão
-trocam dano por proteção. A Adaga do Breu é a que rende dano para o golpe ali, e mais conforme melhora.
+As que ferem batem pelo poder de verdade dele: crescem junto com o bichinho. **Contra chefão**, as que seguram trocam dano
+por proteção. A Adaga do Breu é a que rende dano para o golpe ali, e mais conforme melhora.
 
 Cada arma sorteia:
 - **Um tempo bom e de um a quatro ruins.** Com o tempo bom no lugar, a habilidade rende mais; com um ruim, menos: dia e noite, 20%; sol, vento e névoa, 30%; chuva e calor, 45%; tempestade e neve, 60%.
   O tempo que aparece menos pesa mais, e o nublado não muda nada.
-- **O entalhe:** **ligeiro**: recarrega 15% mais depressa, com 12% menos força; **fundo**: 12% mais força, e recarrega 15% mais devagar; **leve**: gasta 30% menos garra, com 8% menos força.
+- **O entalhe:** **ligeiro**: recarrega 15% mais depressa, com 12% menos força; **fundo**: 12% mais força, e recarrega 15% mais devagar; **leve**: recarrega 8% mais depressa, com 8% menos força.
 - **A qualidade:** 0 (×0,8), 25 (×0,9), 50 (×1,0), 75 (×1,1) e 100 (×1,2).
 - **O conjunto.**
 
