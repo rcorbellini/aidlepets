@@ -949,12 +949,6 @@ p.center { text-align: center; margin: -32px 0 40px; }  /* "Excluir a lista", em
 #pet-tip:empty { display: none; }
 #pet-head, #pet-under { padding-inline: 12px; min-width: 0; }
 .petcarepane .petcares { margin-top: 0; }
-.petmapalert { display: flex; align-items: center; gap: 10px; width: 100%; margin: 6px 0 10px; padding: 8px 12px; text-align: left;
-  border: 0; border-radius: 12px; background: color-mix(in srgb, var(--text) 6%, transparent); color: var(--text); font: inherit; cursor: pointer; }
-.petmapalert > .petico { flex: none; width: 18px; height: 18px; }
-.petmapalert > span:first-of-type { display: grid; min-width: 0; font-size: 14px; }
-.petmapalert small { color: var(--muted); }
-.petmapalert .chev { margin-left: auto; }
 .petalbumgroup { border-bottom: 1px solid var(--line); }
 .petalbumgroup.petmore > summary { display: flex; width: auto; padding: 8px 0; margin: 0; color: var(--text); }
 .petalbumgroup summary .petaldot { margin: 0 2px; }
@@ -1500,9 +1494,9 @@ a.petround { text-decoration: none; }
 .petlootrow .petoptname { flex: 1; min-width: 0; }
 .petlootcard .petloot { display: grid; gap: 8px; margin: 14px 0 0; padding: 12px; border-radius: 16px; background: color-mix(in srgb, var(--text) 6%, transparent); }
 .petlootcard .petlootthief { box-shadow: inset 0 0 0 2px #62a834; background: color-mix(in srgb, #62a834 16%, transparent); }
-.petlootcard .petlootrowicons { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px; }
-.petlootcard .petlootrowicons > span { width: auto; max-width: none; }
-.petlootcard .petlootrowicons small { overflow: visible; white-space: normal; text-align: center; }
+.petlootcard .petlootrowicons, .petevbody .petlootrowicons { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px; }
+.petlootcard .petlootrowicons > span, .petevbody .petlootrowicons > span { width: auto; max-width: none; }
+.petlootcard .petlootrowicons small, .petevbody .petlootrowicons small { overflow: visible; white-space: normal; text-align: center; }
 .petloothead { display: flex; align-items: center; gap: 10px; }
 .petloothead .petoptname { min-width: 0; }
 .petlootimg { flex: none; width: 88px; height: 68px; image-rendering: pixelated; }
@@ -2641,8 +2635,6 @@ dialog.dlg.petcalldlg { width: min(540px, calc(100vw - 24px)); }
 .petrupturepinval .petico { width: 11px; height: 11px; }
 .petrupturepinval.clear { background: #1d614d; }
 .petrupturepin.final .petrupturepinval { background: #8c254e; }
-.petrupturemapnotice { display: grid; justify-items: start; gap: 4px; }
-.petrupturemapnotice .petmapalert { width: 100%; }
 .petrupturefront { display: grid; gap: 4px; padding: 9px 11px; border: 1px solid var(--line); border-left: 3px solid #965ac2; border-radius: 9px; }
 .petrupturefront p { margin: 0; }
 .petrupturelineup { display: grid; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }

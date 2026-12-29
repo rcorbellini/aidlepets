@@ -325,6 +325,15 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
                                   "O equipamento do prêmio sai com 90% do nível de defesa do grau, até o teto do bichinho, em qualquer lugar. "
                                   "`arm`, em cada chefão, é a arma dele: `chance` (na primeira vitória da semana contra ele, em qualquer grau) e `open` "
                                   "(se a chance desta semana ainda está de pé)."),
+    ("GET", "/api/pet/eventos/passados"): ("Chefões", "O resultado dos eventos que acabaram",
+                                           "Os últimos sete dias (desde `since`), do mais novo para o mais velho, em `items`: o chefão de evento, a "
+                                           "Trombeta, a Hora dos Chefes, a Reunião dos Filhos, a Rainha, os chamados no covil em que você entrou, a "
+                                           "Noite da Arena, o Torneio dos Trios e a Grande Ruptura. Nos chefões: `fell` (caíram), `bosses[]` com "
+                                           "`hp_pct`, `players[]` (os dez que mais bateram e você: `rank`, `share`, `combos`, e `owner` e `pet` só "
+                                           "de quem você pode ver), `fighters` (quantos lutaram), `mine` (a sua linha, ou nulo) e `reward` (o que o "
+                                           "seu baú teve: `row`, `gear`, `relics`, `looks`, `egg`; `opened` diz se já foi aberto; nulo sem prêmio). "
+                                           "Na Noite, `night` é o mesmo de `GET /api/pet/arena/noite`. O resultado dos Trios está em "
+                                           "`GET /api/pet/trios` e o da Ruptura em `rupture.last` de `GET /api/pet/eventos`."),
     ("GET", "/api/pet/eventos"): ("Chefões", "A agenda dos eventos",
                                   "A mesma para todo mundo. `now`: o que está acontecendo agora (o chefão de evento, o da Trombeta do "
                                   "Desafiante (`kind` = `trombeta`), a Reunião dos Filhos, a Noite da Arena e os chamados no covil e a Rainha que estão no campo; a Rainha "

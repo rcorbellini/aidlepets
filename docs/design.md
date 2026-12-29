@@ -758,32 +758,38 @@ enquanto a lista e a prévia rolam no meio. **Ir para o lugar** acompanha a aç�
 A lista de disponíveis vem com a contagem de selecionados e aceita até três. Os indisponíveis ficam em "Indisponíveis",
 com a razão em texto. "Como funciona o chamado" guarda as regras e a devolução do Berrante.
 
-### A agenda dos eventos (Lugares → Eventos, 10/12/2026, pedido do dono)
-- Dois blocos: **Acontecendo agora** (a linha com o fundo raso e a barra da vida do chefão) e **Próximos 7 dias**, com o
-  dia como título pequeno e cinza (Hoje, Amanhã, "Sábado, 12/12"). Uma linha por evento (`petAgendaRow`, `.petagendarow`):
-  o ícone de pixel do tipo, o nome em negrito e a linha pequena. Nos próximos, **a hora vem primeiro** (é o que se procura
-  numa agenda) e o tipo não se repete em toda linha: a coroa já diz que é o chefão de evento.
-- O selo **Experimental** (a sessão do painel do administrador) e o **Seu chamado** reaproveitam o `.betatag`: informação,
-  não ação, cinza e com contorno. Com uma sessão experimental na tela, a frase que explica vem uma vez, embaixo do bloco.
-- Tocar na linha abre o lugar no mapa (`data-pet-event-map`, o mesmo do alerta do mapa). As regras da agenda ficam no (i).
-- **Quem chamou** (o covil, a Trombeta e a Rainha das relíquias) vai na linha pequena: "Chamado no covil por Musgo (@nome)".
-  O @ só aparece quando a conta é visível para quem olha (a regra do aviso no diário); o próprio chamado leva o selo
-  **Seu chamado** no lugar do nome.
-- **Conferido:** 390, 320 e 1200 px, escuro e claro, com a cópia local (sem rolagem lateral; as cinco sub-abas cabem em 320).
+### A central dos eventos (Lugares → Eventos, 29/12/2026, pedido do dono)
 
-### Os eventos e os berrantes por cima da cena (29/12/2026, pedido do dono)
+O dono: a aba é "a gestão completa do evento", com os últimos sete dias, os vigentes e os que vêm.
 
-- **No alto, uma linha fina por evento** (`.petev`), igual às pílulas do tempo: o desenho do mapa (o chefão; na Reunião, os
-  três, em silhueta antes da hora) e quanto falta, para acabar no que está rodando (contorno âmbar) e para começar no que vem
-  hoje e amanhã (**em 3h 38min**). Na cena em pé, elas empilham à esquerda, embaixo do tempo. A primeira versão eram quadrados
-  de 44 px, e o dono achou que ocupavam muito espaço (29/12/2026).
-- **Embaixo, o botão dos berrantes** (`.pethornbtn`) é um encaixe da fila das habilidades: mesma medida (38 px), mesmo vão e
+- **Um bloco, três filtros** (`.petfilter.petevtabs`): **Últimos 7 dias**, **Agora** e **Próximos 7 dias**. Abre em Agora;
+  sem nada rodando, nos próximos. Os dias vão como título pequeno e cinza.
+- **A linha abre ali mesmo** (`.petevitem`, `aria-expanded`), numa folha colada com o contorno inteiro. Uma aberta por vez na
+  aba. Nada de pop-up nem de outra tela para ver um evento.
+- **No que passou** (`petPastBodyHtml`): a sua colocação e a parte, **Seu prêmio** (a fileira do baú, com **Abrir o baú** se
+  ele ainda está no chão), o **Placar** (você destacado; a conta privada vem sem nome) e, onde já havia uma tela própria
+  (Noite, Ruptura, Rainha, Trios), o botão que a abre. Os selos **você lutou** e **baú esperando** ficam na linha fechada.
+- **No que roda e no que vem** (`petEventBodyHtml`): a vida dos chefões, a escala que o evento já tem (Reunião, Hora, Ruptura,
+  Noite) e o ir até lá. Com vários lugares (Hora, Ruptura), um **Ir** por lugar (`.petevplaces`). Um só botão principal: a
+  preparação; sem preparação, o **Ir até lá**.
+- **No mapa**, o cartão do lugar mostra as mesmas linhas em **Eventos aqui** (o que roda ou começa em até um dia), sem repetir
+  o que o cartão já traz (a Reunião, a Noite, o encontro). Uma linha só já vem aberta. **Não há aviso de evento no alto do
+  mapa**: a agenda é a central, e o mapa mostra o do lugar.
+- O selo **Experimental** e o **Seu chamado** usam o `.betatag`. **Quem chamou** vai na linha pequena, com o @ só para quem
+  pode ver a conta.
+- **Conferido:** 390, 320 e 1280 px, escuro e claro, sem rolagem lateral.
+
+### O evento e os berrantes por cima da cena (29/12/2026, pedido do dono)
+
+- **No alto, uma linha fina com um evento só** (`.petev`): o que está rodando ou, sem nenhum, o próximo. O desenho do mapa e
+  quanto falta, curto: **3h**, ou **40min** quando falta menos de uma hora. O contorno âmbar marca o que está rodando. O toque
+  abre a central nele. As versões anteriores (quadrados e depois uma linha por evento) ocupavam espaço demais (o dono,
+  29/12/2026).
+- **Embaixo, o botão dos berrantes** (`.pethornfab`) é um encaixe da fila das habilidades: mesma medida (38 px), mesmo vão e
   mesma linha (`#pet-actbar`). Sem luta, ele fica sozinho no meio. Só aparece para quem guarda algum.
-- **O pop-up** (`#pet-pop`): no celular, uma folha presa embaixo; no computador (960 px ou mais), um cartão ao lado do ícone,
-  sem escurecer a cena, que é o que se quer continuar vendo. Ele reaproveita os controles que já existem (a Reunião, a Hora,
-  a Ruptura, a Noite), com um só botão principal: a preparação; sem preparação, o **Ir até lá**.
-  A resposta do que se fez aparece dentro dele, porque a cena fica coberta.
-- O `<dialog>` mora dentro do `#home-bichinho` para os toques caírem no mesmo ouvinte das ações do bichinho.
+- **O pop-up das trombetas** (`#pet-pop`, `.pethornpop`): no celular, uma folha presa embaixo; no computador (960 px ou mais),
+  um cartão ao lado do botão, sem escurecer a cena. A resposta do que se fez aparece dentro dele. O `<dialog>` mora dentro do
+  `#home-bichinho` para os toques caírem no mesmo ouvinte das ações do bichinho.
 
 A prévia põe **Sem amigos** e **Com amigos** lado a lado. Mostra o tempo até derrubar o chefão ou a fração da vida
 restante que o time tira. O texto diz quanto cada amigo ajuda. Se a ajuda for pequena, a confirmação fica junto do
@@ -796,8 +802,8 @@ com **Tirar de lá** como `.linkbtn`.
 O dono: "coloque um ícone no mapa, com contagem de tempo até o natal, semelhante a preparação dos evento de chefe [...] Precisa
 ser um baú e interface toda decorada do natal". O código fica em `petnatal.js` (`petXmasGift`) e no fim do `campo.css`.
 
-- **Onde aparece:** o pino no mapa do vale, na mata vazia entre o Pico e o Vulcão; a linha `petmapalert` em cima dos dois mapas
-  (na fronteira não há pino); e a linha na Semana do Natal, em Eventos. Depois de pego, some do mapa e fica só em Eventos.
+- **Onde aparece:** o pino no mapa do vale, na mata vazia entre o Pico e o Vulcão; e a linha na Semana do Natal, em Eventos (na
+  fronteira não há pino). Depois de pego, some do mapa e fica só em Eventos.
 - **Os estados:** a espera (a contagem grande e as doze para espiar), o baú fechado, a abertura de 2 s (com "reduzir movimento",
   vai direto), a escolha e o resultado. Na virada da hora a tela muda sozinha (`petXmasTick`, pelo `opens_at`).
 - **O clima não aparece antes de escolher** (pedido do dono). Uma linha diz que o clima, o entalhe, a qualidade e o conjunto são
@@ -1530,11 +1536,11 @@ O retrato da Ficha é a pintura da idade, montada e em movimento. Cada espécie 
 
 Os marcadores mostram a corrupção local em números. O marcador da última frente usa o mesmo ícone da
 fenda e uma cor própria. A ficha do local informa a reação, o limiar e os dois vínculos de pulso. Na cena,
-o visor mantém o número à vista e abre a mesma ficha. O aviso leva à agenda e ao relatório, que reaproveita
-o pódio da Noite da Arena. Em telas estreitas, o visor entra na linha seguinte e os prêmios quebram em linhas.
+o visor mantém o número à vista e abre a mesma ficha. O relatório reaproveita o pódio da Noite da Arena. Em telas
+estreitas, o visor entra na linha seguinte e os prêmios quebram em linhas. Não há aviso dela no alto do mapa.
 
-Em Eventos, a próxima Ruptura aparece na lista de sete dias, no horário dela. Antes da prévia, o toque abre
-a data em que as frentes aparecem no mapa. A partir da prévia, a linha leva aos detalhes da edição.
+Em Eventos, a próxima Ruptura é uma linha dos próximos sete dias, que abre a data da prévia ou, já anunciada, a escalação e as
+frentes. A que acabou fica nos últimos sete dias, com o **Ver o resultado completo**.
 
 O resultado abre em diálogo no padrão da Noite da Arena. Pódio, participantes e destaques selecionam a ficha de luta.
 O resultado coletivo e o baú ficam acima, e o percurso das frentes vem depois das contribuições.

@@ -10660,17 +10660,6 @@ function petRuptureSceneHud(p) {
     <span>${ui(final ? 'rift.final' : 'rift.local')} <b class="num">${nint(f.corruption || 0)}</b></span></button>`;
 }
 
-function petRuptureMapNotice(p) {
-  const { active, announced, last } = petRupture(p), R = active || announced;
-  if (!R && !last) return '';
-  const focus = active?.last_front || R?.fronts?.[0]?.place;
-  const sub = active ? ui('rift.summary', { n: nint(R.corruption), waves: ui('rift.waves', { n: nint(R.waves), total: nint(R.waves_total) }) })
-    : ui(announced ? 'rift.starts' : last.won ? 'rift.win' : 'rift.timeout');
-  return `<div class="petrupturemapnotice"><button type="button" class="petmapalert" data-pet-rupture-report>
-    ${petIcon('frag')}<span><b>${ui('agenda.rift')}</b><small>${esc(sub)}${R ? ` · ${active ? ui('rift.remaining') + ' ' : ''}${petRuptureTimer(active ? R.ends_at : R.starts_at)}` : ''}</small></span>
-    <span class="chev" aria-hidden="true">›</span></button>
-    ${active?.last_front && focus ? `<button type="button" class="linkbtn" data-pet-event-map="${esc(focus)}">${ui('rift.front')} · ${esc(gameText(petRuptureRoom(R, focus)))}</button>` : ''}</div>`;
-}
 
 function petRuptureFrontHtml(p, place) {
   const { active, announced, last } = petRupture(p), R = petRuptureMapRun(p), f = petRuptureFront(R, place);
@@ -10712,15 +10701,6 @@ const PET_RUPTURE_RANKS = [
 const petRuptureName = p => p.pet || (p.owner ? petOwner(p.owner) : p.me ? 'Você' : 'Outra conta');
 const petRuptureAccount = p => [p.pet && p.owner ? petOwner(p.owner) : '', p.me ? 'você' : ''].filter(Boolean).join(' · ');
 const petRuptureOutcome = R => R.won ? 'Vitória completa' : R.waves ? 'Vitória parcial' : 'Derrota';
-
-function petRuptureResultCard(R) {
-  if (!R?.finished_at) return '';
-  return `<section class="panel tradegroup petpane"><div class="blockhead"><h3>Resultado da Grande Ruptura</h3></div>
-    <button type="button" class="petagendarow" data-pet-rupture-result aria-haspopup="dialog">
-      ${petIcon(R.won ? 'taca' : 'frag')}<span class="petoptname"><b>Ver resultado</b>
-      <small>${esc(petRuptureOutcome(R))} · ${esc(petRuptureDate(R.finished_at))}</small></span>
-      <span class="chev" aria-hidden="true">›</span></button></section>`;
-}
 
 function petRuptureResultPrize(R, participated) {
   const M = R.my, place = R.chest_place && R.chest_place !== 'praca' ? petRuptureRoom(R, R.chest_place) : 'Praça';
@@ -10823,20 +10803,6 @@ function openRuptureReport(R) {
   };
   show();
   if (!dlg.open) dlg.showModal();
-}
-
-function petRuptureAgendaHtml(R) {
-  if (!R) return '';
-  const { active, announced, last } = R;
-  const event = (E, live) => !E ? '' : `<section class="panel tradegroup petpane petruptureagenda"><div class="blockhead">
-    <h3${live ? '' : ' id="pet-rupture-preview" tabindex="-1"'}>A Grande Ruptura</h3>
-    <span class="kindchip">${live ? 'Acontecendo agora' : petRuptureDate(E.starts_at)}</span></div>
-    <p class="kvnote">${live ? `Corrupção global <b>${nint(E.corruption)}</b> · ${nint(E.waves)}/${nint(E.waves_total)} levas · Restam` : 'Começa em'} ${petRuptureTimer(live ? E.ends_at : E.starts_at)}</p>
-    <ul class="petagenda">${(E.fronts || []).map(f => `<li><button type="button" class="petagendarow${live && !f.purified ? ' live' : ''}" data-pet-event-map="${esc(f.place)}">
-      ${petIcon(f.purified ? 'feito' : 'frag')}<span class="petoptname"><b>${esc(f.label)}${E.last_front === f.place ? ' · Última frente' : ''}</b>
-      <small>${esc(live ? `${petRuptureValue(f)} · ${nint(f.wins)}/${nint(f.total)} levas` : `${f.reaction_label || f.reaction} · recebe pulso de ${petRuptureRoom(E, f.source)}`)}</small>${f.arm ? `<small>${esc(`Se cair por último, sorteia: ${f.arm.label} (${f.arm.skill.toLowerCase()})`)}</small>` : ''}</span>
-      <span class="chev" aria-hidden="true">›</span></button></li>`).join('')}</ul>${petRuptureLineupHtml(E)}</section>`;
-  return event(active, true) + event(announced, false) + petRuptureResultCard(last);
 }
 
 // -- a escalação da Ruptura (petrupture.lineup, 20/12/2026, o pedido do dono): na prévia ou durante a edição, a ordem das
@@ -11049,6 +11015,7 @@ function petMapCardHtml(p) {  // o lugar escolhido: o que tem lá, o tempo, a de
     ${x.reunion ? petReunionHtml(x.reunion) : ''}
     ${x.trophy?.length ? `<p class="kvnote">${esc(ui('map.trophy', { names: petAnd(x.trophy) }))}</p>` : ''}
     ${horn}
+    ${petMapEventsHtml(p, key, x)}
     ${loot ? `<div class="petlootrow">${petLootPinImg(loot, 2)}<span class="petoptname"><b>${esc(petLootSay(loot))}</b><small>${ui('map.chest')}</small></span><button type="button" class="btn ghost small" data-pet-loot="${key}">${ui('map.open')}</button></div>` : ''}
     ${petDefensePrizesHtml(key, x.milestones)}
     ${arena ? petArenaPickHtml(p)
@@ -11539,10 +11506,10 @@ function petAgendaDay(iso) {  // Hoje, Amanhã ou o dia da semana com a data
   const w = d.toLocaleDateString(uiLocale, { weekday: 'long' });
   return `${w[0].toUpperCase()}${w.slice(1)}, ${d.toLocaleDateString(uiLocale, { day: '2-digit', month: '2-digit' })}`;
 }
-function petAgendaRow(x, live) {
-  if (x.kind === 'ruptura') return `<li><button type="button" class="petagendarow" data-pet-rupture-details${x.preview_at ? ' aria-haspopup="dialog"' : ''}>
-    ${petIcon('frag')}<span class="petoptname"><b>${ui('agenda.rift')}</b><small>${petHour(x.starts_at)}–${petHour(x.ends_at)}</small></span>
-    <span class="chev" aria-hidden="true">›</span></button></li>`;
+function petAgendaRow(p, x, live, map = false) {  // uma linha de evento; o toque abre a gestão dele ali mesmo (na aba e no cartão do lugar)
+  if (x.kind === 'ruptura') {
+    return petEventItem(p, x, live, map, `${petIcon('frag')}<span class="petoptname"><b>${ui('agenda.rift')}</b><small>${petHour(x.starts_at)}–${petHour(x.ends_at)}</small></span>`);
+  }
   if (x.kind === 'natal') return `<li><div class="petagendarow${live ? ' live' : ''}">${petIcon('presente')}<span class="petoptname"><b>${esc(gameText(x.kind_label))}</b>
     <small>${live ? ui('agenda.ends', { date: petAgendaDay(new Date(Date.parse(x.ends_at) - 1000).toISOString()) }) : ui('agenda.all')}</small></span></div></li>`;
   const bosses = x.bosses || [];
@@ -11564,46 +11531,146 @@ function petAgendaRow(x, live) {
     + (x.by?.mine ? `<span class="betatag">${ui('agenda.summon')}</span>` : '')
     + (x.queen === 'oferecida' ? `<span class="betatag petqueentag">${ui('agenda.withQueen')}</span>` : x.queen === 'aberta' ? `<span class="betatag">${ui('agenda.open')}</span>` : '');
   const bar = live && bosses.length === 1 && !bosses[0].down ? `<span class="petstatbar" aria-hidden="true"><i style="width:${bosses[0].hp_pct}%"></i></span>` : '';
-  return `<li><button type="button" class="petagendarow${live ? ' live' : ''}" data-pet-event-map="${esc(x.place)}">${petIcon(PET_AGENDA_ICON[x.kind] || 'coroa')}
-    <span class="petoptname"><b>${esc(gameText(name))} ${tags}</b><small>${esc((live ? [gameText(x.place_label), who, state] : [state, gameText(x.place_label), who]).filter(Boolean).join(' · '))}</small>${bar}</span>
-    <span class="chev" aria-hidden="true">›</span></button></li>`;
+  return petEventItem(p, x, live, map, `${petIcon(PET_AGENDA_ICON[x.kind] || 'coroa')}
+    <span class="petoptname"><b>${esc(gameText(name))} ${tags}</b><small>${esc((live ? [gameText(x.place_label), who, state] : [state, gameText(x.place_label), who]).filter(Boolean).join(' · '))}</small>${bar}</span>`);
 }
-function petAgendaHtml(p) {
+// -- a central dos eventos (Lugares → Eventos, 29/12/2026, o pedido do dono): os últimos sete dias com o resultado, o que está
+//    acontecendo e os próximos sete dias. Cada linha abre ali mesmo: no que passou, o placar, a sua parte e o prêmio; no que
+//    vem ou está rodando, a escala (Reunião, Hora, Ruptura, Noite) e o botão de ir, um por lugar quando são vários. O cartão do
+//    lugar no mapa mostra as mesmas linhas. A aba aberta fica em `PET.evTab` e a linha aberta em `PET.evOpen`
+const petEventId = x => `${x.kind}:${x.place || ''}:${x.starts_at}`;
+const petEventOpen = (id, map, alone) => map ? PET.mapEv?.[id] ?? alone : PET.evOpen === id;
+function petEventItem(p, x, live, map, inner, alone = map === 'alone') {
+  const id = petEventId(x), open = petEventOpen(id, map, alone);
+  return `<li class="petevitem${open ? ' open' : ''}" data-pet-evitem="${esc(id)}"><button type="button" class="petagendarow${live ? ' live' : ''}" data-pet-ev="${esc(id)}"${map ? ' data-pet-evmap' : ''} aria-expanded="${open}">
+    ${inner}<span class="chev" aria-hidden="true">›</span></button>${open ? `<div class="petevbody">${petEventBodyHtml(p, { ...x, on: live }, !!map)}</div>` : ''}</li>`;
+}
+function petEventGroups() {  // o que está rodando e o que vem, com a Ruptura no meio
   const A = S.agenda;
-  if (!A || A.error) return `<section class="panel tradegroup petpane"><div class="blockhead"><h3>${gameText('Eventos')}</h3></div><p class="kvnote">${A?.error ? esc(A.error) : ui('loading')}</p></section>`;
-  const guide = ui('agenda.help');
-  const exp = [...A.now, ...A.next].some(x => x.experimental) ? `<p class="kvnote petagendanote"><span class="betatag">Experimental</span> ${esc(gameText(A.experimental_text))}</p>` : '';
-  const rupture = A.rupture || petRupture(p), nextRupture = rupture.announced || rupture.upcoming;
-  const upcoming = A.next.filter(x => x.kind !== 'ruptura');
-  if (nextRupture) upcoming.push({ ...nextRupture, kind: 'ruptura' });
-  upcoming.sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
+  if (!A || A.error || !A.now) return { now: [], next: [] };
+  const R = A.rupture || {}, soon = R.announced || R.upcoming;
+  const now = [...A.now.filter(x => x.kind !== 'ruptura'), ...(R.active ? [{ ...R.active, kind: 'ruptura' }] : [])];
+  const next = [...A.next.filter(x => x.kind !== 'ruptura'), ...(soon && !R.active ? [{ ...soon, kind: 'ruptura' }] : [])]
+    .filter(x => Date.parse(x.starts_at) > Date.now()).sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
+  return { now, next };
+}
+function petByDay(items, at) {  // as linhas sob o nome do dia
   const days = [];
-  for (const x of upcoming) {
-    const d = petAgendaDay(x.starts_at);
+  for (const x of items) {
+    const d = petAgendaDay(x[at]);
     if (days.at(-1)?.d !== d) days.push({ d, items: [] });
     days.at(-1).items.push(x);
   }
-  return petXmasHtml(S.pet?.natal, p) + petQueenResultCard() + petRuptureAgendaHtml(rupture) + petHoraHtml(A.hora) + `<section class="panel tradegroup petpane"><div class="blockhead"><h3>${ui('agenda.live')}</h3>${infoBtn(guide, ui('agenda.about'))}</div>
-    ${A.now.some(x => x.kind !== 'ruptura') ? `<ul class="petagenda">${A.now.filter(x => x.kind !== 'ruptura').map(x => petAgendaRow(x, true)).join('')}</ul>` : `<p class="kvnote">${ui('agenda.none')}</p>`}
-    ${exp}</section>
-    <section class="panel tradegroup petpane"><div class="blockhead"><h3>${ui('agenda.upcoming')}</h3></div>
-    ${days.map(g => `<h4 class="petagendaday">${esc(g.d)}</h4><ul class="petagenda">${g.items.map(x => petAgendaRow(x, false)).join('')}</ul>`).join('')}</section>`;
+  return days;
 }
-// -- os eventos e os berrantes por cima da cena (29/12/2026, o pedido do dono): no alto, um ícone para cada evento rodando e
-//    para o que ainda vem hoje e amanhã; embaixo, junto das habilidades, o botão das trombetas e dos berrantes. O toque abre
-//    um pop-up (`#pet-pop`): no celular é uma folha que sobe de baixo; no computador, um cartão ao lado do ícone. Nada de
-//    regra nova: o pop-up reaproveita os controles da agenda, da Reunião, da Hora, da Ruptura e da Noite
-const petEventId = x => `${x.kind}:${x.place || ''}:${x.starts_at}`;
-function petEventList() {
+async function loadPast() {
+  const request = PET.pastRequest = api('/api/pet/eventos/passados');
+  try {
+    const past = await request;
+    if (PET.pastRequest !== request) return;
+    S.past = past;
+  } catch (e) {
+    if (PET.pastRequest !== request || S.past?.items) return;
+    S.past = { error: e.message };
+  }
+  renderPet();
+}
+const petPastName = x => x.kind === 'rainha' ? gameText('Rainha das Doze') : x.kind === 'covil' ? `${gameText(x.bosses[0].label)} · ${ui('map.tier', { n: x.roman })}`
+  : x.kind === 'evento' || x.kind === 'trombeta' ? gameText(x.bosses[0].label) : x.kind === 'ruptura' ? ui('agenda.rift') : gameText(x.kind_label);
+function petPastOutcome(x) {  // como acabou, em poucas palavras
+  if (x.kind === 'hora') return ui('past.hora', { n: nint(x.down), total: nint(x.bosses.length) });
+  if (x.kind === 'ruptura') return ui(x.won ? 'past.won' : 'past.partial');
+  if (x.kind === 'arena') { const me = x.night.players.find(q => q.me); return me ? ui('past.rank', { n: nint(me.rank), of: nint(x.night.players.length) }) : ''; }
+  if (x.kind === 'trios') return '';
+  if (x.fell) return ui('past.fell');
+  const up = x.bosses.filter(b => !b.down);
+  return up.length === 1 ? ui('past.left', { n: nint(up[0].hp_pct) }) : ui('past.leftMany', { n: nint(up.length) });
+}
+function petPastRewardHtml(r) {  // o que o seu baú teve (o mesmo do baú aberto no lugar)
+  const row = r.row.length ? `<div class="petlairloot petlootrowicons">${r.row.map(q => `<span>${q.food ? petFoodImg(q.food, 24, 'petlootfood') : petStuffImg(q.icon)}<b class="num">${q.plus ? '+' : ''}${nint(q.n)}</b><small>${esc(gameText(q.label).toLowerCase())}</small></span>`).join('')}</div>` : '';
+  const gear = r.gear.length ? `<ul class="petchestgrid" aria-label="${ui('past.gear')}">${r.gear.map(g => {
+    const title = [g.name, g.rarity_label, g.kind_label].filter(Boolean).join(' · ');
+    return `<li class="${petRar(g.rarity)}"><span class="petchesttile" title="${esc(title)}">${petGearImg(g)}<small class="num">${g.level ? nint(g.level) : esc(g.kind_label)}</small></span></li>`;
+  }).join('')}</ul>` : '';
+  const notes = [...r.relics.map(x => ui('past.relic', { name: x })), ...r.looks.map(x => ui('past.look', { name: x })), ...(r.egg ? [r.egg] : [])]
+    .map(t => `<p class="kvnote">${esc(t)}</p>`).join('');
+  const wait = r.opened ? '' : `<div class="actions"><button type="button" class="btn small" data-pet-loot="${esc(r.place)}">${ui('past.openChest')}</button></div>`;
+  return `<h4 class="petevh">${ui('past.prize')}</h4>${row}${gear}${notes}${wait}`;
+}
+function petPastBoardHtml(x) {  // o placar: quem mais bateu e você
+  const rows = x.players.map(q => `<li class="${q.me ? 'me' : ''}"><span class="num">${nint(q.rank)}º</span><span class="petoptname"><b>${esc(q.pet || (q.me ? ui('past.you') : ui('past.hidden')))}</b>${q.owner ? `<small>${esc(petOwner(q.owner))}</small>` : ''}</span>
+    <span class="petevshare"><b class="num">${petShare(q.share)}</b>${q.combos ? `<small class="num">${esc(plural(q.combos, 'combo', 'combos'))}</small>` : ''}</span></li>`).join('');
+  return `<h4 class="petevh">${ui('past.board')} <small>${esc(plural(x.fighters, 'conta', 'contas'))}</small></h4><ol class="petevboard">${rows}</ol>`;
+}
+function petPastBodyHtml(p, x) {
+  if (x.kind === 'ruptura') {
+    const last = S.agenda?.rupture?.last;
+    return last?.finished_at ? `<p class="kvnote">${esc(petRuptureOutcome(last))}</p><div class="actions"><button type="button" class="btn ghost" data-pet-rupture-result aria-haspopup="dialog">${ui('past.see')}</button></div>` : '';
+  }
+  if (x.kind === 'trios') return `<div class="actions"><button type="button" class="btn ghost" data-pet-trios>${ui('pop.trios')}</button></div>`;
+  if (x.kind === 'arena') {
+    const rows = x.night.players.map(q => `<li class="${q.me ? 'me' : ''}"><span class="num">${nint(q.rank)}º</span><span class="petoptname"><b>${esc(petNightPet(q))}</b><small>${esc(petNightAcct(q))}</small></span><span class="petevshare"><b class="num">${nint(q.pontos)} pts</b></span></li>`).join('');
+    return `<ol class="petevboard">${rows}</ol><div class="actions"><button type="button" class="btn ghost" data-pet-past-night="${esc(x.id)}" aria-haspopup="dialog">${ui('past.see')}</button></div>`;
+  }
+  const bosses = x.bosses.length > 1 ? `<ul class="petevbosses">${x.bosses.map(b => `<li><span>${esc(gameText(b.label))}${x.kind === 'hora' ? ` <small>${esc(gameText(b.place_label))}</small>` : ''}</span><b class="num">${b.down ? ui('map.down') : `${nint(b.hp_pct)}%`}</b></li>`).join('')}</ul>` : '';
+  const me = x.mine ? `<p class="kvnote"><b>${esc(ui('past.mine', { rank: nint(x.mine.rank), of: nint(x.fighters), share: petShare(x.mine.share) }))}</b></p>` : `<p class="kvnote">${ui('past.absent')}</p>`;
+  const queen = x.kind === 'rainha' && S.pet?.pet?.queen_result && x === S.past.items.find(q => q.kind === 'rainha')
+    ? `<div class="actions"><button type="button" class="btn ghost" data-pet-queen-result aria-haspopup="dialog">${ui('past.queen')}</button></div>` : '';
+  return bosses + me + (x.reward ? petPastRewardHtml(x.reward) : x.mine ? `<p class="kvnote">${ui('past.noPrize')}</p>` : '') + (x.players.length ? petPastBoardHtml(x) : '') + queen;
+}
+function petPastRow(p, x) {
+  const open = PET.evOpen === x.id, outcome = petPastOutcome(x);
+  const tags = (x.mine || (x.kind === 'arena' && x.night.players.some(q => q.me)) ? `<span class="betatag">${ui('past.joined')}</span>` : '')
+    + (x.reward && !x.reward.opened ? `<span class="betatag petqueentag">${ui('past.chest')}</span>` : '') + (x.experimental ? '<span class="betatag">Experimental</span>' : '');
+  return `<li class="petevitem${open ? ' open' : ''}" data-pet-evitem="${esc(x.id)}"><button type="button" class="petagendarow" data-pet-ev="${esc(x.id)}" aria-expanded="${open}">
+    ${petIcon(PET_AGENDA_ICON[x.kind] || (x.kind === 'ruptura' ? 'frag' : 'coroa'))}<span class="petoptname"><b>${esc(petPastName(x))} ${tags}</b><small>${esc([petHour(x.ends_at), gameText(x.place_label), outcome].filter(Boolean).join(' · '))}</small></span>
+    <span class="chev" aria-hidden="true">›</span></button>${open ? `<div class="petevbody">${petPastBodyHtml(p, x)}</div>` : ''}</li>`;
+}
+function petAgendaHtml(p) {
   const A = S.agenda;
-  if (!A || A.error || !A.now) return [];
-  const R = A.rupture || {}, soon = R.announced || R.upcoming;
-  const now = [...A.now.filter(x => x.kind !== 'ruptura'), ...(R.active ? [{ ...R.active, kind: 'ruptura' }] : [])];
-  // o Natal é um item por dia: só o de agora ganha ícone
-  const next = [...A.next.filter(x => x.kind !== 'ruptura' && x.kind !== 'natal'), ...(soon && !R.active ? [{ ...soon, kind: 'ruptura' }] : [])]
-    .filter(x => Date.parse(x.starts_at) > Date.now() && petDayGap(x.starts_at) <= 1)
-    .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
-  return [...now.map(x => ({ ...x, on: true })), ...next];
+  const head = `<div class="blockhead"><h3>${gameText('Eventos')}</h3>${infoBtn(ui('agenda.help'), ui('agenda.about'))}</div>`;
+  if (!A || A.error) return `<section class="panel tradegroup petpane">${head}<p class="kvnote">${A?.error ? esc(A.error) : ui('loading')}</p></section>`;
+  const { now, next } = petEventGroups();
+  const tab = PET.evTab || (now.length ? 'now' : 'next');
+  const tabs = `<div class="petfilter petevtabs" role="group" aria-label="${gameText('Eventos')}">${[['past', ui('past.tab')], ['now', `${ui('agenda.now')}${now.length ? ` (${nint(now.length)})` : ''}`], ['next', ui('agenda.nextTab')]]
+    .map(([k, l]) => `<button type="button" data-pet-evtab="${k}" aria-pressed="${tab === k}">${esc(l)}</button>`).join('')}</div>`;
+  const exp = [...now, ...next].some(x => x.experimental) && tab !== 'past' ? `<p class="kvnote petagendanote"><span class="betatag">Experimental</span> ${esc(gameText(A.experimental_text))}</p>` : '';
+  const list = (items, at, row) => petByDay(items, at).map(g => `<h4 class="petagendaday">${esc(g.d)}</h4><ul class="petagenda">${g.items.map(row).join('')}</ul>`).join('');
+  let body;
+  if (tab === 'past') {
+    if (!RO() && Date.now() - (PET.pastAt || 0) > 60e3) { PET.pastAt = Date.now(); loadPast(); }
+    const P = S.past;
+    body = !P ? `<p class="kvnote">${ui('loading')}</p>` : P.error ? `<p class="kvnote">${esc(P.error)}</p>`
+      : P.items.length ? list(P.items, 'ends_at', x => petPastRow(p, x)) : `<p class="kvnote">${ui('past.none')}</p>`;
+  } else if (tab === 'now') body = now.length ? `<ul class="petagenda">${now.map(x => petAgendaRow(p, x, true)).join('')}</ul>` : `<p class="kvnote">${ui('agenda.none')}</p>`;
+  else body = next.length ? list(next, 'starts_at', x => petAgendaRow(p, x, false)) : `<p class="kvnote">${ui('agenda.none')}</p>`;
+  return petXmasHtml(S.pet?.natal, p) + `<section class="panel tradegroup petpane petevcentral">${head}${tabs}${body}${exp}</section>`;
+}
+function petMapEventsHtml(p, key, x) {  // no cartão do lugar: o que está rodando ou se prepara ali (até um dia antes), com a mesma gestão
+  if (!p || RO()) return '';
+  const { now, next } = petEventGroups(), H = S.agenda?.hora;
+  const here = e => e.kind === 'hora' ? (H?.places || []).some(q => q.place === key) : e.place === key;
+  const covered = (e, live) => e.kind === 'natal' || e.kind === 'ruptura' || (e.kind === 'reuniao' && x.reunion) || (e.kind === 'arena' && p.arena_board)
+    || (live && e.kind === 'evento' && p.event?.place === key);  // o que o cartão já mostra acima ou no encontro
+  const found = [...now.filter(e => here(e) && !covered(e, true)).map(e => [e, true]),
+    ...next.filter(e => here(e) && !covered(e, false) && Date.parse(e.starts_at) - Date.now() < 864e5).map(e => [e, false])];
+  if (!found.length) return '';
+  return `<div class="petmapevents"><h4 class="petevh">${ui('agenda.here')}</h4><ul class="petagenda">${found.map(([e, live]) => petAgendaRow(p, e, live, found.length === 1 ? 'alone' : true)).join('')}</ul></div>`;
+}
+// -- o evento e os berrantes por cima da cena (29/12/2026, o pedido do dono): no alto, uma linha fina com um evento só (o que
+//    está rodando ou, sem nenhum, o próximo) e quanto falta; o toque abre Lugares → Eventos nele. Embaixo, junto das
+//    habilidades, o botão das trombetas e dos berrantes abre um pop-up (`#pet-pop`): no celular, uma folha que sobe de baixo;
+//    no computador, um cartão ao lado do botão. Nada de regra nova: os controles são os que já existem
+function petEventNext() {  // o da cena: o que está rodando (o que acaba antes; o chamado dos outros por último) ou o próximo
+  const { now, next } = petEventGroups();
+  const soon = now.filter(x => x.kind !== 'natal').sort((a, b) => Number(a.kind === 'covil') - Number(b.kind === 'covil') || Date.parse(a.ends_at) - Date.parse(b.ends_at));
+  if (soon.length) return { ...soon[0], on: true };
+  const later = next.find(x => x.kind !== 'natal');
+  return later ? { ...later, on: false } : null;
+}
+function petEvShort(iso) {  // só as horas; com menos de uma, só os minutos
+  const min = Math.max(1, Math.ceil((Date.parse(iso) - Date.now()) / 60e3));
+  return min < 60 ? `${min}min` : `${Math.floor(min / 60)}h`;
 }
 const petEventName = x => x.kind === 'ruptura' ? ui('agenda.rift') : x.kind === 'rainha' ? gameText('Rainha das Doze')
   : ['evento', 'trombeta', 'covil'].includes(x.kind) ? gameText(x.bosses?.[0]?.label) : gameText(x.kind_label);
@@ -11620,21 +11687,26 @@ function petEventFig(p, x) {  // o desenho dele no mapa, em miniatura
 }
 function petEventRailHtml(d) {
   if (!d?.mine || !d.pet || RO()) return '';
-  const list = petEventList();
-  if (!list.length) return '';
-  return `<div class="petevrail" role="group" aria-label="${gameText('Eventos')}">${list.map(x => {
-    // quanto falta: para acabar, no que está rodando (âmbar); para começar, no que vem
-    const time = x.on ? petReuDelay(x.ends_at) : ui('pop.in', { time: petReuDelay(x.starts_at) });
-    const say = [petEventName(x), x.on ? ui('pop.running') : `${petAgendaDay(x.starts_at)}, ${petHour(x.starts_at)}`, time].join(', ');
-    return `<button type="button" class="petev${x.on ? ' on' : ''}" data-pet-pop="ev:${esc(petEventId(x))}" aria-haspopup="dialog" aria-label="${esc(say)}"><span class="petevfig" aria-hidden="true">${petEventFig(d.pet, x)}</span><span class="num">${esc(time)}</span></button>`;
-  }).join('')}</div>`;
+  const x = petEventNext();
+  if (!x) return '';
+  const time = petEvShort(x.on ? x.ends_at : x.starts_at);  // quanto falta: para acabar, no que roda (âmbar); para começar, no que vem
+  const say = [petEventName(x), x.on ? ui('pop.running') : `${petAgendaDay(x.starts_at)}, ${petHour(x.starts_at)}`, time].join(', ');
+  return `<div class="petevrail" role="group" aria-label="${gameText('Eventos')}"><button type="button" class="petev${x.on ? ' on' : ''}" data-pet-ev-go="${esc(petEventId(x))}" data-pet-ev-tab="${x.on ? 'now' : 'next'}" aria-label="${esc(say)}"><span class="petevfig" aria-hidden="true">${petEventFig(d.pet, x)}</span><span class="num">${esc(time)}</span></button></div>`;
+}
+function petEventsShow(tab, id) {  // abre Lugares → Eventos na linha pedida
+  Object.assign(PET, { evTab: tab, evOpen: id || null });
+  petPopClose();
+  petGo('lugares', 'eventos');
+  renderPet();
+  loadAgenda();
+  (document.querySelector(`.petevcentral [data-pet-evitem="${CSS.escape(id || '')}"]`) || petCol('lugares'))?.scrollIntoView({ block: 'start', behavior: calmMotion() ? 'auto' : 'smooth' });
 }
 function petHornButtonHtml(d) {  // o botão das trombetas e dos berrantes: só para quem guarda algum
   const p = d?.pet;
   if (!d?.mine || !p || RO() || petTripOn(d)) return '';
   const all = [...(p.horns || []), ...(p.call_horns || [])], n = all.reduce((sum, h) => sum + h.n, 0);
   if (!n) return '';
-  return `<button type="button" class="petsk pethornbtn" data-pet-pop="horns" aria-haspopup="dialog" aria-label="${esc(`${ui('pop.horns')}: ${nint(n)}`)}"><span class="petskart">${petItemImg(all[0].key, 'petgearimg', 48)}</span><span class="pethornn num" aria-hidden="true">${nint(n)}</span></button>`;
+  return `<button type="button" class="petsk pethornfab" data-pet-pop="horns" aria-haspopup="dialog" aria-label="${esc(`${ui('pop.horns')}: ${nint(n)}`)}"><span class="petskart">${petItemImg(all[0].key, 'petgearimg', 48)}</span><span class="pethornn num" aria-hidden="true">${nint(n)}</span></button>`;
 }
 function petHornsPopHtml(p) {
   const here = p.places.find(x => x.here), R = p.reunion;
@@ -11655,13 +11727,20 @@ function petHornsPopHtml(p) {
   });
   return [...trumpets, ...calls].join('') || `<p class="kvnote">${ui('pop.noHorns')}</p>`;
 }
-function petEventGoHtml(p, x, main = true) {  // ir até o lugar do evento, ou ver a luta de quem já está lá
+function petEventGoHtml(p, x, main = true, map = false) {  // ir até o lugar do evento, ou ver a luta de quem já está lá
   const place = x.place, pl = p.places.find(q => q.key === place);
   if (!pl) return '';
-  if (pl.here && !p.trip) return `<div class="actions"><button type="button" class="btn ghost" data-pet-pop-see>${ui(x.on ? 'pop.see' : 'pop.there', { name: p.name })}</button></div>`;
+  if (pl.here && !p.trip) return `<div class="actions"><button type="button" class="btn ghost" data-pet-ev-see>${ui(x.on ? 'pop.see' : 'pop.there', { name: p.name })}</button></div>`;
   const why = p.trip ? ui('map.onTrip', { name: p.name }) : p.asleep ? ui('map.asleep', { name: p.name }) : pl.locked ? ui('map.unlock', { n: nint(pl.min) }) : '';
-  return `${why ? `<p class="kvnote">${esc(why)}</p>` : ''}<div class="actions"><button type="button" class="btn ghost" data-pet-event-map="${esc(place)}">${ui('pop.map')}</button>
+  return `${why ? `<p class="kvnote">${esc(why)}</p>` : ''}<div class="actions">${map ? '' : `<button type="button" class="btn ghost" data-pet-event-map="${esc(place)}">${ui('pop.map')}</button>`}
     <button type="button" class="btn${main ? '' : ' ghost'}" data-pet-act="ir" data-arg="${esc(place)}"${why ? ' disabled' : ''}>${ui('pop.go')}</button></div>`;
+}
+function petEventPlacesHtml(p, list) {  // o evento em vários lugares: um "Ir" para cada um
+  return `<ul class="petevplaces">${list.map(x => {
+    const pl = p.places.find(q => q.key === x.place), here = pl?.here && !p.trip, why = !pl || pl.locked || p.trip || p.asleep || x.done;
+    return `<li><span class="petoptname"><b>${esc(x.label)}</b>${x.note ? `<small>${esc(x.note)}</small>` : ''}</span>
+      ${here ? `<span class="kindchip">${ui('map.here')}</span>` : `<button type="button" class="btn ghost small" data-pet-act="ir" data-arg="${esc(x.place)}" data-write${why ? ' disabled' : ''}>${ui('pop.goShort')}</button>`}</li>`;
+  }).join('')}</ul>`;
 }
 function petNightPickHtml(p) {  // a escala da Noite no pop-up: quem vai e um botão para cada um que pode ir
   const N = p.arena_board?.night, L = N?.lineup;
@@ -11672,9 +11751,10 @@ function petNightPickHtml(p) {  // a escala da Noite no pop-up: quem vai e um bo
     : `<button type="button" class="btn small" data-pet-act="escalar" data-arg="${c.pet}" data-write${c.can ? '' : ' disabled'}>${ui('pop.pick')}</button>`}</li>`).join('');
   return `<ul class="petpoplist">${rows}</ul>`;
 }
-function petEventPopHtml(p, x) {
+function petEventBodyHtml(p, x, map = false) {
   const bosses = x.bosses || [], A = S.agenda;
-  const life = x.on ? bosses.map(b => `<div class="petpopboss"><span>${esc(gameText(b.label))}</span><b class="num">${b.down ? ui('map.down') : `${nint(b.hp_pct)}%`}</b>${b.down ? '' : `<span class="petstatbar" aria-hidden="true"><i style="width:${b.hp_pct}%"></i></span>`}</div>`).join('') : '';
+  const life = x.on && x.kind !== 'hora' ? bosses.map(b => `<div class="petpopboss"><span>${esc(gameText(b.label))}</span><b class="num">${b.down ? ui('map.down') : `${nint(b.hp_pct)}%`}</b>${b.down ? '' : `<span class="petstatbar" aria-hidden="true"><i style="width:${b.hp_pct}%"></i></span>`}</div>`).join('') : '';
+  const toMap = map || !x.place ? '' : `<div class="actions"><button type="button" class="btn ghost" data-pet-event-map="${esc(x.place)}">${ui('pop.map')}</button></div>`;
   let prep = '', go = '';
   if (x.kind === 'reuniao') {
     const R = p.reunion;
@@ -11682,19 +11762,24 @@ function petEventPopHtml(p, x) {
       ? petReunionOfferHtml(R) + petReunionLineupHtml(R) + petReunionFocusHtml(R)
         + (R.now && !R.done ? `<div class="petencounteracts"><button type="button" class="btn ghost small" data-call-open>${petItemImg('berrante', 'pethornimg')}${ui('reunion.friends')}</button>${petRanchCallBtn()}</div>` : '')
       : `<p class="kvnote">${ui('pop.reunionLater')}</p>`;
-    go = petEventGoHtml(p, x, false);  // o principal aqui é a preparação
-  } else if (x.kind === 'hora') prep = petHoraHtml(A.hora);
-  else if (x.kind === 'ruptura') {
+    go = petEventGoHtml(p, x, false, map);  // o principal aqui é a preparação
+  } else if (x.kind === 'hora') {
+    prep = petHoraHtml(A.hora);
+    if (x.on) go = petEventPlacesHtml(p, (A.hora?.bosses || []).map(b => ({ place: b.place, label: gameText(b.label), note: `${gameText(p.places.find(q => q.key === b.place)?.label || '')} · ${b.down ? ui('map.down') : `${nint(b.hp_pct)}%`}`, done: b.down })));
+  } else if (x.kind === 'ruptura') {
     const E = A.rupture?.active || A.rupture?.announced;
-    prep = E ? petRuptureLineupHtml(E) : `<p class="kvnote">${esc(ui('pop.ruptureLater', { when: petRuptureDate(x.preview_at) }))}</p>`;
-    go = `<div class="actions"><button type="button" class="btn ghost" data-pet-pop-events>${ui('pop.events')}</button></div>`;
-  } else if (x.kind === 'arena' || x.kind === 'trios') {
-    prep = x.kind === 'arena' ? petNightPickHtml(p) : `<div class="actions"><button type="button" class="btn" data-pet-trios>${ui('pop.trios')}</button></div>`;
-    go = `<div class="actions"><button type="button" class="btn ghost" data-pet-event-map="${esc(x.place)}">${ui('pop.map')}</button></div>`;
-  } else if (x.kind === 'natal') go = `<div class="actions"><button type="button" class="btn ghost" data-pet-pop-events>${ui('pop.events')}</button></div>`;
-  else {
+    if (!E) prep = `<p class="kvnote">${esc(ui('pop.ruptureLater', { when: petRuptureDate(x.preview_at) }))}</p>`;
+    else {
+      const live = !!A.rupture.active;
+      prep = `<p class="kvnote">${live ? `Corrupção global <b>${nint(E.corruption)}</b> · ${nint(E.waves)}/${nint(E.waves_total)} levas · Restam` : 'Começa em'} ${petRuptureTimer(live ? E.ends_at : E.starts_at)}</p>` + petRuptureLineupHtml(E);
+      go = petEventPlacesHtml(p, (E.fronts || []).map(f => ({ place: f.place, label: `${f.label}${E.last_front === f.place ? ' · Última frente' : ''}`,
+        note: live ? `${petRuptureValue(f)} · ${nint(f.wins)}/${nint(f.total)} levas` : `${f.reaction_label || f.reaction} · recebe pulso de ${petRuptureRoom(E, f.source)}`, done: f.purified })));
+    }
+  } else if (x.kind === 'arena') { prep = petNightPickHtml(p); go = toMap; }
+  else if (x.kind === 'trios') { prep = `<div class="actions"><button type="button" class="btn" data-pet-trios>${ui('pop.trios')}</button></div>`; go = toMap; }
+  else if (x.kind !== 'natal') {
     prep = x.on ? '' : `<p class="kvnote">${esc(ui('pop.noPrep', { name: p.name }))}</p>`;
-    go = petEventGoHtml(p, x);
+    go = petEventGoHtml(p, x, true, map);
   }
   return life + prep + go;
 }
@@ -11702,14 +11787,11 @@ function petPopDraw() {
   const dlg = $('#pet-pop');
   if (!dlg?.open) return;
   const p = S.pet?.mine && !RO() ? S.pet.pet : null;
-  const x = p && PET.popup !== 'horns' ? petEventList().find(e => `ev:${petEventId(e)}` === PET.popup) : null;
-  if (!p || (PET.popup !== 'horns' && !x)) { petPopClose(); return; }  // o evento acabou, ou o bichinho saiu
-  const sub = x ? [x.place_label && gameText(x.place_label), x.on ? ui('agenda.until', { time: petHour(x.ends_at) })
-    : `${petAgendaDay(x.starts_at)}, ${petHour(x.starts_at)}–${petHour(x.ends_at)}`].filter(Boolean).join(' · ') : ui('pop.hornsSub');
-  patch(dlg.querySelector('.petpophead'), `<h2 id="pet-pop-title">${esc(x ? petEventName(x) : ui('pop.horns'))}</h2><p class="sub">${esc(sub)}</p>`);
+  if (!p) { petPopClose(); return; }
+  patch(dlg.querySelector('.petpophead'), `<h2 id="pet-pop-title">${esc(ui('pop.horns'))}</h2><p class="sub">${esc(ui('pop.hornsSub'))}</p>`);
   const say = PET.say && PET.sayAt >= PET.popAt ? PET.say : '';  // o que ele respondeu ao que se fez aqui: a cena está coberta
   patch(dlg.querySelector('.petpopsay'), esc(say));
-  patch(dlg.querySelector('.petpopbody'), x ? petEventPopHtml(p, x) : petHornsPopHtml(p));
+  patch(dlg.querySelector('.petpopbody'), petHornsPopHtml(p));
 }
 function petPopPlace(anchor) {  // no computador, o pop-up fica ao lado do ícone tocado, sem escurecer a cena
   const dlg = $('#pet-pop'), wide = matchMedia('(min-width: 960px)').matches;
@@ -11720,13 +11802,12 @@ function petPopPlace(anchor) {  // no computador, o pop-up fica ao lado do ícon
   dlg.style.left = `${Math.max(8, Math.min(at.right + 12, innerWidth - box.width - 8))}px`;
   dlg.style.top = `${Math.max(8, Math.min(at.top, innerHeight - box.height - 8))}px`;
 }
-function petPopOpen(key, anchor) {
+function petPopOpen(anchor) {
   const dlg = $('#pet-pop');
-  PET.popup = key; PET.popAt = Date.now() + 1;
+  PET.popAt = Date.now() + 1;
   if (!dlg.open) dlg.showModal();
   petPopDraw();
   petPopPlace(anchor);
-  if (key !== 'horns') loadAgenda(true);  // a vida dos chefões de agora
 }
 function petPopClose() { $('#pet-pop')?.close(); }
 
@@ -12205,8 +12286,6 @@ function petPlacesHtml(p, part = 'mapa') {  // os lugares: o evento e o mapa com
   return `<section class="panel tradegroup petpane"><div class="blockhead"><h3>${ui('map.title')}</h3>${infoBtn(guide, ui('map.help'))}<span class="kindchip">${esc(gameText(p.trip ? p.trip.label : here?.short || here?.label || ''))}</span></div>
     <div class="petfilter petmapview" role="group" aria-label="${ui('map.choose')}"><button type="button" data-pet-mapview="vale" aria-pressed="${view === 'vale'}">${ui('map.valley')}</button>
       <button type="button" data-pet-mapview="fronteira" aria-pressed="${view === 'fronteira'}">${ui('map.front', { n: nint(open), total: nint(total) })}</button></div>
-    ${petXmasMapNotice()}${petRuptureMapNotice(p)}
-    ${event ? `<button type="button" class="petmapalert" data-pet-event-map="${esc(event.place)}">${petIcon('coroa')}<span><b>${esc(gameText(event.label))}</b><small>${esc(gameText(event.place_label))} · ${event.down ? ui('map.down') : `${Math.round(event.hp / event.hp_max * 100)}% · ${ui('map.until')} ${petHour(event.ends_at)}`}</small></span><span class="chev" aria-hidden="true">›</span></button>` : ''}
     <div class="petmapbox"><div class="petmap"><canvas id="pet-map" width="324" height="288" role="img"
       aria-label="${ui('map.locations')}${p.trip || here ? ` · ${esc(ui('map.location', { name: p.name, place: gameText(p.trip?.label || here.label) }))}` : ''}"></canvas>
       <div class="petpins">${petPinsHtml(p)}</div></div></div>
@@ -13001,12 +13080,11 @@ function renderPet() {
       + '<div id="pet-tree"></div><div id="pet-diary-feedback" role="status"></div></div>';
     // Fora das colunas, a conversa mantém o rascunho e não desloca a cena ao abrir.
     box.insertAdjacentHTML('beforeend', '<dialog id="pet-chat-body" class="dlg narrow" aria-labelledby="pet-chat-title"></dialog>');
-    box.insertAdjacentHTML('beforeend', `<dialog id="pet-pop" class="dlg narrow petpop" aria-labelledby="pet-pop-title">
+    box.insertAdjacentHTML('beforeend', `<dialog id="pet-pop" class="dlg narrow pethornpop" aria-labelledby="pet-pop-title">
       <button type="button" class="iconbtn close" data-pet-pop-close data-i18n-aria-label="close" aria-label="${ui('close')}">✕</button>
       <div class="petpophead"></div><div class="petpopscroll"><p class="petpopsay" role="status"></p><div class="petpopbody"></div></div></dialog>`);
     const pop = $('#pet-pop');
     pop.addEventListener('click', ev => { if (ev.target === pop) pop.close(); });
-    pop.addEventListener('close', () => { PET.popup = null; });
     const chat = $('#pet-chat-body');
     chat.onclick = ev => { if (ev.target === chat || ev.target.closest('[data-chat-close]')) chat.close(); };
     chat.onclose = petChatRender;
@@ -16120,13 +16198,6 @@ function petQueenAuto() {  // abre sozinho uma vez, para quem lutou, quando o pr
   PET.queenAsk = true;
   petQueenReport().finally(() => { PET.queenAsk = false; });
 }
-function petQueenResultCard() {  // a porta do desfecho em Eventos, por uma semana
-  const r = S.pet?.pet?.queen_result;
-  if (!r) return '';
-  return `<section class="panel tradegroup petpane"><div class="blockhead"><h3>Rainha das Doze</h3></div>
-    <button type="button" class="petagendarow" data-pet-queen-result aria-haspopup="dialog">${petIcon('coroa')}<span class="petoptname"><b>Ver o desfecho</b>
-      <small>${esc(`${r.fell ? 'Ela caiu' : 'Ela foi embora de pé'} · ${r.place_label} · ${petLootWhen(Date.parse(r.ended_at) / 1000)}`)}</small></span><span class="chev" aria-hidden="true">›</span></button></section>`;
-}
 function openSpar(r) {
   const atk = r.mode === 'ataque', name = r.fighters[0].name, R = r.replay, end = R.time, S_ = r.sheet, total = r.total;
   const zero = { ...total, t: 0, ...Object.fromEntries(Object.keys(total).filter(k => typeof total[k] === 'number' && k !== 'vida').map(k => [k, 0])),
@@ -16352,16 +16423,30 @@ async function openFight(id, data = null) {
 $('#home-bichinho').addEventListener('click', async ev => {
   const hit = sel => ev.target.closest(sel);
   const popBtn = hit('[data-pet-pop]');
-  if (popBtn) { petPopOpen(popBtn.dataset.petPop, popBtn); return; }
+  if (popBtn) { petPopOpen(popBtn); return; }
   if (hit('[data-pet-pop-close]')) { petPopClose(); return; }
-  if (hit('[data-pet-pop-see]')) { petPopClose(); $('#pet-top').scrollIntoView({ block: 'start', behavior: calmMotion() ? 'auto' : 'smooth' }); return; }
-  if (hit('[data-pet-pop-events]')) { petPopClose(); petGo('lugares', 'eventos'); renderPet(); loadAgenda(); petCol('lugares').scrollIntoView({ block: 'start' }); return; }
-  if (hit('#pet-pop') && hit('[data-pet-event-map], [data-call-open], [data-pet-trios]')) petPopClose();  // o que vem depois é outra tela
+  if (hit('#pet-pop') && hit('[data-call-open]')) petPopClose();  // o que vem depois é outra tela
+  const evGo = hit('[data-pet-ev-go]');
+  if (evGo) { petEventsShow(evGo.dataset.petEvTab, evGo.dataset.petEvGo); return; }
+  if (hit('[data-pet-ev-see]')) { $('#pet-top').scrollIntoView({ block: 'start', behavior: calmMotion() ? 'auto' : 'smooth' }); return; }
+  const evTab = hit('[data-pet-evtab]');
+  if (evTab) { Object.assign(PET, { evTab: evTab.dataset.petEvtab, evOpen: null }); renderPet(); document.querySelector(`[data-pet-evtab="${PET.evTab}"]`)?.focus({ preventScroll: true }); return; }
+  const evRow = hit('[data-pet-ev]');
+  if (evRow) {  // abre e fecha a linha ali mesmo (na aba e no cartão do lugar)
+    const id = evRow.dataset.petEv, open = evRow.getAttribute('aria-expanded') === 'true';
+    if (evRow.hasAttribute('data-pet-evmap')) (PET.mapEv ||= {})[id] = !open;
+    else PET.evOpen = open ? null : id;
+    renderPet();
+    document.querySelector(`[data-pet-ev="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
+    return;
+  }
+  const pastNight = hit('[data-pet-past-night]');
+  if (pastNight) { const n = S.past?.items.find(x => x.id === pastNight.dataset.petPastNight); if (n) openNightReport(n.night); return; }
   const tab = hit('[data-pettab]'), menu = hit('[data-pet-menu]'), act = hit('[data-pet-act]'), train = hit('[data-pet-train]'), solo = hit('[data-pet-solo]'),
     disc = hit('[data-pet-disc]'), cheer = hit('[data-pet-cheer]'), fight = hit('[data-pet-fight]'), luta = hit('[data-pet-luta]');
   const sub = hit('[data-petsub]');
   if (hit('[data-pet-tree-jump]')) { $('#pet-tree').scrollIntoView({ block: 'start', behavior: calmMotion() ? 'auto' : 'smooth' }); return; }
-  const rupture = hit('[data-pet-rupture-hold]'), ruptureReport = hit('[data-pet-rupture-report]');
+  const rupture = hit('[data-pet-rupture-hold]');
   if (rupture) { petRuptureHold(rupture); return; }
   if (hit('[data-pet-xmas-arm]')) { petXmasGift(); return; }
   if (hit('[data-pet-lineup-edit], [data-pet-lineup-pick], [data-pet-lineup-cancel], [data-pet-lineup-save], [data-pet-lineup-clear]')) {
@@ -16369,23 +16454,6 @@ $('#home-bichinho').addEventListener('click', async ev => {
     return;
   }
   if (hit('[data-pet-rupture-result]')) { openRuptureReport(S.agenda?.rupture?.last || petRupture(S.pet?.pet).last); return; }
-  if (ruptureReport) {
-    const R = petRupture(S.pet?.pet);
-    if (!R.active && !R.announced && R.last) openRuptureReport(R.last);
-    else { petGo('lugares', 'eventos'); renderPet(); loadAgenda(); }
-    return;
-  }
-  if (hit('[data-pet-rupture-details]')) {
-    const preview = $('#pet-rupture-preview');
-    if (preview) {
-      preview.focus({ preventScroll: true });
-      preview.scrollIntoView({ block: 'center' });
-    } else if (S.agenda?.rupture?.upcoming) {
-      const { starts_at, preview_at } = S.agenda.rupture.upcoming;
-      notice('A Grande Ruptura', `Começa em ${petRuptureDate(starts_at)}. As cinco frentes aparecem no mapa em ${petRuptureDate(preview_at)}. Horário de Brasília.`);
-    }
-    return;
-  }
   const horaPlace = hit('[data-pet-hora-place]');
   if (horaPlace) {  // a rota da Hora dos Chefes: põe no fim ou tira (o rascunho, até salvar)
     const k = horaPlace.dataset.petHoraPlace, draft = [...(PET.horaDraft || S.agenda?.hora?.route?.places || [])];

@@ -339,11 +339,6 @@ function petXmasPin() {
   return `<button type="button" class="petpin petxpin${open ? ' open' : ''}" data-pet-xmas-arm style="${petPinAt(PET_XMAS_AT)}"
     aria-label="${esc(open ? ui('holiday.about') : `Presente de Natal, abre ${petRuptureDate(A.opens_at)}`)}">${petXmasTrunkImg('petxpinimg')}<b>${open ? ui('holiday.open') : petXmasTimer(A.opens_at)}</b></button>`;
 }
-function petXmasMapNotice() {
-  const A = petXmasArm();
-  if (!A || A.taken) return '';
-  return `<button type="button" class="petmapalert petxalert" data-pet-xmas-arm>${petXmasTrunkImg('petxalertimg')}<span><b>${ui('holiday.gift')}</b><small>${petXmasArmOpen(A) ? ui('holiday.choose') : `Uma arma à sua escolha · abre em ${petXmasTimer(A.opens_at)}`}</small></span><span class="chev" aria-hidden="true">›</span></button>`;
-}
 
 // o palco: a noite de neve, as luzinhas e o baú, com a abertura (treme, o clarão, as doze saem em leque) e a arma ganha em cima
 const PET_XMAS_OPEN = 2;  // quanto a abertura dura (s)

@@ -6,7 +6,7 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
-from cardline import auth, db, pet, petagenda, petdefense, petlair, petreunion, petsessions
+from cardline import auth, db, pet, petagenda, petchest, petdefense, petlair, petreunion, petsessions
 from cardline.config import Settings
 from cardline.server import create_app
 
@@ -122,3 +122,34 @@ def test_the_challenger_horn_comes_as_its_own_kind_with_who_blew_it(world):
     assert horn["place"] == place and not horn["experimental"] and horn["by"]["pet"] == "Musgo"
     assert not [x for x in v["now"] if x["kind"] == "evento"]  # não aparece duas vezes
     assert json.dumps(v)  # a resposta sai em JSON
+
+
+def test_the_past_week_brings_the_board_my_share_and_my_chest(world):
+    _, con = world
+    now = quiet_time()
+    me = auth.upsert_user(con, "eu@teste.dev", "Eu Souza")
+    other = auth.upsert_user(con, "outro@teste.dev", "Outro Lima")
+    mine_pet = pet.hatch(con, me.id, None, "Musgo", now=now)
+    theirs_pet = pet.hatch(con, other.id, None, "Brasa", now=now)
+    slot = int((now - 2 * 86400) // petdefense.BOSS_EVERY)
+    start, done = now - 2 * 86400, now - 2 * 86400 + 600
+    with con:
+        con.execute("UPDATE users SET public = 0 WHERE id = ?", (other.id,))
+        con.execute("INSERT INTO pet_bosses(slot, place, hp, hp_max, starts_at, ends_at, done, sync_v) VALUES (?, 'pantano', 0, 100, ?, ?, ?, 1)",
+                    (slot, petdefense._iso(start), petdefense._iso(start + 3600), done))
+        con.execute("INSERT INTO pet_boss_hits(slot, user_id, pet_id, dmg, combos) VALUES (?, ?, ?, 30, 2)", (slot, me.id, mine_pet))
+        con.execute("INSERT INTO pet_boss_hits(slot, user_id, pet_id, dmg, combos) VALUES (?, ?, ?, 70, 5)", (slot, other.id, theirs_pet))
+        petchest.boss(con, me.id, "pantano", "chefao", done + 60,
+                      {"boss": petdefense.BOSSES["pantano"]["key"], "coins": 50, "mats": {"pedra": 1}})
+    item = petagenda.past_items(con, now, me)["items"][0]
+    assert item["kind"] == "evento" and item["fell"] and item["fighters"] == 2
+    assert [p["share"] for p in item["players"]] == [0.7, 0.3]
+    assert "owner" not in item["players"][0]  # a conta privada vem sem nome
+    assert item["mine"]["rank"] == 2 and item["players"][1]["pet"] == "Musgo"
+    assert {"icon": "moeda", "n": 50, "label": "moedas"} in item["reward"]["row"] and not item["reward"]["opened"]
+    assert not petagenda.past_items(con, now + 8 * 86400, me)["items"]  # passou de sete dias
+
+
+def test_the_past_route_asks_for_the_login(world):
+    client, _ = world
+    assert client.get("/api/pet/eventos/passados").status_code in (401, 403)
