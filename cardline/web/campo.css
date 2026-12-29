@@ -310,7 +310,7 @@ details.petmore.petresourcefold > summary { width: 100%; }  /* o `max-content` d
 .petshoplist li.prar, .petmenu .petopt.prar, .slist.listrows > li.prar { border-radius: 0; border-bottom: 0; margin: 5px 2px; }
 .prar:not(.petfoodtile, .petgearslot, .petslot) :is(.petgearimg, .petdecorimg, .petmini, .petfood, .pethatchegg, .petlootcrystalimg, .petlootimg) {
   border-radius: 0; box-shadow: var(--step2); background: var(--dither), var(--win); }
-.prar .petskill { box-shadow: 0 0 0 2px var(--ink); }
+.prar .petskill { border-radius: 0; box-shadow: var(--step2); }
 :is(.petshoplist, .petmenu) .prar > .petfood { box-sizing: content-box; padding: 6px; }
 .petlootcrystal, .petqueenrelic { border-radius: 0; }
 .petlootcard .petloot { border-radius: 0; }
@@ -364,11 +364,16 @@ details.petmore.petresourcefold > summary { width: 100%; }  /* o `max-content` d
 .ptal [data-track="tanque"], .ptal .t-tanque { --track: #2b664f; --trackink: light-dark(#2b664f, #8ad2b0); }
 .ptal [data-track="arcano"], .ptal .t-arcano { --track: #59459d; --trackink: light-dark(#59459d, #bda8f5); }
 .ptal [data-track="suporte"], .ptal .t-suporte { --track: #266376; --trackink: light-dark(#266376, #94d3e1); }
-/* a janela: o desenho de 9 em pixel inteiro (27, 36 ou 45), na cor cheia da raridade; de papel enquanto não tem ponto */
-.ptal-win { --w: #6b7280; display: grid; place-items: center; flex: none; width: 42px; height: 42px; margin: 2px; color: #fff; background: var(--dither), var(--w); box-shadow: var(--step2); }
+/* a janela: a pintura inteira, com o fio da raridade por dentro. Sem ponto, ela fica desbotada no papel. O detalhe mostra a mesma em
+   dobro, sempre com cor: é a vitrine do que ele pode aprender */
+.ptal-win { --w: transparent; position: relative; display: grid; place-items: center; flex: none; margin: 2px; background: var(--panel-2); box-shadow: var(--step2); }
+.ptal-win::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 2px var(--w); }
+.ptal-win.t-raro { --w: #6fb0ff; } .ptal-win.t-epico { --w: #c88aff; } .ptal-win.t-unico { --w: #ffc23d; } .ptal-win.t-pedra { --w: #ffe9a0; }
+.ptal-win.off .petmi { filter: saturate(.42); opacity: .55; }
+.ptal-win.off::after { content: none; }
+.ptal-win.empty { width: 48px; height: 48px; background: var(--panel-2); color: var(--muted); }
+.ptal-win.empty.t-unico { background: var(--dither), #b87a0a; color: #fff; }
 .ptal-win .petico { width: 27px; }
-.ptal-win.t-raro { --w: #2f6fc4; } .ptal-win.t-epico { --w: #7d3cc4; } .ptal-win.t-unico { --w: #b87a0a; } .ptal-win.t-pedra { --w: #14343f; color: #ffcf6b; }
-.ptal-win.off { background: var(--panel-2); color: var(--muted); }
 /* os pontos: quantos há para gastar e para onde foram os outros, na cor de cada galho */
 .ptal-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; min-height: 42px; }
 .ptal-head .error { flex-basis: 100%; }
@@ -390,7 +395,6 @@ details.petmore.petresourcefold > summary { width: 100%; }  /* o `max-content` d
 .ptal-col { display: grid; align-content: start; gap: 8px; padding: 0 8px 8px; border: 2px solid var(--ink); border-radius: 8px;
   background: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--trackink) 22%, transparent) 1px, transparent 1.3px) 0 0 / 9px 9px, color-mix(in srgb, var(--trackink) 9%, var(--panel)); }
 .ptal-branch { display: flex; align-items: center; gap: 8px; margin: 0 -8px; min-height: 42px; padding: 0 10px; border: 0; border-radius: 5px 5px 0 0; background: var(--track); color: #fff; cursor: pointer; }
-.ptal-branch .petico { width: 18px; }
 .ptal-branch b { flex: 1; text-align: left; font: 400 23px/1 var(--pixel); }
 .ptal-branch span { font: 400 25px/1 var(--pixel); }
 /* a régua do galho, com cada pedra-chave no ponto em que abre */
@@ -400,7 +404,6 @@ details.petmore.petresourcefold > summary { width: 100%; }  /* o `max-content` d
 .ptal-trunk.none { display: grid; place-items: center; margin-inline: 0; color: var(--muted); }
 .ptal-trunk.none::before { content: none; }
 .ptal-stone { position: absolute; top: 0; width: 46px; margin-left: -23px; padding: 0; border: 0; background: none; color: var(--text); display: grid; justify-items: center; gap: 3px; cursor: pointer; }
-.ptal-stone .ptal-win { width: 40px; height: 40px; }
 .ptal-stone small { font-size: 11px; line-height: 1; }
 .ptal-stone[aria-pressed="true"] .ptal-win { outline: 3px solid var(--fill); outline-offset: 3px; }
 .ptal-col ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
@@ -411,7 +414,7 @@ details.petmore.petresourcefold > summary { width: 100%; }  /* o `max-content` d
 .ptal-node[aria-pressed="true"] { background: var(--panel); border-color: var(--ink); }
 @media (hover: hover) { .ptal-node:hover, .ptal-abilities button:hover { background: color-mix(in srgb, var(--panel) 70%, transparent); } }
 /* o selo no canto: o + (dá para gastar) e a estrela (completo) */
-.ptal-node:is(.can, .full)::after, .ptal-stone.can::after { content: "+"; position: absolute; left: calc(50% + 14px); top: 1px; width: 18px; height: 18px;
+.ptal-node:is(.can, .full)::after, .ptal-stone.can::after { content: "+"; position: absolute; left: calc(50% + 17px); top: 1px; width: 18px; height: 18px;
   font: 400 20px/15px var(--pixel); text-align: center; background: var(--fill); color: var(--fill-ink); box-shadow: 0 0 0 2px var(--ink); }
 .ptal-node.full::after { content: "★"; font: 12px/18px sans-serif; background: #b87a0a; color: #fff; }
 .ptal-stone.can::after { top: -5px; }
@@ -424,8 +427,8 @@ details.petmore.petresourcefold > summary { width: 100%; }  /* o `max-content` d
 .ptal-right { display: grid; grid-template-rows: 1fr auto; gap: 18px; }
 .ptal-detail { display: grid; align-content: start; gap: 12px; padding: 14px; border: 1px solid var(--ink); border-radius: 8px; background: var(--panel); box-shadow: var(--sheet); scroll-margin: 14px 0 110px; }
 .ptal-detailhead { display: flex; align-items: center; gap: 12px; }
-.ptal-detailhead .ptal-win { width: 60px; height: 60px; }
-.ptal-detailhead .petico { width: 45px; }
+.ptal-detailhead .ptal-win { width: 96px; height: 96px; place-items: start; overflow: hidden; }
+.ptal-detailhead .ptal-win .petmi { transform: scale(2); transform-origin: 0 0; filter: none; opacity: 1; }
 .ptal-detailhead h4 { font-size: 28px; }
 .ptal-detailhead small { display: block; margin-top: 4px; color: var(--muted); }
 /* a trilha do talento (23/12/2026, o dono sobre a fila de caixas: "ainda acho que dá pra melhorar"): cada parada pinta o trecho do
@@ -491,17 +494,13 @@ details.petmore.petresourcefold > summary { width: 100%; }  /* o `max-content` d
 .ptal .petuniquehead :is(b, span), .ptal .petunique > .kvnote { color: #fff; }
 .ptal .petuniquehead b { font: 400 23px/1 var(--pixel); }
 .ptal .petuniqueopt { border: 1px solid var(--ink); border-radius: 6px; background: var(--panel); box-shadow: var(--press); }
-.ptal .petuniqueopt .petskill { width: 42px; height: 42px; margin: 2px; border-radius: 0; background: var(--dither), #b87a0a; box-shadow: var(--step2); }
-.ptal .petuniqueopt .petskill .petico { width: 27px; filter: none; }
+.ptal .petuniqueopt .petskill { margin: 2px; border-radius: 0; box-shadow: var(--step2); }
 .pettalentpane [data-choice-state="guardada"] .petskill { filter: grayscale(1); }
 .pettalentreset { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; margin-top: 14px; }
 .pettalentreset small { font-size: 12px; }
 @container ptal (min-width: 1500px) {
   .ptal-map { grid-template-columns: minmax(0, 1fr) 380px; }
   .ptal-node { min-height: 108px; font-size: 14px; }
-  .ptal-node .ptal-win { width: 52px; height: 52px; }
-  .ptal-node .petico { width: 36px; }
-  .ptal-node::after { left: calc(50% + 19px) !important; }
   .ptal-bar i { width: 7px; height: 8px; }
 }
 @container ptal (max-width: 340px) {
@@ -524,11 +523,9 @@ details.petmore.petresourcefold > summary { width: 100%; }  /* o `max-content` d
   .ptal-cols { gap: 0 6px; }
   .ptal-col { display: contents; }
   .ptal-branch { grid-row: 1; display: grid; justify-items: center; align-content: center; gap: 3px; margin: 0; min-height: 76px; padding: 7px 4px; border: 1px solid var(--ink); border-radius: 6px; background: var(--panel); color: var(--text); box-shadow: var(--press); }
-  .ptal-branch .petico { color: var(--trackink); }
   .ptal-branch b { font-size: 18px; }
   .ptal-branch span { font-size: 20px; }
   .ptal-col.cur .ptal-branch { background: var(--track); color: #fff; box-shadow: 0 0 0 1px var(--ink); }
-  .ptal-col.cur .petico { color: inherit; }
   .ptal-col:not(.cur) :is(ul, .ptal-trunk) { display: none; }
   .ptal-col :is(ul, .ptal-trunk) { grid-column: 1 / -1; }
   .ptal-trunk { margin: 14px 24px 4px 4px; }
@@ -690,26 +687,35 @@ header.top > nav.tabs { display: none !important; }
 
 /* ---- a barra de habilidades, embaixo da cena da luta (23/12/2026) ----
    Três encaixes: o poder do elemento, a habilidade dos talentos e a da arma. A cor diz o estado: colorido com o aro âmbar,
-   pronto; escuro com o relógio e os segundos, recarregando; ardósia com o lilás subindo, juntando garra (o lilás é a cor da
-   barra de garra em cima dele); hachurado, vazio. A cena é mídia: iguais nos dois temas. */
+   pronto; escuro com o relógio e os segundos, recarregando; sem cor, com ela voltando de baixo para cima atrás de um fio lilás,
+   juntando garra (o lilás é a cor da barra de garra em cima dele); hachurado, vazio. A cena é mídia: iguais nos dois temas. */
 .petskills { position: absolute; z-index: 2; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 15px; line-height: 1; pointer-events: none; }
 #pet-arenaview .petarenabox { position: relative; }
 .petsk { position: relative; flex: none; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 4px; overflow: visible;
-  background: var(--bg); color: var(--ic); box-shadow: 0 0 0 2px #0c1f27, 0 0 0 4px #fffaf0, 0 0 0 6px #0c1f27, 0 9px 0 #0c1f27; cursor: pointer; pointer-events: auto; }
-.petsk .petico { position: relative; width: 27px; height: 27px; }
+  background: #2f6672; color: #8fa3a8; box-shadow: 0 0 0 2px #0c1f27, 0 0 0 4px #fffaf0, 0 0 0 6px #0c1f27, 0 9px 0 #0c1f27; cursor: pointer; pointer-events: auto; }
+.petskart { position: absolute; inset: 0; display: grid; place-items: center; border-radius: inherit; }
+.petskart .petmi { border-radius: inherit; }
+.petsk .petico { width: 27px; height: 27px; }
+.petskon { display: none; clip-path: inset(calc(100% - var(--fill, 0%)) -5px -5px); }  /* a mesma arte com cor, até onde a garra já encheu */
 .petsk .petgearimg { position: absolute; left: 50%; top: 50%; margin: -24px 0 0 -24px; border-radius: 0; background: none; }  /* a arma enche o encaixe e, no de 38 px, passa dele por igual */
 .petsk > i { position: absolute; inset: 0; border-radius: 4px; pointer-events: none; }
 .petsk > b { position: absolute; inset: 0; display: grid; place-items: center; font: 30px/1 var(--pixel); color: #fff;
   text-shadow: 0 2px 0 #0c1f27, 2px 0 0 #0c1f27, -2px 0 0 #0c1f27, 0 -2px 0 #0c1f27; }
-.petskfill { display: none; top: auto !important; height: var(--fill, 0%); background: #6b4fa8; box-shadow: inset 0 2px 0 #bb9af0; }
+.petskart:has(.petgearimg) { z-index: 1; }  /* a arma passa do encaixe e do fio dele */
+.petsk :is(.petskcd, .petskline, b) { z-index: 2; }
+.petmichip { position: absolute; right: -8px; bottom: -8px; z-index: 1; image-rendering: pixelated; }
+.petsk > .petskline { display: none; inset: auto 0 var(--fill, 0%); height: 2px; border-radius: 0; background: #c8a8ff; }
+.petsk::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }  /* o fio de dentro, por cima da arte */
 .petskcd { background: conic-gradient(transparent calc(360deg - var(--cd, 0deg)), rgb(6 14 20 / .66) 0); }
-.petsk[data-st="pronta"] { box-shadow: inset 0 0 0 2px #ffcf6b, 0 0 0 2px #0c1f27, 0 0 0 4px #ffb23e, 0 0 0 6px #0c1f27, 0 9px 0 #0c1f27; }
-.petsk[data-st="ativa"] { filter: brightness(1.25); box-shadow: inset 0 0 0 3px #fff, 0 0 0 2px #0c1f27, 0 0 0 4px #ffb23e, 0 0 0 6px #0c1f27, 0 9px 0 #0c1f27; }
-.petsk[data-st="recarga"] .petico { opacity: .8; }
-.petsk[data-st="garra"] .petgearimg { filter: grayscale(.7) brightness(.9); }
+.petsk[data-st="pronta"]::after { box-shadow: inset 0 0 0 2px #ffcf6b; }
+.petsk[data-st="ativa"]::after { box-shadow: inset 0 0 0 3px #fff; }
+.petsk[data-st="pronta"] { box-shadow: 0 0 0 2px #0c1f27, 0 0 0 4px #ffb23e, 0 0 0 6px #0c1f27, 0 9px 0 #0c1f27; }
+.petsk[data-st="ativa"] { filter: brightness(1.25); box-shadow: 0 0 0 2px #0c1f27, 0 0 0 4px #ffb23e, 0 0 0 6px #0c1f27, 0 9px 0 #0c1f27; }
 .petsk[data-st="ativa"] :is(.petskcd, b) { display: none; }
-.petsk[data-st="garra"] { background: #2c3444; color: #aab4c6; }
-.petsk[data-st="garra"] .petskfill { display: block; }
+.petsk[data-st="garra"] { background: #2c3444; }
+.petsk[data-st="garra"] .petskart:not(.petskon) { filter: grayscale(1) brightness(.62); }
+.petsk[data-st="garra"] .petskon { display: grid; }
+.petsk[data-st="garra"] > .petskline { display: block; }
 .petsk[data-st="caido"] { filter: grayscale(1) brightness(.6); }
 .petsk[data-st="espera"] { filter: saturate(.35) brightness(.75); }  /* trocada no meio da luta: entra na próxima */
 .petsk[data-st="vazia"] { background: repeating-linear-gradient(45deg, #1b2c34 0 4px, #263a43 4px 8px); color: #6d828a; }
@@ -729,8 +735,7 @@ header.top > nav.tabs { display: none !important; }
 .petskopt > span, .petskelixir > span { display: grid; gap: 2px; min-width: 0; }
 .petsktip :is(.petskopt, .petskelixir) b { font: 650 14px/1.15 var(--body); }
 .petskopt .petgearimg, .petskelixir .petgearimg { border-radius: 0; background: none; }
-.petskic { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 4px; background: #14343f; color: var(--ic); }
-.petskic .petico { width: 27px; height: 27px; }
+.petskopt .petmi { border-radius: 3px; }
 .petskelixir { display: flex; align-items: center; gap: 8px; }
 .petsktip .petsksay { font-weight: 650; font-variant-numeric: tabular-nums; }
 @media (min-width: 561px) {  /* no tablet, o menu redondo fica embaixo da cena: a barra e o balão sobem */

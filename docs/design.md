@@ -954,11 +954,11 @@ aqui fica a história de cada tela.
   próprias da paleta, que passou de 20 para 29 cores (`PET_IDX` vai até 35). A cor da arte da carta de origem entra no
   enfeite, e o enfeite do segundo elemento continua ganhando dela (o segundo elemento é progresso).
 - **Os poderes** (11/11/2026, pedido do dono: "poderes com animações de acordo com seus elementos"): cada elemento tem
-  o seu desenho (`PET_POWER_FX`), em pixels, na luz dos monstrinhos (`PET_EL`): o clarão e as línguas de fogo da
+  o seu desenho (hoje a pintura do `petMagic`, `docs/magias-producao.md`), em pixels, na luz dos monstrinhos (`PET_EL`): o clarão e as línguas de fogo da
   Labareda, a crista da Onda que corre para a toca, os ramos do Cipó brotando do chão, o raio da Corrente (cai do céu ou
   sai do bichinho e salta de um monstrinho para outro), o anel de runas e o olho da Maldição, a rachadura, as pedras e a
   poeira do Tremor, o anel da Estrela. Na defesa, o efeito que fica aparece em cima de cada monstrinho enquanto dura
-  (`PET_STATUS_FX`: as chamas, as gotas, o cipó nos pés, as estrelinhas girando, a marca roxa, a rachadura branca).
+  (`petMagic.mark`: as chamas, as gotas, o cipó nos pés, as estrelinhas girando, a marca roxa, a rachadura branca).
   À toa ele treina o poder na frente dele (`PET_ACTS.poder`); na luta, o golpe especial vira o poder, animado em cima
   do outro, e a frase diz o nome ("soltou o poder Corrente").
 - **O golpe de todo dia e o poder grande** (11/11/2026, o dono achou os poderes "singelos" e pediu o ataque básico
@@ -983,8 +983,8 @@ aqui fica a história de cada tela.
   experiência de cada resposta com a anterior).
 - **Os ícones das escolhas e a escolha única** (16/11/2026, o dono: "gostei desse estilo archer… mas precisa ter de
   tempos em tempos escolhas únicas, que não volta a opção; cada escolha precisa ter ícone ou alguma identidade
-  visual"): cada talento e cada escolha única tem um desenho de 9×9 (`PET_SKILL_ICONS`) num medalhão redondo
-  (`petSkillBadge`, `.petskill`): o desenho em branco sobre a cor da raridade (o comum cinza, o raro azul, o épico roxo,
+  visual"): cada talento e cada escolha única tem um desenho (desde 29/12/2026, um ladrilho pintado, `petMagic.icon`, em 48, 38
+  ou 24 px, nunca no meio) com o fio na cor da raridade (`petSkillBadge`, `.petskill`; o comum cinza, o raro azul, o épico roxo,
   a escolha única dourada com brilho) e o grau no canto da mini Ficha. **A escolha única** fica num cartão dourado
   (`.petunique`) com o título do grupo ("O jeito de lutar") e três botões grandes (`.petuniqueopt`, lado a lado no
   computador e empilhados no celular). A confirmação (`ask`) diz quais opções ficam para trás. Embaixo da barra de nível,

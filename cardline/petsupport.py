@@ -93,6 +93,11 @@ class Member:
     dome: tuple | None = None
 
 
+def reach_of(f):
+    """Até onde vai a ajuda dele, em volta dele."""
+    return 24 + f.get("aid_range", 0) * .12
+
+
 class Support:
     """Estado de uma luta. O motor informa os aliados e aplica os custos aos relógios locais."""
 
@@ -131,7 +136,7 @@ class Support:
         s.mantle.clear()
 
     def reach(self, i):
-        return 24 + self.f[i].get("aid_range", 0) * .12
+        return reach_of(self.f[i])
 
     def rescue_reach(self, i):
         return 34 + 4 * self.f[i].get("aid_step", 0) + self.f[i].get("aid_range", 0) * .12

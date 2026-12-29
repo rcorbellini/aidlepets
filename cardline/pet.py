@@ -6486,11 +6486,13 @@ def oath(con: sqlite3.Connection, user_id: int, key: str, pet_id: int | None = N
 
 def _snaps(fighters: list[dict], stages: list[str], side: list[int]) -> list[dict]:
     """Como cada um estava na luta, para a reprise desenhar (o lado é o do começo: a aliança sorteada)."""
+    zoom = petarena.sand_zoom(fighters)
     return [{"pet": f["row"]["id"], "name": f["row"]["name"], "seed": f["row"]["seed"], "element": f["element"], "user": f["row"]["user_id"],
              "nature": f["row"]["element"], "element2": f["element2"], "stage": stages[i], "form": f["state"]["form"], "style": f["state"]["style"],
              "form2": f["state"]["form2"], "body": f["state"]["body"], "shiny": f["state"]["shiny"], "gear": _art(f["item"]),
              "rarity": f["state"].get("rarity", "comum"), "quirks": f["state"].get("quirks"), "marks": marks(f["state"]),
-             "origin": f["state"].get("origin"), "hp": f["hp_max"], "side": side[i], "reach": round(f["reach"], 1)}
+             "origin": f["state"].get("origin"), "hp": f["hp_max"], "side": side[i], "reach": round(f["reach"], 1),
+             "areas": petfighter.areas(f, "arena", zoom)}
             for i, f in enumerate(fighters)]
 
 

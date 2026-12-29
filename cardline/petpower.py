@@ -1,5 +1,5 @@
-"""Os poderes do bichinho: um por elemento, com o efeito na defesa dos lugares e o desenho na página (`PET_POWER_FX`,
-no `app.js`), e os combos de quando dois bichinhos soltam o poder juntos, perto um do outro, no mesmo lugar.
+"""Os poderes do bichinho: um por elemento, com o efeito na defesa dos lugares e o desenho na página (`cast`,
+no `petmagic.js`), e os combos de quando dois bichinhos soltam o poder juntos, perto um do outro, no mesmo lugar.
 
 - **O golpe de todo dia** também é do elemento (`BASIC`): cada acerto deixa um efeito pequeno (a Brasa chamusca, a
   Maré molha, a Folha às vezes enrosca, o Raio solta uma faísca no vizinho, a Sombra marca de leve, a Rocha lasca a

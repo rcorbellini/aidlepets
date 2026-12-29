@@ -10,10 +10,11 @@ Desenho que dá erro aparece na saída de texto, com a mensagem.
     uv run -q --with playwright python scripts/bichinho_vitrine.py "$SCRATCH/qa" --parte cenas --largura 195
     uv run -q --with playwright python scripts/bichinho_vitrine.py "$SCRATCH/qa" --parte todas
 
-As partes que andam, poderes (o poder de cada elemento) e combos (os 28 pares), saem em folha (um quadro por coluna) e em
-GIF, a 24 quadros por segundo, como a camada dos efeitos.
+As partes que andam, poderes (o poder de cada elemento, sozinho e com cada segundo elemento) e combos (os 28 pares), saem em folha
+(um quadro por coluna) e em GIF, a 24 quadros por segundo, como a camada dos efeitos. No lugar da luta, no tamanho e com os
+monstrinhos de verdade, quem tira é o `scripts/qa_magia.py`.
 
-A parte habilidades tira as nove habilidades da build (a árvore v2) pelo mesmo caminho da luta (`petAbilityLayer`): o tempo
+A parte habilidades tira as doze habilidades da build (a árvore v2) pelo mesmo caminho da luta (`petAbilityLayer`): o tempo
 inteiro de cada uma em 48 quadros (os modos de 6 s ficam comprimidos), com quem soltou à esquerda e o alvo à direita.
 
 A parte golpes tira, de cada chefão, a folha e o GIF do golpe dele (`PET_BOSS_MOVES`), da carga ao estouro, no tamanho do
@@ -23,7 +24,8 @@ As partes: cenas, salas (as salas das expedições, cada uma nas três variantes
 espécie, na cor da pintura), especies (cada uma nos seis elementos), jeitos (a comum, a gigante e a blindada), pecas (os
 golpes que estouram no alvo, em quatro quadros), chefoes (as poses pintadas de cada um: inteiro, furioso, ferido e o que
 sobra), rainha (a Rainha das Doze com cada uma das doze cabeças na frente, nas três fases, no bote e cansada), baus (o baú de
-cada chefão: fechado, abrindo e aberto), coisas, icones, mapas, barracas (cada barraca da feira nos níveis de 1 a 10, lado a
+cada chefão: fechado, abrindo e aberto), coisas, icones (os do menu, em pixels), talentos (os ladrilhos pintados dos talentos, das
+habilidades e dos poderes, nas três medidas, e o desenho que sobe em cima de quem usa), mapas, barracas (cada barraca da feira nos níveis de 1 a 10, lado a
 lado) e obra (os quadros da animação de quando a barraca sobe). Os itens pintados, cada um no tamanho grande e no pequeno:
 equipamento (as dezoito formas em cada material), unicos, reliquias, armas, comidas, itens (os berrantes, os baús e o bilhete
 da encomenda), achados (o que sai do baú, os caixotes e os prêmios) e rancho. A cena sai sem os bichinhos, o tempo e a noite: é o cenário parado, do jeito que a página guarda. O PNG se olha com a
@@ -47,7 +49,7 @@ from qa_shots import COOKIE, session  # noqa: E402
 
 from cardline import petunique  # noqa: E402
 
-PARTS = ("cenas", "salas", "monstros", "especies", "jeitos", "pecas", "chefoes", "rainha", "baus", "coisas", "rancho", "comidas", "equipamento", "unicos", "reliquias", "armas", "itens", "achados", "icones", "mapas", "barracas", "obra",
+PARTS = ("cenas", "salas", "monstros", "especies", "jeitos", "pecas", "chefoes", "rainha", "baus", "coisas", "rancho", "comidas", "equipamento", "unicos", "reliquias", "armas", "itens", "achados", "icones", "talentos", "mapas", "barracas", "obra",
          "poderes", "combos", "rastros", "emvolta", "golpes", "habilidades")
 GOLPE_F = 44  # o golpe de cada chefão: 44 quadros a 24 por segundo, do começo da carga em diante
 GOLPE_KEYS = (0, 4, 8, 11, 14, 16, 18, 20, 23, 27, 32, 40)  # os quadros da folha: a carga, a entrega, o acerto e o que fica
@@ -61,6 +63,9 @@ async ([part, W, fundo, uniq]) => {
   const add = (name, fn) => { try { const c = fn(); if (c) out.push({ name, url: c.toDataURL() }); } catch (e) { out.push({ name, error: String(e && e.message || e) }); } };
   const glyph = rows => { const c = mk(rows[0].length, rows.length), x = c.getContext('2d'); x.fillStyle = '#f4f4f4';
     rows.forEach((r, j) => [...r].forEach((ch, i) => { if (ch === '#') x.fillRect(i, j, 1, 1); })); return c; };
+  const ready = async (ok) => { for (let i = 0; i < 80 && !ok(); i++) await new Promise(r => setTimeout(r, 100)); };  // a pintura chega em arquivo: espera o atlas
+  const pairs = PET_COMBO_ORDER.flatMap((a, i) => PET_COMBO_ORDER.slice(i).map(b => [a, b]));
+  if (['poderes', 'combos', 'habilidades'].includes(part)) await ready(() => petMagic.warm({ els: ['neutro', ...els], s: [1], pairs: part === 'combos' ? pairs : [], big: [1.3] }));
   if (part === 'emvolta') for (const key of Object.keys(PET_VEIL_FX)) for (let t = 0; t < 24; t++) add(`${key} ${t}`, () => {  // a aura e as asas em volta de um bichinho parado (a silhueta dá a escala)
     const D = 3, c = mk(60 * D, 44 * D), x = c.getContext('2d');
     x.setTransform(D, 0, 0, D, 0, 0); x.imageSmoothingEnabled = false;
@@ -108,7 +113,6 @@ async ([part, W, fundo, uniq]) => {
       return c;
     });
   }
-  const ready = async (ok) => { for (let i = 0; i < 80 && !ok(); i++) await new Promise(r => setTimeout(r, 100)); };  // a pintura chega em arquivo: espera o atlas
   if (part === 'cenas') for (const key of Object.keys(PET_SCENES)) {  // o lugar pintado, com as peças soltas dele e as bancas da Feira (as do nível de quem joga)
     petScenery.get(key);
     await ready(() => petScenery.get(key) && (key !== 'feira' || petStalls.ready()));
@@ -173,7 +177,15 @@ async ([part, W, fundo, uniq]) => {
   }
   if (part === 'icones') {
     for (const [k, rows] of Object.entries(PET_ICONS)) add(`menu ${k}`, () => glyph(rows));
-    for (const [k, rows] of Object.entries(PET_SKILL_ICONS)) add(`talento ${k}`, () => glyph(rows));
+    for (const [k, rows] of Object.entries(PET_SKILL_ICONS)) add(`sinal ${k}`, () => glyph(rows));
+  }
+  if (part === 'talentos') {
+    const { icones: I, glifos: G, atlas } = PET_PACKS.magias, load = url => new Promise(r => { const im = new Image(); im.onload = () => r(im); im.src = url; }), [im, gl] = await Promise.all([atlas.icones, atlas.glifos].map(load));
+    for (const [i, key] of I.chaves.entries()) add(key, () => {  // o ladrilho pintado do talento, da escolha, da habilidade ou do poder, nas três medidas dele
+      const c = mk(114, 48), x = c.getContext('2d'), rows = Math.ceil(I.chaves.length / I.colunas); let y = 0, at = 0;
+      for (const n of I.lados) { x.drawImage(im, i % I.colunas * n, y + Math.floor(i / I.colunas) * n, n, n, at, 48 - n, n, n); y += n * rows; at += n + 2; }
+      return c; });
+    for (const [i, key] of G.chaves.entries()) add(`em cima ${key}`, () => { const n = G.lado, c = mk(n, n); c.getContext('2d').drawImage(gl, i % G.colunas * n, Math.floor(i / G.colunas) * n, n, n, 0, 0, n, n); return c; });
   }
   if (part === 'mapas') for (const view of ['vale', 'fronteira']) {
     await ready(() => petMap.sheet(view));
@@ -225,15 +237,14 @@ async ([part, W, fundo, uniq]) => {
     });
   }
   if (part in ANIM_JS) {  // cada quadro do efeito, a 8 por segundo, num chão de grama com dois monstrinhos de escala
-    const F = ANIM_JS[part], rows = part === 'poderes' ? ['neutro', ...els].map(e => [e, e]) : [];
-    if (part === 'combos') { const o = PET_COMBO_ORDER; for (let i = 0; i < o.length; i++) for (let j = i; j < o.length; j++) rows.push([o[i] + '+' + o[j], o[i], o[j]]); }
+    const F = ANIM_JS[part], rows = part === 'combos' ? pairs.map(p => [p.join('+'), ...p]) : [['neutro', 'neutro', null], ...els.flatMap(a => [[a, a, null], ...els.filter(b => b !== a).map(b => [`${a} com ${b}`, a, b])])];  // o poder de cada um e com cada segundo elemento
     for (const [name, e1, e2] of rows) for (let k = 0; k < F; k++) add(`${name} ${k}`, () => {
       const c = mk(120, 100), x = c.getContext('2d');
       const night = fundo === 'escuro';  // de noite: o céu e o chão escuros, onde a luz do efeito aparece
       if (night) { x.fillStyle = '#141626'; x.fillRect(0, 0, 120, 62); }
       x.fillStyle = night ? '#2a3a2a' : '#5f8a3e'; x.fillRect(0, 62, 120, 38); x.fillStyle = night ? '#34463a' : '#6f9c48'; x.fillRect(0, 62, 120, 2);
       x.imageSmoothingEnabled = false; petMobs.draw(x, 'gosma', 'rocha', 30, 84); petMobs.draw(x, 'gosma', 'rocha', 88, 80, { dir: -1 });
-      if (part === 'poderes') petPowerFx(e1)(x, 60, 84, k / (F - 1), k / 3 | 0, 1, null, e1 === 'raio' ? [[88, 80]] : []);
+      if (part === 'poderes') petPowerFx(e1, null, 0, e2)(x, 60, 84, k / (F - 1), k / 3 | 0, 1, null, e1 === 'raio' ? [[88, 80]] : []);
       else petComboFx(x, 60, 84, k / (F - 1), k / 3 | 0, e1, e2, 1.3);
       return c;
     });
@@ -242,7 +253,7 @@ async ([part, W, fundo, uniq]) => {
 }
 """
 BIG = {"cenas", "mapas", "salas"}  # as partes de desenho largo: poucas por linha
-PAINTED = {"rancho", "comidas", "equipamento", "unicos", "reliquias", "armas", "itens", "achados", "cenas", "mapas", "barracas", "obra", "monstros", "especies", "jeitos", "pecas", "chefoes", "rainha", "baus"}  # o que vem pintado, no tamanho da pintura (dois pixels em cada unidade da cena)
+PAINTED = {"talentos", "rancho", "comidas", "equipamento", "unicos", "reliquias", "armas", "itens", "achados", "cenas", "mapas", "barracas", "obra", "monstros", "especies", "jeitos", "pecas", "chefoes", "rainha", "baus"}  # o que vem pintado, no tamanho da pintura (dois pixels em cada unidade da cena)
 GROUNDS = {"neutro": (32, 36, 44), "claro": (244, 244, 244), "grama": (124, 179, 66), "escuro": (12, 14, 20), "feira": (205, 182, 138)}
 STALLS = {"barracas", "obra"}  # as barracas da feira: dez colunas (um nível ou um quadro da obra em cada), no chão da feira
 

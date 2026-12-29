@@ -20,6 +20,9 @@ from . import auth, petversions
 VERSION = petversions.of("contrato")  # a publicação dá a nova quando o contrato muda (rota, corpo, ação, campo ou o texto do guia)
 CHARGE_REPLAY = (" Nas reprises novas, `replay.charge` tem uma lista por lutador, na ordem do time. Cada mudança traz "
                  "[segundo, fração de garra de 0 a 1] e, quando há gasto, um terceiro valor com a fração antes do poder.")
+AREAS = (" traz em `areas` até onde vai o que ele faz nesta luta (a sonda que a página marca no chão), por encaixe da barra: `poder`, "
+         "`habilidade` e `arma`, cada um [o alcance em volta dele, o raio do estouro em volta do alvo ou null no que pega um só]. A arma "
+         "que age nele mesmo não tem alcance.")
 SCOPE = "bichinho"
 PATH = "/api/pet/openapi"
 
@@ -255,7 +258,7 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
                                   "A defesa é ao vivo desde 09/12/2026: vem sempre `live` (`live.fight` é `levas:<lugar>` nas levas, "
                                   "ou a Reunião e o chefão quando estão lá). A rodada é a mesma para todos (`replay_since` é "
                                   "o começo dela), o time é todo mundo no lugar (`team[].anon`: de quem você não vê, sem nome) e "
-                                  "`team[].join`/`leave` dizem o segundo em que alguém entrou ou saiu. Nas levas, `room` diz o nível "
+                                  "`team[].join`/`leave` dizem o segundo em que alguém entrou ou saiu. Cada um de `team[]`" + AREAS + " Nas levas, `room` diz o nível "
                                   "da sala (`level`: o mais alto entre as contas que não estão no muro, ou o maior nível se todos estão no muro), o seu (`mine`), se a sala "
                                   "parou no seu muro (`walled`) e quantas contas estão nela (`accounts`): vencendo, toda conta até o "
                                   "nível da sala sobe um, mesmo com todos no muro. Quem sai ou dorme só avança e recebe o prêmio se voltar à luta antes do "
@@ -490,7 +493,7 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
                                               "está aberta. `fighters` aqui traz os participantes do ciclo de `pet.arena_round.battle`. "
                                               "O par element e element2 segue a ordem de combate. O desenho em sprite.rig mantém a espécie de nascença mesmo com o Elixir do avesso. "
                                               "No ciclo de agora (`live`), o placar vem vazio até o ciclo acabar, e a reprise "
-                                              "traz quem chegou e saiu no meio (`replay.joins`, `replay.leaves`)." + CHARGE_REPLAY),
+                                              "traz quem chegou e saiu no meio (`replay.joins`, `replay.leaves`). Cada um de `fighters[]`" + AREAS + CHARGE_REPLAY),
     ("GET", "/api/pet/{pet_id}"): ("Outras contas", "A ficha de um bichinho: de outra conta ou um seu fora do ativo",
                                    "De outra conta: o que dá para ver dele e o que o seu pode fazer com ele. Um seu (o morador, "
                                    "o da Arena, o da expedição ou o da reserva): a ficha só para ler (`mine: true`), com a "
