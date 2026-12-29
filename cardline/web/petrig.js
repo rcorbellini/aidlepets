@@ -2,7 +2,7 @@
 // pontas, o laço na cor da raridade, a medalha, as formas). A cena, a Arena, os chefões e as miniaturas pedem tudo por aqui. O tempo,
 // o dano e o lugar continuam sendo da simulação. O catálogo é o PET_MODELS (petmodels.js), que o scripts/pacotes_pintados.py monta.
 const petRig = (() => {
-  const { H, LUM, PX, PY, W, apply, blend, canvas, clamp, fold, hex, line, mend, mix, own, ring, shade, skin, soft, solve, splat } = petBones;
+  const { H, LUM, PX, PY, W, apply, blend, canvas, clamp, epx, fold, hex, line, mend, mix, own, ring, shade, skin, soft, solve, splat } = petBones;
   const U = 2;  // pixels da pintura por unidade da cena, como nos lugares e nos monstrinhos
   const STAGES = ['filhote', 'jovem', 'adulto', 'veterano'];
   // A cor de cada elemento nas pontas de quem tem afinidade, e a de cada raridade no laço: do escuro ao claro
@@ -112,7 +112,7 @@ const petRig = (() => {
   const patch = (F, side) => { const o = F.olhos[side ? 1 : 0] || F.olhos[0]; return o && ((x, y) => ((x - o[0]) / (o[2] * .5 + 2.6)) ** 2 + ((y - o[1]) / (o[3] * .5 + 2.6)) ** 2 < 1); };
   const glass = c => (c >> 16 & 255) > (c & 255) + 16;
   const water = c => (c >> 16 & 255) > 190 && (c >> 16 & 255) - (c & 255) > 60 && (c >> 16 & 255) >= (c >> 8 & 255);
-  function dress(age, look, bones, ink, which) {  // `which`: o osso de cada pixel
+  function dress(age, look, bones, ink, which, dither = .05) {  // `which`: o osso de cada pixel. `dither`: o xadrez onde a tinta da afinidade começa; na pintura inteira ele viraria chuvisco
     const { w, h } = age.F, scarf = new Set(bones.map((b, i) => /^(knot|scarf)/.test(b.name) ? i : -1).filter(i => i >= 0));
     const out = ink.slice(), n = w * h, dye = DYE[look.element2] && inks[look.element2], where = dye && tips(bones), cloth = inks[look.rarity] || inks.comum, gild = look.shiny && age.grey;
     const spot = look.quirks?.patch && patch(age.F, look.quirks.side), face = new Set([0, bones.findIndex(b => b.name === 'head')]);
@@ -126,8 +126,9 @@ const petRig = (() => {
       const tip = where?.get(at);
       if (tip) {
         const { a, b } = bones[at], x = i % w + .5, y = Math.floor(i / w) + .5, l2 = (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2 || 1;
-        const t = tip[0] + tip[1] * clamp(((x - a[0]) * (b[0] - a[0]) + (y - a[1]) * (b[1] - a[1])) / l2, 0, 1), edge = tip[2] + ((x + y | 0) & 1 ? .05 : -.05);
-        if (t > edge && !(look.model === 'anfibio-mare' && water(c)) && (bones[at].name !== 'gem' || glass(c))) d = ramp(dye, clamp(v * 1.05, .06, 1));  // a água da cuia continua azul em qualquer afinidade
+        const t = tip[0] + tip[1] * clamp(((x - a[0]) * (b[0] - a[0]) + (y - a[1]) * (b[1] - a[1])) / l2, 0, 1), edge = tip[2] + ((x + y | 0) & 1 ? dither : -dither);
+        const melt = dither ? +(t > edge) : bones[at].name === 'gem' ? 1 : clamp((t - edge) / .3 + .5, 0, 1);  // na pintura inteira a tinta entra aos poucos
+        if (melt && !(look.model === 'anfibio-mare' && water(c)) && (bones[at].name !== 'gem' || glass(c))) d = melt === 1 ? ramp(dye, clamp(v * 1.05, .06, 1)) : blend(d, ramp(dye, clamp(v * 1.05, .06, 1)), melt);  // a água da cuia continua azul em qualquer afinidade
       }
       out[i] = d;
     }
@@ -166,9 +167,22 @@ const petRig = (() => {
     }
     return best;
   }
+  const lunar = new Map();  // o emblema da ficha, com a diagonal alisada: grande na tela, o de pixel destoava da pintura
+  function smooth(ctx, [sx, sy, n], [hx, hy], x, y) {
+    const key = `${sx}|${sy}`, bob = calmMotion() ? 0 : Math.sin(performance.now() / 420) * 1.2;
+    let cv = lunar.get(key);
+    if (!cv) {
+      const one = canvas(n, n), c = one.getContext('2d', { willReadFrequently: true }); c.drawImage(emblems, sx, sy, n, n, 0, 0, n, n);
+      let ink = new Uint32Array(c.getImageData(0, 0, n, n).data.buffer), side = n;
+      for (let i = 0; i < 3; i++) { ink = epx(side, side, ink); side *= 2; }
+      cv = canvas(side, side); cv.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(ink.buffer), side, side), 0, 0); lunar.set(key, cv);
+    }
+    ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(cv, hx - n / 2 + x, hy - n / 2 + bob + y, n, n); ctx.restore();
+  }
   function drawEmblem(ctx, kit, fr, x, y, flip, unit) {  // `x, y` é o pé dele; `unit`, os pixels da pintura por unidade do desenho
     const at = kit.halo && emblem(kit.look);
     if (!at) return;
+    if (unit === 1) { smooth(ctx, at, fr.anchors.halo, x, y); return; }
     const [sx, sy, n] = at, bob = calmMotion() ? 0 : Math.round(Math.sin(performance.now() / 420) * 1.5), [hx, hy] = fr.anchors.halo;
     ctx.drawImage(emblems, sx, sy, n, n, Math.round((flip ? -hx : hx) - n / 2) / unit + x, Math.round(hy - n / 2 + bob) / unit + y, n / unit, n / unit);
   }
@@ -177,7 +191,7 @@ const petRig = (() => {
   const SHAPES = {
     vida: () => ({ body: [1.07, 1.1] }), inteligencia: () => ({ head: [1.09, 1.09] }), defesa: () => ({ body: [1.05, 1.06], knot: [1.12, 1.12] }),
     forca: has => has('arm') ? { arm: [1.1, 1.26], leg: [1, 1.18] } : has('neck') ? { neck: [1, 1.18] } : { leg: [1, 1.34] },
-    destreza: has => has('tail') ? { tail1: [1.16, .96], leg: [1, .9] } : { scarf: [1.5, 1.05], leg: [1, .9] },
+    destreza: has => has('tail') ? { tail1: [1.16, .96], leg: [1, .9] } : { scarf: [1.75, 1.1], leg: [1, .88] },
     velocidade: has => has('ear') || has('crest') ? { ear: [1.18, 1.04], crest: [1.2, 1.04], fin: [1.14, 1.04], arm: [1.08, 1] } : { body: [1.06, .97], leg: [1, 1.12] },
   };
   function renew() {  // a peça da forma rara chegou: quem se desperta é montado de novo, agora com ela
@@ -215,7 +229,6 @@ const petRig = (() => {
     for (let i = 0; i < n; i++) { z[i] = Z[age.one[i]] || 0; zb[i] = (Z[age.below[i]] || 0) - .5; }
     const kind = kindOf(look.model, stage), rare = look.rare && petRares.build(look, kind, age, bones, renew);
     const skinned = dress(age, look, bones, age.front, age.one), front = look.rare === 'magma' ? petRares.cracks(age, skinned, bones) : skinned, back = dress(age, look, bones, age.back, age.below), under = { ink: back, one: age.below, two: null, k: null, z: zb };
-    const grain = ink => skin(w, h, [...rare?.layers || [], under, { ink, one: age.one, two: age.two, k: age.k, z }]);
     const kin = petMoves.body(kind, bones, F.pe, F.caixa || [2, 2, w - 2, F.pe[1]], bellyOf(age, bones));
     const shape = {};
     const grow = (part, sx, sy) => { for (const b of bones) if (b.name.startsWith(part)) { const to = shape[b.name] ||= [1, 1]; to[0] *= sx; to[1] *= sy; } }, has = part => bones.some(b => b.name.startsWith(part));
@@ -227,12 +240,21 @@ const petRig = (() => {
     const at = name => bones.findIndex(b => b.name === name), head = Math.max(0, at('head'));
     const first = bones.length;
     if (rare) { bones.push(...rare.bones); Z.push(...rare.bones.map(b => b.z)); }
-    kit = { key, look, F, bones, first, eyes: petFaces.fit(F.olhos), droop: ear && (ear.b[0] > ear.a[0] ? .7 : -.7), Z, kin, kind, shape, head, knot: at('knot'), heads: new Set([head + 1, 1, 0]), limb: bones.map(b => /^(arm|scarf|punho)/.test(b.name)), solid: [false, ...bones.map((b, i) => i < first && !/^(tail|scarf|knot|ear|crest)/.test(b.name))], skin: grain(front), ink: hex(F.tinta), gaze: ['selvagem', 'disciplinado'].includes(look.style) ? 'firme' : F.olhar || 'aberta', eye: [petFaces.paint(look.iris || F.iris || '#5a8a3a')] };
+    kit = { key, look, F, age, stage, back, rare, dress, cracked: look.rare === 'magma' ? front : null, medal: MEDAL[look.marks?.medal], bones, first, eyes: petFaces.fit(F.olhos), droop: ear && (ear.b[0] > ear.a[0] ? .7 : -.7), Z, kin, kind, shape, head, knot: at('knot'), heads: new Set([head + 1, 1, 0]), limb: bones.map(b => /^(arm|scarf|punho)/.test(b.name)), solid: [false, ...bones.map((b, i) => i < first && !/^(tail|scarf|knot|ear|crest)/.test(b.name))], skin: skin(w, h, [...rare?.layers || [], under, { ink: front, one: age.one, two: age.two, k: age.k, z }]), ink: hex(F.tinta), gaze: ['selvagem', 'disciplinado'].includes(look.style) ? 'firme' : F.olhar || 'aberta', eye: [petFaces.paint(look.iris || F.iris || '#5a8a3a')] };
     if (look.quirks?.odd) { const odd = petFaces.paint(look.quirks.odd); if (F.olhos[1]) kit.eye.push(odd); else kit.eye[0].light = odd.iris; }  // de perfil só se vê um olho: ele tem as duas cores
     if (look.quirks?.droop && !ear) kit.lazy = look.quirks.side && F.olhos[1] ? 1 : 0;
     const skull = age.one.includes(head) ? head : 0, bare = (x, y) => { const i = y * w + x; return age.front[i] >>> 24 && age.one[i] === skull && F.olhos.every(o => Math.abs(x + .5 - o[0]) > o[2] * .5 + 1.4 || Math.abs(y + .5 - o[1]) > o[3] * .5 + 1.4); };
-    if (look.marks?.scar) kit.scars = petFaces.marks(look.marks.scar, F.olhos[0], bare);
+    // A cor da pele do rosto, medida embaixo do olho de perto. O capuz, a tiara e a franja são da cabeça, mas não são pele: marca nenhuma pousa neles
+    const [ex, ey, ew, eh] = F.olhos[0] || [w / 2, h / 2, 4, 4], tones = [];
+    for (let y = Math.round(ey + eh * .5 + 1); y < ey + eh * 1.3 + 2; y++) for (let x = Math.round(ex - ew * .5); x < ex + ew * .7; x++) if (bare(x, y)) tones.push(age.front[y * w + x]);
+    const tone = tones.sort((a, b) => LUM(a) - LUM(b))[tones.length >> 1], like = c => tone == null || Math.hypot((c & 255) - (tone & 255), (c >> 8 & 255) - (tone >> 8 & 255), (c >> 16 & 255) - (tone >> 16 & 255)) < 82;
+    const hide = (x, y) => bare(x, y) && like(age.front[y * w + x]), inner = (x, y) => hide(x, y) && bare(x - 1, y) && bare(x + 1, y) && bare(x, y - 1) && bare(x, y + 1), cloth = (x, y) => x >= 0 && x < w && /^(knot|scarf)/.test(bones[age.one[y * w + x]]?.name) && age.front[y * w + x] >>> 24;
+    if (look.marks?.scar) kit.scars = petFaces.marks(look.marks.scar, F.olhos[0], bare, inner);
+    if (stage === 'veterano') kit.brows = petFaces.browsAt(F.olhos, hide);
+    if (kit.knot >= 0) kit.pin = petFaces.pin(bones[kit.knot].b, cloth);
     if (look.style === 'mimado' || look.stage === 'filhote') kit.cheeks = petFaces.cheeks(F.olhos, bare);
+    const hung = F.riso && (look.quirks?.tooth || look.style === 'selvagem') && petFaces.toothy(F.riso, look.quirks?.side, bare);
+    if (F.riso) kit.smile = hung || F.riso;
     if (F.boca && (look.quirks?.tooth || look.style === 'selvagem')) kit.fang = petFaces.fang(F.boca, look.quirks?.side, bare);
     if (look.rare === 'orbes') { const { x0, y0, x1, y1 } = headBox(age, head); kit.orbit = [(x0 + x1) / 2, Math.min(y0 + (y1 - y0) * .16, ...F.olhos.map(o => o[1] - o[3] / 2 - 10))];  // a volta passa acima dos olhos
       kit.girth = (x1 - x0) / 2; }
@@ -271,13 +293,14 @@ const petRig = (() => {
     let px = fold(mend(splat(kit.skin, list, ox, oy)), kit.Z, kit.limb);
     const m = list[kit.head];
     petFaces.eyes(px, F.olhos, kit.eyes, m, ox, oy, kit.heads, kit.eye, mood || (P.eyes === 'aberta' ? kit.gaze : P.eyes), [gaze[0] + P.look, gaze[1]], F.aro && hex(F.aro), kit.lazy);
-    if (kit.look.rare === 'terceiro_olho') petRares.third(px, F.olhos, m, ox, oy, W, kit.heads, own);
-    if (kit.look.stage === 'veterano') petFaces.brows(px, F.olhos, m, ox, oy, kit.heads);
+    if (kit.look.rare === 'terceiro_olho') petRares.third(px, F.olhos, m, ox, oy, kit.heads);
+    if (kit.brows) petFaces.brows(px, kit.brows, m, ox, oy, kit.heads);
     if (kit.cheeks) petFaces.blush(px, kit.cheeks, m, ox, oy, kit.heads);
-    if (kit.fang && !P.mouth) petFaces.tooth(px, kit.fang, m, ox, oy, kit.heads);
+    if (F.riso && !P.mouth) petFaces.smile(px, kit.smile, m, ox, oy, kit.heads);
+    if (kit.fang && !P.mouth && kit.smile === F.riso) petFaces.tooth(px, kit.fang, m, ox, oy, kit.heads);
     if (kit.scars) petFaces.scars(px, kit.scars, m, ox, oy, kit.heads);
     if (P.mouth && F.boca) petFaces.mouth(px, apply(m, ...F.boca), ox, oy, kit.heads, F.olhos[0][3] * 1.22);
-    if (kit.look.stage === 'veterano' && !kit.look.marks?.medal && kit.knot >= 0) petFaces.brooch(px, apply(list[kit.knot], ...bones[kit.knot].b), ox, oy);
+    if (kit.look.stage === 'veterano' && !kit.look.marks?.medal && kit.knot >= 0) petFaces.brooch(px, apply(list[kit.knot], ...kit.pin), ox, oy);
     if (kit.look.marks?.medal && kit.knot >= 0) petFaces.medal(px, apply(list[kit.knot], ...bones[kit.knot].a), ox, oy, MEDAL[kit.look.marks.medal]);
     line(px, kit.ink);
     if (P.flash) for (let i = 0; i < px.length; i++) if (px[i]) px[i] = blend(px[i], 0xffffffff, .62);
@@ -296,14 +319,28 @@ const petRig = (() => {
     c.putImageData(d, 0, 0);
     const spot = (at, p) => { const q = apply(at, ...p); return [q[0] - F.pe[0], q[1] - F.pe[1] + settle]; }, bone = name => { const i = bones.findIndex(b => b.name === name); return i < 0 ? null : spot(list[i], bones[i].b); };
     const mouth = spot(m, F.bico || F.boca || bones[kit.head].b), ex0 = Math.min(...F.olhos.map(o => o[0] - o[2] / 2)), ex1 = Math.max(...F.olhos.map(o => o[0] + o[2] / 2));
-    fr = { cv, act, bed, x: x0 - PX, y: y0 - PY + settle, dx: P.dx, lift: P.lift, quake: P.quake, band: [(ex1 - ex0) / 2 / U, Math.max(...F.olhos.map(o => o[3])) / 2 / U], anchors: { mouth, contact: mouth, eyes: spot(m, [(ex0 + ex1) / 2, F.olhos.reduce((s, o) => s + o[1], 0) / F.olhos.length]), crest: [spot(m, bones[kit.head].b)[0], y0 - PY + settle], crown: spot(m, kit.crown), belly: spot(list[0], kit.belly), head: spot(m, bones[kit.head].a), handRight: bone('armf') || bone('armn') || mouth, handLeft: bone('armn') || mouth,
-      shoulderLeft: [x0 - PX + w * .22, y0 - PY + settle + h * .3], shoulderRight: [x0 - PX + w * .8, y0 - PY + settle + h * .24], back: spot(list[0], bones[0].a), halo: kit.halo && spot(m, kit.halo), orbit: kit.orbit && spot(m, kit.orbit) } };
+    const left = x0 - PX, high = y0 - PY + settle;
+    fr = { cv, act, bed, list, face: { mood: mood || (P.eyes === 'aberta' ? kit.gaze : P.eyes), open: !!P.mouth, gaze: [gaze[0] + P.look, gaze[1]], flash: P.flash, drop: settle }, x: left, y: high, dx: P.dx, lift: P.lift, quake: P.quake, band: [(ex1 - ex0) / 2 / U, Math.max(...F.olhos.map(o => o[3])) / 2 / U], anchors: { mouth, contact: mouth, eyes: spot(m, [(ex0 + ex1) / 2, F.olhos.reduce((s, o) => s + o[1], 0) / F.olhos.length]), crest: [spot(m, bones[kit.head].b)[0], high], crown: spot(m, kit.crown), belly: spot(list[0], kit.belly), head: spot(m, bones[kit.head].a), handRight: bone('armf') || bone('armn') || mouth, handLeft: bone('armn') || mouth,
+      shoulderLeft: [left + w * .22, high + h * .3], shoulderRight: [left + w * .8, high + h * .24], back: spot(list[0], bones[0].a), halo: kit.halo && spot(m, kit.halo), orbit: kit.orbit && spot(m, kit.orbit) } };
     if (gold) {  // a silhueta em ouro do campeão da Arena, um fio para cada lado
       const s = canvas(w, h), g = s.getContext('2d'); g.drawImage(cv, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = gold; g.fillRect(0, 0, w, h); fr.gold = s;
     }
     frames.set(key, fr);
     if (frames.size > 700) frames.delete(frames.keys().next().value);
     return fr;
+  }
+
+  // O mesmo quadro com a pintura inteira, `D` pixels da tela por pixel da cena. Enquanto ela não chega, ou sem placa de vídeo, nada
+  const whole = new Map();
+  function paintedOf(kit, fr, D) {
+    if (!fr.list) return null;
+    let own = whole.get(fr);
+    if (own?.fine === D) return own;
+    const made = petWhole.render(kit, fr.list, fr.face, D);
+    if (!made) return null;
+    whole.set(fr, own = { ...fr, ...made });
+    if (whole.size > 90) whole.delete(whole.keys().next().value);
+    return own;
   }
 
   // -- o tempo de cada ação. Parado, de vez em quando ele faz alguma coisa (olha em volta, coça, boceja), cada um no seu momento
@@ -325,6 +362,7 @@ const petRig = (() => {
     const [act, k] = beat(kit.kind, pose, elapsed, opts.who);
     const glow = opts.glow || DYE[PET_MODELS[look.model].elemento]?.[2] || '#fff6d0';
     const fr = frameOf(kit, act, k, { gaze: opts.gaze || [0, 0], gold: opts.gold, glow, mood: pose === 'blink' ? 'dorme' : opts.mood });
+    if (opts.whole) return paintedOf(kit, fr, opts.whole) || fr;
     shown.set(sprite, fr);
     return fr;
   }
@@ -449,21 +487,30 @@ const petRig = (() => {
       const sprite = this.sprite ||= { rig: JSON.parse(this.dataset.look) }, live = this.hasAttribute('animated');
       const paint = () => {
         if (!this.isConnected) return;
-        const moving = live && !calmMotion() && !document.hidden, fr = frame(sprite, 'idle', moving ? performance.now() - (this.since ||= performance.now()) : 0, { who: live ? 'ficha' : null });
-        if (fr) {
-          const kit = kitOf(lookOf(sprite)), halo = fr.anchors.halo || fr.anchors.orbit, r = halo ? kit.orbit ? kit.girth + 11 : 14 : 0, x0 = Math.min(fr.x, halo ? halo[0] - r : fr.x), y0 = Math.min(fr.y, halo ? halo[1] - Math.min(r, 14) : fr.y);
-          const span = this.span ||= Math.ceil(Math.max(fr.x + fr.cv.width - x0, -y0) + (live ? 10 : 2));
-          // cada pixel dele vira um quadrado inteiro, com pelo menos a resolução do aparelho; o navegador só acerta o resto (app.css)
-          const k = this.zoom ||= clamp(Math.ceil((this.clientWidth || span * 2) * (window.devicePixelRatio || 1) / span - .02), 1, 8);
-          if (!this.art) { this.art = canvas(span * k, span * k); this.art.setAttribute('aria-hidden', 'true'); this.replaceChildren(this.art); this.mid ??= (x0 + fr.x + fr.cv.width) / 2; }
-          const c = this.art.getContext('2d'), left = Math.round(span / 2 - this.mid); c.setTransform(k, 0, 0, k, 0, 0); c.imageSmoothingEnabled = false; c.clearRect(0, 0, span, span);
-          drawEmblem(c, kit, fr, left, span - 2, false, 1);
-          if (kit.orbit) petRares.orbs(c, fr.anchors.orbit, kit.girth, left, span - 2, false, 1, false);
-          c.drawImage(fr.cv, left + fr.x, span - 2 + fr.y);
-          if (kit.orbit) petRares.orbs(c, fr.anchors.orbit, kit.girth, left, span - 2, false, 1, true);
-          if (fr.anchors.halo && !emblems?.naturalWidth) this.timer = setTimeout(paint, 150);  // o emblema ainda não chegou
+        const moving = live && !calmMotion() && !document.hidden, room = Math.round(this.clientWidth * (window.devicePixelRatio || 1));
+        const opts = { who: live ? 'ficha' : null }, time = moving ? performance.now() - (this.since ||= performance.now()) : 0, plain = frame(sprite, 'idle', time, opts), kit = plain && kitOf(lookOf(sprite));
+        let fr = plain;
+        if (plain) {
+          if (this.rare !== !!kit.rare) { this.rare = !!kit.rare; this.span = 0; this.mid = null; }  // as asas chegaram depois: a caixa se mede de novo
+          const halo = plain.anchors.halo || plain.anchors.orbit, r = halo ? kit.orbit ? kit.girth + 11 : 14 : 0, x0 = Math.min(plain.x, halo ? halo[0] - r : plain.x), y0 = Math.min(plain.y, halo ? halo[1] - Math.min(r, 14) : plain.y);
+          const low = this.span ? this.low : this.low = Math.max(0, plain.y + plain.cv.height), span = this.span ||= Math.ceil(Math.max(plain.x + plain.cv.width - x0, low - y0) + (live ? 10 : 2)), foot = span - 2 - low, D = room / span;
+          this.mid ??= (x0 + plain.x + plain.cv.width) / 2;
+          // Na ficha e na página de entrada ele é a pintura inteira. Nas listas do jogo, com dezenas deles, ela seria só peso
+          const wants = room && (live && D > 2 || this.hasAttribute('whole')) && !kit.still && kit.F.pintura && petWhole.works();
+          if (wants) fr = frame(sprite, 'idle', time, { ...opts, whole: D });
+          const late = wants && !fr.fine && (this.waits = (this.waits || 0) + 1) < 80;
+          if (late && this.waits < 12) { clearTimeout(this.timer); this.timer = setTimeout(paint, 90); return; }  // espera um pouco pela pintura, em vez de piscar o desenho de pixel antes dela
+          const S = fr.fine || 1, k = fr.fine || clamp(Math.ceil(D - .02), 2, 16);
+          if (this.zoom !== k || this.wide !== span) { this.zoom = k; this.wide = span; this.art = canvas(Math.round(span * k), Math.round(span * k)); this.art.setAttribute('aria-hidden', 'true'); this.replaceChildren(this.art); }
+          const c = this.art.getContext('2d'), left = span / 2 - this.mid, grid = v => Math.round(v * k) / k; c.setTransform(k, 0, 0, k, 0, 0); c.imageSmoothingEnabled = false; c.clearRect(0, 0, span, span);
+          drawEmblem(c, kit, fr, left, foot, false, 1);
+          if (kit.orbit) petRares.orbs(c, fr.anchors.orbit, kit.girth, left, foot, false, 1, false);
+          c.drawImage(fr.cv, grid(left + fr.x), grid(foot + fr.y), fr.cv.width / S, fr.cv.height / S);
+          if (kit.orbit) petRares.orbs(c, fr.anchors.orbit, kit.girth, left, foot, false, 1, true);
+          const bare = PET_PACKS.raros.pecas[kit.look.rare] && !kit.rare && (this.lacks = (this.lacks || 0) + 1) < 80;
+          if (late || bare || (fr.anchors.halo && !emblems?.naturalWidth)) this.timer = setTimeout(paint, 150);  // a pintura, a asa da forma rara ou o emblema ainda não chegou
         }
-        if (!fr || (moving && fr.act)) this.timer = setTimeout(paint, fr ? 110 : 150);
+        if (!fr || (moving && fr.act)) clearTimeout(this.timer), this.timer = setTimeout(paint, fr ? 110 : 150);
       };
       paint();
     }

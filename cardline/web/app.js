@@ -671,8 +671,8 @@ function petBalloon(c, glyph, cx, top, W, color = '#1d2027') {  // o balão bran
   petGlyph(c, rows, bx + 2, by + 2, color);
 }
 const petUrls = new Map();
-function petImg(sprite, cls = 'petmini', crop = false) {  // o bichinho parado (ou o ovo) como imagem, para as linhas de lista
-  if (petRig.has(sprite)) return `<pet-portrait class="${cls}" data-look="${esc(JSON.stringify(petRig.look(sprite)))}"></pet-portrait>`;
+function petImg(sprite, cls = 'petmini', crop = false, whole = false) {  // o bichinho parado (ou o ovo) como imagem, para as linhas de lista
+  if (petRig.has(sprite)) return `<pet-portrait class="${cls}"${whole ? ' whole' : ''} data-look="${esc(JSON.stringify(petRig.look(sprite)))}"></pet-portrait>`;
   let frame = Array.isArray(sprite.frames) ? sprite.frames[0] : sprite.frames.idle[0];
   const key = (crop ? 'crop:' : '') + sprite.palette.join() + frame.join('');
   if (!petUrls.has(key)) {
