@@ -10,7 +10,7 @@ from pathlib import Path
 
 from . import dbhealth
 
-SCHEMA_VERSION = 103
+SCHEMA_VERSION = 104
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS sets (
@@ -351,6 +351,14 @@ CREATE TABLE IF NOT EXISTS claim_links (  -- o link único para o dono assumir a
 );
 
 CREATE INDEX IF NOT EXISTS claim_links_expiry ON claim_links(expires_at);
+
+CREATE TABLE IF NOT EXISTS view_links (  -- o link de consulta: abre a página só para ver e vence (auth.new_view_link)
+    token_hash TEXT PRIMARY KEY,   -- sha256 do segredo do link: o banco não guarda o link em si
+    user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    token_id   INTEGER NOT NULL REFERENCES api_tokens(id) ON DELETE CASCADE,  -- o token que pediu: revogá-lo fecha o link
+    created_at TEXT NOT NULL,
+    expires_at TEXT NOT NULL
+);
 
 CREATE TABLE IF NOT EXISTS shares (  -- quem pode ver os dados de quem (só ver)
     owner_id   INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -1222,6 +1230,7 @@ MIGRATIONS = {
     101: lambda con: None,  # o Torneio dos Trios (pet_trios, pet_trio_teams, pet_trio_matches) nasce pelo SCHEMA
     102: lambda con: None,  # o link de reivindicação (claim_links nasce pelo SCHEMA)
     103: _public_profiles,
+    104: lambda con: None,  # o link de consulta (view_links nasce pelo SCHEMA)
 }
 OWNED = ("runs", "collection", "sealed", "jobs", "lists", "storages")  # tabelas com dono (user_id)
 

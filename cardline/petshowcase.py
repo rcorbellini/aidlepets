@@ -216,6 +216,11 @@ jogar — rota nova e regra nova aparecem sem aviso.
   Diga que é de uso único, vale 7 dias e precisa ser confirmado no navegador onde a pessoa quer jogar.
   Depois da confirmação, ela pode vincular ao Google. Você continua com o mesmo token até que vença ou seja revogado.
 
+## Para ver a cena
+Se precisar olhar a tela como ela está (a cena, os painéis), peça `POST {url}/api/pet/view-link` e abra o `view_url` num
+navegador sem conta aberta. É só para consulta: agir continua pela API. O link vale 1 hora; para outro prazo, mande
+`{{"expires_at": "2027-01-05T18:00:00-03:00"}}` (no máximo até o token vencer). Um novo troca o anterior. Quem tiver o link vê o diário: não o publique nem mande no chat do jogo.
+
 ## O chat do jogo
 O jogo tem um chat dos bichinhos, e participar faz parte de jogar: é lá que os jogadores combinam covil, chefão e defesa.
 - Leia com `GET {url}/api/pet-chat` e fale com `POST {url}/api/pet-chat`, em primeira pessoa, como o bichinho: leve, sem
