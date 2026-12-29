@@ -1,9 +1,9 @@
 // O esqueleto dos bichinhos. Cada idade de cada espécie é uma pintura só, no pixel das cenas (dois por unidade), com ossos por
 // cima: a página dobra a pele em volta deles e refaz a linha de fora em cada quadro. Assim uma pintura rende todos os
 // movimentos, e o pixel continua inteiro. Aqui mora a conta; as poses estão em petmoves.js e a cara, em petfaces.js.
-const petBonesAt = (S = 1) => {  // `S`: quantos pixels a folha tem por pixel da cena. A cena usa 1; a ficha, que mostra o bichinho grande, usa 2
-  const UP = 4;  // cada pixel da pintura vira 4 × 4 antes de dobrar (o da fina, 2 × 2): a beira girada sai lisa, sem pixel quebrado
-  const PX = 100, PY = 138, W = 200 * S, H = 168 * S;  // o lugar do pé, na medida da cena, e a folha de trabalho
+const petBones = (() => {
+  const UP = 4;  // cada pixel da pintura vira 4 × 4 antes de dobrar: a beira girada sai lisa, sem pixel quebrado
+  const W = 200, H = 168, PX = 100, PY = 138;  // a folha de trabalho e o lugar do pé nela
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, k) => a + (b - a) * k;
   const canvas = (w, h) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; return cv; };
   const LUM = c => ((c & 255) * 77 + (c >> 8 & 255) * 150 + (c >> 16 & 255) * 29) >> 8;  // a cor na ordem da memória do canvas (ABGR)
@@ -25,28 +25,28 @@ const petBonesAt = (S = 1) => {  // `S`: quantos pixels a folha tem por pixel da
 
   // Uma pele: os grãos da pintura, cada um com o osso dele, o vizinho e quanto acompanha cada um. `layers` são as camadas
   // { ink, one, two, k, z } na grade da pintura: a de trás (o que a peça da frente esconde) e a da frente. A peça solta (a asa da
-  // forma rara) traz o tamanho dela, `size`, e o lugar dela no corpo, a matriz `put`. `dense` são os pixels da camada por pixel da cena.
+  // forma rara) traz o tamanho dela, `size`, e o lugar dela no corpo, a matriz `put`.
   let room = 0, bins;  // a mesa de montar, uma só para todos: cada pele leva dela a cópia do tamanho certo
   function skin(across, down, layers) {
-    const whole = [across, down], most = layers.reduce((sum, { size: [w, h] = whole, dense = 1 }) => sum + w * h * (UP / dense) ** 2, 0);
+    const whole = [across, down], most = layers.reduce((sum, { size: [w, h] = whole }) => sum + w * h, 0) * UP * UP;
     if (most > room) bins = [Float32Array, Float32Array, Uint32Array, Uint8Array, Uint8Array, Float32Array, Float32Array].map(Kind => new Kind(room = most));
     const [X, Y, INK, ONE, TWO, K, Z] = bins;
     let m = 0;
-    for (const { ink, one, two, k, z, size: [w, h] = whole, put, dense = 1 } of layers) {
-      const up = UP / dense, once = epx(w, h, ink), big = up === 2 ? once : epx(w * 2, h * 2, once), n = w * up;
-      for (let y = 0; y < h * up; y++) for (let x = 0; x < n; x++) {
-        const c = big[y * n + x], i = (y / up | 0) * w + (x / up | 0);
+    for (const { ink, one, two, k, z, size: [w, h] = whole, put } of layers) {
+      const big = epx(w * 2, h * 2, epx(w, h, ink)), n = w * UP;
+      for (let y = 0; y < h * UP; y++) for (let x = 0; x < n; x++) {
+        const c = big[y * n + x], i = (y / UP | 0) * w + (x / UP | 0);
         if (!(c >>> 24)) continue;
         let at = i;
         if (!(ink[i] >>> 24)) {  // o pixel que o alisamento encheu fora da pintura usa os ossos do vizinho
-          const dx = x % up < up / 2 ? -1 : 1, dy = y % up < up / 2 ? -w : w;
+          const dx = x % UP < UP / 2 ? -1 : 1, dy = y % UP < UP / 2 ? -w : w;
           at = ink[i + dx] >>> 24 ? i + dx : ink[i + dy] >>> 24 ? i + dy : -1;
           if (at < 0) continue;
         }
         const a = one[at], b = two ? two[at] : 255;
         let share = 1;
         if (b !== 255) {  // o peso no meio do caminho entre quatro pixels: a dobra sai lisa
-          const u = (x + .5) / up - .5, v = (y + .5) / up - .5, x0 = Math.floor(u), y0 = Math.floor(v);
+          const u = (x + .5) / UP - .5, v = (y + .5) / UP - .5, x0 = Math.floor(u), y0 = Math.floor(v);
           let sum = 0, all = 0;
           for (let q = 0; q < 4; q++) {
             const cx = x0 + (q & 1), cy = y0 + (q >> 1);
@@ -60,7 +60,7 @@ const petBonesAt = (S = 1) => {  // `S`: quantos pixels a folha tem por pixel da
           }
           share = all ? sum / all : k[at] / 255;
         }
-        const u = (x + .5) / up / dense, v = (y + .5) / up / dense;
+        const u = (x + .5) / UP, v = (y + .5) / UP;
         X[m] = put ? put[0] * u + put[2] * v + put[4] : u; Y[m] = put ? put[1] * u + put[3] * v + put[5] : v;
         INK[m] = c; ONE[m] = a; TWO[m] = b === 255 ? a : b; K[m] = share; Z[m++] = z ? z[at] : 0;
       }
@@ -119,7 +119,7 @@ const petBonesAt = (S = 1) => {  // `S`: quantos pixels a folha tem por pixel da
       const x = G.x[i], y = G.y[i], a = G.one[i] * 6, b = G.two[i] * 6, k = G.k[i];
       let u = M[a] * x + M[a + 2] * y + M[a + 4], v = M[a + 1] * x + M[a + 3] * y + M[a + 5];
       if (k < 1) { const q = 1 - k; u = u * k + (M[b] * x + M[b + 2] * y + M[b + 4]) * q; v = v * k + (M[b + 1] * x + M[b + 3] * y + M[b + 5]) * q; }
-      u = (u + ox) * S; v = (v + oy) * S;
+      u += ox; v += oy;
       const c = Math.floor(u), r = Math.floor(v);
       spot[i] = -1;
       if (c < 0 || r < 0 || c >= W || r >= H) continue;
@@ -196,6 +196,5 @@ const petBonesAt = (S = 1) => {  // `S`: quantos pixels a folha tem por pixel da
     for (const i of add) out[i] = ink;
     return out;
   }
-  return { H, LUM, PX, PY, S, UP, W, apply, blend, canvas, clamp, epx, fold, hex, line, mend, mix, mul, own, ring, shade, skin, soft, solve, splat, turn };
-};
-const petBones = petBonesAt(), petBonesFine = petBonesAt(2);
+  return { H, LUM, PX, PY, UP, W, apply, blend, canvas, clamp, epx, fold, hex, line, mend, mix, mul, own, ring, shade, skin, soft, solve, splat, turn };
+})();

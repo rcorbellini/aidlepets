@@ -4,16 +4,17 @@ const vm = require('node:vm');
 const { readFileSync } = require('node:fs');
 const [web, folder] = process.argv.slice(2);
 const read = name => readFileSync(`${web}/${name}.js`, 'utf8');
-const { sizes, rares, irises, odds, forms } = JSON.parse(readFileSync(`${folder}/lista.json`, 'utf8'));
+const { sizes, big, rares, irises, odds, forms } = JSON.parse(readFileSync(`${folder}/lista.json`, 'utf8'));
 
 class Screen {
   constructor() { this.wide = this.high = 0; this.ink = new Uint32Array(0); }
   get width() { return this.wide; } set width(w) { this.wide = w; this.ink = new Uint32Array(this.wide * this.high); }
   get height() { return this.high; } set height(h) { this.high = h; this.ink = new Uint32Array(this.wide * this.high); }
   setAttribute() {}
-  getContext() {
+  getContext(kind) {
     const cv = this, skip = () => {};
-    return { canvas: cv, save: skip, restore: skip, translate: skip, scale: skip, fillRect: skip, clearRect: skip, setTransform: skip,
+    if (kind === 'webgl2') return new Proxy({ canvas: cv, isContextLost: () => false, getProgramParameter: () => true }, { get: (gl, name) => name in gl ? gl[name] : () => ({}) });  // a placa de vídeo do teste não pinta: só a medida importa
+    return { ...Object.fromEntries(['arc', 'beginPath', 'clip', 'ellipse', 'fill', 'lineTo', 'moveTo', 'quadraticCurveTo', 'stroke'].map(name => [name, skip])), createRadialGradient: () => ({ addColorStop: skip }), canvas: cv, save: skip, restore: skip, translate: skip, scale: skip, fillRect: skip, clearRect: skip, setTransform: skip,
       drawImage(im, x, y, w) { if (w === undefined) for (let r = 0; r < im.height; r++) cv.ink.set(im.ink.subarray(r * im.width, (r + 1) * im.width), (y + r) * cv.width + x); else this.drawn = [im, ...arguments].slice(1); },
       createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4), width: w, height: h }),
       getImageData(x, y, w, h) { const out = new Uint32Array(w * h); for (let r = 0; r < h; r++) out.set(cv.ink.subarray((y + r) * cv.width + x, (y + r) * cv.width + x + w), r * w); return { data: new Uint8ClampedArray(out.buffer), width: w, height: h }; },
@@ -25,8 +26,8 @@ class Picture {
 }
 let calm = false;
 Object.assign(globalThis, { PET_S: 24, calmMotion: () => calm, Image: Picture, requestAnimationFrame: () => 1, petDraw() {}, document: { createElement: () => new Screen(), querySelector: () => null },
-  HTMLElement: class {}, customElements: { define() {} }, IntersectionObserver: class { observe() {} unobserve() {} } });
-const { petRig, petBones, petMoves, PET_MODELS } = vm.runInThisContext(['petpacks', 'petmodels', 'petbones', 'petmoves', 'petfaces', 'petrares', 'petrig'].map(read).join('\n') + '\n({ petRig, petBones, petMoves, PET_MODELS });');
+  ImageData: class { constructor(data, width, height) { Object.assign(this, { data, width, height }); } }, HTMLElement: class {}, customElements: { define() {} }, IntersectionObserver: class { observe() {} unobserve() {} } });
+const { petRig, petBones, petMoves, PET_MODELS } = vm.runInThisContext(['petpacks', 'petmodels', 'petbones', 'petmoves', 'petfaces', 'petrares', 'petwhole', 'petrig'].map(read).join('\n') + '\n({ petRig, petBones, petMoves, PET_MODELS });');
 
 const look = (model, stage, rest) => ({ rig: { model, stage, rarity: 'comum', iris: irises[0], tone: [0, 0, 0], ...rest } });
 const at = (sprite, pose, ms = 0) => { petRig.frame(sprite, pose, ms); return petRig.frame(sprite, pose, ms); };  // a primeira chamada pede as folhas, e elas chegam na hora
@@ -62,12 +63,6 @@ for (const [model, spec] of Object.entries(PET_MODELS)) for (const stage of ['fi
     const { n, ms, hit, loop } = petMoves.find(spec.idades[stage].corpo || spec.corpo, act);
     for (const k of new Set([hit ?? n >> 1, loop ? 0 : n - 1])) { const bits = loose(at(sprite, act, k * ms + 1).cv); if (bits.length) bad.push(`${who} ${act}, quadro ${k}: pedaço solto de ${bits} pixels`); }
   }
-  {  // a pele fina da ficha: o mesmo corpo, no mesmo lugar, com o dobro dos pixels
-    const pose = { fine: true }, big = (petRig.frame(sprite, 'idle', 0, pose), petRig.frame(sprite, 'idle', 0, pose)), small = plain;
-    if (big.fine !== 2) bad.push(`${who}: a ficha ficou com a pele da cena`);
-    else if (Math.abs(big.cv.width / 2 - small.cv.width) > 3 || Math.abs(big.cv.height / 2 - small.cv.height) > 3 || Math.abs(big.x - small.x) > 2 || Math.abs(big.y - small.y) > 2) bad.push(`${who}: a pele fina saiu do lugar`);
-    const bits = loose(big.cv); if (bits.length) bad.push(`${who}: pedaço solto na pele fina, de ${bits} pixels`);
-  }
   const extra = (what, rest, least) => need(what, who, apart(plain, at(look(model, stage, rest), 'idle')), least);
   if (stage === 'filhote' || stage === 'jovem') continue;
   for (const rarity of ['incomum', 'raro', 'epico', 'lendario']) extra(rarity, { rarity }, 12);
@@ -89,6 +84,19 @@ for (const [model, spec] of Object.entries(PET_MODELS)) for (const stage of ['fi
 }
 if (process.env.VER) for (const [k, list] of Object.entries(say)) { list.sort((a, b) => a[0] - b[0]); console.log(k.padEnd(18), list.slice(0, 6).map(([n, w]) => `${w}:${n}`).join('  ')); }  // quem menos mostra cada coisa
 assert.deepEqual(bad, []);
+
+(async () => {  // a pintura inteira, a da ficha: o mesmo corpo, no mesmo lugar, em qualquer ampliação
+  for (const model of big) for (const act of ['idle', 'attack']) {
+    const sprite = look(model, 'adulto', { rarity: 'raro', marks: { scar: 2 } }), small = at(sprite, act), ask = whole => petRig.frame(sprite, act, 0, { whole });
+    ask(4); await new Promise(done => setTimeout(done));
+    for (const D of [4, 7.5]) {
+      const fr = ask(D);
+      assert.equal(fr.fine, D, `${model} ${act}: a ficha ficou com a pele da cena`);
+      const past = [small.x - fr.x, small.y - fr.y, fr.x + fr.cv.width / D - small.x - small.cv.width, fr.y + fr.cv.height / D - small.y - small.cv.height];  // quanto ela passa da da cena em cada lado: a folga da malha, e nada mais
+      assert.ok(past.every(v => v > -2 && v < 11), `${model} ${act}: a pintura saiu do lugar da cena (${past})`);
+    }
+  }
+})().catch(err => { console.error(err); process.exit(1); });
 
 {  // os olhos, a meia largura e o alto servem ao que pousa nele: a cegueira, a aura, o balão. Virado, os olhos passam para o outro lado
   const pen = new Screen().getContext(), units = 24;

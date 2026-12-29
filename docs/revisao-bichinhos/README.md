@@ -69,8 +69,11 @@ As doze formas raras são peças presas ao corpo, e servem em qualquer espécie.
 
 ## O rosto e a ficha (29/12/2026)
 
-O dono achou o rosto do Taku esfumaçado e o bichinho distorcido na ficha. Nenhuma pintura foi refeita: a redução mudou.
+O dono achou o rosto do Taku esfumaçado e o bichinho distorcido na ficha. A primeira resposta, uma pele com o dobro dos pixels, foi "quase
+imperceptível" para ele, que perguntou por que não usar o desenho original. A ficha passou a usar. Nenhuma pintura foi refeita.
 
-- `ficha.webp`: quatro bichinhos na ficha do celular, antes e agora.
-- `taku-dormindo.webp`: a mancha que aparecia de olho fechado.
+- `ficha.webp`: cinco bichinhos na ficha do celular, antes e agora.
+- `ficha-todos.webp`: os 63 adultos com a pintura inteira.
+- `mapa-tres.webp`: a mesma cena com o bichinho de hoje, com o dobro dos pixels e com a pintura inteira. É decisão do dono, ainda em aberto.
+- `taku-dormindo.webp`: a mancha que aparecia de olho fechado, na cena.
 - `rostos.webp`: o rosto dos 63 adultos na cena, antes (à esquerda) e agora. O asterisco marca quem ganhou a boca carimbada.

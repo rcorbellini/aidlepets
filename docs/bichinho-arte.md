@@ -86,17 +86,18 @@ em movimento. O caminho, da ideia ao jogo, está em [Bichinhos: da ideia ao jogo
 - **O sprite do `petart.py` virou reserva.** Ele serve aos programas que jogam pelo token e ao navegador que embaralha a leitura do canvas. As regras dele
   foram para [o fim desta bíblia](#o-sprite-de-reserva).
 
-### O rosto limpo e a ficha nítida (29/12/2026)
+### O rosto limpo e a pintura inteira na ficha (29/12/2026)
 
 O dono: "Tô achando taku meio esfumaçado a feição do rosto dele, e os personagens quando clica no perfil deles que amplia fica distorcido, conseguimos
-fazer algum ajuste sem ter que redesenhar todos?". Deu: nenhum dos 252 desenhos foi pintado de novo. As pinturas originais eram limpas, e a perda
-estava na redução.
+fazer algum ajuste sem ter que redesenhar todos?". E, depois da primeira tentativa: "Pra mim foi quase imperceptível, se o desenho original já sai em
+qualidade alta pq não usa ele na ficha?". Nenhum dos 252 desenhos foi pintado de novo. As originais eram limpas, e a perda estava na redução.
 
 - **No rosto não há cor no meio do caminho.** O pixel é do traço ou é da pele. Mancha em volta do olho e boca marrom são defeito.
-- **Na cena, dois pixels por unidade; na ficha, quatro.** A pele fina só existe onde ele aparece grande. Na cena ela quebraria a grade dos lugares.
+- **Onde ele aparece grande, é a pintura inteira**, sem pixel à mostra, com os mesmos ossos. Na cena, dois pixels por unidade, como os lugares, até o
+  dono escolher (`mapa-tres.webp`).
 - **A boca fechada é um traço carimbado, como o olho.** Ela não se parte quando ele deita, e some quando a boca abre.
 - **A marca pousa na pele do rosto:** a cicatriz, o dente e a sobrancelha prateada. O broche fica no pano.
-- O caminho está em [pets-producao.md](pets-producao.md#a-ficha-a-pele-fina), e o antes e o agora, em [revisao-bichinhos](revisao-bichinhos/README.md).
+- O caminho está em [pets-producao.md](pets-producao.md#a-ficha-a-pintura-inteira), e o antes e o agora, em [revisao-bichinhos](revisao-bichinhos/README.md).
 
 ## Os itens pintados, 28/12/2026
 

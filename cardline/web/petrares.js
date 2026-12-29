@@ -58,7 +58,7 @@ const petRares = (() => {
     const add = (from, at, turn, z, { scale = big, dim = 1, name = 'raro' } = {}) => {
       const c = Math.cos(turn) * scale, s = Math.sin(turn) * scale, i = first + out.bones.length, tip = [at[0] + Math.cos(way + turn) * w * .8, at[1] + Math.sin(way + turn) * w * .8];
       out.bones.push({ name: `${name}${out.bones.length + 1}`, from, a: at, b: tip, z });
-      out.layers.push({ size: [w, h], ink: dim === 1 ? ink : ink.map(p => p >>> 24 ? shade(p, dim) : 0), one: new Uint8Array(w * h).fill(i), two: null, k: null, z: new Float32Array(w * h).fill(z),
+      out.layers.push({ size: [w, h], dim, ink: dim === 1 ? ink : ink.map(p => p >>> 24 ? shade(p, dim) : 0), one: new Uint8Array(w * h).fill(i), two: null, k: null, z: new Float32Array(w * h).fill(z),
         put: [c, s, -s, c, at[0] - c * root[0] + s * root[1], at[1] - s * root[0] - c * root[1]] });
     };
     if (WINGS.test(look.rare)) { add(0, [S.back[0] + 4, S.back[1] - 2], S.flat ? .5 : .42, -19, { scale: big * .9, dim: .72, name: 'asa' }); add(0, S.back, S.flat ? .1 : -.08, -18, { name: 'asa' }); }
@@ -81,7 +81,7 @@ const petRares = (() => {
     }
   }
   // O magma: a pele racha em veios acesos, sempre os mesmos na espécie, longe dos olhos
-  function cracks(age, ink, bones, fine) {  // `fine`, a mesma pele com o dobro dos pixels: os veios ficam no mesmo lugar
+  function cracks(age, ink, bones) {
     const { w, h, olhos } = age.F, out = ink.slice(), skin = [], body = new Set(bones.map((b, i) => /^(scarf|knot)/.test(b.name) ? -1 : i)), veins = new Set();
     const free = i => ink[i] >>> 24 && body.has(age.one[i]) && !olhos.some(o => ((i % w + .5 - o[0]) / (o[2] * .5 + 2)) ** 2 + (((i / w | 0) + .5 - o[1]) / (o[3] * .5 + 2)) ** 2 < 1);
     for (let i = 0; i < w * h; i++) if (free(i)) skin.push(i);
@@ -91,19 +91,14 @@ const petRares = (() => {
       let at = skin[Math.floor(roll() * skin.length)], way = roll() * 6.28, x = at % w, y = at / w | 0;
       for (let s = 0; s < 11; s++) { const i = Math.round(y) * w + Math.round(x); if (!free(i)) break; veins.add(i); way += (roll() - .5) * 1.3; x += Math.cos(way); y += Math.sin(way); }
     }
-    if (fine) {
-      const big = fine.slice(), at = i => (i / (2 * w) >> 1) * w + (i % (2 * w) >> 1);
-      for (let i = 0; i < big.length; i++) if (big[i] >>> 24) { const j = at(i); if (veins.has(j)) big[i] = LAVA[[j - 1, j + 1, j - w, j + w].filter(v => veins.has(v)).length > 1 ? 1 : 0]; else if (free(j)) big[i] = shade(big[i], [j - 1, j + 1, j - w, j + w].some(v => veins.has(v)) ? .5 : .74); }
-      return big;
-    }
     for (const i of skin) if (!veins.has(i)) out[i] = shade(ink[i], [i - 1, i + 1, i - w, i + w].some(j => veins.has(j)) ? .5 : .74);  // a pele escurece, e a rachadura acende
     for (const i of veins) out[i] = LAVA[[i - 1, i + 1, i - w, i + w].filter(j => veins.has(j)).length > 1 ? 1 : 0];
     return out;
   }
   const EYE = ['ggdgg', 'gdwdg', 'dwwid', 'dwiid', 'djjjd', 'gdjdg', 'ggdgg'], THIRD = { d: DARK, w: IRIS[0], i: IRIS[1], j: IRIS[2], g: c => blend(c, IRIS[1], .55) };
-  function third(px, eyes, m, ox, oy, faces, S, heads) {  // o terceiro olho: em pé, no meio da testa
+  function third(px, eyes, m, ox, oy, heads) {  // o terceiro olho: em pé, no meio da testa
     const [a, b = a] = eyes, [cx, cy] = apply(m, (a[0] + b[0]) / 2, Math.min(a[1] - a[3] / 2, b[1] - b[3] / 2) - 3.5);
-    faces.stamp(px, EYE, Math.round((cx + ox - 2.5) * S), Math.round((cy + oy - 3.5) * S), THIRD, heads, true);
+    petFaces.stamp(px, EYE, Math.round(cx + ox - 2.5), Math.round(cy + oy - 3.5), THIRD, heads, true);
   }
   const ORB = ['..ooo..', '.oyyyo.', 'oywwyyo', 'oywyyyo', 'oyyyyyo', '.oyyyo.', '..ooo..'], TONES = { o: '#a86410', y: '#ffd640', w: '#fffbe0' };
   let orb = null;

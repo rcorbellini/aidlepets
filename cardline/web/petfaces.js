@@ -1,30 +1,9 @@
 // A cara dos bichinhos: os olhos e a boca são da página, em cima do rosto limpo da pintura. Todo bichinho tem a mesma construção
 // de olho (grande, escuro, com o brilho em cima e a íris clara embaixo): é o que diz, de longe, que ele é de casa. O olho pisca,
 // muda de jeito e olha para quem está na frente dele.
-const petFacesAt = bones => {
-  const { H, LUM, S, W, apply, blend, hex, own, shade } = bones;
-  // Os desenhos daqui são na medida da cena. Na folha da ficha (`S` 2) cada um dobra, com a diagonal lisa (Scale2x)
-  const doubled = new Map();
-  function big(rows) {
-    if (S === 1) return rows;
-    const key = rows.join('/');
-    let out = doubled.get(key);
-    if (!out) {
-      const at = (x, y) => rows[y]?.[x] ?? '.';
-      out = rows.flatMap((row, y) => {
-        const up = [], low = [];
-        [...row].forEach((p, x) => {
-          const a = at(x, y - 1), b = at(x + 1, y), c = at(x - 1, y), d = at(x, y + 1);
-          up.push(c === a && c !== d && a !== b ? a : p, a === b && a !== c && b !== d ? b : p);
-          low.push(d === c && d !== b && c !== a ? c : p, b === d && b !== a && d !== c ? d : p);
-        });
-        return [up.join(''), low.join('')];
-      });
-      doubled.set(key, out);
-    }
-    return out;
-  }
-  const corner = v => Math.floor((v - .5) * S + .5);  // o canto de cima de um pixel da cena, dado o meio dele
+const petFaces = (() => {
+  const { H, LUM, W, apply, blend, hex, own, shade } = petBones;
+  const corner = v => Math.floor(v);  // o canto de cima de um pixel da cena, dado o meio dele
   // # a pálpebra; w o brilho; p a pupila; i a íris; l a íris clara; s o branco. Por largura × altura; o de longe é mais estreito
   const OPEN = {
     '8x9': ['.######.', '#wwwppp#', '#wwwppp#', '#wwwppp#', '#ppppwi#', '#pppiii#', '#piiill#', '#iillll#', '.#llll#.'],
@@ -72,11 +51,11 @@ const petFacesAt = bones => {
     list.forEach(([x, y], n) => {
       const tone = colors[n] || colors[0], ink = { '#': tone.lid, p: tone.pupil, i: tone.iris, l: tone.light, w: 0xffffffff };
       const right = n > 0, base = OPEN[sizes[n]], w1 = base[0].length, h1 = base.length;
-      const open = big(base), w0 = w1 * S, h0 = h1 * S;
-      const rows = big(['feliz', 'dorme', 'dor', 'zonza'].includes(mood) ? shut(w1, h1, mood, right) : n === lazy ? lid(base, 'meia', right) : ['firme', 'brava', 'triste', 'meia'].includes(mood) ? lid(base, mood, right) : base);
-      const [cx, cy] = apply(m, x, y), x0 = Math.round((cx + ox + look[0]) * S - w0 / 2), y0 = Math.round((cy + oy + look[1]) * S - h0 / 2);  // olhar para o lado é o olho que corre um pixel no rosto
-      if (rim && rows === open) for (let r = -S; r < h0 + S; r++) for (let c = -S; c < w0 + S; c++) {  // o aro claro de quem tem o rosto escuro demais para o olho aparecer
-        const i = (y0 + r) * W + x0 + c, near = [[0, S], [0, -S], [S, 0], [-S, 0]].some(([dy, dx]) => (rows[r + dy]?.[c + dx] || '.') !== '.');
+      const w0 = w1, h0 = h1;
+      const rows = ['feliz', 'dorme', 'dor', 'zonza'].includes(mood) ? shut(w1, h1, mood, right) : n === lazy ? lid(base, 'meia', right) : ['firme', 'brava', 'triste', 'meia'].includes(mood) ? lid(base, mood, right) : base;
+      const [cx, cy] = apply(m, x, y), x0 = Math.round(cx + ox + look[0] - w0 / 2), y0 = Math.round(cy + oy + look[1] - h0 / 2);  // olhar para o lado é o olho que corre um pixel no rosto
+      if (rim && rows === base) for (let r = -1; r <= h0; r++) for (let c = -1; c <= w0; c++) {  // o aro claro de quem tem o rosto escuro demais para o olho aparecer
+        const i = (y0 + r) * W + x0 + c, near = [[0, 1], [0, -1], [1, 0], [-1, 0]].some(([dy, dx]) => (rows[r + dy]?.[c + dx] || '.') !== '.');
         if ((rows[r]?.[c] || '.') === '.' && near && out[i] && head.has(own[i])) out[i] = rim;
       }
       rows.forEach((row, r) => {
@@ -101,13 +80,12 @@ const petFacesAt = bones => {
   const MOUTH = [[7.4, ['.ddddd.', 'dtttttd', 'dtttttd', '.ddddd.']], [6.2, ['dddddd', 'dttttd', '.dddd.']], [5.2, ['ddddd', 'dtttd', '.ddd.']], [4.2, ['dddd', 'dttd', '.dd.']], [3.3, ['ddd', 'dtd']], [0, ['dd', 'tt']]];
   const pale = hex('#f7d9c4'), rosy = hex('#b0566a'), MARKS = { d: hex('#54141f'), t: hex('#f07f86'), s: c => LUM(c) > 160 ? rosy : pale };  // a cicatriz é clara na pele escura e escura na clara
   function stamp(out, rows, x0, y0, ink, head, over = false) {  // `over`: o desenho pode passar da beira do corpo
-    rows = big(rows);
     rows.forEach((row, r) => { for (let c = 0; c < row.length; c++) { const i = (y0 + r) * W + x0 + c; if (row[c] !== '.' && (out[i] || over && !ink[row[c]].call) && (!head || head.has(own[i]))) { const tone = ink[row[c]]; out[i] = tone.call ? tone(out[i]) : tone; } } });
     return out;
   }
-  function mouth(out, [x, y], ox, oy, head, size) { const rows = pick(MOUTH, size); return stamp(out, rows, Math.round((x + ox - rows[0].length / 2) * S), Math.round((y + oy - .5) * S), MARKS, head); }  // `y` é o meio da boca pintada: a aberta começa nela
+  function mouth(out, [x, y], ox, oy, head, size) { const rows = pick(MOUTH, size); return stamp(out, rows, Math.round(x + ox - rows[0].length / 2), Math.round(y + oy - .5), MARKS, head); }  // `y` é o meio da boca pintada: a aberta começa nela
   // A boca fechada, com o traço da pintura (`riso`: o canto, as linhas e a cor). Carimbada, ela não se parte quando o rosto achata
-  function smile(out, [x, y, rows, tone], m, ox, oy, head) { const [cx, cy] = apply(m, x + rows[0].length / 2, y + rows.length / 2); return stamp(out, rows, Math.round((cx + ox - rows[0].length / 2) * S), Math.round((cy + oy - rows.length / 2) * S), { d: hex(tone), w: 0xffffffff }, head); }
+  function smile(out, [x, y, rows, tone], m, ox, oy, head) { const [cx, cy] = apply(m, x + rows[0].length / 2, y + rows.length / 2); return stamp(out, rows, Math.round(cx + ox - rows[0].length / 2), Math.round(cy + oy - rows.length / 2), { d: hex(tone), w: 0xffffffff }, head); }
   function toothy([x, y, rows, tone], side, bare) {  // a mesma boca com o dente pendurado no traço, do lado dele (ou onde ainda há queixo embaixo)
     const wide = rows[0].length, under = c => rows.findIndex(row => row[c] !== '.') + 1, cols = [...Array(wide).keys()], c = (side ? cols.reverse() : cols).find(c => TOOTH.every((_, i) => bare(x + c, y + under(c) + i)));
     if (c === undefined) return null;
@@ -155,13 +133,12 @@ const petFacesAt = bones => {
   }
   const fang = ([x, y], side, bare) => seat(TOOTH, x + (side ? 1 : -2), y, bare);
   function tooth(out, [x, y], m, ox, oy, head) { const [cx, cy] = apply(m, x + .5, y + .5); return stamp(out, TOOTH, corner(cx + ox), corner(cy + oy), { w: 0xffffffff }, head); }  // o dente torto, para fora da boca fechada
-  function medal(out, [x, y], ox, oy, [dark, mid, light]) { return stamp(out, ['.mm.', 'mllm', 'mlmd', 'dmmd', '.dd.'], Math.round((x + ox) * S) - 2 * S, Math.round((y + oy) * S) + S, { d: hex(dark), m: hex(mid), l: hex(light) }); }
+  function medal(out, [x, y], ox, oy, [dark, mid, light]) { return stamp(out, ['.mm.', 'mllm', 'mlmd', 'dmmd', '.dd.'], Math.round(x + ox) - 2, Math.round(y + oy) + 1, { d: hex(dark), m: hex(mid), l: hex(light) }); }
   const PIN = ['.dd.', 'dlmd', 'dmmd', '.dd.'], pin = ([x, y], cloth) => { const at = seat(PIN, x - 2, y - 2, cloth); return at ? [at[0] + 2, at[1] + 2] : [x, y]; };  // o broche fica no pano do laço
-  const brooch = (out, [x, y], ox, oy) => stamp(out, PIN, Math.round((x + ox) * S) - 2 * S, Math.round((y + oy) * S) - 2 * S, { d: hex('#8a5210'), m: hex('#e8b030'), l: hex('#fff4b0') });  // o broche de quem chegou a veterano
+  const brooch = (out, [x, y], ox, oy) => stamp(out, PIN, Math.round(x + ox) - 2, Math.round(y + oy) - 2, { d: hex('#8a5210'), m: hex('#e8b030'), l: hex('#fff4b0') });  // o broche de quem chegou a veterano
   function paint(iris) {  // as cores do olho a partir da íris
     const c = hex(iris);
     return { iris: c, light: blend(c, 0xffffffff, .45), pupil: blend(shade(c, .22), hex('#1c1024'), .55), lid: hex('#2a1620') };
   }
   return { blush, brooch, brows, browsAt, cheeks, eyes, fang, fit, marks, medal, mouth, paint, pin, scars, smile, stamp, tooth, toothy };
-};
-const petFaces = petFacesAt(petBones), petFacesFine = petFacesAt(petBonesFine);
+})();

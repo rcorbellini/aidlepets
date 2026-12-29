@@ -152,29 +152,32 @@ def test_the_page_shows_everything_his_sheet_says(tmp_path):
     """Os 63 corpos montados pelo código da página: tudo o que a ficha traz aparece no desenho, e nada sai cortado."""
     packs = json.loads((WEB / "petpacks.js").read_text().split(" = ", 1)[1].rstrip(";\n"))
     sizes = {}
-    for src in [spec[kind] for spec in models().values() for kind in ("src", "fina")] + [packs["raros"]["src"], packs["emblemas"]["src"]]:
+    big = [next(name for name in models() if name.startswith(body)) for body in sorted({name.split("-")[0] for name in models()})]
+    for src in [spec["src"] for spec in models().values()] + [models()[name]["idades"]["adulto"][kind] for name in big for kind in ("pintura", "partes")] + [packs["raros"]["src"], packs["emblemas"]["src"]]:
         with Image.open(WEB / src.lstrip("/")) as im:
             sizes[src] = im.size
             (tmp_path / f"{Path(src).name}.raw").write_bytes(im.convert("RGBA").tobytes())
     (tmp_path / "lista.json").write_text(json.dumps({
-        "sizes": sizes, "rares": [(f["element"], f["look"]) for f in pet.RARE_FORMS.values()], "irises": petart.IRIS, "odds": petart.ODD_EYES,
+        "sizes": sizes, "big": big, "rares": [(f["element"], f["look"]) for f in pet.RARE_FORMS.values()], "irises": petart.IRIS, "odds": petart.ODD_EYES,
         "forms": list(pet.FORMS)}))
     subprocess.run(["node", str(Path(__file__).with_suffix(".cjs")), str(WEB), str(tmp_path)], check=True, timeout=300)
 
 
-def test_the_big_portrait_has_twice_the_pixels_and_the_same_body():
-    """A pele da ficha tem o dobro da grade da cena, e o corpo dela não sai do de lá: os ossos são os mesmos. O dono (29/12/2026)
-    achou o bichinho distorcido quando a ficha o ampliava."""
-    for species, spec in models().items():
-        with Image.open(WEB / spec["fina"].lstrip("/")) as im:
-            sheet = np.array(im.convert("RGBA"))
-        for stage in STAGES:
-            age, small = spec["idades"][stage], layers(species, stage)[0][..., 3] > 0
-            (x, y), w, h = age["q"], age["w"], age["h"]
-            big = sheet[y * 2:(y + h) * 2, x * 2:(x + w) * 2, 3] > 0
-            body = small.repeat(2, 0).repeat(2, 1)
-            assert big.shape == body.shape, (species, stage)
-            assert (big & body).sum() / (big | body).sum() > .8, f"{species} {stage}: a silhueta da ficha não é a da cena"
+def test_the_whole_painting_has_the_same_body_and_bones():
+    """A ficha usa a pintura inteira (o dono, 29/12/2026): 8 pixels por pixel da cena, com os olhos embaixo. A silhueta e o osso de cada pedaço
+    são os da cena, senão ele se desmancha ao se mexer."""
+    for species, stage in everyone():
+        age, art = models()[species]["idades"][stage], layers(species, stage)
+        with Image.open(WEB / age["pintura"].lstrip("/")) as im, Image.open(WEB / age["partes"].lstrip("/")) as parts:
+            assert im.size == (age["w"] * 8, age["h"] * 16) and parts.size == (age["w"] * 8, age["h"] * 8), (species, stage)
+            alpha, bone = np.array(im.convert("RGBA"))[..., 3], np.array(parts.convert("RGB"))[..., 0]
+        skin, small = alpha[: age["h"] * 8] > 128, art[0][..., 3] > 0
+        body, own = small.repeat(8, 0).repeat(8, 1), (art[1][..., 0] >> 3).repeat(8, 0).repeat(8, 1)
+        assert (skin & body).sum() / body.sum() > .9 and (skin & body).sum() / skin.sum() > .7, f"{species} {stage}: a silhueta da pintura não é a da cena"
+        assert bone.max() <= len(age["ossos"]) and (bone[skin] > 0).mean() > .999, f"{species} {stage}: há pintura sem osso"
+        both = skin & body
+        assert (bone[both] == own[both]).mean() > .85, f"{species} {stage}: os ossos da pintura não são os da cena"
+        assert (alpha[age["h"] * 8:] > 128).any() == bool(age["olhos"]), f"{species} {stage}: a pintura ficou sem os olhos"
 
 
 def test_the_closed_mouth_sits_on_the_face():

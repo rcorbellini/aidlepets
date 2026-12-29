@@ -14,7 +14,8 @@ São 63 espécies: nove corpos em sete elementos. O corpo e o elemento de nascen
 | O quê | Onde |
 |---|---|
 | A pintura de cada idade | `docs/cenas/bichinhos/<espécie>/<idade>.png` |
-| A mesma pele com o dobro dos pixels, só para a ficha | `docs/cenas/bichinhos/<espécie>/<idade>-fina.png` |
+| A pintura inteira, para a ficha: a pele sem os olhos em cima e os olhos embaixo | `docs/cenas/bichinhos/<espécie>/<idade>-pintura.webp` |
+| De que osso é cada pixel dela (o osso + 1) | `docs/cenas/bichinhos/<espécie>/<idade>-partes.png` |
 | Os ossos, os olhos e a boca | `docs/cenas/bichinhos/<espécie>/boneco.json` |
 | O nome, quem é, o pedido e a semente | [docs/cenas/bichinhos/pedidos.json](cenas/bichinhos/pedidos.json) |
 | As peças das formas raras | `docs/cenas/raros/` |
@@ -32,6 +33,7 @@ A página faz o resto, em seis arquivos:
 | [petmoves.js](../cardline/web/petmoves.js) | as 35 ações, e o jeito de cada família |
 | [petfaces.js](../cardline/web/petfaces.js) | os olhos, a boca, a cicatriz, a medalha, a bochecha |
 | [petrares.js](../cardline/web/petrares.js) | as formas raras |
+| [petwhole.js](../cardline/web/petwhole.js) | a pintura inteira, na ficha |
 | [petrig.js](../cardline/web/petrig.js) | junta tudo, desenha e diz onde estão a boca, os olhos e as mãos (`petRig`) |
 | [petcares.js](../cardline/web/petcares.js) | as coisas dos cuidados |
 
@@ -82,17 +84,21 @@ Os nomes dos ossos são fixos, e é por eles que a ação acha a peça:
 | `gem` | a gema no alto do casco (só o Jougofix): treme um instante depois do corpo e acende na cor da afinidade |
 | `fin` | a barbatana grande que faz de asa (só a Bibi): abre na preparação, bate no golpe, abana no passo e dobra no sono |
 
-## A ficha: a pele fina
+## A ficha: a pintura inteira
 
-Grande na tela, a pintura da cena mostrava só pixels gordos. O dono (29/12/2026): "os personagens quando clica no perfil deles que amplia fica
-distorcido". Cada idade tem por isso uma segunda pele, com o dobro dos pixels, tirada da mesma pintura original.
+O dono (29/12/2026): "os personagens quando clica no perfil deles que amplia fica distorcido" e, depois de ver uma pele com o dobro dos pixels, "Pra
+mim foi quase imperceptível, se o desenho original já sai em qualidade alta pq não usa ele na ficha?". Onde ele aparece grande, ele é a pintura de
+640 px, com oito pixels por pixel da cena.
 
-- **O corpo é o mesmo.** Os ossos, os pesos e a pele escondida são os da cena. O `<pet-portrait>` pede a fina quando há mais de dois pixels do
-  aparelho para cada pixel da cena. Na miniatura ela nem é baixada.
-- **A conta tem duas folhas:** `petBones` e `petFaces` na medida da cena, `petBonesFine` e `petFacesFine` com o dobro. O olho, a cicatriz e o broche são os
-  mesmos desenhos, dobrados com a diagonal lisa.
-- **Cada pixel é um quadrado inteiro na tela do aparelho** sempre que o desenho encolhe menos de um sexto para isso.
-- Espécie nova sem `-fina.png` não monta: o `pacotes_pintados.py` avisa a medida que falta.
+- **O esqueleto é o mesmo.** O `petRig` diz a pose, e o `petwhole.js` recorta a pintura por osso e a dobra numa malha, na placa de vídeo. Movimento
+  novo no `petmoves.js` já vale para os dois.
+- **O que é só dele continua:** o laço da raridade, a afinidade nas pontas, a íris, o brilhante, a cicatriz, o dente, a medalha e a forma rara. O que na
+  cena é um carimbo de pixels aqui é um traço. Marca nova se desenha nos dois lugares.
+- **Os olhos são os da pintura**, com a íris dele por cima. Fechado, bravo ou com dor, a pálpebra é um traço.
+- **Ela só chega quando é pedida:** perto de 30 KB por bichinho, quando há mais de dois pixels do aparelho por pixel da cena. Na miniatura, nunca.
+- **Sem placa de vídeo, ou num navegador que altera os pixels**, fica a pele da cena.
+- A peça da forma rara tem a dela em `docs/cenas/raros/<peça>-pintura.webp`.
+- **Ainda não serve para o golpe nem para o sono.** Quando a peça da frente sai muito do lugar, aparece a pele escondida, que vem da cena e é borrada.
 
 ## As ações
 
@@ -166,7 +172,8 @@ fazer os quatro quadros e o `boneco.json` em qualquer editor: a página só lê 
 | `ajustes.json` | as correções à mão: `ajuste` (a peça certa de um pedaço), `pernas` (uma por pata, da junta ao pé), `olhos`, `area` |
 | `cresce.py`, `pede_acabamento.py` | as outras idades, a partir do adulto |
 | `ossos.py`, `monta.py`, `exporta.py` | os ossos, os pesos, a pele escondida e os arquivos que vêm para cá |
-| `nitido.py` | a cor sem mancha: apaga o olho pintado, separa o traço da pele, acha a boca e faz a pele fina |
+| `nitido.py` | a cor sem mancha: apaga o olho pintado, separa o traço da pele, e acha a boca |
+| `cheia.py` | a pintura inteira e as partes dela, no quadro da cena |
 | `pecas.py` | as formas raras e as coisas dos cuidados |
 
 ## No campo
@@ -216,6 +223,7 @@ fazer os quatro quadros e o `boneco.json` em qualquer editor: a página só lê 
 - **Troque só o que está errado.** A redução nova no corpo inteiro apagou as rachaduras do Mino, os veios do Breu e as escamas da serpente. Na cena, ela vale só em volta
   dos olhos e na boca curta.
 - **Quem pinta o quadro escolhe um grão de verdade.** Ficar com a média dos grãos inventava uma cor a cada quadro. Agora a média escolhe, e fica o grão mais perto dela.
+- **Antes de melhorar a redução, pergunte se precisa reduzir.** O dobro dos pixels deu trabalho e o dono quase não viu diferença. O desenho bom já existia.
 - **A marca pousa na pele, e não na cabeça.** O capuz do Jougofix e a franja do Taku são do osso da cabeça. A cicatriz, o dente e a sobrancelha procuram a cor da pele embaixo do
   olho, e o broche procura o pano do laço.
 
