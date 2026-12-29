@@ -834,6 +834,9 @@ nível 270), então não mexe no 60, no 120 nem no 200.
   mesmas sementes nos seis, a média tinha o ruído de um elemento só (uma rodada deu o arcano contra o tanque em 59%, e a de
   sementes separadas, 49%).
 - O arcano da régua gasta os pontos que sobram no talento do elemento ("elemento" em `TREE_ORDER`, `arena_balance.tree_order`).
+- **Desde 29/12/2026 ela mede a árvore que está no ar** (`arena_balance.live_kit`: a ordem de `petskills.ORDER`, as pedras-chave e a
+  trava do grau III). A árvore de antes de 21/12 (`TREE_ORDER`) gastava pontos em cinco talentos que saíram do jogo e não fazem mais
+  nada: três no tanque, dois no arcano. No 400, a mesma arena passou de 72 · 80 · 62 para 50 · 77 · 76, que é o que ela já era.
 - A Fresta: `spell_pierce` em `petpower` (o talento, `NO_MOD`, `TREE_COMBAT_MODS`, a frase) e no `petarena.hurt` (a guarda
   do poder vezes 1 menos a fresta); o teste `test_the_arcane_crack_lets_the_power_through_the_guard_only_in_the_arena`.
 

@@ -107,6 +107,21 @@ def tree_kit(build: str, level: int, first: str | None = None, skip: tuple = (),
             "element": element}
 
 
+def live_kit(build: str, level: int, first: str | None = None, skip: tuple = (), element: str = "mare") -> dict:
+    """O kit da árvore que está no ar: a de `petskills.ORDER`, com as pedras-chave e a trava do grau III. `tree_kit` é a árvore de antes
+    de 21/12/2026: cinco talentos dela já não fazem nada (`petskills.RETIRED`), e quem mede com ela mede um bichinho que não existe
+    mais. `first` e `skip` são os de `tree_kit`."""
+    if not pettalents.v2():
+        return tree_kit(build, level, first, skip, element)
+    if first and petpower.TALENTS[first].get("element"):
+        element = petpower.TALENTS[first]["element"]
+    own = ELEMENT_TALENT.get(element)
+    order = petskills.ORDER[build]
+    if first:  # o talento do elemento está na ordem como "elemento"
+        order = (first,) + tuple(k for k in order if (own if k == "elemento" else k) != first)
+    return petskills.tree_kit(build, level, element, skip, order)
+
+
 def make(seed: int, element: str = "mare", level: int = 30, build: str = "equilibrado", paths: tuple = (), talents: tuple = (),
          gear: tuple | None = None, element2: str | None = None, bonds: dict | None = None, mood: float = .5, relic: tuple | None = None,
          rivals: dict | None = None, talent_tree: dict | None = None, unique: str | None = None, learned: dict | None = None):
