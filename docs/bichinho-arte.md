@@ -123,6 +123,8 @@ antes e agora estão na [revisão](revisao-itens/README.md).
 - **A peça irmã sai do mesmo molde.** Os quatro berrantes são um chifre só, e os três elixires dividem a rolha e o anel. Muda a matéria e o enfeite, e a
   forma é a mesma.
 - **O lendário se diz na carta.** As três faíscas que iam em cima de cada desenho foram para o fundo da carta de ouro. O item fica limpo.
+- **O emblema do elemento é dono do canto de cima, à direita** (29/12/2026). Nos únicos, a parte que diz o que a peça é olha para a esquerda: a ponta da pinça, a
+  ponta caída do chapéu, as penas da pata. Pintadas para a direita, as três sumiam atrás dele.
 - **Quem compra vê nele.** No ateliê, a aura aparece no próprio bichinho, e não num vulto. A volta abre com a largura do corpo.
 - **A arma enche o botão.** No botão da habilidade, ela vai inteira, no centro, e passa um pouco da moldura por igual.
 - **O que ficou como estava:** o Ladrão de Presentes e a decoração do Natal, por serem de temporada (o baú dele, que fica no lugar até alguém abrir, já é
@@ -145,6 +147,9 @@ vale o que está aqui.
 - **O branco é do impacto,** um quadro só. Depois, a cor.
 - **O golpe comum fica pequeno.** Só o combo é maior que o poder. O tamanho e a transparência do combo no chefão são os que o dono aprovou.
 - **O bichinho continua à vista.** A aura e a casca deixam ver o rosto, e o ícone que sobe em cima dele tem o tamanho simples.
+- **O que se acumula se conta** (29/12/2026). A ferida das Pinças soma, e cada uma é uma gota na frente do pé de quem levou, até seis. A mesma marca repetida por
+  cima não dizia nada. No chefão, quem luta colado cobre o pé dele, e a fila fica embaixo da barra de vida. O corta-cura é a cruz verde da cura partida por um rasgo
+  roxo: a cruz já quer dizer cura no jogo inteiro, e partida ela diz o contrário.
 - **A raiva é vapor.** A Fúria solta dois jatos dos lados da cabeça. O X vermelho na testa saiu: é sinal de desenho japonês, e não do vale.
 - **Cada ícone é uma coisa.** São 95 ladrilhos, com o fundo na cor do galho, em 48, 38 e 24. Nenhum é igual a outro.
 - **O que ficou como estava:** os sinais de uma cor ao lado de texto (`PET_ICONS` e `PET_SKILL_ICONS`), o tremor e o clarão da cena (`PET_SCREEN`) e os golpes
@@ -326,7 +331,10 @@ marcada como **proposta**.
     e as Grevas do Trovão (`trovao`, o estalo e o eco seis quadros depois) entraram com a Maré Cheia em `pet.ITEM_TRAILS`,
     só no lendário, e o rastro comprado vem antes. As outras peças não têm momento próprio: o lugar delas é o golpe, e
     isso fica com as pendências da reprise.
-  Para conferir: `bichinho_vitrine.py --parte unicos` (os 20 lado a lado) e, no corpo, `tests/test_petunique_arte.py`.
+  **Os dez de 29/12/2026** (`petunique.TRADES`, os que viram a balança num lugar e pagam em outro) já nasceram pintados. Cada um é um pedaço
+  do que o mundo já tinha: a pinça do Escorpião-rei, o dente do Devorador, o coral da Tartaruga da Praia. A lore e o desenho de cada um estão em
+  `unicos.md`. No sprite de reserva, o número deles vem depois dos vinte.
+  Para conferir: `bichinho_vitrine.py --parte unicos` (os 30 lado a lado) e, no corpo, `tests/test_petunique_arte.py`.
   - **A pedra trocada na forja muda só a pedra** (05/12/2026; o dono: "o item também deveria ao menos mudar a cor pra
     ficar coerente com o novo elemento"). Quem o único é não muda: o corpo, o material e o brilho do material ficam (os
     Punhos de Magma continuam com o magma nas frestas, a bota da carapaça com as frestas em brasa). Testado e descartado:
@@ -2398,6 +2406,8 @@ vivo). Conta que chega a zero por divisão leva `Math.max(0, …)` antes de vira
   duas folhinhas que sobem de quem soltou o poder; o Colar acende a lasca do meio por meio segundo e o golpe seguinte sai
   com o brilho turquesa; as Luvas do Tremor fazem o poder crítico rachar o chão (`petMagic.mark`). Nada disso pinta
   todo quadro: só no instante do tiro, como os outros efeitos.
+- **Dos dez de 29/12/2026, só dois aparecem em quem levou:** a ferida das Pinças e o corta-cura do Dente. O jantar dos Olhos, a casca que a Gosma
+  atravessa, o poder que pega pela metade nas Patas e o crítico que a Obsidiana apaga pedem, como os de cima, um tipo novo no tiro.
 - **O "Recursos" da ficha rola de lado no celular** com os números da conta real (902,1 mil moedas, 12,8 mil pó de
   forja): o `summary` passa de 390 px. Visto em 02/12/2026, na cópia com os dados reais; não é dos ícones novos.
 

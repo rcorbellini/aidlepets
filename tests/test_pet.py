@@ -5622,9 +5622,11 @@ def test_legendary_drops_are_uniques_with_context_effects_resonance_and_their_ow
     próprios; o efeito muda na defesa (pve), nos chefões (pvm) e na arena (pvp), e soma a ressonância no bichinho do mesmo
     elemento. O épico segue com os efeitos gerais."""
     assert {u["kind"] for u in petunique.UNIQUES.values()} == set(petgear.KINDS)  # todo tipo tem os seus
-    # desde 02/12/2026, cada tipo tem os três jeitos (o tanque, o golpe e o arcano), e cada elemento tem três ou quatro
+    # desde 02/12/2026, cada tipo tem os três jeitos (o tanque, o golpe e o arcano), e cada elemento, pelo menos três, sem que um tenha
+    # mais que o dobro de outro (o lugar solta mais os do elemento dele)
     assert all({petunique.UNIQUES[k]["build"] for k in petunique.of_kind(kind)} == {"tanque", "golpe", "arcano"} for kind in petgear.KINDS)
-    assert all(3 <= len([u for u in petunique.UNIQUES.values() if u["element"] == e]) <= 4 for e in pet.WHEEL)
+    many = [len([u for u in petunique.UNIQUES.values() if u["element"] == e]) for e in pet.WHEEL]
+    assert min(many) >= 3 and max(many) <= 2 * min(many)
     epic = petgear.uniquify({"kind": "luvas", "shape": 0, "rarity": "epico", "level": 50, "element": "brasa", "seed": 3})
     assert not petgear.unique_of(epic) and petgear.effect(epic) in petgear.EFFECTS  # o épico não é único
     item = petgear.uniquify(epic | {"rarity": "lendario"})
@@ -5633,6 +5635,8 @@ def test_legendary_drops_are_uniques_with_context_effects_resonance_and_their_ow
     assert key in petunique.of_kind("luvas") and item["shape"] == spec["shape"] and petgear.colors(item) == list(spec["colors"])
     assert petgear.name(item) == spec["label"] and petgear.name(item | {"refine": 3}) == spec["label"] + " +3"
     # o mesmo item rende diferente em cada contexto; no bichinho do elemento dele, mais
+    item = petgear.uniquify(epic | {"rarity": "lendario", "effect": "punhos_magma"})
+    key, spec = "punhos_magma", petunique.UNIQUES["punhos_magma"]
     mods = {ctx: petpower.mods([], petgear.effect_mods([item], ctx, None)) for ctx in ("pve", "pvm", "pvp")}
     assert len({json.dumps(m, sort_keys=True) for m in mods.values()}) >= 2
     assert petpower.mods([], petgear.effect_mods([item], "pve", spec["element"])) != mods["pve"]
@@ -5788,15 +5792,15 @@ def test_the_garra_fills_at_the_center_rhythm_so_speed_does_not_buy_more_powers(
 
 def test_the_legendary_effect_swap_draws_another_unique_of_the_kind_never_the_same(settings, people, monkeypatch):
     """A troca do efeito do lendário (o dono, 02/12/2026): continua um sorteio entre os outros únicos do tipo, nunca o
-    atual; com três ou quatro por tipo, os óculos de arcano chegam ao de golpe e ao de tanque."""
+    atual; os óculos de arcano chegam ao de golpe e ao de tanque."""
     con, boss, *_ = people
     pet.hatch(con, boss.id, None, "Gota", now=T0)
     with con:
-        petgear.give(con, boss.id, "cristal", 3 * petlegacy.EFFECT_COST)
+        petgear.give(con, boss.id, "cristal", 5 * petlegacy.EFFECT_COST)
         item_id = petgear.add(con, boss.id, {"kind": "oculos", "shape": 2, "rarity": "lendario", "level": 50, "element": None,
                                              "seed": 3, "effect": "monoculo_fundo"}, "teste", T0)
     seen = []
-    for k, roll in enumerate((0.0, .5, .99)):
+    for k, roll in enumerate((0.0, .3, .5, .7, .99)):
         monkeypatch.setattr(petgear, "ROLL", lambda roll=roll: roll)
         before = petgear.effect(petgear.own(con, boss.id, item_id))
         pet.act(con, boss.id, "efeito", str(item_id), now=T0 + 1 + k)
@@ -8288,7 +8292,7 @@ def test_the_legendary_gem_swap_draws_a_new_gem_moves_the_resonance_and_can_brea
         assert item["element"] == petunique.UNIQUES[item["effect"]]["element"]  # o único nasce com a pedra da lore
         item_id = petgear.add(con, boss.id, item | {"element": now_gem}, "teste", T0)
     key = petgear.effect(petgear.own(con, boss.id, item_id))
-    res = petunique.scale(petunique.UNIQUES[key]["res"], petunique.STRENGTH)
+    res = petunique.scale(petunique.UNIQUES[key]["res"], petunique.UNIQUES[key].get("k", petunique.STRENGTH))
     assert res not in petgear.effect_mods(petgear.own(con, boss.id, item_id), "pvp", el)  # a pedra da Brasa num bichinho da Maré
     # a falha protegida: o item fica, a pedra não muda, e as dez pedras se vão
     monkeypatch.setattr(petgear, "ROLL", lambda: .99)

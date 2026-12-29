@@ -348,7 +348,7 @@ def test_inherited_talents_and_item_details_also_have_english_text():
         for context in item["contexts"]:
             assert context["label"] in labels
             check_numeric_label(context["text"], labels)
-        for text in (item["always"], item["res"]):
+        for text in filter(None, (item["always"], item["res"])):  # quem só age num lugar vem sem o "sempre"
             check_numeric_label(text, labels)
 
 

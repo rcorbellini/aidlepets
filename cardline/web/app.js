@@ -798,7 +798,7 @@ function petResourcesHtml(p) {  // a mochila: o que a conta e o bichinho guardam
 function petUniqueHtml(u, summarized = false) {  // história, efeito de sempre, contextos e ressonância
   return `<span class="petuniq">${summarized ? '' : `<small class="uniqname">✦ ${esc(gameText(u.label))} · ${esc(gameText(PET_BUILDS[u.build] || u.build))}</small>`}
     <small class="uniqlore">${esc(gameText(u.lore))}</small>
-    ${summarized ? '' : `<small>${ui('gear.always')}: ${esc(petCatalogText(u.always))}</small>`}
+    ${summarized || !u.always ? '' : `<small>${ui('gear.always')}: ${esc(petCatalogText(u.always))}</small>`}
     ${u.contexts.map(c => `<small class="uniqctx"><b>${esc(gameText(c.label))}:</b> ${esc(petCatalogText(c.text))}</small>`).join('')}
     <small class="uniqctx"><b>${esc(ui('gear.resonance', { element: gameText(u.of) }))}:</b> ${esc(petCatalogText(u.res))}</small></span>`;
 }
@@ -5248,7 +5248,7 @@ function petDefenseDraw(c, W, t, things) {  // a rodada na cena: a entrada, a ca
       if (layer.count) petPx(c, layer.color, bx, by, Math.max(1, Math.round(bw * layer.fill)), 2);
       petText(c, `X${layer.count}`, bx + bw + 5, by - 2, '#ffffff');
       const mtop = Math.round(y) - high;  // o que o poder deixou nele: o fogo, a água, o cipó, as estrelas, a marca, a rachadura
-      for (const [a0, a1, kind] of m.fx || []) if (time >= a0 && time < a1) petMagic.mark(c, kind, Math.round(x), Math.round(y), mtop, tick);
+      petMagic.wear(c, m.fx, time, Math.round(x), Math.round(y), mtop, tick);
     } });
   }
   things.push({ y: 994, draw: () => PET.moScene?.() }, { y: petEventFoot(), draw: () => PET.moGround?.() });  // o momento que cobre a cena (a nevasca, o apagão), pintado pelo chefão de evento neste quadro
@@ -7765,6 +7765,7 @@ function petReuFreeDraw(c, W, t, things) {  // a rodada da Reunião solta na cen
       petReuBody(c, l, D, time, tick);
       if (S.pet?.pet?.scene?.boss?.rupture && !l.moOwn && !l.hide) petRuptureBossMark(c, l.cv, l.x, l.y, l.B.key, l.ph, tick);
       if (!l.moOwn) for (const m of l.scorch) petEntScorch(c, l.mx + m.off[0], l.my + m.off[1], time - m.at, m.e, m.sd);
+      if (!l.moOwn && !l.hide) petMagic.wear(c, rp.marks, time, l.fx, l.fy, l.top, tick, l.k);  // o que os golpes deixaram nele, na mesma lista da Arena: [de, até, qual, em que irmão]
       if (guard && !l.hide) petReuShell(c, l, tick);
       if (brood) petReuBubble(c, l, tick, (time - brood[0]) / .3); else if (burst) petReuBubblePop(c, l, (time - burst[1]) / .55, l.k * 5 + 1);
     } }, { y: 993, draw: () => petReuRim(c, l, tick, L) });  // pela altura do pé: quem está na frente aparece inteiro, e quem está atrás, pelo vulto (`petGhost`)
@@ -9394,7 +9395,7 @@ function petGearHtml(p) {  // os lugares do equipamento, o que tudo junto soma e
     ${fx.length ? `${kvHead(gameText('Efeitos únicos'))}<ul class="petshoplist petgeareffects">${fx.map(g => {
       const effect = `${petGearImg(g)}<span class="petoptname"><span class="petgeareffecttitle"><b>${esc(gameText(g.effect.label))}</b>
         ${g.name === g.effect.label ? '' : `<small class="petgeareffectitem">${esc(petGearName(g.name))}</small>`}</span>
-        <small>${esc(petCatalogText(g.unique?.always || g.effect.text))}</small></span>`;
+        <small>${esc(petCatalogText(g.unique?.always || g.unique?.contexts[0]?.text || g.effect.text))}</small></span>`;
       return `<li class="${petRar(g.rarity)}">${g.unique ? `<details class="petmore" data-pet-fold="efeito-${g.id}"><summary>${effect}</summary>
         <div class="petgeareffectmore"><small>${esc(gameText(PET_BUILDS[g.unique.build] || g.unique.build))}</small>${petUniqueHtml(g.unique, true)}</div></details>`
         : `<div class="petgeareffectrow">${effect}</div>`}</li>`;
@@ -15652,7 +15653,7 @@ function openArena(f, opt = {}) {  // a luta da arena: a reprise em tempo real (
         else petBlitActor(c, x.sprite, act, elapsed, frame, sx, sy, flip, { trophy, aim, repaint: calmMotion() || over ? draw : undefined });
         c.globalAlpha = 1;
         if (cup) petTrophyFront(c, sx, top, tick, x.sprite, sy, flip);
-        if (!down) for (const [t0, t1, kind, who] of R.fx) if (who === i && time >= t0 && time < t1) petMagic.mark(c, kind, fx, fy, top, tick);
+        if (!down) petMagic.wear(c, R.fx, time, fx, fy, top, tick, i);
         if (!down && !over && !x.endless) {  // a vida, em cima da cabeça
           const k = hp[i] / R.hp_max[i], bw = 14, by = top - (charge?.[i] ? 6 : 4);
           c.globalAlpha = .55; petPx(c, '#000000', fx - bw / 2 - 1, by - 1, bw + 2, 4); c.globalAlpha = 1;

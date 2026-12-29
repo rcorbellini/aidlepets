@@ -319,6 +319,23 @@ NO_MOD.update(spread=0.0)
 # o par do perto e do longe (29/12/2026, docs/bichinho-sugestoes/perto-e-longe.md): os passos, que o Olho de águia encurta e o
 # Corpo a corpo alonga, e o brigar colado, que só o Corpo a corpo tem
 NO_MOD.update(steps=1.0, close=0.0)
+# as regras dos dez lendários de 29/12/2026 (docs/bichinho-sugestoes/unicos-novos.md; o dono: "os itens tão aí pra mudar essa
+# balança natural [...] sempre precisa ter uma troca"). Cada uma vale a fração escrita no item, igual nos três campos de luta, e
+# só quem veste leva o campo na ficha (`petfighter._rules`)
+GEAR_RULES = (
+    "wounds",  # cada golpe abre a própria ferida, e elas somam (a Sangria de sempre: vale só a mais forte)
+    "agony",  # o fogo, o veneno e a ferida dele crescem enquanto não param de doer
+    "scar", "hollow",  # quem ele fere se cura menos por `SCAR_TIME`, e quem veste também se cura menos
+    "pact",  # quanto menos vida, mais forte ele bate; e nada o cura
+    "kin_pierce",  # a casca de quem é de um dos dois elementos dele não segura o golpe
+    "kin_ward", "spell_open",  # o poder de quem é de um dos dois elementos dele pega menos; o dos outros, mais
+    "turn",  # a guarda do avesso: segura o poder, e não o golpe
+    "no_crit",  # parte dos críticos que ele leva vira golpe comum
+    "hunger",  # a queda de um rival ao alcance dele o cura e enche a garra
+    "shell_heal")  # a Carapaça cura parte do que segurou
+NO_MOD.update(dict.fromkeys(GEAR_RULES, 0.0))
+SCAR_TIME, AGONY_TIME = 4.0, 8.0  # quanto dura o corta-cura; em quanto tempo a dor chega ao máximo
+TURNED, TURN_THORNS = 1.25, .5  # a guarda do avesso: quanto segura do poder por ponto que segurava do golpe, e a parte dos espinhos que vai junto
 V2: dict = {}  # as regras do protótipo ligadas nesta rodada (vazio: o jogo de hoje)
 TREE_COMBAT_MODS = petsupport.MODS + ("hunt_streak", "bleed_cashout", "riposte", "spell_guard", "recover_control",
                     "spell_mark", "overflow_spell", "spell_heal", "focused_spell", "spell_pierce")
@@ -327,6 +344,32 @@ TAKE_MAX = ("basic_chance", "pierce")  # os que não somam: vale a maior fonte (
 COMBAT_MODS = TREE_COMBAT_MODS + ITEM_RULES + ("crit_band", "atirador", "caster", "spread", "close")  # o que vai do kit para o lutador, na defesa e na arena
 MULT = ("reach", "rate", "slow", "splash", "fx", "dmg", "hp", "radius", "haste", "far", "dmg_id", "splash_id", "hp_id", "steps")  # os que multiplicam; o resto soma
 CAPS = {"guard": .6, "thorns": .6, "chill": .6, "echo": .6, "lifesteal": .3, "taunt": 1.0, "disrupt": .5}  # o teto dos que somam
+
+
+def kin(f: dict, element: str | None) -> bool:
+    """O parente: `element` é um dos dois elementos de `f`. É a regra do segundo elemento nos lendários de 29/12/2026."""
+    return bool(element) and element in (f["element"], f["element2"])
+
+
+def bare(f: dict, element: str | None) -> float:
+    """Quanto da casca de um alvo desse elemento (a defesa, a guarda e os espinhos) não segura o golpe de `f`: as Luvas de Gosma."""
+    return min(1.0, f["kin_pierce"]) if f.get("kin_pierce") and kin(f, element) else 0.0
+
+
+def warded(f: dict, element: str | None) -> float:
+    """Quanto do poder de quem é desse elemento entra em `f`: as Patas do Grifo (o parente pega menos, os outros mais) e o preço dos
+    Óculos de Obsidiana (todos mais)."""
+    return 1 - f["kin_ward"] if f.get("kin_ward") and kin(f, element) else 1 + f.get("spell_open", 0.0)
+
+
+def agony(f: dict | None, ache: float) -> float:
+    """O quanto cresceu a dor que `f` causa, em quem sofre dela sem parar há `ache` segundos: o Chapéu de Cogumelo."""
+    return 1 + f["agony"] * min(1.0, ache / AGONY_TIME) if f and f.get("agony") else 1.0
+
+
+def fierce(f: dict, hp: float, hp_max: float) -> float:
+    """O quanto mais forte `f` bate com a vida que tem agora: a Coleira da Fome."""
+    return 1 + f["pact"] * (1 - max(0.0, hp) / hp_max) if f.get("pact") and hp_max else 1.0
 
 
 def mods(talents: list[str], extra: list[dict] | None = None, caps: bool = True) -> dict:

@@ -16,6 +16,7 @@ O desenho nunca mexe na regra. O dano, a hora, o alcance e o nome são do servid
 | As doze habilidades | `petskills.SKILLS` | `habilidades` |
 | As doze armas em uso | `petarms.ARMS` | `armas` |
 | O que voa: a brasa, a gota, a folha, a faísca, o fiapo, a pedra, a fumaça, a poeira | | `miudezas` |
+| O que fica em quem levou: o fogo, a ferida, o atordoado, o corta-cura | a lista `fx` da reprise (`marks`, para o chefão da luta solta) | os sinais, em `habilidades`, e as miudezas |
 | Os 95 ícones | `pettalents`, `petskills`, `petpower` | `icones`, e `glifos` para subir na cena |
 | A sonda do alcance | `petfighter.areas` | não tem: é desenhada na hora |
 
@@ -77,6 +78,17 @@ A linha no chão com o alcance do bichinho de quem está vendo. A [lore](bichinh
 - **Na Arena ela encolhe com a areia** (`petarena.sand_zoom`) e é cortada na beira.
 - Habilidade nova com alcance ou área: some em `petfighter.areas`. O `tests/test_pet_alcance.py` compara a linha com quem levou de verdade.
 
+## O que fica em quem levou
+
+A reprise manda uma lista: `[de, até, qual]`, e na Arena e na luta solta também `em quem`. `petMagic.wear` lê a lista e desenha cada marca aberta uma vez só.
+
+- **Miúdo e no lugar dele.** A marca fica no pé, escorre pelo corpo ou vai em cima da cabeça. Cada uma tem o seu canto, para caber com as outras.
+- **A que soma mostra quantas são.** A ferida das Pinças (`cut`) chega várias vezes ao mesmo tempo: `wear` conta e desenha uma gota por ferida, até seis. A da Sangria
+  (`bleed`) também chega repetida, mas é a mesma ferida renovada, e por isso é sempre uma. A regra diz qual das duas manda.
+- **No chefão, a conta sobe.** O pé dele fica coberto por quem luta colado. Acima de 44 unidades de altura, a fila vai para baixo da barra de vida.
+- **O sinal que contradiz outro parte dele.** O corta-cura (`scar`) é a cruz verde da cura, partida por um rasgo roxo.
+- **Marca que a página não conhece é ignorada.** O servidor pode mandar uma nova antes do desenho.
+
 ## Os ícones
 
 - Um ladrilho por talento, escolha, habilidade e poder, nas medidas 48, 38 e 24. `petMagic.icon(chave, medida)`. Nenhuma outra medida.
@@ -118,6 +130,7 @@ uv run -q --with playwright python scripts/qa_magia.py "$SCRATCH/qa" praia --pod
 uv run -q --with playwright python scripts/qa_magia.py "$SCRATCH/qa" praia --poder brasa,brasa+rocha --saida fogo.gif   # os escolhidos, andando
 uv run -q --with playwright python scripts/qa_magia.py "$SCRATCH/qa" abismo --combo todos --noite --saida combos.png
 uv run -q --with playwright python scripts/qa_magia.py "$SCRATCH/qa" praia --golpe todos --saida golpes.png         # também: --habilidade, --arma e --marca
+uv run -q --with playwright python scripts/qa_magia.py "$SCRATCH/qa" praia --marca 'cut*4,scar' --saida ferida.png   # `*4`: quatro da mesma marca abertas juntas
 uv run -q --with playwright python scripts/bichinho_vitrine.py "$SCRATCH/qa" --parte talentos                       # os 95 ícones nas três medidas
 ```
 

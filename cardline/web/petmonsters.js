@@ -357,7 +357,7 @@ const petMobs = (() => {
       if (healed >= 0 && healed < .5) for (let i = 0; i < 2; i++) petGlyph(c, PET_GLYPHS.plus, x - 5 + i * 8, Y - h - 2 - ((tick + i * 2) % 4), '#7cf09a');
       if (br) petBreathDraw(c, br, x, Y, tick, m, 'ar');
       bar(c, W, x, Y - h - (sealed ? 7 : 4), left, br);
-      for (const [t0, t1, kind] of m.fx || []) if (time >= t0 && time < t1) petMagic.mark(c, kind, Math.round(x), Math.round(y), Math.round(Y - h), tick);
+      petMagic.wear(c, m.fx, time, Math.round(x), Math.round(y), Math.round(Y - h), tick);
     } });
   }
   function bar(c, W, x, y, left, br) {  // a vida que falta e, na entrada, o fôlego por cima dela

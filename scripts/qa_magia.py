@@ -30,7 +30,7 @@ SKILLS = ("furia", "tiro", "cambalhota", "leque", "meteoro", "avatar", "investid
 STEPS = {"poder": (.02, .08, .14, .22, .36, .5, .6, .72, .84, .93), "golpe": (.06, .2, .34, .48, .55, .64, .74, .84, .93, .98),
          "combo": (.04, .12, .2, .26, .32, .42, .54, .66, .78, .92), "habilidade": (.04, .12, .2, .3, .4, .5, .6, .7, .82, .94), "marca": (0, .1, .2, .3, .4, .5), "arma": (.03, .08, .14, .22, .3, .42, .55, .68, .82, .95)}
 ARMS = {"trovao": 1.2, "vulto": 2, "onda": 2, "sopro": 1.4, "raizes": 1.6, "gelo": 2.2, "lingua": .7, "vento": 2, "veneno": 2, "mordida": 1.6, "gosmas": 2, "pisao": 1.6}  # a arma e quanto o efeito dela dura na foto
-MARKS = ("burn", "slow", "root", "stun", "vuln", "crack", "bleed", "disrupt", "slip", "burn+vuln+crack+bleed")
+MARKS = ("burn", "slow", "root", "stun", "vuln", "crack", "bleed", "cut*2", "cut*4", "cut*6", "scar", "disrupt", "slip", "burn+vuln+crack+cut*4+scar")
 LONG = {"poder": 1.3, "golpe": .49, "combo": 1.6, "habilidade": 2.4, "marca": 1.25, "arma": 2.2}
 # A cena parada e sem ninguém: só o lugar, para o desenho aparecer inteiro.
 FREEZE = "() => { clearInterval(PET.timer); PET.timer = 1; petLive = () => false; loadDefense = async () => {}; PET.def = null; petCast = () => {}; PET.actors = new Map(); petFrame(); }"
@@ -53,7 +53,7 @@ DRAW = """([kind, key, p, tk, [x, y], [w, h, foot], s, spice]) => {
   else if (kind === 'marca') {  // o que fica em quem levou, no bichinho da conta
     const sp = S.pet.pet.sprite;
     c.globalAlpha = .25; petDisc(c, '#000', x, y, 8, 2); c.globalAlpha = 1; petBlitActor(c, sp, 'idle', 0, sp.frames.idle[0], x - 12, y - 23, false);
-    for (const k of key.split('+')) petMagic.mark(c, k, x, y, y - 23 + petTopRow(sp), tk);
+    for (const k of key.split('+')) { const [m, n = 1] = k.split('*'); petMagic.mark(c, m, x, y, y - 23 + petTopRow(sp), tk, +n); }
   } else if (kind === 'arma') {  // quem usa à esquerda e o alvo à direita, com outro atrás dele
     const [arm, first = 'raio'] = key.split('+'), dur = ARMS[arm], ev = [1, 0, arm, [1, 2], 0, 0, dur], evs = arm === 'trovao' ? [ev, [1 + dur, 0, arm, [1, 2], 0, 0, 0]] : [ev], from = petArmSpan(ev)[0], to = petArmSpan(evs.at(-1))[1], time = from + (to - from) * p, tick = Math.floor(time * 8), sp = S.pet.pet.sprite;
     const feet = [[x - w * .24, y], [x + w * .22, y + 1], [x + w * .32, y - 15]].map(v => v.map(Math.round)), things = [], topOf = i => feet[i][1] - 23 + petTopRow(sp), veil = i => petArmDim([ev], i, time);
@@ -133,7 +133,7 @@ if __name__ == "__main__":
     p.add_argument("--poder", default="todos", help="elemento[+segundo], separados por vírgula, ou `todos`")
     p.add_argument("--golpe", help="elemento[+segundo][!], ou `todos`: o voo e o acerto")
     p.add_argument("--combo", help="elemento+elemento, ou `todos`")
-    p.add_argument("--marca", help="as chaves de `petMagic.marks`, ou `todas`; `burn+vuln` põe duas juntas")
+    p.add_argument("--marca", help="as chaves de `petMagic.marks`, ou `todas`; `burn+vuln` põe duas juntas, e `cut*4` são quatro feridas abertas")
     p.add_argument("--arma", help="as chaves de `petarms.ARMS`, ou `todas`; `trovao+mare` diz o elemento de quem usa")
     p.add_argument("--habilidade", help="as chaves de `petskills.SKILLS`, ou `todas`")
     p.add_argument("--tamanho", type=float, default=1, help="1 na defesa, 0.85 no chefão, 0.65 na Arena")
