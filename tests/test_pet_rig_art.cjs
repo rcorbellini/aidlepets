@@ -97,3 +97,26 @@ assert.deepEqual(bad, []);
     assert.ok(half >= 6 && half <= 18, `${model}: a meia largura é a do corpo (${half})`);
   }
 }
+
+// Um navegador que altera ou bloqueia a leitura ainda mostra a pintura da idade certa, com olhos.
+for (const [model, stage, blocked] of [['bolota-mare', 'veterano', false], ['bolota-raio', 'adulto', true]]) {
+  const alias = 'teste-' + model;
+  PET_MODELS[alias] = PET_MODELS[model];
+  const original = Screen.prototype.getContext;
+  let crop, eyes = 0;
+  Screen.prototype.getContext = function () {
+    const ctx = original.call(this);
+    ctx.getImageData = () => {
+      if (blocked) throw Object.assign(new Error(), { name: 'SecurityError' });
+      return { data: new Uint8Array(4) };
+    };
+    ctx.drawImage = (_, ...args) => { if (args.length === 8) crop = args; };
+    ctx.fillRect = () => eyes++;
+    return ctx;
+  };
+  const sprite = look(alias, stage), fr = at(sprite, 'idle'), F = PET_MODELS[model].idades[stage];
+  assert.ok(fr && petRig.has(sprite) && eyes > 0);
+  assert.deepEqual(crop, [...F.q, F.w, F.h, 0, 0, F.w, F.h]);
+  Screen.prototype.getContext = original;
+  delete PET_MODELS[alias];
+}

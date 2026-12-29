@@ -6488,7 +6488,7 @@ def _snaps(fighters: list[dict], stages: list[str], side: list[int]) -> list[dic
     """Como cada um estava na luta, para a reprise desenhar (o lado é o do começo: a aliança sorteada)."""
     zoom = petarena.sand_zoom(fighters)
     return [{"pet": f["row"]["id"], "name": f["row"]["name"], "seed": f["row"]["seed"], "element": f["element"], "user": f["row"]["user_id"],
-             "element2": f["element2"], "stage": stages[i], "form": f["state"]["form"], "style": f["state"]["style"],
+             "nature": f["row"]["element"], "element2": f["element2"], "stage": stages[i], "form": f["state"]["form"], "style": f["state"]["style"],
              "form2": f["state"]["form2"], "body": f["state"]["body"], "shiny": f["state"]["shiny"], "gear": _art(f["item"]),
              "rarity": f["state"].get("rarity", "comum"), "quirks": f["state"].get("quirks"), "marks": marks(f["state"]),
              "origin": f["state"].get("origin"), "hp": f["hp_max"], "side": side[i], "reach": round(f["reach"], 1),
@@ -7173,6 +7173,8 @@ def battle_json(con: sqlite3.Connection, battle_id: int, user: auth.User) -> dic
     poses = ("idle", "walk", "attack", "guard", "hurt", "happy", "sad")
     if "fighters" in data:  # a luta da arena: todos os que entraram
         holders = arena_holders(con, datetime.fromisoformat(row["at"]).timestamp())  # quem tinha o troféu no dia da luta: a aura de ouro na reprise também
+        # Antes de guardar a natureza, o ciclo já registrava o Elixir na ficha de cada participante.
+        swapped = {s["pet"] for s in data.get("sheets", []) if s.get("swap")}
         for f in data["fighters"]:
             f["trophy"] = f["user"] in holders
             uid = f.pop("user")
@@ -7180,8 +7182,12 @@ def battle_json(con: sqlite3.Connection, battle_id: int, user: auth.User) -> dic
             f["element_label"] = ELEMENTS[f["element"]]["label"]
             f["power_label"] = petpower.power(f["element"])["label"]
             look = [f.pop(k, None) for k in ("seed", "gear", "quirks", "marks", "origin")]
+            first, second = f["element"], f.get("element2")
+            nature = f.pop("nature", None)
+            if second and (nature == second if nature else f.get("pet") in swapped):
+                first, second = second, first
             f["sprite"] = petrobo.sprite(f["robot"]) if f.get("robot") else petart.sprite(
-                look[0], f["element"], f["stage"], f["form"], poses, f.get("style"), f.get("form2"), f.get("element2"), f.get("body"),
+                look[0], first, f["stage"], f["form"], poses, f.get("style"), f.get("form2"), second, f.get("body"),
                 f.get("shiny", False), look[1], f.get("rarity", "comum"), *look[2:])
         mine = next((i for i, f in enumerate(data["fighters"]) if f["owner"] and f["owner"].get("id") == user.id), 0)
         out = {"id": row["id"], "at": row["at"], "arena": True, "mine": mine, "winner": row["winner"], "place": ARENA, "place_label": PLACES[ARENA]["label"],

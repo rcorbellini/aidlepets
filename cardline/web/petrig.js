@@ -49,11 +49,18 @@ const petRig = (() => {
     im.onload = () => {
       const cv = canvas(im.width, im.height), c = cv.getContext('2d', { willReadFrequently: true });
       c.drawImage(im, 0, 0);
+      // Se a proteção do navegador altera ou bloqueia os pixels, recorta a pintura atual sem ler o mapa dos ossos.
+      const stills = () => {
+        entry.ages = Object.fromEntries(Object.entries(PET_MODELS[model].idades).map(([stage, F]) => [stage, { F, im }]));
+        wakePainters();
+      };
       const ages = {};
       for (const [stage, F] of Object.entries(PET_MODELS[model].idades)) {
         const { w, h } = F, n = w * h, read = row => new Uint32Array(c.getImageData(F.q[0], F.q[1] + row * h, w, h).data.buffer);
-        const front = read(0), map = read(1), back = read(2), under = read(3);
-        if ((map[0] & 0xffffff) !== 0x181008) { entry.broken = true; return; }  // o navegador embaralha a leitura do canvas: fica o desenho antigo
+        let front, map, back, under;
+        try { map = read(1); front = read(0); back = read(2); under = read(3); }
+        catch (err) { if (err.name === 'SecurityError') return stills(); throw err; }
+        if ((map[0] & 0xffffff) !== 0x181008) return stills();
         const one = new Uint8Array(n), two = new Uint8Array(n), k = new Uint8Array(n), below = new Uint8Array(n);
         for (let i = 0; i < n; i++) { one[i] = ((map[i] & 255) >> 3) - 1; two[i] = ((map[i] >> 8 & 255) >> 3) - 1; k[i] = map[i] >> 16 & 255; below[i] = ((under[i] & 255) >> 3) - 1; }
         const skins = front.filter(c => c >>> 24);
@@ -178,6 +185,18 @@ const petRig = (() => {
     for (const key of frames.keys()) if (key.includes('"rare"')) frames.delete(key);
     wakePainters();
   }
+  function stillKit(age, look) {
+    const { F, im } = age, { w, h, pe, caixa, olhos } = F, cv = canvas(w, h);
+    const pen = cv.getContext('2d'), colors = [petFaces.paint(look.iris || F.iris || '#5a8a3a')];
+    if (look.quirks?.odd) colors.push(petFaces.paint(look.quirks.odd));
+    pen.drawImage(im, ...F.q, w, h, 0, 0, w, h);
+    petFaces.eyes(null, olhos, petFaces.fit(olhos), [1, 0, 0, 1, 0, 0], 0, 0, null, colors, F.olhar, [0, 0], null, -1, pen);
+    const offset = ([x, y]) => [x - pe[0], y - pe[1]], mouth = offset(F.bico || F.boca || olhos[0]);
+    const eyes = offset(olhos[0]), half = (caixa[2] - caixa[0]) / 2;
+    const still = { cv, x: -pe[0], y: -pe[1], dx: 0, lift: 0, band: [half / U, olhos[0][3] / (2 * U)],
+      anchors: { eyes, mouth, contact: mouth, handRight: mouth, handLeft: mouth, crest: [0, caixa[1] - pe[1]] } };
+    return { still, kin: { half } };
+  }
   function kitOf(look) {
     const key = keyOf(look);
     let kit = kits.get(key);
@@ -185,6 +204,12 @@ const petRig = (() => {
     const ages = sheet(look.model);
     if (!ages) return null;
     const stage = ages[look.stage] ? look.stage : STAGES.slice(0, STAGES.indexOf(look.stage) + 1).reverse().find(s => ages[s]) || Object.keys(ages)[0], age = ages[stage], F = age.F, { w, h } = F;
+    if (age.im) {
+      kit = stillKit(age, look);
+      kits.set(key, kit);
+      if (kits.size > 64) kits.delete(kits.keys().next().value);
+      return kit;
+    }
     const bones = F.ossos.map(([name, from, ax, ay, bx, by, z]) => ({ name, from, a: [ax, ay], b: [bx, by], z })), Z = bones.map(b => b.z), n = w * h;
     const z = new Float32Array(n), zb = new Float32Array(n);
     for (let i = 0; i < n; i++) { z[i] = Z[age.one[i]] || 0; zb[i] = (Z[age.below[i]] || 0) - .5; }
@@ -234,6 +259,7 @@ const petRig = (() => {
 
   // -- um quadro pronto, guardado: a pose, a cara e a linha de fora
   function frameOf(kit, act, k, { gaze = [0, 0], gold = false, glow = null, mood = null } = {}) {
+    if (kit.still) return kit.still;
     const key = `${kit.key}|${act}|${k}|${gaze}|${gold ? 1 : 0}|${glow || ''}|${mood || ''}`;
     let fr = frames.get(key);
     if (fr) { frames.delete(key); frames.set(key, fr); return fr; }
@@ -295,6 +321,7 @@ const petRig = (() => {
   function frame(sprite, pose, elapsed, opts = {}) {
     const look = lookOf(sprite), kit = look && kitOf(look);
     if (!kit) return null;
+    if (kit.still) return kit.still;
     const [act, k] = beat(kit.kind, pose, elapsed, opts.who);
     const glow = opts.glow || DYE[PET_MODELS[look.model].elemento]?.[2] || '#fff6d0';
     const fr = frameOf(kit, act, k, { gaze: opts.gaze || [0, 0], gold: opts.gold, glow, mood: pose === 'blink' ? 'dorme' : opts.mood });
@@ -436,7 +463,7 @@ const petRig = (() => {
           if (kit.orbit) petRares.orbs(c, fr.anchors.orbit, kit.girth, left, span - 2, false, 1, true);
           if (fr.anchors.halo && !emblems?.naturalWidth) this.timer = setTimeout(paint, 150);  // o emblema ainda não chegou
         }
-        if (moving || !fr) this.timer = setTimeout(paint, fr ? 110 : 150);
+        if (!fr || (moving && fr.act)) this.timer = setTimeout(paint, fr ? 110 : 150);
       };
       paint();
     }
@@ -450,5 +477,5 @@ const petRig = (() => {
     if (!clock || clock.pose !== pose || time < clock.start) clocks.set(actor, clock = { pose, start: time });
     return time - clock.start;
   }
-  return { DYE, SCARF, age, contactOffset, cue, draw, eyes, frame, fruitPoint, girth, has: sprite => !!lookOf(sprite) && !sheets.get(lookOf(sprite).model)?.broken, look: lookOf, point, projectile, release, shadow, top };
+  return { DYE, SCARF, age, contactOffset, cue, draw, eyes, frame, fruitPoint, girth, has: sprite => !!lookOf(sprite), look: lookOf, point, projectile, release, shadow, top };
 })();
