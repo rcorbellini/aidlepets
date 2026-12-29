@@ -3670,3 +3670,14 @@ limpe o antigo e move esse novo pra lá pra fazer o commit e ajustar as issue pr
 - **Nada entra no jogo sozinho.** O corte, o esqueleto e a montagem continuam numa sessão, com os guias daqui. O jogo não depende da fábrica.
 - **Os guias não citam jogos de fora** (o dono, no mesmo dia: "já temos identidade visual própria não precisamos fazer referência externa"). Os documentos de regra
   e de equilíbrio ficam como estão ("deixa como tá por hora").
+
+## A luz do lugar segue o tempo, no dobro dos pixels (29/12/2026, pedido do dono)
+
+O dono: "esse tom azulado durante o dia não sei se gosto muito dele, faz uma proposta de cena em tom mais quente e com dobro de pixel pra eu ver". Depois de ver: "Gostei mais
+dessa versão, pra fazer durante dia ensolarado, não sei se faz sentido pra outros clima ou a noite". E o sim para começar pelo Rancho e pelo Bosque.
+
+- **A regra:** no sol e no calor, a pintura quente. Nos outros tempos do dia, a mistura dela com a de sempre. De noite, a de sempre.
+- **Duas pinturas por lugar, não três.** A mistura é feita na montagem. O tempo e a hora são os do servidor: a página só escolhe a imagem.
+- **O preço:** o Rancho passa de 118 KB para cerca de 0,5 MB, e o Bosque, de 126 KB para 1,1 MB. A página baixa só a luz de agora.
+- **O que ainda fica em dois pixels por unidade:** as coisas do rancho, os baús, os monstrinhos e os chefões.
+- **Falta:** os outros 15 lugares, depois que o dono vir estes dois no jogo.

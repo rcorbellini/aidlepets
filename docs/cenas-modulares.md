@@ -9,15 +9,16 @@ A conferência no jogo está em [Como testar um lugar vivo](cenarios-producao.md
 As bancas da Feira, o mapa, as miniaturas dos cartões e as salas da expedição são pinturas da mesma mão, com um caminho mais curto:
 veja [Os pacotes que não são um lugar](#os-pacotes-que-não-são-um-lugar).
 
-## Os três arquivos de cada lugar
+## Os arquivos de cada lugar
 
-Ficam em `docs/cenas/<lugar>/`, na grade de 376 × 600. A cena do jogo mede 188 × 300 unidades, então **cada unidade vale dois
-pixels da pintura**.
+Ficam em `docs/cenas/<lugar>/`. A cena do jogo mede 188 × 300 unidades. As camadas e a receita são sempre na grade de 376 × 600, dois
+pixels por unidade. **A pintura pode ter essa medida ou o dobro, 752 × 1200**, que é a de todo lugar novo ou refeito.
 
 | Arquivo | O que é |
 |---|---|
 | `pintura.png` | a pintura aprovada, já com a luz e a sombra. Parado, o lugar tem de ser igual a ela, pixel a pixel |
-| `camadas.png` | a mesma grade, com um número por pixel: 0 barra a passagem, 1 é o chão, e do 2 em diante é uma peça, um cacho, uma água ou uma chama que a receita descreve. As cores da paleta são só para enxergar |
+| `sol.png` | opcional: o mesmo lugar no dia de sol, com cada coisa no mesmo ponto. Veja [A luz do dia](#a-luz-do-dia) |
+| `camadas.png` | 376 × 600, com um número por pixel: 0 barra a passagem, 1 é o chão, e do 2 em diante é uma peça, um cacho, uma água ou uma chama que a receita descreve. As cores da paleta são só para enxergar |
 | `receita.json` | o que cada número é e tudo o que não se vê: os contatos, as rotas, os nascimentos, as luzes e as marcas da fauna |
 
 Nada disso precisa de placa de vídeo nem de outro projeto. Quem edita a receita à mão edita um item por linha.
@@ -25,7 +26,7 @@ Nada disso precisa de placa de vídeo nem de outro projeto. Quem edita a receita
 ## As camadas invisíveis
 
 `uv run python scripts/cena_camadas.py PASTA` desenha todas por cima da pintura, para conferir com os olhos. As coordenadas são
-sempre da pintura (376 × 600). O importador e a página dividem por dois.
+sempre da grade de 376 × 600, mesmo quando a pintura tem o dobro. O montador amplia o que precisa.
 
 | Camada | Onde está | Quem usa |
 |---|---|---|
@@ -67,7 +68,7 @@ uv run -q pytest -q tests/test_scene_bundle.py
 
 O importador recusa o contato que não se alcança, a rota que atravessa parede, o nascimento fora do lugar e a peça sem apoio.
 Ele grava o atlas em WebP sem perdas e o manifesto com o hash do conteúdo no nome, atualiza `petbundles.js` e tira a versão
-anterior daquele lugar. Versione tudo junto. O teste monta os 17 pacotes de novo a partir de `docs/cenas` e cobra que cada um
+anterior daquele lugar. Versione tudo junto. O teste monta os 17 pacotes de novo, em cada luz, a partir de `docs/cenas` e cobra que cada um
 seja igual ao que está na página: mexeu na pintura ou na receita, importe de novo.
 
 No navegador, com o servidor de teste no ar (`docs/qa.md`):
@@ -116,6 +117,23 @@ O teste cobra que uma placa não caia em cima da outra.
 Mudou a pintura ou as camadas de um lugar? Refaça também a miniatura (`pacotes_pintados.py miniaturas`) e o mapa do relógio
 (`scripts/relogio_arte.py`).
 
+### A luz do dia
+
+O lugar que tem `sol.png` muda de luz (o dono, 29/12/2026: "Gostei mais dessa versão, pra fazer durante dia ensolarado"). O Rancho e o Bosque
+já têm. São três luzes com duas pinturas:
+
+| Quando | O que aparece |
+|---|---|
+| de dia, no sol e no calor | `sol.png` |
+| de dia, nos outros tempos | a mistura das duas, meio a meio. O montador faz (`lights`, em `scripts/cena_pintada.py`) |
+| de noite, das 19h às 6h | `pintura.png`, com o escuro da noite por cima |
+
+- **Só a cor muda.** As três usam as mesmas camadas, e o importador recusa uma luz com peça de outro tamanho. Assim a página troca a pintura com a
+  cena aberta, e quem está bebendo ou subindo na árvore continua no lugar.
+- **A página baixa só a luz de agora.** Com o dobro dos pixels, cada uma pesa cerca de 0,5 MB no Rancho e 1,1 MB no Bosque.
+- **Pântano, Geleira, Abismo e Gruta** nunca têm sol nem calor (`pet.CLIMATE`): precisam só da luz do dia sem sol.
+- Para olhar uma luz, `petScenery.light('sol')` no console (`'dia'`, `'noite'`, ou nada para voltar ao tempo do jogo). O mapa do relógio usa a do dia sem sol.
+
 ### A virada do Natal
 
 A neve cobre a cena por cima da pintura (`petnatal.js`) e poupa a água que se mexe e os contatos. Antes de trocar um lugar ou os
@@ -138,7 +156,8 @@ A pintura é feita na [fábrica de arte](https://github.com/rcorbellini/asset-fa
    muda é a pintura. Assim as interações sobrevivem.
 2. **Duas referências:** a planta e a pintura aprovada do Bosque, que dá o traço. Captura de outro jogo
    nunca entra no gerador.
-3. **Reduza para 376 × 600** pela cor do meio de cada célula, com até 240 cores. Não desenhe em 188 × 300 para ampliar.
+3. **Deixe em 752 × 1200**, com até 240 cores. Não desenhe numa medida menor para ampliar. A luz de sol parte da pintura pronta (image 1), com a
+   mesma planta, e pede só outra luz: sombra verde-oliva, contorno marrom, nada de azul.
 4. **Mostre ao dono a base vazia e com os quatro bichinhos adultos** antes de recortar
    (`scripts/qa_identidade.py PASTA --base pintura.png`).
 5. **Separe as camadas.** Cada peça que tem frente e fundo, cada cacho, cada água. A divisa dos cachos cai nas frestas escuras da

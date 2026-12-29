@@ -243,6 +243,7 @@ def open_game(pw: Playwright, root: Path, port: int) -> Page:
     page.route("**/api/pet", no_xmas)
     page.goto(f"{url}/#/inicio/bichinho")
     page.wait_for_function("() => typeof PET !== 'undefined' && PET.layout && PET_H === 300 && !petXmas()", timeout=20000)
+    page.evaluate("() => petScenery.light('dia')")  # o mapa do relógio é um só: o do dia sem sol, que serve a qualquer tempo
     return page
 
 

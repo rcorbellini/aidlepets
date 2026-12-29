@@ -105,3 +105,9 @@ O relógio usa a mesma pintura dos lugares, numa cópia com poucas cores. Aqui e
 Dunas e Cidadela.
 
 ![O fundo do relógio em seis lugares](relogio.webp)
+
+## A luz segue o tempo (29/12/2026)
+
+O Rancho e o Bosque com o dobro dos pixels: sol, nublado, chuva e noite. Como se faz: [A luz do dia](../cenas-modulares.md#a-luz-do-dia).
+
+![O Rancho e o Bosque no sol, no nublado, na chuva e de noite](luz-do-dia.webp)

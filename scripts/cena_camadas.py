@@ -14,7 +14,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
 SCENES = ROOT / "cardline/web/scenes"
-Z = 2  # cada pixel da pintura vira dois, para o traço e a letra caberem
+WIDE = 752  # a pintura de 376 dobra de tamanho, para o traço e a letra caberem
 PIECES = ("#ff7a5c", "#ffd24a", "#7ee07a", "#58d6e0", "#b08cff", "#ff8ad0")
 LEGEND = (
     ("#5ce07a", "onde os bichinhos andam"), ("#ff4040", "nascimento e rota de cada monstro"), ("#4a90ff", "onde os bichinhos aparecem"),
@@ -29,6 +29,7 @@ def draw(place):
         atlas = im.convert("RGBA")
     with Image.open(ROOT / f"docs/cenas/{place}/pintura.png") as im:
         art = im.convert("RGB")
+    z = WIDE // art.width
 
     def cut(name):
         x, y, w, h = plan["rects"][name]
@@ -56,9 +57,9 @@ def draw(place):
             tags.append((asset["approach"], (x, y)))
     tags += [(c["approach"], c["point"]) for c in plan["contacts"] if "approach" in c]
 
-    out = dim.resize((art.width * Z, art.height * Z), Image.NEAREST)
+    out = dim.resize((art.width * z, art.height * z), Image.NEAREST)
     pen = ImageDraw.Draw(out)
-    at = lambda p: (p[0] * Z, p[1] * Z)
+    at = lambda p: (p[0] * z, p[1] * z)
 
     def dot(p, colour, r):
         x, y = at(p)
@@ -72,7 +73,8 @@ def draw(place):
     for key, size in (("crate", (20, 14)), ("pile", (28, 37) if plan.get("loot", {}).get("narrow") else (46, 38))):
         if "loot" in plan:  # o tamanho é o da página (PET_LOOT_SIZE), em unidades do campo: duas vezes a pintura
             x, y = plan["loot"][key]
-            pen.rectangle(((x - size[0]) * Z, (y - 2 * size[1]) * Z, (x + size[0]) * Z, y * Z), outline="#ffa03c", width=4)
+            x, y = at((x, y))
+            pen.rectangle((x - 2 * size[0], y - 4 * size[1], x + 2 * size[0], y), outline="#ffa03c", width=4)
     for spot in plan["spawns"]["pets"]:
         dot(spot, "#4a90ff", 9)
     font = ImageFont.load_default(17)
