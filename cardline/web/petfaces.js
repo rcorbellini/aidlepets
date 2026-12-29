@@ -46,7 +46,7 @@ const petFaces = (() => {
   }
   // Desenha os olhos na folha `out`. `list` são [x, y, largura, altura] na grade da pintura; `sizes`, os tamanhos do `fit`; `m`, a matriz da cabeça; `look`, para onde olha
   // `lazy`, o número do olho de pálpebra caída
-  function eyes(out, list, sizes, m, ox, oy, head, colors, mood = 'aberta', look = [0, 0], rim = null, lazy = -1) {
+  function eyes(out, list, sizes, m, ox, oy, head, colors, mood = 'aberta', look = [0, 0], rim = null, lazy = -1, pen = null) {
     list.forEach(([x, y], n) => {
       const tone = colors[n] || colors[0], ink = { '#': tone.lid, p: tone.pupil, i: tone.iris, l: tone.light, w: 0xffffffff };
       const right = n > 0, base = OPEN[sizes[n]];
@@ -62,6 +62,12 @@ const petFaces = (() => {
           let ch = row[c];
           if (ch === '.') continue;
           const i = (y0 + r) * W + x0 + c;
+          if (pen) {  // retrato sem leitura de pixels
+            const color = ink[ch];
+            pen.fillStyle = `rgb(${color & 255},${color >> 8 & 255},${color >> 16 & 255})`;
+            pen.fillRect(x0 + c, y0 + r, 1, 1);
+            continue;
+          }
           if (i < 0 || i >= W * H || !out[i] || (head && !head.has(own[i]))) continue;
           out[i] = ink[ch];
         }
