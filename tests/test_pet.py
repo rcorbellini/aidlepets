@@ -6346,6 +6346,7 @@ def test_the_arena_cycle_runs_by_itself_with_respawns_and_scores_the_day(setting
     pet.close_cycles(con, T0 + 180 + 4 * pet.ROUND_EVERY)
     mine = pet.arena_tally(con, *day)[boss.id]
     assert {p["name"]: p["ciclos"] for p in mine["pets"]} == {"Gota": 2, "Rio": 1} and mine["ciclos"] == 3
+    assert mine["ativo"] == 2  # com o morador na Arena, a defesa do ativo não para (a metade da defesa no baú da Noite)
     assert mine["pontos"] == sum(p["pontos"] for p in mine["pets"]) and mine["abate"] == sum(p["abate"] for p in mine["pets"])
     # o ciclo de antes de 24/11 só guardou o nome: junta no mesmo bichinho, sem uma linha repetida
     with con:

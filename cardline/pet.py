@@ -6556,20 +6556,23 @@ TROPHY_KEY, WARN_KEY = "arena_trofeus", "arena_aviso"  # na conta (`pet_mats`): 
 def arena_tally(con: sqlite3.Connection, start: float, end: float) -> dict[int, dict]:
     """O placar da Arena de cada conta entre `start` e `end`: os pontos, os ciclos lutados e cada ação, somados na conta
     (a liga é da conta), e os mesmos números de cada bichinho que lutou por ela (`pets`, 24/11/2026, o dono: "a soma dos
-    pontos fica pro jogador, mas os números são por bichinhos"), do que fez mais pontos para o que fez menos."""
+    pontos fica pro jogador, mas os números são por bichinhos"), do que fez mais pontos para o que fez menos. `ativo`: os
+    ciclos em que quem lutou foi o ativo, com a defesa dele parada (não um morador)."""
     def blank() -> dict:
         return {"pontos": 0, "ciclos": 0, **dict.fromkeys(petarena.POINTS, 0)}
 
     out: dict[int, dict] = {}
     for r in con.execute("SELECT json_extract(log, '$.scores') AS sc, json_extract(log, '$.who') AS who, json_extract(log, '$.pets') AS pets,"
-                         " json_extract(log, '$.fighters') AS f FROM pet_battles WHERE at >= ? AND at < ? AND json_extract(log, '$.cycle') = 1"
-                         " ORDER BY id", (_iso(start), _iso(end))):
+                         " json_extract(log, '$.residents') AS res, json_extract(log, '$.fighters') AS f"
+                         " FROM pet_battles WHERE at >= ? AND at < ? AND json_extract(log, '$.cycle') = 1 ORDER BY id", (_iso(start), _iso(end))):
         # quem lutou por cada conta (o morador, quando foi ele): o número e o nome guardados no ciclo; nos de antes de 24/11,
         # só o nome, e nos de antes de 23/11, o da reprise, se ela ainda existe
         who = json.loads(r["who"]) if r["who"] else {str(f["user"]): f["name"] for f in json.loads(r["f"] or "[]")}
         ids = json.loads(r["pets"]) if r["pets"] else {}
+        lodgers = json.loads(r["res"] or "[]")
         for uid, c in json.loads(r["sc"] or "{}").items():
-            acc = out.setdefault(int(uid), blank() | {"pets": {}, "pagos": 0})
+            acc = out.setdefault(int(uid), blank() | {"pets": {}, "pagos": 0, "ativo": 0})
+            acc["ativo"] += ids.get(uid) not in lodgers
             acc["pagos"] += min(ARENA_CYCLE_CAP, c.get("pontos", 0))  # o que paga na liga: cada ciclo, até o teto
             name = who.get(uid)
             one = acc["pets"].setdefault(f"id:{ids[uid]}" if ids.get(uid) else f"nome:{name}", blank() | {"name": name})

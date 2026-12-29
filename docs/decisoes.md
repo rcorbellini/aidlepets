@@ -2767,11 +2767,30 @@ experiência das três contas que chamam (35 mil a 103 mil na semana), contra 80
 - **O mínimo do lendário** (`LEGEND_MIN`, 5.000 pontos, `--minimo`, os ativos de hoje com 8 ciclos levados aos 40): 2 contas
   fazem de 240 a 1.830 pontos, 3 de 1.065 a 3.705, 4 de 1.745 a 5.240, 5 de 3.765 a 8.540, 6 ou mais de 7.660 para cima e as
   9 de hoje, 9.875. Com 5.000, a Noite cheia dá lendário com folga (quase o dobro) e a de 2 ou 3 contas não dá.
-- **O piso do baú** (`FLOOR`, 1,25 vez a defesa das 2 h da conta, a média dos 7 dias antes no `pet_flow`): as moedas nunca
+- **O piso do baú** (até 29/12/2026, veja o próximo item; `FLOOR`, 1,25 vez a defesa das 2 h da conta, a média dos 7 dias antes no `pet_flow`): as moedas nunca
   ficam abaixo disso. O pó já ganhava (a defesa quase não dá pó: no máximo 7 em duas horas, e o baú dá de 96 a 758). Por
   conta (antes → agora, em moedas; a defesa de 2 h entre parênteses): 37: 1.174 → 3.090 (2.472); 5: 1.020 → 2.080 (1.664);
   70: 1.106 → 1.449 (1.159); 68: 1.013 → 1.132 (905); as outras cinco não mudam (o piso fica abaixo da base). Na semana, a
   Noite paga 14.877 moedas em vez de 11.439 (0,21% das moedas de todas as contas, antes 0,16%) e o mesmo pó (2.222, 1,5%).
+- **As moedas somam metade da defesa parada** (29/12/2026, a proposta da medida da economia, no lugar do piso acima). O piso só
+  contava a moeda do nível, e a defesa paga umas sete vezes isso no desmanche dos itens que caem nela: na Noite de 26/12, as quatro
+  contas mais fortes levaram de 13% a 25% do que ela daria nas duas horas. O dono: "por hora deixa a noite da arena rendendo mais da
+  forma que tá é evento semanal vs cotidiano diário". A primeira dose, o piso de 1,25 vez já com o desmanche, dava a elas de 7,7 a
+  18,7 mil moedas, e ele achou demais: "você foi muito agressivo, em vez de ir de 1 a 3 mil pra 8 a 19, poderia ser pra 5 a 9 algo
+  assim". Passou pelo design.
+  - **A regra** (`petnoite.chest`): a parte do placar paga como antes (1.000 a 3.000), mais metade (`DEFENSE_K`) do que a defesa
+    daria nos ciclos em que o ativo lutou, com o desmanche (`DEFENSE_SRC`).
+  - **O efeito, com a Noite de 26/12:** 4,1, 5,5, 8,9 e 9,2 mil nas quatro mais fortes, e 37,2 mil moedas na Noite inteira, em vez
+    de 14,4 mil (0,4% das moedas da semana a mais). Cresce com a defesa: com a de 29/12, a campeã chegaria a 10,4 mil. O pó, a
+    pedra e o item não mudam.
+  - **Uma soma, e não um piso menor:** 0,6 vez a defesa daria de 3,7 a 9 mil às quatro, mas acima dos 3 mil que os pontos pagam no
+    máximo, e a colocação não mudaria as moedas delas.
+  - **Só os ciclos do ativo:** é quando a defesa para. Com a metade inteira para todos, quem chegasse às 21h30 faria os 10 ciclos do
+    baú, defenderia o resto e sairia com mais que quem ficou as duas horas; e com um morador na Arena, a defesa nem parava.
+  - **O que ainda pesa contra ir:** em moedas, as quatro levam de 60% a 73% do que a defesa daria. A favor, o pó (de 217 a 866
+    naquela Noite, contra 13 a 26 da defesa), a pedra, o sorteio e a Trombeta.
+  - **A Hora dos Chefes** fica com o piso de 1,25 vez a moeda do nível: lá, cada chefão que cai já paga a defesa parada
+    (`petdefense.event_prize`).
 - **A saúde cheia na Noite** (09/12/2026, o dono: "Pode deixar eles Full antes de enviar e ao voltar volta como estavam?"):
   o escalado doente às 20h ia, ficava preso e não lutava (`ROUND_MIN_HEALTH`, 30), sem ciclos para o baú. Agora, na Noite,
   o escalado lutando entra nos ciclos com qualquer saúde (o morto continua fora) e a força dele é contada com a saúde cheia
