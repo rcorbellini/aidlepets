@@ -350,3 +350,26 @@ def test_power_ranks_ranches_once_including_reserves_but_not_retired_or_hidden(s
     assert sorted(name for name, _ in podium) == ["BichoAna", "BichoBia"]
     assert dict(podium)["BichoAna"] == round(expected, 2)
     assert podium[0][1] >= podium[1][1]
+
+
+def test_monstrodex_versions_are_private_and_available_by_token(site):
+    """A história, a origem e o visual são de quem criou, inclusive no acesso do agente."""
+    from cardline import petart, petstories
+
+    client, con, ids, _ = site
+    token, _ = auth.new_token(con, ids["Ana"], "agente", "bichinho", 30)
+    data = client.get("/api/pet", headers={"Authorization": f"Bearer {token}"}).json()
+    rows = data["dex"]["species"]
+    assert set(petstories.STORIES) == {row["key"] for row in rows}
+    assert all(pt and en and pt != en for pt, en in petstories.STORIES.values())
+    created, = (row for row in rows if row["rank"])
+    assert created["family"] in petart.BODIES.values()
+    assert (created["story"], created["story_en"]) == petstories.STORIES[created["key"]]
+    specimen, = created["specimens"]
+    assert specimen["name"] == "BichoAna" and specimen["stage"] == "jovem"
+    assert specimen["rig"]["model"] == data["pet"]["sprite"]["rig"]["model"]
+    assert specimen["source"] == "rancho" and not specimen["shiny"]
+    assert all(not row["specimens"] and "story" not in row for row in rows if not row["rank"])
+    client.cookies.set(auth.COOKIE, auth.new_session(con, ids["Bia"]))
+    other = client.get("/api/pet", headers={"X-Cardline-Owner": str(ids["Ana"])}).json()
+    assert other["mine"] is False and "dex" not in other

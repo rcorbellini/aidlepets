@@ -12655,26 +12655,154 @@ function petRanchHtml(p) {  // os bichinhos das contas que você pode ver, em qu
 const petFate = h => h.dead ? [ui('reserve.died', { cause: gameText(h.dead.label) }),
   h.days != null && ui('reserve.age', { days: uiCount(h.days, 'dia', 'dias') })].filter(Boolean).join(', ')
   : ui('reserve.date', { date: dayShort(h.retired_at.slice(0, 10)) });
-function petDexHtml(d) {  // o Monstrodex: as espécies vistas e criadas, a pesquisa de cada uma e os marcos
+// Monstrodex. A espécie é o corpo com a natureza. A afinidade pode mudar sem trocar de espécie.
+const PET_DEX_AGES = ['filhote', 'jovem', 'adulto', 'veterano'];
+const PET_DEX_ELEMENTS = { brasa: 'Brasa', mare: 'Maré', folha: 'Folha', raio: 'Raio', sombra: 'Sombra', rocha: 'Rocha', neutro: 'Sem elemento' };
+const petDex = { search: '', filter: 'all', element: '', key: null, id: null, affinity: null, age: null };
+const petDexElement = key => gameText(PET_DEX_ELEMENTS[key]);
+const petDexAffinity = key => key === 'neutro' ? ui('dex.none') : petDexElement(key);
+const petDexAge = key => gameText(key[0].toUpperCase() + key.slice(1));
+const petDexType = shiny => ui(shiny ? 'dex.shiny' : 'dex.normal');
+const petDexBorn = p => new Date(p.born).toLocaleDateString(uiLocale, { dateStyle: 'medium' });
+function petDexLook(p, affinity, stage = p.stage) {
+  const rig = { ...p.rig, stage };
+  if (affinity === 'neutro') delete rig.element2;
+  else rig.element2 = affinity;
+  if (stage !== 'adulto' && stage !== 'veterano') {
+    delete rig.rare;
+    delete rig.style;
+  }
+  return rig;
+}
+function petDexCatalog(X) {
+  const search = norm(petDex.search.trim()), groups = new Map();
+  for (const x of X.species) {
+    if (!groups.has(x.family)) groups.set(x.family, []);
+    groups.get(x.family).push(x);
+  }
+  const cell = x => {
+    const raised = x.specimens.length > 0, shiny = x.specimens.some(p => p.shiny);
+    const element = petDexElement(x.element), family = gameText(x.family);
+    if (petDex.element && x.element !== petDex.element) return '';
+    if (petDex.filter === 'made' && !raised || petDex.filter === 'seen' && (!x.seen || raised) || petDex.filter === 'shiny' && !shiny) return '';
+    if (search && ![x.name, family, element, ...x.specimens.map(p => p.name)].some(s => norm(s).includes(search))) return '';
+    const label = ui(raised ? 'dex.research' : x.seen ? 'dex.seen' : 'dex.unseen', {
+      name: x.name, body: family, element: gameText(x.of), rank: nint(x.rank), max: nint(X.max_rank),
+    });
+    const p = x.specimens.find(p => p.shiny === (petDex.filter === 'shiny')) || x.specimens[0];
+    return `<li><button type="button" class="petdexcell ${raised ? 'made' : x.seen ? 'seen' : 'unknown'}" ${raised ? `data-dex-key="${esc(x.key)}"` : 'disabled'}
+      aria-label="${esc([label, !x.seen && element, shiny && petDexType(true)].filter(Boolean).join(' · '))}">
+      ${p ? petImg({ rig: p.rig }, 'petdexmini') : `<span class="petdexghost">${x.seen ? petIcon('perfil') : '?'}</span>`}
+      <b>${esc(x.name || element)}</b><small>${esc(raised ? element : ui(x.seen ? 'dex.sighted' : 'dex.unseen'))}</small>
+      ${raised ? `<span class="petdexstars">${'★'.repeat(x.rank)}</span>` : ''}${shiny ? '<i aria-hidden="true">✦</i>' : ''}</button></li>`;
+  };
+  const sections = Array.from(groups, ([family, species]) => {
+    const cells = species.map(cell).join('');
+    return cells ? `<section class="petdexfamily"><h4>${esc(gameText(family))} <small>${ui('album.count', { n: species.filter(x => x.rank).length, total: species.length })}</small></h4>
+      <ul class="petdex">${cells}</ul></section>` : '';
+  }).join('');
+  return sections || `<p class="kvnote" role="status">${ui('dex.noMatches')}</p>`;
+}
+function petDexHtml(d) {
   const X = d.dex;
   if (!X) return '';
-  const cell = x => {
-    const color = (PET_EL[x.element] || ['#3a3a3a', '#7a7a7a'])[1];
-    const label = ui(x.rank ? 'dex.research' : x.seen ? 'dex.seen' : 'dex.unseen', {
-      name: x.name, body: gameText(x.body), element: gameText(x.of), rank: nint(x.rank), max: nint(X.max_rank),
-    });
-    return `<li class="petdexcell${x.rank ? ' made' : x.seen ? ' seen' : ''}" title="${esc(label)}" aria-label="${esc(label)}">
-      ${x.rank ? petImg(x.sprite) : `<span class="petdexghost" style="--c:${color}">${x.seen ? '?' : ''}</span>`}
-      ${x.name ? `<b>${esc(x.name)}</b>` : ''}${x.rank ? `<small>${'★'.repeat(x.rank)}</small>` : ''}</li>`;
-  };
+  const row = X.species.find(x => x.key === petDex.key && x.specimens.length);
+  if (row) return petDexDetail(row);
   const next = X.milestones.find(m => !m.done);
-  return `<section class="panel tradegroup petpane"><div class="blockhead"><h3>Monstrodex</h3>${infoBtn(ui('dex.help'), ui('dex.about'))}<span class="kindchip">${ui('album.count', { n: nint(X.made), total: nint(X.total) })}</span></div>
-    <p class="kvnote">${ui('dex.progress', { seen: nint(X.seen), pct: nint(X.pct) })}</p>
-    <details class="petmore" data-pet-fold="dex-especies"><summary>${ui('dex.all', { n: nint(X.total) })}</summary><ul class="petdex">${X.species.map(cell).join('')}</ul></details>
-    ${kvHead(ui('dex.milestones'), infoBtn(ui('dex.milestonesHelp'), ui('dex.milestonesAbout')))}
-    <p class="kvnote">${next ? esc(ui('dex.next', { pct: nint(next.need), reward: gameText(next.text) })) : ui('dex.complete')}</p>
-    <details class="petmore" data-pet-fold="dex-marcos"><summary>${ui('dex.allMilestones')}</summary><ul class="petfoodtext">${X.milestones.map(m => `<li${m.done ? '' : ' class="muted"'}><b>${nint(m.need)}%</b> · ${esc(gameText(m.text))}${m.done ? ' ✓' : ''}</li>`).join('')}</ul></details></section>`;
+  return `<section class="panel tradegroup petpane petdexbook"><div class="blockhead"><h3>Monstrodex</h3>${infoBtn(ui('dex.help'), ui('dex.about'))}<span class="kindchip">${ui('album.count', { n: nint(X.made), total: nint(X.total) })}</span></div>
+    <div class="petdexprogress"><progress max="${X.total}" value="${X.made}" aria-label="${ui('dex.made')}"></progress>${ui('dex.progress', { seen: nint(X.seen), pct: nint(X.pct) })}</div>
+    <details class="petmore" data-pet-fold="dex-marcos"><summary>${next ? esc(ui('dex.next', { pct: nint(next.need), reward: gameText(next.text) })) : ui('dex.complete')}</summary>
+      <p class="kvnote">${ui('dex.milestonesHelp')}</p><ul class="petfoodtext">${X.milestones.map(m => `<li${m.done ? '' : ' class="muted"'}>${nint(m.need)}% · ${esc(gameText(m.text))}${m.done ? ' ✓' : ''}</li>`).join('')}</ul></details>
+    ${d.pet && d.album?.elements?.length ? `<button type="button" class="linkbtn" data-dex-forms>${ui('album.title')} ↓</button>` : ''}
+    <div class="petdexsearch"><input id="pet-dex-search" type="search" data-dex-search placeholder="${ui('dex.search')}" aria-label="${ui('dex.search')}" value="${esc(petDex.search)}">
+      <select data-dex-element aria-label="${ui('dex.elements')}"><option value="">${ui('dex.elements')}</option>${Object.keys(PET_DEX_ELEMENTS).map(k => `<option value="${k}"${petDex.element === k ? ' selected' : ''}>${petDexElement(k)}</option>`).join('')}</select></div>
+    <div class="petfilter petdexfilters">${['all', 'made', 'seen', 'shiny'].map(k => `<button type="button" data-dex-filter="${k}" aria-pressed="${petDex.filter === k}">${ui('dex.filter.' + k)}</button>`).join('')}</div>
+    <div data-dex-catalog>${petDexCatalog(X)}</div></section>`;
 }
+function petDexDetail(row) {
+  const pets = row.specimens, p = pets.find(x => x.id === petDex.id) || pets[0];
+  const affinity = p.affinities.includes(petDex.affinity) ? petDex.affinity : p.affinities[0];
+  const age = petDex.age && PET_DEX_AGES.indexOf(petDex.age) <= PET_DEX_AGES.indexOf(p.stage) ? petDex.age : p.stage;
+  const look = petDexLook(p, affinity, age), story = uiLocale === 'en' ? row.story_en : row.story;
+  const ages = PET_DEX_AGES.map(k => `<button type="button" data-dex-age="${k}" aria-pressed="${age === k}"${PET_DEX_AGES.indexOf(k) > PET_DEX_AGES.indexOf(p.stage) ? ' disabled' : ''}>${petDexAge(k)}</button>`).join('');
+  const poses = { attack: 'desafiar', dance: 'brincar', sleep: 'dormir', victory: 'taca' };
+  const actions = Object.entries(poses).map(([pose, icon]) => `<button type="button" data-dex-pose="${pose}">${petIcon(icon)}${ui('dex.pose.' + pose)}</button>`).join('');
+  const variant = (key, shiny) => {
+    const matches = pets.filter(x => x.shiny === shiny && x.affinities.includes(key));
+    const selected = affinity === key && p.shiny === shiny, sample = selected ? p : matches[0];
+    const label = [petDexAffinity(key), petDexType(shiny), sample?.name || ui('dex.missing')].join(' · ');
+    return sample ? `<button type="button" data-dex-affinity="${key}" data-dex-id="${sample.id}" aria-label="${esc(label)}" aria-pressed="${selected}">
+      ${petImg({ rig: petDexLook(sample, key) }, 'petdexthumb')}${matches.length > 1 ? `<small>×${nint(matches.length)}</small>` : ''}</button>`
+      : `<span class="petdexblank" aria-label="${esc(label)}">—</span>`;
+  };
+  const affinities = Object.keys(PET_DEX_ELEMENTS).filter(k => k === 'neutro' || row.element !== 'neutro' && k !== row.element);
+  const matrix = affinities.map(k => `<div><b>${petDexAffinity(k)}</b>${variant(k, false)}${variant(k, true)}</div>`).join('');
+  const specimens = pets.map(x => `<li><button type="button" data-dex-specimen="${x.id}" aria-pressed="${p.id === x.id}">
+    ${petImg({ rig: x.rig }, 'petdexthumb')}<span><b>${esc(x.name)}${x.shiny ? ' ✦' : ''}</b><small>${petDexAge(x.stage)} · ${petDexType(x.shiny)}</small>
+    <small>${ui('dex.source.' + x.source)} · ${petDexBorn(x)}</small>${x.awakened ? `<small>${ui('dex.awakened')}</small>` : ''}</span>${p.id === x.id ? petIcon('feito') : ''}</button></li>`).join('');
+  return `<section class="panel tradegroup petpane petdexbook petdexdetail">
+    <div class="petdextop"><button type="button" class="linkbtn" data-dex-back>${petIcon('voltar')} Monstrodex</button>
+      <span>${esc(gameText(row.family))} · ${petDexElement(row.element)}</span></div>
+    <div class="blockhead"><h3>${esc(row.name)}</h3><span class="petdexstars" aria-label="${esc(ui('dex.research', { name: row.name, body: gameText(row.family), element: gameText(row.of), rank: row.rank, max: 5 }))}">${'★'.repeat(row.rank)}</span></div>
+    <div class="petdexstage"><pet-portrait animated whole data-look="${esc(JSON.stringify(look))}" role="img" aria-label="${esc([p.name, petDexAge(age), petDexType(p.shiny), petDexAffinity(affinity)].join(' · '))}"></pet-portrait></div>
+    <div class="petdexposes">${actions}</div><div class="petdexages">${ages}</div>
+    <div class="petdexcaption" aria-live="polite"><b>${esc(p.name)} · ${petDexType(p.shiny)}</b> · ${affinity === 'neutro' ? petDexAffinity(affinity) : ui('dex.withAffinity', { name: petDexAffinity(affinity) })}
+      <small>${ui('dex.source.' + p.source)} · ${petDexBorn(p)}</small></div>
+    ${story ? `<p class="petdexstory">${esc(story)}</p>` : ''}
+    <h4>${ui('dex.versions')} ${infoBtn(ui('dex.versionsHelp'), ui('dex.versions'))}</h4>
+    <div class="petdexmatrix"><div><span>${ui('dex.affinity')}</span><b>${petDexType(false)}</b><b>✦ ${petDexType(true)}</b></div>${matrix}</div>
+    <h4>${ui('dex.myPets')} <small>${nint(pets.length)}</small></h4><ul class="petdexlist">${specimens}</ul></section>`;
+}
+function petDexFilter() {
+  const catalog = $('[data-dex-catalog]');
+  if (catalog) catalog.innerHTML = petDexCatalog(S.pet.dex);
+}
+$('#home-bichinho').addEventListener('input', ev => {
+  if (!ev.target.matches('[data-dex-search]')) return;
+  petDex.search = ev.target.value;
+  petDexFilter();
+});
+$('#home-bichinho').addEventListener('change', ev => {
+  if (!ev.target.matches('[data-dex-element]')) return;
+  petDex.element = ev.target.value;
+  petDexFilter();
+});
+function petDexClick(button) {
+  const a = button.dataset;
+  if ('dexForms' in a) {
+    const forms = $('.petdexbook + .petpane');
+    forms?.scrollIntoView({ block: 'start' });
+    forms?.querySelector('summary')?.focus({ preventScroll: true });
+    return;
+  }
+  if (a.dexFilter) {
+    petDex.filter = a.dexFilter;
+    button.parentElement.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(button === b)));
+    petDexFilter();
+    return;
+  }
+  if (a.dexPose) {
+    $('.petdexstage pet-portrait').play(a.dexPose);
+    return;
+  }
+  const old = petDex.key;
+  if (a.dexKey || 'dexBack' in a) {
+    petDex.key = a.dexKey || null;
+    const row = S.pet.dex.species.find(x => x.key === petDex.key);
+    petDex.id = row?.specimens.find(p => p.shiny === (petDex.filter === 'shiny'))?.id;
+    petDex.affinity = petDex.age = null;
+  } else if (a.dexAge) petDex.age = a.dexAge;
+  else {
+    petDex.id = Number(a.dexSpecimen || a.dexId);
+    petDex.affinity = a.dexAffinity || null;
+    petDex.age = null;
+  }
+  renderPet();
+  const focus = !petDex.key ? $(`[data-dex-key="${CSS.escape(old)}"]`) : a.dexAge ? $(`[data-dex-age="${a.dexAge}"]`) : $('[data-dex-back]');
+  focus?.focus({ preventScroll: true });
+  if (!a.dexAge) (petDex.key ? $('.petdexbook') : focus)?.scrollIntoView({ block: petDex.key ? 'start' : 'center' });
+}
+
 function petAlbumHtml(d) {  // o álbum das formas raras, por elemento: as achadas, as que faltam, a combinação dos que crescem e as já tentadas
   const A = d.album;
   if (!A?.elements?.length) return petEmptyHtml(ui('album.title'), ui('album.empty'));
@@ -13186,7 +13314,12 @@ function renderPet() {
     patch($('#pet-under'), `<p class="petsay">${gone ? `${esc(gone.name)} ${petFate(gone)}. ${d.mine ? 'O próximo ovo herda um décimo das forças dele.' : ''}`
       : ui('egg.wait')}</p>`);
     $('#pet-scene').setAttribute('aria-label', gone ? `O rancho, com a lembrança de ${gone.name}` : ui('egg.scene'));
-    if (d.mine) { if (patch(pane, (petTab === 'mais' && petSub.mais === 'changelog' ? petChangelogHtml() : '') + petHatchHtml(d)) && PET.name != null && $('#pet-name')) $('#pet-name').value = PET.name; }  // o nome que a pessoa já digitou fica
+    if (d.mine) {
+      // Entre dois bichinhos não há a aba Mais. Quem já criou algum ainda pode rever a coleção.
+      const html = (petTab === 'mais' && petSub.mais === 'changelog' ? petChangelogHtml() : '') + petHatchHtml(d)
+        + (d.dex?.made ? petDexHtml(d) : '');
+      if (patch(pane, html) && PET.name != null && $('#pet-name')) $('#pet-name').value = PET.name;
+    }
     else patch(pane, petHallHtml(d));
     petAnimate();
     petBichosScroll();
@@ -16541,6 +16674,8 @@ $('#home-bichinho').addEventListener('click', async ev => {
   }
   const pastNight = hit('[data-pet-past-night]');
   if (pastNight) { const n = S.past?.items.find(x => x.id === pastNight.dataset.petPastNight); if (n) openNightReport(n.night); return; }
+  const dex = hit('[data-dex-forms], [data-dex-key], [data-dex-back], [data-dex-filter], [data-dex-age], [data-dex-pose], [data-dex-affinity], [data-dex-specimen]');
+  if (dex) { petDexClick(dex); return; }
   const tab = hit('[data-pettab]'), menu = hit('[data-pet-menu]'), act = hit('[data-pet-act]'), train = hit('[data-pet-train]'), solo = hit('[data-pet-solo]'),
     disc = hit('[data-pet-disc]'), cheer = hit('[data-pet-cheer]'), fight = hit('[data-pet-fight]'), luta = hit('[data-pet-luta]');
   const sub = hit('[data-petsub]');

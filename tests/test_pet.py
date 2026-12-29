@@ -6033,6 +6033,77 @@ def test_ranch_residents_work_by_element_eat_and_grow_slowly_without_aging(setti
     assert [r["id"] for r in petranch.residents(con, boss.id)] == [pesca]
 
 
+def test_monstrodex_keeps_each_affinity_after_swaps_and_recovers_only_confirmed_photos(people):
+    from cardline import petdex
+
+    con, boss, friend, _ = people
+    pid = pet.hatch(con, boss.id, None, "Gota", now=T0)
+    patch_state(con, pid, body="bolota", aff={"mare": pet.AFF_MIN}, **WELL)
+    dex = pet.view(con, boss.id, boss, now=T0 + 1)["dex"]
+    bibi = next(x for x in dex["species"] if x["rank"])
+    assert bibi["name"] == "Bibi" and bibi["family"] == "Bolota" and bibi["story"] and bibi["story_en"]
+    assert bibi["specimens"][0]["awakened"] and bibi["specimens"][0]["affinities"] == ["neutro"]
+    for i, second in enumerate(("brasa", "folha", "brasa"), 2):
+        st = state_of(con, pid)
+        st.update(aff={second: pet.AFF_SECOND_MIN}, swap=True)
+        with con:
+            pet._save(con, row_of(con, pid), st, T0 + i)
+    assert state_of(con, pid)["dex_affinities"] == ["neutro", "brasa", "folha"]
+    # Une a foto anterior à mudança. Ignora natureza diferente, conta alheia e dado ausente.
+    with con:
+        for day, (owner, data) in enumerate(((boss, {"element": "mare", "element2": "raio"}),
+                                             (boss, {"element": "folha", "element2": "rocha"}),
+                                             (friend, {"element": "mare", "element2": "sombra"}),
+                                             (boss, {"element": "mare"})), 1):
+            con.execute("INSERT INTO pet_snapshots(day,pet_id,user_id,ver,data) VALUES (?,?,?,?,?)",
+                        (f"2026-12-{day:02d}", pid, owner.id, "antiga", json.dumps(data)))
+    dex = petdex.view(con, boss)
+    assert dex["made"] == 1 and dex["total"] == 63
+    entry, = next(x for x in dex["species"] if x["rank"])["specimens"]
+    assert entry["source"] == "rancho" and entry["name"] == "Gota" and entry["born"] == row_of(con, pid)["born_at"]
+    assert entry["affinities"] == ["brasa", "folha", "raio", "neutro"]
+    assert entry["rig"] == pet._sprite(row_of(con, pid), state_of(con, pid))["rig"]
+    assert entry["rig"]["element2"] == "brasa" and entry["rig"]["model"] == "bolota-mare"
+    assert "dex" not in pet.view(con, boss.id, friend, now=T0 + 5)
+    assert all(not x["specimens"] and "story" not in x for x in petdex.view(con, friend)["species"])
+
+
+def test_monstrodex_keeps_the_shiny_in_the_hall_separate_from_the_rare_form_in_reserve(settings, people, monkeypatch):
+    from cardline import petdex
+
+    con, boss, _, _ = people
+    monkeypatch.setattr(petart, "body_of", lambda seed, element: "bolota")
+    run = done_run(settings, con, boss.id, [("sap_1", .1)])
+    old = pet.hatch(con, boss.id, run, "Lua", now=T0)
+    patch_state(con, old, shiny=True)
+    with con:
+        egg = pet.lay_egg(con, boss.id, T0 + 1, 15, "covil", "do chefão", element="mare")
+    new = pet.open_egg(con, boss.id, egg, "Sol", T0 + 2)["pet"]
+    patch_state(con, new, rare_form=next(iter(pet.RARE_FORMS)))
+    assert row_of(con, new)["stash"]
+    pet.retire(con, boss.id, now=T0 + 3)
+    dex = petdex.view(con, boss)
+    assert dex["made"] == 1 and row_of(con, old)["retired_at"]
+    row = next(x for x in dex["species"] if x["rank"])
+    assert row["rank"] == 5 and row["key"] == "bolota:mare"
+    normal, shiny = row["specimens"]
+    assert normal["source"] == "covil" and not normal["shiny"] and not normal["rig"].get("shiny")
+    assert shiny["source"] == "cartas" and shiny["shiny"] and shiny["rig"]["shiny"]
+
+
+def test_monstrodex_uses_only_known_birth_records_for_older_eggs(people):
+    from cardline import petdex
+
+    con, boss, _, _ = people
+    pid = pet.hatch(con, boss.id, None, "Lua", now=T0)
+    for origin, source in (("de um ovo do rancho. Herdou forças.", "rancho"), ("de um ovo da Gosmatriz", "covil"),
+                           ("da Reunião dos Filhos", "reuniao"), ("de um ovo esquecido", "desconhecida")):
+        with con:
+            con.execute("UPDATE pet_events SET text = ? WHERE pet_id = ? AND kind = 'born'", (f"Lua nasceu {origin}", pid))
+        row = next(x for x in petdex.view(con, boss)["species"] if x["rank"])
+        assert row["specimens"][0]["source"] == source
+
+
 def test_the_monstrodex_counts_species_research_and_pays_milestones_once(settings, people, monkeypatch):
     """O Monstrodex (17/11/2026): 63 espécies (o corpo e o elemento), criadas e vistas, com a pesquisa de 1 a 5; os marcos
     pagam uma vez (25%: cristais; 50%: cápsulas; 75%: uma vaga de morador; 100%: o amuleto brilhante)."""
