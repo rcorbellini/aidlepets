@@ -498,6 +498,10 @@ const petRig = (() => {
   const visible = new IntersectionObserver(entries => { for (const entry of entries) entry.target.show(entry.isIntersecting); });
   class PetPortrait extends HTMLElement {
     connectedCallback() { visible.observe(this); }
+    play(pose) {  // a demonstração do Monstrodex é só uma volta, sem agir no jogo
+      this.preview = { pose };
+      this.show(true);
+    }
     disconnectedCallback() { visible.unobserve(this); this.show(false); }
     show(on) {
       clearTimeout(this.timer);
@@ -506,27 +510,39 @@ const petRig = (() => {
       const paint = () => {
         if (!this.isConnected) return;
         const moving = live && !calmMotion() && !document.hidden, room = Math.round(this.clientWidth * (window.devicePixelRatio || 1));
-        const opts = { who: live ? 'ficha' : null }, time = moving ? performance.now() - (this.since ||= performance.now()) : 0, plain = frame(sprite, 'idle', time, opts), kit = plain && kitOf(lookOf(sprite));
+        const opts = { who: live ? 'ficha' : null }, now = performance.now();
+        let pose = 'idle', time = moving ? now - (this.since ||= now) : 0;
+        const kit = kitOf(lookOf(sprite));
+        if (kit && !kit.still && this.preview) {
+          const clip = petMoves.find(kit.kind, this.preview.pose), duration = clip.ms * clip.n;
+          const elapsed = now - (this.preview.start ??= now);
+          if (elapsed < duration) {
+            pose = this.preview.pose;
+            time = moving ? elapsed : 0;
+            if (!moving) this.timer = setTimeout(paint, duration - elapsed);
+          } else this.preview = null;
+        }
+        const plain = frame(sprite, pose, time, opts);
         let fr = plain;
         if (plain) {
           if (this.rare !== !!kit.rare) { this.rare = !!kit.rare; this.span = 0; this.mid = null; }  // as asas chegaram depois: a caixa se mede de novo
           const halo = plain.anchors.halo || plain.anchors.orbit, r = halo ? kit.orbit ? kit.girth + 11 : 14 : 0, x0 = Math.min(plain.x, halo ? halo[0] - r : plain.x), y0 = Math.min(plain.y, halo ? halo[1] - Math.min(r, 14) : plain.y);
-          const low = this.span ? this.low : this.low = Math.max(0, plain.y + plain.cv.height), span = this.span ||= Math.ceil(Math.max(plain.x + plain.cv.width - x0, low - y0) + (live ? 10 : 2)), foot = span - 2 - low, D = room / span;
+          const low = this.span ? this.low : this.low = Math.max(0, plain.y + plain.cv.height), span = this.span ||= Math.ceil(Math.max(plain.x + plain.cv.width - x0, low - y0) + (live && this.hasAttribute('whole') ? 18 : live ? 10 : 2)), foot = span - 2 - low, D = room / span;
           this.mid ??= (x0 + plain.x + plain.cv.width) / 2;
           // Na ficha e na página de entrada ele é a pintura inteira. Nas listas do jogo, com dezenas deles, ela seria só peso
           const wants = room && (live && D > 2 || this.hasAttribute('whole')) && !kit.still && kit.F.pintura && petWhole.works();
-          if (wants) fr = frame(sprite, 'idle', time, { ...opts, whole: D });
+          if (wants) fr = frame(sprite, pose, time, { ...opts, whole: D });
           const late = wants && !fr.fine && (this.waits = (this.waits || 0) + 1) < 80;
           if (late && this.waits < 12) { clearTimeout(this.timer); this.timer = setTimeout(paint, 90); return; }  // espera um pouco pela pintura, em vez de piscar o desenho de pixel antes dela
           const S = fr.fine || 1, k = fr.fine || clamp(Math.ceil(D - .02), 2, 16);
           if (this.zoom !== k || this.wide !== span) { this.zoom = k; this.wide = span; this.art = canvas(Math.round(span * k), Math.round(span * k)); this.art.setAttribute('aria-hidden', 'true'); this.replaceChildren(this.art); }
-          const c = this.art.getContext('2d'), left = span / 2 - this.mid, grid = v => Math.round(v * k) / k; c.setTransform(k, 0, 0, k, 0, 0); c.imageSmoothingEnabled = false; c.clearRect(0, 0, span, span);
+          const c = this.art.getContext('2d'), left = pose === 'idle' ? span / 2 - this.mid : clamp(span / 2 - this.mid, -fr.x, span - fr.x - fr.cv.width / S), grid = v => Math.round(v * k) / k; c.setTransform(k, 0, 0, k, 0, 0); c.imageSmoothingEnabled = false; c.clearRect(0, 0, span, span);
           drawEmblem(c, kit, fr, left, foot, false, 1);
           if (kit.orbit) petRares.orbs(c, fr.anchors.orbit, kit.girth, left, foot, false, 1, false);
           c.drawImage(fr.cv, grid(left + fr.x), grid(foot + fr.y), fr.cv.width / S, fr.cv.height / S);
           if (kit.orbit) petRares.orbs(c, fr.anchors.orbit, kit.girth, left, foot, false, 1, true);
           const bare = PET_PACKS.raros.pecas[kit.look.rare] && !kit.rare && (this.lacks = (this.lacks || 0) + 1) < 80;
-          if (late || bare || (fr.anchors.halo && !emblems?.naturalWidth)) this.timer = setTimeout(paint, 150);  // a pintura, a asa da forma rara ou o emblema ainda não chegou
+          if (late || bare || (fr.anchors.halo && !emblems?.naturalWidth)) clearTimeout(this.timer), this.timer = setTimeout(paint, 150);  // a pintura, a asa da forma rara ou o emblema ainda não chegou
         }
         if (!fr || (moving && fr.act)) clearTimeout(this.timer), this.timer = setTimeout(paint, fr ? 110 : 150);
       };

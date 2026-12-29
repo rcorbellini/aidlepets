@@ -3711,3 +3711,10 @@ sim dele: as dez peças (a opção C), o par de talentos, o nome e o elixir ("Si
   derrubam o golpe sentem até 6%; as referências do Kraken e da Gosmatriz eram de antes de duas mudanças já aprovadas; e o alvo da arrancada do Grifo
   estava com o sinal trocado nesse nível. Nenhum chefão mudou.
 - **O sorteio dilui:** cada tipo de lendário passa de três ou quatro efeitos para quatro a seis. Trocar o efeito continua custando 3 cristais.
+
+## As versões no Monstrodex (29/12/2026, sugestão #87 da caixa)
+
+O dono escolheu combinar o catálogo por família, a coleção de versões e a memória de cada exemplar. A espécie
+continua definida pelo corpo e pela natureza. As afinidades e o brilho ficam dentro dela. Assim dá para rever cada
+versão sem mudar os marcos de quem já joga. O histórico antigo só recupera o que ficou registrado. A partir da
+mudança, o bichinho guarda também as afinidades que deixou de ter. Veja a [análise](bichinho-sugestoes/87-monstrodex.md).

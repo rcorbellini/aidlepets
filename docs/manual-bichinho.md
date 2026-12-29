@@ -1282,9 +1282,24 @@ das forças de cada um e pode subir de raridade.
 
 ### O Monstrodex
 Um corpo e um elemento fazem uma espécie, e cada uma tem nome: o Quadrúpede da Maré é a Capivara, a Serpente da Brasa é o Boitatá.
-Cada espécie criada e cada forma despertada entra no Monstrodex (Mais → Álbum). Os marcos: 25 espécies, 10 cristais de memória; 50 espécies, 5 cápsulas da máquina do rancho; 75 espécies, um lugar a mais de item no rancho; 100 espécies, o amuleto brilhante: o dobro da chance de brilhante.
+Em Mais → Álbum, procure pelo nome ou pela família. São 63 espécies, uma para cada combinação de corpo e natureza.
+Por exemplo, a Bibi e o Pavio são da família Bolota. Ela é de Maré e ele é de Brasa. Se a Bibi ganhar afinidade de
+Brasa, continua sendo Bibi. A inversão pelo Elixir do Avesso também preserva a espécie.
 
-**Pelo token:** `GET /api/pet/{id}` lê a ficha de um seu fora do ativo (`mine: true`), sem trocar. `POST /api/pet/swap` com `{pet_id, cost}`: `cost` é o `swap_cost` lido (em `reserve[]`, `pet.residents.list[]` ou na ficha); preço diferente responde 409 com o preço novo. `POST /api/pet` com `run_id`; `/release`, `/retire`, `/fuse`; `POST /api/pet/eggs/name`.
+Abra uma espécie que você criou para conhecer a história dela e rever os seus bichinhos, inclusive os do salão.
+Se estiver sem bichinho ativo, a coleção aparece abaixo das opções para começar de novo.
+Escolha um deles para ver de onde veio, quando nasceu e como fica nas idades que já alcançou. As animações são
+só para ver. Não gastam energia. Se a origem antiga não ficou registrada, ela aparece como desconhecida.
+
+As versões separam cada afinidade e o brilho. Uma forma rara também pode levar a pesquisa ao nível 5, mas só
+quem nasceu brilhante ocupa a coluna Brilhante. A coleção guarda as afinidades mesmo depois de uma troca.
+Nos bichinhos antigos, recuperamos o que ficou salvo no bichinho e nas fotos diárias. Uma troca entre fotos pode
+ter ficado de fora. As idades e afinidades são recriações com o visual do exemplar, não fotografias daquele dia.
+
+Cada espécie conta uma vez para os marcos, mesmo com várias versões. Os marcos pela porcentagem de espécies criadas
+são 25%, 10 cristais de memória; 50%, 5 cápsulas da máquina do rancho; 75%, um lugar a mais de item no rancho; 100%, o amuleto brilhante: o dobro da chance de brilhante. As formas despertadas continuam no álbum de formas.
+
+**Pelo token:** `GET /api/pet/{id}` lê a ficha de um seu fora do ativo (`mine: true`), sem trocar. `POST /api/pet/swap` com `{pet_id, cost}`: `cost` é o `swap_cost` lido (em `reserve[]`, `pet.residents.list[]` ou na ficha); preço diferente responde 409 com o preço novo. `POST /api/pet` com `run_id`; `/release`, `/retire`, `/fuse`; `POST /api/pet/eggs/name`. Em `GET /api/pet`, `dex.species[].specimens` traz os exemplares, as afinidades (`affinities`), o brilho (`shiny`) e a origem (`source`).
 
 ## Os objetivos e o relógio
 
