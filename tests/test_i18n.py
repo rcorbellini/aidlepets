@@ -266,3 +266,87 @@ def test_sparring_covers_the_skills_and_keeps_strikes_separate_from_roles():
     assert labels["Golpe"] == "Striker"
     assert messages["spar.hp"] == ["HP", "Vida"]
     assert labels["Vida"] == "Vitality"
+
+
+def test_talent_names_choices_and_every_rank_effect_match_the_game():
+    from cardline import petarena, petpower, petskills, pettalents
+
+    labels, messages = catalog("GAME_LABELS"), catalog("UI_MESSAGES")
+    assert messages["talent.focus"] == ["Focus", petpower.TALENTS["foco"]["label"]]
+    assert labels["Foco"] == "Focused"  # o humor, usado na Mente
+    assert set(petpower.BUILDS.values()) <= labels.keys()
+    for group in petpower.PATHS.values():
+        assert group["label"] in labels
+    for item in [*(option for _, option in petpower.PATH_OF.values()), *petskills.SKILLS.values()]:
+        assert {item["label"], item["text"]} <= labels.keys()
+    for branch in pettalents.ATTRIBUTES.values():
+        for _, label in branch:
+            assert label in labels
+    for _, amount, opens in pettalents.GATES.values():
+        assert opens in labels
+        for attr, label in pettalents.ATTRIBUTES["suporte"]:
+            check_numeric_label(pettalents._node_text(attr, label, amount), labels)
+
+    for key, spec in petpower.TALENTS.items():
+        if not pettalents.offered(key):
+            continue
+        assert {spec["label"], pettalents.description(key)} <= labels.keys()
+        variants = pettalents.VARIANTS.get(key, {})
+        for name, text in variants.values():
+            assert {name, text} <= labels.keys()
+        for rank in range(1, 2 if key in petskills.STONES else 6):
+            for pick in ([None, *variants] if rank == 5 else [None]):
+                for text in pettalents.effect(key, rank, pick).values():
+                    if text:
+                        check_numeric_label(text, labels)
+
+    source = (WEB / "app.js").read_text()
+    table = source.split("const PET_REAL = {", 1)[1].split("};", 1)[0]
+    fields = dict(re.findall(r"(\w+): \['([\w.]+)'", table))
+    assert set().union(*petarena.TALENT_SHEET.values()) <= fields.keys()
+    assert set(fields.values()) <= messages.keys()
+    assert set(re.findall(r"'(talent\.\w+)'", source)) <= messages.keys()
+
+
+def check_numeric_label(text, labels):
+    # Em petCatalogText, cada número do texto ganha um campo na ordem em que aparece.
+    numbers = iter(range(len(text)))
+    key = re.sub(r"\d+(?:[,.]\d+)?", lambda _: "{n%d}" % next(numbers), text)
+    assert key in labels, text
+    assert sorted(re.findall(r"{n\d+}", key)) == sorted(re.findall(r"{n\d+}", labels[key])), text
+
+
+def test_skill_bar_and_elemental_combos_cover_every_element_and_weapon():
+    from cardline import petarms, petpower
+
+    labels = catalog("GAME_LABELS")
+    for arm in petarms.ARMS.values():
+        assert {arm["label"], arm["skill"]} <= labels.keys()
+    for element, power in petpower.POWERS.items():
+        assert {power["label"], power["text"]} <= labels.keys()
+        for partner in petpower.partners(element):
+            assert {partner["element_label"], partner["label"], partner["text"]} <= labels.keys()
+
+
+def test_inherited_talents_and_item_details_also_have_english_text():
+    from cardline import petarms, petgear, petpower, petunique
+
+    labels = catalog("GAME_LABELS")
+    # A lembrança e a ficha de outro bichinho usam o texto de origem, inclusive de talentos antigos.
+    for talent in petpower.TALENTS.values():
+        assert talent["label"] in labels
+        assert not talent["text"] or talent["text"] in labels
+    for key, arm in petarms.ARMS.items():
+        assert {arm["text"], *petarms.FIELDS[key].values()} <= labels.keys()
+        check_numeric_label(petarms.value_text(key, arm["v"]), labels)
+    for notch in petarms.NOTCHES.values():
+        assert {notch["label"], notch["text"]} <= labels.keys()
+    assert set(petarms.SKY.values()) <= labels.keys()
+    for key in petunique.UNIQUES:
+        item = petunique.describe(key, petgear.mod_text)
+        assert {item["label"], item["lore"]} <= labels.keys()
+        for context in item["contexts"]:
+            assert context["label"] in labels
+            check_numeric_label(context["text"], labels)
+        for text in (item["always"], item["res"]):
+            check_numeric_label(text, labels)

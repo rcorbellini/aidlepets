@@ -49,6 +49,13 @@ Em Treinar → Com o treinador, os atributos da ficha e a rodada têm termos dif
 é “Striker”, enquanto o golpe na luta é “Strike”. A vida do placar é “HP” e o atributo é “Vitality”.
 Use as chaves `spar.*` para a narração, as medidas e o resultado. Preserve os nomes e os modos da API.
 
+Em Ficha → Talentos, use `petTalentName` para o nome do talento. Foco é “Focus” na árvore e “Focused” na
+Mente. A ficha de outro bichinho e a lembrança usam o texto de `petpower.TALENTS`, que pode ser diferente da
+descrição da árvore em `pettalents.description`. Confira as duas fontes. As opções de grau V, os efeitos de
+cada grau, os atributos, as habilidades e as escolhas únicas vêm dos catálogos do servidor. `petCatalogText`
+reconhece frases inteiras com campos numéricos, inclusive na barra de habilidades, nos itens únicos e nas
+armas. A resposta imediata de um gasto usa a ação e a ficha atualizada. O diário conserva o texto original.
+
 Em Treinar → Cabeça, use os campos de `mind_day` para os Hábitos, as mudanças depois do sono e o ensino pela
 reprise. A confirmação usa a jogada e a situação de `result.teach`. Em Ver atividade, as explicações sobre cada
 lugar correspondem às entradas de `petbehavior.INFLUENCE`. Os testes conferem os textos quando essa lista muda.
@@ -57,7 +64,7 @@ No Diário, a página reconhece as mensagens de nascimento no rancho, primeiro e
 pelo tipo do evento e pela frase completa, com os dados do bichinho. Quando a frase ou o nome já mudou, mostra o
 registro original. Não traduz trechos soltos nem reescreve os registros no banco.
 
-1. Completar os painéis internos do baú, talentos, combate, minijogos e administração. Conferir os
+1. Completar os painéis internos do baú, da forja, da Arena, dos minijogos e da administração. Conferir os
    desenhos com texto no canvas e as mensagens temporárias depois das ações.
 2. Para diário, respostas de ações, erros e avisos, devolver uma chave estável e os campos necessários junto ao texto
    original. Aproveitar os dados estruturados já gravados. Manter a leitura dos registros antigos e a resposta atual
@@ -86,7 +93,11 @@ Confere os três desafios do nível 5.100, a troca de idioma com a lista de mons
 a prévia sem gastar o berrante. Um bichinho se chama Corrente, como o poder, para detectar tradução de nomes.
 Em Treinar, abre a ficha, acompanha o ataque e a defesa contra o professor, pula até o placar e revê a
 rodada. Verifica que os nomes dos poderes cabem em 320 px. Também simula 26 lições e três reprises de chefão.
-Confere a troca com uma reprise aberta, o elogio e a
-atividade da rede. A resposta ao elogio vem do ensaio, sem gastar um ensino da conta.
+Confere a troca com uma reprise aberta, o elogio e a atividade da rede. A resposta ao elogio vem do ensaio, sem gastar um ensino da conta.
+Em Talentos, o roteiro usa uma ficha de nível 557 com 80 pontos gastos. Abre Foco com nove passos completos,
+compara a tabela de poder nos dois idiomas, percorre os quatro galhos, as habilidades, o histórico e o
+diálogo de refazer. Uma segunda ficha testa a lembrança, a escolha única, o rascunho, a confirmação de gasto
+e as variantes do grau V. O roteiro cancela esses diálogos sem alterar a conta.
+
 Confira as capturas na pasta do ensaio. Use um banco de teste descartável, pois o roteiro choca um ovo na
 conta sintética se precisar.

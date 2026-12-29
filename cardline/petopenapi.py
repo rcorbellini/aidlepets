@@ -659,7 +659,8 @@ ACTIONS: dict[str, tuple[str, str, str]] = {
                 "saindo do chefão ou do covil) e vai para a Arena; durante a Noite fica preso lá (nada de viagem, descanso, troca ou "
                 "volta do posto) e só os escalados lutam; no fim, volta sozinho para onde estava (ou para o rancho, se a origem não "
                 "vale mais). O morador escalado não começa expedição que volte depois do começo. Escalar durante a Noite manda na "
-                "hora. A escala fica em `pet.arena_board.night.lineup`."),
+                "hora. A escala fica em `pet.arena_board.night.lineup`. O baú soma à parte do placar metade das moedas que a defesa daria "
+                "nos ciclos em que o ativo lutou; com um morador na Arena, o ativo segue defendendo, e essa metade não vem."),
     "desescalar": ("lugares", "—", "Tira a escala da Noite da Arena (antes dela, ou de quem não pôde ir). Quem já está lutando fica até o fim."),
     "rota_hora": ("lugares", "os lugares na ordem, separados por vírgula (`vulcao,pico,praca`)",
                   "Monta a rota do ativo na Hora dos Chefes (a anunciada, desde 48 h antes, ou a de agora): na hora, ele sai sozinho de "

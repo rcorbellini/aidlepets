@@ -21,8 +21,8 @@ chance de cada conta (o peso dos ciclos lutados, ou dos pontos).
 
 `--minimo` (09/12/2026, a decisão do dono: "uma Noite cheia dá lendário, uma com 2 ou 3 contas não"): simula a Noite com as
 contas mais fortes, as mais fracas e as do meio, em salas de 2 a todas, e mostra a soma dos pontos de uma Noite inteira (os
-ciclos simulados levados aos 40) contra o `petnoite.LEGEND_MIN`. `--premio`: a tabela de antes (a parte só) e de agora (o
-piso de `petnoite.FLOOR` vezes a defesa de 2 h da conta), por conta e no total da semana.
+ciclos simulados levados aos 40) contra o `petnoite.LEGEND_MIN`. `--premio`: a tabela de antes (a parte só) e de agora (a
+parte mais `petnoite.DEFENSE_K` da defesa de 2 h da conta), por conta e no total da semana.
 """
 
 from __future__ import annotations
@@ -95,11 +95,10 @@ def night(people: list[tuple], cycles: int, now: float) -> list[dict]:
 
 
 def defense_hour(con: sqlite3.Connection, user_id: int) -> float:
-    """As moedas que a defesa deu à conta por hora nos últimos 7 dias (`pet_flow`, a origem `defesa`). A Noite fica fora das
-    janelas do chefão de evento (`petdefense.boss_at`), então o chefão não entra no custo."""
-    r = con.execute("SELECT COALESCE(SUM(gain), 0) FROM pet_flow WHERE user_id = ? AND res = 'moedas' AND src = 'defesa'"
-                    " AND day >= date('now', '-7 day')", (user_id,)).fetchone()
-    return r[0] / (7 * 24)
+    """As moedas que a defesa daria à conta por hora, como o jogo mede (`petnoite.defense_coins`, os 7 dias antes de hoje). A
+    Noite fica fora das janelas do chefão de evento (`petdefense.boss_at`), então o chefão não entra no custo."""
+    now = time.time()
+    return petnoite.defense_coins(con, user_id, {"start": now, "end": now + 3600.0})
 
 
 def report(con: sqlite3.Connection, rows: list[dict], cycles: int, hours: float) -> None:
@@ -147,8 +146,8 @@ def minimum(con: sqlite3.Connection, people: list[tuple], cycles: int, now: floa
 
 
 def prizes(con: sqlite3.Connection, rows: list[dict], hours: float) -> None:
-    """O prêmio de antes (só a parte) e o de agora (com o piso da defesa), por conta e no total da semana."""
-    print(f"\n== O prêmio do baú: antes e agora (o piso: {petnoite.FLOOR:g} vez as {hours:g} h de defesa da conta)")
+    """O prêmio só da parte e o de agora (a parte mais `petnoite.DEFENSE_K` da defesa), por conta e no total da semana."""
+    print(f"\n== O prêmio do baú: só a parte e agora (mais {petnoite.DEFENSE_K:.0%} das {hours:g} h de defesa da conta, com o ativo a Noite toda)")
     print(f"   {'conta':>5} {'parte':>6} | {'defesa 2h':>9} | {'antes moedas':>12} {'pó':>5} | {'agora moedas':>12} {'pó':>5} | {'saldo antes':>11} {'agora':>7}")
     tot = Counter()
     for o in sorted(rows, key=lambda o: -o["parte"]):
