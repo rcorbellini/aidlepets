@@ -3572,10 +3572,10 @@ pra quem quiser usar eles no lugar dos seus [...] ou até mesmo pra quando não 
 - **A semente dos sorteios fica no banco** e não aparece em lugar nenhum: o código é público, e a ordem sorteada não pode ser adivinhada.
 - **Fica em aberto:** com todos bem vestidos, só um terço a metade dos confrontos fica disputado. Conferir depois das duas primeiras quintas.
 
-## Os cenários no tom de Eastward (25/12/2026, pedido do dono)
+## O tom dos cenários (25/12/2026, pedido do dono)
 
-O dono pediu referências novas sem olhar para o estilo de então: "já fiz uns 5 refactory e nenhum eu gosto". Gostou de Sea of Stars e de
-Eastward, recusou a primeira rodada desenhada por código ("ficou bem inferior") e escolheu o tom de Eastward. O Bosque foi o piloto.
+O dono pediu referências novas sem olhar para o estilo de então: "já fiz uns 5 refactory e nenhum eu gosto".
+Recusou a primeira rodada desenhada por código ("ficou bem inferior") e escolheu a amostra que virou o Bosque, o piloto.
 
 - **O pedido inteiro:** os 17 lugares, "um a um [...] em draft no próximo pr"; depois "fazer em todos mapa", as bancas da Feira por
   nível com a obra ("precisa retomar") e "uma geral no mapa do jogo".
@@ -3631,8 +3631,7 @@ qualidade que precisamos ela é a peça central do jogo". Espera o aval dele no 
 - **A Rainha não tem braços** (o dono, vendo o primeiro desenho: "Tô achando estranho esses braços musculosos na rainha, não fica melhor
   sem eles? Ela já tem monte de cabeça"). A garra, que é uma das relíquias dela, foi para a ponta da cauda.
 - **O pescoço vira a cabeça aos poucos** (o dono: "tem detalhes no pescoço da cor da cabeça que faz ela não ficar tão deslocada no
-  contexto, algo que vai adaptando a forma inicial a forma da cabeça"). Saiu a gola de ouro. A referência que ele deu foi a Tiamat: ficou
-  a ideia da passagem, e o desenho é só nosso.
+  contexto, algo que vai adaptando a forma inicial a forma da cabeça"). Saiu a gola de ouro.
 - **A pintura e a origem** são as mesmas dos cenários (`docs/cenas/README.md`), e a fábrica continua de fora.
 - **A arte antiga saiu do código:** os corpos por código dos doze, a Rainha, a arca genérica e as funções de queda de cada um, umas três mil
   linhas do `app.js`. O que se aprendeu com ela está na bíblia ("O que ficou para trás nos chefões").
@@ -3659,3 +3658,15 @@ quando concluir." Espera o aval dele no PR.
   `sprite.rig`.
 - **A fábrica saiu também daqui.** As pinturas são as do mesmo gerador dos cenários, só com referências nossas (`docs/cenas/README.md`), e a ferramenta que corta os ossos
   fica no PC do dono. O jogo não depende de nenhum dos dois.
+
+## A fábrica de arte é o gerador das pinturas (29/12/2026, pedido do dono)
+
+O dono: "o projeto asset factory que tem aí na máquina foi uma tentativa frustada de gerar os assets, sei que você criou um outro e ele deu sucesso, quero que
+limpe o antigo e move esse novo pra lá pra fazer o commit e ajustar as issue pra poder fazer pedidos novos via portal do Github".
+
+- **O que mudou:** o [repositório da fábrica](https://github.com/rcorbellini/asset-factory-aidlepets) passou a guardar o gerador dos cenários, bichinhos, monstrinhos, chefões, itens e
+  magias. O antigo (ComfyUI, Blender e o ator por código) saiu, e está na etiqueta `fabrica-antiga` de lá.
+- **O pedido é uma issue**, em três formulários: pintura nova, variar uma pintura e cenário. Só o dono pede, e a resposta traz as propostas lado a lado.
+- **Nada entra no jogo sozinho.** O corte, o esqueleto e a montagem continuam numa sessão, com os guias daqui. O jogo não depende da fábrica.
+- **Os guias não citam jogos de fora** (o dono, no mesmo dia: "já temos identidade visual própria não precisamos fazer referência externa"). Os documentos de regra
+  e de equilíbrio ficam como estão ("deixa como tá por hora").

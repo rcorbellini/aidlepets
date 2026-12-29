@@ -119,5 +119,4 @@ duas bolsas de crias na nuca. Ela não tem elemento, e por isso fica sem a bolha
   golpe da lore.
 - **26/12/2026:** o desenho novo, pintado (o dono: "principalmente a rainha ela não tem nem perto do nível de qualidade que precisamos
   ela é a peça central do jogo"). Quem ela é não mudou. Saíram os dois braços de garra e os aros de ouro. As doze pontas foram da
-  coroa para a roda atrás dela, a garra foi para a ponta da cauda, e o pescoço passou a virar a cabeça aos poucos. A referência da
-  passagem, dada pelo dono, foi a Tiamat: só a ideia.
+  coroa para a roda atrás dela, a garra foi para a ponta da cauda, e o pescoço passou a virar a cabeça aos poucos.

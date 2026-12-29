@@ -1,7 +1,7 @@
 # Como testar um lugar vivo no AIdlePets
 
 O caminho da pintura ao jogo está em [Cenários: da pintura ao jogo](cenas-modulares.md), e o acabamento de todos os lugares, no
-[tom de Eastward](bichinho-arte.md#cenários-no-tom-de-eastward-25122026). A Praça fornece a referência de comportamento.
+[nosso tom](bichinho-arte.md#o-tom-dos-cenários-25122026). A Praça fornece a referência de comportamento.
 
 ## Aprovar a base antes dos recortes
 

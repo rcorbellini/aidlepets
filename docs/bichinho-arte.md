@@ -1,18 +1,17 @@
 # A arte do bichinho (a bíblia de arte)
 
-## Cenários no tom de Eastward, 25/12/2026
+## O tom dos cenários, 25/12/2026
 
-O dono pediu referências novas sem levar o estilo atual em conta ("já fiz uns 5 refactory e nenhum eu gosto") e escolheu a
-pegada de Sea of Stars e Eastward. Entre as amostras, ficou com a segunda: "Gostei mais da versão puxada pro Eastward, sim o
-bosque pode ir até fim como piloto, ficou ótimo". O [Bosque na névoa](cenas-modulares.md#bosque) é esse piloto. Levar a
+O dono pediu um caminho novo sem levar o estilo atual em conta ("já fiz uns 5 refactory e nenhum eu gosto"). Entre as amostras, ficou com a
+segunda: "sim o bosque pode ir até fim como piloto, ficou ótimo". O [Bosque na névoa](cenas-modulares.md#bosque) é esse piloto. Levar a
 direção a todos os lugares foi pedido dele em 25/12/2026: "1 e 2 sim pra todos já pode ir fazendo um a um [...] Mas precisa
 respeitar os objetos e interações, pra continuar existindo, não pode ser uma imagem de background apenas". No mesmo dia ele pediu
 "fazer em todos mapa", as bancas da Feira por nível de volta e "uma geral no mapa do jogo". Os outros 16 lugares, o mapa do vale e
 da fronteira, as 40 bancas, as miniaturas e as 29 salas da expedição estão pintados e esperam o aval dele no PR
 ([antes e agora](revisao-cenarios/README.md)).
 
-- **A fábrica não entra em desenho nenhum.** O dono (25/12/2026): "A fábrica é inútil não olhe pra ela". Nada de Asset Factory, dos guias
-  dela nem do exportador. O que vale é [este caminho](cenas-modulares.md), que termina sem placa de vídeo.
+- **A pintura sai da [fábrica de arte](https://github.com/rcorbellini/asset-factory-aidlepets)** (`~/asset-factory`). Desde 29/12/2026 ela é o gerador que fez estas pinturas; a fábrica antiga, que
+  o dono achava inútil, saiu. Dela vem só a pintura: o corte e a montagem são [este caminho](cenas-modulares.md), que termina sem placa de vídeo.
 - **O lugar é feito de peças.** A pintura se reparte no que tem frente e fundo, no que se mexe e no que se usa, com as rotas e os
   nascimentos em [camadas invisíveis](cenas-modulares.md#as-camadas-invisíveis).
 - **A câmera fica longe.** O dono: "parece que ficou muito próximo diminuindo o tamanho do cenário". A qualidade não depende
@@ -34,9 +33,9 @@ da fronteira, as 40 bancas, as miniaturas e as 29 salas da expedição estão pi
 - **Os monstrinhos das fases, os chefões e os bichinhos seguem o mesmo tom** (de 25 a 28/12/2026), na mesma grade de pixel: seção 2, "Os
   monstrinhos das fases" e "Os chefões são pinturas", e a seção logo abaixo.
 
-As capturas dos dois jogos serviram para estudar cor, luz e altura. Nenhuma entrou no gerador nem neste repositório. Fontes:
-[Eastward no Steam](https://store.steampowered.com/app/977880/Eastward/) e
-[Sea of Stars no Steam](https://store.steampowered.com/app/851850/Sea_of_Stars/).
+**A referência somos nós.** O dono (29/12/2026): "já temos identidade visual própria não precisamos fazer referência externa". Pintura nova parte
+de uma nossa, já aprovada. Os guias explicam o desenho pelo que ele é e faz, e nunca pelo nome de outro jogo. Guia de técnica (luz, paleta,
+animação) continua valendo como fonte.
 
 ## Os bichinhos vivos, 28/12/2026
 
@@ -150,7 +149,7 @@ vale o que está aqui.
 
 ## Antes de mexer num cenário
 
-O tom de Eastward substitui o Estudo 2 das Dunas, de 24/12/2026. A planta, as peças e a vida de cada lugar estão em
+O [tom dos cenários](#o-tom-dos-cenários-25122026) substitui o Estudo 2 das Dunas, de 24/12/2026. A planta, as peças e a vida de cada lugar estão em
 [Lugar por lugar](cenas-modulares.md#lugar-por-lugar), e a lista do que falta provar, no [checklist](checklist-arte.md).
 
 Para os monstrinhos da defesa, veja [o padrão deles](monstrinhos-producao.md). Para provar um lugar no jogo, [como testar um lugar vivo](cenarios-producao.md). A Praça orienta o comportamento das peças e dos alvos.
@@ -446,7 +445,7 @@ marcada como **proposta**.
   |---|---|
   | A silhueta | a serpente enrolada, com ela mesma em pé no meio, a roda de doze pontas atrás e três pescoços saindo da enroscada. O da frente é grande e vai para onde ela ataca. Tem uns 118 de largura e 102 de altura, em unidades |
   | Sem braços | o dono (26/12/2026): "Tô achando estranho esses braços musculosos na rainha, não fica melhor sem eles? Ela já tem monte de cabeça". Quem ataca é a cabeça da frente. A garra da relíquia fica na ponta da cauda, que desce no chão com quem pisa ou ferroa |
-  | O pescoço vira a cabeça | a pele do filho desce da cabeça e se desfaz em manchas até a escama vinho dela. O dono deu a Tiamat como referência da passagem: "tem detalhes no pescoço da cor da cabeça que faz ela não ficar tão deslocada no contexto, algo que vai adaptando a forma inicial a forma da cabeça". Só a ideia: nenhum desenho de outro jogo entrou. Nada de gola nem de aro de ouro, que faziam a cabeça parecer encaixada |
+  | O pescoço vira a cabeça | a pele do filho desce da cabeça e se desfaz em manchas até a escama vinho dela. O dono: "tem detalhes no pescoço da cor da cabeça que faz ela não ficar tão deslocada no contexto, algo que vai adaptando a forma inicial a forma da cabeça". Nada de gola nem de aro de ouro, que faziam a cabeça parecer encaixada |
   | A cor | o vinho-escuro com a luz coral. Não é a cor de elemento nenhum nem a de nenhum filho. O peito é de nácar |
   | O que é dela | a escama de nácar no peito, a garra na cauda e o terceiro olho na coroa pequena: as três relíquias. A roda tem doze pontas, uma joia por filho |
   | As cabeças | doze, uma por filho: as três são os filhos daquela Reunião, na ordem em que caíram, e a cabeça diz qual é a resposta. Cada uma tem quatro pescoços pintados: calmo, no bote, de trás e caído |
@@ -827,7 +826,7 @@ recebe tratamento mais intenso e conserva a silhueta do chefão local na versão
   passada dura de 5 a 8 segundos: ele corre (4 px por quadro, os passos trocando a cada quadro, como a corrida da vida
   à toa) até a peça, atravessa no tempo dela (o pulo do tronco em 9 quadros, a balançada do cipó em 13, cada degrau em 3),
   pega o que achou (18 quadros: olha, comemora, a coisa sobe e voa para a trouxinha) e sai pela direita; o corte para a
-  próxima é seco, sem transição, como a tela que vira no Pitfall. Na sala de agora, depois da reprise, ele fica à toa com
+  próxima é seco, sem transição. Na sala de agora, depois da reprise, ele fica à toa com
   a vida à toa de sempre (`petStep`), numa área da sala que deixa a peça de fora (depois do riacho, longe da grota que
   assustou o sensível); no barco, ele balança com o mar, olha o horizonte e, na noite, dorme. A pílula de baixo diz a
   sala ("O riacho · sala 2 de 4" na reprise, "· agora" na de agora). A página relê o bichinho quando a sala de agora
@@ -847,8 +846,8 @@ recebe tratamento mais intenso e conserva a silhueta do chefão local na versão
   âmbar. No celular, desde 22/12/2026, os cinco moram na barra flutuante de baixo, e a cena em pé fica livre (`docs/design.md`,
   "No celular, os cinco botões moram na barra flutuante"). As barras das necessidades são quadradinhos com contorno (`--meter`, coral quando baixa). A cena em si não
   mudou de tamanho nem de moldura.
-- **A barra de habilidades** (23/12/2026, o dono: "na parte de baixo da cena tivesse os ícones das skills (...) semelhante a um
-  World of Warcraft, que mostra o cooldown, se tá sem garra, talvez fique com uma cor diferente"). Três encaixes de 46 px no pé da
+- **A barra de habilidades** (23/12/2026, o dono: "na parte de baixo da cena tivesse os ícones das skills (...)
+  que mostra o cooldown, se tá sem garra, talvez fique com uma cor diferente"). Três encaixes de 46 px no pé da
   cena: o poder do elemento, com a matéria do segundo no canto (`petMagic.icon` e `petMagic.chip`), a habilidade dos talentos e a da
   arma equipada (24/12/2026), com o ícone colorido dela em três vezes sobre o verde-azulado `#2f6672`, mais claro que o da
   habilidade para o contorno escuro da arma não sumir; sem garra, o ícone perde a cor. O estado se lê pela cor: o aro âmbar é pronto; o relógio escuro com os segundos é a recarga; a ardósia
@@ -2531,8 +2530,7 @@ Lidas em 18/11/2026, para montar esta bíblia e o agente.
   que ataca) e o suco das palestras *Juice it or lose it* (Jonasson e Purho, 2012) e *The art of screenshake*
   (Nijman, 2013), [resumidas aqui](https://gamejuice.pages.dev/articles/juice-it-or-lose-it-lessons).
 - **A leitura do herói na cena** (lidas em 18/11/2026, para o item 1): o escuro como uma camada com um furo em volta de
-  cada luz, e o furo de borda macia em degraus, não seco ([Flock of Dogs, tochas sem shader](https://gamedeveloper.com/design/carryable-torches-in-unity-without-shaders);
-  [Innkeep, a luz básica em 2D](https://www.indiedb.com/games/innkeep/features/innkeep-making-basic-lighting-in-a-2d-game));
+  cada luz, e o furo de borda macia em degraus, não seco;
   as quatro saídas para o herói atrás de uma coisa (sumir, pontilhar, recortar e a silhueta), escolhida a de sumir
   inteira, que é a mais limpa no pixel ([Automaton, a árvore some ou a silhueta aparece](https://automaton-media.com/en/news/do-you-make-the-tree-fade-or-show-the-characters-silhouette-game-developers-discuss-best-way-to-depict-foreground-objects/);
   [80.lv, jeitos de manter o personagem à vista](https://80.lv/articles/check-out-different-ways-to-keep-the-in-game-player-character-visible-at-all-times/));
@@ -2542,17 +2540,15 @@ Lidas em 18/11/2026, para montar esta bíblia e o agente.
   que é o que a `bichinho_leitura.py` faz pixel a pixel na borda.
 - **A gelatina e o chefão** (lidas em 19/11/2026, para a Gosmatriz): o [tutorial de gosmas do itch.io](https://itch.io/t/1471610/pixel-tutorial-slimes)
   (o contorno claro faz a gelatina parecer translúcida, o que está dentro aparece como uma sombra escura e o brilho sai de
-  perto dele, e a base espalha para ela não parecer dura) e o [devlog de Pixelaria](https://itch.io/devlog/1120615/-pixelaria-devlog-behind-the-pixels-of-our-adorable-slimes.amp)
-  (os tons de uma cor só, o claro em cima e o escuro embaixo, e o reflexo branco pequeno, que deixa a gosma molhada); e o
+  perto dele, e a base espalha para ela não parecer dura), os tons de uma cor só, o claro em cima e o escuro embaixo, e o reflexo branco pequeno, que deixa a gosma molhada; e o
   [Game Developer sobre o aviso do ataque](https://gamedeveloper.com/design/enemy-attacks-and-telegraphing) (quem joga
   precisa saber antes que o golpe vem: uma espera curta e clara, com a animação e o efeito juntos). Daí saíram o contorno
   seletivo e nunca preto, as crias escuras atrás da bolsa clara, o grito antes da divisão e a silhueta que muda a cada
   fase. A luz das fontes vem da direita; aqui, da esquerda, como em todo o resto.
-- **A brasa e a lava** (lidas em 19/11/2026, para o Dragão de Brasa): o [Top Down Doom, pedras e lava, no itch.io](https://itch.io/t/4210477/pixel-art-top-down-doom-part-2-rocks-and-lava-nsfw)
-  (a lava joga uma borda vermelha nas pedras escuras em volta), o [Pixel Grimoire sobre a luz](https://medium.com/pixel-grimoire/how-to-start-making-pixel-art-4-f57f51dcfa02)
-  (a borda clara vem de uma segunda luz, mais fraca, e a passagem da luz para a sombra é seca, sem degradê) e o
-  [guia de bases de lava da Warhammer Guild](https://warhammerguild.com/?p=2638) (a pedra escura deixa a lava parecer
-  mais quente). Daí saíram a casca mais escura que o chão, as rachaduras com o tom mais claro só no meio e a borda de
+- **A brasa e a lava** (lidas em 19/11/2026, para o Dragão de Brasa): a lava joga uma borda vermelha nas pedras escuras em volta;
+  o [Pixel Grimoire sobre a luz](https://medium.com/pixel-grimoire/how-to-start-making-pixel-art-4-f57f51dcfa02)
+  (a borda clara vem de uma segunda luz, mais fraca, e a passagem da luz para a sombra é seca, sem degradê); e a pedra escura
+  deixa a lava parecer mais quente. Daí saíram a casca mais escura que o chão, as rachaduras com o tom mais claro só no meio e a borda de
   baixo acesa pelo fogo de dentro, além da luz de cima, que fica.
 - **O escorpião que esguicha** (19/11/2026, para o Escorpião-rei): o [*Parabuthus transvaalicus*, na Wikipédia](https://en.wikipedia.org/wiki/Parabuthus_transvaalicus),
   um escorpião do deserto do sul da África que esguicha o veneno pelo ferrão a até um metro. Daí saiu o ataque de longe dele
@@ -2563,34 +2559,21 @@ Lidas em 18/11/2026, para montar esta bíblia e o agente.
   [Wikipédia, sobre o grupo](https://en.wikipedia.org/wiki/Anglerfish): a esca (a lanterna) na ponta do ilício (a haste,
   um raio da nadadeira dorsal), num copo que reflete a luz. Daí saiu a haste com a lanterna que atrai; a luz de verdade é
   azul-esverdeada, e a dele é âmbar (decisão de gosto, na seção 2).
-- **A cura cortada** (09/12/2026, para a fome do Devorador): no League of Legends, o efeito que corta a cura (Grievous
-  Wounds) se lê por um ícone preso ao lado de quem está com ele ([a página do efeito na wiki](https://wiki.leagueoflegends.com/en-us/Grievous_Wounds):
-  "a unit afflicted by Grievous Wounds has the icon to the right of them"). Daí saiu só o lugar: o efeito que dura vai
-  num ícone pequeno preso à vida, e não no corpo. O ícone é dele (a boquinha com a lanterna) e conta o efeito andando (a
-  cura que sobe e é comida).
-- **As salas da expedição** (20/11/2026): [como o Pitfall monta o mundo](https://evoniuk.github.io/posts/pitfall.html) (as
-  255 salas saídas de uma semente, uma peça por tela, a entrada de um lado e a saída do outro). Daí saiu só a estrutura:
-  as salas da semente da viagem e a peça de cada uma; a câmera e os bichos são os das cenas.
-- **A reprise e os gomos** (20/11/2026): o "bem-vindo de volta" dos jogos idle, a tela que mostra o que rendeu enquanto
-  a pessoa estava fora, é um dos momentos que mais seguram quem joga ([o módulo de idle do Game Bootcamp](https://seanking11.github.io/gamebootcamp/modules/34-idle-incremental),
-  [Clicker Heroes, sobre o resumo da volta](https://blog.clickerheroes.com/?p=1902)): a reprise é ela, contada sala por
+- **A cura cortada** (09/12/2026, para a fome do Devorador): o efeito que dura vai num ícone pequeno preso à vida, e não no corpo. O ícone é dele
+  (a boquinha com a lanterna) e conta o efeito andando (a cura que sobe e é comida).
+- **As salas da expedição** (20/11/2026): as salas saem da semente da viagem, com uma peça por tela, a entrada de um lado e a saída do outro.
+- **A reprise e os gomos** (20/11/2026): a volta de quem estava fora é um dos momentos que mais seguram a pessoa. A reprise é isso, contada sala por
   sala. A barra em gomos só serve quando o número de passos é conhecido ([Guidewire, a barra de passos](https://docs.guidewire.com/jutro/documentation/10.10/progress-indicator-step-bar))
   e se lê até uns 5 a 7 gomos ([Siteimprove, a barra de vários segmentos](https://fancy.siteimprove.com/lab/components/Data%20visualization/Multi%20segment%20progress%20bar/));
   com mais, o rótulo compacto ("passo 2 de 5") carrega o número ([UXPin, sobre os rastreadores de progresso](https://www.uxpin.com/studio/blog/design-progress-trackers/)).
   Daí saíram o "Sala 3 de 16" em cima da barra e a sala de agora com a forma própria.
-- **A interface:** o [Game UI Database](https://www.gameuidatabase.com/) (telas de jogos por tipo: inventário, barra de
-  vida, mapa) e os princípios de ícone em conjunto (a silhueta diferente, a cor de cada barra sempre a mesma, a cor que
+- **A interface:** os princípios de ícone em conjunto (a silhueta diferente, a cor de cada barra sempre a mesma, a cor que
   não é a única pista).
 
-- **As magias** (28/12/2026), para a forma, a matéria e a sonda. Nada foi copiado: saiu só a regra.
-  - [Riot, a clareza no League](https://www.leagueoflegends.com/en-us/news/dev/clarity-in-league/) e [as revisões de efeito](https://www.leagueoflegends.com/en-pl/news/dev/dev-behind-the-scenes-of-vfx-updates/):
-    a área desenhada é a área da regra, e o golpe comum não disputa com o grande.
-  - [VFX Apprentice, dez dicas](https://www.vfxapprentice.com/blog/10-league-of-legends-vfx-design-tips): um elemento domina e o outro entra nos realces; o claro
-    só no impacto; não empilhar transparência.
-  - O alcance no chão: [Heroes of the Storm](https://us.forums.blizzard.com/en/heroes/t/tower-boundary-indicators/56942),
-    [Age of Empires](https://forums.ageofempires.com/t/building-range-indicators-now-in-game/125001.md) e
-    [um tower defense independente](https://fairytalesgames.itch.io/justd/devlog/674768/turret-selection-and-range-indicator). O anel sempre aceso polui, e daí a
-    sonda que descansa.
+- **As magias** (28/12/2026), para a forma, a matéria e a sonda:
+  - A área desenhada é a área da regra, e o golpe comum não disputa com o grande.
+  - Um elemento domina e o outro entra nos realces; o claro só no impacto; não empilhar transparência.
+  - O anel de alcance sempre aceso polui, e daí a sonda que descansa.
   - Os ícones: [Pixune](https://pixune.com/blog/how-to-design-game-icons/), [Made Good Designs](https://madegooddesigns.com/?p=5494) e
     [mobilegamer.biz](https://mobilegamer.biz/how-to-make-an-iconic-icon/): uma ideia só, a silhueta forte e a cor do fundo por família.
 

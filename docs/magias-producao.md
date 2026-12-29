@@ -1,8 +1,8 @@
 # Magias: da ideia ao jogo
 
 O caminho para fazer ou refazer um poder, um combo, um golpe, uma habilidade, a arma em uso, a sonda ou um ícone. A regra visual está na
-[bíblia](bichinho-arte.md#as-magias-pintadas-29122026). Quem é cada coisa está na [lore](bichinho-lore/magias/poderes.md). O dono (25/12/2026): "A fábrica
-é inútil não olhe pra ela". Nada aqui passa pela Asset Factory.
+[bíblia](bichinho-arte.md#as-magias-pintadas-29122026). Quem é cada coisa está na [lore](bichinho-lore/magias/poderes.md). As pinturas saem da
+[fábrica de arte](https://github.com/rcorbellini/asset-factory-aidlepets) (`~/asset-factory`). Os scripts estão em `oficina/magia`.
 
 O desenho nunca mexe na regra. O dano, a hora, o alcance e o nome são do servidor.
 

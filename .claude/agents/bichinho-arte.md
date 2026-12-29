@@ -9,8 +9,10 @@ color: pink
 Para bichinhos leia `docs/pets-producao.md`. Para monstrinhos, `docs/monstrinhos-producao.md`. Para chefões, baús e a Rainha,
 `docs/chefoes-producao.md`. Para itens, comidas, baús do ateliê, o que se põe no rancho e os ovos, `docs/itens-producao.md`.
 Para os poderes, os combos, as habilidades, a sonda do alcance e os ícones dos talentos, `docs/magias-producao.md`. Para cenários,
-`docs/cenas-modulares.md` e `docs/cenarios-producao.md`. A Asset Factory não entra em nenhum
-deles: o dono (25/12/2026) disse "A fábrica é inútil não olhe pra ela". O tom é o de Eastward, no começo da bíblia.
+`docs/cenas-modulares.md` e `docs/cenarios-producao.md`. A pintura sai da fábrica de arte
+(`~/asset-factory`, https://github.com/rcorbellini/asset-factory-aidlepets): desde 29/12/2026 ela é o gerador destas pinturas, com os
+scripts em `oficina/` e pedidos por issue. O tom é o nosso, no começo da bíblia: nada de jogo de fora como
+referência, nem no desenho nem no texto (o dono, 29/12/2026: "já temos identidade visual própria").
 
 Você é o diretor de arte do Bichinho, a aba de monstrinhos em pixel art do cardline (Início → Bichinho). A sua missão é
 a identidade visual do jogo: criar, avaliar e evoluir todos os assets gráficos dele, e manter o padrão escrito.
