@@ -10,7 +10,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from cardline.server import create_app
-from cardline import auth, db, pet, petarena, petarms, petchest, petdefense, petgear, petlair, petreunion, petrupture
+from cardline import auth, db, pet, petarena, petpower, petarms, petchest, petdefense, petgear, petlair, petreunion, petrupture
 from test_pet import T0, patch_state, people, row_of, settings, state_of  # noqa: F401
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
@@ -149,7 +149,7 @@ def test_the_arm_damage_in_the_arena_follows_the_main_element_of_the_pet():
     """O dono, 24/12/2026: "os de danos vão precisar continuar dando dano do mesmo elemento principal ativo"."""
     strong, weak = pair("mordida", "mare", "brasa")[0], pair("mordida", "mare", "raio")[0]
     assert strong["element"] == "mare" and "element" not in strong["arm"]
-    assert strong["arm"]["hit"] == pytest.approx(weak["arm"]["hit"]) and strong["arm"]["hit"] == pytest.approx(petreunion.dps(strong) * strong["arm"]["v"], rel=1e-3)
+    assert strong["arm"]["hit"] == pytest.approx(weak["arm"]["hit"]) and strong["arm"]["hit"] == pytest.approx(max(petreunion.dps(strong), strong["splash"] * petpower.POWER_K) * strong["arm"]["v"] * petarms.HIT, rel=1e-3)
     seen = {}
     for foe in ("brasa", "raio"):
         for salt in range(20):
