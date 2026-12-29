@@ -26,6 +26,7 @@ QUALITY = {0: .8, 25: .9, 50: 1.0, 75: 1.1, 100: 1.2}  # a mesma variação dos 
 RUNGS = {25: 1, 50: 2, 75: 3, 100: 4}  # quantas armas o degrau seguinte da qualidade pede
 COST = 0.0  # a garra da habilidade, em vezes o preço do poder: zero, só a recarga a segura (29/12/2026)
 HIT = 2.5  # o dano das que ferem: tantas vezes `v` do maior entre o dano por segundo da ficha e um poder dele
+HIT_ARENA = .6  # o mesmo na Arena, onde o multiplicador dos chefões passava das metas (`scripts/bichinho_armas.py duelo`)
 FIRST = 3.0  # os segundos até a primeira vez em cada vida
 BITE_CUT = .5  # a mordida do Garfo no chefão: a parte da cura dele que não entra
 GROW = .7  # o refino, a qualidade e o entalhe juntos, elevados a isto: do +0 ao +50 com a qualidade no 100, a habilidade vai a quase três vezes

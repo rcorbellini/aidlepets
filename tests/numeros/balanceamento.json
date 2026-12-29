@@ -1578,6 +1578,7 @@
  "petarms.FLOOR": 0.25,
  "petarms.GROW": 0.7,
  "petarms.HIT": 2.5,
+ "petarms.HIT_ARENA": 0.6,
  "petarms.NOTCHES": {
   "fundo": {
    "cd": 1.15,

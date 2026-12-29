@@ -3,6 +3,16 @@
 Proposta, ainda sem mudança no jogo. O pedido do dono (29/12/2026): as armas parecem fracas pelo que gastam de garra e de
 recarga, perto das habilidades dos talentos, e são bem mais difíceis de conseguir. Cabe um buff geral?
 
+## O que está implementado no branch (29/12/2026)
+
+- A arma não gasta garra (`petarms.COST` 0); o entalhe "leve" passa a recarregar 8% mais depressa.
+- As que ferem batem pelo maior entre o dano por segundo da ficha e um poder: `× v × 2,5` na defesa e nos chefões (`HIT`) e
+  `× v × 0,6` na Arena (`HIT_ARENA`).
+- Arena medida (arma sozinha, veneno, trovão e mordida): nova +2 a +4, meio +3,4 a +4,5, perfeita +7,6 a +9. As metas são
+  meio de +1 a +3 e perfeita até +7: passa um pouco, e o tanque é quem mais ganha.
+- **Não medido:** defesa, chefões e o treino. A espera pela Fúria não foi feita. A fotografia dos números mudou e pede
+  `dono-aprovou` no PR.
+
 ## Correção (29/12/2026): o treino do dono mostra que a recomendação abaixo não basta
 
 No treino com o Professor Apito, um arcano forte, 30 s: o poder fez 13.124.591 (386.017 por uso, 34 usos) e a Agulha das
