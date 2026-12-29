@@ -414,17 +414,23 @@ const petStageShadow = (c, x, y, r) => { c.save(); c.scale(2, 2); petMobs.shadow
 // -- a máquina de cápsulas: a manivela gira, a cápsula cai, quica, treme com a luz da raridade vazando na emenda, e abre
 const PET_CAPSULE_GEM = { comum: '', incomum: 'folha', raro: 'mare', epico: 'sombra', lendario: 'raio' };  // a metade de cima da cápsula, na cor da raridade
 const petMachineImg = (size = 64) => petItems.img('rancho-maquina', { cls: 'petdecorimg', size });
+function petCapsuleDescription(res) {
+  const effect = petCatalogText(res.text);
+  if (res.new) return effect;
+  if (res.max) return ui('home.max', { coins: uiCount(res.refund, 'moeda', 'moedas') });
+  return res.up ? ui('home.up', { stars: '★'.repeat(res.level), effect }) : ui('home.duplicate');
+}
 function petCapsule(all) {  // com várias, a cor é a da melhor, e depois do clarão vem a grade com tudo o que saiu
   const order = Object.keys(PET_CAPSULE_GEM), many = all.length > 1;
   const res = all.reduce((a, b) => order.indexOf(b.rarity) > order.indexOf(a.rarity) ? b : a), stars = '★'.repeat(res.level);
-  $('#dlgbody').innerHTML = `<div class="editcard petgacha petreveal"><button class="iconbtn close" type="button" data-close aria-label="Fechar">✕</button>
-    <h2 id="pet-captitle">Girando…</h2>
+  $('#dlgbody').innerHTML = `<div class="editcard petgacha petreveal"><button class="iconbtn close" type="button" data-close aria-label="${ui('close')}">✕</button>
+    <h2 id="pet-captitle">${ui('home.spinning')}</h2>
     <div class="petlcd"><canvas id="pet-capsule" class="petrevealcv" width="128" height="96" role="img"></canvas></div>
     <p class="petsay" id="pet-capline" role="status"></p>
     <div class="actions" id="pet-capacts"></div></div>`;
   $('#dlg').className = 'dlg narrow';
   if (!$('#dlg').open) $('#dlg').showModal();
-  const S0 = petStage('#pet-capsule', 'A máquina de cápsulas', 'capsula'), { c } = S0, K = petRarGlow(res.rarity), gem = PET_CAPSULE_GEM[res.rarity] || '';
+  const S0 = petStage('#pet-capsule', gameText('Máquina de cápsulas'), 'capsula'), { c } = S0, K = petRarGlow(res.rarity), gem = PET_CAPSULE_GEM[res.rarity] || '';
   const FALL = 1.3, SHAKE = 2.5, OPEN = SHAKE + (order.indexOf(res.rarity) > 2 ? 1.1 : .7), floor = 90, late = order.indexOf(res.rarity) > 2;
   let skip = S0.calm ? 99 : 0, done = false;
   const ball = (x, y, big, half = null, turn = 0) => {  // a cápsula: inteira, ou só a metade de cima (0) ou a de baixo (1)
@@ -438,11 +444,11 @@ function petCapsule(all) {  // com várias, a cor é a da melhor, e depois do cl
     c.restore();
   };
   const finish = () => {
-    $('#pet-captitle').textContent = `${res.label} ${stars}`;
-    $('#pet-capline').textContent = `${res.rarity_label}. ${res.new ? res.text : res.max ? `Repetido e já no máximo: virou ${nint(res.refund)} moedas.` : res.up ? `Repetido: subiu para ${stars}. ${res.text}` : 'Repetido: mais uma cópia para o próximo nível.'}`;
+    $('#pet-captitle').textContent = `${gameText(res.label)} ${stars}`;
+    $('#pet-capline').textContent = `${gameText(res.rarity_label)}. ${petCapsuleDescription(res)}`;
     const free = S.pet?.pet?.ranch?.slots.find(x => !x.item)?.n, stored = S.pet?.pet?.ranch?.stored.some(x => x.key === res.key);
-    $('#pet-capacts').innerHTML = (free && stored ? `<button type="button" class="btn" data-pet-place="${free}:${res.key}">Pôr no rancho</button>` : '')
-      + `<button type="button" class="btn${free && stored ? ' ghost' : ''}" data-close>${free && stored ? 'Guardar' : 'Fechar'}</button>`;
+    $('#pet-capacts').innerHTML = (free && stored ? `<button type="button" class="btn" data-pet-place="${free}:${res.key}">${ui('home.place')}</button>` : '')
+      + `<button type="button" class="btn${free && stored ? ' ghost' : ''}" data-close>${free && stored ? ui('home.store') : ui('close')}</button>`;
   };
   S0.run(now => {
     S0.back();
@@ -491,12 +497,12 @@ function petCapsule(all) {  // com várias, a cor é a da melhor, e depois do cl
 }
 function petCapsuleGrid(all) {  // o que saiu de várias cápsulas, na ordem: o desenho, o nome, as estrelas e o que mudou
   const fresh = all.filter(x => x.new).length, ups = all.filter(x => x.up).length, back = all.reduce((n, x) => n + x.refund, 0);
-  const sum = [fresh && plural(fresh, 'item novo', 'itens novos'), ups && plural(ups, 'subiu de estrela', 'subiram de estrela'), back && `${nint(back)} moedas de volta`].filter(Boolean);
-  $('#pet-captitle').textContent = plural(all.length, 'cápsula', 'cápsulas');
-  $('.petreveal .petlcd').outerHTML = `<ul class="petcapsgrid">${all.map(x => `<li class="petslot${petRar(x.rarity)}">${petDecorImg(x.key)}<small>${esc(x.label)}</small><i role="img" aria-label="${plural(x.level, 'estrela', 'estrelas')}">${'★'.repeat(x.level)}</i>
-    <small><b>${x.new ? 'Novo' : x.max ? `+${nint(x.refund)} moedas` : x.up ? 'Subiu' : '+1 cópia'}</b></small></li>`).join('')}</ul>`;
-  $('#pet-capline').textContent = sum.length ? `${sum.join(' · ')}.` : 'Só repetidos: mais cópias para o próximo nível.';
-  $('#pet-capacts').innerHTML = '<button type="button" class="btn" data-close>Fechar</button>';
+  const sum = [fresh && uiCount(fresh, 'item novo', 'itens novos'), ups && uiCount(ups, 'subiu de estrela', 'subiram de estrela'), back && ui('home.refund', { coins: uiCount(back, 'moeda', 'moedas') })].filter(Boolean);
+  $('#pet-captitle').textContent = uiCount(all.length, 'cápsula', 'cápsulas');
+  $('.petreveal .petlcd').outerHTML = `<ul class="petcapsgrid">${all.map(x => `<li class="petslot${petRar(x.rarity)}">${petDecorImg(x.key)}<small>${esc(gameText(x.label))}</small><i role="img" aria-label="${uiCount(x.level, 'estrela', 'estrelas')}">${'★'.repeat(x.level)}</i>
+    <small><b>${x.max ? `+${uiCount(x.refund, 'moeda', 'moedas')}` : gameText(x.new ? 'Novo' : x.up ? 'Subiu' : '+1 cópia')}</b></small></li>`).join('')}</ul>`;
+  $('#pet-capline').textContent = sum.length ? `${sum.join(' · ')}.` : ui('home.allCopies');
+  $('#pet-capacts').innerHTML = `<button type="button" class="btn" data-close>${ui('close')}</button>`;
 }
 
 // -- a abertura do ovo (03/12/2026, o dono: "precisa de experiência visual"), a mesma para todo nascimento: a chocadeira, a pipeline e a
@@ -509,16 +515,16 @@ const PET_HATCH_CRACK = [  // as rachaduras em quatro estágios, em frações do
   [[[.45, .36], [.31, .43], [.25, .54]], [[.62, .44], [.76, .5]]], [[[.25, .54], [.1, .58]], [[.76, .5], [.92, .57]], [[.62, .44], [.52, .58], [.62, .68]]]];
 function petHatchShow(res, { wait = false, origin = '', line = null, naming = null } = {}) {  // `wait`: o resultado ainda vem do servidor (`go`); `naming`: dar o nome no fim (o ovo da chocadeira)
   naming ??= wait;
-  $('#dlgbody').innerHTML = `<div class="editcard petgacha petreveal pethatchshow"><button class="iconbtn close" type="button" data-close aria-label="Fechar">✕</button>
-    <h2 id="pet-revtitle">Chocando…</h2>
+  $('#dlgbody').innerHTML = `<div class="editcard petgacha petreveal pethatchshow"><button class="iconbtn close" type="button" data-close aria-label="${ui('close')}">✕</button>
+    <h2 id="pet-revtitle">${ui('incubator.hatching')}</h2>
     <div class="petlcd"><canvas id="pet-reveal" class="petrevealcv" width="128" height="96" role="img"></canvas></div>
     <p class="petsay" id="pet-revline" role="status"></p>
-    <div class="pethatchname" id="pet-revname" hidden><label for="pet-ename">Dê um nome</label><div class="pethatchrow"><input id="pet-ename" maxlength="${S.pet?.name_max || 16}" autocomplete="off"></div></div>
+    <div class="pethatchname" id="pet-revname" hidden><label for="pet-ename">${ui('incubator.name')}</label><div class="pethatchrow"><input id="pet-ename" maxlength="${S.pet?.name_max || 16}" autocomplete="off"></div></div>
     <p class="error" id="pet-reverr" role="alert" hidden></p>
     <div class="actions" id="pet-revacts"></div></div>`;
   $('#dlg').className = 'dlg narrow';
   if (!$('#dlg').open) $('#dlg').showModal();
-  const Q = petStage('#pet-reveal', 'O ovo chocando', 'ovo'), { c, calm } = Q, { cx, w: W, h: H } = PET_STAGE, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), WIDE = 59;
+  const Q = petStage('#pet-reveal', gameText('O ovo chocando'), 'ovo'), { c, calm } = Q, { cx, w: W, h: H } = PET_STAGE, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), WIDE = 59;
   let foot = WIDE;  // o pé do ovo. De longe se vê a chocadeira inteira, e quando a redoma sai a câmera sobe até ele
   let R = wait ? null : res, T = petRanch.eggs.shell(res.egg || res.sprite), P = null, go = null, done = false, shards = null;
   const plan = () => {  // as horas de cada tempo, a partir do `go` (s): a redoma sobe, as sacudidas, o clarão
@@ -623,11 +629,17 @@ function petHatchShow(res, { wait = false, origin = '', line = null, naming = nu
     if (!done && v > .5) { done = true; finish(); }
   });
   const finish = () => {  // o nome, a frase e os botões
-    $('#pet-revtitle').textContent = `${R.name}: ${R.rarity_label} ${PET_STARS(R.stars)}`;
-    $('#pet-revline').textContent = line ? line(R) : `${R.shiny ? 'Brilhante! ' : ''}${R.species_label ? `${R.species_label}. ` : ''}${R.cards?.length ? `Nasceu de ${petAnd(R.cards)}. ` : ''}${R.element_label ? `Elemento ${R.element_label}. ` : ''}${origin || R.origin_label ? `${origin || R.origin_label}. ` : ''}${R.reserve ? 'Foi para a reserva.' : 'Já está no rancho.'}`;
+    $('#pet-revtitle').textContent = `${R.name}: ${gameText(R.rarity_label)} ${PET_STARS(R.stars)}`;
+    $('#pet-revline').textContent = line ? line(R) : [
+      R.shiny && gameText('Brilhante!'), R.species_label && `${R.species_label}.`,
+      R.cards?.length && ui('incubator.cards', { cards: petAnd(R.cards) }),
+      R.element_label && ui('incubator.element', { element: gameText(R.element_label) }),
+      (origin || R.origin_label) && `${origin || gameText(R.origin_label)}.`,
+      gameText(R.reserve ? 'Foi para a reserva.' : 'Já está no rancho.'),
+    ].filter(Boolean).join(' ');
     if (naming) { $('#pet-revname').hidden = false; $('#pet-ename').value = R.name; }
-    $('#pet-revacts').innerHTML = R.reserve ? `<button type="button" class="btn" data-pet-swap="${R.pet}">Trocar com o ativo</button><button type="button" class="btn ghost" data-rev-close>Deixar na reserva</button>`
-      : `<button type="button" class="btn" data-rev-close>${naming ? 'Pronto' : 'Ver'}</button>`;
+    $('#pet-revacts').innerHTML = R.reserve ? `<button type="button" class="btn" data-pet-swap="${R.pet}">${gameText('Trocar com o ativo')}</button><button type="button" class="btn ghost" data-rev-close>${gameText('Deixar na reserva')}</button>`
+      : `<button type="button" class="btn" data-rev-close>${gameText(naming ? 'Pronto' : 'Ver')}</button>`;
   };
   const start = r => { R = r; P = plan(); T = petRanch.eggs.shell(r.egg || r.sprite); go = calm ? performance.now() - 99e3 : Math.max(performance.now(), Q.t0 + 900); };
   if (!wait) start(res);
@@ -637,7 +649,7 @@ function petHatchShow(res, { wait = false, origin = '', line = null, naming = nu
     if (!swap && !close) return;
     if (naming && !await petEggName(R, $('#pet-ename').value)) return;
     if (swap) {  // quem acabou de nascer nunca trocou hoje: a troca é grátis, e o ativo vai para a reserva
-      try { S.pet = await api('/api/pet/swap', json({ pet_id: +swap.dataset.petSwap, cost: 0 })); PET.actors = new Map(); PET.def = S.def = null; if (S.pet.swap?.text) Object.assign(PET, { say: S.pet.swap.text, sayAt: Date.now() }); }
+      try { S.pet = await api('/api/pet/swap', json({ pet_id: +swap.dataset.petSwap, cost: 0 })); PET.actors = new Map(); PET.def = S.def = null; if (S.pet.swap?.text) Object.assign(PET, { say: uiLocale === 'en' ? ui('reserve.switched', { name: S.pet.pet.name }) : S.pet.swap.text, sayAt: Date.now() }); }
       catch (e) { notice(e.message); }
     }
     $('#dlg').close(); renderPet();

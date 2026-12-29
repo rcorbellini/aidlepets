@@ -1,11 +1,13 @@
 """Monta o pacote de um lugar a partir da pintura dele e das camadas invisíveis, sem GPU e sem outro repositório.
 
-Cada lugar mora em docs/cenas/<lugar>/ com três arquivos:
+Cada lugar mora em docs/cenas/<lugar>/ com estes arquivos:
 
-    pintura.png    a pintura aprovada, 376 × 600, já com a luz e a sombra
-    camadas.png    a mesma grade. O número de cada pixel diz o que ele é: 0 barra a passagem, 1 é o chão, e o resto está
+    pintura.png    a pintura aprovada, 376 × 600 ou o dobro (752 × 1200), já com a luz e a sombra
+    sol.png        opcional: o mesmo lugar no dia de sol, na mesma medida, com cada coisa no mesmo lugar. O dia sem sol é a
+                   mistura das duas, e a `pintura` fica para a noite
+    camadas.png    sempre 376 × 600. O número de cada pixel diz o que ele é: 0 barra a passagem, 1 é o chão, e o resto está
                    na receita (o corpo de uma peça, um cacho que balança, a água, a chama)
-    receita.json   as peças e os contatos, as luzes e os pontos de nascimento dos monstros e dos bichinhos
+    receita.json   sempre na grade de 376 × 600: as peças e os contatos, as luzes e os pontos de nascimento dos monstros e dos bichinhos
 
     uv run python scripts/cena_pintada.py vulcao /tmp/vulcao
     uv run python scripts/import_scene.py /tmp/vulcao --place vulcao
@@ -14,6 +16,7 @@ As rotas não se desenham à mão: saem dos pontos de nascimento, pelo chão liv
 """
 
 import argparse
+import copy
 import hashlib
 import heapq
 import json
@@ -25,6 +28,7 @@ from PIL import Image, ImageDraw
 ROOT = Path(__file__).resolve().parents[1] / "docs/cenas"
 W, H = 376, 600
 FRAMES = 16
+COLOURS = 240  # a paleta de cada luz: o atlas fica leve
 CENTER = (188, 300)  # o meio do campo: a defesa inteira converge aqui
 CELL = 4  # a rota é procurada em células de quatro pixels da pintura
 
@@ -74,14 +78,14 @@ def tones(art, zone):
     return [cells[order[int(len(order) * at)]] for at in (0.06, 0.6, 0.97)]
 
 
-# -- o que se mexe na pintura. Cada um devolve o quadro `f` de 16, e o laço fecha em todos --------------------------------
+# -- o que se mexe na pintura. Cada um devolve o quadro `f` de 16, e o laço fecha em todos. `k` é o dobro, ou não --------------------------------
 
 
 def fall(art, zone, f, spec):
     """A queda desce em fios de luz, cada coluna no seu tempo. Rolar a queda inteira deixava uma emenda escura descendo."""
     H, W = zone.shape
     dark, middle, light = tones(art, zone)
-    yy, xx = np.mgrid[0:H, 0:W]
+    yy, xx = np.mgrid[0:H, 0:W] / spec.get("k", 1)
     dx, dy = spec.get("flow", [0, 1])
     along, across = yy * dy + xx * dx, xx * dy - yy * dx
     thread = (np.rint(along).astype(int) - 3 * f + (np.rint(across).astype(int) // 2 * 37) % 24) % 24
@@ -96,18 +100,19 @@ def calm(art, zone, f, spec):
     H, W = zone.shape
     yy, xx = np.mgrid[0:H, 0:W]
     turn = 2 * np.pi * f / FRAMES
-    shift = np.rint(1.4 * (np.sin(turn + yy * 0.55) - np.sin(yy * 0.55))).astype(int)
+    k = spec.get("k", 1)
+    shift = np.rint(1.4 * k * (np.sin(turn + yy / k * 0.55) - np.sin(yy / k * 0.55))).astype(int)
     src = np.clip(xx + shift, 0, W - 1)
     pic = art.copy()
     ok = zone & zone[yy, src]
     pic[ok] = art[yy, src][ok]
     light = tones(art, zone)[2]
     ys, xs = np.nonzero(zone)
-    for i in range(max(2, len(ys) // 620)):
+    for i in range(max(2, len(ys) // (620 * k * k))):
         n = (i * 7919 + 131) % len(ys)
-        y, x, w, k = ys[n], xs[n], 5 + i % 4, (f + i * 5) % 16
-        if k < 6:
-            cut = slice(x + k // 2, min(W, x + k // 2 + w - abs(k - 3)))
+        y, x, w, age = ys[n], xs[n], 5 + i % 4, (f + i * 5) % 16
+        if age < 6:
+            cut = slice(x + k * (age // 2), min(W, x + k * (age // 2 + w - abs(age - 3))))
             row = zone[y, cut]
             pic[y, cut][row] = (pic[y, cut][row].astype(int) * 4 + light * 6) // 10
     return pic
@@ -116,7 +121,7 @@ def calm(art, zone, f, spec):
 def foam(art, zone, f, spec):
     """A espuma pulsa: cada gota some e volta na vez dela, sobre a água vizinha."""
     H, W = zone.shape
-    yy, xx = np.mgrid[0:H, 0:W]
+    yy, xx = np.mgrid[0:H, 0:W] // spec.get("k", 1)
     pic = art.copy()
     away = zone & (((xx * 7 + yy * 13) % 16 - f) % 16 < 5)
     mix(pic, away, spec["water"], 7)
@@ -129,27 +134,28 @@ def lava(art, zone, f, spec):
     yy, xx = np.mgrid[0:H, 0:W]
     turn = 2 * np.pi * f / FRAMES
     dx, dy = spec.get("flow", [0.3, 1])
-    along = xx * dx + yy * dy
-    shift = np.rint(1.2 * (np.sin(turn + along * 0.22) - np.sin(along * 0.22))).astype(int)
+    n = spec.get("k", 1)
+    along = (xx * dx + yy * dy) / n
+    shift = np.rint(1.2 * n * (np.sin(turn + along * 0.22) - np.sin(along * 0.22))).astype(int)
     src = np.clip(xx + shift, 0, W - 1)
     pic = art.copy()
     ok = zone & zone[yy, src]
     pic[ok] = art[yy, src][ok]
-    wave = np.sin(along * 0.16 + np.sin(xx * 0.31 - yy * 0.13) * 0.9 - turn) - np.sin(along * 0.16 + np.sin(xx * 0.31 - yy * 0.13) * 0.9)
+    wave = np.sin(along * 0.16 + np.sin(xx / n * 0.31 - yy / n * 0.13) * 0.9 - turn) - np.sin(along * 0.16 + np.sin(xx / n * 0.31 - yy / n * 0.13) * 0.9)
     dark, middle, light = tones(art, zone)
     mix(pic, zone & (wave > 0.75), light, 4)
     mix(pic, zone & (wave > 1.4), light, 5)
     mix(pic, zone & (wave < -0.95), dark, 3)
-    inner = np.argwhere(~grow(~zone, 3))
-    for i in range(min(9, len(inner) // 260)):
+    inner = np.argwhere(~grow(~zone, 3 * n))
+    for i in range(min(9, len(inner) // (260 * n * n))):
         y, x = inner[(i * 6151 + 77) % len(inner)]
         k = (f + i * 7) % 16
         if k < 4:
-            r = 1 + k // 2
-            ring = (abs(np.hypot(xx - x, (yy - y) * 1.6) - r) < 0.6) & zone
+            r = (1 + k // 2) * n
+            ring = (abs(np.hypot(xx - x, (yy - y) * 1.6) - r) < 0.6 * n) & zone
             pic[ring] = light
         elif k == 4:
-            pic[max(0, y - 3):y - 1, x:x + 1] = light
+            pic[max(0, y - 3 * n):y - n, x:x + n] = light
     return pic
 
 
@@ -160,14 +166,15 @@ def flame(art, zone, f, spec):
     pic = spread(art, zone)
     out = pic.copy()
     turn = 2 * np.pi * f / FRAMES
-    seed = x0 * 0.7
+    k = spec.get("k", 1)
+    seed = x0 / k * 0.7
     squash = 1 + 0.16 * (np.sin(2 * turn + seed) - np.sin(seed)) / 2
-    for y in range(max(0, y0 - 4), y1):
+    for y in range(max(0, y0 - 4 * k), y1):
         up = (y1 - 1 - y) / max(1, y1 - y0)
         row = y1 - 1 - int(round((y1 - 1 - y) / squash))
         if not y0 <= row < y1:
             continue
-        lean = int(round(1.7 * up * (np.sin(3 * turn + up * 4 + seed) - np.sin(up * 4 + seed))))
+        lean = int(round(1.7 * k * up * (np.sin(3 * turn + up * 4 + seed) - np.sin(up * 4 + seed))))
         for x in np.nonzero(zone[row])[0]:
             if 0 <= x + lean < W:
                 out[y, x + lean] = art[row, x]
@@ -194,7 +201,7 @@ def flag(art, zone, f, spec):
     turn = 2 * np.pi * f / FRAMES
     for x in range(x0, x1):
         far = (x - x0 if left else x1 - 1 - x) / max(1, x1 - x0)
-        lift = int(round(1.6 * far * (np.sin(turn - far * 5) + np.sin(far * 5))))
+        lift = int(round(1.6 * spec.get("k", 1) * far * (np.sin(turn - far * 5) + np.sin(far * 5))))
         for y in np.nonzero(zone[:, x])[0]:
             if 0 <= y + lift < H:
                 out[y + lift, x] = art[y, x]
@@ -207,10 +214,10 @@ def cloth(art, zone, f, spec):
     x0, y0, x1, y1 = bounds(zone)
     pic = spread(art, zone)
     out = pic.copy()
-    turn = 2 * np.pi * f / FRAMES
+    turn, k = 2 * np.pi * f / FRAMES, spec.get("k", 1)
     for y in range(y0, y1):
         far = (y - y0) / max(1, y1 - y0)
-        lean = int(round(1.5 * far * (np.sin(turn + far * 2.2 + x0) - np.sin(far * 2.2 + x0))))
+        lean = int(round(1.5 * k * far * (np.sin(turn + far * 2.2 + x0 // k) - np.sin(far * 2.2 + x0 // k))))
         for x in np.nonzero(zone[y])[0]:
             if 0 <= x + lean < W:
                 out[y, x + lean] = art[y, x]
@@ -221,18 +228,19 @@ def sea(art, zone, f, spec):
     """A onda sobe na areia e volta. A faixa da espuma estica e encolhe, e cada trecho da praia tem a sua vez."""
     H, W = zone.shape
     pic = calm(art, zone, f, spec)
-    out, band = pic.copy(), 14
+    k = spec.get("k", 1)
+    out, band = pic.copy(), 14 * k
     turn = 2 * np.pi * f / FRAMES
     for x in range(W):
         ys = np.nonzero(zone[:, x])[0]
         if not len(ys):
             continue
-        edge, phase = ys[-1], x * 0.045 + np.sin(x * 0.11)
-        far = int(round(2.6 * (np.cos(phase) - np.cos(turn + phase))))
+        edge, phase = ys[-1], x / k * 0.045 + np.sin(x / k * 0.11)
+        far = int(round(2.6 * k * (np.cos(phase) - np.cos(turn + phase))))
         top = max(0, edge - band)
         for y in range(top, min(H, edge + max(far, 0) + 1)):
             if y > edge + far:  # a água recuou: aparece a areia molhada
-                out[y, x] = art[min(H - 1, edge + 2), x] * 0.93
+                out[y, x] = art[min(H - 1, edge + 2 * k), x] * 0.93
             else:
                 out[y, x] = art[top + round((y - top) * (edge - top) / max(1, edge + far - top)), x]
     return out
@@ -326,9 +334,54 @@ def load(place):
     art = np.array(Image.open(folder / "pintura.png").convert("RGB"))
     with Image.open(folder / "camadas.png") as im:
         layer = np.array(im)
-    if art.shape != (H, W, 3) or layer.shape != (H, W):
-        raise ValueError("A pintura e as camadas têm de ter 376 × 600.")
+    if art.shape not in ((H, W, 3), (2 * H, 2 * W, 3)) or layer.shape != (H, W):
+        raise ValueError("A pintura tem de ter 376 × 600 ou 752 × 1200, e as camadas, 376 × 600.")
     return art, layer, json.loads((folder / "receita.json").read_text())
+
+
+def lights(place):
+    """As outras luzes do lugar: o dia de sol é pintado, e o dia sem sol é a mistura dele com a pintura de sempre."""
+    path = ROOT / place / "sol.png"
+    if not path.exists():
+        return {}
+    art, sun = load(place)[0], np.array(Image.open(path).convert("RGB"))
+    if sun.shape != art.shape:
+        raise ValueError("A pintura do sol tem de ter a medida da outra.")
+    half = Image.fromarray(((art.astype(int) + sun + 1) // 2).astype("uint8"))
+    # Sem pontilhado: ele viraria grão no chão liso.
+    half = half.quantize(COLOURS, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert("RGB")
+    return {"sol": sun, "dia": np.array(half)}
+
+
+def enlarge(plan, k):
+    """A receita é escrita na grade de 376 × 600. Na pintura com o dobro dos pixels, toda medida dobra junto."""
+    if k == 1:
+        return plan
+    plan = copy.deepcopy(plan)
+
+    def up(v):
+        return [up(x) for x in v] if isinstance(v, list) else v * k if isinstance(v, (int, float)) else v
+
+    for piece in plan["pieces"].values():
+        for key in ("foot", "radius", "approach", "hide", "climb", "fruits"):
+            if key in piece:
+                piece[key] = up(piece[key])
+        piece["sway"] = k * piece.get("sway", 1)
+    for look in plan["glows"].values():
+        look["size"] = up(look["size"])
+    for contact in plan["contacts"]:
+        for key in ("point", "approach"):
+            if key in contact:
+                contact[key] = up(contact[key])
+    for spot in plan["spawns"].get("monsters", []):
+        spot["at"] = up(spot["at"])
+    plan["spawns"]["pets"] = up(plan["spawns"]["pets"])
+    for key in ("crate", "pile"):
+        if key in plan.get("loot", {}):
+            plan["loot"][key] = up(plan["loot"][key])
+    plan["lights"] = up(plan["lights"])
+    plan["marks"] = {name: up(v) for name, v in plan.get("marks", {}).items()}
+    return plan
 
 
 def walkable(layer, plan):
@@ -339,10 +392,14 @@ def walkable(layer, plan):
     return walk
 
 
-def build(place, out):
-    art, layer, plan = load(place)
+def build(place, out, art=None):
+    painted, layer, plan = load(place)
+    art = painted if art is None else art
+    k = art.shape[1] // W  # quantos pixels a pintura tem para cada um da receita
+    way = routes(walkable(layer, plan), plan["spawns"].get("monsters", []))
+    walk = walkable(layer, plan).repeat(k, 0).repeat(k, 1)
+    layer, plan = layer.repeat(k, 0).repeat(k, 1), enlarge(plan, k)
     ground = layer == 1
-    walk = walkable(layer, plan)
     terrain = art.copy()
     images, assets, instances = {}, {}, []
 
@@ -356,12 +413,12 @@ def build(place, out):
     streams, moving = [], {}
     for i, zone in enumerate(plan.get("moves", [])):
         mask = np.isin(layer, zone["layers"])
-        reach = REACH.get(zone["move"], 0)
+        reach = REACH.get(zone["move"], 0) * k
         shown = grow(mask, reach)
         x0, y0, x1, y1 = bounds(shown)
         names = []
         for f in range(FRAMES):
-            pic = MOVES[zone["move"]](art, mask, f, zone)
+            pic = MOVES[zone["move"]](art, mask, f, {**zone, "k": k})
             # A chama e o pano saem do contorno: leva só o que mudou, sem carregar o fundo junto.
             seen = mask | (shown & (pic != art).any(2)) if reach else mask
             names.append(f"stream-{i}-{f:02}")
@@ -396,11 +453,11 @@ def build(place, out):
                    "amplitude": 0, "period": 42, "phase": 0} for names, x, y, w, h in live]
         for i, fruit in enumerate(picks):
             x, y, w, h = cut(f"{name}-fruit-{i}", fruit)
-            parts.append({"file": f"{name}-fruit-{i}", "at": [x - left, y - top], "pivot": [w // 2, h - 1], "role": "fruit", "amplitude": 1,
+            parts.append({"file": f"{name}-fruit-{i}", "at": [x - left, y - top], "pivot": [w // 2, h - 1], "role": "fruit", "amplitude": k,
                           "period": 33, "phase": i})
         for i, (x, y) in enumerate(piece.get("fruits", [])):
-            images["berry"] = berry()
-            parts.append({"file": "berry", "at": [x - left, y - top], "pivot": [3, 5], "role": "fruit", "amplitude": 1,
+            images["berry"] = berry().resize((6 * k, 6 * k), Image.NEAREST)
+            parts.append({"file": "berry", "at": [x - left, y - top], "pivot": [3 * k, 6 * k - 1], "role": "fruit", "amplitude": k,
                           "period": 33, "phase": i})
         # O apoio conta do canto da peça. O formato não aceita apoio fora dela.
         assets[name] = {"anchor": [foot[0] - left, foot[1] - top], "radius": piece["radius"], "role": piece["role"], "parts": parts}
@@ -408,7 +465,7 @@ def build(place, out):
             if key in piece:
                 assets[name][key] = piece[key]
         if "climb" in piece:  # a receita mede em pixels da pintura; a página sobe em unidades do campo, que valem dois
-            assets[name]["climb"] = piece["climb"] / 2
+            assets[name]["climb"] = piece["climb"] / (2 * k)
         instances.append([name, *foot])
 
     sizes = {}
@@ -422,24 +479,24 @@ def build(place, out):
                 {"file": name, "at": [0, 0], "pivot": [w // 2, h - 1], "role": "fixed", "amplitude": 0, "period": 42, "phase": 0}]}
         instances.append([name, x, y])
 
-    layers = [{"file": "terrain", "at": [0, 0], "pivot": [188, 599], "role": "fixed", "amplitude": 0, "period": 42, "phase": 0}]
+    layers = [{"file": "terrain", "at": [0, 0], "pivot": [188 * k, 600 * k - 1], "role": "fixed", "amplitude": 0, "period": 42, "phase": 0}]
     # Embaixo de cada cacho a pintura continua inteira: escurecer ali riscava a copa quando o cacho saía um pixel do lugar.
     # A folhagem da moldura que ninguém alcança balança junto do chão.
     for i, n in enumerate(plan.get("edges", [])):
         zone = layer == n
         x, y, w, h = cut(f"edge-{i}", zone)
-        layers.append({"file": f"edge-{i}", "at": [x, y], "pivot": [w // 2, h - 1], "role": "grass", "amplitude": 1,
+        layers.append({"file": f"edge-{i}", "at": [x, y], "pivot": [w // 2, h - 1], "role": "grass", "amplitude": k,
                        "period": 29 + i * 3, "phase": i * 6})
 
     images["terrain"] = Image.fromarray(terrain)
     images["walkable"] = Image.fromarray((walk * 255).astype("uint8")).convert("RGB")
     monsters = plan["spawns"].get("monsters", [])
     doc = {
-        "format": 1, "size": [W, H], "collision": "walkable", "layers": layers, "assets": assets,
+        "format": 1, "size": [W * k, H * k], "collision": "walkable", "layers": layers, "assets": assets,
         "instances": instances, "contacts": plan["contacts"], "streams": streams,
-        "routes": routes(walk, monsters), "spawns": {"monsters": monsters, "pets": plan["spawns"]["pets"]},
+        "routes": [[[x * k, y * k] for x, y in line] for line in way], "spawns": {"monsters": monsters, "pets": plan["spawns"]["pets"]},
         "marks": plan.get("marks", {}), "files": {},
-        "light": round(float(np.median(art[ground] @ [0.3, 0.59, 0.11])) / 255, 2),  # a neve do Natal pega a luz do chão
+        "light": round(float(np.median(painted[ground] @ [0.3, 0.59, 0.11])) / 255, 2),  # a neve do Natal pega a luz do chão
     }
     if "loot" in plan:  # onde o caixote da defesa e as arcas dos chefões esperam
         doc["loot"] = plan["loot"]
@@ -457,3 +514,5 @@ if __name__ == "__main__":
     p.add_argument("out", type=Path)
     args = p.parse_args()
     build(args.place, args.out)
+    for name, sky in lights(args.place).items():
+        build(args.place, args.out / name, sky)

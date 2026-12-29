@@ -93,7 +93,7 @@ bebe no chafariz ou alcança uma laranja. À noite, são as mariposas que passei
 um guloso come ali mesmo e um carinhoso pode oferecê-la a quem descansa por perto. Antes da próxima leva
 eles já estão de volta aos postos. Com o troféu da Arena no time, o intervalo curto fica para a defesa.
 
-## A pintura no tom de Eastward (25/12/2026)
+## A pintura de hoje (25/12/2026)
 
 A praça continua com a mesma planta: o chafariz e o riacho à esquerda, a rosa dos ventos no largo, a laranjeira, a cerejeira, o banco, a
 barraca de frutas, a pedra do losango, as casinhas atrás e os dois portões. Mudou só a pintura. O herói de bronze segue em aberto, com o

@@ -78,6 +78,24 @@ def cut(place, name):
     return atlas.crop((x, y, x + w, y + h))
 
 
+def logical(place):
+    """O pacote na grade de 376 × 600, mesmo quando a pintura tem o dobro dos pixels."""
+    plan = scene(place)[0]
+    k = plan["size"][0] // 376
+    if k == 1:
+        return plan
+
+    def down(v):
+        return [down(x) for x in v] if isinstance(v, list) else {n: down(x) for n, x in v.items()} if isinstance(v, dict) else v // k if type(v) is int else v
+
+    keep = {key: plan[key] for key in ("rects", "narrow") if key in plan}
+    return {**down({key: v for key, v in plan.items() if key not in keep}), **keep}
+
+
+def floor(place):
+    return cut(place, scene(place)[0]["collision"]).convert("L").resize((376, 600), Image.NEAREST)
+
+
 def seen(im):  # o WebP não guarda a cor do que é transparente
     return Image.alpha_composite(Image.new("RGBA", im.size, (0, 0, 0, 255)), im).tobytes(), im.getchannel("A").tobytes()
 
@@ -105,7 +123,8 @@ def test_every_place_has_a_painted_scene():
     assert set(catalog()) == set(PLACES) == set(KEEP)
     for place, manifest in catalog().items():
         folder = WEB / "scenes" / place
-        assert sorted(p.name for p in folder.iterdir()) == sorted([manifest, scene(place)[0]["atlas"]]), place
+        plan = scene(place)[0]
+        assert sorted(p.name for p in folder.iterdir()) == sorted([manifest, plan["atlas"], *plan.get("skies", {}).values()]), place
         for path in folder.iterdir():
             assert hashlib.sha256(path.read_bytes()).hexdigest()[:16] in path.name
 
@@ -113,7 +132,7 @@ def test_every_place_has_a_painted_scene():
 @every_place
 def test_scene_bundle(place):
     plan, atlas = scene(place)
-    assert plan["size"] == [376, 600] and plan["rects"]["terrain"][2:] == plan["size"]
+    assert plan["size"] in ([376, 600], [752, 1200]) and plan["rects"]["terrain"][2:] == plan["size"]
     assert 0 < plan["light"] < 1  # a neve do Natal começa na luz do chão
     for x, y, w, h in plan["rects"].values():
         assert 0 <= x < x + w <= atlas.width and 0 <= y < y + h <= atlas.height
@@ -132,10 +151,10 @@ def test_scene_bundle(place):
 
 @every_place
 def test_the_interactions_of_the_place_are_still_there(place):
-    plan, _ = scene(place)
+    plan = logical(place)
     assert KEEP[place] <= roles(plan)
     # O bichinho anda do meio do campo até cada um deles, sem atravessar pedra, água nem mato.
-    ground = cut(place, plan["collision"]).convert("L")
+    ground = floor(place)
     pen = ImageDraw.Draw(ground)
     for name, x, y in plan["instances"]:
         if plan["assets"][name]["role"] not in ("glow", "ground", "hoist", "tool", "float"):
@@ -150,9 +169,9 @@ def test_the_interactions_of_the_place_are_still_there(place):
 @every_place
 def test_the_invisible_layers_agree_with_the_defense(place):
     """As rotas e os nascimentos são desenho: o lado de cada monstro continua sendo o que o servidor sorteou."""
-    plan, _ = scene(place)
+    plan = logical(place)
     lanes = SURV_LANES if place in SURVIVAL else LANES if place in FORTS else ()
-    ground = cut(place, plan["collision"]).convert("L")
+    ground = floor(place)
     monsters, ways = plan["spawns"]["monsters"], plan["routes"]
     assert len(monsters) == len(ways) == len(lanes)
     for (dx, dy), spot, way in zip(lanes, monsters, ways):
@@ -201,12 +220,19 @@ def test_at_rest_the_scene_is_the_painting(place):
 @every_place
 def test_the_pack_comes_from_the_recipe(place, tmp_path):
     """Mudou a pintura, a camada ou a receita? Monte o pacote de novo (docs/cenas-modulares.md)."""
-    script("cena_pintada").build(place, tmp_path)
-    made, plan = json.loads((tmp_path / "bundle.json").read_text()), scene(place)[0]
-    for name in made.pop("files"):
-        with Image.open(tmp_path / f"{name}.png") as im:
-            assert seen(im.convert("RGBA")) == seen(cut(place, name)), name
-    assert made == {key: plan[key] for key in made}
+    recipe, plan = script("cena_pintada"), scene(place)[0]
+    skies = recipe.lights(place)
+    assert set(plan.get("skies", {})) == set(skies)
+    for sky, art in {None: None, **skies}.items():
+        recipe.build(place, tmp_path, art)
+        made = json.loads((tmp_path / "bundle.json").read_text())
+        with Image.open(WEB / "scenes" / place / (plan["skies"][sky] if sky else plan["atlas"])) as im:
+            atlas = im.convert("RGBA")
+        for name in made.pop("files"):
+            x, y, w, h = plan["rects"][name]
+            with Image.open(tmp_path / f"{name}.png") as im:
+                assert seen(im.convert("RGBA")) == seen(atlas.crop((x, y, x + w, y + h))), (sky, name)
+        assert made == {key: plan[key] for key in made}
 
 
 # -- as bancas da Feira. O dono (25/12/2026): "na feira cada lvl dos feirante tinha um visual diferente, menos lvl mais
@@ -266,12 +292,16 @@ def test_each_place_has_a_thumbnail_of_its_own():
 def test_while_the_painting_loads_the_place_is_a_stain_of_its_colors():
     """A pintura demora um instante para chegar. Até lá a página mostra a mancha do lugar, nunca o desenho antigo."""
     stains = packs()["manchas"]
-    assert set(stains) == set(PLACES)
-    for place, code in stains.items():
+    lit = {f"{place}-{name}" for place in PLACES for name in scene(place)[0].get("skies", {})}
+    assert set(stains) == set(PLACES) | lit
+    for name in lit:
+        assert re.fullmatch(r"[0-9a-f]{1008}", stains[name]) and stains[name] != stains[name.split("-")[0]], name
+    for place in PLACES:
+        code = stains[place]
         assert re.fullmatch(r"[0-9a-f]{1008}", code), place
         ink = np.array([int(code[i:i + 2], 16) for i in range(0, 96, 2)]).reshape(16, 3)
         with Image.open(ROOT / f"docs/cenas/{place}/pintura.png") as im:
-            art = np.asarray(im.convert("RGB")).astype(int)
+            art = np.asarray(im.convert("RGB").resize((376, 600), Image.BOX)).astype(int)
         middle = ink[int(code[96 + 19 * 24 + 12], 16)]
         assert abs(middle - art[304:320, 192:208].mean((0, 1))).max() < 24, place  # a mancha está no lugar certo
 
@@ -668,6 +698,15 @@ def test_bad_bundle_does_not_touch_registry(tmp_path, key):
     with pytest.raises(ValueError):
         script("import_scene").compile_scene(tmp_path, "bosque", tmp_path)
     assert not (tmp_path / "petbundles.js").exists()
+
+
+def test_a_light_with_another_shape_is_refused(tmp_path):
+    """O sol muda a cor. Uma peça de outro tamanho quebraria a troca da pintura com a cena aberta."""
+    recipe = script("cena_pintada")
+    recipe.build("praia", tmp_path)
+    recipe.build("dunas", tmp_path / "sol")
+    with pytest.raises(ValueError, match="mudam só a cor"):
+        script("import_scene").compile_scene(tmp_path, "praia", tmp_path)
 
 
 def test_a_route_through_the_wall_is_refused(tmp_path):

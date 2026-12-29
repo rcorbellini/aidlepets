@@ -1,8 +1,8 @@
 # Bichinhos: da ideia ao jogo
 
 O caminho para fazer ou refazer um bichinho: a pintura, o esqueleto e os movimentos. A regra visual está na
-[bíblia](bichinho-arte.md#os-bichinhos-vivos-28122026). Quem é cada um está na [lore](bichinho-lore/bichinhos/). O dono (25/12/2026):
-"A fábrica é inútil não olhe pra ela". Nada aqui passa pela Asset Factory.
+[bíblia](bichinho-arte.md#os-bichinhos-vivos-28122026). Quem é cada um está na [lore](bichinho-lore/bichinhos/). As pinturas saem da
+[fábrica de arte](https://github.com/rcorbellini/asset-factory-aidlepets) (`~/asset-factory`). Os scripts estão em `oficina/pet`.
 
 O desenho nunca mexe na regra. A vida, o dano, o segundo do golpe e o lugar de cada um vêm da simulação.
 
@@ -177,7 +177,7 @@ volta. O rastro e a aura do ateliê continuam em volta dele.
 
 ### A ferramenta que corta
 
-Ela fica fora do repositório, no PC do dono, em `~/gerador-cenarios/pet`. Precisa da placa de vídeo só para pintar. Quem não a tem pode
+Ela fica na [fábrica de arte](https://github.com/rcorbellini/asset-factory-aidlepets/tree/main/oficina/pet), em `oficina/pet`. Precisa da placa de vídeo só para pintar. Quem não a tem pode
 fazer os quatro quadros e o `boneco.json` em qualquer editor: a página só lê o formato acima.
 
 | Arquivo | Para |

@@ -2,8 +2,8 @@
 
 O caminho para fazer ou refazer um chefão, o baú dele e a Rainha das Doze. A regra visual está na [bíblia](bichinho-arte.md) (seções
 2, 6 e 8). Quem é cada um está na [lore](bichinho-lore/chefoes/). O jeito dele em cada contexto (a defesa, o evento, o covil, a
-Reunião, a Rainha) está na [ficha dos chefões](bichinho-chefoes-identidade.md), guardada pelo agente `bichinho-chefoes`. O dono
-(25/12/2026): "A fábrica é inútil não olhe pra ela". Nada aqui passa pela Asset Factory.
+Reunião, a Rainha) está na [ficha dos chefões](bichinho-chefoes-identidade.md), guardada pelo agente `bichinho-chefoes`. As pinturas saem da
+[fábrica de arte](https://github.com/rcorbellini/asset-factory-aidlepets) (`~/asset-factory`). Os scripts estão em `oficina/chf`.
 
 O desenho nunca mexe na regra. A vida, o golpe, o tempo do momento e a janela são do `petdefense.py` e do `petreunion.py`.
 
@@ -65,7 +65,7 @@ Ela é montada na hora, de trás para a frente:
 
 - Cada filho tem quatro pescoços: calmo, no bote, de trás e caído. A `boca`, a `cabeca` e a `gola` de cada um estão na receita.
 - **O pescoço vira a cabeça.** A pele do filho desce da cabeça e se desfaz em manchas até a escama vinho dela. O dono, em
-  26/12/2026, deu a Tiamat como referência da passagem: "algo que vai adaptando a forma inicial a forma da cabeça".
+  26/12/2026: "algo que vai adaptando a forma inicial a forma da cabeça".
 - **Ela não tem braços.** O dono, no mesmo dia: "Tô achando estranho esses braços musculosos na rainha, não fica melhor sem eles? Ela
   já tem monte de cabeça". Quem ataca é a cabeça da frente e a garra da cauda.
 - A joia do filho da fase fica acesa na roda. A que um pescoço cobre não brilha por cima dele.
@@ -182,7 +182,7 @@ O que olhar:
 ## A origem da pintura
 
 Está em [docs/cenas/README.md](cenas/README.md#os-chefões): o modelo, a licença, as referências e o que foi retocado. Nenhum desenho
-de outro jogo entra no gerador nem no repositório. A Tiamat foi só conversa.
+de outro jogo entra no gerador nem no repositório.
 
 ## O relógio
 

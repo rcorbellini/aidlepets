@@ -39,9 +39,9 @@ def render(out, base=None, age="adulto"):
         page.route("**/*", serve)
         page.goto("http://estudo.local/")
         page.add_script_tag(
-            content="const PET_S=24, S={}, calmMotion=()=>false, petFrame=()=>{}, petDraw=()=>{};"
+            content="const PET_S=24, S={}, calmMotion=()=>false, petFrame=()=>{}, petDraw=()=>{}, petNight=()=>false, petSceneDensity=()=>2;"
         )
-        for js in ("petnatal", "petbundles", "petpacks", "petbones", "petfaces", "petmoves", "petmodels", "petrig", "petscenery", "petsquare"):
+        for js in ("petnatal", "petbundles", "petpacks", "petbones", "petfaces", "petmoves", "petmodels", "petrares", "petwhole", "petrig", "petscenery", "petsquare"):
             page.add_script_tag(content=(WEB / (js + ".js")).read_text())
         page.evaluate(
             """([actors,points])=>{
@@ -62,7 +62,7 @@ def render(out, base=None, age="adulto"):
             c.clearRect(0,0,188,300);
             if(key==='proposta'){
               const image=new Image(); image.src='/base.png'; await image.decode();
-              if(image.width!==376||image.height!==600) throw Error('Use uma base de 376 × 600.');
+              if(![376,752].includes(image.width)||image.height*376!==image.width*600) throw Error('Use uma base de 376 × 600 ou o dobro.');
               c.drawImage(image,0,0,188,300);
             }else petScenery.get(key).still(c);
             if(!drawActors()) throw Error('Falta um personagem.');

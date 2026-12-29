@@ -216,9 +216,9 @@ nav.tabs a[aria-current="page"] { background: var(--panel); color: var(--text); 
 .petfilter { gap: 7px 5px; }
 .petfilter button { padding: 0 9px; border: 1px solid var(--ink); border-radius: 6px; background: var(--panel-2); color: var(--text);
   box-shadow: 0 0 0 1px var(--ink), 0 2px 0 var(--ink); font-weight: 600; }
-.petfilter button[aria-pressed="true"], .petfilter button[data-pet-ranch-panel][aria-expanded="true"] { background: var(--ink); color: var(--panel); }
-:root[data-theme="dark"] .petfilter button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .petfilter button[aria-pressed="true"] { background: var(--text); color: var(--bg); } }
+.petfilter button:is([aria-pressed="true"], [data-pet-ranch-panel][aria-expanded="true"]) { background: var(--ink); color: var(--panel); }
+:root[data-theme="dark"] .petfilter button:is([aria-pressed="true"], [data-pet-ranch-panel][aria-expanded="true"]) { background: var(--text); color: var(--bg); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .petfilter button:is([aria-pressed="true"], [data-pet-ranch-panel][aria-expanded="true"]) { background: var(--text); color: var(--bg); } }
 .petopt:hover { background: var(--panel-2); }
 details.petmore summary { color: var(--text); }
 details.petmore.petresourcefold > summary { width: 100%; }  /* o `max-content` do petmore vencia e a aba Itens rolava de lado em 390 px */

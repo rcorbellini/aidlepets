@@ -40,6 +40,15 @@ na ficha, a agenda, a Reunião dos Filhos, o Covil, a liga e o índice do manual
 pessoas e dos bichinhos continuam iguais nos dois idiomas. Os cartões de comida da Feira e do Cuidar compartilham
 os rótulos dos alimentos e das preferências.
 
+No Rancho, a página traduz os painéis Bichinhos, Itens e Sugestões, a chocadeira e a máquina de cápsulas.
+As descrições dos itens, os efeitos e os ofícios usam as frases geradas por `petranch` com os valores de cada
+nível. O botão Guardar usa uma tradução própria para não confundir guardar um item com a ação de defesa.
+A caixa de sugestões preserva o texto de quem escreveu e a resposta da equipe.
+
+As dicas dos seis atributos e de Poder, os próximos níveis e a escalação da Grande Ruptura acompanham o idioma.
+Na biografia, a página confere os traços que o registro de nascimento menciona. Um traço descoberto depois
+continua oculto no relato daquele dia. Se o registro antigo não confere, a página conserva o texto original.
+
 Na Defesa, a página traduz cada desafio pelas chaves de `special.keys` e `next_special.keys`, na ordem em que
 aparecem na rodada. Cada chave tem um título e uma explicação. Isso cobre tanto o desafio único quanto os quatro
 desafios juntos no grau III. O idioma também vale para as dicas da sala, a lista de monstros, os motivos de derrota
@@ -98,6 +107,9 @@ Em Talentos, o roteiro usa uma ficha de nível 557 com 80 pontos gastos. Abre Fo
 compara a tabela de poder nos dois idiomas, percorre os quatro galhos, as habilidades, o histórico e o
 diálogo de refazer. Uma segunda ficha testa a lembrança, a escolha única, o rascunho, a confirmação de gasto
 e as variantes do grau V. O roteiro cancela esses diálogos sem alterar a conta.
+
+No Rancho, abre os três painéis nos dois idiomas, digita uma sugestão sem enviar e verifica se o rascunho
+continua intacto depois de duas trocas de idioma.
 
 Confira as capturas na pasta do ensaio. Use um banco de teste descartável, pois o roteiro choca um ovo na
 conta sintética se precisar.

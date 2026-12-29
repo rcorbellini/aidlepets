@@ -1,6 +1,6 @@
 # Revisão dos cenários
 
-Desde 25/12/2026 os 17 lugares estão no [tom de Eastward](../bichinho-arte.md#cenários-no-tom-de-eastward-25122026). O Bosque foi o
+Desde 25/12/2026 os 17 lugares estão no [nosso tom](../bichinho-arte.md#o-tom-dos-cenários-25122026). O Bosque foi o
 piloto aprovado, e o dono juntou os 17 no mesmo dia (PR #135). A planta de cada lugar foi mantida: os marcos, os contatos e as saídas
 continuam onde estavam, e o que mudou foi a pintura. Como se faz está em [Cenários: da pintura ao jogo](../cenas-modulares.md).
 
@@ -105,3 +105,9 @@ O relógio usa a mesma pintura dos lugares, numa cópia com poucas cores. Aqui e
 Dunas e Cidadela.
 
 ![O fundo do relógio em seis lugares](relogio.webp)
+
+## A luz segue o tempo (29/12/2026)
+
+O Rancho e o Bosque com o dobro dos pixels: sol, nublado, chuva e noite. Como se faz: [A luz do dia](../cenas-modulares.md#a-luz-do-dia).
+
+![O Rancho e o Bosque no sol, no nublado, na chuva e de noite](luz-do-dia.webp)

@@ -2,7 +2,30 @@
 // Só a vida à toa consulta o piso. Na luta os pés vêm da simulação do servidor.
 const petScenery = (() => {
   const cache = new Map();
-  let last;
+  let last, fixed;
+  // A luz do lugar (29/12/2026). No sol e no calor, a pintura do sol. Nos outros tempos do dia, a mistura das duas. De noite, a
+  // de sempre. Só o lugar que já tem a pintura do sol muda. `light` prende uma luz, para as ferramentas de conferência.
+  function light(key) {
+    const p = S.pet?.pet, weather = p?.scene.place === key ? p.scene.weather : p?.places?.find(x => x.key === key)?.weather;
+    return fixed || (petNight() ? 'noite' : ['sol', 'calor'].includes(weather?.key) ? 'sol' : 'dia');
+  }
+  const sky = (key, plan, want = light(key)) => plan.skies?.[want] ? want : null;
+  async function painting(key, plan, name, snow) {
+    const atlas = new Image();
+    atlas.src = '/scenes/' + key + '/' + (plan.skies?.[name] || plan.atlas);
+    await atlas.decode();
+    return snow ? petSnowBundle(plan, atlas, key) : atlas;
+  }
+  // O tempo virou com a página aberta: a cena, as peças e quem as usa ficam. Troca só a pintura, quando a outra chega.
+  function turn(key, entry) {
+    const want = sky(key, entry.plan);
+    if (want === entry.sky || entry.turning) return;
+    entry.turning = true;
+    painting(key, entry.plan, want, entry.snow).then(atlas => {
+      entry.scene.repaint(atlas); entry.sky = want; entry.turning = false;
+      if (cache.get(key) === entry && S.pet?.pet?.scene.place === key) petFrame();
+    }).catch(() => setTimeout(() => { entry.turning = false; }, 30000));  // a luz de antes fica, e a página tenta de novo
+  }
   function get(key) {
     if (!Object.hasOwn(PET_BUNDLES, key)) return null;
     let old = cache.get(key);
@@ -10,6 +33,7 @@ const petScenery = (() => {
     if (old) {
       if (cache.size > 1 && key !== last) { cache.delete(key); cache.set(key, old); }
       last = key;
+      if (old.scene) turn(key, old);
       return old.scene;
     }
     const entry = { scene: null, snow: petXmas() };
@@ -17,16 +41,14 @@ const petScenery = (() => {
     last = key;
     cache.set(key, entry);
     if (cache.size > 4) cache.delete(cache.keys().next().value);
-    const dir = '/scenes/' + key + '/';
-    entry.ready = fetch(dir + PET_BUNDLES[key]).then(r => {
+    entry.ready = fetch('/scenes/' + key + '/' + PET_BUNDLES[key]).then(r => {
       if (!r.ok) throw Error('Não carregou o manifesto de ' + key);
       return r.json();
     }).then(async plan => {
-      const atlas = new Image();
-      atlas.src = dir + plan.atlas;
-      await atlas.decode();
+      entry.plan = plan; entry.sky = sky(key, plan);
+      const atlas = await painting(key, plan, entry.sky, entry.snow);
       if (cache.get(key) !== entry) return;
-      entry.scene = compile(plan, entry.snow ? petSnowBundle(plan, atlas, key) : atlas, key);
+      entry.scene = compile(plan, atlas, key);
       if ((S.pet?.pet?.scene.place || 'rancho') === key) petFrame(); // também no modo parado
     }).catch(error => {
       console.warn('A pintura do lugar não chegou. A mancha fica, e a página tenta de novo.', error);
@@ -38,16 +60,17 @@ const petScenery = (() => {
   // A pintura demora um instante para chegar. Até lá, o lugar é uma mancha com as cores dela, sem peça nenhuma por cima.
   const stains = new Map();
   function stain(c, key) {
-    let cv = stains.get(key);
+    const lit = `${key}-${light(key)}`, name = PET_PACKS.manchas[lit] ? lit : key;
+    let cv = stains.get(name);
     if (!cv) {
-      const code = PET_PACKS.manchas[key];
+      const code = PET_PACKS.manchas[name];
       cv = document.createElement('canvas'); cv.width = 24; cv.height = 38;
       const k = cv.getContext('2d');
       for (let i = 0; i < 24 * 38; i++) {
         const n = 6 * parseInt(code[96 + i], 16);
         k.fillStyle = '#' + code.slice(n, n + 6); k.fillRect(i % 24, Math.floor(i / 24), 1, 1);
       }
-      stains.set(key, cv);
+      stains.set(name, cv);
     }
     c.save(); c.imageSmoothingEnabled = true;
     c.drawImage(cv, 0, 0, 192, 304);
@@ -633,22 +656,27 @@ const petScenery = (() => {
         start = j; dx = shift;
       }
     }
-    const [width, height] = plan.size, sx = 188 / width, sy = 300 / height;
+    const [width, height] = plan.size, sx = 188 / width, sy = 300 / height, dense = width / 376;  // `dense`: 1, ou 2 na pintura com o dobro dos pixels
     const floor = buffer(...plan.size), mobile = layers.filter(p => p.amplitude);
-    for (const p of layers) if (!p.amplitude) part(floor, p, null, 0);
-    // Parada, a água e a chama são as da pintura, sem a neve que cobriu o terreno.
-    for (const s of streams) put(floor, s.frames[0], ...s.at);
     const lights = plan.instances.filter(([id]) => assets[id].role === 'glow');
     // Cada clarão diz a cor e o alcance. O brilho e a noite usam a mesma lista.
     const lit = lights.map(([id, x, y], i) => [x * sx, y * sy, ...assets[id].light, i * .37]);
     // Neve acumulada e degelo ficam sob os pés. Só os volumes entram na fila de profundidade.
-    for (const [id,x,y] of plan.instances) {
-      const obj = assets[id];
-      if (obj.role !== 'ground') continue;
-      floor.save(); floor.translate(x-obj.anchor[0], y-obj.anchor[1]);
-      for (const p of obj.parts) part(floor, p, null, 0);
-      floor.restore();
+    function base() {
+      for (const p of layers) if (!p.amplitude) part(floor, p, null, 0);
+      // Parada, a água e a chama são as da pintura, sem a neve que cobriu o terreno.
+      for (const s of streams) put(floor, s.frames[0], ...s.at);
+      for (const [id,x,y] of plan.instances) {
+        const obj = assets[id];
+        if (obj.role !== 'ground') continue;
+        floor.save(); floor.translate(x-obj.anchor[0], y-obj.anchor[1]);
+        for (const p of obj.parts) part(floor, p, null, 0);
+        floor.restore();
+      }
     }
+    base();
+    // Outra luz, com cada peça no mesmo lugar do atlas: a silhueta e o caminho não mudam.
+    function repaint(other) { atlas = other; floor.clearRect(0, 0, width, height); base(); }
     const rig = plan.instances.filter(([id]) => ['hoist','tool','float'].includes(assets[id].role));
     const props = plan.instances.filter(([id]) => !['glow','ground','hoist','tool','float'].includes(assets[id].role)).map(([id, x, y], i) => {
       const obj = assets[id], [ax, ay] = obj.anchor;
@@ -697,7 +725,7 @@ const petScenery = (() => {
       for (const [id,x,y] of rig) {
         const {anchor,parts,role} = assets[id];
         c.save(); c.translate(x,y);
-        if (role === 'float') life.bob(c, t, moving, id);
+        if (role === 'float') { c.scale(dense, dense); life.bob(c, t, moving, id); c.scale(1 / dense, 1 / dense); }
         else c.rotate(life.angle(role, t, moving));
         c.translate(-anchor[0],-anchor[1]);
         for (const p of parts) part(c,p,null,0);
@@ -716,7 +744,7 @@ const petScenery = (() => {
       c.save(); c.scale(sx, sy); c.translate(o.x / sx - ax, o.y / sy - ay);
       for (const p of o.obj.parts) {
         if (p.role === 'fruit' && (o.pickedUntil > t || !o.fruits[n++].visible)) continue;
-        part(c, p, moving ? t : null, o.r, push);
+        part(c, p, moving ? t : null, o.r, push * dense);
       }
       c.restore();
     }
@@ -770,11 +798,11 @@ const petScenery = (() => {
       return steps;
     }
     const free = (x, y) => open(Math.round(y / 2) * 94 + Math.round(x / 2));  // há chão livre debaixo deste pé?
-    return {props, ground, draw, still, path, free, routes, homes, loot, lights: lit, air: life?.air};
+    return {props, ground, draw, still, repaint, path, free, routes, homes, loot, lights: lit, air: life?.air};
   }
   // A Arena também pode estar aberta fora do mapa, inclusive com a animação parada.
   function whenReady(key, redraw) {
     if (!get(key)) cache.get(key)?.ready.then(() => { if (cache.get(key)?.scene) redraw(); });
   }
-  return {get, stain, bush, whenReady};
+  return {get, stain, bush, whenReady, light: name => { fixed = name; }};
 })();
