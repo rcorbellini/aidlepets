@@ -3,11 +3,14 @@ import json
 import random
 import sqlite3
 import sys
+import time
 from pathlib import Path
 
 import pytest
+from fastapi.testclient import TestClient
 
-from cardline import db, pet, petarena, petarms, petchest, petdefense, petgear, petlair, petreunion, petrupture
+from cardline.server import create_app
+from cardline import auth, db, pet, petarena, petarms, petchest, petdefense, petgear, petlair, petreunion, petrupture
 from test_pet import T0, patch_state, people, row_of, settings, state_of  # noqa: F401
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
@@ -322,3 +325,44 @@ def test_the_quick_swap_offers_the_most_upgraded_arm_of_each_skill_and_works_wit
     with con:  # empate: fica a que ele já veste
         con.execute("UPDATE pet_gear SET refine = 7 WHERE id = ?", (low,))
     assert petarms.swaps([row(low), row(high)], pid)[0]["id"] == high
+
+
+@pytest.mark.parametrize("key", petarms.DAMAGE)
+def test_coach_counts_weapon_damage_and_casts_separately(key):
+    row, state, items = AB.make(5, element="brasa", level=120)
+    items.append(arm(key) | {"id": 9, "pet_id": 1, "source": "t"})
+    result = petarena.spar(row, state, items, AB.NOW, "ataque", 1)
+    end, replay = result["total"], result["replay"]
+    assert result["arm"]["key"] == key
+    assert result["meter"][0]["arma"] == result["meter"][0]["arma_usos"] == 0
+    assert end["arma_usos"] == sum(a[6] > 0 for a in replay["arms"]) > 0
+    assert end["arma"] > 0
+    if key == "veneno":
+        assert end["arma"] == end["arma_efeito"] <= end["efeito"]
+    else:
+        assert end["arma"] == round(sum(s[3] for s in replay["shots"] if s[5:] == [key]))
+        assert end["arma_efeito"] == 0
+    assert end["habilidade"] == round(sum(s[3] for s in replay["shots"] if len(s) > 5 and s[5] != key))
+
+
+def test_coach_does_not_credit_the_bolt_to_the_talent_or_count_its_landing_twice():
+    replay = {"time": 5, "powers": [[1, 0]], "fx": [],
+              "arms": [[2, 0, "trovao", [], 1, 1, 1], [3, 0, "trovao", [1], 1, 1, 0]],
+              "shots": [[1, 0, 1, 10, 2], [2, 0, 1, 7, 1, "furia"], [3, 0, 1, 14, 2, "trovao"]]}
+    before = petarena.tally(replay, "ataque", 2)
+    assert (before["arma_usos"], before["arma"]) == (1, 0)
+    end = petarena.tally(replay, "ataque", 5)
+    assert (end["arma_usos"], end["arma"], end["habilidade"], end["por_poder"], end["dano"]) == (1, 14, 7, 10, 31)
+
+
+@pytest.mark.contas
+def test_coach_reports_equipped_weapon_by_token(settings, people):
+    con, user, *_ = people
+    now = time.time()
+    pet.hatch(con, user.id, None, "Gota", now=now)
+    pet.act(con, user.id, "vestir", str(owned(con, user)), now=now)
+    token, _ = auth.new_token(con, user.id, "treinador", "bichinho", 30)
+    with TestClient(create_app(settings), headers={"Authorization": f"Bearer {token}"}) as client:
+        result = client.post("/api/pet/spar", json={"mode": "ataque"}).json()["result"]
+        assert result["arm"] == {"key": "trovao", "label": "Cetro do Trovão"}
+        assert result["total"]["arma"] == result["meter"][-1]["arma"]

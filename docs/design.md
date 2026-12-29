@@ -1360,6 +1360,8 @@ aqui fica a história de cada tela.
   Desde 23/12/2026 (o dono), quem tem a habilidade do talento ganha uma barra com o nome dela, entre o arcano e o efeito,
   com quantas vezes saiu ("não saiu", se a rodada acabou sem ela). O dano dela sai do golpe e do arcano: cada dano fica
   numa barra só. O resultado da Noite faz igual, na barra **Habilidade**.
+  No ataque, a arma equipada ganha a mesma barra com nome e usos antes de Efeito. O raio e a mordida saem de
+  Arcano e o veneno sai de Efeito. A queda do raio não conta como um segundo uso.
   Desde 24/12/2026 (o dono), a habilidade do tanque sai também na defesa. Ela entra na lista, não nas barras (o que ela
   segurou não é dano levado): quantas vezes saiu, **Segurado por ela** e **Dano dela**.
 - **O resultado da Noite da Arena** (09/12/2026, o dono: "um painel semelhante a esse do treinador Apito por jogador e um

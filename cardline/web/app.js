@@ -15372,12 +15372,14 @@ function petMeterHtml(r, m) {  // o painel do treino: três números grandes, de
       + tile(ui('spar.hp'), `${nint(m.vida)}<small>/${nint(hp)}</small>`, m.caiu != null ? ui('spar.down', { time: petDec(m.caiu) }) : petShare(m.vida / hp))
       + tile(ui('spar.dodges'), nint(m.erros), ui('spar.ofStrikes', { pct: petShare(m.esquiva_pct) }));
   const K = atk && r.skill, kHit = K ? m.habilidade_golpe : 0, kPow = K ? m.habilidade - kHit : 0;  // cada dano numa barra só
-  const uses = () => m.habilidade_usos ? ui('spar.used', { count: uiCount(m.habilidade_usos, 'vez', 'vezes') })
-    : m.t >= r.replay.time ? ui('spar.unused') : atk ? ui('spar.skill') : '–';
+  const arm = atk && r.arm, poison = arm ? m.arma_efeito : 0, direct = arm ? m.arma - poison : 0;
+  const uses = (n, label) => n ? ui('spar.used', { count: uiCount(n, 'vez', 'vezes') })
+    : m.t >= r.replay.time ? ui('spar.unused') : label;
   const parts = [[ui('spar.strike'), Math.max(0, m.golpe - kHit), ui(atk ? 'spar.withCrit' : 'spar.balls')],
-    [atk ? gameText('Arcano') : ui('spar.power'), Math.max(0, m.arcano - kPow), ui(atk ? 'spar.ownPower' : 'spar.theirPower', { power: gameText(F[atk ? 0 : 1].power_label) })],
-    ...(K ? [[gameText(K.label), m.habilidade, uses()]] : []),
-    ...(atk ? [[ui('spar.effect'), m.efeito, ui('spar.burn')]] : [])];
+    [atk ? gameText('Arcano') : ui('spar.power'), Math.max(0, m.arcano - kPow - direct), ui(atk ? 'spar.ownPower' : 'spar.theirPower', { power: gameText(F[atk ? 0 : 1].power_label) })],
+    ...(K ? [[gameText(K.label), m.habilidade, uses(m.habilidade_usos, ui('spar.skill'))]] : []),
+    ...(arm ? [[gameText(arm.label), m.arma, uses(m.arma_usos, gameText('Arma'))]] : []),
+    ...(atk ? [[ui('spar.effect'), m.efeito - poison, ui('spar.burn')]] : [])];
   // Na defesa, o que a habilidade segurou não é dano levado. Vai na lista e não nas barras.
   const guard = !atk && r.skill?.defends;
   const top = Math.max(1, m.dano);
@@ -15391,7 +15393,7 @@ function petMeterHtml(r, m) {  // o painel do treino: três números grandes, de
        [ui('spar.max'), nint(m.maior)], [ui('spar.powers'), nint(m.poderes)], [ui('spar.rate'), petDec(m.ritmo, 2)], [ui('spar.inflicted'), nint(m.efeitos)]]
     : [[ui('spar.hitTaken'), each(m.por_golpe)], [ui('spar.powerTaken'), each(m.por_poder)], [ui('spar.theirInterval'), gap],
        [ui('spar.guarded'), nint(m.guardados)], [ui('spar.critsTaken'), nint(m.criticos)], [ui('spar.maxTaken'), nint(m.maior)], [ui('spar.powersTaken'), nint(m.poderes)],
-       ...(guard ? [[gameText(r.skill.label), uses()], [ui('spar.saved'), nint(m.habilidade_segurado)], [ui('spar.skillDamage'), nint(m.habilidade_dano)]] : []),
+       ...(guard ? [[gameText(r.skill.label), uses(m.habilidade_usos, '–')], [ui('spar.saved'), nint(m.habilidade_segurado)], [ui('spar.skillDamage'), nint(m.habilidade_dano)]] : []),
        [ui('spar.thorns'), nint(m.devolvido)], [ui('spar.healed'), nint(m.curado)], [ui('spar.suffered'), nint(m.efeitos)]];
   const elapsed = ui('spar.progress', { n: nint(Math.min(Math.floor(m.t), Math.round(r.limit))), total: nint(Math.round(r.limit)) });
   return `<div class="petmeterhead"><b>${esc(ui(atk ? 'spar.attack' : 'spar.defense', { name }))}</b><small class="num">${elapsed}</small></div>
