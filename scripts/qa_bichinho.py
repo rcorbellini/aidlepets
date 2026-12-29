@@ -27,14 +27,15 @@ STAGES = ("filhote", "jovem", "adulto", "veterano")
 
 READY = """async rigs => {
   for (const rig of rigs) for (let i = 0; i < 200 && !petRig.frame({ rig }, 'idle', 0); i++) await new Promise(r => setTimeout(r, 25));
+  for (const rig of rigs) for (let i = 0; i < 400 && !petRig.painted({ rig }); i++) await new Promise(r => setTimeout(r, 25));  // a pintura da cena, uma por vez
   await new Promise(r => setTimeout(r, 200));  // o emblema do lendário chega à parte
   return rigs.filter(rig => !petRig.frame({ rig }, 'idle', 0)).map(rig => rig.model);
 }"""
 
 DRAW = """({ cells, cols, w, h, zoom, ground }) => {
-  const cv = document.createElement('canvas'), c = cv.getContext('2d'), k = 2 * zoom;  // a pintura tem dois pixels por unidade
+  const cv = document.createElement('canvas'), c = cv.getContext('2d'), k = 2 * zoom;  // o chão tem dois pixels por unidade; com `--zoom` 2 ou mais, o bichinho tem quatro, como na cena
   cv.width = cols * w * k; cv.height = Math.ceil(cells.length / cols) * h * k;
-  c.fillStyle = ground; c.fillRect(0, 0, cv.width, cv.height); c.imageSmoothingEnabled = false; c.scale(k, k);
+  c.fillStyle = ground; c.fillRect(0, 0, cv.width, cv.height); c.imageSmoothingEnabled = false; c.scale(k, k); PET_SCENE_CANVASES.set(cv, k);
   cells.forEach(([rig, act, ms, flip, note], i) => {
     const sprite = { rig }, x = i % cols * w + w / 2 - 12, y = Math.floor(i / cols) * h + h - 28, s = petRig.shadow(sprite, act, ms, flip);
     if (s) { c.save(); c.globalAlpha = .24 * s.alpha; c.fillStyle = '#140e28'; c.beginPath(); c.ellipse(x + 12 + s.dx, y + 24, s.r, s.r * .36, 0, 0, 7); c.fill(); c.restore(); }

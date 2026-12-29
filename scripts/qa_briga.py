@@ -59,6 +59,7 @@ def run(a) -> None:
         page.evaluate(SETUP, a.bichos.split(","))
         page.evaluate(FRAME, 1)  # pede as folhas dos bichos
         page.wait_for_function("keys => keys.every(k => petMobs.sheet(petMobs.bichos[k].f)) && petMobs.sheet('golpes')", arg=[b.split(":")[0] for b in a.bichos.split(",")], timeout=20000)
+        page.wait_for_function("() => [...PET.actors.values()].every(a => petRig.painted(a.sprite))", timeout=30000)
         for i in range(a.quadros):
             raw = page.evaluate(FRAME, a.de + i * a.passo)
             frames.append(Image.open(io.BytesIO(base64.b64decode(raw.split(",")[1]))).convert("RGB"))

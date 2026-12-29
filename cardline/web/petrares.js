@@ -58,7 +58,7 @@ const petRares = (() => {
     const add = (from, at, turn, z, { scale = big, dim = 1, name = 'raro' } = {}) => {
       const c = Math.cos(turn) * scale, s = Math.sin(turn) * scale, i = first + out.bones.length, tip = [at[0] + Math.cos(way + turn) * w * .8, at[1] + Math.sin(way + turn) * w * .8];
       out.bones.push({ name: `${name}${out.bones.length + 1}`, from, a: at, b: tip, z });
-      out.layers.push({ size: [w, h], ink: dim === 1 ? ink : ink.map(p => p >>> 24 ? shade(p, dim) : 0), one: new Uint8Array(w * h).fill(i), two: null, k: null, z: new Float32Array(w * h).fill(z),
+      out.layers.push({ size: [w, h], dim, ink: dim === 1 ? ink : ink.map(p => p >>> 24 ? shade(p, dim) : 0), one: new Uint8Array(w * h).fill(i), two: null, k: null, z: new Float32Array(w * h).fill(z),
         put: [c, s, -s, c, at[0] - c * root[0] + s * root[1], at[1] - s * root[0] - c * root[1]] });
     };
     if (WINGS.test(look.rare)) { add(0, [S.back[0] + 4, S.back[1] - 2], S.flat ? .5 : .42, -19, { scale: big * .9, dim: .72, name: 'asa' }); add(0, S.back, S.flat ? .1 : -.08, -18, { name: 'asa' }); }
@@ -95,23 +95,26 @@ const petRares = (() => {
     for (const i of veins) out[i] = LAVA[[i - 1, i + 1, i - w, i + w].filter(j => veins.has(j)).length > 1 ? 1 : 0];
     return out;
   }
-  const EYE = ['..d..', '.dwd.', 'dwwid', 'dwiid', 'diiid', '.did.', '..d..'];
-  function third(px, eyes, m, ox, oy, W, heads, own) {  // o terceiro olho: em pé, no meio da testa
-    const [a, b = a] = eyes, [cx, cy] = apply(m, (a[0] + b[0]) / 2, Math.min(a[1] - a[3] / 2, b[1] - b[3] / 2) - 3.5), x0 = Math.round(cx + ox - 2.5), y0 = Math.round(cy + oy - 3.5);
-    EYE.forEach((row, y) => [...row].forEach((c, x) => {
-      const i = (y0 + y) * W + x0 + x;
-      if (heads.has(own[i])) px[i] = c === 'd' ? DARK : c === 'w' ? IRIS[0] : c === 'i' ? IRIS[y < 4 ? 1 : 2] : blend(px[i], IRIS[1], .55);
-    }));
+  const EYE = ['ggdgg', 'gdwdg', 'dwwid', 'dwiid', 'djjjd', 'gdjdg', 'ggdgg'], THIRD = { d: DARK, w: IRIS[0], i: IRIS[1], j: IRIS[2], g: c => blend(c, IRIS[1], .55) };
+  function third(px, eyes, m, ox, oy, heads) {  // o terceiro olho: em pé, no meio da testa
+    const [a, b = a] = eyes, [cx, cy] = apply(m, (a[0] + b[0]) / 2, Math.min(a[1] - a[3] / 2, b[1] - b[3] / 2) - 3.5);
+    petFaces.stamp(px, EYE, Math.round(cx + ox - 2.5), Math.round(cy + oy - 3.5), THIRD, heads, true);
   }
   const ORB = ['..ooo..', '.oyyyo.', 'oywwyyo', 'oywyyyo', 'oyyyyyo', '.oyyyo.', '..ooo..'], TONES = { o: '#a86410', y: '#ffd640', w: '#fffbe0' };
-  let orb = null;
+  let orb = null, ball = null;
   function orbs(ctx, head, half, x, y, flip, unit, front) {  // três esferas de energia em volta da cabeça: metade da volta passa por trás
     if (!orb) { orb = canvas(7, 7); const c = orb.getContext('2d'); ORB.forEach((row, j) => [...row].forEach((k, i) => { if (TONES[k]) { c.fillStyle = TONES[k]; c.fillRect(i, j, 1, 1); } })); }
-    const t = calmMotion() ? 0 : performance.now() / 900;
+    if (unit === 1 && !ball) {  // na ficha, a esfera lisa: a de pixel destoava da pintura
+      ball = canvas(112, 112); const c = ball.getContext('2d'), g = c.createRadialGradient(42, 38, 4, 56, 56, 52);
+      g.addColorStop(0, '#fffbe0'); g.addColorStop(.4, '#ffd640'); g.addColorStop(1, '#c47a14'); c.beginPath(); c.arc(56, 56, 48, 0, 7); c.fillStyle = g; c.fill(); c.strokeStyle = '#7c4a10'; c.lineWidth = 6; c.stroke();
+    }
+    const t = calmMotion() ? 0 : performance.now() / 900, smooth = ctx.imageSmoothingEnabled;
+    ctx.imageSmoothingEnabled = unit === 1;
     for (let i = 0; i < 3; i++) {
       const a = t + i * 2.0944, near = Math.sin(a) > 0;
-      if (near === front) ctx.drawImage(orb, Math.round((flip ? -1 : 1) * head[0] + Math.cos(a) * (half + 7) - 3.5) / unit + x, Math.round(head[1] + Math.sin(a) * 5 - 3.5) / unit + y, 7 / unit, 7 / unit);
+      if (near === front) ctx.drawImage(unit === 1 ? ball : orb, Math.round((flip ? -1 : 1) * head[0] + Math.cos(a) * (half + 7) - 3.5) / unit + x, Math.round(head[1] + Math.sin(a) * 5 - 3.5) / unit + y, 7 / unit, 7 / unit);
     }
+    ctx.imageSmoothingEnabled = smooth;
   }
   return { build, cracks, orbs, pose, third };
 })();
