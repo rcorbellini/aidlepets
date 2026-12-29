@@ -39,6 +39,8 @@ COOKIE = "cardline_sessao"
 SESSION_DAYS = 30
 GUEST_TOKEN_DAYS = 30
 GUEST_SESSION_DAYS = 365  # o visitante depende deste navegador para voltar ao rancho
+VIEW_COOKIE = "aidlepets_olhar"  # o navegador que abriu um link de consulta: só vê, e vence junto com o link
+VIEW_MINUTES = 60  # sem a data pedida, o link de consulta vale isto
 GUEST_PREFIX = "guest:"  # chave interna única sem @, impossível como e-mail do Google
 CLAIM_DAYS = 7  # o link de reivindicação: o agente devolve o rancho ao dono, que assume no navegador dele
 
@@ -70,6 +72,8 @@ class Viewer:
     owner: int
     scope: str | None = None  # veio de um token de acesso: só alcança o que o escopo dele cobre (TOKEN_SCOPES)
     token_expires_at: datetime | None = None
+    token_id: int | None = None
+    look_until: datetime | None = None  # veio de um link de consulta: só vê os próprios dados, até essa hora
 
     @property
     def readonly(self) -> bool:
@@ -546,6 +550,51 @@ def redeem_claim_link(con, secret: str) -> str | None:
         return _insert_session(con, user.id, GUEST_SESSION_DAYS)
 
 
+# --- links de consulta --------------------------------------------------------------------------
+# Um link que abre a página do dono só para ver (um agente que precisa olhar a cena). Não é uma sessão: o cookie guarda o
+# segredo do link e cada requisição confere a linha, então vencer ou revogar o token fecha na hora.
+
+
+def new_view_link(con, user_id: int, token_id: int, token_expires_at: datetime,
+                  until: str | None = None) -> tuple[str, datetime]:
+    """Um link por token: o novo troca o anterior. Vale até a data pedida, nunca além da validade do token."""
+    now = datetime.now().astimezone()
+    if until is None:
+        expires = now + timedelta(minutes=VIEW_MINUTES)
+    else:
+        try:
+            expires = datetime.fromisoformat(until)
+        except ValueError:
+            raise ValueError("Mande `expires_at` como data e hora ISO 8601, com o fuso: 2027-01-05T18:00:00-03:00.") from None
+        if expires.tzinfo is None:
+            raise ValueError("Falta o fuso em `expires_at`: por exemplo 2027-01-05T18:00:00-03:00.")
+        if expires <= now:
+            raise ValueError("`expires_at` já passou: mande uma data no futuro.")
+    expires = min(expires, token_expires_at).astimezone().replace(microsecond=0)
+    secret = secrets.token_urlsafe(32)
+    with con:
+        con.execute("DELETE FROM view_links WHERE token_id = ? OR expires_at <= ?",
+                    (token_id, now.isoformat(timespec="seconds")))
+        con.execute("INSERT INTO view_links(token_hash, user_id, token_id, created_at, expires_at) VALUES (?, ?, ?, ?, ?)",
+                    (_hash(secret), user_id, token_id, now.isoformat(timespec="seconds"),
+                     expires.isoformat(timespec="seconds")))
+    return secret, expires
+
+
+def view_link(con, secret: str | None) -> Viewer | None:
+    """Quem um link de consulta deixa ver, se ele ainda vale."""
+    if not secret:
+        return None
+    row = con.execute("SELECT v.expires_at AS until, u.* FROM view_links v JOIN users u ON u.id = v.user_id"
+                      " WHERE v.token_hash = ?", (_hash(secret),)).fetchone()
+    if row is None:
+        return None
+    until = datetime.fromisoformat(row["until"])
+    if until <= datetime.now().astimezone():
+        return None
+    return Viewer(_user(row), row["id"], look_until=until)
+
+
 # --- tokens de acesso -----------------------------------------------------------------------------
 # Um programa (um agente, um script) age pela pessoa com `Authorization: Bearer <token>`, só nas rotas do escopo.
 # Diferente da sessão, o token não se renova com o uso, nunca chega à conta, aos compartilhamentos, ao admin nem a
@@ -661,7 +710,7 @@ def token_viewer(con, token: str | None) -> Viewer | None:
         with con:  # o último uso, de 5 em 5 minutos no máximo, para não gravar a cada chamada
             con.execute("UPDATE api_tokens SET last_used = ? WHERE id = ?",
                         (now.isoformat(timespec="seconds"), row["token_id"]))
-    return Viewer(_user(row), row["id"], row["scope"], expires)
+    return Viewer(_user(row), row["id"], row["scope"], expires, row["token_id"])
 
 
 def token_allows(scope: str, path: str) -> bool:

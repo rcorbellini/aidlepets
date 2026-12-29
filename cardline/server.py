@@ -112,6 +112,15 @@ class ClaimBody(BaseModel):
     secret: str = Field(min_length=43, max_length=43)
 
 
+class ViewLinkBody(BaseModel):
+    expires_at: str | None = None  # até quando o link vale (ISO 8601 com fuso); sem ela, 1 hora
+
+
+class ViewLink(BaseModel):
+    view_url: str
+    expires_at: str
+
+
 class LoginBody(BaseModel):
     id: str  # o pedido de entrada (o código mostrado na página)
 
@@ -364,7 +373,7 @@ class PushBody(BaseModel):  # a inscrição do navegador (PushSubscription.toJSO
     keys: dict[str, str] = {}
 
 
-def session_cookie(header: str | None) -> str | None:
+def session_cookie(header: str | None, name: str = auth.COOKIE) -> str | None:
     if not header:
         return None
     jar = SimpleCookie()
@@ -372,7 +381,7 @@ def session_cookie(header: str | None) -> str | None:
         jar.load(header)
     except Exception:  # noqa: BLE001 - cookie malformado de outro site: sem sessão
         return None
-    return jar[auth.COOKIE].value if auth.COOKIE in jar else None
+    return jar[name].value if name in jar else None
 
 
 # o que um perfil público mostra para quem não entrou: a página, a coleção, os selados, as estatísticas e as pipelines
@@ -405,6 +414,10 @@ class AuthGate:
             return await self.app(scope, receive, send)
         user = await run_in_threadpool(self._lookup, auth.request_user, self.settings, session_cookie(headers.get("cookie")))
         view = headers.get("x-cardline-owner", "")
+        if user is None and (cookie := session_cookie(headers.get("cookie"), auth.VIEW_COOKIE)):
+            looker = await run_in_threadpool(self._lookup, auth.view_link, cookie)
+            if looker and view in ("", str(looker.user.id)):  # o perfil de outra pessoa segue a regra de quem não entrou
+                return await self.looking(scope, receive, send, path, looker)
         if user is None:  # sem entrar: só ver um perfil público, e só o que a página dele usa
             if not (view.isdigit() and scope["method"] in ("GET", "HEAD") and PUBLIC_READ.fullmatch(path)
                     and await run_in_threadpool(self._lookup, auth.is_public, int(view))):
@@ -421,6 +434,19 @@ class AuthGate:
                 return await JSONResponse({"detail": "Essa coleção não foi compartilhada com você."}, 403)(scope, receive, send)
             owner = int(view)
         token = auth.CURRENT.set(auth.Viewer(user, owner))
+        try:
+            await self.app(scope, receive, send)
+        finally:
+            auth.CURRENT.reset(token)
+
+    async def looking(self, scope, receive, send, path: str, looker: auth.Viewer):
+        """Um link de consulta: só ler, e só o que o escopo do bichinho já deixa ler."""
+        if scope["method"] not in ("GET", "HEAD"):
+            return await JSONResponse({"detail": "Este é um link de consulta: dá para ver, não para agir."},
+                                      403)(scope, receive, send)
+        if path != "/api/meta" and not auth.token_allows("bichinho", path):
+            return await JSONResponse({"detail": "O link de consulta não alcança esta parte."}, 403)(scope, receive, send)
+        token = auth.CURRENT.set(looker)
         try:
             await self.app(scope, receive, send)
         finally:
@@ -474,7 +500,7 @@ class CacheRules:
             return "public, max-age=31536000, immutable"  # uma versão velha ou inventada não fica guardada
         if path.startswith(("/brand/", "/landing/", "/fontes/")) or path in ICONS:
             return "public, max-age=86400"  # a marca, os ícones, as fontes e o cenário da entrada mudam muito raramente: um dia de atraso serve
-        if path.startswith("/api/") or path == "/retomar":
+        if path.startswith("/api/") or path in ("/retomar", "/olhar"):
             return "no-store"
         if path == "/":
             return "private, no-cache"  # a raiz leva quem entrou para o endereço dele: nunca num cache compartilhado
@@ -1087,6 +1113,21 @@ def create_app(settings: Settings) -> FastAPI:
         result = pet_call(pet_mod.oath, c, me(), body.oath, body.pet)
         return pet_mod.view(c, me(), viewer().user) | {"result": result}
 
+    @app.post("/api/pet/view-link", status_code=201, response_model=ViewLink)
+    def pet_view_link(body: ViewLinkBody | None = None):
+        """Um link que abre a página desta conta só para ver, sem agir, e vence sozinho. Para quem precisa olhar a cena."""
+        v = viewer()
+        if v.token_id is None:
+            raise HTTPException(403, "O link de consulta se pede com o token de acesso.")
+        try:
+            with contextlib.closing(con()) as c:
+                secret, expires = auth.new_view_link(c, v.user.id, v.token_id, v.token_expires_at,
+                                                     (body or ViewLinkBody()).expires_at)
+        except ValueError as e:
+            raise HTTPException(400, str(e)) from e
+        base = (settings.public_url or "https://aidlepets.com").rstrip("/")
+        return {"view_url": f"{base}/olhar#{secret}", "expires_at": expires.isoformat()}
+
     @app.get("/api/pet/looks")
     def pet_looks():
         """A vitrine do visual do bichinho de quem entrou (comprar, usar e tirar vão pelo `/api/pet/act`, com `estilo`)."""
@@ -1469,12 +1510,43 @@ def create_app(settings: Settings) -> FastAPI:
             raise HTTPException(410, "O link venceu ou já foi usado. Se você já assumiu o rancho, volte ao navegador usado na entrega.")
         return with_session(JSONResponse({"ok": True}), token, request, auth.GUEST_SESSION_DAYS)
 
+    @app.get("/olhar")
+    def view_page():
+        # O fragmento não chega ao servidor nem aos logs de acesso, como no /retomar.
+        return HTMLResponse(page_html(WEB / "index.html"), headers={
+            "Referrer-Policy": "no-referrer", "X-Frame-Options": "DENY", "X-Robots-Tag": "noindex"})
+
+    @app.post("/api/auth/view")
+    def view_open(body: ClaimBody, request: Request):
+        """Troca o segredo do link pelo cookie de consulta. O link serve de novo até vencer."""
+        if request.headers.get("x-aidlepets-view") != "1":
+            raise HTTPException(403, "Abra o link de consulta inteiro no navegador.")
+        c = con()
+        if auth.session_user(c, request.cookies.get(auth.COOKIE)):
+            raise HTTPException(409, "Já existe uma conta aberta neste navegador. Abra o link em outro perfil.")
+        looker = auth.view_link(c, body.secret)
+        if not looker:
+            raise HTTPException(410, "O link de consulta venceu ou foi trocado. Peça um novo.")
+        resp = JSONResponse({"ok": True, "path": f"/@{looker.user.handle}#/inicio/bichinho"})
+        resp.set_cookie(auth.VIEW_COOKIE, body.secret, path="/", httponly=True, samesite="lax", secure=https(request),
+                        max_age=max(1, int((looker.look_until - datetime.now().astimezone()).total_seconds())))
+        return resp
+
+    def look_viewer(c, request: Request) -> auth.Viewer | None:
+        return auth.view_link(c, session_cookie(request.headers.get("cookie"), auth.VIEW_COOKIE))
+
     @app.get("/api/auth/me")
     def auth_me(request: Request):
         """Quem está logado (ou ninguém: a página mostra a entrada), com quem ele compartilhou e quem compartilhou
         com ele."""
         c = con()
         user = auth.request_user(c, settings, session_cookie(request.headers.get("cookie")))
+        if user is None and (looker := look_viewer(c, request)):  # consulta: nada de e-mail, compartilhamento nem admin
+            u = looker.user
+            return {"user": {**user_json(u), "email": "", "public": u.public, "ranked": auth.is_ranked(c, u.id),
+                             **follows.counts(c, u.id)},
+                    "view": {"expires_at": looker.look_until.isoformat()}, "admin": False,
+                    "prefs": auth.prefs(c, u.id), "my_shares": [], "shared_with_me": []}
         if user is None:
             public = settings.public_url if settings.public_url and auth.web_client(settings) else None
             return {"user": None, "guests": guests_open(c), "google": google.client(settings) is not None, "web": web_ready(request),
@@ -1598,6 +1670,8 @@ def create_app(settings: Settings) -> FastAPI:
         if owner is None:
             raise HTTPException(404, "Esse perfil não existe.")
         user = auth.request_user(c, settings, session_cookie(request.headers.get("cookie")))
+        if user is None and (looker := look_viewer(c, request)):
+            user = looker.user
         can = auth.can_see(c, settings, user or auth.ANONYMOUS, owner.id)
         out = {"handle": owner.handle, "public": owner.public, "can_view": can, "own": bool(user and user.id == owner.id),
                "logged_in": user is not None,

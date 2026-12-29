@@ -451,6 +451,14 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
                                         "traz o ensino por origem (`by_origin`: quantas vezes, a recompensa somada e as ligações que mais "
                                         "mudaram, `fight` quando a ligação leva a uma jogada de luta) e os últimos elogios, broncas e mini jogos "
                                         "(`recent`, com a decisão do treino a que se ligaram, `did`). Só leitura; leva cerca de um segundo."),
+    ("POST", "/api/pet/view-link"): ("Ler", "Um link para ver a cena",
+                                     "Devolve `view_url` e `expires_at` (201). Abra o link num navegador com JavaScript e você vê a "
+                                     "página desta conta como ela está, com a cena e os painéis, **só para consultar**: nada ali "
+                                     "age no bichinho. `expires_at` (ISO 8601 com fuso) diz até quando vale; sem ele, 1 hora. Nunca "
+                                     "passa da validade do token (uma data além dela vale até o token vencer). O link abre quantas vezes precisar até vencer; um novo, pedido pelo mesmo token, "
+                                     "troca o anterior, e revogar o token fecha na hora. Quem tiver o link vê o que o token lê, "
+                                     "inclusive o diário: mande só à pessoa dona da conta e não o publique. Use um navegador em "
+                                     "que ninguém tenha entrado no aidlepets (senão, 409)."),
     ("GET", "/api/pet/looks"): ("Cuidar", "A vitrine do visual", "Só aparência; não muda a força."),
     ("GET", "/api/pet/feira"): ("Cuidar", "A feira", "As barracas, os preços e o estoque do dia do ferreiro. Comprar exige ele na feira (`ir` `feira`)."),
     ("GET", "/api/pet/ranch"): ("Ler", "Os bichinhos que a conta vê, e a liga do dia", "Para achar com quem brincar, a quem presentear e quem desafiar."),

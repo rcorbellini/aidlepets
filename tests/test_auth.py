@@ -431,3 +431,96 @@ def test_guest_hands_over_the_same_ranch_and_loses_the_session(settings, monkeyp
         assert login(owner, google, "dona@teste.dev").status_code == 200
         assert owner.post(path, headers=headers).status_code == 403
         assert claim(browser, pending["claim_url"].split("#")[1]).status_code == 410
+
+
+def view_link(client, token, **body):
+    from urllib.parse import urlsplit
+
+    response = client.post("/api/pet/view-link", headers={"Authorization": f"Bearer {token}"}, json=body)
+    assert response.status_code == 201
+    link = urlsplit(response.json()["view_url"])
+    assert link.path == "/olhar" and link.fragment and not link.query
+    return link.fragment
+
+
+def look(client, secret):
+    return client.post("/api/auth/view", json={"secret": secret}, headers={"X-Aidlepets-View": "1"})
+
+
+def test_view_link_shows_the_screen_but_never_acts(settings, monkeypatch):
+    FakeGoogle(monkeypatch)
+    with TestClient(create_app(settings)) as agent:
+        data, _ = start_agent(agent)
+        token = data["token"]
+        secret = view_link(agent, token)
+        con = db.connect(settings.db_path)
+        assert con.execute("SELECT token_hash FROM view_links").fetchone()[0] != secret
+
+        browser = TestClient(agent.app)
+        assert browser.get("/olhar").headers["referrer-policy"] == "no-referrer"
+        assert browser.post("/api/auth/view", json={"secret": secret}).status_code == 403
+        opened = look(browser, secret)
+        assert opened.status_code == 200 and opened.json()["path"].startswith("/@visitante-")
+        me = browser.get("/api/auth/me").json()
+        assert me["view"]["expires_at"] and me["user"]["email"] == "" and not me["admin"]
+        assert browser.get(f"/api/profiles/{me['user']['handle']}").json()["own"]
+        screen = browser.get("/api/pet").json()
+        assert screen["mine"]
+        assert browser.get("/api/meta").status_code == 200
+        assert browser.post("/api/pet", json={"name": "Pipoca"}).status_code == 403
+        assert browser.post("/api/pet/view-link").status_code == 403  # o link não gera outro
+        assert browser.get("/api/tokens").status_code == 403
+        assert browser.get("/api/push").status_code == 403
+        assert browser.request("DELETE", "/api/account", json={"confirm": me["user"]["handle"]}).status_code == 403
+        assert browser.post("/api/auth/claim-link", headers={"X-Aidlepets-Claim": "1"}).status_code == 403
+        assert look(TestClient(agent.app), secret).status_code == 200  # serve de novo até vencer
+
+        newer = view_link(agent, token)  # o novo troca o anterior
+        assert browser.get("/api/pet").status_code == 401
+        assert look(browser, secret).status_code == 410
+        assert look(browser, newer).status_code == 200
+
+
+def test_view_link_expires_and_dies_with_its_token(settings, monkeypatch):
+    from datetime import datetime, timedelta
+
+    FakeGoogle(monkeypatch)
+    with TestClient(create_app(settings)) as agent:
+        data, _ = start_agent(agent)
+        headers = {"Authorization": f"Bearer {data['token']}"}
+        for bad in ("amanhã", "2099-01-01T00:00:00", "2020-01-01T00:00:00+00:00"):
+            assert agent.post("/api/pet/view-link", headers=headers, json={"expires_at": bad}).status_code == 400
+        wanted = (datetime.now().astimezone() + timedelta(days=3)).replace(microsecond=0)
+        long = agent.post("/api/pet/view-link", headers=headers, json={"expires_at": wanted.isoformat()}).json()
+        assert datetime.fromisoformat(long["expires_at"]) == wanted
+        capped = agent.post("/api/pet/view-link", headers=headers, json={"expires_at": "2099-01-01T00:00:00+00:00"}).json()
+        assert datetime.fromisoformat(capped["expires_at"]) == datetime.fromisoformat(data["expires_at"])
+        made = agent.post("/api/pet/view-link", headers=headers).json()
+        left = datetime.fromisoformat(made["expires_at"]) - datetime.now().astimezone()
+        assert timedelta(minutes=59) < left <= timedelta(minutes=60)
+
+        con = db.connect(settings.db_path)
+        secret = view_link(agent, data["token"])
+        browser = TestClient(agent.app)
+        assert look(browser, secret).status_code == 200
+        with con:
+            con.execute("UPDATE view_links SET expires_at = '2020-01-01T00:00:00+00:00'")
+        assert browser.get("/api/pet").status_code == 401
+        assert browser.get("/api/auth/me").json()["user"] is None
+
+        secret = view_link(agent, data["token"])
+        assert look(browser, secret).status_code == 200
+        with con:
+            con.execute("DELETE FROM api_tokens")  # revogar o token fecha o link
+        assert browser.get("/api/pet").status_code == 401
+
+
+def test_view_link_does_not_replace_an_open_account(settings, monkeypatch):
+    FakeGoogle(monkeypatch)
+    with TestClient(create_app(settings)) as client:
+        data, _ = start_agent(client)
+        secret = view_link(client, data["token"])
+        other = TestClient(client.app)
+        current = enter_guest(other)
+        assert look(other, secret).status_code == 409
+        assert other.get("/api/auth/me").json()["user"] == current["user"]
