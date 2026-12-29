@@ -1470,7 +1470,7 @@ function petPracaPush(x, y, reach) {  // o empurrão de quem passa perto: para o
   }
   return Math.max(-3, Math.min(3, b));
 }
-const petArenaRingAt = W => ({ x: Math.round(W / 2), y: petMidY(), rx: Math.round(W / 2) - 12, ry: 48 });  // o círculo da luta na Arena em pé (a luta ao vivo cabe nele)
+const petArenaRingAt = W => ({ x: Math.round(W / 2), y: petMidY() - 3, rx: Math.round(W / 2) + 4, ry: 62, w: W - 36, h: 66 });  // a areia da Arena em pé: até a corda pintada (rx, ry) e o quanto dela a luta usa (w por h: a margem dos lados é a da cena baixa, e o corpo e o número do dano cabem na tela)
 function petFit(cv, H = 108, trip = false, crop = false) {  // a cena ocupa a largura da caixa, num número inteiro de vezes o desenho; a em pé (H maior) tem a largura do celular; a baixa (`crop`) é um corte da pintura
   PET_H = H;
   const box = cv.parentElement.clientWidth, tall = H > 108, wide = tall && matchMedia('(min-width: 960px)').matches && !cv.closest('dialog');  // no diálogo (a reprise), a largura da caixa
@@ -15544,11 +15544,11 @@ function openArena(f, opt = {}) {  // a luta da arena: a reprise em tempo real (
   };
   fit();
   const X0 = 18, Y0 = 50, Y1 = H - 28;  // onde ficam os pés: a areia entre a arquibancada e a moldura da frente
-  const ring = tallH ? petArenaRingAt(W) : null;  // em pé, a luta fica dentro do círculo de areia batida (o fundo do campo, 30, vira 56 px: um pouco mais fundo que o da cena baixa)
-  const px = ([x, y]) => ring ? [Math.round(ring.x - 64 + 128 * x / R.field[0]), Math.round(ring.y - 28 + 56 * y / R.field[1])]
+  const ring = tallH ? petArenaRingAt(W) : null;  // em pé, a luta usa quase toda a areia de dentro da corda, para um não ficar em cima do outro
+  const px = ([x, y]) => ring ? [Math.round(ring.x + ring.w * (x / R.field[0] - .5)), Math.round(ring.y + ring.h * (y / R.field[1] - .5))]
     : [Math.round(X0 + (W - 2 * X0) * x / R.field[0]), Math.round(Y0 + (Y1 - Y0) * y / R.field[1])];
   const at = (i, t) => px(petArenaAt(R.tracks[i], Math.min(t, downSince(i, t))));
-  const unit = () => ring ? [128 / R.field[0], 56 / R.field[1]] : [(W - 2 * X0) / R.field[0], (Y1 - Y0) / R.field[1]];  // o tamanho de um passo da regra na cena
+  const unit = () => ring ? [ring.w / R.field[0], ring.h / R.field[1]] : [(W - 2 * X0) / R.field[0], (Y1 - Y0) / R.field[1]];  // o tamanho de um passo da regra na cena
   const shotDelay = kind => [0, 1, 3, 8].includes(kind) ? .25 : 0;  // o golpe comum voa antes de acertar
   petMagicWarm(F, (R.combos || []).map(x => x[4]), R.arms?.length, [.65], [.9]);
   const A = { base: performance.now(), speed: 1, raf: 0, shake: null, flash: null, said: '', seen: new Set() };

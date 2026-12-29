@@ -255,6 +255,7 @@ marcada como **proposta**.
 | Ícone de talento, escolha, habilidade e poder | 48, 38 e 24 | nunca numa medida do meio | `petMagic.icon` |
 | Sinal ao lado de texto | 9×9 | uma cor | `PET_SKILL_ICONS` |
 | Cena de um lugar (os 17) | 300 de altura, 188 de largura. A pintura tem 376×600 | o chão anda de 22 (a Praça) ou 44 (os outros) até 254, dentro da camada de onde se anda; o meio da luta fica em 150 | `PET_TALL`, `petFit(cv, H)`, `petMidY`, `petScenery` |
+| Areia da Arena em pé | a luta usa 152 × 66 unidades, a 18 de cada lado da tela | o meio em (94, 147). A sonda é cortada na corda, a 98 × 62 do meio | `petArenaRingAt` |
 | Mapa | 324×288 px da pintura (162×144 unidades) | o ponto de cada lugar | `PET_MAP`, `PET_MAP2`, `PET_MAP_H` (`petmap.js`) |
 | Sala da expedição | 480×216 px da pintura (240×108 unidades). A cena mostra de 127 a 240 de largura | a trilha entre as linhas 66 e 79; o pé dele na 73 | `PET_TRIP_H`, `PET_TRIP_FOOT`, `petTripRoom`, `petRooms` |
 | Mini jogo | 88×60 | | `PET_GW`, `PET_GH` |
@@ -596,6 +597,11 @@ marcada como **proposta**.
     vulto dele.
   - **O que não deu certo:** a pintura do mapa pedida só com texto trocava os lugares de posição. A planta saiu do mapa de antes, com
     cada marco recortado do lugar pintado, e a pintura passou por cima. Na borda de baixo, a placa sobe para não sair do quadro.
+- **Cada um tem o seu lugar na areia** (29/12/2026; o dono: "na batalha real fica todo mundo embolado"). A luta da Arena em pé passou de 128 × 56 para
+  152 × 66 unidades da cena (`petArenaRingAt`). A regra é a mesma, só posta mais aberta na tela. Em nove ciclos de verdade, com três a cinco lutando, o
+  corpo escondido por outro caiu de 8,5% para 5,2%, e o tempo com um terço dele tapado, de 8,3% para 4,2%.
+  - A largura e o fundo cresceram juntos. Só com a largura, o alcance no chão mudaria de forma.
+  - A luta chega até 18 unidades da beira, como na cena baixa. Nos 188 inteiros, quem luta no canto teria metade do corpo fora da tela.
 - **O herói se lê em todo lugar** (18/11/2026; a conferência achou que o bichinho sumia no escuro e atrás das coisas).
   O seu é o ponto da cena que o olho acha primeiro, em todo lugar, de dia e de noite, sem mudar a cara do lugar:
   - **A luz dele no escuro:** cada bichinho leva uma luz quente (`petLamp`): o chão em volta dele clareia, atrás dele,
