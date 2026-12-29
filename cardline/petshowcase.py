@@ -9,6 +9,7 @@ Aqui também mora o guia que a pessoa manda para o agente de IA dela (`guide`, e
 
 from __future__ import annotations
 
+from collections import Counter
 import sqlite3
 import threading
 import time
@@ -56,14 +57,41 @@ def playing(con: sqlite3.Connection, since: str) -> dict[int, str]:
     return {r["user_id"]: r["agent"] for r in rows if r["agent"] in auth.AGENTS}
 
 
+def record_action(con: sqlite3.Connection, uid: int, now: float) -> None:
+    with con:
+        con.execute("UPDATE users SET last_pet_action = ? WHERE id = ? AND (last_pet_action IS NULL OR last_pet_action < ?)",
+                    (now, uid, now))
+
+
+def player_counts(con: sqlite3.Connection, now: float) -> dict:
+    rows = con.execute("SELECT email NOT LIKE ? AS registered, COUNT(*) AS players,"
+                       " COUNT(CASE WHEN last_pet_action > ? AND last_pet_action <= ? THEN 1 END) AS active"
+                       " FROM users GROUP BY registered", (auth.GUEST_PREFIX + "%", now - 86400, now)).fetchall()
+    return {"players": sum(r["players"] for r in rows), "active_24h": sum(r["active"] for r in rows),
+            "registered": sum(r["players"] for r in rows if r["registered"]),
+            "registered_active_24h": sum(r["active"] for r in rows if r["registered"])}
+
+
 def build(con: sqlite3.Connection, now: float) -> dict:
-    rows = con.execute(f"SELECT * FROM pets WHERE {pet.LIVE} AND user_id IN ({SHOWN})").fetchall()
+    rows = con.execute(f"SELECT * FROM pets WHERE retired_at IS NULL AND user_id IN ({SHOWN}) ORDER BY id")
     best = {r[0]: r[1] for r in con.execute("SELECT user_id, MAX(best) FROM pet_defense GROUP BY user_id")}
     alive = []
+    power, representatives = Counter(), {}
     for row in rows:
-        state = pet._open(row, now)  # só em memória: ler a vitrine não grava nada
-        if not state["dead"]:
-            alive.append((row, state, {"nivel": pet.level_of(state["xp"]), "defesa": best.get(row["user_id"]) or 0}))
+        uid = row["user_id"]
+        # O tempo fica parado na reserva. O ativo representa o rancho, ou o morador mais antigo se só houver reserva.
+        active = row["stash"] is None
+        state = pet._open(row, now) if active else pet._stored(row, now)
+        if state["dead"]:
+            continue
+        power[uid] += pet._power(con, row, state, now)
+        entry = (row, state, {"nivel": pet.level_of(state["xp"]), "defesa": best.get(uid) or 0})
+        if active:
+            alive.append(entry)
+        if active or uid not in representatives:
+            representatives[uid] = entry
+    for uid, entry in representatives.items():
+        entry[2]["poder"] = round(power[uid], 2)
     night, scores = last_night(con, now)
     fought = []  # quem lutou a Noite: o ativo ou um morador do rancho, o que mais pontuou pela conta
     mine = {}
@@ -84,12 +112,13 @@ def build(con: sqlite3.Connection, now: float) -> dict:
         a[2]["arena"] = points
         fought.append(a)
     tops, chosen = {}, {}
-    for key, pool in (("nivel", alive), ("arena", fought), ("defesa", alive)):
+    for key, pool in (("nivel", alive), ("arena", fought), ("defesa", alive), ("poder", representatives.values())):
         first = sorted((a for a in pool if a[2][key] > 0), key=lambda a: (-a[2][key], -a[1]["xp"], a[0]["id"]))[:TOP]
         tops[key] = [{"id": a[0]["id"], "value": a[2][key]} for a in first]
         chosen.update({a[0]["id"]: a for a in first})
     since = (datetime.fromtimestamp(now).astimezone() - timedelta(days=AGENT_DAYS)).isoformat(timespec="seconds")
     agents = playing(con, since)
+    counts = Counter(agent for uid, agent in agents.items() if uid in shown)
     pets = {}
     for pid, (row, state, nums) in chosen.items():
         card = pet._card(con, row, state, now, {}, POSES)
@@ -99,6 +128,7 @@ def build(con: sqlite3.Connection, now: float) -> dict:
             pets[pid] |= {"agent": key, "agent_label": auth.AGENTS[key]}
     day = pet._iso(now - 86400)
     return {"tops": tops, "pets": pets, "week": week(), "night": night and pet._iso(night["start"])[:10], "totals": {
+        **player_counts(con, now), "by_agent": {key: counts[key] for key in auth.AGENTS},
         "pets": len(alive),
         "fights": con.execute("SELECT COUNT(*) FROM pet_battles WHERE at >= ?", (day,)).fetchone()[0],
         "agents": con.execute(f"SELECT COUNT(DISTINCT user_id) FROM api_tokens WHERE last_used >= ? AND user_id IN ({SHOWN})",
