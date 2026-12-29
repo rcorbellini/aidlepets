@@ -156,32 +156,35 @@ RARE_GAIN = 10  # o que despertar a forma rara dá em todas as forças
 # a sugestão #8: docs/bichinho-sugestoes/7-8-expedicoes.md): até três juntas, e a Ilha continua uma por vez, para o
 # cristal e o ovo seguirem raros. As Ruínas trazem pó de forja (`po`, menos por hora que a defesa). A viagem não gasta energia e não traz
 # equipamento (a defesa é o lugar do item): traz o que não se acha fácil em outro lugar. As horas, as moedas (para o
-# ativo), a experiência (para o morador), a comida, a chance da comida rara, do visual que não se vende, da cápsula e, só
-# na Ilha, do cristal de memória e do ovo selvagem
+# ativo), a experiência (para o morador), a comida, a chance da comida rara, do visual que não se vende, da cápsula, do
+# cristal de memória (o da Ilha; nas Ruínas, muito raro) e, só na Ilha, do ovo selvagem
 TRIPS = {
     # cada uma tem um foco, algo que não se farma fácil (29/12/2026, o dono: "tem uma que deveria ser comidas raras aleatória,
     # outra cristal e assim por diante"): a Trilha, a comida rara; as Ruínas, o pó; a Ilha, o cristal, que "precisa ser o recurso
-    # mais escasso do jogo" e fica em 20%, só nela. `rares`: a rara certa, de um elemento sorteado entre os seis (é o que o covil
-    # come). A Trilha trazia 600 a 1.000 moedas (e 800 a 1.200 no fim) desde 23/11, quando elas não sobravam; hoje a moeda é o que
+    # mais escasso do jogo" e fica em 20%. As Ruínas têm 2% dele para todo mundo (o dono, no mesmo dia: "uma pequena chance de
+    # cristal mesmo pra quem não passa"); a Trilha não, porque em 2 horas ela renderia mais cristal que a Ilha para quem não passa
+    # o guardião. `rares`: a rara certa, de um elemento sorteado entre os seis (é o que o covil come). A Trilha trazia 600 a 1.000 moedas (e 800 a 1.200 no fim) desde 23/11, quando elas não sobravam; hoje a moeda é o que
     # mais se farma, e as raras no lugar dela valem no covil mais ou menos o mesmo
     "trilha": {"label": "Trilha da mata", "hours": 2, "coins": (8, 16), "xp": 12, "rares": 1, "rare": .25, "remedy": .20, "look": 0.0,
                "food": ("fruta", "castanha", "mel"),
                "text": "Perto e rápida: a da comida rara, de um elemento sorteado. Às vezes, um remédio.",
                "end": {"rares": 1}},
-    "ruinas": {"label": "Ruínas antigas", "hours": 4, "coins": (18, 32), "xp": 28, "rare": .45, "look": .05, "capsule": .2, "po": 90,
-               "food": ("amora", "castanha", "mel"), "text": "Mais longe: o pó de forja das pedras e, às vezes, uma comida rara, uma cápsula ou o visual que não se vende.",
+    "ruinas": {"label": "Ruínas antigas", "hours": 4, "coins": (18, 32), "xp": 28, "rare": .45, "look": .05, "capsule": .2, "crystal": .02, "po": 90,
+               "food": ("amora", "castanha", "mel"),
+               "text": "Mais longe: o pó de forja das pedras e, às vezes, uma comida rara, uma cápsula ou o visual que não se vende. "
+                       "Muito raro, um cristal de memória.",
                "end": {"po": 80, "capsule": .5}},
     "ilha": {"label": "Ilha distante", "hours": 8, "coins": (40, 70), "xp": 60, "rare": .65, "look": .15, "capsule": .4, "crystal": .05, "egg": .01,
              "food": ("alga", "pimenta", "fruta"),
-             "text": "A noite toda: a que mais rende, e a única que traz, com sorte, um cristal de memória ou um ovo selvagem.",
+             "text": "A noite toda: a que mais rende e a melhor chance de um cristal de memória. Só ela traz, com sorte, um ovo selvagem.",
              "end": {"coins": (2000, 3000), "po": 80, "crystal": .2, "egg": .04}},
 }
 # o prêmio do fim (23/11/2026, a sugestão #11 da caixa, o dono: "o conteúdo antes dele é com recompensa early game, o depois
 # dele late"): o que vem acima (`coins`, `rare`, `capsule`, `crystal`...) é o prêmio do começo e cai nas salas antes do
-# guardião, para todo mundo, como antes; o certo (`po`, `rares`) cai na última sala, também para todo mundo. O `end` só vem
-# para quem passa o guardião, nas salas depois dele, e cresce com as salas que sobram (`end_share`): o guardião é calibrado
-# pelo mais forte do jogo, então o fim é de quem chega no topo. O cristal segue cinco vezes mais comum que o ovo (o ovo vale
-# mais: é uma vida, que deixa cristais na despedida)
+# guardião, para todo mundo, como antes; o certo (`po`, `rares`) e o cristal das Ruínas caem na última sala, também para todo
+# mundo. O `end` só vem para quem passa o guardião, nas salas depois dele, e cresce com as salas que sobram (`end_share`): o
+# guardião é calibrado pelo mais forte do jogo, então o fim é de quem chega no topo. O cristal da Ilha segue cinco vezes mais
+# comum que o ovo (o ovo vale mais: é uma vida, que deixa cristais na despedida)
 TRIP_LOOKS = ("pegadas",)  # o visual que só as expedições trazem
 # as salas (o estilo do Pitfall, decidido pelo design em 20/11/2026): a viagem é uma fila de salas que viram de tela, uma
 # a cada `TRIP_ROOM` segundos, sorteadas da semente da viagem. A primeira de cada destino é fixa; nunca duas iguais
@@ -1841,15 +1844,15 @@ def trip_plan(seed: int, key: str, traits: dict[str, float], stars: int, hours: 
         food = +food
         lines.append("comeu no caminho metade do que achou: ele é guloso")
     finds = [{"kind": "comida", "key": k, "n": n} for k, n in food.items()]
-    sure = set()  # o prêmio certo do começo (o pó das Ruínas, a rara da Trilha) fica na última sala: largar a viagem cedo não o farma
+    last = set()  # o que cai na última sala, para largar a viagem cedo não o farmar: o certo do começo (o pó, a rara) e o cristal das Ruínas
     if spec.get("po"):  # o pó das Ruínas: sempre, e o sensível traz menos
-        sure.add(len(finds))
+        last.add(len(finds))
         finds.append({"kind": "po", "key": None, "n": round(spec["po"] * scale)})
     raras = random.Random(f"{seed}:raras")  # a rara certa da Trilha, de um elemento sorteado, e a de quem passa o guardião
     for amount, late in ((spec.get("rares", 0) * scale, {}), ((spec.get("end") or {}).get("rares", 0) * share * scale, {"end": True})):
         for _ in range(int(amount) + (raras.random() < amount % 1)):  # a fração é a chance de mais uma
             if not late:
-                sure.add(len(finds))
+                last.add(len(finds))
             finds.append({"kind": "rara", "key": raras.choice(sorted(RARE_OF.values())), "n": 1} | late)
     if rng.random() < spec["rare"] * luck * scale:  # a comida rara de um elemento (o açaí não: a energia é escassa)
         finds.append({"kind": "rara", "key": rng.choice(sorted(RARE_OF.values())), "n": 1})
@@ -1866,6 +1869,8 @@ def trip_plan(seed: int, key: str, traits: dict[str, float], stars: int, hours: 
             continue
         roll, late = random.Random(f"{seed}:{kind}").random(), end.get(field, 0) * luck * share * scale * k
         if roll < late + spec.get(field, 0) * luck * scale * k:
+            if key != "ilha":
+                last.add(len(finds))
             finds.append({"kind": kind, "key": None, "n": 1} | ({"end": True} if roll < late else {}))
     if share:  # o prêmio do fim: as moedas, o pó e a cápsula de quem passou, pelas salas que sobraram
         re_ = random.Random(f"{seed}:fim")
@@ -1915,9 +1920,9 @@ def trip_plan(seed: int, key: str, traits: dict[str, float], stars: int, hours: 
             fixed.add(i)
         early_rooms, late_rooms = list(range(1, g0)) or list(range(g0, g0 + fight)), list(range(g0 + fight, n))  # na Trilha curta, o do começo cai na luta
     room_of: dict[int, int] = {}
-    for j, f in enumerate(finds):  # o cristal e o ovo têm a sala deles, na ilha
+    for j, f in enumerate(finds):  # o cristal e o ovo têm a sala deles, na Ilha (a da areia); nas Ruínas, o cristal cai na última
         kind = f["kind"]
-        if kind in TRIP_FIND_ROOMS:
+        if kind in TRIP_FIND_ROOMS and j not in last:
             spots = late_rooms if f.get("end") else [i for i in land_rooms if i in early_rooms] or early_rooms
             free = [i for i in spots if i not in fixed and i != n - 1] or [i for i in spots if i not in fixed]
             if not free:  # não sobrou sala livre: fica numa delas, sem a sala própria
@@ -1945,7 +1950,7 @@ def trip_plan(seed: int, key: str, traits: dict[str, float], stars: int, hours: 
             close = {types[j] for j in (i - 1, i + 1) if 0 <= j < n}
             types[i] = rr.choice([t for t in pools[i] if t not in near] or [t for t in pools[i] if t not in close] or list(pools[i]))
     for j, f in enumerate(finds):
-        f["room"] = room_of[j] if j in room_of else n - 1 if j in sure else rr.choice(late_rooms if f.get("end") else early_rooms)
+        f["room"] = room_of[j] if j in room_of else n - 1 if j in last else rr.choice(late_rooms if f.get("end") else early_rooms)
     return {"coins": coins, "xp": xp, "finds": finds, "lines": lines, "train": traits.get("disciplinado", 0) >= PERSONA_MIN,
             "rooms": [{"type": t, "variant": rr.randrange(3)} for t in types],
             "event": {"kind": event, "room": event_room} if event else None,

@@ -644,7 +644,8 @@ ACTIONS: dict[str, tuple[str, str, str]] = {
                              "Uma viagem encerrada não aceita abandono."),
     "expedicao": ("rancho", "`destino:ID` (ex.: `trilha:12`; os destinos em `pet.trips`)",
                   "Manda um morador numa expedição. `pet.trips[].gives` mostra as chances base. Cada destino tem um foco: a Trilha, a comida rara; "
-                  "as Ruínas, o pó; a Ilha, o cristal de memória. O prêmio certo (`chance` 1 em `rara` e `po`, sem `end`) aparece na última sala. "
+                  "as Ruínas, o pó; a Ilha, o cristal de memória. O prêmio certo (`chance` 1 em `rara` e `po`, sem `end`) e o "
+                  "cristal das Ruínas aparecem na última sala. "
                   "Na Trilha, `kind=remedio` indica o remédio comum. "
                   "O guardião: `pet.trips[].guard.hold` é a força que passa numa sala, e cada sala a mais aceita `guard.k` vezes menos; "
                   "`guard.need` é a força mínima que passa a tempo na duração de base. "

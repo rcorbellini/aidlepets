@@ -10,7 +10,7 @@ esquerda do mapa do vale (`PET_MAP.ruinas`, no `petmap.js`).
 
 | O quê | O que já existia |
 |---|---|
-| O nome e o texto | "Ruínas antigas": "Mais longe: mais comida rara e, às vezes, uma cápsula ou o visual que não se vende" (desde 29/12/2026: "Mais longe: o pó de forja das pedras e, às vezes, uma comida rara, uma cápsula ou o visual que não se vende") |
+| O nome e o texto | "Ruínas antigas": "Mais longe: mais comida rara e, às vezes, uma cápsula ou o visual que não se vende" (desde 29/12/2026: "Mais longe: o pó de forja das pedras e, às vezes, uma comida rara, uma cápsula ou o visual que não se vende. Muito raro, um cristal de memória") |
 | No mapa | um platô verde-oliva no alto à esquerda, acima da trilha, com quatro colunas brancas, duas delas quebradas |
 | A regra | a do meio: 4 horas (8 salas); traz amora, castanha e mel, às vezes a comida rara, a cápsula da máquina do rancho e o visual que não se vende; o foco dela é o pó de forja (29/12/2026) |
 | O que se sabia delas | nada além do nome: quem as fez não estava escrito em lugar nenhum |
@@ -45,6 +45,7 @@ o que outros viajantes perderam no caminho: uma cápsula da máquina do rancho, 
 |---|---|---|
 | 4 horas e 8 salas, mais longe que a trilha | o platô, lá no alto | a primeira sala é a escada da encosta; o fundo é o platô com os arcos lá longe |
 | o foco é o pó de forja, na última sala (29/12/2026) | as pedras em forma de carta, que o tempo mói | o achado no fim do caminho |
+| o cristal de memória, muito raro (2%), na última sala (29/12/2026) | o que ficou de quem viveu ali | o achado no fim do caminho, sem sala própria (a do cristal é a areia da Ilha) |
 | às vezes, uma comida rara | as frutas do pátio, que crescem sem ninguém colher | o achado no caminho |
 | a cápsula e o visual que não se vende | o que outros viajantes perderam | a cápsula e o chapéu no chão de pedra |
 | o curioso acha mais coisa rara; o acontecimento dele é a cripta | a cripta das cartas mais antigas | ele desce e volta com o "!" |

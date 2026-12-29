@@ -1056,7 +1056,7 @@
    "label": "Ilha distante",
    "look": 0.15,
    "rare": 0.65,
-   "text": "A noite toda: a que mais rende, e a única que traz, com sorte, um cristal de memória ou um ovo selvagem.",
+   "text": "A noite toda: a que mais rende e a melhor chance de um cristal de memória. Só ela traz, com sorte, um ovo selvagem.",
    "xp": 60
   },
   "ruinas": {
@@ -1065,6 +1065,7 @@
     18,
     32
    ],
+   "crystal": 0.02,
    "end": {
     "capsule": 0.5,
     "po": 80
@@ -1079,7 +1080,7 @@
    "look": 0.05,
    "po": 90,
    "rare": 0.45,
-   "text": "Mais longe: o pó de forja das pedras e, às vezes, uma comida rara, uma cápsula ou o visual que não se vende.",
+   "text": "Mais longe: o pó de forja das pedras e, às vezes, uma comida rara, uma cápsula ou o visual que não se vende. Muito raro, um cristal de memória.",
    "xp": 28
   },
   "trilha": {

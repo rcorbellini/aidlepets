@@ -3472,13 +3472,33 @@ def test_each_expedition_has_its_focus_and_the_card_says_so():
     assert all(_found(p, "rara") >= 1 and _found(p, "rara", end=True) == 0 for p in held)
     shy = [_found(p, "rara") for p in trips("trilha", 1.2, "sensivel")]
     assert min(shy) == 0 and sum(shy) < .8 * sum(_found(p, "rara") for p in held)
-    # a moeda se farma na defesa: no começo é um troco em todas, e a Trilha não a traz no fim. O cristal é só da Ilha
+    # a moeda se farma na defesa: no começo é um troco em todas, e a Trilha não a traz no fim. O cristal é o foco da Ilha; nas
+    # Ruínas, uma chance pequena para todo mundo, e na Trilha, nenhuma (em 2 horas, renderia mais que a Ilha de quem não passa)
     assert all(t["coins"][1] < 100 for t in pet.TRIPS.values()) and "coins" not in pet.TRIPS["trilha"]["end"]
-    assert [k for k, t in pet.TRIPS.items() if t.get("crystal") or t["end"].get("crystal")] == ["ilha"]
+    crystal = {k: (t.get("crystal", 0), t["end"].get("crystal", 0)) for k, t in pet.TRIPS.items()}
+    assert crystal == {"trilha": (0, 0), "ruinas": (.02, 0), "ilha": (.05, .2)}
+    assert crystal["ruinas"][0] / pet.TRIPS["ruinas"]["hours"] < crystal["ilha"][0] / pet.TRIPS["ilha"]["hours"]  # a Ilha segue a melhor por hora
     card = {k: [(g["kind"], g["chance"], bool(g.get("end"))) for g in pet.trip_gives(k)] for k in pet.TRIPS}
     assert [g for g in card["trilha"] if g[0] == "rara"] == [("rara", 1.0, False), ("rara", 1.0, True)]
     assert not any(g[0] == "moedas" for g in card["trilha"])
-    assert ("po", 1.0, False) in card["ruinas"] and ("cristal", .2, True) in card["ilha"]
+    assert ("po", 1.0, False) in card["ruinas"] and ("cristal", .02, False) in card["ruinas"] and ("cristal", .2, True) in card["ilha"]
+
+
+def test_the_ruins_crystal_comes_to_who_is_held_too_and_waits_in_the_last_room():
+    """O cristal das Ruínas (29/12/2026, o dono: "uma pequena chance de cristal mesmo pra quem não passa tipo 2%"): a mesma
+    chance para quem passa o guardião e para quem não passa. Ele cai na última sala, então largar a viagem cedo não o farma, e
+    sem a sala dele, que é a areia da Ilha."""
+    calm = dict.fromkeys(pet.PERSONAS, 0.0)
+    came = {}
+    for fight in (1, pet.GUARD_MAX):
+        plans = [pet.trip_plan(seed, "ruinas", calm, 1, 4, None, fight=fight) for seed in range(2000)]
+        came[fight] = [seed for seed, p in enumerate(plans) if _found(p, "cristal")]
+        assert .013 < len(came[fight]) / len(plans) < .027 and not any(_found(p, "cristal", end=True) for p in plans)
+        for seed in came[fight]:
+            plan = plans[seed]
+            assert [f["room"] for f in plan["finds"] if f["kind"] == "cristal"] == [len(plan["rooms"]) - 1]
+            assert "cristal" not in {r["type"] for r in plan["rooms"]}
+    assert came[1] == came[pet.GUARD_MAX]
 
 
 def test_leaving_an_expedition_early_does_not_farm_its_focus():
@@ -3504,7 +3524,8 @@ def test_the_guardian_holds_the_resident_and_the_end_prize_waits_after_him():
     quanto o dano dele pede, e as salas da luta são as dele. O prêmio do começo (a comida, as coisas raras de sempre) cai
     antes dele, para todo mundo; o do fim (as raras, as moedas, o pó, o cristal e o ovo a mais) só depois, para quem passa, e cresce
     com as salas que sobram. Quem não passa a tempo volta só com o do começo. O sensível dá meia-volta nele e não leva o
-    fim. O prêmio certo do começo (a rara da Trilha, o pó das Ruínas) fica na última sala, para todo mundo (29/12/2026)."""
+    fim. O prêmio certo do começo (a rara da Trilha, o pó das Ruínas) e o cristal das Ruínas ficam na última sala, para todo
+    mundo (29/12/2026)."""
     calm = dict.fromkeys(pet.PERSONAS, 0.0)
     focus = {"trilha": "rara", "ruinas": "po"}
     for key, g in pet.TRIP_GUARD.items():
@@ -3520,7 +3541,7 @@ def test_the_guardian_holds_the_resident_and_the_end_prize_waits_after_him():
                 sure = [f for f in plan["finds"] if not f.get("end") and f["kind"] == focus.get(key) and f["room"] == n - 1]
                 assert sure or key == "ilha"  # o prêmio certo, na última sala, também para quem não passa
                 assert all(f["room"] < (gd["room"] if gd["room"] > 1 else gd["room"] + gd["rooms"]) for f in plan["finds"]
-                           if not f.get("end") and f not in sure)
+                           if not f.get("end") and f not in sure and (key, f["kind"]) != ("ruinas", "cristal"))
                 assert gd["passed"] == (gd["room"] + gd["rooms"] < n)
                 total += sum(f["n"] for f in plan["finds"] if f.get("end") and f["kind"] in ("moedas", "po", "rara"))
             late[fight] = total / 300
@@ -3650,14 +3671,14 @@ def test_the_trip_plan_lays_out_the_rooms_and_puts_each_find_in_one(monkeypatch)
                 land = types.index("chegada")
                 sea = set(pet.TRIP_ROOMS["ilha"]["sea"])
                 assert set(types[1:land]) <= sea and 1 <= land - 1 <= pet.TRIP_SEA and not set(types[land + 1:]) & sea
-    # o cristal e o ovo: só na Ilha, cada um na sala dele; sem vaga na reserva, nada de ovo
+    # o cristal e o ovo da Ilha, cada um na sala dele, e o ovo só nela; sem vaga na reserva, nada de ovo
     monkeypatch.setitem(pet.TRIPS["ilha"], "crystal", 1.0)
     monkeypatch.setitem(pet.TRIPS["ilha"], "egg", 1.0)
     plan = pet.trip_plan(7, "ilha", calm, 1, 8, None)
     where = {f["kind"]: f["room"] for f in plan["finds"]}
     assert plan["rooms"][where["cristal"]]["type"] == "cristal" and plan["rooms"][where["ovo"]]["type"] == "ninho"
     assert "ovo" not in {f["kind"] for f in pet.trip_plan(7, "ilha", calm, 1, 8, None, egg_ok=False)["finds"]}
-    assert not {"cristal", "ovo"} & {f["kind"] for f in pet.trip_plan(7, "ruinas", calm, 5, 4, None)["finds"]}
+    assert not any(f["kind"] == "ovo" for s_ in range(200) for f in pet.trip_plan(s_, "ruinas", calm, 5, 4, None)["finds"])
     assert "acai" not in {f["key"] for s_ in range(200) for f in pet.trip_plan(s_, "ilha", calm, 5, 8, None)["finds"]}  # a energia é escassa
     # a personalidade: o sensível dá meia-volta na última sala; o guloso para na amoreira e come metade do que achou
     shy = pet.trip_plan(3, "trilha", calm | {"sensivel": 1.0}, 1, 2 * .6, "sensivel")
