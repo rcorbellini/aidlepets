@@ -11607,21 +11607,26 @@ function petEventList() {
 }
 const petEventName = x => x.kind === 'ruptura' ? ui('agenda.rift') : x.kind === 'rainha' ? gameText('Rainha das Doze')
   : ['evento', 'trombeta', 'covil'].includes(x.kind) ? gameText(x.bosses?.[0]?.label) : gameText(x.kind_label);
-function petEventMark(x) {  // a linha miúda embaixo do ícone: a vida que sobra, ou a hora em que começa
-  if (!x.on) return petHour(x.starts_at);
-  const bosses = x.bosses || [], up = bosses.filter(b => !b.down);
-  if (bosses.length && !up.length) return ui('map.down');
-  return bosses.length === 1 ? `${nint(up[0].hp_pct)}%` : ui('now');
+function petEventFig(p, x) {  // o desenho dele no mapa, em miniatura
+  const bosses = x.bosses || [];
+  if (x.kind === 'reuniao') {  // os três, como no pino: antes da hora, só a silhueta
+    const R = p.reunion;
+    return R && Date.parse(R.starts_at) === Date.parse(x.starts_at) ? petReunionPinFigs(R)
+      : bosses.map(b => petChiefs.img(b.key, `petpinreufig${x.on ? '' : ' shade'}`, 20)).join('');
+  }
+  if (x.kind === 'rainha') return petQueenImg(bosses[0]?.key, 'petmini', 48);
+  if (['evento', 'trombeta', 'covil'].includes(x.kind) && bosses[0]) return petChiefs.img(bosses[0].key, 'petpinbossfig', 32);
+  return petIcon(PET_AGENDA_ICON[x.kind] || (x.kind === 'ruptura' ? 'frag' : 'coroa'));
 }
 function petEventRailHtml(d) {
   if (!d?.mine || !d.pet || RO()) return '';
   const list = petEventList();
   if (!list.length) return '';
-  let tomorrow = false;
   return `<div class="petevrail" role="group" aria-label="${gameText('Eventos')}">${list.map(x => {
-    const day = !x.on && petDayGap(x.starts_at) === 1 && !tomorrow ? (tomorrow = true, `<span class="petevday">${gameText('Amanhã')}</span>`) : '';
-    const say = [petEventName(x), x.on ? ui('pop.running') : `${petAgendaDay(x.starts_at)}, ${petHour(x.starts_at)}`].join(', ');
-    return `${day}<button type="button" class="petev${x.on ? ' on' : ''}" data-pet-pop="ev:${esc(petEventId(x))}" aria-haspopup="dialog" aria-label="${esc(say)}">${petIcon(PET_AGENDA_ICON[x.kind] || (x.kind === 'ruptura' ? 'frag' : 'coroa'))}<small class="num">${esc(petEventMark(x))}</small></button>`;
+    // quanto falta: para acabar, no que está rodando (âmbar); para começar, no que vem
+    const time = x.on ? petReuDelay(x.ends_at) : ui('pop.in', { time: petReuDelay(x.starts_at) });
+    const say = [petEventName(x), x.on ? ui('pop.running') : `${petAgendaDay(x.starts_at)}, ${petHour(x.starts_at)}`, time].join(', ');
+    return `<button type="button" class="petev${x.on ? ' on' : ''}" data-pet-pop="ev:${esc(petEventId(x))}" aria-haspopup="dialog" aria-label="${esc(say)}"><span class="petevfig" aria-hidden="true">${petEventFig(d.pet, x)}</span><span class="num">${esc(time)}</span></button>`;
   }).join('')}</div>`;
 }
 function petHornButtonHtml(d) {  // o botão das trombetas e dos berrantes: só para quem guarda algum
@@ -12941,7 +12946,7 @@ function petHatchHtml(d) {  // sem bichinho no rancho: derivar de uma pipeline, 
     ${d.hall.length || d.hall_eggs || d.legacy?.crystals ? petBichosHtml(d, { derive: false }) : ''}`;
 }
 const PET_CARD = `<section class="panel petcard"><div id="pet-head"></div>
-  <div class="petscene"><canvas id="pet-scene" width="96" height="${PET_H}" role="img"></canvas><canvas id="pet-fxl" class="petfxl" aria-hidden="true"></canvas><div class="petstalls" id="pet-stalls"></div><div class="pethud" id="pet-hud"></div><div id="pet-bossbar"></div><div id="pet-posts"></div><div id="pet-skills"></div><div id="pet-events"></div><div id="pet-hornbar"></div>
+  <div class="petscene"><canvas id="pet-scene" width="96" height="${PET_H}" role="img"></canvas><canvas id="pet-fxl" class="petfxl" aria-hidden="true"></canvas><div class="petstalls" id="pet-stalls"></div><div class="pethud" id="pet-hud"></div><div id="pet-bossbar"></div><div id="pet-posts"></div><div id="pet-actbar"><div id="pet-skills"></div><div id="pet-hornbar"></div></div><div id="pet-events"></div>
     <div class="pethud pethudlow"><span class="pethudchip num" id="pet-hud2" role="status"></span></div><div class="pettallover" id="pet-over"></div><aside id="pet-detail" hidden></aside></div><div id="pet-age"></div>
   <div id="pet-arenaview" hidden></div><div id="pet-chat-extra"></div><div id="pet-under"></div></section>`;
 function petXpWatch(d) {  // compara a experiência com a última vista: o "+N XP" na cena e o "Nível N!" quando sobe

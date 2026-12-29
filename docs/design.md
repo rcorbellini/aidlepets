@@ -773,11 +773,12 @@ com a razão em texto. "Como funciona o chamado" guarda as regras e a devoluçã
 
 ### Os eventos e os berrantes por cima da cena (29/12/2026, pedido do dono)
 
-- **No alto, um ícone por evento** (`.petevrail`): o que está rodando (anel âmbar, com a vida que sobra) e o que ainda vem
-  hoje e amanhã (com a hora; um rótulo **Amanhã** separa os dias). Na cena em pé é uma coluna à esquerda, embaixo do tempo;
-  no lugar baixo, uma linha que rola de lado.
-- **Embaixo, o botão dos berrantes** (`.pethornbtn`) é um encaixe igual ao das habilidades, no canto direito, com o total
-  guardado. Só aparece para quem guarda algum.
+- **No alto, uma linha fina por evento** (`.petev`), igual às pílulas do tempo: o desenho do mapa (o chefão; na Reunião, os
+  três, em silhueta antes da hora) e quanto falta, para acabar no que está rodando (contorno âmbar) e para começar no que vem
+  hoje e amanhã (**em 3h 38min**). Na cena em pé, elas empilham à esquerda, embaixo do tempo. A primeira versão eram quadrados
+  de 44 px, e o dono achou que ocupavam muito espaço (29/12/2026).
+- **Embaixo, o botão dos berrantes** (`.pethornbtn`) é um encaixe da fila das habilidades: mesma medida (38 px), mesmo vão e
+  mesma linha (`#pet-actbar`). Sem luta, ele fica sozinho no meio. Só aparece para quem guarda algum.
 - **O pop-up** (`#pet-pop`): no celular, uma folha presa embaixo; no computador (960 px ou mais), um cartão ao lado do ícone,
   sem escurecer a cena, que é o que se quer continuar vendo. Ele reaproveita os controles que já existem (a Reunião, a Hora,
   a Ruptura, a Noite), com um só botão principal: a preparação; sem preparação, o **Ir até lá**.
@@ -1592,7 +1593,7 @@ eixo da cena. Use fundo escuro discreto nos dois temas. As setas indicam ganhos 
 condição. Um traço inclui os casos em que só o comportamento muda. O toque abre o detalhe.
 A leva abre o relato completo da defesa. No computador ele também fica na ficha lateral.
 
-Na defesa do Vale e da Fronteira, o arco das habilidades depende de `#pet-skills`, mesmo sem os dados de clima e idade. O Chat ocupa o canto esquerdo no celular. A régua de idade atravessa
+Na defesa do Vale e da Fronteira, a fila das habilidades depende de `#pet-actbar`, mesmo sem os dados de clima e idade. O Chat ocupa o canto esquerdo no celular. A régua de idade atravessa
 a divisão da cena com a ficha, com o retrato sobre a linha, sem uma segunda faixa. O tempo
 perdido aparece hachurado em vermelho e já está descontado dos dias que faltam. O balão acompanha
 o retrato e respeita as duas bordas, inclusive no nascimento e no fim da vida.

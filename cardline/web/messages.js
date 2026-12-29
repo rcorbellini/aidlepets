@@ -431,6 +431,7 @@ const UI_MESSAGES = {
   "map.noDefense": ["There’s no defense here. Away from the ranch and training camp, your pet defends its location automatically. Choose a place on the", "Aqui não tem defesa. Fora do rancho e do campo, ele defende o lugar dos monstrinhos sozinho. Escolha um lugar no"],
   "map.link": ["map", "mapa"],
   "map.idle": ["{name} is at {place}.", "{name} está {place}."],
+  "pop.in": ["in {time}", "em {time}"],
   "pop.running": ["happening now", "acontecendo agora"],
   "pop.horns": ["Horns", "Berrantes e trombetas"],
   "pop.hornsSub": ["What you can sound now", "O que dá para tocar agora"],

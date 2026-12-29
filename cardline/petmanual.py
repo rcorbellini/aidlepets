@@ -787,9 +787,9 @@ e o poder, quando sai, toma o lugar do golpe. O que muda é o chefão: o jeito, 
 ### O chefão de evento
 A cada {_h(petdefense.BOSS_EVERY)} um chefão aparece num lugar do mapa e fica até {_h(petdefense.BOSS_STAY)} ou até cair.
 Todo domingo à noite, na Hora dos Chefes, vêm todos de uma vez, cada um no lugar dele (a seção dela conta como funciona).
-**Na cena**, no alto, cada evento de agora e o que ainda vem hoje e amanhã tem um ícone (com a vida que sobra ou a hora): o
+**Na cena**, no alto, cada evento de agora e o que ainda vem hoje e amanhã tem uma linha com o desenho dele e quanto falta: o
 toque abre um quadro com o **Ir até lá** e a preparação dele (a escalação e o alvo da Reunião, a rota da Hora dos Chefes, as
-frentes da Ruptura, quem luta na Noite). Embaixo da cena, o botão do berrante reúne as suas trombetas e os seus berrantes.
+frentes da Ruptura, quem luta na Noite). No pé da cena, junto das habilidades, o botão do berrante reúne as suas trombetas e os seus berrantes.
 **Lugares → Eventos** mostra onde ele está agora e onde vem nos próximos sete dias, com a Trombeta, a Reunião, a Noite da Arena, a Hora dos Chefes e os
 chefões chamados no covil que estão no campo. O que tem o selo **Experimental** é uma sessão da equipe para validar o jogo: a
 potência dela pode deixar o chefão mais forte ou mais fraco, e o prêmio sai igual.
