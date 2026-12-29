@@ -119,8 +119,8 @@ Mudou a pintura ou as camadas de um lugar? Refaça também a miniatura (`pacotes
 
 ### A luz do dia
 
-O lugar que tem `sol.png` muda de luz (o dono, 29/12/2026: "Gostei mais dessa versão, pra fazer durante dia ensolarado"). O Rancho e o Bosque
-já têm. São três luzes com duas pinturas:
+O lugar que tem `sol.png` muda de luz (o dono, 29/12/2026: "Gostei mais dessa versão, pra fazer durante dia ensolarado"). São dez
+lugares, três luzes e duas pinturas:
 
 | Quando | O que aparece |
 |---|---|
@@ -130,8 +130,10 @@ já têm. São três luzes com duas pinturas:
 
 - **Só a cor muda.** As três usam as mesmas camadas, e o importador recusa uma luz com peça de outro tamanho. Assim a página troca a pintura com a
   cena aberta, e quem está bebendo ou subindo na árvore continua no lugar.
-- **A página baixa só a luz de agora.** Com o dobro dos pixels, cada uma pesa cerca de 0,5 MB no Rancho e 1,1 MB no Bosque.
-- **Pântano, Geleira, Abismo e Gruta** nunca têm sol nem calor (`pet.CLIMATE`): precisam só da luz do dia sem sol.
+- **A página baixa só a luz de agora.** Com o dobro dos pixels, cada uma pesa de 0,3 MB (a Feira) a 1,9 MB (a Praia, por causa das ondas).
+- **Quem tem:** o Rancho, a Praça, a Feira, o Campo, a Arena, o Forte, o Bosque, a Praia, as Dunas e a Pedreira. É ao ar livre, e o sol faz parte do lugar.
+- **Quem não tem, de propósito** (o dono, no mesmo dia: "a ideia não é aplicar a todos"): o Pico e a Geleira são gelo, o Pântano é névoa, a Gruta e o Abismo não veem o céu,
+  o Vulcão vive do brilho da lava no escuro, e a Cidadela é o lilás acima das nuvens. Continuam com uma pintura só.
 - Para olhar uma luz, `petScenery.light('sol')` no console (`'dia'`, `'noite'`, ou nada para voltar ao tempo do jogo). O mapa do relógio usa a do dia sem sol.
 
 ### A virada do Natal

@@ -273,7 +273,7 @@ def test_each_stall_has_a_look_per_level():
 
 def test_the_stalls_stand_on_blocked_ground():
     """O pé da maior banca barra a passagem, e a praça entre elas fica livre."""
-    ground = cut("feira", scene("feira")[0]["collision"]).convert("L")
+    ground = floor("feira")
     code = (WEB / "petstalls.js").read_text()
     spots = {key: (float(x) * 2, float(y) * 2) for key, x, y in re.findall(r"(\w+): \[([\d.]+), ([\d.]+)\]", code.split("PET_STALL_AT = ")[1].split("}")[0])}
     assert set(spots) == set(STALLS)
@@ -698,6 +698,14 @@ def test_bad_bundle_does_not_touch_registry(tmp_path, key):
     with pytest.raises(ValueError):
         script("import_scene").compile_scene(tmp_path, "bosque", tmp_path)
     assert not (tmp_path / "petbundles.js").exists()
+
+
+def test_the_sun_only_shines_where_it_belongs():
+    """O dono (29/12/2026): "a ideia não é aplicar a todos". No gelo, na névoa, na lava e debaixo da terra, a cor é a identidade do lugar."""
+    sunny = {place for place in PLACES if "skies" in scene(place)[0]}
+    assert sunny == {"rancho", "praca", "feira", "campo", "arena", "forte", "bosque", "praia", "dunas", "pedreira"}
+    for place in sunny:
+        assert set(scene(place)[0]["skies"]) == {"sol", "dia"} and scene(place)[0]["size"] == [752, 1200], place
 
 
 def test_a_light_with_another_shape_is_refused(tmp_path):

@@ -19,7 +19,8 @@ def test_square_has_the_pieces_of_its_six_intentions():
     fountain = next(name for name, asset in PLAN["assets"].items() if asset["role"] == "fountain")
     x, y = next([x, y] for name, x, y in PLAN["instances"] if name == fountain)
     bx, by = marks["basin"][0]
-    assert abs(bx - x) < 60 and y - 60 < by <= y + 10
+    k = PLAN["size"][0] // 376
+    assert abs(bx - x) < 60 * k and y - 60 * k < by <= y + 10 * k
 
 
 def test_square_fighters_keep_the_road_clear_and_the_boss_stands_on_the_compass():

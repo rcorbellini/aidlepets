@@ -171,7 +171,9 @@ def stalls(web=WEB):
         im = work.crop((x, y, x + pw, y + ph))
         put(name, im, (pw // 2, ph))
     x, y, fw, fh = plan["piso"]  # um canto da praça, para o fundo da banca no diálogo
-    images["piso"], at["piso"] = open_rgba(CENAS / "feira/pintura.png").crop((x, y, x + fw, y + fh)), [-(fw // 2), 16 - fh]
+    square = open_rgba(CENAS / "feira/pintura.png")
+    k = square.width // pintada.W  # a pintura pode ter o dobro dos pixels, e as bancas não
+    images["piso"], at["piso"] = square.crop((k * x, k * y, k * (x + fw), k * (y + fh))).resize((fw, fh), Image.BOX), [-(fw // 2), 16 - fh]
     sheet, rects = shelf(images)
     return {"atlas": save(sheet, "bancas", "atlas", web), "rects": {name: rects[name] + at[name] for name in images}, "fogo": fires,
             "luzes": plan["luzes"], "clarao": plan["clarao"], "vida": plan["vida"], "soft": plan["neve"]}
@@ -243,14 +245,15 @@ def thumbs(web=WEB):
     out = {}
     for key, spec in json.loads((CENAS / "miniaturas.json").read_text()).items():
         im = open_rgba(CENAS / spec["de"])
+        k = im.width // pintada.W  # o canto é sempre na grade de 376 × 600, mesmo na pintura com o dobro dos pixels
         for sheet, cell, x, y in spec.get("com", []):  # a banca por cima do chão vazio da Feira, e a carta no nicho do guardião
             if isinstance(cell, str):  # uma peça pelo nome
                 left, top, w, h = json.loads((CENAS / sheet).with_suffix(".json").read_text())[cell][:4]
                 cell = left, top, left + w, top + h
             piece = open_rgba(CENAS / sheet).crop(tuple(cell))
-            im.alpha_composite(piece, (x, y))
+            im.alpha_composite(piece.resize((k * piece.width, k * piece.height), Image.NEAREST), (k * x, k * y))
         x, y, side = spec["canto"]
-        out[key] = save(im.crop((x, y, x + side, y + side)).convert("RGB"), "miniaturas", key, web)
+        out[key] = save(im.crop((k * x, k * y, k * (x + side), k * (y + side))).convert("RGB"), "miniaturas", key, web)
     return out
 
 

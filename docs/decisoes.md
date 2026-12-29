@@ -3680,7 +3680,9 @@ dessa versão, pra fazer durante dia ensolarado, não sei se faz sentido pra out
 - **Duas pinturas por lugar, não três.** A mistura é feita na montagem. O tempo e a hora são os do servidor: a página só escolhe a imagem.
 - **O preço:** o Rancho passa de 118 KB para cerca de 0,5 MB, e o Bosque, de 126 KB para 1,1 MB. A página baixa só a luz de agora.
 - **O que ainda fica em dois pixels por unidade:** as coisas do rancho, os baús, os monstrinhos e os chefões.
-- **Falta:** os outros 15 lugares, depois que o dono vir estes dois no jogo.
+- **Onde vale** (o dono, no mesmo dia: "a ideia não é aplicar a todos, acho que o pico e a geleira não faz sentido, talvez o pantano também não [...] Exemplo de candidato que faz
+  sentido, dunas, praça, praia"): também na Praça, na Praia, nas Dunas, na Feira, no Campo, na Arena, no Forte e na Pedreira. Ficam de fora o Pico, a Geleira, o Pântano, a Gruta,
+  o Abismo, o Vulcão e a Cidadela, onde a cor é a identidade do lugar. O peso vai de 0,3 MB (a Feira) a 1,9 MB (a Praia) por luz.
 
 ## Os lendários que viram a balança, e o perto e o longe (29/12/2026, pedido do dono)
 
