@@ -47,13 +47,20 @@ const profileUrl = h => `${location.host}/@${h}`;
 
 const OWN = /^\/api\/(runs\/\d+\/(admin-rerun|cards\/[^/]+(\/options)?$)|auth\/|shares\/|trades|people|notifications|push|tokens|profile(?!s)|my-lists|templates|feed|follow|events|comments|rankings|pet\/|ideas|lists\/\d+\/(cards\/|copy))/;  // a conta, os compartilhamentos, as negociações, pôr uma carta nas suas listas e copiar uma lista são sempre de quem entrou
 async function api(path, opts = {}) {
+  // o link de consulta: o servidor também recusa. A troca do segredo passa, para um link novo abrir por cima do anterior
+  if (S.look && path !== '/api/auth/view' && !/^(GET|HEAD)$/i.test(opts.method || 'GET')) {
+    const no = new Error(ui('look.blocked'));
+    no.status = 403;
+    throw no;
+  }
   // o administrador mexe na pipeline de outra pessoa: o que muda vai como ele (sem o cabeçalho de "ver como"), o resto vai com ele
   const own = OWN.test(path) || (S.me?.admin && /^(POST|PUT|PATCH|DELETE)$/i.test(opts.method || 'GET') && /^\/api\/runs\/\d+/.test(path));
   if (S.viewAs && !own) opts = { ...opts, headers: { ...opts.headers, 'X-Cardline-Owner': String(S.viewAs.id) } };
   const r = await fetch(path, opts);
   const body = await r.json().catch(() => null);
   if (!r.ok) {
-    if (r.status === 401 && opts.credentials !== 'omit' && !own && !(PROFILE && !S.me)) showLogin();  // a sessão venceu ou foi encerrada em outra aba
+    if (r.status === 401 && S.look) lookEnded();
+    else if (r.status === 401 && opts.credentials !== 'omit' && !own && !(PROFILE && !S.me)) showLogin();  // a sessão venceu ou foi encerrada em outra aba
     const d = body?.detail;
     const err = new Error(typeof d === 'string' ? d : d?.message || r.statusText);
     err.detail = d;
@@ -8617,6 +8624,7 @@ const petPlaceUrls = new Map();
 const petPlaceImg = key => `<img class="petmini petplaceimg" src="${PET_PACKS.miniaturas[key] || PET_PACKS.miniaturas.rancho}" alt="" width="48" height="48">`;
 
 async function petCompleteIntent(round) {
+  if (S.look) return;
   const owner = S.me?.user?.id ?? S.me?.user?.handle, pet = S.pet?.pet?.id;
   const current = () => owner === (S.me?.user?.id ?? S.me?.user?.handle) && pet === S.pet?.pet?.id
     && S.pet?.mine && PET.def?.data?.since === round && PET.def.place === 'praca';
@@ -16788,7 +16796,7 @@ function applyAccount() {
   document.body.classList.toggle('signedin', !!u);  // a moeda e o tema saem do topo e vão para o menu da foto
   document.body.classList.toggle('admin', !!S.me?.admin && !RO());
   const btn = $('#account');
-  btn.hidden = !u;
+  btn.hidden = !u || !!S.look;  // o menu da conta (tokens, excluir) não é de quem só olha
   $('#bell').hidden = !u;
   $('#signin').hidden = !!u;
   if (u) {
@@ -16847,7 +16855,7 @@ function urlKey(b64) {  // a chave pública VAPID (base64 de URL) nos bytes que 
   return Uint8Array.from(s, ch => ch.charCodeAt(0));
 }
 async function pushInit() {  // ao abrir: o service worker, e se este aparelho já recebe (da conta que entrou agora)
-  if (!pushSupported() || !S.me?.user) return;
+  if (!pushSupported() || !S.me?.user || S.look) return;
   try {
     pushReg = await navigator.serviceWorker.register('/sw.js');
     pushSub = await pushReg.pushManager.getSubscription();
@@ -17311,6 +17319,22 @@ document.addEventListener('languagechange', () => {
   }
 });
 
+function lookEnded() {
+  showNotice(`<h2 class="noticetitle" data-i18n="look.ended"></h2><p data-i18n="look.again"></p>`);
+}
+
+async function openLook() {
+  const secret = location.hash.slice(1);
+  history.replaceState(null, '', '/olhar');  // o segredo não fica no histórico
+  try {
+    const opts = json({ secret });
+    opts.headers['X-Aidlepets-View'] = '1';
+    location.replace((await api('/api/auth/view', opts)).path);
+  } catch (e) {
+    showNotice(`<h2 class="noticetitle" data-i18n="look.failed"></h2><p>${esc(e.message)}</p>`);
+  }
+}
+
 function claimRanch() {
   // O segredo só vai ao servidor ao confirmar. Não o guarde no histórico nem nas preferências.
   const secret = location.hash.slice(1);
@@ -17344,6 +17368,7 @@ function claimRanch() {
 
 (async () => {
   if (location.pathname === '/retomar') { claimRanch(); return; }
+  if (location.pathname === '/olhar') { openLook(); return; }
   if (new URLSearchParams(location.search).has('conta_excluida')) {  // acabou de excluir a conta (menu da foto)
     history.replaceState(null, '', '/');
     showNotice(`<h2 class="noticetitle" data-i18n="account.deleted"></h2>
@@ -17356,6 +17381,7 @@ function claimRanch() {
   let who;
   try { who = await api('/api/auth/me'); } catch (e) { login.error = e.message; showLogin(); return; }
   if (who.guest) guestNotice(who);
+  S.look = who.view || null;
   if (who.user) {
     const back = store.get('return', null);  // entrou vindo do perfil de outra pessoa: volta para ele
     if (back) {
@@ -17379,7 +17405,7 @@ function claimRanch() {
   applyAccount();
   $('#app').hidden = false;
   pushInit();
-  if (S.me?.user && 'serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('/sw.js').catch(() => {});
+  if (S.me?.user && !S.look && 'serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('/sw.js').catch(() => {});
   S.meta = await api('/api/meta');
   await route();
   await refresh();

@@ -1332,6 +1332,8 @@ ação.
   Cada link substitui o anterior. Quem confirmar primeiro assume o rancho e encerra a sessão anterior.
   Vincular ao Google cancela a entrega pendente. Os tokens de jogo continuam com a mesma validade.
 - Todo perfil é público, inclusive o de visitante. O endereço do perfil não dá acesso ao diário nem ao controle da conta.
+- O agente pode gerar um **link de consulta** para ver a sua tela como ela está, com a cena e os painéis, sem agir.
+  Vale 1 hora, ou até a data que o agente pedir, no máximo até o token vencer. Revogar o token fecha na hora. Quem tiver o link vê o diário: não publique.
 - Você pode jogar sem login. Cada token de visitante vale 30 dias a partir da criação dele. Quando vencer,
   crie outro e mande ao agente. O jogo continua disponível. Se sair ou apagar os cookies sem vincular ao Google,
   você pode perder o acesso.
