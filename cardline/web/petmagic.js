@@ -30,7 +30,7 @@ const petMagic = (() => {
     c.save();
     c.translate(Math.round(x * 2) / 2, Math.round(y * 2) / 2); c.scale(flip ? -.5 : .5, .5);
     if (!way) c.drawImage(im, sx, sy, w, tall, dx, dy + under, w, tall);
-    else for (let j = 0, from = 0, was = null; j <= tall; j += 2) {  // as linhas que andam igual saem num pedaço só
+    else for (let j = 0, from = 0, was = null; j < tall + 2; j += 2) {  // as linhas que andam igual saem num pedaço só
       const go = j < tall ? Math.round(way(clamp(-(dy + under + j) / Math.max(1, -dy)), t)) : null;
       if (go === was && j < tall) continue;
       if (was !== null) { const n = Math.min(j, tall) - from; c.drawImage(im, sx, sy + from, w, n, dx + was, dy + under + from, w, n); }

@@ -5,6 +5,8 @@ import importlib.util
 import json
 import math
 import re
+import shutil
+import subprocess
 from functools import lru_cache
 from itertools import combinations
 from pathlib import Path
@@ -595,6 +597,23 @@ def test_every_strike_ability_and_weapon_in_use_is_painted():
     named = re.findall(r"piece\(\w+, '([\w-]+)'", code)  # o nome que acaba em traço leva o elemento no fim
     used = {name + el for name in named for el in ((*petpower.ELEMENTS, "neutro") if name.endswith("-") else ("",))}
     assert used <= {*pack["habilidades"], *pack["armas"]}, used - {*pack["habilidades"], *pack["armas"]}
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="sem o node")
+def test_the_swaying_painting_is_drawn_to_the_last_row():
+    """A ginga desenha as linhas iguais num pedaço só. O pé do cipó já saiu cortado quando a altura era ímpar (29/12/2026)."""
+    code = (WEB / "petmagic.js").read_text()
+    stamp = code[code.index("  function stamp("):code.index("  // O poder: a forma de quem é o elemento")]
+    out = subprocess.run(["node", "-e", "const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));\n" + stamp + """
+const bad = [];
+for (let h = 3; h < 40; h++) for (const sink of [0, .3]) for (const way of [null, () => 0, v => v * 9, (v, t) => Math.sin(v * 7 - t) * 3]) {
+  const rows = new Array(h).fill(0), c = { save() {}, restore() {}, translate() {}, scale() {}, drawImage: (im, sx, sy, w, n) => { for (let i = 0; i < n; i++) rows[sy + i]++; } };
+  stamp(c, null, [0, 0, 10, h, -5, 1 - h], 0, 0, { way, sink, t: 1 });
+  const left = h - Math.round(h * sink);
+  if (rows.some((n, i) => n !== (i < left ? 1 : 0))) bad.push([h, sink, rows.join('')]);
+}
+console.log(JSON.stringify(bad.slice(0, 4)));"""], capture_output=True, text=True, check=True).stdout
+    assert json.loads(out) == []
 
 
 def test_the_small_pieces_come_in_four_tones():
