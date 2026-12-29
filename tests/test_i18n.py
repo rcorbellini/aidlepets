@@ -255,3 +255,14 @@ def test_mind_covers_sleep_replays_and_expanded_activity():
         assert row["label"] in labels
         assert messages["mind.influence." + row["key"]][1] == " ".join(row[k] for k in ("decides", "nature", "teach"))
     assert f"Hoje já foram {petmind.TEACH_DAY} ensinos: amanhã tem mais." in labels
+
+
+def test_sparring_covers_the_skills_and_keeps_strikes_separate_from_roles():
+    from cardline import petskills
+
+    labels, messages = catalog("GAME_LABELS"), catalog("UI_MESSAGES")
+    assert {skill["label"] for skill in petskills.SKILLS.values()} <= labels.keys()
+    assert messages["spar.strike"] == ["Strike", "Golpe"]
+    assert labels["Golpe"] == "Striker"
+    assert messages["spar.hp"] == ["HP", "Vida"]
+    assert labels["Vida"] == "Vitality"
