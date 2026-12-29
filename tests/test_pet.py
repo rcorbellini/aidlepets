@@ -9406,6 +9406,22 @@ def test_the_ruler_tree_stops_other_branch_talents_at_grade_two(skills_on, monke
 
 
 
+def test_the_triangle_ruler_spends_the_points_on_the_tree_of_today(skills_on, monkeypatch):
+    """O check do triângulo mede a árvore que está no ar (29/12/2026): nenhum ponto em talento que saiu do jogo, e as pedras-chave
+    entram. Até ali ele gastava pontos em cinco talentos que já não faziam nada. Um talento pode fechar primeiro (`first`)."""
+    from pathlib import Path
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parent.parent / "scripts"))
+    import arena_balance as AB
+    for build in ("golpe", "tanque", "arcano"):
+        kit = AB.live_kit(build, 400, element="brasa")
+        assert not set(kit["talents"]) & set(skills_on.RETIRED), build
+        assert set(kit["talents"]) & set(skills_on.STONES), build
+        assert kit == skills_on.tree_kit(build, 400, "brasa")
+    first = AB.live_kit("arcano", 60, first="fogo_vivo")
+    assert first["talents"][0] == "fogo_vivo" and first["element"] == "brasa"
+    assert "vigor" not in AB.live_kit("tanque", 400, skip=("vigor",))["talents"]
+
+
 def test_the_v2_garra_releases_the_power_without_waiting_for_a_hit(skills_on):
     """O modelo da garra da v2 (o dono, 16/12/2026): a garra cheia solta o poder sem esperar o golpe. Um bichinho que bate devagar
     e enche três poderes por golpe solta mais poderes no modelo da v2 (até dois no golpe e o resto entre um golpe e outro) que no de
