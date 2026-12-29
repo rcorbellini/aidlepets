@@ -733,7 +733,8 @@ QUEEN_STAY = 3 * 3600.0
 QUEEN_RELIC, QUEEN_HELP_RELIC = .10, .05  # a chance de uma das três relíquias lendárias: de quem chamou e de cada um que ajudou (a repetida vira fragmentos)
 QUEEN_FRAGS = 750  # os fragmentos dela para quem chamou (a 5ª estrela pede 3.000: umas quatro vitórias)
 QUEEN_HELP = 150  # os de quem ajudou, pela parte do dano
-HELP_PO = (.1, .4)
+HELP_PO = (.05, .2)  # no covil
+QUEEN_HELP_PO = (.1, .4)  # na Rainha
 QUEEN_CRYSTALS = 10
 # o pó da Rainha e de quem ajuda (09/12/2026, o dono: "condizente com [...] os recursos totais"; a medida em
 # docs/bichinho-premios-chefoes.md): o pó fixo de 200 era um terço de um chamado do covil no melhor grau. Quem chama leva o
@@ -742,7 +743,10 @@ QUEEN_CRYSTALS = 10
 # épico, `petgear.pity`, com o contador dela, `pity:rainha`), uma que a conta ainda não tem
 QUEEN_PO, QUEEN_PO_CALLS, QUEEN_PITY = 200, 10, 3
 # quem ajuda (no covil e na Rainha) ganhava só os fragmentos, e quem não tem a relíquia não os usa: o pó de um chamado do grau
-# vezes `HELP_PO[0]` (estar lá, com as levas paradas) + `HELP_PO[1]` × a parte (bater), no mesmo portão dos fragmentos
+# vezes `HELP_PO[0]` (estar lá, com as levas paradas) + `HELP_PO[1]` × a parte (bater), no mesmo portão dos fragmentos.
+# No covil, a metade desde 29/12/2026 (o ok do dono à medida da economia): o corte de 20/12 (`NEW_PART`) baixou o pó de quem
+# chama e deixou o da ajuda inteiro: nas 466 ajudas em grau novo de 22 a 28/12, quem ajudou levou 133 de pó em média, e quem
+# gastou a comida, 82. A Rainha segue com a parte de antes (`QUEEN_HELP_PO`)
 
 
 # a Rainha na escala da Arena (08/12/2026, a opção A; o dono: "não gosto da ideia da rainha batendo com base em força de
@@ -830,9 +834,10 @@ def settle_escape(con: sqlite3.Connection, row: sqlite3.Row, hit: sqlite3.Row, t
     pet._event(con, row, "boss", text, now)
 
 
-def help_po(tier: int, share: float) -> int:
-    """O pó de quem ajudou num chamado do grau `tier` (ou na Rainha, no grau do nível dela), pela parte do dano."""
-    return round(po(tier) * (HELP_PO[0] + HELP_PO[1] * share))
+def help_po(tier: int, share: float, rate: tuple[float, float] = HELP_PO) -> int:
+    """O pó de quem ajudou num chamado do grau `tier`, pela parte do dano (`rate`: na Rainha, `QUEEN_HELP_PO`, no grau do nível
+    dela)."""
+    return round(po(tier) * (rate[0] + rate[1] * share))
 
 
 def queen_po(con: sqlite3.Connection, user_id: int) -> int:

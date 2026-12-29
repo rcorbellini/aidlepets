@@ -16,8 +16,18 @@ from test_pet_talentos_v2_migracao import chave, tree  # noqa: F401  (o fixture)
 APP = Path(__file__).resolve().parents[1] / "cardline" / "web" / "app.js"
 
 
-def _js(name: str) -> str:
-    return re.search(rf"^function {name}\(.*?^}}", APP.read_text(encoding="utf-8"), re.S | re.M).group(0)
+def _js(name: str, path: Path = APP) -> str:
+    return re.search(rf"^function {name}\(.*?^}}", path.read_text(encoding="utf-8"), re.S | re.M).group(0)
+
+
+def _translations() -> str:
+    # O catálogo é maior que o limite da linha de comando do Node.
+    return f"""
+require('vm').runInThisContext(require('fs').readFileSync({json.dumps(str(APP.parent / 'messages.js'))}, 'utf8'));
+let uiLocale = 'en';
+{_js('ui', APP.parent / 'i18n.js')}
+{_js('gameText', APP.parent / 'i18n.js')}
+"""
 
 
 def _options(state: dict, level: int) -> dict:
@@ -66,6 +76,7 @@ def test_the_draft_offers_exactly_what_the_server_accepts(chave):
     assert sum(len(c["steps"]) for c in cases) > 60
     assert any(s["key"] in petskills.STONES for c in cases for s in c["steps"])
     script = f"""
+{_translations()}
 const PET_ROMAN = ['', 'I', 'II', 'III', 'IV', 'V'], PET = {{}}, nint = String;
 {_js('petTalentRoute')}
 {_js('petTalentModel')}
@@ -97,3 +108,33 @@ def test_every_talent_has_its_own_drawing():
     assert {k for k in petpower.TALENTS if pettalents.offered(k)} <= drawn
     picks = {key for tier in petpower.PATHS.values() for key in tier["options"]} | {key for old in petpower.LEGACY_PATHS.values() for key in old}
     assert {"furia-escolha" if key == "furia" else key for key in picks} <= drawn
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="sem o node")
+def test_talent_feedback_keeps_names_and_charges_in_the_selected_language():
+    script = _translations() + "\n".join(_js(name) for name in (
+        "petTalentName", "petTalentResult", "petCatalogText", "petArmState", "petSkillState",
+    )) + """
+const PET_ROMAN = ['', 'I', 'II', 'III', 'IV', 'V'], PET_ARM_FIRST = 3, nint = String;
+const talent = { key: 'foco', label: 'Foco', gates: [{ opens: 'Grau III', options: [{ key: 'inteligencia', label: 'Inteligência', points: 3 }] }] };
+const p = { id: 1, name: 'Foco', talents: { learned: [talent], ability: { unlocked: true, options: [{ key: 'meteoro', label: 'Meteoro' }] } } };
+const result = { text: 'Foco aprendeu Foco II.', pose: 'happy' };
+const power = { slot: 'poder', on: true, cost: 1 }, arm = { on: true, cost: .5, arm: 'trovao', cd: 15 };
+const use = (action, arg) => petTalentResult(action, arg, p, p, result);
+const show = (s, time, charge, down = false) => petCatalogText(petSkillState(s, [0, charge], [], 0, time, down).say);
+const cases = [
+  use('talento', 'foco:2'), use('atributo_talento', 'foco:1:inteligencia').text, use('habilidade', 'meteoro').text,
+  show(power, 2, .4), show(power, 2, 1), show(arm, 1, 0), show(arm, 4, .25), show(arm, 4, .25, true),
+  petCatalogText('o poder sai 1,9% mais forte'), gameText('Foco'), petTalentName(talent),
+];
+uiLocale = 'pt-BR';
+console.log(JSON.stringify([...cases, use('talento', 'foco:2'), show(power, 2, .4), petCatalogText('o poder sai 1,9% mais forte')]));
+"""
+    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True, timeout=30)
+    assert json.loads(out.stdout) == [
+        {"text": "Foco learned Focus at rank II.", "pose": "happy"},
+        "Foco gained +3 Intelligence in combat on the Focus path. Unlocked Rank III.", "Foco will fight with Meteor.",
+        "Building grit · 40%.", "Ready for the next strike.", "Preparing. Ready in 2 s.", "Needs 25% more grit.",
+        "Your pet is down. Available again when it gets up.", "powers hit 1.9% harder", "Focused", "Focus",
+        {"text": "Foco aprendeu Foco II.", "pose": "happy"}, "Juntando garra: 40%.", "o poder sai 1,9% mais forte",
+    ]
