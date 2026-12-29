@@ -40,6 +40,15 @@ na ficha, a agenda, a Reunião dos Filhos, o Covil, a liga e o índice do manual
 pessoas e dos bichinhos continuam iguais nos dois idiomas. Os cartões de comida da Feira e do Cuidar compartilham
 os rótulos dos alimentos e das preferências.
 
+Na Defesa, a página traduz cada desafio pelas chaves de `special.keys` e `next_special.keys`, na ordem em que
+aparecem na rodada. Cada chave tem um título e uma explicação. Isso cobre tanto o desafio único quanto os quatro
+desafios juntos no grau III. O idioma também vale para as dicas da sala, a lista de monstros, os motivos de derrota
+e a prévia dos reforços. A resposta de `/api/pet/defense` para os agentes permanece igual.
+
+Em Treinar → Cabeça, use os campos de `mind_day` para os Hábitos, as mudanças depois do sono e o ensino pela
+reprise. A confirmação usa a jogada e a situação de `result.teach`. Em Ver atividade, as explicações sobre cada
+lugar correspondem às entradas de `petbehavior.INFLUENCE`. Os testes conferem os textos quando essa lista muda.
+
 No Diário, a página reconhece as mensagens de nascimento no rancho, primeiro equipamento e marcos do Monstrodex
 pelo tipo do evento e pela frase completa, com os dados do bichinho. Quando a frase ou o nome já mudou, mostra o
 registro original. Não traduz trechos soltos nem reescreve os registros no banco.
@@ -66,5 +75,12 @@ O roteiro usa o Chrome com o idioma do sistema em português. Confere a primeira
 retorno à página, o perfil de outra pessoa e os dois temas em 320, 390 e 1200 px. Testa também armazenamento
 bloqueado e valor desconhecido. No jogo, abre os detalhes do Álbum e do Vulcão e confere a Reunião quando há
 um aviso no mapa. Simula os cartões com a cota diária esgotada e o Covil do Vulcão na resposta do navegador,
-sem comprar comida nem chamar o chefão. Confira as capturas na pasta do ensaio. Use um banco de teste descartável, pois o
-roteiro choca um ovo na conta sintética se precisar.
+sem comprar comida nem chamar o chefão.
+
+Para a Defesa, o roteiro monta uma sala com quatro contas na Praça, no nível 5.094, em um banco temporário.
+Confere os três desafios do nível 5.100, a troca de idioma com a lista de monstros aberta, a última derrota e
+a prévia sem gastar o berrante. Um bichinho se chama Corrente, como o poder, para detectar tradução de nomes.
+Em Treinar, simula 26 lições e três reprises de chefão. Confere a troca com uma reprise aberta, o elogio e a
+atividade da rede. A resposta ao elogio vem do ensaio, sem gastar um ensino da conta.
+Confira as capturas na pasta do ensaio. Use um banco de teste descartável, pois o roteiro choca um ovo na
+conta sintética se precisar.

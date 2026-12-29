@@ -192,3 +192,66 @@ def test_lair_covers_every_mechanic_weapon_and_relic_at_each_star_level():
             indexes = iter(range(10))
             pattern = re.sub(r"\d+(?:,\d+)?", lambda _: "{n%d}" % next(indexes), petgear.relic_text(key, stars))
             assert set(re.findall(r"{n\d+}", pattern)) == set(re.findall(r"{n\d+}", labels[pattern]))
+
+
+def test_active_defense_translates_teams_challenges_and_every_bestiary():
+    from cardline import petbrain, petdefense, petpower, petskills
+
+    labels, messages = catalog("GAME_LABELS"), catalog("UI_MESSAGES")
+    for spec in petdefense.SPECIALS:
+        for field in ("label", "text"):
+            assert messages[f"defense.special.{spec['key']}.{field}"][1] == spec[field]
+    for level in (1000, 2000, 4000, 6000):
+        grade = petdefense.grade_view(level)
+        assert grade["label"] in labels and (not grade["next"] or grade["next_label"] in labels)
+    assert {petbrain.LABELS[m] for m in petbrain.MOODS} <= labels.keys()
+    for element, power in petpower.POWERS.items():
+        assert power["label"] in labels
+        for other in petpower.POWERS:
+            assert petpower.combo(element, other)["label"] in labels
+    for place in petdefense.OF:
+        assert pet.PLACES[place]["label"] in labels
+        for monster in petdefense.bestiary(6000, place):
+            assert monster["label"].removeprefix("Leva ") in labels
+            text = monster["text"]
+            if monster.get("boss"):
+                tail = messages["defense.bossLives"][1].format(n=petdefense.BOSS_LIVES)
+                assert text.endswith(" " + tail)
+                text = text.removesuffix(" " + tail)
+            assert text in labels
+    assert set(petskills.IMMUNE.values()) <= labels.keys()
+    for key in pet.WHEEL:
+        row = {"name": "Brasa", "element": key}
+        protected = next(b for b in petdefense.bestiary(6000, "praca", row, {}) if b["key"] == "protegido")
+        assert messages["defense.protected"][1].format(name=row["name"], element=pet.ELEMENTS[key]["label"]) == protected["you"]
+
+
+def test_defense_calls_and_rift_reactions_use_the_game_catalog():
+    from cardline import petcall, petdefense, petrupture
+
+    labels = catalog("GAME_LABELS")
+    assert set(petrupture.REACTION_LABELS.values()) <= labels.keys()
+    assert petcall.REFUND_RULE in labels
+    for place in petdefense.OF:
+        assert f"defende {pet._to(place)}" in labels
+    for place, (_, reaction, _) in petrupture.REACTIONS.items():
+        front = {"place": place, "reaction": reaction, "rare": next(iter(pet.RARE_OF.values()))}
+        boss = petrupture._labels(front)["boss_label"]
+        assert labels[boss] == "Corrupted " + labels[petdefense.BOSSES[place]["label"]]
+
+
+def test_mind_covers_sleep_replays_and_expanded_activity():
+    from cardline import petbehavior, petmind
+
+    labels, messages = catalog("GAME_LABELS"), catalog("UI_MESSAGES")
+    for source in (petmind.SITUATIONS, petmind.MOVE_LABELS, petmind.BOSS_LABELS,
+                   petbehavior.STANCE_LABELS, petbehavior.CONTEXTS, petbehavior.ORIGINS):
+        assert set(source.values()) <= labels.keys()
+    assert {"O chefão", "A rodada da arena", "O desafio", "chefoes", "reprise"} <= labels.keys()
+    assert {t[1] for t in petbehavior.TENDENCIES} <= labels.keys()
+    for reason in petbehavior.REASONS.keys() - {"rede"}:
+        assert f"mind.{reason}" in messages
+    for row in petbehavior.INFLUENCE:
+        assert row["label"] in labels
+        assert messages["mind.influence." + row["key"]][1] == " ".join(row[k] for k in ("decides", "nature", "teach"))
+    assert f"Hoje já foram {petmind.TEACH_DAY} ensinos: amanhã tem mais." in labels
