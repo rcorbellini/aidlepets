@@ -93,8 +93,8 @@ fazer algum ajuste sem ter que redesenhar todos?". E, depois da primeira tentati
 qualidade alta pq não usa ele na ficha?". Nenhum dos 252 desenhos foi pintado de novo. As originais eram limpas, e a perda estava na redução.
 
 - **No rosto não há cor no meio do caminho.** O pixel é do traço ou é da pele. Mancha em volta do olho e boca marrom são defeito.
-- **Onde ele aparece grande, é a pintura inteira**, sem pixel à mostra, com os mesmos ossos. Na cena, dois pixels por unidade, como os lugares, até o
-  dono escolher (`mapa-tres.webp`).
+- **Onde ele aparece grande, é a pintura inteira**, sem pixel à mostra, com os mesmos ossos. Vale para a ficha e para a página de entrada. Na cena,
+  dois pixels por unidade, como os lugares; o dobro, que o dono escolheu para o mapa, vem em outra entrega (`mapa-tres.webp`).
 - **A boca fechada é um traço carimbado, como o olho.** Ela não se parte quando ele deita, e some quando a boca abre.
 - **A marca pousa na pele do rosto:** a cicatriz, o dente e a sobrancelha prateada. O broche fica no pano.
 - O caminho está em [pets-producao.md](pets-producao.md#a-ficha-a-pintura-inteira), e o antes e o agora, em [revisao-bichinhos](revisao-bichinhos/README.md).

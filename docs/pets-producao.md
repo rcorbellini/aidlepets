@@ -95,7 +95,8 @@ mim foi quase imperceptível, se o desenho original já sai em qualidade alta pq
 - **O que é só dele continua:** o laço da raridade, a afinidade nas pontas, a íris, o brilhante, a cicatriz, o dente, a medalha e a forma rara. O que na
   cena é um carimbo de pixels aqui é um traço. Marca nova se desenha nos dois lugares.
 - **Os olhos são os da pintura**, com a íris dele por cima. Fechado, bravo ou com dor, a pálpebra é um traço.
-- **Ela só chega quando é pedida:** perto de 30 KB por bichinho, quando há mais de dois pixels do aparelho por pixel da cena. Na miniatura, nunca.
+- **Ela só chega quando é pedida:** perto de 30 KB por bichinho, na ficha e na página de entrada (`whole` no `<pet-portrait>`). Nas listas do jogo, com
+  dezenas deles, fica a pele da cena.
 - **Sem placa de vídeo, ou num navegador que altera os pixels**, fica a pele da cena.
 - A peça da forma rara tem a dela em `docs/cenas/raros/<peça>-pintura.webp`.
 - **Ainda não serve para o golpe nem para o sono.** Quando a peça da frente sai muito do lugar, aparece a pele escondida, que vem da cena e é borrada.

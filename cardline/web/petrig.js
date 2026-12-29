@@ -488,22 +488,26 @@ const petRig = (() => {
       const paint = () => {
         if (!this.isConnected) return;
         const moving = live && !calmMotion() && !document.hidden, room = Math.round(this.clientWidth * (window.devicePixelRatio || 1));
-        // Grande na tela, ele é a pintura inteira. Na miniatura ela seria só peso
-        const D = room / (this.span || 50), opts = { who: live ? 'ficha' : null }, time = moving ? performance.now() - (this.since ||= performance.now()) : 0;
-        const fr = frame(sprite, 'idle', time, { ...opts, whole: D > 2 && this.span ? D : 0 });
-        if (fr) {
-          const S = fr.fine || 1, kit = kitOf(lookOf(sprite)), halo = fr.anchors.halo || fr.anchors.orbit, r = halo ? kit.orbit ? kit.girth + 11 : 14 : 0, x0 = Math.min(fr.x, halo ? halo[0] - r : fr.x), y0 = Math.min(fr.y, halo ? halo[1] - Math.min(r, 14) : fr.y);
+        const opts = { who: live ? 'ficha' : null }, time = moving ? performance.now() - (this.since ||= performance.now()) : 0, plain = frame(sprite, 'idle', time, opts), kit = plain && kitOf(lookOf(sprite));
+        let fr = plain;
+        if (plain) {
           if (this.rare !== !!kit.rare) { this.rare = !!kit.rare; this.span = 0; this.mid = null; }  // as asas chegaram depois: a caixa se mede de novo
-          const first = !this.span, low = this.span ? this.low : this.low = Math.max(0, Math.ceil(fr.y + fr.cv.height / S)), span = this.span ||= Math.ceil(Math.max(fr.x + fr.cv.width / S - x0, low - y0) + (live ? 10 : 2)), foot = span - 2 - low, k = S > 1 ? S : clamp(Math.ceil(room / span - .02), 2, 16);
-          this.mid ??= (x0 + fr.x + fr.cv.width / S) / 2;
+          const halo = plain.anchors.halo || plain.anchors.orbit, r = halo ? kit.orbit ? kit.girth + 11 : 14 : 0, x0 = Math.min(plain.x, halo ? halo[0] - r : plain.x), y0 = Math.min(plain.y, halo ? halo[1] - Math.min(r, 14) : plain.y);
+          const low = this.span ? this.low : this.low = Math.max(0, plain.y + plain.cv.height), span = this.span ||= Math.ceil(Math.max(plain.x + plain.cv.width - x0, low - y0) + (live ? 10 : 2)), foot = span - 2 - low, D = room / span;
+          this.mid ??= (x0 + plain.x + plain.cv.width) / 2;
+          // Na ficha e na página de entrada ele é a pintura inteira. Nas listas do jogo, com dezenas deles, ela seria só peso
+          const wants = room && (live && D > 2 || this.hasAttribute('whole')) && !kit.still && kit.F.pintura && petWhole.works();
+          if (wants) fr = frame(sprite, 'idle', time, { ...opts, whole: D });
+          const late = wants && !fr.fine && (this.waits = (this.waits || 0) + 1) < 80;
+          if (late && this.waits < 12) { clearTimeout(this.timer); this.timer = setTimeout(paint, 90); return; }  // espera um pouco pela pintura, em vez de piscar o desenho de pixel antes dela
+          const S = fr.fine || 1, k = fr.fine || clamp(Math.ceil(D - .02), 2, 16);
           if (this.zoom !== k) { this.zoom = k; this.art = canvas(Math.round(span * k), Math.round(span * k)); this.art.setAttribute('aria-hidden', 'true'); this.replaceChildren(this.art); }
           const c = this.art.getContext('2d'), left = span / 2 - this.mid, grid = v => Math.round(v * k) / k; c.setTransform(k, 0, 0, k, 0, 0); c.imageSmoothingEnabled = false; c.clearRect(0, 0, span, span);
           drawEmblem(c, kit, fr, left, foot, false, 1);
           if (kit.orbit) petRares.orbs(c, fr.anchors.orbit, kit.girth, left, foot, false, 1, false);
           c.drawImage(fr.cv, grid(left + fr.x), grid(foot + fr.y), fr.cv.width / S, fr.cv.height / S);
           if (kit.orbit) petRares.orbs(c, fr.anchors.orbit, kit.girth, left, foot, false, 1, true);
-          if (fr.anchors.halo && !emblems?.naturalWidth) this.timer = setTimeout(paint, 150);  // o emblema ainda não chegou
-          else if (S === 1 && !kit.still && kit.F.pintura && petWhole.works() && (first || D > 2) && (this.waits = (this.waits || 0) + 1) < 80) this.timer = setTimeout(paint, first ? 0 : 150);  // a pintura está vindo
+          if (late || (fr.anchors.halo && !emblems?.naturalWidth)) this.timer = setTimeout(paint, 150);  // a pintura ou o emblema ainda não chegou
         }
         if (!fr || (moving && fr.act)) clearTimeout(this.timer), this.timer = setTimeout(paint, fr ? 110 : 150);
       };
