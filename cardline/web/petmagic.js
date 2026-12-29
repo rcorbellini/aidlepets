@@ -30,9 +30,11 @@ const petMagic = (() => {
     c.save();
     c.translate(Math.round(x * 2) / 2, Math.round(y * 2) / 2); c.scale(flip ? -.5 : .5, .5);
     if (!way) c.drawImage(im, sx, sy, w, tall, dx, dy + under, w, tall);
-    else for (let j = 0; j < tall; j += 2) {
-      const n = Math.min(2, tall - j), v = clamp(-(dy + under + j) / Math.max(1, -dy));
-      c.drawImage(im, sx, sy + j, w, n, dx + Math.round(way(v, t)), dy + under + j, w, n);
+    else for (let j = 0, from = 0, was = null; j <= tall; j += 2) {  // as linhas que andam igual saem num pedaço só
+      const go = j < tall ? Math.round(way(clamp(-(dy + under + j) / Math.max(1, -dy)), t)) : null;
+      if (go === was && j < tall) continue;
+      if (was !== null) { const n = Math.min(j, tall) - from; c.drawImage(im, sx, sy + from, w, n, dx + was, dy + under + from, w, n); }
+      from = j; was = go;
     }
     c.restore();
   }
@@ -245,9 +247,16 @@ const petMagic = (() => {
       pts.push([x0 + (x1 - x0) * q + nx * o, y0 + (y1 - y0) * q + ny * o]);
     }
     pts.push([x1, y1]);
-    const line = (ax, ay, bx, by, w0, col, w1 = w0) => {
+    const line = (ax, ay, bx, by, w0, w1 = w0) => {  // meio pixel por passo; os que ficam na mesma coluna ou na mesma linha viram um retângulo só
       const k = Math.max(1, Math.ceil(Math.max(Math.abs(bx - ax), Math.abs(by - ay)) * 2));
-      for (let j = 0; j <= k; j++) { const w = Math.max(.5, Math.round((w0 + (w1 - w0) * j / k) * 2) / 2); petPx(c, col, Math.round((ax + (bx - ax) * j / k - w / 2) * 2) / 2, Math.round((ay + (by - ay) * j / k - w / 2) * 2) / 2, w, w); }
+      let X, Y, W = 0, H = 0, was = 0;
+      for (let j = 0; j <= k; j++) {
+        const w = Math.max(.5, Math.round((w0 + (w1 - w0) * j / k) * 2) / 2), x = Math.round((ax + (bx - ax) * j / k - w / 2) * 2) / 2, y = Math.round((ay + (by - ay) * j / k - w / 2) * 2) / 2;
+        if (w === was && x === X && W === w) { const top = Math.min(Y, y); H = Math.max(Y + H, y + w) - top; Y = top; }
+        else if (w === was && y === Y && H === w) { const left = Math.min(X, x); W = Math.max(X + W, x + w) - left; X = left; }
+        else { if (was) c.rect(X, Y, W, H); X = x; Y = y; W = H = was = w; }
+      }
+      c.rect(X, Y, W, H);
     };
     const forks = far ? [] : pts.slice(1, -1).filter((_, i) => i % 3 === t % 3).map(([x, y], i) => [[x, y], [x + (petN(i, 451 + t) - .5) * 9, y + 2 + petN(i, 461 + t) * 5]]);
     if (far) for (let i = 1; i < n; i += 2) {  // o galho sai da dobra para fora, com um cotovelo, e morre antes do chão
@@ -257,8 +266,10 @@ const petMagic = (() => {
     }
     const fat = i => (big && far ? 1.45 - .7 * i / n : 1) * (far && !i && y0 > 3 ? .3 : 1);  // no meio da cena ele nasce fino; do alto dela, inteiro
     for (const [w, col] of [[big ? 2.5 : 2, '#b06a10'], [big ? 1.5 : 1, '#ffd23a'], [big ? 1 : .5, '#fffbe6']]) {
-      if (w > .5) for (const [a, b] of forks) line(...a, ...b, Math.max(.5, w - 1), col, .5);
-      for (let i = 1; i < pts.length; i++) line(...pts[i - 1], ...pts[i], w * fat(i - 1), col, w * fat(i));
+      c.fillStyle = col; c.beginPath();
+      if (w > .5) for (const [a, b] of forks) line(...a, ...b, Math.max(.5, w - 1), .5);
+      for (let i = 1; i < pts.length; i++) line(...pts[i - 1], ...pts[i], w * fat(i - 1), w * fat(i));
+      c.fill();
     }
     return pts;
   }
@@ -285,7 +296,7 @@ const petMagic = (() => {
   function hit(c, el, own, x, y, q, tk, crit = false) {  // o acerto: o clarão, o estouro, a roda que abre e o que sobra; as lascas do segundo voam para fora
     const im = sheet('golpes'), second = TRAIL[own] && own !== el ? own : el, i = q < .18 ? 0 : q < .52 ? 1 : q < .82 ? 2 : 3, big = crit ? 1.4 : 1;
     petHalo(c, x, y, 17 * big, GLOW[el] || '#ffffff', .35 * (1 - q), 1);
-    if (im && golpes[el]) petFade(c, i < 3 ? 1 : 1 - (q - .82) / .25, c2 => stamp(c2, im, golpes[el].acerto[crit ? 1 : 0][i], x, y));
+    if (im && golpes[el]) { const a0 = c.globalAlpha; c.globalAlpha = a0 * (i < 3 ? 1 : 1 - (q - .82) / .25); stamp(c, im, golpes[el].acerto[crit ? 1 : 0][i], x, y); c.globalAlpha = a0; }
     if (!TRAIL[second] || calmMotion()) return;
     const [kind, px] = TRAIL[second], tones = toneOf(second), n = crit ? 7 : 4, seed = Math.round(x * 3 + y * 7), d = petOut(q) * 12 * big + 3;
     for (let j = 0; j < n; j++) {
@@ -1097,13 +1108,16 @@ const petMagic = (() => {
   function outline([cx, cy], ring, [lx, ly] = [0, 0]) {  // ring(a): o ponto da cena no fim do alcance, na direção a da regra; [lx, ly], o espaço da briga em volta dele. Devolve o raio de cada direção da tela
     const pts = Array.from({ length: 96 }, (_, i) => { const [x, y] = ring(i / 96 * Math.PI * 2); return [x - cx, y - cy]; });
     const reach = new Array(RAYS).fill(0);
-    for (let i = 0; i < RAYS; i++) {
-      const a = i / RAYS * Math.PI * 2, ux = Math.cos(a), uy = Math.sin(a);
-      for (let j = 0; j < 96; j++) {
-        const [ax, ay] = pts[j], [bx, by] = pts[(j + 1) % 96], dx = bx - ax, dy = by - ay, den = dx * uy - dy * ux;
+    const turn = ([x, y]) => Math.atan2(y, x) / (Math.PI * 2) * RAYS;
+    for (let j = 0, next = turn(pts[0]); j < 96; j++) {  // cada trecho da volta só olha as direções que cobre; onde ela dobra, vale o ponto mais longe
+      const [ax, ay] = pts[j], [bx, by] = pts[(j + 1) % 96], dx = bx - ax, dy = by - ay, from = next;
+      next = turn([bx, by]);
+      const more = next - from - Math.round((next - from) / RAYS) * RAYS;
+      for (let i = Math.ceil(Math.min(from, from + more) - 1e-6); i <= Math.max(from, from + more) + 1e-6; i++) {
+        const a = i / RAYS * Math.PI * 2, ux = Math.cos(a), uy = Math.sin(a), den = dx * uy - dy * ux, n = (i % RAYS + RAYS) % RAYS;
         if (Math.abs(den) < 1e-6) continue;
-        const k = (ay * ux - ax * uy) / den, r = (ax + k * dx) * ux + (ay + k * dy) * uy;
-        if (k >= 0 && k <= 1 && r > reach[i]) reach[i] = r;
+        const k = clamp((ay * ux - ax * uy) / den), r = (ax + k * dx) * ux + (ay + k * dy) * uy;
+        if (r > reach[n]) reach[n] = r;
       }
     }
     const soft = (list, n) => list.map((_, i) => { let sum = 0; for (let j = -n; j <= n; j++) sum += list[(i + j + RAYS) % RAYS]; return sum / (2 * n + 1); });
@@ -1122,25 +1136,25 @@ const petMagic = (() => {
   // acende, e o trecho por onde ele cruza fica branco. `asked`: alguém pediu para ver (o toque na barra); `size` abre e fecha
   function probe(c, [cx, cy], radii, el, { tick = 0, foes = [], asked = false, size = 1, tones = petK(el) } = {}) {
     if (size <= .02) return;
-    const k = tones, a0 = c.globalAlpha, steps = 360, marks = [], at = a => { const r = far(radii, a) * size; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; };
+    const k = tones, a0 = c.globalAlpha, marks = [], steps = Math.max(90, Math.min(480, Math.ceil(radii.reduce((n, r) => n + r, 0) / RAYS * size * 8.6)));  // um ponto a cada .7 de unidade
+    const at = a => { const r = far(radii, a) * size; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; };
     let len = 0, last = at(0);
     for (let i = 1; i <= steps; i++) { const a = i / steps * Math.PI * 2, p = at(a); len += Math.hypot(p[0] - last[0], p[1] - last[1]); marks.push([p[0], p[1], len, a]); last = p; }
     const seen = foes.map(([x, y]) => { const a = Math.atan2(y - cy, x - cx); return [a, Math.hypot(x - cx, y - cy) / Math.max(1, far(radii, a))]; });
     const force = asked ? 1.15 : .5 + .5 * seen.reduce((m, [, q]) => Math.max(m, clamp((1.9 - q) / .6)), 0), near = seen.map(([a, q]) => [a, clamp(1 - Math.abs(q - 1) / .24)]).filter(([, w]) => w > 0);
     const hot = a => near.reduce((m, [b, w]) => { let d = Math.abs(a - b) % (Math.PI * 2); d = Math.min(d, Math.PI * 2 - d); return Math.max(m, w * clamp(1.4 - d / .3)); }, 0);
-    const edge = q => { marks.forEach(([x, y], i) => { const X = cx + (x - cx) * q, Y = cy + (y - cy) * q; if (i) c.lineTo(X, Y); else c.moveTo(X, Y); }); c.closePath(); };
+    const edge = q => { for (let i = 0; i < steps; i += 3) { const X = cx + (marks[i][0] - cx) * q, Y = cy + (marks[i][1] - cy) * q; if (i) c.lineTo(X, Y); else c.moveTo(X, Y); } c.closePath(); };
     if (asked) { c.fillStyle = k[2]; c.beginPath(); edge(1); c.globalAlpha = a0 * .13; c.fill(); }  // o toque pinta o chão inteiro do alcance; sozinha, a sonda é só a beira
     c.fillStyle = k[1];
     for (const [q0, q1, alpha] of [[1, .93, .16], [.93, .84, .08]]) { c.beginPath(); edge(q0); edge(q1); c.globalAlpha = a0 * alpha * force * (asked ? 1.5 : 1); c.fill('evenodd'); }
-    const run = calmMotion() ? 0 : tick * .25;
-    let step = -1;
-    for (const [x, y, d, a] of marks) {
-      const n = Math.floor(d * 2); if (n === step) continue; step = n;
-      if (((d + run) % 9 + 9) % 9 >= 5) continue;
-      const h = Math.max(hot(a), asked ? .3 : 0);
-      c.globalAlpha = a0 * Math.min(1, (.4 + .3 * h) * force); petPx(c, k[0], x, y + .5, 1, .5);
-      c.globalAlpha = a0 * Math.min(1, (.75 + .25 * h) * force); petPx(c, h > .35 ? '#ffffff' : k[3], x, asked ? y - .5 : y, 1, asked ? 1 : .5);
-    }
+    const run = calmMotion() ? 0 : tick * .25, lots = [[], [], []];  // os tracinhos, por quanto o inimigo está perto da linha ali: longe, chegando e em cima dela
+    for (const [x, y, d, a] of marks) if (((d + run) % 9 + 9) % 9 < 5) lots[Math.round(2 * hot(a))].push([Math.round(x * 2) / 2, Math.round(y * 2) / 2]);
+    lots.forEach((lot, g) => {
+      if (!lot.length) return;
+      const draw = (col, alpha, dy, h) => { c.fillStyle = col; c.globalAlpha = a0 * Math.min(1, alpha * force); c.beginPath(); for (const [x, y] of lot) c.rect(x, y + dy, 1, h); c.fill(); };
+      draw(k[0], (asked ? .5 : .4) + .15 * g, .5, .5);
+      draw(g ? '#ffffff' : k[3], (asked ? .85 : .75) + .125 * g, asked ? -.5 : 0, asked ? 1 : .5);
+    });
     c.globalAlpha = a0;
   }
   const oval = (rx, ry) => Array.from({ length: RAYS }, (_, i) => { const a = i / RAYS * Math.PI * 2; return rx * ry / Math.hypot(ry * Math.cos(a), rx * Math.sin(a)); });  // a área redonda de um poder, no mesmo traço

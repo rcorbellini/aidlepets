@@ -24,7 +24,8 @@ As partes: cenas, salas (as salas das expedições, cada uma nas três variantes
 espécie, na cor da pintura), especies (cada uma nos seis elementos), jeitos (a comum, a gigante e a blindada), pecas (os
 golpes que estouram no alvo, em quatro quadros), chefoes (as poses pintadas de cada um: inteiro, furioso, ferido e o que
 sobra), rainha (a Rainha das Doze com cada uma das doze cabeças na frente, nas três fases, no bote e cansada), baus (o baú de
-cada chefão: fechado, abrindo e aberto), coisas, icones (os do menu em pixels e os ladrilhos pintados dos talentos, nas três medidas), mapas, barracas (cada barraca da feira nos níveis de 1 a 10, lado a
+cada chefão: fechado, abrindo e aberto), coisas, icones (os do menu, em pixels), talentos (os ladrilhos pintados dos talentos, das
+habilidades e dos poderes, nas três medidas, e o desenho que sobe em cima de quem usa), mapas, barracas (cada barraca da feira nos níveis de 1 a 10, lado a
 lado) e obra (os quadros da animação de quando a barraca sobe). Os itens pintados, cada um no tamanho grande e no pequeno:
 equipamento (as dezoito formas em cada material), unicos, reliquias, armas, comidas, itens (os berrantes, os baús e o bilhete
 da encomenda), achados (o que sai do baú, os caixotes e os prêmios) e rancho. A cena sai sem os bichinhos, o tempo e a noite: é o cenário parado, do jeito que a página guarda. O PNG se olha com a
@@ -48,7 +49,7 @@ from qa_shots import COOKIE, session  # noqa: E402
 
 from cardline import petunique  # noqa: E402
 
-PARTS = ("cenas", "salas", "monstros", "especies", "jeitos", "pecas", "chefoes", "rainha", "baus", "coisas", "rancho", "comidas", "equipamento", "unicos", "reliquias", "armas", "itens", "achados", "icones", "mapas", "barracas", "obra",
+PARTS = ("cenas", "salas", "monstros", "especies", "jeitos", "pecas", "chefoes", "rainha", "baus", "coisas", "rancho", "comidas", "equipamento", "unicos", "reliquias", "armas", "itens", "achados", "icones", "talentos", "mapas", "barracas", "obra",
          "poderes", "combos", "rastros", "emvolta", "golpes", "habilidades")
 GOLPE_F = 44  # o golpe de cada chefão: 44 quadros a 24 por segundo, do começo da carga em diante
 GOLPE_KEYS = (0, 4, 8, 11, 14, 16, 18, 20, 23, 27, 32, 40)  # os quadros da folha: a carga, a entrega, o acerto e o que fica
@@ -177,6 +178,8 @@ async ([part, W, fundo, uniq]) => {
   if (part === 'icones') {
     for (const [k, rows] of Object.entries(PET_ICONS)) add(`menu ${k}`, () => glyph(rows));
     for (const [k, rows] of Object.entries(PET_SKILL_ICONS)) add(`sinal ${k}`, () => glyph(rows));
+  }
+  if (part === 'talentos') {
     const { icones: I, glifos: G, atlas } = PET_PACKS.magias, load = url => new Promise(r => { const im = new Image(); im.onload = () => r(im); im.src = url; }), [im, gl] = await Promise.all([atlas.icones, atlas.glifos].map(load));
     for (const [i, key] of I.chaves.entries()) add(key, () => {  // o ladrilho pintado do talento, da escolha, da habilidade ou do poder, nas três medidas dele
       const c = mk(114, 48), x = c.getContext('2d'), rows = Math.ceil(I.chaves.length / I.colunas); let y = 0, at = 0;
@@ -250,7 +253,7 @@ async ([part, W, fundo, uniq]) => {
 }
 """
 BIG = {"cenas", "mapas", "salas"}  # as partes de desenho largo: poucas por linha
-PAINTED = {"rancho", "comidas", "equipamento", "unicos", "reliquias", "armas", "itens", "achados", "cenas", "mapas", "barracas", "obra", "monstros", "especies", "jeitos", "pecas", "chefoes", "rainha", "baus"}  # o que vem pintado, no tamanho da pintura (dois pixels em cada unidade da cena)
+PAINTED = {"talentos", "rancho", "comidas", "equipamento", "unicos", "reliquias", "armas", "itens", "achados", "cenas", "mapas", "barracas", "obra", "monstros", "especies", "jeitos", "pecas", "chefoes", "rainha", "baus"}  # o que vem pintado, no tamanho da pintura (dois pixels em cada unidade da cena)
 GROUNDS = {"neutro": (32, 36, 44), "claro": (244, 244, 244), "grama": (124, 179, 66), "escuro": (12, 14, 20), "feira": (205, 182, 138)}
 STALLS = {"barracas", "obra"}  # as barracas da feira: dez colunas (um nível ou um quadro da obra em cada), no chão da feira
 
