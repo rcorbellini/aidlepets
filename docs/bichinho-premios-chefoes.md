@@ -163,7 +163,8 @@ garantia sai na 3ª), a régua de antes e depois, o mapa, o manual e o contrato.
 - **A comida rara acelera o covil do ativo** em três chamados por semana (~3% dos chamados de hoje). O covil já se limita
   pela hora do chefão e pela beira dos graus.
 - **Quem chama ajudado:** com o pó para quem ajuda, as contas fortes ajudando umas às outras rendem mais. O portão dos 3
-  chamados do dia segura.
+  chamados do dia segura. (29/12/2026: não segurou. Com o corte do grau novo, em 20/12, a ajuda passou o pó de quem chama e caiu
+  pela metade; `docs/decisoes.md`.)
 
 ## O que o dono decide
 

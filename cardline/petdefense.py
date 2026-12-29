@@ -2756,7 +2756,7 @@ def collect_boss(con: sqlite3.Connection, row: sqlite3.Row, state: dict, now: fl
                 elif hit["tier"] == 0:  # quem ajudou contra a Rainha das Doze: os fragmentos dela, pela parte do dano
                     frags = max(1, round(petlair.QUEEN_HELP * share))  # quem bateu ganha ao menos um
                     petgear.give(con, row["user_id"], "frag:rainha", frags)
-                    dust = petlair.help_po(petlair.tier_at(petlair.QUEEN_LEVEL), share)  # o pó de quem ajudou, no grau do nível dela
+                    dust = petlair.help_po(petlair.tier_at(petlair.QUEEN_LEVEL), share, petlair.QUEEN_HELP_PO)  # o pó de quem ajudou, no grau do nível dela
                     petgear.give(con, row["user_id"], "po", dust, "rainha:ajuda")
                     got = [f"{frags} fragmentos dela", f"{dust} de pó de forja"]
                     rng = random.Random(zlib.crc32(f"rainha-ajuda:{row['user_id']}:{hit['slot']}".encode()))
