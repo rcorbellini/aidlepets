@@ -14,8 +14,9 @@ Os pontos:
 - o covil, a tabela do grau (`petlair.prize`, com a parte do grau novo) e o pó de quem ajuda (`petlair.help_po`);
 - a Rainha da Reunião, para cada parte do dano (`petreunion._queen_pay`, com a conta no recorde de três níveis de defesa);
 - a Noite da Arena (`petnoite.prize`), o Torneio dos Trios (`pettrios.prize`) e a liga (`petleague.prize`);
-- o que a defesa daria nas horas da Noite e da Hora dos Chefes, o piso das moedas delas (`petnoite.defense_coins`), para uma
-  conta com a semana de `DEFENSE_WEEK` no fluxo: a Noite conta o desmanche dos itens da defesa, a Hora só a moeda dos níveis;
+- o que a defesa daria nas horas da Noite (que soma `petnoite.DEFENSE_K` disso) e da Hora dos Chefes (que tem o piso de
+  `petnoite.FLOOR` vezes), com `petnoite.defense_coins`, para uma conta com a semana de `DEFENSE_WEEK` no fluxo: a Noite conta o
+  desmanche dos itens da defesa, a Hora só a moeda dos níveis;
 - o chefão de evento, para quem bateu, pelo recorde da conta no lugar e pela parte do dano (`petdefense.event_prize`).
 """
 
@@ -127,11 +128,11 @@ def reunion_queen() -> dict:
     return out
 
 
-def night_floor() -> dict:
-    """O que a defesa daria à conta nas horas da Noite e da Hora dos Chefes: o que o piso das moedas multiplica."""
+def stopped_defense() -> dict:
+    """O que a defesa daria à conta nas horas da Noite e da Hora dos Chefes."""
     from cardline import petnoite
 
-    con, user, _pid = _account("piso")
+    con, user, _pid = _account("parada")
     day = datetime.fromtimestamp(NOW, timezone(timedelta(hours=petnoite.TZ))).date() - timedelta(days=2)
     with con:
         for src, n in DEFENSE_WEEK.items():
@@ -155,6 +156,7 @@ def night_and_league() -> dict:
             for defense in (0.0, 5_000.0):
                 out[f"Noite · grau {grade} · {round(share * 100)}% · defesa {int(defense)}"] = norm(petnoite.prize(share, grade, defense))
             out[f"Torneio dos Trios · grau {grade} · {round(share * 100)}%"] = norm(pettrios.prize(share, grade))
+        out[f"Hora dos Chefes · grau {grade} · 0% · 5000 dos níveis da defesa"] = norm(petnoite.prize(0.0, grade, floor=5_000.0))
     for n in (0, 3, petleague.CAP):
         for arena in (0, 5):
             out[f"liga · {n} pontos · {arena} da Arena"] = norm(petleague.prize(n, arena))
@@ -174,7 +176,7 @@ def event_boss() -> dict:
 
 def prizes() -> dict:
     try:
-        return {**lair_caller(), **lair_tables(), **reunion_queen(), **night_and_league(), **night_floor(), **event_boss()}
+        return {**lair_caller(), **lair_tables(), **reunion_queen(), **night_and_league(), **stopped_defense(), **event_boss()}
     finally:
         while FOLDERS:
             shutil.rmtree(FOLDERS.pop(), ignore_errors=True)

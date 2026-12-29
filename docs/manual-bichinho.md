@@ -1052,11 +1052,12 @@ Todo sábado, das 20h às 22h (horário de Brasília), é a Noite da Arena: a me
 Arena contínua, fora da hora do chefão de evento, com um prêmio no fim. Quem lutar pelo menos 10 dos
 40 ciclos leva o baú da Noite, na Arena: 1000 moedas mais até
 2000 pela parte (os seus pontos sobre os do 1º da Noite), o pó de meio chamado do covil no grau do seu
-recorde mais o da parte, e uma pedra de proteção. As moedas nunca ficam abaixo de 1,25 vez o que a defesa
-da conta daria nas duas horas (a média dos 7 dias antes, com as moedas dos níveis e as do desmanche dos itens
-da defesa): mesmo o último do placar sai ganhando de quem ficou defendendo. Um item é sorteado entre quem levou o baú, com o
-peso dos ciclos lutados: ficar a Noite inteira dá mais chance, seja qual for a força. Ele não é de lugar nenhum, então sai de
-um conjunto sorteado entre os 13 que existem. Ele é lendário quando a Noite soma pelo menos 5.000 pontos (todas as contas
+recorde mais o da parte, e uma pedra de proteção. A defesa para enquanto o ativo está na Arena, então o baú soma
+50% das moedas que ela daria nos ciclos em que ele lutou (a média dos 7 dias antes, com
+as dos níveis e as do desmanche dos itens da defesa). Com um morador na Arena, o ativo segue defendendo, e essa parte não vem.
+Um item é sorteado entre quem levou o baú, com o peso dos ciclos lutados: ficar a Noite inteira dá mais chance, seja qual for
+a força. Ele não é de lugar nenhum, então sai de um conjunto sorteado entre os 13 que existem. Ele é
+lendário quando a Noite soma pelo menos 5.000 pontos (todas as contas
 juntas: uma Noite cheia passa, duas ou três contas sozinhas não); abaixo disso, sai com as chances de sempre. Dois dias
 antes, o ponto da Arena no mapa ganha o selo da Noite com quanto falta, e o bloco da Noite, na Arena, diz quando começa; uma
 hora antes, o aviso chega no sino.

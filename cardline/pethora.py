@@ -372,7 +372,7 @@ def settle(con: sqlite3.Connection, row: sqlite3.Row, state: dict, now: float) -
         down = fallen(con, h, now)
         full = len(down) == len(places())
         best = con.execute("SELECT MAX(best) FROM pet_defense WHERE user_id = ?", (uid,)).fetchone()[0] or 1
-        p = petnoite.prize(mine["share"], petlair.tier_at(best), petnoite.defense_coins(con, uid, h, scrap=False))
+        p = petnoite.prize(mine["share"], petlair.tier_at(best), floor=petnoite.defense_coins(con, uid, h, scrap=False))
         state["coins"] += p["coins"]
         petgear.flow(con, uid, "moedas", p["coins"], SRC)
         petgear.give(con, uid, "po", p["po"], SRC)

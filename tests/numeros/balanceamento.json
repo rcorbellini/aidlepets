@@ -4907,6 +4907,7 @@
  "petmoments.WARM_GRACE": 7,
  "petnoite.BACK": 691200.0,
  "petnoite.DAY": 5,
+ "petnoite.DEFENSE_K": 0.5,
  "petnoite.FLOOR": 1.25,
  "petnoite.FLOOR_DAYS": 7,
  "petnoite.HOUR": 20,

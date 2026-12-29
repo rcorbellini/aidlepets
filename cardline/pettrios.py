@@ -20,7 +20,7 @@ entra na tabela.
 **Os robôs** são iguais para todos: o nível e o Poder do meio dos três melhores bichinhos de cada conta que jogou na semana,
 fixados quando a inscrição abre (`robots`).
 
-**O prêmio** é o baú da Noite da Arena pela parte dos pontos do 1º (`petnoite.prize`, sem o piso da defesa); até quem perde
+**O prêmio** é o baú da Noite da Arena pela parte dos pontos do 1º (`petnoite.prize`, sem a metade da defesa); até quem perde
 tudo leva. O campeão ganha o título, contado no cartão da Arena. Perder não tira nada: nem alegria, nem saúde, nem desafio do
 dia, nem deixa Marca. Cada duelo entra em `pet_battles` como rodada da Arena, sem ser ciclo (`round` sem `cycle`): fora da liga
 e do placar do dia.
@@ -583,7 +583,7 @@ def champion(con: sqlite3.Connection, start: float) -> int | None:
 # --- o prêmio -----------------------------------------------------------------------------------------------------------------
 
 def prize(share: float, grade: int) -> dict:
-    """O baú da Noite da Arena pela parte dos pontos do 1º, sem o piso da defesa (aqui ninguém deixa de defender)."""
+    """O baú da Noite da Arena pela parte dos pontos do 1º, sem a metade da defesa (aqui ninguém deixa de defender)."""
     from . import petnoite
     return petnoite.prize(share, grade)
 

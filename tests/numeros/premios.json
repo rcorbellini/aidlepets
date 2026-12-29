@@ -1,5 +1,20 @@
 {
  "Hora dos Chefes · a defesa de 3 h da conta": 1500,
+ "Hora dos Chefes · grau 1 · 0% · 5000 dos níveis da defesa": {
+  "coins": 6250,
+  "pedra": 1,
+  "po": 60
+ },
+ "Hora dos Chefes · grau 141 · 0% · 5000 dos níveis da defesa": {
+  "coins": 6250,
+  "pedra": 1,
+  "po": 166
+ },
+ "Hora dos Chefes · grau 60 · 0% · 5000 dos níveis da defesa": {
+  "coins": 6250,
+  "pedra": 1,
+  "po": 110
+ },
  "Noite · a defesa de 2 h da conta": 7000,
  "Noite · grau 1 · 0% · defesa 0": {
   "coins": 1000,
@@ -7,7 +22,7 @@
   "po": 60
  },
  "Noite · grau 1 · 0% · defesa 5000": {
-  "coins": 6250,
+  "coins": 3500,
   "pedra": 1,
   "po": 60
  },
@@ -17,7 +32,7 @@
   "po": 120
  },
  "Noite · grau 1 · 100% · defesa 5000": {
-  "coins": 6250,
+  "coins": 5500,
   "pedra": 1,
   "po": 120
  },
@@ -27,7 +42,7 @@
   "po": 84
  },
  "Noite · grau 1 · 40% · defesa 5000": {
-  "coins": 6250,
+  "coins": 4300,
   "pedra": 1,
   "po": 84
  },
@@ -37,7 +52,7 @@
   "po": 166
  },
  "Noite · grau 141 · 0% · defesa 5000": {
-  "coins": 6250,
+  "coins": 3500,
   "pedra": 1,
   "po": 166
  },
@@ -47,7 +62,7 @@
   "po": 496
  },
  "Noite · grau 141 · 100% · defesa 5000": {
-  "coins": 6250,
+  "coins": 5500,
   "pedra": 1,
   "po": 496
  },
@@ -57,7 +72,7 @@
   "po": 298
  },
  "Noite · grau 141 · 40% · defesa 5000": {
-  "coins": 6250,
+  "coins": 4300,
   "pedra": 1,
   "po": 298
  },
@@ -67,7 +82,7 @@
   "po": 110
  },
  "Noite · grau 60 · 0% · defesa 5000": {
-  "coins": 6250,
+  "coins": 3500,
   "pedra": 1,
   "po": 110
  },
@@ -77,7 +92,7 @@
   "po": 328
  },
  "Noite · grau 60 · 100% · defesa 5000": {
-  "coins": 6250,
+  "coins": 5500,
   "pedra": 1,
   "po": 328
  },
@@ -87,7 +102,7 @@
   "po": 197
  },
  "Noite · grau 60 · 40% · defesa 5000": {
-  "coins": 6250,
+  "coins": 4300,
   "pedra": 1,
   "po": 197
  },

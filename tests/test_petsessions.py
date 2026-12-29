@@ -521,10 +521,11 @@ def test_the_arena_night_lineup_goes_at_the_hour_stays_and_comes_back(settings, 
     assert a in {r["id"] for r, _, _ in pet.arena_people(con, end + 90)}
 
 
-def test_the_arena_night_lineup_by_token_and_the_floor_and_the_legendary_minimum(settings, monkeypatch):
-    """Pelo token do escopo bichinho: escalar e ver a escala. O baú tem o piso da defesa de duas horas da conta, com a moeda dos
-    níveis e a do desmanche dos itens dela (até o último do placar ganha de quem ficou defendendo). Numa Noite abaixo do mínimo
-    de pontos, o item sorteado sai com as chances normais (o lendário é só da Noite cheia)."""
+def test_the_arena_night_lineup_by_token_and_the_stopped_defense_and_the_legendary_minimum(settings, monkeypatch):
+    """Pelo token do escopo bichinho: escalar e ver a escala. O baú soma à parte do placar metade do que a defesa daria nos
+    ciclos em que o ativo lutou, com a moeda dos níveis e a do desmanche dos itens dela: chegar no fim só para levar o baú não
+    paga a Noite inteira, e com um morador na Arena o ativo segue defendendo. Numa Noite abaixo do mínimo de pontos, o item
+    sorteado sai com as chances normais (o lendário é só da Noite cheia)."""
     from cardline import petnoite
     monkeypatch.setattr(petnoite, "PRESENCE", 2)
     monkeypatch.setattr(petnoite, "LEGEND_MIN", 10 ** 9)
@@ -564,8 +565,16 @@ def test_the_arena_night_lineup_by_token_and_the_floor_and_the_legendary_minimum
         pet.view(con, u.id, u, now=later)
     chests = {u.id: next(json.loads(r["data"]) for r in con.execute("SELECT data FROM pet_chests WHERE user_id = ? AND kind = 'liga'", (u.id,))
                          if "night" in json.loads(r["data"])) for u, _ in people}
-    assert chests[bia.id]["coins"] == pytest.approx(petnoite.FLOOR * 840_000 / 7 / 12, abs=1)
-    assert chests[bia.id]["coins"] > petnoite.prize(1.0, 1)["coins"]  # mais que o teto de quem venceu sem piso
+    table, whole = petnoite.standing(con, night), petnoite.cycles(night)
+    for u, defense in ((ana, 0), (bia, 840_000 / 7 / 12)):
+        mine = table[u.id]
+        assert 2 <= mine["ativo"] == mine["ciclos"] < whole / 4
+        part = petreunion.COINS[0] + int(petreunion.COINS[1] * mine["share"])
+        assert chests[u.id]["coins"] == pytest.approx(part + petnoite.DEFENSE_K * defense * mine["ciclos"] / whole, abs=1)
+    late = petnoite.chest(con, bia.id, table[bia.id], night)["coins"]
+    full = petnoite.chest(con, bia.id, table[bia.id] | {"ativo": whole}, night)["coins"]
+    lodger = petnoite.chest(con, bia.id, table[bia.id] | {"ativo": 0}, night)["coins"]
+    assert lodger < late < full == pytest.approx(lodger + 5_000, abs=1)
     drawn = [uid for uid, ch in chests.items() if ch["night"].get("drawn")]
     assert len(drawn) == 1 and not chests[drawn[0]]["night"]["legend"]
     src = con.execute("SELECT source FROM pet_gear WHERE id = ?", (chests[drawn[0]]["gear"][0],)).fetchone()["source"]
