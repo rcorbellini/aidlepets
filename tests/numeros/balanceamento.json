@@ -1577,6 +1577,8 @@
  },
  "petarms.FLOOR": 0.25,
  "petarms.GROW": 0.7,
+ "petarms.HIT": 2.5,
+ "petarms.HIT_ARENA": 0.6,
  "petarms.NOTCHES": {
   "fundo": {
    "cd": 1.15,
@@ -1586,11 +1588,11 @@
    "text": "12% mais força, e recarrega 15% mais devagar."
   },
   "leve": {
-   "cd": 1.0,
-   "cost": 0.7,
+   "cd": 0.92,
+   "cost": 1.0,
    "label": "Leve",
    "power": 0.92,
-   "text": "Gasta 30% menos garra, com 8% menos força."
+   "text": "Recarrega 8% mais depressa, com 8% menos força."
   },
   "ligeiro": {
    "cd": 0.85,

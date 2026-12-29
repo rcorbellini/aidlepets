@@ -1,7 +1,7 @@
 """As armas (24/12/2026, o pedido do dono): o oitavo lugar do bichinho, só lendárias, cada uma com a habilidade de um chefão.
 
 O dono: "a habilidade traz uma mecânica nova" e "não pode haver um item onde ele é soberano como um todo". A arma não
-soma força nem Poder (como a relíquia): ela traz uma habilidade que sai sozinha, custa `COST` do poder em garra e tem a recarga
+soma força nem Poder (como a relíquia): ela traz uma habilidade que sai sozinha, não gasta garra e tem a recarga
 dela. Ela conta como uma peça do conjunto.
 
 **O sorteio** (`roll`): o modelo (do chefão de onde caiu), um tempo bom, de um a quatro tempos ruins, o entalhe, a qualidade e o
@@ -24,7 +24,9 @@ import random
 KIND = "arma"
 QUALITY = {0: .8, 25: .9, 50: 1.0, 75: 1.1, 100: 1.2}  # a mesma variação dos atributos do lendário (`petgear.QUALITY`)
 RUNGS = {25: 1, 50: 2, 75: 3, 100: 4}  # quantas armas o degrau seguinte da qualidade pede
-COST = .5  # a garra da habilidade, em vezes o preço do poder
+COST = 0.0  # a garra da habilidade, em vezes o preço do poder: zero, só a recarga a segura (29/12/2026)
+HIT = 2.5  # o dano das que ferem: tantas vezes `v` do maior entre o dano por segundo da ficha e um poder dele
+HIT_ARENA = .6  # o mesmo na Arena, onde o multiplicador dos chefões passava das metas (`scripts/bichinho_armas.py duelo`)
 FIRST = 3.0  # os segundos até a primeira vez em cada vida
 BITE_CUT = .5  # a mordida do Garfo no chefão: a parte da cura dele que não entra
 GROW = .7  # o refino, a qualidade e o entalhe juntos, elevados a isto: do +0 ao +50 com a qualidade no 100, a habilidade vai a quase três vezes
@@ -45,7 +47,7 @@ FLOOR, CEIL = .25, 2.0  # os ruins e o bom somam; a soma nunca apaga nem dobra a
 NOTCHES = {
     "ligeiro": {"label": "Ligeiro", "text": "Recarrega 15% mais depressa, com 12% menos força.", "cd": .85, "power": .88, "cost": 1.0},
     "fundo": {"label": "Fundo", "text": "12% mais força, e recarrega 15% mais devagar.", "cd": 1.15, "power": 1.12, "cost": 1.0},
-    "leve": {"label": "Leve", "text": "Gasta 30% menos garra, com 8% menos força.", "cd": 1.0, "power": .92, "cost": .7},
+    "leve": {"label": "Leve", "text": "Recarrega 8% mais depressa, com 8% menos força.", "cd": .92, "power": .92, "cost": 1.0},
 }
 
 # --- as doze -----------------------------------------------------------------------------------------------------------------
