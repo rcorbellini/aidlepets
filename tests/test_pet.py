@@ -9188,11 +9188,14 @@ def test_the_skill_log_carries_what_the_drawing_needs(skills_on, monkeypatch):
         assert rows, key
         closed = [s for s in rows if len(s) > 4]
         assert closed and all(s[0] < s[4] <= s[0] + me["skill"]["dur"] + 1e-6 for s in closed), key  # a ficha (os graus mexem na duração)
-    js = (__import__("pathlib").Path(__file__).resolve().parents[1] / "cardline" / "web" / "app.js").read_text()
+    web = __import__("pathlib").Path(__file__).resolve().parents[1] / "cardline" / "web"
+    words = (web / "app.js").read_text().split("PET_ABILITY = {", 1)[1].split("\n};", 1)[0]
+    drawing = (web / "petmagic.js").read_text().split("const skills = {", 1)[1].split("\n  };", 1)[0]
+    pack = json.loads((web.parents[1] / "docs" / "cenas" / "magias" / "receita.json").read_text())
     for key in petskills.SKILLS:
-        for table in ("PET_ABILITY = {", "PET_ABILITY_ICONS = {", "PET_ABILITY_FX = {"):
-            body = js.split(table, 1)[1].split("\n};", 1)[0]
-            assert f"\n  {key}" in body or f" {key}: " in body or f"  {key}(" in body, (table, key)
+        assert f"  {key}: {{" in words, key
+        assert f"\n    {key}: {{" in drawing or f"\n    {key}: (" in drawing, key
+        assert key in pack["icones"]["chaves"] and key in pack["glifos"]["chaves"], key
 
 
 def test_the_branch_points_count_grades_attribute_nodes_and_stones(skills_on):

@@ -105,9 +105,12 @@ quem treinou pouca enche mais a cada golpe. Quem já solta um poder por golpe tr
 mostra de quantos em quantos segundos o poder sai. Na luta, a barra lilás abaixo da vida mostra a garra do bichinho. Ela
 enche conforme ele ganha carga e baixa quando solta o poder ou participa de um combo.
 
-Embaixo da cena da luta fica a **barra de habilidades** do seu bichinho: o poder do elemento, a habilidade dos talentos e um
-encaixe para a habilidade de item, que ainda não existe. Com o aro âmbar, está pronta; escura, com os segundos, está recarregando; cinza, com
+Embaixo da cena da luta fica a **barra de habilidades** do seu bichinho: o poder do elemento, a habilidade dos talentos e a
+da arma equipada. Com o aro âmbar, está pronta; escura, com os segundos, está recarregando; cinza, com
 o lilás subindo, falta garra. Ela só mostra: quem decide a hora é ele. Toque num encaixe para ver o que ele faz.
+
+A linha tracejada no chão, em volta do seu bichinho, é o **alcance** dele, com os talentos e os itens já contados. Ela acende quando um
+inimigo chega perto. Com um encaixe da barra aberto, mostra o alcance daquela habilidade e, no inimigo mais perto, a área do estouro.
 
 A comida rara de cada elemento: {_and([f"{rare[e]} ({EL[e]})" for e in pet.WHEEL])}."""
 
@@ -329,6 +332,9 @@ força que o elemento puxa rende {_pct(pet.PULL - 1)} a mais, e a que ele segura
 Com {_n(pet.AFF_SECOND_MIN)} de afinidade em outro elemento, ele ganha o **segundo elemento**, que soma no golpe e na
 roda (a força que ele puxa rende {_pct(pet.PULL2 - 1)} a mais no treino). Outro elemento só toma o lugar quando passa o
 atual em {_pct(pet.AFF_SWAP - 1)}. Uma comida rara de outro elemento pode bastar: escolha o segundo com cuidado.
+
+O primeiro elemento dá a forma do poder, e o segundo muda do que ele é feito: a Labareda de fogo com pedra sobe em lava, e a de fogo com água
+ferve. É só o desenho.
 
 ### O Elixir do avesso
 O boticário no nível {petshop.ELIXIR_LEVEL} vende o Elixir ({_n(petshop.ELIXIR_PRICE)} moedas, um por semana por conta):

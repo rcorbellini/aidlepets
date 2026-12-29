@@ -2,6 +2,7 @@
 import re
 from collections import Counter
 import json
+import time
 from datetime import datetime
 from pathlib import Path
 
@@ -75,10 +76,9 @@ def test_the_christmas_aura_is_free_once_and_only_in_the_week(world):
 
 def test_the_christmas_gift_works_with_the_pet_token(world, monkeypatch):
     settings, con = world
-    now = ts("2026-12-24T09:00")
     u = auth.upsert_user(con, "ana@teste.dev", "Ana")
-    pet.hatch(con, u.id, None, "Musgo", now=now)
-    monkeypatch.setattr(petnatal, "at", lambda t: petnatal.week(2026))  # a rota usa o relógio de verdade
+    pet.hatch(con, u.id, None, "Musgo", now=time.time())  # a rota usa o relógio de verdade: nascido no Natal, dias depois ele já se foi
+    monkeypatch.setattr(petnatal, "at", lambda t: petnatal.week(2026))
     with TestClient(create_app(settings)) as client:
         client.cookies.set(auth.COOKIE, auth.new_session(con, u.id))
         made = client.post("/api/tokens", json={"name": "bot", "scope": "bichinho"})
@@ -127,8 +127,8 @@ def test_the_arm_is_only_of_the_first_christmas(world):
 def test_the_arm_gift_works_with_the_pet_token(world, monkeypatch):
     settings, con = world
     u = auth.upsert_user(con, "ana@teste.dev", "Ana")
-    pet.hatch(con, u.id, None, "Musgo", now=ts("2026-12-24T09:00"))
-    monkeypatch.setattr(petnatal, "arm_window", lambda: (0.0, 1e11))  # a rota usa o relógio de verdade
+    pet.hatch(con, u.id, None, "Musgo", now=time.time())  # a rota usa o relógio de verdade: nascido no Natal, dias depois ele já se foi
+    monkeypatch.setattr(petnatal, "arm_window", lambda: (0.0, 1e11))
     with TestClient(create_app(settings)) as client:
         client.cookies.set(auth.COOKIE, auth.new_session(con, u.id))
         token = client.post("/api/tokens", json={"name": "bot", "scope": "bichinho"}).json()["token"]

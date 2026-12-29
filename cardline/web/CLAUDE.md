@@ -45,6 +45,8 @@ Os testes não rodam o JavaScript da página.
 - **Os itens pintados** (`docs/itens-producao.md`): `petitems.js` devolve o desenho de cada item, já com a pedra na cor do elemento, como imagem
   (`petItems.img`, para as listas) ou como tela pequena (`petItems.sprite`, para a cena). `petranch.js` cuida do que se mexe no rancho, da máquina de
   cápsulas, da casca de cada ovo e das duas aberturas. Item na tela só em 24, 32, 48, 64 ou o dobro: nunca numa medida do meio.
+- **As magias pintadas** (`docs/magias-producao.md`): `petmagic.js` desenha o poder, o combo, o golpe, a habilidade, a arma em uso, a marca, a sonda e o
+  ícone (`petMagic.icon`, só em 48, 38 ou 24). As lutas só dizem onde está cada um. O segundo elemento vai em `own`, em toda chamada.
 - O `petpacks.js` e o `petmodels.js` são gerados (`scripts/pacotes_pintados.py`): não edite à mão. Script novo da página entra no
   `index.html` antes do `app.js` e em `ASSETS`, no `server.py`.
 

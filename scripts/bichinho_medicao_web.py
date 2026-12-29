@@ -28,7 +28,7 @@ def main():
           const cast = Array.from({length: 12}, (_, i) => ({rig: {model: models[i * 5 % models.length], stage: i % 2 ? 'adulto' : 'veterano',
             rarity: rarities[i % 4], element2: ['sombra','mare','raio'][i % 3], tone: [i * 3 - 16, 0, 0], iris: '#2f86cc'}}));
           const elapsed = [], costs = [], start = performance.now();
-          while (!cast.every((s,i) => petRig.draw(ctx,s,'attack',330,i*30,30,false))) {
+          while (!petMagic.warm({els:['raio']}) || !cast.every((s,i) => petRig.draw(ctx,s,'attack',330,i*30,30,false))) {
             if (performance.now()-start > 15000) throw Error('As pinturas demoraram mais de 15 segundos para abrir.');
             await new Promise(r=>setTimeout(r,10));
           }

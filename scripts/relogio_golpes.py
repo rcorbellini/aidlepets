@@ -6,7 +6,7 @@ pedaço dela por vez, sem trocar de arquivo no meio do golpe. Junto sai o `relog
     uv run python scripts/qa_server.py /tmp/qa --port 8791
     uv run -q --with playwright python scripts/relogio_golpes.py /tmp/qa --port 8791
 
-Mudou o golpe na página (`PET_BOSS_MOVES`, `PET_BOSS_MELEE`, `PET_SHOT_FX`, `PET_POWER_FX`)? Rode de novo.
+Mudou o golpe na página (`PET_BOSS_MOVES`, `PET_BOSS_MELEE`) ou uma magia (`petMagic`, docs/cenas/magias)? Rode de novo.
 """
 
 from __future__ import annotations
@@ -104,6 +104,7 @@ SPANS = {"golpe": (-.1, .4), "arrancada": (0, .6), "onda": (0, .6), "pisao": (0,
 CHAINS = ("lingua", "ferrao", "raiz", "gelo")
 ON_PET, ON_BOSS = (40, 61, 6), (45, 75, 8)  # o recorte de cada golpe em volta do pé, em pixels do desenho: para os lados, para cima e para baixo
 AROUND = 8  # as direções de um tiro
+DIM = 76  # a luz das magias pintadas que o relógio não leva
 HOPS = 4  # os quadros do pulinho da cria, para cada lado
 
 
@@ -121,9 +122,12 @@ class Book:
         self.page, self.sheets = page, {}
         self.x, self.y = page.evaluate(SETUP, SIZE)
 
-    def add(self, name: str, draw: str, frames: list[tuple[float, int]], zoom: int, around: tuple = (90, 130, 50), colors: int = 32, fine: int = 1) -> None:
-        """`fine`: em quantas vezes a página pinta. O que vem pintado é mais fino que o desenho: sai no dobro e a redução alisa."""
+    def add(self, name: str, draw: str, frames: list[tuple[float, int]], zoom: int, around: tuple = (90, 130, 50), colors: int = 32, fine: int = 1, dim: int = 0) -> None:
+        """`fine`: em quantas vezes a página pinta. O que vem pintado é mais fino que o desenho: sai no dobro e a redução alisa.
+        `dim`: a luz mais fraca que isso (de 0 a 255) fica de fora: em 32 cores ela vira anéis e só aumenta a folha."""
         cells = [image(self.page.evaluate(f"([q, tk, i, around, fine]) => watchPaint(({draw})(i), q, tk, around, fine)", [q, tk, i, around, fine])) for i, (q, tk) in enumerate(frames)]
+        for cell in cells if dim else ():
+            cell.putalpha(cell.getchannel("A").point(lambda v: v if v > dim else 0))
         boxes = [b for b in (c.getbbox() for c in cells) if b]
         if not boxes:
             raise SystemExit(f"A página não desenhou {name}.")
@@ -161,12 +165,15 @@ def bake(page: Page) -> tuple[dict, dict, dict]:
     book.add("cria", f"i => watchFx.CRIA(i % {HOPS}, i >= {HOPS})", [(0, 0)] * (2 * HOPS), ZOOM, colors=48, fine=2 * ZOOM)
     book.add("cria-estouro", "() => watchFx.POP", steps(0, .6), ZOOM)
     book.add("cria-mordida", "() => watchFx.BITE", steps(0, .4), PET_ZOOM, ON_PET, fine=2 * PET_ZOOM)
+    # as magias são pintadas (`petMagic`): espera as folhas chegarem e pinta no dobro, como a cria
+    page.evaluate("""async () => { const o = PET_COMBO_ORDER, all = { els: o, s: [.5, 1], pairs: o.flatMap((a, i) => o.slice(i + 1).map(b => [a, b])), big: [.75] };
+      while (!petMagic.warm(all)) await new Promise(r => setTimeout(r, 50)); }""")
     for el in (*pet.ELEMENTS, *(["neutro"] if "neutro" not in pet.ELEMENTS else [])):
-        book.add(f"tiro-{el}", f"i => watchFx.SHOT('{el}', i >= {AROUND}, {turn})", [(0, 0)] * (2 * AROUND), ZOOM)
-        book.add(f"acerto-{el}", f"i => watchFx.BURST('{el}', i > 1)", [(.02, 0), (.12, 1), (.02, 0), (.12, 1)], ZOOM)
-        book.add(f"poder-{el}", f"() => watchFx.POWER('{el}')", steps(0, 1.1), ZOOM, ON_BOSS)
+        book.add(f"tiro-{el}", f"i => watchFx.SHOT('{el}', i >= {AROUND}, {turn})", [(0, 0)] * (2 * AROUND), ZOOM, fine=2 * ZOOM, dim=DIM)
+        book.add(f"acerto-{el}", f"i => watchFx.BURST('{el}', i > 1)", [(.02, 0), (.12, 1), (.02, 0), (.12, 1)], ZOOM, fine=2 * ZOOM, dim=DIM)
+        book.add(f"poder-{el}", f"() => watchFx.POWER('{el}')", steps(0, 1.1), ZOOM, ON_BOSS, fine=2 * ZOOM, dim=DIM)
     for a, b in itertools.combinations(page.evaluate("PET_COMBO_ORDER"), 2):
-        book.add(f"combo-{a}-{b}", f"() => watchFx.POWER('{a}', '{b}')", steps(0, 1.1), ZOOM, ON_BOSS)
+        book.add(f"combo-{a}-{b}", f"() => watchFx.POWER('{a}', '{b}')", steps(0, 1.1), ZOOM, ON_BOSS, fine=2 * ZOOM, dim=DIM)
     mouths = page.evaluate("""([keys, less]) => Object.fromEntries([...keys.map(k => [k, petChiefs.muzzle(k, { dir: 1 })]),
       ...PET_QUEEN_FORMS.map(k => [`rainha-${k}`, petQueenCv({ front: k, back: petQueenHeads({ phase: 1 }, k)[1], phase: 1 }, { dir: 1, atk: 2, rest: true }).at(['mamute', 'golem', 'ent'].includes(k) ? 'garra' : 'boca').map(v => v * less)])]
       .map(([k, p]) => [k, p.slice(0, 2).map(Math.round)]))""", [list(moves), QUEEN_ZOOM / ZOOM])

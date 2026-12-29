@@ -3314,7 +3314,7 @@ def view(con: sqlite3.Connection, user: auth.User, now: float, reprise: str | No
     if found is None:
         return {"defense": None, "records": records(con, user.id, now)}
     row, state = found
-    from . import petcall
+    from . import petcall, petfighter  # o petfighter importa este módulo
     with con, petmetrics.source("defesa"):  # o que a defesa rendeu entra no fluxo como dela (o gatilho anota na gravação)
         if pet._plaza_changed(con, row):
             return view(con, user, now, reprise)
@@ -3426,8 +3426,9 @@ def view(con: sqlite3.Connection, user: auth.User, now: float, reprise: str | No
                   else siege_post(i)[0] if ev or rv else post_at(d["place"], f.get("post", i)),
                   "row": siege_post(i)[1] if (ev or rv) and d["place"] not in SURVIVAL else 0,
                   "bro": f.get("bro"),
-                  "mine": f["owner"], "awake": f["awake"], "element": f["element"], "dmg": round(f["dmg"], 1), "rate": f["rate"],
+                  "mine": f["owner"], "awake": f["awake"], "element": f["element"], "element2": f.get("element2"), "dmg": round(f["dmg"], 1), "rate": f["rate"],
                   "reach": f["reach"], "slow": f["slow"], "power": f["power"], "power_label": petpower.power(f["element"])["label"],
+                  "areas": petfighter.areas(f, "chefoes" if "speed" in f else "defesa"),
                   "mood": f.get("mood"), "trophy": f["user"] in holders}
                  for i, f in enumerate(fighters)],
         "replay": replay, "path": PATH, "boss": rupture_boss or boss_view(con, now, user.id, place=d["place"]),

@@ -1,6 +1,5 @@
 """A barra de habilidades da cena (`petSkillBar`, 23/12/2026): o estado de cada encaixe sai só da reprise."""
 import json
-import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -18,18 +17,18 @@ def _piece(js: str, start: str, end: str) -> str:
 
 
 def test_every_power_and_ability_has_its_own_drawing():
-    js = APP.read_text(encoding="utf-8")
-    for name, keys in (("PET_POWER_ICONS", petpower.POWERS), ("PET_ABILITY_ICONS", petskills.SKILLS)):
-        block = _piece(js, f"const {name} = {{", "\n};")
-        drawn = {k: re.findall(r"'([.#]+)'", rows) for k, rows in re.findall(r"^\s+(\w+): \[(.*?)\]", block, re.M)}
-        assert set(keys) <= set(drawn)
-        assert all(len(rows) == 9 and {len(r) for r in rows} == {9} for rows in drawn.values()), name
+    """Na barra e nas listas, o ladrilho pintado; em cima da cabeça de quem usa, o desenho solto. Um por habilidade, sem repetir."""
+    pack = json.loads((APP.parent / "petpacks.js").read_text(encoding="utf-8").split(" = ", 1)[1].rstrip(";\n"))["magias"]
+    need = {f"poder-{el}" for el in petpower.POWERS} | set(petskills.SKILLS)
+    for kind in ("icones", "glifos"):
+        assert need <= set(pack[kind]["chaves"]), kind
+        assert len(set(pack[kind]["chaves"])) == len(pack[kind]["chaves"]), kind
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="sem o node")
 def test_the_slot_reads_the_cooldown_and_the_charge_from_the_replay():
     js = APP.read_text(encoding="utf-8")
-    code = (_piece(js, "const PET_ABILITY = {", "\n};") + "\n};\n" + _piece(js, "function petAbilitySpan", "// cada desenho recebe")
+    code = (_piece(js, "const PET_ABILITY = {", "\n};") + "\n};\n" + _piece(js, "function petAbilitySpan", "// O desenho de cada uma")
             + _piece(js, "function petAbilityStarts", "function petAbilityLayer") + _piece(js, "function petSkillCast", "function petSkillBar"))
     script = code + """
 const power = { slot: 'poder', on: true, cost: 1 }, tiro = { slot: 'habilidade', on: true, key: 'tiro', cost: 1, cd: 8 };

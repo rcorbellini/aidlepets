@@ -159,7 +159,8 @@ As migrações ficam em `db.MIGRATIONS` e rodam em `db.connect`. Os backups ante
   `simulate` devolve a conta dos combos e quem fez o primeiro de cada tipo, e `advance` guarda em `state.combos` do
   bichinho do dono (`_combos`, com o diário). A assinatura do time começa com "poderes;": a falha guardada antes deles
   não vale mais, e a conta simula de novo. A página recebe a tabela (`petpower.table`, em `view` como `powers`) e só
-  desenha (`PET_POWER_FX`, `PET_STATUS_FX`, `petComboFx`).
+  desenha (`petMagic`, no `petmagic.js`). Cada ficha da luta traz em `areas` até onde vai o que ele faz (`petfighter.areas`), e a página o
+  marca no chão (`petReach`).
 - **O gacha** (`pet.derive`, tabelas `pet_pulls` e `pet_cards`, coluna `pets.stash`): `choose` escolhe as cartas (as
   mais marcantes que ainda não viraram monstrinho na conta; quantas, pelo tamanho da pipeline), `species` tira a semente
   só dos ids das cartas escolhidas (as mesmas cartas, o mesmo monstrinho em qualquer conta), e as cartas dão o elemento e as forças

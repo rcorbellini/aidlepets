@@ -1,7 +1,7 @@
 # A origem das pinturas
 
 Cada pasta guarda a pintura, as camadas e a receita de um lugar. As pastas `bancas`, `mapas`, `expedicao`, `monstros`,
-`chefes`, `bichinhos`, `raros`, `mimos` e `itens` guardam os desenhos que não são um lugar inteiro. O que cada arquivo é, como montar e como conferir está em
+`chefes`, `bichinhos`, `raros`, `mimos`, `itens` e `magias` guardam os desenhos que não são um lugar inteiro. O que cada arquivo é, como montar e como conferir está em
 [Cenários: da pintura ao jogo](../cenas-modulares.md).
 
 As pinturas saíram do FLUX.2 klein 4B (licença Apache 2.0), no PC do dono, em 752 × 1200 e 6 passos, e foram reduzidas para
@@ -94,6 +94,23 @@ caminho até o jogo, em [Itens: da ideia ao jogo](../itens-producao.md).
 | Os retoques | o fundo e a sombra pintada saíram. As relíquias seguem o objeto que cada chefão deixa no chão |
 | O emblema do elemento | é o do lendário, reduzido (`scripts/bichinho_emblemas.py`) |
 | O que se monta na página | a chocadeira (o armário, a redoma e os ovos dentro), a casca de cada ovo, a máquina de cápsulas com a manivela, e o bilhete, com a peça riscada em cima do papel |
+
+Nenhum desenho de outro jogo entrou no gerador.
+
+## As magias
+
+Os poderes, os combos, o golpe de todo dia, as habilidades, as armas em uso, as miudezas que voam e os ícones dos talentos. O modelo e a licença são os mesmos
+dos lugares. O pedido e a semente de cada um estão em [magias/pedidos.json](magias/pedidos.json), e o caminho até o jogo, em
+[Magias: da ideia ao jogo](../magias-producao.md).
+
+| Passo | Como foi |
+|---|---|
+| A forma | uma folha por elemento, com os quatro momentos lado a lado, em 6 passos. O traço vem de um pedaço da nossa pintura da Praça |
+| A matéria | cada segundo elemento partiu da folha pura, com o pedido de manter a forma. O quadro de cada momento foi escolhido um a um |
+| O raio | foi pintado em pé, sozinho. O clarão do pé é outra peça |
+| As miudezas | reduzidas a quatro tons por código. A página põe a cor da matéria |
+| Os ícones | uma imagem por ícone, recortada e posta no fundo da cor do galho por código, em 48, 38 e 24 |
+| Os retoques | o fundo e a sombra pintada saíram, a linha de fora fechou em um pixel, e o combo de dois raios é a soma de dois quadros do raio |
 
 Nenhum desenho de outro jogo entrou no gerador.
 

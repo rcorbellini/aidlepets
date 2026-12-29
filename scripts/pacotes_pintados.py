@@ -13,6 +13,8 @@ salas da expedição, os monstrinhos, os chefões e os bichinhos. Os lugares seg
     docs/cenas/raros/        as peças das formas raras (as asas, as barbatanas, a casca, o manto), com a raiz de cada uma
     docs/cenas/mimos/        o que se usa para brincar com ele (a mão, a pena, a bola, a corda, a nuvem)
     docs/cenas/itens/        os itens: uma folha por família, com cada coisa em 48 e em 24 pixels, e a receita com a ordem delas
+    docs/cenas/magias/       os poderes: uma folha por elemento em três tamanhos, com uma linha por segundo elemento e quatro
+                             quadros (nasce, cheia, quebra e resto), e a receita
     docs/cenas/emblemas.png  o elemento que flutua atrás do lendário, desenhado por scripts/bichinho_emblemas.py
     docs/cenas/expedicao/    as salas de cada viagem, 480 × 216: a pintura, as camadas do que passa na frente dele e do que se
                              mexe, e a receita. Mais as peças soltas (o barco, a ilha no horizonte, a carta do guardião)
@@ -323,10 +325,11 @@ def rooms(web=WEB):
 # -- os monstrinhos das fases --------------------------------------------------------------------------------------------
 
 POSES = 5  # parado, andando, preparando, atacando e apanhando
+BEATS, SOLE, STRIKES = 4, 6, 12  # os quadros de uma magia, e quantos pixels sobram embaixo do pé dela
 
 
-def cells(sheet, size, foot, columns, names):
-    """Cada célula da folha, aparada, e o canto dela a partir do pé."""
+def cells(sheet, size, foot, columns, names, blank=False):
+    """Cada célula da folha, aparada, e o canto dela a partir do pé. `blank` deixa passar a célula vazia (ela só não entra)."""
     (w, h), images, at = size, {}, {}
     if sheet.size != (w * columns, h * len(names)):
         raise ValueError(f"A folha tem {len(names)} linhas de {columns} células de {w} × {h}, e veio com {sheet.size}.")
@@ -334,6 +337,8 @@ def cells(sheet, size, foot, columns, names):
         for i in range(columns):
             cell = sheet.crop((i * w, row * h, (i + 1) * w, (row + 1) * h))
             box = cell.getbbox()
+            if not box and blank:
+                continue
             if not box:
                 raise ValueError(f"A célula {i + 1} de {name} está vazia.")
             images[f"{name}:{i}"], at[f"{name}:{i}"] = cell.crop(box), [box[0] - foot[0], box[1] - foot[1]]
@@ -519,11 +524,57 @@ def items(web=WEB):
             "palcos": stages, "pontos": plan["pontos"]}
 
 
+def spells(web=WEB):
+    """As magias. Um poder é uma folha por elemento: uma linha por segundo elemento (a primeira é o elemento puro) e quatro quadros, em
+    três tamanhos (inteiro, `-m` e `-p`), com o pé no meio de baixo da célula. `jeito` diz como aquela forma se mexe (petmagic.js).
+    Um combo é uma folha própria, uma tira de quatro quadros (nasce, cheia, a cheia do outro jeito e o fim), nos mesmos três tamanhos.
+    As miudezas (a fumaça, a labareda, a gota, a pedra) são quatro tons de cinza, e a página tinge cada uma com a rampa do efeito.
+    Os golpes são uma linha por elemento: a cabeça que voa (dois quadros), a do crítico, o acerto (quatro quadros) e o do crítico.
+    As peças das habilidades e os sinais já vêm num atlas, com o canto de cada quadro a partir da âncora, e as das armas em outro, que só
+    baixa quando alguém usa uma (`rumos` é a direção de cada espinho e de cada pena).
+    Os ícones são ladrilhos inteiros, na mesma ordem em três medidas (`lados`), uma embaixo da outra; os glifos são o desenho solto, com
+    contorno, do que sobe em cima da cabeça na luta."""
+    folder = CENAS / "magias"
+    plan, atlas, powers, combos = json.loads((folder / "receita.json").read_text()), {}, {}, {}
+    for el, spec in plan["poderes"].items():
+        out = powers[el] = {"jeito": spec["jeito"]}
+        for tail, (w, h) in spec["celulas"].items():
+            images, at = cells(open_rgba(folder / f"poder-{el}{tail}.png"), (w, h), (w // 2, h - SOLE), BEATS, spec["linhas"])
+            sheet, rects = shelf(images, 512)
+            atlas[el + tail] = save(sheet, "magias", f"poder-{el}{tail}", web)
+            out["q" + tail] = {line: [rects[f"{line}:{i}"] + at[f"{line}:{i}"] for i in range(BEATS)] for line in spec["linhas"]}
+    for pair, spec in plan.get("combos", {}).items():
+        out = combos[pair] = {"folha": spec["folha"], "jeito": spec["jeito"]}
+        for tail, (w, h) in spec["celulas"].items():
+            images, at = cells(open_rgba(folder / f"{spec['folha']}{tail}.png"), (w, h), (w // 2, h - SOLE), BEATS, ["c"])
+            sheet, rects = shelf(images, 512)
+            atlas[spec["folha"] + tail] = save(sheet, "magias", spec["folha"] + tail, web)
+            out["q" + tail] = [rects[f"c:{i}"] + at[f"c:{i}"] for i in range(BEATS)]
+    atlas["miudezas"] = save(open_rgba(folder / "miudezas.png"), "magias", "miudezas", web)
+    size, lines = plan["golpes"]["celula"], plan["golpes"]["linhas"]
+    images, at = cells(open_rgba(folder / "golpes.png"), (size, size), (size // 2, size // 2), STRIKES, lines, blank=True)
+    sheet, rects = shelf(images, 512)
+    atlas["golpes"] = save(sheet, "magias", "golpes", web)
+    got = lambda line, i, n: [rects[f"{line}:{j}"] + at[f"{line}:{j}"] for j in range(i, i + n) if f"{line}:{j}" in rects]
+    strikes = {line: {"tiro": [got(line, 0, 2), got(line, 2, 2)], "acerto": [got(line, 4, 4), got(line, 8, 4)]} for line in lines}
+    atlas["habilidades"] = save(open_rgba(folder / "habilidades.png"), "magias", "habilidades", web)
+    atlas["armas"] = save(open_rgba(folder / "armas.png"), "magias", "armas", web)
+    icons, glyphs = plan["icones"], plan["glifos"]
+    tiles, signs = open_rgba(folder / "icones.png"), open_rgba(folder / "glifos.png")
+    rows = lambda spec: -(-len(spec["chaves"]) // spec["colunas"])
+    if tiles.size != (icons["colunas"] * max(icons["lados"]), rows(icons) * sum(icons["lados"])):
+        raise ValueError(f"A folha dos ícones pede {icons['colunas']} colunas e {rows(icons)} fileiras de cada lado: {icons['lados']}.")
+    if signs.size != (glyphs["colunas"] * glyphs["lado"], rows(glyphs) * glyphs["lado"]):
+        raise ValueError(f"A folha dos glifos pede {glyphs['colunas']} colunas e {rows(glyphs)} fileiras de {glyphs['lado']} pixels.")
+    atlas["icones"], atlas["glifos"] = save(tiles, "magias", "icones", web), save(signs, "magias", "glifos", web)
+    return {"atlas": atlas, "poderes": powers, "miudezas": plan["miudezas"], "golpes": strikes, "habilidades": plan["habilidades"], "armas": plan["armas"], "rumos": plan["rumos"], "combos": combos, "icones": icons, "glifos": glyphs}
+
+
 def hexa(rgb):
     return "#" + "".join(f"{int(v):02x}" for v in rgb)
 
 
-PACKS = {"bancas": stalls, "bichinhos": companions, "chao": floors, "chefes": chiefs, "emblemas": emblems, "itens": items, "manchas": stains, "mapas": maps, "mimos": treats, "miniaturas": thumbs,
+PACKS = {"bancas": stalls, "bichinhos": companions, "chao": floors, "chefes": chiefs, "emblemas": emblems, "itens": items, "magias": spells, "manchas": stains, "mapas": maps, "mimos": treats, "miniaturas": thumbs,
          "moitas": bushes, "monstros": mobs, "raros": rares, "salas": rooms}
 
 

@@ -89,8 +89,11 @@ console.log(JSON.stringify(bad.slice(0, 5)));
 
 
 def test_every_talent_has_its_own_drawing():
-    """O talento sem desenho caía na estrela do Brilho: foi assim com as seis pedras-chave."""
-    icons = APP.read_text(encoding="utf-8").split("const PET_SKILL_ICONS = {")[1].split("\n};")[0]
-    drawn = set(re.findall(r"^\s+(\w+): \[", icons, re.M))
-    assert set(petskills.STONES) <= drawn
+    """O talento sem desenho cai na estrela do Brilho (`petMagic.icon`): foi assim com as seis pedras-chave. A escolha única Fúria tem o
+    nome da habilidade Fúria e um desenho dela (`petPathKey`)."""
+    pack = json.loads((APP.parent / "petpacks.js").read_text(encoding="utf-8").split(" = ", 1)[1].rstrip(";\n"))["magias"]
+    drawn = set(pack["icones"]["chaves"])
+    assert set(petskills.STONES) | set(petskills.SKILLS) | {"furia-escolha"} <= drawn
     assert {k for k in petpower.TALENTS if pettalents.offered(k)} <= drawn
+    picks = {key for tier in petpower.PATHS.values() for key in tier["options"]} | {key for old in petpower.LEGACY_PATHS.values() for key in old}
+    assert {"furia-escolha" if key == "furia" else key for key in picks} <= drawn
