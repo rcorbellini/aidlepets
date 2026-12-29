@@ -70,6 +70,7 @@ o jogo, em [Bichinhos: da ideia ao jogo](../pets-producao.md).
 | O adulto | 640 × 640, em 8 passos, uma imagem por espécie. A imagem 1 é um pedaço da nossa pintura da Praça, que dá o traço, o tamanho do pixel e a luz. Em 50 espécies ela foi a única referência |
 | Os 13 que já tinham nome no jogo | 12 partiram também do retrato nosso que o jogo mostrava, para continuarem quem eram: a Bibi, o Brotinho, o Taku, o Mino, o Dante, o Dragão de Rocha, a Samambaia, o Silvão, o Luar, o Jougofix, o Leiteiro e o Rabo-de-Cuia. O Breu saiu da lore, e um segundo passo o fez de pedra lapidada, como ele era. A Bibi e o Jougofix foram pintados duas vezes: na primeira tinham perdido o corpo de dragãozinho e a gema |
 | As outras idades | nascem do adulto: o esqueleto muda a proporção, a pintura vai junto, e um acabamento por cima refaz o traço. Dois filhotes têm pintura própria, porque nascem com outro corpo: o do Rabo-de-Cuia, que é um girino, e o da Bibi, que é uma bolinha. As duas partiram do filhote que o jogo já tinha |
+| A pele fina da ficha e o rosto limpo (29/12/2026) | nenhuma pintura nova: as mesmas de 640 × 640, reduzidas de outro jeito |
 | O mapa das peças | a mesma pintura em cor chapada, em 6 passos, uma cor por peça que se mexe. Ele serve ao corte e não entra no jogo |
 | O corte | os ossos, o peso de cada pixel e a pele escondida foram medidos do mapa e corrigidos à mão. Depois a pintura foi reduzida para a grade das cenas (dois pixels por unidade) |
 | O que saiu da pintura | a linha de fora e os olhos, que a página desenha a cada quadro |

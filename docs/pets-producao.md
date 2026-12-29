@@ -14,6 +14,7 @@ São 63 espécies: nove corpos em sete elementos. O corpo e o elemento de nascen
 | O quê | Onde |
 |---|---|
 | A pintura de cada idade | `docs/cenas/bichinhos/<espécie>/<idade>.png` |
+| A mesma pele com o dobro dos pixels, só para a ficha | `docs/cenas/bichinhos/<espécie>/<idade>-fina.png` |
 | Os ossos, os olhos e a boca | `docs/cenas/bichinhos/<espécie>/boneco.json` |
 | O nome, quem é, o pedido e a semente | [docs/cenas/bichinhos/pedidos.json](cenas/bichinhos/pedidos.json) |
 | As peças das formas raras | `docs/cenas/raros/` |
@@ -64,6 +65,7 @@ No `boneco.json`, cada idade diz:
 | `ossos` | `[nome, pai, junta x, junta y, ponta x, ponta y, altura]`, de pai para filho. A altura diz quem passa na frente |
 | `olhos` | `[x, y, largura, altura]` de cada um. De perfil, só um |
 | `boca`, `bico` | o meio da boca e a ponta do focinho, de onde sai o golpe |
+| `riso` | a boca fechada: o canto, as linhas (`d` é o traço) e a cor. Só na boca curta. A comprida (o sapo) e o bico ficam na pintura |
 | `corpo` | só quando a idade se mexe com outro corpo: o filhote do Rabo-de-Cuia é `girino`, e a Bibi é `quadrupede` do jovem em diante |
 | `olhar`, `aro` | quem tem o olhar firme (o Taku, o Dante) e quem precisa de um aro claro no olho (o Tamanduá) |
 
@@ -79,6 +81,18 @@ Os nomes dos ossos são fixos, e é por eles que a ação acha a peça:
 | `knot`, `scarfa`, `scarfb` | o nó do laço e as pontas dele |
 | `gem` | a gema no alto do casco (só o Jougofix): treme um instante depois do corpo e acende na cor da afinidade |
 | `fin` | a barbatana grande que faz de asa (só a Bibi): abre na preparação, bate no golpe, abana no passo e dobra no sono |
+
+## A ficha: a pele fina
+
+Grande na tela, a pintura da cena mostrava só pixels gordos. O dono (29/12/2026): "os personagens quando clica no perfil deles que amplia fica
+distorcido". Cada idade tem por isso uma segunda pele, com o dobro dos pixels, tirada da mesma pintura original.
+
+- **O corpo é o mesmo.** Os ossos, os pesos e a pele escondida são os da cena. O `<pet-portrait>` pede a fina quando há mais de dois pixels do
+  aparelho para cada pixel da cena. Na miniatura ela nem é baixada.
+- **A conta tem duas folhas:** `petBones` e `petFaces` na medida da cena, `petBonesFine` e `petFacesFine` com o dobro. O olho, a cicatriz e o broche são os
+  mesmos desenhos, dobrados com a diagonal lisa.
+- **Cada pixel é um quadrado inteiro na tela do aparelho** sempre que o desenho encolhe menos de um sexto para isso.
+- Espécie nova sem `-fina.png` não monta: o `pacotes_pintados.py` avisa a medida que falta.
 
 ## As ações
 
@@ -152,6 +166,7 @@ fazer os quatro quadros e o `boneco.json` em qualquer editor: a página só lê 
 | `ajustes.json` | as correções à mão: `ajuste` (a peça certa de um pedaço), `pernas` (uma por pata, da junta ao pé), `olhos`, `area` |
 | `cresce.py`, `pede_acabamento.py` | as outras idades, a partir do adulto |
 | `ossos.py`, `monta.py`, `exporta.py` | os ossos, os pesos, a pele escondida e os arquivos que vêm para cá |
+| `nitido.py` | a cor sem mancha: apaga o olho pintado, separa o traço da pele, acha a boca e faz a pele fina |
 | `pecas.py` | as formas raras e as coisas dos cuidados |
 
 ## No campo
@@ -194,6 +209,15 @@ fazer os quatro quadros e o `boneco.json` em qualquer editor: a página só lê 
 - **O filhote não é o adulto menor.** A cabeça cresce, o corpo e as pernas encolhem, o olho aumenta. E há quem mude de corpo: o filhote do Rabo-de-Cuia é um girino,
   sem patas, porque foi essa a forma que o dono aprovou, e a Bibi nasce uma bola de dois pés. A lore diz quem é assim. Leia antes de crescer o adulto.
 - **O pé de um lado só vira parte do corpo.** O filhote redondo de um pé andava mancando. Sem nenhum, ele pula, e fica bem.
+
+- **A redução que mistura cores esfumaça o rosto** (o dono viu no Taku, 29/12/2026). A boca de três pixels saía marrom, no meio do caminho entre o traço e a pele, e o
+  olho pintado, apagado com a cor do cílio, deixava uma mancha que só aparecia de olho fechado. O traço e a pele se separam **antes** de reduzir, e a cor de volta vem de
+  pele lisa, longe de qualquer beira.
+- **Troque só o que está errado.** A redução nova no corpo inteiro apagou as rachaduras do Mino, os veios do Breu e as escamas da serpente. Na cena, ela vale só em volta
+  dos olhos e na boca curta.
+- **Quem pinta o quadro escolhe um grão de verdade.** Ficar com a média dos grãos inventava uma cor a cada quadro. Agora a média escolhe, e fica o grão mais perto dela.
+- **A marca pousa na pele, e não na cabeça.** O capuz do Jougofix e a franja do Taku são do osso da cabeça. A cicatriz, o dente e a sobrancelha procuram a cor da pele embaixo do
+  olho, e o broche procura o pano do laço.
 
 ## Conferir
 

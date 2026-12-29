@@ -458,18 +458,24 @@ def chiefs(web=WEB):
 
 def companions(web=WEB):
     """Os bichinhos: uma folha por espécie, com as idades lado a lado. Em cada idade, de cima para baixo, a pele, os ossos de
-    cada pixel, a pele escondida atrás das peças da frente e os ossos dela (docs/pets-producao.md)."""
+    cada pixel, a pele escondida atrás das peças da frente e os ossos dela (docs/pets-producao.md). A `fina` é só a pele, com o
+    dobro dos pixels: é a da ficha, que mostra o bichinho grande."""
     out = {}
     for folder in sorted(p for p in (CENAS / "bichinhos").iterdir() if p.is_dir()):
         plan, x, ages = json.loads((folder / "boneco.json").read_text()), 0, {}
         arts = {age: open_rgba(folder / f"{age}.png") for age in STAGES if age in plan["idades"]}
         sheet = Image.new("RGBA", (sum(im.width + 1 for im in arts.values()) - 1, max(im.height for im in arts.values())))
+        fine = Image.new("RGBA", (sheet.width * 2, sheet.height // 4 * 2))  # a pele da ficha, com o dobro dos pixels, no mesmo arranjo
         for age, im in arts.items():
             sheet.paste(im, (x, 0))
+            skin = open_rgba(folder / f"{age}-fina.png")
+            if skin.size != (im.width * 2, im.height // 4 * 2):
+                raise ValueError(f"{folder.name}/{age}-fina.png precisa do dobro da pintura: {im.width * 2} × {im.height // 4 * 2}.")
+            fine.paste(skin, (x * 2, 0))
             ages[age] = {"q": [x, 0]} | plan["idades"][age]
             x += im.width + 1
         body, element = folder.name.split("-")
-        out[folder.name] = {"src": save(sheet, "bichinhos", folder.name, web), "corpo": body, "elemento": element, "idades": ages}
+        out[folder.name] = {"src": save(sheet, "bichinhos", folder.name, web), "fina": save(fine, "bichinhos", f"{folder.name}-fina", web), "corpo": body, "elemento": element, "idades": ages}
     return out
 
 

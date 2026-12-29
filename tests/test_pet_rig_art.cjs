@@ -62,6 +62,12 @@ for (const [model, spec] of Object.entries(PET_MODELS)) for (const stage of ['fi
     const { n, ms, hit, loop } = petMoves.find(spec.idades[stage].corpo || spec.corpo, act);
     for (const k of new Set([hit ?? n >> 1, loop ? 0 : n - 1])) { const bits = loose(at(sprite, act, k * ms + 1).cv); if (bits.length) bad.push(`${who} ${act}, quadro ${k}: pedaço solto de ${bits} pixels`); }
   }
+  {  // a pele fina da ficha: o mesmo corpo, no mesmo lugar, com o dobro dos pixels
+    const pose = { fine: true }, big = (petRig.frame(sprite, 'idle', 0, pose), petRig.frame(sprite, 'idle', 0, pose)), small = plain;
+    if (big.fine !== 2) bad.push(`${who}: a ficha ficou com a pele da cena`);
+    else if (Math.abs(big.cv.width / 2 - small.cv.width) > 3 || Math.abs(big.cv.height / 2 - small.cv.height) > 3 || Math.abs(big.x - small.x) > 2 || Math.abs(big.y - small.y) > 2) bad.push(`${who}: a pele fina saiu do lugar`);
+    const bits = loose(big.cv); if (bits.length) bad.push(`${who}: pedaço solto na pele fina, de ${bits} pixels`);
+  }
   const extra = (what, rest, least) => need(what, who, apart(plain, at(look(model, stage, rest), 'idle')), least);
   if (stage === 'filhote' || stage === 'jovem') continue;
   for (const rarity of ['incomum', 'raro', 'epico', 'lendario']) extra(rarity, { rarity }, 12);

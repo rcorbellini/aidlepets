@@ -66,3 +66,11 @@ A afinidade tinge as pontas: a cauda, as orelhas, a gema do Jougofix. A água da
 As doze formas raras são peças presas ao corpo, e servem em qualquer espécie.
 
 ![As doze formas raras](formas-raras.webp)
+
+## O rosto e a ficha (29/12/2026)
+
+O dono achou o rosto do Taku esfumaçado e o bichinho distorcido na ficha. Nenhuma pintura foi refeita: a redução mudou.
+
+- `ficha.webp`: quatro bichinhos na ficha do celular, antes e agora.
+- `taku-dormindo.webp`: a mancha que aparecia de olho fechado.
+- `rostos.webp`: o rosto dos 63 adultos na cena, antes (à esquerda) e agora. O asterisco marca quem ganhou a boca carimbada.

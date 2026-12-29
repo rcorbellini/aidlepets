@@ -1,9 +1,9 @@
 // O esqueleto dos bichinhos. Cada idade de cada espécie é uma pintura só, no pixel das cenas (dois por unidade), com ossos por
 // cima: a página dobra a pele em volta deles e refaz a linha de fora em cada quadro. Assim uma pintura rende todos os
 // movimentos, e o pixel continua inteiro. Aqui mora a conta; as poses estão em petmoves.js e a cara, em petfaces.js.
-const petBones = (() => {
-  const UP = 4;  // cada pixel da pintura vira 4 × 4 antes de dobrar: a beira girada sai lisa, sem pixel quebrado
-  const W = 200, H = 168, PX = 100, PY = 138;  // a folha de trabalho e o lugar do pé nela
+const petBonesAt = (S = 1) => {  // `S`: quantos pixels a folha tem por pixel da cena. A cena usa 1; a ficha, que mostra o bichinho grande, usa 2
+  const UP = 4;  // cada pixel da pintura vira 4 × 4 antes de dobrar (o da fina, 2 × 2): a beira girada sai lisa, sem pixel quebrado
+  const PX = 100, PY = 138, W = 200 * S, H = 168 * S;  // o lugar do pé, na medida da cena, e a folha de trabalho
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, k) => a + (b - a) * k;
   const canvas = (w, h) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; return cv; };
   const LUM = c => ((c & 255) * 77 + (c >> 8 & 255) * 150 + (c >> 16 & 255) * 29) >> 8;  // a cor na ordem da memória do canvas (ABGR)
@@ -25,28 +25,28 @@ const petBones = (() => {
 
   // Uma pele: os grãos da pintura, cada um com o osso dele, o vizinho e quanto acompanha cada um. `layers` são as camadas
   // { ink, one, two, k, z } na grade da pintura: a de trás (o que a peça da frente esconde) e a da frente. A peça solta (a asa da
-  // forma rara) traz o tamanho dela, `size`, e o lugar dela no corpo, a matriz `put`.
+  // forma rara) traz o tamanho dela, `size`, e o lugar dela no corpo, a matriz `put`. `dense` são os pixels da camada por pixel da cena.
   let room = 0, bins;  // a mesa de montar, uma só para todos: cada pele leva dela a cópia do tamanho certo
   function skin(across, down, layers) {
-    const whole = [across, down], most = layers.reduce((sum, { size: [w, h] = whole }) => sum + w * h, 0) * UP * UP;
+    const whole = [across, down], most = layers.reduce((sum, { size: [w, h] = whole, dense = 1 }) => sum + w * h * (UP / dense) ** 2, 0);
     if (most > room) bins = [Float32Array, Float32Array, Uint32Array, Uint8Array, Uint8Array, Float32Array, Float32Array].map(Kind => new Kind(room = most));
     const [X, Y, INK, ONE, TWO, K, Z] = bins;
     let m = 0;
-    for (const { ink, one, two, k, z, size: [w, h] = whole, put } of layers) {
-      const big = epx(w * 2, h * 2, epx(w, h, ink)), n = w * UP;
-      for (let y = 0; y < h * UP; y++) for (let x = 0; x < n; x++) {
-        const c = big[y * n + x], i = (y / UP | 0) * w + (x / UP | 0);
+    for (const { ink, one, two, k, z, size: [w, h] = whole, put, dense = 1 } of layers) {
+      const up = UP / dense, once = epx(w, h, ink), big = up === 2 ? once : epx(w * 2, h * 2, once), n = w * up;
+      for (let y = 0; y < h * up; y++) for (let x = 0; x < n; x++) {
+        const c = big[y * n + x], i = (y / up | 0) * w + (x / up | 0);
         if (!(c >>> 24)) continue;
         let at = i;
         if (!(ink[i] >>> 24)) {  // o pixel que o alisamento encheu fora da pintura usa os ossos do vizinho
-          const dx = x % UP < UP / 2 ? -1 : 1, dy = y % UP < UP / 2 ? -w : w;
+          const dx = x % up < up / 2 ? -1 : 1, dy = y % up < up / 2 ? -w : w;
           at = ink[i + dx] >>> 24 ? i + dx : ink[i + dy] >>> 24 ? i + dy : -1;
           if (at < 0) continue;
         }
         const a = one[at], b = two ? two[at] : 255;
         let share = 1;
         if (b !== 255) {  // o peso no meio do caminho entre quatro pixels: a dobra sai lisa
-          const u = (x + .5) / UP - .5, v = (y + .5) / UP - .5, x0 = Math.floor(u), y0 = Math.floor(v);
+          const u = (x + .5) / up - .5, v = (y + .5) / up - .5, x0 = Math.floor(u), y0 = Math.floor(v);
           let sum = 0, all = 0;
           for (let q = 0; q < 4; q++) {
             const cx = x0 + (q & 1), cy = y0 + (q >> 1);
@@ -60,7 +60,7 @@ const petBones = (() => {
           }
           share = all ? sum / all : k[at] / 255;
         }
-        const u = (x + .5) / UP, v = (y + .5) / UP;
+        const u = (x + .5) / up / dense, v = (y + .5) / up / dense;
         X[m] = put ? put[0] * u + put[2] * v + put[4] : u; Y[m] = put ? put[1] * u + put[3] * v + put[5] : v;
         INK[m] = c; ONE[m] = a; TWO[m] = b === 255 ? a : b; K[m] = share; Z[m++] = z ? z[at] : 0;
       }
@@ -107,32 +107,39 @@ const petBones = (() => {
 
   const deep = new Float32Array(W * H), off = new Float32Array(W * H), own = new Uint8Array(W * H), tint = new Float32Array(W * H * 4);
   let spot = new Int32Array(0);
-  // Põe cada grão no lugar novo. Em cada pixel fica a peça que está na frente, com a média da cor dos grãos dela que caíram ali: pegar
-  // um grão só fazia a linha fina entrar num pixel e faltar no outro, e o corpo que gira saía pontilhado.
-  function splat(S, list, ox, oy, front) {
+  // Põe cada grão no lugar novo. Em cada pixel fica a peça que está na frente, com a cor do grão dela mais perto da média dos que caíram
+  // ali. Pegar um grão qualquer fazia a linha fina entrar num pixel e faltar no outro. Ficar com a média inventava uma cor no meio do
+  // caminho, e o rosto saía esfumaçado (o dono, 29/12/2026).
+  function splat(G, list, ox, oy, front) {
     const out = new Uint32Array(W * H), M = new Float32Array(list.length * 6);
     list.forEach((m, i) => M.set(m, i * 6));
     deep.fill(-1e9); off.fill(9); own.fill(0); tint.fill(0);
-    if (spot.length < S.n) spot = new Int32Array(S.n);
-    for (let i = 0; i < S.n; i++) {
-      const x = S.x[i], y = S.y[i], a = S.one[i] * 6, b = S.two[i] * 6, k = S.k[i];
+    if (spot.length < G.n) spot = new Int32Array(G.n);
+    for (let i = 0; i < G.n; i++) {
+      const x = G.x[i], y = G.y[i], a = G.one[i] * 6, b = G.two[i] * 6, k = G.k[i];
       let u = M[a] * x + M[a + 2] * y + M[a + 4], v = M[a + 1] * x + M[a + 3] * y + M[a + 5];
       if (k < 1) { const q = 1 - k; u = u * k + (M[b] * x + M[b + 2] * y + M[b + 4]) * q; v = v * k + (M[b + 1] * x + M[b + 3] * y + M[b + 5]) * q; }
-      u += ox; v += oy;
+      u = (u + ox) * S; v = (v + oy) * S;
       const c = Math.floor(u), r = Math.floor(v);
       spot[i] = -1;
       if (c < 0 || r < 0 || c >= W || r >= H) continue;
-      const at = r * W + c, d = S.z[i] + (front ? front[S.one[i]] || 0 : 0), e = Math.max(Math.abs(u - c - .5), Math.abs(v - r - .5));
+      const at = r * W + c, d = G.z[i] + (front ? front[G.one[i]] || 0 : 0), e = Math.max(Math.abs(u - c - .5), Math.abs(v - r - .5));
       spot[i] = at;
-      if (d > deep[at] || (d === deep[at] && e < off[at])) { out[at] = S.ink[i]; deep[at] = d; off[at] = e; own[at] = S.one[i] + 1; }
+      if (d > deep[at] || (d === deep[at] && e < off[at])) { out[at] = G.ink[i]; deep[at] = d; off[at] = e; own[at] = G.one[i] + 1; }
     }
-    for (let i = 0; i < S.n; i++) {
+    for (let i = 0; i < G.n; i++) {
       const at = spot[i];
-      if (at < 0 || own[at] !== S.one[i] + 1 || S.z[i] + (front ? front[S.one[i]] || 0 : 0) < deep[at]) continue;
-      const c = S.ink[i], j = at * 4;
+      if (at < 0 || own[at] !== G.one[i] + 1 || G.z[i] + (front ? front[G.one[i]] || 0 : 0) < deep[at]) continue;
+      const c = G.ink[i], j = at * 4;
       tint[j] += c & 255; tint[j + 1] += c >> 8 & 255; tint[j + 2] += c >> 16 & 255; tint[j + 3]++;
     }
-    for (let i = 0, j = 0; i < W * H; i++, j += 4) if (tint[j + 3] > 1) { const n = tint[j + 3]; out[i] = (255 << 24 | Math.round(tint[j + 2] / n) << 16 | Math.round(tint[j + 1] / n) << 8 | Math.round(tint[j] / n)) >>> 0; }
+    for (let i = 0, j = 0; i < W * H; i++, j += 4) { const n = tint[j + 3]; if (n > 1) { tint[j] /= n; tint[j + 1] /= n; tint[j + 2] /= n; off[i] = 1e9; } else off[i] = 0; }
+    for (let i = 0; i < G.n; i++) {
+      const at = spot[i];
+      if (at < 0 || off[at] < 30) continue;  // já tem um grão quase igual à média
+      const c = G.ink[i], j = at * 4, r = (c & 255) - tint[j], g = (c >> 8 & 255) - tint[j + 1], b = (c >> 16 & 255) - tint[j + 2], e = r * r + g * g + b * b;
+      if (e < off[at] && own[at] === G.one[i] + 1 && G.z[i] + (front ? front[G.one[i]] || 0 : 0) >= deep[at]) { off[at] = e; out[at] = c; }
+    }
     return out;
   }
   function mend(out) {  // fecha o furo de um pixel e tira o pixel que ficou sozinho
@@ -189,5 +196,6 @@ const petBones = (() => {
     for (const i of add) out[i] = ink;
     return out;
   }
-  return { H, LUM, PX, PY, UP, W, apply, blend, canvas, clamp, epx, fold, hex, line, mend, mix, mul, own, ring, shade, skin, soft, solve, splat, turn };
-})();
+  return { H, LUM, PX, PY, S, UP, W, apply, blend, canvas, clamp, epx, fold, hex, line, mend, mix, mul, own, ring, shade, skin, soft, solve, splat, turn };
+};
+const petBones = petBonesAt(), petBonesFine = petBonesAt(2);

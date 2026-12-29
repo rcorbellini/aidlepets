@@ -42,6 +42,7 @@ Os testes não rodam o JavaScript da página.
 - **Os bichinhos pintados** (`docs/pets-producao.md`): `petrig.js` monta e desenha (é por ele que se pergunta onde estão a boca, os olhos e a
   largura do corpo), `petbones.js` dobra a pele nos ossos, `petmoves.js` tem as ações, `petfaces.js` o rosto, `petrares.js` as formas raras e
   `petcares.js` as coisas dos cuidados. Tudo o que fica em volta dele se mede por `petRig.girth` e `petTopRow`, nunca por um número fixo.
+  Na ficha ele aparece com a pele fina, o dobro dos pixels (`petBonesFine`, `petFacesFine`).
 - **Os itens pintados** (`docs/itens-producao.md`): `petitems.js` devolve o desenho de cada item, já com a pedra na cor do elemento, como imagem
   (`petItems.img`, para as listas) ou como tela pequena (`petItems.sprite`, para a cena). `petranch.js` cuida do que se mexe no rancho, da máquina de
   cápsulas, da casca de cada ovo e das duas aberturas. Item na tela só em 24, 32, 48, 64 ou o dobro: nunca numa medida do meio.
