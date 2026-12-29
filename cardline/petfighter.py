@@ -243,6 +243,32 @@ def as_brawler(f: dict) -> dict:
             "gain": f["gain"], **{key: m[key] for key in petsupport.MODS}, **_skill(f)})
 
 
+def areas(f: dict, field: str = "defesa", zoom: float = 1.0) -> dict:
+    """Até onde vai cada coisa que ele faz nesta luta, para a página marcar no chão: por encaixe da barra (`poder`, `habilidade` e
+    `arma`), o alcance em volta dele e o raio do estouro em volta do alvo (`None` no que pega um só). Só lê a ficha: o desenho
+    mostra o tamanho da regra, nunca um dele. `field` é a luta: `defesa`, `arena` (com o `zoom` da areia, `petarena.sand_zoom`, que
+    encolhe o alcance e não o estouro) ou `chefoes`. A arma que age nele mesmo (o Sumiço, o Desvio e as Gosminhas) não tem alcance."""
+    from . import petreunion  # ele importa este módulo
+    burst = petreunion.SPLASH_R if field == "chefoes" else petpower.POWER_RADIUS
+    wide, own = burst * f.get("radius", 1.0), f["reach"] / zoom
+    out = {"poder": (own, wide)}
+    sk, arm = f.get("skill"), f.get("arm")
+    if sk:
+        key = sk["key"]
+        boom = {"meteoro": lambda: wide * sk["radius"], "avatar": lambda: wide * (sk["radius"] if field == "arena" else petskills.avatar_radius(sk)),
+                "leque": lambda: wide, "investida": lambda: sk["radius"]}.get(key)
+        near = petsupport.reach_of(f) if key in petsupport.SKILLS else sk.get("reach", own)  # a ajuda e o Brado têm o deles
+        if key == "leque" and field != "defesa":
+            near *= 1.3  # os outros alvos podem estar mais longe que o primeiro
+        out["habilidade"] = (near, boom and boom())
+    if arm and arm["key"] not in ("vulto", "vento", "gosmas"):
+        near = max(arm["reach"], f["reach"]) if arm["key"] in ("trovao", "raizes", "gelo", "mordida") else arm["reach"]
+        # em volta do alvo: o raio do Cetro é o dele, e o gelo e a raiz têm o do poder; no chefão, a raiz prende um só
+        ring = arm.get("radius", 1.0) if arm["key"] in ("trovao", "gelo") or arm["key"] == "raizes" and field != "chefoes" else None
+        out["arma"] = (near / zoom, ring and burst * ring)
+    return {k: [round(r, 1), b and round(b, 1)] for k, (r, b) in out.items()}
+
+
 def defense(row, state: dict, items, now: float, owner: bool, place: str, ctx: str | None = None) -> dict:
     """A torre da defesa pelo lutador (o `petdefense.fighter` de hoje). Até 14/12/2026 o contexto "evento" nivelava a torre
     para o cerco dos chefões; o nivelado é só o do chefão de evento na luta solta (`brawler`)."""

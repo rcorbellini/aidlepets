@@ -3,7 +3,7 @@
 A lore e a identidade das doze armas, para quem for mexer no desenho, no texto ou na regra. O modelo destes arquivos está em
 `docs/bichinho-lore/README.md`, e a regra, na bíblia (`docs/bichinho-arte.md`, seção 1). Chave no código: `petarms.ARMS` (o
 chefão, o nome, a habilidade, a build, as cores, a frase e os números). A pintura de cada uma está em
-`docs/cenas/itens/armas.png` (`docs/itens-producao.md`). O desenho é do `bichinho-arte`; a regra, do `bichinho-design`.
+`docs/cenas/itens/armas.png` (`docs/itens-producao.md`), e a do golpe em uso, em `docs/cenas/magias/armas.png` (`docs/magias-producao.md`). O desenho é do `bichinho-arte`; a regra, do `bichinho-design`.
 
 ## O ponto inicial
 
@@ -51,3 +51,5 @@ golpe que sai de lá pega de surpresa: é sempre crítico.
 
 - **28/12/2026** (o dono: "Nossa próxima prioridade, refactory visual dos itens"): as doze viraram pintura, com as mesmas peças. O
   lugar vazio é o suporte de couro onde a arma vai.
+- **29/12/2026** (o refactory das magias): o golpe de cada arma em uso também virou pintura, com o mesmo jeito. O ícone que sobe em cima dele ficou no
+  tamanho simples: em dobro, tapava o golpe.

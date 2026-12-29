@@ -14,6 +14,7 @@ A lore se escreve quando a coisa for trabalhada, não toda de uma vez: um arquiv
 | `chefoes/` | o chefão de cada lugar (o da defesa, o do evento e o do covil são o mesmo) | `petdefense.BOSSES`, `petgear.RELICS`, a pintura em `docs/cenas/chefes/` e o `petchiefs.js` |
 | `monstrinhos/` | os tipos e as espécies de cada lugar | `petdefense.MONSTERS`, `petdefense.SPECIES`, a pintura em `docs/cenas/monstros/` e o `petmonsters.js` |
 | `itens/` | o que se veste, se come, se acha e se guarda: o equipamento, os únicos, as armas, as relíquias, as comidas, os berrantes e os elixires | `petgear.KINDS`, `petunique.UNIQUES`, `petarms.ARMS`, `petgear.RELICS`, `pet.ITEMS`, `petshop.HORNS`, `petshop.POTIONS` |
+| `magias/` | os poderes, os combos, as habilidades, a sonda do alcance e os ícones | `petpower.POWERS`, `petpower._PAIRS`, `petskills.SKILLS`, a pintura em `docs/cenas/magias/` e o `petmagic.js` |
 | `personagens/` | quem atende nas barracas da feira, os moradores do rancho e o treinador do campo | `petshop` (as barracas), `petranch` (os moradores), `petarena.coach` (o treinador) |
 
 ## O que já tem
@@ -77,6 +78,11 @@ O nome da espécie é o da lore, e é o que o jogo mostra (28/12/2026, o dono: "
 - `itens/comidas.md`: as comidas, os remédios e os doces (o gosto de cada elemento e as raras).
 - `itens/achados.md`: o que se acha e o que se ganha (a cápsula, a moeda, a pedra, o pó, os caixotes, a taça e a medalha).
 - `itens/unicos.md`: os únicos, os lendários com nome (de onde vem cada um e a regra que ele traz).
+- `magias/poderes.md`: os sete poderes (a forma é do primeiro elemento, e a matéria, do segundo) e os trinta pares.
+- `magias/combos.md`: os 22 combos, o que nasce de cada par.
+- `magias/habilidades.md`: as doze habilidades dos talentos, com a matéria de cada galho.
+- `magias/alcance.md`: a sonda, a linha no chão que mostra até onde ele alcança.
+- `magias/icones.md`: os 94 ladrilhos dos talentos, das escolhas, das habilidades e dos poderes.
 - `itens/berrantes.md`: os três berrantes (cada um com a sua cor e o seu enfeite) e o bilhete da encomenda do ferreiro.
 - `itens/elixires.md`: os três elixires do boticário (o do avesso, o do molde e o do esquecimento), cada um com o seu frasco.
 - `personagens/mestra-agulha.md`: a Mestra Agulha, do ateliê da feira (a barraca que cresce do 1 ao 10).

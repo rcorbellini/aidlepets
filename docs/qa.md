@@ -125,6 +125,16 @@ uv run -q --with playwright python scripts/qa_itens.py "$SCRATCH/qa"
 uv run -q --with playwright python scripts/qa_itens.py "$SCRATCH/qa" --so bau,feira --larguras 320 --calmo
 ```
 
+A magia se confere no tempo, num lugar de verdade, com cada segundo elemento. A folha põe um poder por linha e os instantes nas colunas:
+
+```bash
+uv run -q --with playwright python scripts/qa_magia.py "$SCRATCH/qa" praia --poder todos --saida poderes.png
+uv run -q --with playwright python scripts/qa_magia.py "$SCRATCH/qa" abismo --combo todos --noite --saida combos.gif
+```
+
+Também: `--golpe`, `--habilidade`, `--arma`, `--marca`, `--tamanho` (1 na defesa, 0,85 no chefão, 0,65 na Arena) e `--calmo`. Os ícones dos talentos estão em
+`scripts/bichinho_vitrine.py --parte talentos`.
+
 ## Conferir com dados reais (cópia local)
 
 O servidor de teste tem pouco dado, e certos problemas só aparecem com muito: a praça cheia, o chat longo, nomes
