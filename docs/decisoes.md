@@ -2622,11 +2622,19 @@ degrau 2 da escada (ligar o que existe):
 - **A Reunião:** o pó pelo grau do recorde (`PO_K` 0,5 + a parte, no mínimo o de antes), a comida rara de cada irmão (a de
   um chamado do covil no mesmo grau) e um remédio comum para quem esteve em alguma queda. A trava da energia foi auditada: é
   1/14 do remédio comum que o boticário vende, e o guaraná continua em 3 por dia.
-- **Quem ajuda** (no covil e na Rainha): o pó do grau × (0,1 + 0,4 × a parte), no mesmo portão dos fragmentos.
+- **Quem ajuda** (no covil e na Rainha): o pó do grau × (0,1 + 0,4 × a parte), no mesmo portão dos fragmentos. No covil, a
+  metade desde 29/12/2026 (abaixo).
 - **A Rainha:** o pó de 10 chamados no melhor grau e a relíquia lendária garantida na 3ª vitória sem ela.
 
 A dificuldade da Rainha ficou como estava. Conferir em 16/12: o pó (`scripts/bichinho_fluxo.py --res po`; a previsão é +10%
 do que entra) e a comida rara de quem chama o covil.
+
+**Quem ajuda no covil leva a metade desse pó (29/12/2026, o ok do dono à medida da economia):** × (0,05 + 0,2 × a parte,
+`petlair.HELP_PO`). O corte de 20/12 (`NEW_PART`, o grau novo paga 25%) baixou o pó de quem chama e deixou o da ajuda inteiro. Nas
+466 ajudas em grau novo de 22 a 28/12, quem ajudou levou 133 de pó em média, e quem chamou e gastou a comida, 82. A ajuda era 27%
+do pó que entrava, e o pó sobra (191 mil guardados). Com a metade, são 67 contra 82, e entram uns 31 mil de pó a menos por semana
+(14%). Com a mesma parte do dano, quem chama leva mais no grau novo; quem ajuda batendo muito mais que quem chamou (é o comum: 55%
+do dano contra 23%) ainda pode levar mais. A ajuda contra a Rainha não muda (`QUEEN_HELP_PO`).
 
 ## O Berrante de laço, um por semana (09/12/2026, pedido do dono)
 
