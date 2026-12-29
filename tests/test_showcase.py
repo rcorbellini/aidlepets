@@ -15,7 +15,7 @@ pytestmark = pytest.mark.contas  # a entrada é de quem não tem conta: sem o lo
 
 @pytest.fixture
 def site(tmp_path):
-    settings = Settings(root=tmp_path, public_url="https://aidlepets.com")
+    settings = Settings(root=tmp_path, public_url="https://aidlepets.com", rehearsal=True)  # a agenda mudaria as forças
     con = db.connect(settings.db_path)
     ids = {}
     for name in ("Ana", "Bia", "Caio"):
@@ -281,3 +281,72 @@ def test_the_rare_food_quota_is_the_same_for_an_agent_in_english(site):
     assert pepper["label"] == "Pimenta-dragão" and pepper["n"] == 31
     assert pepper["sold"] and pepper["left"] == 0 and pepper["daily"] == 4
     assert foods["alga_lunar"]["left"] == 4 and not foods["alga_lunar"]["sold"]
+
+
+def test_activity_migration_starts_without_inventing_actions(tmp_path):
+    import sqlite3
+    path = tmp_path / "antigo.db"
+    with sqlite3.connect(path) as old:
+        old.executescript("CREATE TABLE users(id INTEGER PRIMARY KEY, handle TEXT); INSERT INTO users VALUES(1, 'ana');"
+                          "PRAGMA user_version = 104;")
+    con = db.connect(path)
+    db.MIGRATIONS[105](con)
+    assert tuple(con.execute("SELECT handle, last_pet_action FROM users").fetchone()) == ("ana", None)
+
+
+def test_activity_counts_successful_game_writes_once_per_account(site):
+    client, con, ids, settings = site
+    guest = auth.new_guest(con)
+    token, _ = auth.new_token(con, ids["Ana"], "agente", "bichinho", 30)
+    headers = {"Authorization": f"Bearer {token}"}
+    assert client.get("/api/pet", headers=headers).status_code == 200
+    assert client.post("/api/pet/act", headers=headers, json={"action": "invalida"}).status_code == 400
+    assert petshowcase.player_counts(con, time.time())["active_24h"] == 0
+    for name in ("Lua", "Sol"):
+        assert client.patch("/api/pet", headers=headers, json={"name": name}).status_code == 200
+    client.cookies.set(auth.COOKIE, auth.new_session(con, ids["Bia"]))
+    assert client.post("/api/pet/act", json={"action": "carinho"}).status_code == 200
+    now = time.time()
+    petshowcase.record_action(con, guest.id, now - 1)
+    petshowcase.record_action(con, ids["Caio"], now - 86400)
+    assert petshowcase.player_counts(con, now) == {"players": 4, "registered": 3, "active_24h": 3, "registered_active_24h": 2}
+    assert petshowcase.player_counts(con, now + 86400)["active_24h"] == 0
+    petshowcase.forget(str(settings.db_path))
+    assert client.get(petshowcase.PATH, headers=headers).json()["totals"]["active_24h"] == 3
+    spec = client.get(petopenapi.PATH, headers=headers).json()
+    op = spec["paths"][petshowcase.PATH]["get"]
+    assert op["security"] == []
+    assert op["responses"]["200"]["content"]["application/json"]["schema"]["$ref"] == "#/components/schemas/Showcase"
+
+
+def test_agent_breakdown_uses_one_visible_recent_declaration(site):
+    client, con, ids, _ = site
+    now = time.time()
+    for name, agent, age in (("Ana", "muse", 20), ("Ana", "dot", 10), ("Ana", "duet", 8 * 86400),
+                             ("Bia", "oculto", 10), ("Caio", "muse", 10)):
+        _, meta = auth.new_token(con, ids[name], "agente", "bichinho", 30, agent)
+        with con:
+            con.execute("UPDATE api_tokens SET last_used = ? WHERE id = ?", (pet._iso(now - age), meta["id"]))
+    with con:
+        con.execute("UPDATE users SET ranked = 0 WHERE id = ?", (ids["Caio"],))
+    totals = client.get(petshowcase.PATH).json()["totals"]
+    assert totals["agents"] == 2 and totals["registered"] == 3
+    assert totals["by_agent"] == {key: int(key == "dot") for key in auth.AGENTS}
+
+
+def test_power_ranks_ranches_once_including_reserves_but_not_retired_or_hidden(site):
+    client, con, ids, _ = site
+    now = time.time()
+    for name in ("Reserva", "Salão"):
+        pet.derive(con, ids["Ana"], None, None, name, wild=7)
+    with con:
+        con.execute("UPDATE pets SET retired_at = ? WHERE name = 'Salão'", (pet._iso(now),))
+        con.execute("UPDATE users SET ranked = 0 WHERE id = ?", (ids["Caio"],))
+    rows = con.execute("SELECT * FROM pets WHERE user_id = ? AND retired_at IS NULL", (ids["Ana"],)).fetchall()
+    assert len(rows) == 2
+    expected = sum(pet._power(con, r, pet._stored(r, now) if r["stash"] else pet._open(r, now), now) for r in rows)
+    data = client.get(petshowcase.PATH).json()
+    podium = [(data["pets"][str(r["id"])]["name"], r["value"]) for r in data["tops"]["poder"]]
+    assert sorted(name for name, _ in podium) == ["BichoAna", "BichoBia"]
+    assert dict(podium)["BichoAna"] == round(expected, 2)
+    assert podium[0][1] >= podium[1][1]

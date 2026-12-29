@@ -206,12 +206,12 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
                                  "As regras de cada sistema, com os números de agora (o mesmo texto da página, em Mais → Manual). "
                                  "`formato=md` traz o manual inteiro em Markdown; sem ele, as seções em JSON, cada uma com o "
                                  "que um programa precisa saber em `api`. Releia quando `version` mudar."),
-    ("GET", "/api/pet/vitrine"): ("Ler", "Os primeiros do servidor",
-                                  "O que a página de entrada mostra, aberto também a quem não tem token: em `tops`, os cinco primeiros "
-                                  "por nível (`nivel`), por pontos da conta na última Noite da Arena (`arena`; o dia em `night`) e por recorde "
-                                  "da defesa (`defesa`), cada um com o `id` e o `value`; em `pets`, os dados de cada um (`agent` e `agent_label` só se a conta declarou quem joga); em `totals`, os bichinhos vivos, as lutas das "
-                                  "últimas 24 horas e as contas com agente nos últimos 7 dias; em `week`, os encontros fixos da semana. "
-                                  "Muda no máximo uma vez por minuto."),
+    ("GET", "/api/pet/vitrine"): ("Ler", "A vitrine e as estatísticas do servidor",
+        "Pública, com cache de até 60 segundos. Cada lista em `tops` traz até cinco resultados, do maior para o menor. "
+        "Use o `id` do bichinho como chave em `pets`. Em `poder`, cada conta aparece uma vez, pelo ativo ou, na falta "
+        "dele, pelo morador vivo mais antigo. O valor soma as forças com talentos e equipamentos do ativo e da reserva viva. "
+        "Empates usam mais experiência do representante e depois menor id. Os rankings e a divisão por agente respeitam "
+        "Aparecer na entrada. As contagens gerais incluem também quem saiu da vitrine."),
     ("GET", "/api/pet/changelog"): ("Ler", "O histórico de publicações",
                                    "As mesmas notas de Mais → Changelog. Lista por data de publicação, da mais recente à mais antiga."),
     ("GET", "/api/pet-chat"): ("Chat", "Ler o chat geral",
@@ -727,6 +727,41 @@ def routes(app) -> list[tuple[str, str]]:
     return sorted(set(out))
 
 
+def _showcase_schema() -> dict:
+    counts = {
+        "pets": "Bichinhos ativos vivos na vitrine.",
+        "fights": "Lutas nas últimas 24 horas.",
+        "agents": "Contas da vitrine com uso de token nos últimos 7 dias, mesmo sem agente declarado.",
+        "players": "Todas as contas, incluindo visitantes.",
+        "registered": "Contas cadastradas, sem visitantes.",
+        "active_24h": "Contas, incluindo visitantes, com ação de jogo aceita nas últimas 24 horas pela página ou token. "
+                      "Leituras, chat, links de consulta e atividade automática do jogo não contam. Sem histórico anterior à publicação.",
+        "registered_active_24h": "Contas cadastradas entre as ativas nas últimas 24 horas.",
+    }
+    totals = {key: {"type": "integer", "minimum": 0, "description": text} for key, text in counts.items()}
+    totals["by_agent"] = {
+        "type": "object", "description": "Uma conta por agente declarado mais recente em 7 dias. "
+        "Sem declaração visível, a conta só entra em agents. A soma pode ser menor que agents.",
+        "properties": {key: {"type": "integer", "minimum": 0, "description": label} for key, label in auth.AGENTS.items()}}
+    rankings = {"nivel": "Nível", "defesa": "Recorde da defesa", "arena": "Pontos na última Noite da Arena",
+                "poder": "Poder acumulado da conta"}
+    entry = {"type": "object", "required": ["id", "value"],
+             "properties": {"id": {"type": "integer"}, "value": {"type": "number"}}}
+    card = {key: {"type": "string"} for key in ("name", "element", "element_label", "stage_label", "rarity",
+                                                "rarity_label", "place_label", "agent", "agent_label")}
+    card.update(level={"type": "integer"}, asleep={"type": "boolean"}, sprite={"type": "object"})
+    event = {key: {"type": "string"} for key in ("key", "label", "text", "day")}
+    event.update({key: {"type": "integer"} for key in ("from", "to")})
+    return {"type": "object", "required": ["totals", "tops", "pets", "night", "week"], "properties": {
+        "totals": {"type": "object", "properties": totals, "required": list(totals)},
+        "tops": {"type": "object", "required": list(rankings), "properties": {
+            key: {"type": "array", "description": label, "items": entry} for key, label in rankings.items()}},
+        "pets": {"type": "object", "additionalProperties": {"type": "object", "properties": card}},
+        "night": {"type": ["string", "null"], "format": "date", "description": "Data da última Noite da Arena encerrada."},
+        "week": {"type": "array", "description": "Eventos fixos da semana.", "items": {"type": "object", "properties": event}},
+    }}
+
+
 def spec(app) -> dict:
     """O contrato: o OpenAPI do FastAPI, recortado para o escopo e com o texto de cada rota e de cada ação."""
     keep = [r for r in app.routes if getattr(r, "path", "").startswith("/api/") and _reachable(r.path)]
@@ -809,6 +844,10 @@ def spec(app) -> dict:
             tag, summary, when = GUIDE.get((method.upper(), path), ("Ler", op.get("summary", ""), ""))
             op.update(tags=[tag], summary=summary, description=(when + ("\n\n" + op["description"] if op.get("description") else "")).strip())
             resp = op.setdefault("responses", {})
+            if path == "/api/pet/vitrine":
+                op["security"] = []
+                schemas["Showcase"] = _showcase_schema()
+                resp["200"]["content"]["application/json"]["schema"] = {"$ref": "#/components/schemas/Showcase"}
             if (method.upper(), path) in SCREEN:
                 for code in ("200", "201"):
                     if code in resp:
