@@ -146,7 +146,7 @@ vale o que está aqui.
 - **O golpe comum fica pequeno.** Só o combo é maior que o poder. O tamanho e a transparência do combo no chefão são os que o dono aprovou.
 - **O bichinho continua à vista.** A aura e a casca deixam ver o rosto, e o ícone que sobe em cima dele tem o tamanho simples.
 - **A raiva é vapor.** A Fúria solta dois jatos dos lados da cabeça. O X vermelho na testa saiu: é sinal de desenho japonês, e não do vale.
-- **Cada ícone é uma coisa.** São 94 ladrilhos, com o fundo na cor do galho, em 48, 38 e 24. Nenhum é igual a outro.
+- **Cada ícone é uma coisa.** São 95 ladrilhos, com o fundo na cor do galho, em 48, 38 e 24. Nenhum é igual a outro.
 - **O que ficou como estava:** os sinais de uma cor ao lado de texto (`PET_ICONS` e `PET_SKILL_ICONS`), o tremor e o clarão da cena (`PET_SCREEN`) e os golpes
   dos chefões.
 

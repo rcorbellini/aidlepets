@@ -16,7 +16,7 @@ O desenho nunca mexe na regra. O dano, a hora, o alcance e o nome são do servid
 | As doze habilidades | `petskills.SKILLS` | `habilidades` |
 | As doze armas em uso | `petarms.ARMS` | `armas` |
 | O que voa: a brasa, a gota, a folha, a faísca, o fiapo, a pedra, a fumaça, a poeira | | `miudezas` |
-| Os 94 ícones | `pettalents`, `petskills`, `petpower` | `icones`, e `glifos` para subir na cena |
+| Os 95 ícones | `pettalents`, `petskills`, `petpower` | `icones`, e `glifos` para subir na cena |
 | A sonda do alcance | `petfighter.areas` | não tem: é desenhada na hora |
 
 As folhas ficam em `docs/cenas/magias/`. A [receita](cenas/magias/receita.json) diz onde está cada quadro, e [pedidos.json](cenas/magias/pedidos.json), o
@@ -118,7 +118,7 @@ uv run -q --with playwright python scripts/qa_magia.py "$SCRATCH/qa" praia --pod
 uv run -q --with playwright python scripts/qa_magia.py "$SCRATCH/qa" praia --poder brasa,brasa+rocha --saida fogo.gif   # os escolhidos, andando
 uv run -q --with playwright python scripts/qa_magia.py "$SCRATCH/qa" abismo --combo todos --noite --saida combos.png
 uv run -q --with playwright python scripts/qa_magia.py "$SCRATCH/qa" praia --golpe todos --saida golpes.png         # também: --habilidade, --arma e --marca
-uv run -q --with playwright python scripts/bichinho_vitrine.py "$SCRATCH/qa" --parte talentos                       # os 94 ícones nas três medidas
+uv run -q --with playwright python scripts/bichinho_vitrine.py "$SCRATCH/qa" --parte talentos                       # os 95 ícones nas três medidas
 ```
 
 O que olhar:

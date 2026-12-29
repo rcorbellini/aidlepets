@@ -6,7 +6,7 @@ a medida é uma das chaves da régua (o docstring dela as lista) ou `razao_n` (a
 `RAZAO_NIVEL`); o limite é um número ou outra medida, (contexto, medida[, quanto a mais]): `("reuniao", "ga:lore", 5)` quer
 dizer "a da Reunião mais 5". O alvo vale nos três níveis da régua (`NIVEIS`: o bichinho da árvore de verdade do 60, do 120 e do
 400, desde 21/12/2026); o sexto campo, quando há, dá a exceção de um nível (`furia`, `aceito` ou `aberto`, com o porquê e a medida de
-quando entrou) ou outro limite nele. A leitura é `alvos(chave, nível)`.
+quando entrou), outro limite nele ou o alvo reescrito ali (`Reescrito`). A leitura é `alvos(chave, nível)`.
 Quem define e muda os alvos é o agente `bichinho-chefoes`; o dono decide o jeito.
 
 Como os alvos foram escritos (o jeito aprovado pelo dono em 08/12/2026, a tabela "O jeito de cada um" da ficha):
@@ -19,8 +19,9 @@ Como os alvos foram escritos (o jeito aprovado pelo dono em 08/12/2026, a tabela
 - o jeito vale na Reunião (desde 09/12/2026, com o momento de cada irmão: o dono quer o mesmo chefão em todo contexto) e fica
   mais forte na fúria (o limite é a medida da Reunião mais alguma coisa);
 - a dificuldade: o dano do trio no evento fica entre 0,85 e 1,15 vez o de hoje; desde a garra no ritmo do centro (11/12/2026),
-  o de hoje é o de 08/12 vezes o que a garra muda em cada um (`GARRA_K`). E o "como tava" da vida: a vida de cada chefão de
-  evento (`petdefense.EVENT_HP_K`) devolve o tempo de queda das salas de verdade de antes da garra, com 5% de folga (`semana`);
+  o de hoje é o de 08/12 vezes o que a garra muda em cada um (`GARRA_K`). Com nível, o de hoje é o `DANO_NIVEL`, no 400 vezes o
+  que o Olho de águia muda (`AGUIA_K`). E o "como tava" da vida: a vida de cada chefão de evento (`petdefense.EVENT_HP_K`)
+  devolve o tempo de queda das salas de verdade de antes da garra, com 5% de folga (`semana`);
 - o ruído da régua com 8 sementes é de uns ±5 pontos no `ga`, ±5% no dano e ±0,05 na razão (na fúria, mais). Os limites
   têm essa folga; um alvo na beira se confere com `--sementes 16`. Na sala de seis (a Reunião e a fúria), as quedas fazem
   o ruído ser o dobro: a diferença fúria − Reunião do `ga` variava ±10 pontos com 8 sementes (10/12/2026). Por isso a
@@ -140,14 +141,34 @@ RAZAO_NIVEL = {60: 1.215, 120: 1.43, 400: 5.365}
 # a dificuldade de cada chefão com a árvore de verdade (21/12/2026): o dano do trio no evento em cada nível (64 sementes), com os
 # chefões que passavam a faixa de 08/12 (`DANO_HOJE` com os fatores dos bichinhos: a garra, o pacote 1 e a v2). A faixa segue
 # pegando a mudança no chefão, de 0,85 a 1,15 vez esta, em cada nível. Ela é do jogo publicado (a v2 ligada): com a v2
-# desligada, só a régua de antes (sem nível) tem a faixa
+# desligada, só a régua de antes (sem nível) tem a faixa.
+# 29/12/2026 (proposta do `bichinho-chefoes`, que espera o dono no PR dos lendários novos): o Kraken e a Gosmatriz do 400 passam a
+# valer o que valiam na main antes do Olho de águia (25ac5723, 512 sementes; o ruído, ±0,5%). A medida de 21/12 é de antes de duas
+# mudanças que o dono já tinha aprovado. Desde elas, o Kraken passava por menos que o ruído das 8 sementes (±4%), e a Gosmatriz, só
+# pela sorte da amostra:
+# - o Kraken (era 106.764): todo erro quebra a sequência da Fúria (21/12/2026, a regra uniforme). Sem a regra, o trio tira
+#   107.852, a medida de antes; com ela, 92.592, 2% acima do piso;
+# - a Gosmatriz (era 308.768): a cria em volta de quem abre a Fúria nela (24/12/2026, `petreunion.BROOD["fury"]`, o pedido do
+#   dono). Sem a cria, 326.383; com ela, 249.152, abaixo do piso de 262.453, e a conferência passava com 265.946
 DANO_NIVEL: dict[int, dict[str, int]] = {
     60: {"reigosma": 1743, "saporei": 6196, "mamute": 3499, "escorpiao": 4309, "grifo": 23864, "devoradorrei": 17246,
          "dragao": 27329, "kraken": 2058, "ent": 4429, "avetrovao": 19662, "sombra": 3857, "golem": 2553},
     120: {"reigosma": 5939, "saporei": 17615, "mamute": 9483, "escorpiao": 11251, "grifo": 41080, "devoradorrei": 29231,
           "dragao": 48447, "kraken": 4775, "ent": 11637, "avetrovao": 35631, "sombra": 9511, "golem": 8261},
-    400: {"reigosma": 308768, "saporei": 506173, "mamute": 305728, "escorpiao": 336656, "grifo": 755861, "devoradorrei": 524063,
-          "dragao": 834655, "kraken": 106764, "ent": 334616, "avetrovao": 625254, "sombra": 229037, "golem": 307065},
+    400: {"reigosma": 249152, "saporei": 506173, "mamute": 305728, "escorpiao": 336656, "grifo": 755861, "devoradorrei": 524063,
+          "dragao": 834655, "kraken": 92592, "ent": 334616, "avetrovao": 625254, "sombra": 229037, "golem": 307065},
+}
+
+# o Olho de águia com o preço dele (`petskills.FAIXAS`, 29/12/2026): mais alcance (no golpe da régua, 24,2 → 29,1), menos passo
+# (10,9 → 7,7) e menos vida (804 → 752). É uma regra dos bichinhos, igual para os doze, como a garra, o pacote 1 e a v2, e só o
+# golpe do 400 leva o talento (o 60 e o 120 não mudam em nada). O trio do evento muda de 0,944 a 1,021 vez (o trio depois ÷ antes,
+# as mesmas 512 sementes; o ruído, ±0,7%): os que mais sentem são os frágeis, que derrubam o golpe, e o Kraken, em que o golpe
+# passa a cair 0,8 vez por luta (era 0,15; sem o preço da vida, o trio tira 1% a mais). O jeito de cada um fica: a tinta segue
+# tirando do golpe 62 pontos a mais que do arcano. A faixa segue pegando a mudança no chefão, e não a dos bichinhos. O fator é
+# proposta do `bichinho-chefoes` e espera o dono no mesmo PR
+AGUIA_K = {
+    "reigosma": 1.001, "saporei": 1.001, "mamute": 1.021, "escorpiao": 1.018, "grifo": .967, "devoradorrei": .970,
+    "dragao": .947, "kraken": .955, "ent": 1.001, "avetrovao": .944, "sombra": .969, "golem": .996,
 }
 
 
@@ -181,18 +202,30 @@ def aberto(porque: str, hoje: float) -> Excecao:
     return Excecao("aberto", porque, hoje)
 
 
+@dataclass(frozen=True)
+class Reescrito:
+    """O alvo escrito de novo num nível: o jeito é o mesmo, e a medida dele inverte o sinal ali. A exceção (`Excecao`) não serve
+    nesse caso: ela trata como piora o valor que se afasta do limite, e ali é o jeito do chefão que o afasta."""
+    texto: str
+    op: str
+    limite: float
+
+
 def _faixa_nivel(key: str, level: int) -> list[tuple]:
-    """A faixa da dificuldade no nível `level` da régua (`DANO_NIVEL`): só com a v2 ligada."""
+    """A faixa da dificuldade no nível `level` da régua (`DANO_NIVEL`, no 400 vezes o `AGUIA_K`): só com a v2 ligada."""
     hoje = DANO_NIVEL.get(level, {}).get(key)
     if not hoje or not petskills.ON:
         return []
+    if level == 400:  # só o golpe do 400 leva o Olho de águia
+        hoje *= AGUIA_K[key]
     return [("a dificuldade: o trio não tira muito menos que hoje", "evento", "dano", ">=", round(hoje * .85)),
             ("a dificuldade: o trio não tira muito mais que hoje", "evento", "dano", "<=", round(hoje * 1.15))]
 
 
 def alvos(key: str, level: int | None = None) -> list[tuple]:
     """Os alvos de `key` no nível `level` da régua: (o que diz, o contexto, a medida, a operação, o limite, a exceção ou None).
-    Um alvo de `ALVOS` vale em todo nível; o sexto campo, quando há, troca o limite num nível ou dá a exceção dele (`Excecao`).
+    Um alvo de `ALVOS` vale em todo nível; o sexto campo, quando há, troca o limite num nível, dá a exceção dele (`Excecao`) ou o
+    escreve de novo ali (`Reescrito`).
     Os contextos de `SO_UMA_VEZ` entram só no `NIVEL_UNICO`. Sem `level`, a régua de antes da v2, com a faixa de 08/12."""
     out = []
     for t in ALVOS.get(key, ()):
@@ -203,7 +236,9 @@ def alvos(key: str, level: int | None = None) -> list[tuple]:
             continue
         extra = (t[5] if len(t) > 5 else {}).get(level) if level is not None else None
         exc = extra if isinstance(extra, Excecao) else None
-        if extra is not None and exc is None:
+        if isinstance(extra, Reescrito):
+            text, op, limit = extra.texto, extra.op, extra.limite
+        elif extra is not None and exc is None:
             limit = extra
         out.append((text, ctx, metric, op, limit, exc))
     if level is None:
@@ -335,9 +370,12 @@ ALVOS: dict[str, list[tuple]] = {
         ("o golpe vale bem mais que o arcano", "evento", "razao", ">=", 1.80),
         ("o vento tira do arcano 8 pontos a mais que do golpe", "evento", "ga:momento", "<=", -8,
          {60: furia("na beira: na Fúria o poder do golpe não sai, e o vento não tem o que bloquear nele (sem ela, −14,7)", -7.93)}),
+        # no 400 quem mais ameaça é o golpe (tira 3,6 vezes o arcano dele, e 6,5 com a Fúria), e o sinal da medida inverte: era um
+        # ponto aberto (13,95 com 16 sementes, sem a Fúria +9,1). 29/12/2026: com o Olho de águia, a conferência deu 19,17 e saiu da
+        # folga, e era a amostra. Com 1.024 sementes, 10,0 → 10,7; a amostra de 8 anda ±4 (de −1 a 24 em 128 blocos), mais que a
+        # folga de 3. O alvo reescrito guarda o lado certo e é proposta do `bichinho-chefoes`: espera o dono no PR (a ficha, ponto 18)
         ("a arrancada, no que mais ameaça, pega mais o arcano", "evento", "ga:lore", "<=", -10,
-         {400: aberto("no 400 quem mais ameaça é o golpe (tira 3,6 vezes o arcano dele, e 6,5 com a Fúria): a arrancada vai nele "
-                      "(sem a Fúria, +9,1). O jeito (contra quem mais bate) segue; o sinal da medida inverte", 13.95)}),
+         {400: Reescrito("a arrancada, no que mais ameaça, no 400 pega mais o golpe", ">", 0)}),
         ("na Reunião, o golpe segue à frente", "reuniao", "razao", ">=", 1.30),
         ("as arrancadas mais vezes também derrubam na Reunião", "reuniao", "quedas:ajuste", ">=", 10,
          {60: furia("sem a Fúria, 10,5", 7.88), 120: furia("sem a Fúria, 9,4 (na beira)", 7.95),

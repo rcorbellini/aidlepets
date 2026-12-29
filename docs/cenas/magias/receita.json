@@ -2419,7 +2419,8 @@
    "poder-raio",
    "poder-sombra",
    "poder-rocha",
-   "poder-neutro"
+   "poder-neutro",
+   "corpo_a_corpo"
   ],
   "colunas": 16,
   "lados": [

@@ -80,7 +80,8 @@ def numbers(f: dict) -> dict:
             "reflexo": f.get("reflect", 0.0), "defesa_golpe": f.get("def_dmg", 0.0), "efeito": f.get("fx_k", 1.0),
             "marca_poder": f.get("spell_mark", 0.0), "transborda": f.get("overflow_spell", 0.0), "sequencia": f.get("hunt_streak", 0.0),
             "ferida_cedo": f.get("bleed_cashout", 0.0), "revide": f.get("riposte", 0.0), "retoma": f.get("recover_control", 0.0),
-            "cura_poder": f.get("spell_heal", 0.0), "aura_lenta": f.get("slow", 0.0), "regen": f.get("regen", 0.0)}
+            "cura_poder": f.get("spell_heal", 0.0), "aura_lenta": f.get("slow", 0.0), "regen": f.get("regen", 0.0),
+            "passos": f.get("speed", 0.0)}
 
 
 # --- a ficha -------------------------------------------------------------------------------------------------------------
@@ -254,6 +255,7 @@ OWN = {
     # a árvore de hoje (os que a v2 fundiu ou tirou)
     "ritmo_caca": "sequencia", "talho_rapido": "ferida_cedo", "brilho": "poder", "pedra": "aura_lenta", "retomada": "retoma",
     "alento_arcano": "cura_poder", "aparo": "revide", "mira": "alcance",
+    "corpo_a_corpo": "passos",  # o par do Olho de águia (29/12/2026): ele anda mais e alcança menos
 }
 GROUP = {"vastidao": ("arcano", "alvos_poder"), "provocar": ("tanque", "atrai"), "espinhos": ("tanque", "reflexo")}
 

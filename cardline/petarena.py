@@ -1321,6 +1321,8 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
                 go = 1.0 if d > want else -.75 if d < want - 1.5 else 0.0  # de costas anda mais devagar
             else:
                 want = r * (.8 if stance == "ataca" else .95)
+                if me.get("close"):  # o Corpo a corpo: só para quando a lentidão em volta dele já pega no outro
+                    want = min(want, r * AURA * .9)
                 go = 1.0 if d > want else -.6 if d < want * .55 else 0.0
                 if theirs > r + 2 and d > r:  # o outro alcança mais longe: corre direto, sem rodear
                     side_k = 0.0
@@ -1918,7 +1920,7 @@ def build(row, state: dict, items, now: float, place: str = "campo") -> dict:
     atk = spar_sheet(me, them, "ataque")
     return {"ataque": atk | {"raw_crit": round(me["crit"], 3), "crit_cost": petpower.crit_cost(me["crit"]), "dps": sheet(me)["dps"], "power": round(me["splash"]), "dmg": round(me["dmg"], 1),
                              "bleed": me["bleed"], "echo": me["echo"], "double": me["double"], "disrupt": me["disrupt"]},
-            "defesa": spar_sheet(me, them, "defesa") | {"lifesteal": me["lifesteal"]}}
+            "defesa": spar_sheet(me, them, "defesa") | {"lifesteal": me["lifesteal"], "step": round(me["speed"], 1)}}
 
 
 # o valor de verdade de cada talento (a entrega 1 da revisão dos talentos, 15/12/2026, o dono: "sim, publicar já"): o texto do
@@ -1926,7 +1928,7 @@ def build(row, state: dict, items, now: float, place: str = "campo") -> dict:
 # são os da Ficha (`build`), a mesma conta da rodada com o treinador
 TALENT_SHEET = {"ataque": ("dps", "dmg", "rate", "crit", "crit_k", "power", "power_s", "reach", "hit", "through", "double", "bleed",
                            "echo", "disrupt"),
-                "defesa": ("hold", "hold_power", "dodge", "hp", "thorns", "regen", "lifesteal")}
+                "defesa": ("hold", "hold_power", "dodge", "hp", "thorns", "regen", "lifesteal", "step")}
 TALENT_SHARES = {"crit", "hit", "through", "double", "bleed", "echo", "disrupt", "hold", "hold_power", "dodge", "thorns", "lifesteal"}  # de 0 a 1
 
 

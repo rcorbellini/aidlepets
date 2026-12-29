@@ -1033,6 +1033,19 @@
    ],
    "texto": "229-1"
   },
+  "corpo_a_corpo_1": {
+   "pedido": "two rams butting heads in a fight, seen from the side, both heads lowered, forehead pressed hard against forehead with no gap at all between them, so that the two heads and their two big thick curled horns make one single wide shape like an arch in the middle of the icon; the left ram is dark brown and the right ram is pale grey; one short bright yellow starburst right above the place where the two foreheads touch. Behind it a plain deep moss green",
+   "semente": 1,
+   "partiu": [
+    "estilo-praca"
+   ],
+   "tamanho": [
+    512,
+    512
+   ],
+   "texto": "229-1",
+   "nota": "o carneiro marrom foi clareado à mão, para não sumir no verde do ladrilho"
+  },
   "corrente_longa_2": {
    "pedido": "one chain made of three thick links of bright yellow lightning. Behind it a plain deep violet",
    "semente": 2,
@@ -5160,6 +5173,7 @@
   "poder-raio": "poder-raio_2",
   "poder-sombra": "poder-sombra_3",
   "poder-rocha": "poder-rocha_2",
-  "poder-neutro": "poder-neutro_3"
+  "poder-neutro": "poder-neutro_3",
+  "corpo_a_corpo": "corpo_a_corpo_1"
  }
 }

@@ -2830,12 +2830,13 @@ def test_the_reach_never_covers_the_screen_but_the_talent_still_counts():
     row = {"id": 1, "user_id": 1, "name": "A", "element": "mare", "seed": 7}
     huge = pet._fresh(dict(dict.fromkeys(pet.STATS, 1000), destreza=50000), T0, 1) | WELL
     wide = huge | {"talents": ["aguia"] * 6}
-    # a árvore v2 (21/12/2026) alarga a faixa de quem investe no Olho de águia (`petskills.FAIXAS`, `reach_band`): o teto sobe um
-    # pouco, mas continua longe da tela inteira
-    stretch = 1 + .05 * (5 if petskills.ON else 0)
+    # a árvore v2 (21/12/2026) alarga a faixa de quem investe no Olho de águia (`petskills.FAIXAS`, `reach_band`), e desde 29/12/2026
+    # mais ("ele quase não faz diferença alguma"), com o preço nos passos e na vida. Mesmo assim, o extremo (a destreza cinquenta vezes a
+    # das outras forças, com o talento no máximo) não chega ao outro lado
+    band = petskills.FAIXAS["aguia"]["reach_band"] * pettalents.WEIGHTS[5]
     arena, defense = petarena.fighter(row, wide, [], T0)["reach"], petdefense.fighter(row, wide, [], T0, True, "praca")["reach"]
-    assert arena <= petpower.REACH_BANDS["arena"][-1][0] * stretch and arena < 76 * .7
-    assert defense <= petpower.REACH_BANDS["defesa"][-1][0] * stretch and defense < petdefense.PATH * .6
+    assert arena <= petpower.REACH_BANDS["arena"][-1][0] + band and arena < 76 * .8
+    assert defense <= petpower.REACH_BANDS["defesa"][-1][0] + band and defense < petdefense.PATH * .7
     plain = pet._fresh(dict.fromkeys(pet.STATS, 300), T0, 1) | WELL
     for f in (lambda st: petarena.fighter(row, st, [], T0), lambda st: petdefense.fighter(row, st, [], T0, True, "praca")):
         assert f(plain | {"talents": ["aguia"]})["reach"] > f(plain)["reach"] * 1.1
@@ -4814,7 +4815,7 @@ def test_tree_combat_effects_track_the_primary_action_and_the_original_bleed_sou
     from cardline import pettalents
 
     keys = [key for key, spec in petpower.TALENTS.items() if spec.get("tree_only")]
-    assert len(keys) == 18  # dez no triângulo de duelos e oito no Suporte
+    assert len(keys) == 19  # onze no triângulo de duelos e oito no Suporte
     assert all(pettalents.effect(key, n)["gain"] for key in keys for n in range(2, 6))
     assert pettalents.effect("casca", 5)["total"] == "segura 22% do dano"
     assert all(pettalents.effect("foco", n)["gain"] for n in range(2, 6))

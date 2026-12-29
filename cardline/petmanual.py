@@ -488,6 +488,9 @@ def _arvore_nova() -> str:
   voltaram. Na troca, cada bichinho que tinha pontos ganhou **um refazer grátis**, uma vez na vida, que não gasta o elixir.
 - **A faixa pessoal:** quem investe no crítico (o Certeiro) ou no alcance (o Olho de águia) alarga a própria faixa, então o
   talento rende mais para quem é daquele galho.
+- **O perto e o longe:** o **Olho de águia** faz o golpe e o poder alcançarem bem mais longe. Em troca, ele anda mais devagar e tem um
+  pouco menos de vida. O **Corpo a corpo**, do tanque, é o contrário: ele alcança menos, anda mais rápido e, na Arena, só para colado no
+  rival, onde a lentidão em volta do tanque pega.
 - **A trava de outro galho:** o grau III de um talento de outro galho pede {petskills.LOCK_NEED} pontos no galho dele.
 - **As pedras-chave:** um grau só, que custa {petskills.STONE_COST} pontos e pede pontos no galho ({pedras}).
 - **A habilidade da build:** com {petskills.NEED} pontos no galho dele, o bichinho leva uma habilidade ({menu}).

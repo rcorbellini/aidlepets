@@ -164,7 +164,7 @@ def fighter(row, state: dict, items, now: float, place: str, profile: str, ctx: 
             "dmg": dmg if on else 0.0, "splash": splash * splash_k if on else 0.0, "every": every, "rate": pace, "gain": gain,
             "reach": petpower.reach((p.reach[0] + petpower.focus(s, "destreza") / p.reach[1]) * m["reach"] ** stack_reach * m["far"] * (1 + md("reach")),
                                     p.screen, m["reach_band"]),
-            "speed": p.speed[0] + petpower.focus(s, "velocidade") / p.speed[1], "crit": crit, "miss": md("miss"), "slow": slow,
+            "speed": (p.speed[0] + petpower.focus(s, "velocidade") / p.speed[1]) * m["steps"], "crit": crit, "miss": md("miss"), "slow": slow,
             "hp": hp if on else 0.0, "armor": s["defesa"] + m["vel_armor"] * s["velocidade"],
             "guard": m["guard"], "arm": petarms.sheet(items, state, row["seed"], place, now, every)}
 

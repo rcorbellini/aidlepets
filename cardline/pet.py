@@ -4147,7 +4147,7 @@ def view(con: sqlite3.Connection, owner_id: int, viewer: auth.User, now: float |
         pet["loadouts_max"] = LOADOUTS
         pet["goals"] = petgoals.view(row, state, now, petgoals.can_travel(con, owner_id))  # os objetivos de hoje, da semana e da vida
         memory = state.get("memory") or {}
-        memory_options = [{"key": k, "label": petpower.TALENTS[k]["label"], "text": petpower.TALENTS[k]["text"]}
+        memory_options = [{"key": k, "label": petpower.TALENTS[k]["label"], "text": pettalents.description(k)}
                           for k in memory.get("options") or [] if pettalents.remembered(k) == k
                           and petpower.TALENTS[k].get("element", row["element"]) == row["element"]]
         pet["memory"] = {"from": memory["from"], "options": memory_options} if memory_options else None

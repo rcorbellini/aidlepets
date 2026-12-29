@@ -431,7 +431,7 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
                                          "Os números da Ficha do bichinho ativo (o ataque e a defesa contra o treinador do campo) sem os graus "
                                          "de cada talento e com eles (`talents.CHAVE.now`) e com o próximo grau (`next`), cada número como "
                                          "`[antes, depois]`. O texto do talento diz o que ele promete; isto diz o que muda na luta, depois das "
-                                         "faixas e da potência da arena. Sem `now` nem `next`, o talento não mexe na Ficha (age na luta: a área, "
+                                         "faixas e da potência da arena. Em `defesa`, `step` é o quanto ele anda por segundo na Arena. Sem `now` nem `next`, o talento não mexe na Ficha (age na luta: a área, "
                                          "os efeitos, quem vem nele, a ajuda aos aliados). `base` traz o crítico bruto, o efetivo e quanto bruto "
                                          "custa o próximo ponto. Use antes de gastar um ponto (`talento`). Só leitura; leva uns décimos de segundo."),
     ("POST", "/api/pet/momento"): ("Cuidar", "Responder ao Momento Formador",

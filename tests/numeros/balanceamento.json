@@ -5060,6 +5060,7 @@
   "caster": 0.0,
   "chain": 0,
   "chill": 0.0,
+  "close": 0.0,
   "crit": 0.0,
   "crit_band": 0.0,
   "critdmg": 0.0,
@@ -5100,6 +5101,7 @@
   "splash": 1.0,
   "splash_id": 1.0,
   "spread": 0.0,
+  "steps": 1.0,
   "taunt": 0.0,
   "thorns": 0.0,
   "vel_armor": 0.0,
@@ -5814,8 +5816,10 @@
    "label": "Olho de águia",
    "mark": "monoculo",
    "mod": {
-    "far": 1.15,
-    "reach_band": 2.0
+    "far": 1.25,
+    "hp_id": 0.97,
+    "reach_band": 6.0,
+    "steps": 0.85
    },
    "text": "Alcança 30% mais longe.",
    "tier": "comum",
@@ -5942,6 +5946,20 @@
    "text": "Dez pontos a mais de crítico.",
    "tier": "comum",
    "trait": "disciplinado"
+  },
+  "corpo_a_corpo": {
+   "build": "tanque",
+   "label": "Corpo a corpo",
+   "mark": "ombreiras",
+   "mod": {
+    "close": 1.0,
+    "far": 0.9,
+    "steps": 1.12
+   },
+   "text": "Anda mais rápido e, na Arena, só para colado no rival. O golpe e o poder alcançam menos.",
+   "tier": "comum",
+   "trait": "valente",
+   "tree_only": true
   },
   "corrente_longa": {
    "build": "arcano",
@@ -6881,8 +6899,10 @@
  },
  "petskills.FAIXAS": {
   "aguia": {
-   "far": 1.15,
-   "reach_band": 2.0
+   "far": 1.25,
+   "hp_id": 0.97,
+   "reach_band": 6.0,
+   "steps": 0.85
   },
   "certeiro": {
    "crit": 0.05,

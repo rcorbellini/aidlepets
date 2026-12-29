@@ -9891,6 +9891,7 @@ const PET_REAL = {  // o número da Ficha: o nome e o formato (% fração; n int
   hit: ['talent.hit', '%'], through: ['talent.through', '%'], double: ['talent.double', '%'], bleed: ['talent.bleed', '%'],
   echo: ['talent.echo', '%'], disrupt: ['talent.disrupt', '%'], hold: ['spar.hold', '%'], hold_power: ['spar.holdPower', '%'],
   dodge: ['talent.dodge', '%'], hp: ['spar.hp', 'n'], thorns: ['spar.reflect', '%'], regen: ['talent.regen', 'n'], lifesteal: ['talent.lifesteal', '%'],
+  step: ['talent.step', 1],
 };
 function petRealValue(k, v, fine) {
   const f = PET_REAL[k][1];
