@@ -310,6 +310,13 @@ def allies(side: list[int]) -> list[list[int]]:
     return [g for g in groups.values() if len(g) > 1]
 
 
+def sand_zoom(fighters: list[dict]) -> float:
+    """O quanto a areia encolhe os passos de todos: nela cabe o maior alcance de quem está na luta desde o começo, e o número de
+    ninguém muda. A página divide por ele a sonda no chão (`petfighter.areas`)."""
+    base = [f for f in fighters if not f.get("join")] or fighters
+    return max(1.0, max(f["reach"] for f in base) / ZOOM)
+
+
 def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: float = TIME, last: bool = False,
           hunt: bool = True, respawn: float | None = None, inputs: tuple | list = ()) -> tuple[list[int], dict]:
     """A luta de todos contra todos, em tempo real, até `limit` segundos. Devolve quem venceu e a reprise: o caminho de
@@ -332,7 +339,7 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
     n = len(fighters)
     W, H = FIELD
     side = list(side)
-    zoom = max(1.0, max(f["reach"] for f in base) / ZOOM)  # a areia cabe o maior alcance da luta: o número de ninguém muda
+    zoom = sand_zoom(fighters)
     support = petsupport.Support(fighters)
     spots = list(SPOTS)
     if respawn and len(base) > len(spots):
