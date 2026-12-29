@@ -1014,3 +1014,28 @@ def test_arena_releases_writer_when_late_champion_deletes_account(settings, monk
         other.execute("BEGIN IMMEDIATE")
         log = json.loads(other.execute("SELECT log FROM pet_battles WHERE id = ?", (bid,)).fetchone()[0])
         assert "open" not in log and not log["scores"]
+
+
+def test_arena_keeps_the_birth_species_with_the_elixir(settings):
+    """O poder muda para sombra, mas o retrato continua de raio, inclusive na reprise anterior à correção."""
+    con = db.connect(settings.db_path)
+    (ana, pid), (bia, _) = crowd(con, "rancho", [("Ana", True), ("Bia", True)], T0 - HOUR)
+    with con:
+        con.execute("UPDATE pets SET element = 'raio' WHERE id = ?", (pid,))
+    patch_state(con, pid, body="bolota", element2="sombra", aff={"sombra": 200}, swap=True, xp=pet.xp_for(80))
+    pet.act(con, ana.id, "ir", "arena", now=T0)
+    bid = pet.act(con, bia.id, "ir", "arena", now=T0)["round"]
+    token, _ = auth.new_token(con, ana.id, "agente", "bichinho", 30)
+    client = TestClient(create_app(settings))
+    log = json.loads(con.execute("SELECT log FROM pet_battles WHERE id = ?", (bid,)).fetchone()[0])
+    assert log["fighters"][0].pop("nature") == "raio"
+    for old in (False, True):
+        if old:
+            with con:
+                con.execute("UPDATE pet_battles SET log = ? WHERE id = ?", (json.dumps(log), bid))
+        data = client.get(f"/api/pet/battles/{bid}", headers={"Authorization": f"Bearer {token}"}).json()
+        f = data["fighters"][data["mine"]]
+        assert (f["element"], f["element2"]) == ("sombra", "raio")
+        assert "nature" not in f
+        assert f["sprite"]["rig"]["model"] == "bolota-raio"
+        assert f["sprite"]["rig"]["element2"] == "sombra"

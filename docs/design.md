@@ -53,6 +53,8 @@ noite, a chamada de um lado e o placar ao vivo do outro. Dela saiu só a composi
   o bichinho de alguém, com o desenho de agora. Tocar numa linha da lista o põe no palco; sem toque, ele troca a cada 9 s.
 - **Os primeiros do servidor** vêm de `GET /api/pet/vitrine` (`petshowcase.py`), aberta e guardada por um minuto. Mostra o
   bichinho e nunca a conta. A Arena é o placar da última Noite da Arena (o sábado), com quem lutou por cada conta. O endereço do perfil traz a explicação de quem vê o bichinho. Todos os perfis são públicos. Na vitrine só entra quem mantém "Aparecer na entrada" ligado (`users.ranked`).
+- **O palco e as miniaturas** usam a pintura da espécie na idade da ficha. Quando o navegador bloqueia ou altera a leitura
+  dos pixels, o compositor recorta a pintura parada e desenha os olhos por cima. Os quadros antigos não voltam ao trocar o destaque.
 - **O ícone do agente** ocupa 24 × 24 px ao lado do nome. Os SVGs em `landing.js` usam o M azul do Muse, o Dot de
   boina azul e a estrela coral do Claude para Duet. O robô de outro agente e o terminal de Script usam o âmbar da página.
   O título e o nome acessível identificam o agente nos dois idiomas. Sem declaração no token, o espaço fica vazio.
