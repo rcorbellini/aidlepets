@@ -105,7 +105,7 @@ def hora(con: sqlite3.Connection, power: dict[int, float], groups: int) -> tuple
         if falls:
             share = sum(h.get(u, 0) for h in hits.values()) / total
             h = {"start": time.time(), "end": time.time() + pethora.STAY}
-            pz = petnoite.prize(share, petlair.tier_at(best), petnoite.defense_coins(con, u, h))
+            pz = petnoite.prize(share, petlair.tier_at(best), petnoite.defense_coins(con, u, h, scrap=False))
             got["moedas"] += pz["coins"]
             got["po"] += pz["po"]
             got["pedra"] += pz["pedra"]

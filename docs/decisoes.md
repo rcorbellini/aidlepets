@@ -2764,6 +2764,13 @@ experiência das três contas que chamam (35 mil a 103 mil na semana), contra 80
   conta (antes → agora, em moedas; a defesa de 2 h entre parênteses): 37: 1.174 → 3.090 (2.472); 5: 1.020 → 2.080 (1.664);
   70: 1.106 → 1.449 (1.159); 68: 1.013 → 1.132 (905); as outras cinco não mudam (o piso fica abaixo da base). Na semana, a
   Noite paga 14.877 moedas em vez de 11.439 (0,21% das moedas de todas as contas, antes 0,16%) e o mesmo pó (2.222, 1,5%).
+- **O piso conta o desmanche** (29/12/2026, a proposta da medida da economia; o dono: "por hora deixa a noite da arena rendendo
+  mais da forma que tá é evento semanal vs cotidiano diário"): a conta só somava a moeda do nível, e a defesa paga umas sete vezes isso no desmanche dos itens que caem
+  nela. Na Noite de 26/12, as quatro contas mais fortes levaram de 13% a 25% do que a defesa daria nas duas horas: ficar
+  defendendo rendia mais que o evento da semana. Com o desmanche (`petnoite.DEFENSE_SRC`), os baús daquela Noite somariam 60,5 mil
+  moedas em vez de 13,3 mil (0,8% das moedas da semana a mais). O pó, a pedra e o item não mudam. A Hora dos Chefes usa o mesmo
+  piso e fica com a moeda do nível: lá, cada chefão que cai já paga a defesa parada (`petdefense.event_prize`), e igualar poria
+  mais 75 mil moedas por domingo.
 - **A saúde cheia na Noite** (09/12/2026, o dono: "Pode deixar eles Full antes de enviar e ao voltar volta como estavam?"):
   o escalado doente às 20h ia, ficava preso e não lutava (`ROUND_MIN_HEALTH`, 30), sem ciclos para o baú. Agora, na Noite,
   o escalado lutando entra nos ciclos com qualquer saúde (o morto continua fora) e a força dele é contada com a saúde cheia

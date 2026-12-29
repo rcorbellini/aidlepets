@@ -980,9 +980,9 @@ horas do que todo mundo junto num só.
 **A recompensa:** quando a Hora acaba (ou quando o último cai), quem bateu em algum chefão que caiu leva o **baú da Hora**,
 na Praça: 1000 moedas mais até 2000 pela participação da conta na Hora inteira, o pó de
 meio chamado do covil no grau do seu recorde mais o da parte, e uma pedra de proteção (as moedas nunca ficam abaixo de
-1,25 vez o que a defesa da conta daria nas três horas). Cada chefão que caiu com a sua conta batendo vale
-16,67% de chance de um ovo do raro para cima, com um cristal de memória: 6 quedas, o ovo é certo. Um item
-é sorteado entre quem bateu, com o peso das quedas; se todos os 12 chefões caírem (a **Hora cheia**, a meta de todos
+1,25 vez o que os níveis da defesa da conta dariam em moedas nas três horas). Cada chefão que caiu com a sua conta
+batendo vale 16,67% de chance de um ovo do raro para cima, com um cristal de memória: 6 quedas, o ovo é
+certo. Um item é sorteado entre quem bateu, com o peso das quedas; se todos os 12 chefões caírem (a **Hora cheia**, a meta de todos
 juntos), ele sai lendário.
 
 **Pelo token:** A Hora em `GET /api/pet/eventos` (`hora`: quando, os chefões e os lugares, a vida de cada um na de agora, `mine` com as quedas e a parte da conta, e a rota do ativo em `route`). `/api/pet/act`: `rota_hora` com os lugares na ordem, separados por vírgula (`vulcao,pico,praca`), e `sem_rota_hora` tira a rota.
@@ -1053,10 +1053,10 @@ Arena contínua, fora da hora do chefão de evento, com um prêmio no fim. Quem 
 40 ciclos leva o baú da Noite, na Arena: 1000 moedas mais até
 2000 pela parte (os seus pontos sobre os do 1º da Noite), o pó de meio chamado do covil no grau do seu
 recorde mais o da parte, e uma pedra de proteção. As moedas nunca ficam abaixo de 1,25 vez o que a defesa
-da conta daria nas duas horas (a média dos 7 dias antes): mesmo o último do placar sai ganhando de quem
-ficou defendendo. Um item é sorteado entre quem levou o baú, com o peso dos ciclos lutados: ficar a Noite inteira dá mais
-chance, seja qual for a força. Ele não é de lugar nenhum, então sai de um conjunto sorteado entre os
-13 que existem. Ele é lendário quando a Noite soma pelo menos 5.000 pontos (todas as contas
+da conta daria nas duas horas (a média dos 7 dias antes, com as moedas dos níveis e as do desmanche dos itens
+da defesa): mesmo o último do placar sai ganhando de quem ficou defendendo. Um item é sorteado entre quem levou o baú, com o
+peso dos ciclos lutados: ficar a Noite inteira dá mais chance, seja qual for a força. Ele não é de lugar nenhum, então sai de
+um conjunto sorteado entre os 13 que existem. Ele é lendário quando a Noite soma pelo menos 5.000 pontos (todas as contas
 juntas: uma Noite cheia passa, duas ou três contas sozinhas não); abaixo disso, sai com as chances de sempre. Dois dias
 antes, o ponto da Arena no mapa ganha o selo da Noite com quanto falta, e o bloco da Noite, na Arena, diz quando começa; uma
 hora antes, o aviso chega no sino.

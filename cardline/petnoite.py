@@ -44,7 +44,11 @@ HORN_KEY = "trombeta"  # na conta: as Trombetas do Desafiante guardadas (`petses
 HORN_PRIZE = 1  # as trombetas que o campeão leva
 FLOOR = 1.25  # o piso das moedas do baú: tanto vezes o que a defesa daria à conta nas horas da Noite (09/12/2026, o dono: "mesmo
 # perdendo ele precisa ter ganhos, a ponto de querer ir em vez de farmar uma defesa")
-FLOOR_DAYS = 7  # os dias antes da Noite que medem a defesa da conta (`pet_flow`, a origem `defesa`)
+FLOOR_DAYS = 7  # os dias antes da Noite que medem a defesa da conta (`pet_flow`, as origens de `DEFENSE_SRC`)
+# o que a defesa dá em moedas, no fluxo: a do nível e o desmanche dos itens que caem nela (29/12/2026). Até então o piso só
+# somava a do nível, um oitavo do que a defesa rende: na Noite de 26/12, as quatro contas mais fortes levaram de 13% a 25% do que
+# ela daria nas duas horas
+DEFENSE_SRC = ("defesa", "desmanche:subida", "desmanche:muro", "desmanche:chefao", "desmanche:defesa")
 LEGEND_MIN = 5_000  # a soma dos pontos da Noite (todas as contas) que garante o lendário; abaixo, o item sorteado sai com as chances
 # normais (09/12/2026, o dono). Medido no banco de 09/12 (`scripts/bichinho_arena_noite.py --minimo`): 2 contas fazem de 240 a
 # 1.830 pontos numa Noite, 3 de 1.065 a 3.705, 4 de 1.745 a 5.240, 6 ou mais de 7.660 para cima, e as 9 de hoje, 9.875
@@ -99,8 +103,8 @@ def cycles(night: dict) -> int:
 
 def prize(share: float, grade: int, defense: float = 0.0) -> dict:
     """O que a parte paga: as moedas e o pó de um irmão da Reunião (o pó pelo grau do recorde) e uma pedra de proteção. As
-    moedas têm o piso de `FLOOR` vezes o que a defesa daria à conta nas horas da Noite (`defense`, de `defense_coins`): até o
-    último do placar sai ganhando de quem ficou defendendo."""
+    moedas têm o piso de `FLOOR` vezes o que a defesa daria à conta nas horas da Noite, com o desmanche dos itens dela
+    (`defense`, de `defense_coins`): até o último do placar sai ganhando de quem ficou defendendo."""
     from . import petlair, petreunion
     share = max(0.0, min(1.0, share))
     coins = max(petreunion.COINS[0] + int(petreunion.COINS[1] * share), math.ceil(FLOOR * defense))
@@ -108,13 +112,16 @@ def prize(share: float, grade: int, defense: float = 0.0) -> dict:
     return {"coins": coins, "po": po, "pedra": 1}
 
 
-def defense_coins(con: sqlite3.Connection, user_id: int, night: dict) -> float:
+def defense_coins(con: sqlite3.Connection, user_id: int, night: dict, scrap: bool = True) -> float:
     """As moedas que a defesa daria à conta nas horas da Noite: a média por hora dos `FLOOR_DAYS` dias antes dela (`pet_flow`,
-    a origem `defesa`), vezes a duração. Conta nova divide pelos mesmos dias (o piso fica baixo, e a parte paga)."""
+    as origens de `DEFENSE_SRC`), vezes a duração. Conta nova divide pelos mesmos dias (o piso fica baixo, e a parte paga).
+    Sem `scrap`, só a moeda do nível: é a conta da Hora dos Chefes, em que cada chefão que cai já paga a defesa parada
+    (`petdefense.event_prize`)."""
     day = datetime.fromtimestamp(night["start"], timezone(timedelta(hours=TZ))).date()
     since = (day - timedelta(days=FLOOR_DAYS)).isoformat()
-    got = con.execute("SELECT COALESCE(SUM(gain), 0) FROM pet_flow WHERE user_id = ? AND res = 'moedas' AND src = 'defesa'"
-                      " AND day >= ? AND day < ?", (user_id, since, day.isoformat())).fetchone()[0]
+    srcs = DEFENSE_SRC if scrap else DEFENSE_SRC[:1]
+    got = con.execute("SELECT COALESCE(SUM(gain), 0) FROM pet_flow WHERE user_id = ? AND res = 'moedas' AND day >= ? AND day < ?"
+                      f" AND src IN ({','.join('?' * len(srcs))})", (user_id, since, day.isoformat(), *srcs)).fetchone()[0]
     return got / (FLOOR_DAYS * 86400.0) * (night["end"] - night["start"])
 
 

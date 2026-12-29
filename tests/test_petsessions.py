@@ -522,9 +522,9 @@ def test_the_arena_night_lineup_goes_at_the_hour_stays_and_comes_back(settings, 
 
 
 def test_the_arena_night_lineup_by_token_and_the_floor_and_the_legendary_minimum(settings, monkeypatch):
-    """Pelo token do escopo bichinho: escalar e ver a escala. O baú tem o piso da defesa de duas horas da conta (até o último
-    do placar ganha de quem ficou defendendo) e, numa Noite abaixo do mínimo de pontos, o item sorteado sai com as chances
-    normais (o lendário é só da Noite cheia)."""
+    """Pelo token do escopo bichinho: escalar e ver a escala. O baú tem o piso da defesa de duas horas da conta, com a moeda dos
+    níveis e a do desmanche dos itens dela (até o último do placar ganha de quem ficou defendendo). Numa Noite abaixo do mínimo
+    de pontos, o item sorteado sai com as chances normais (o lendário é só da Noite cheia)."""
     from cardline import petnoite
     monkeypatch.setattr(petnoite, "PRESENCE", 2)
     monkeypatch.setattr(petnoite, "LEGEND_MIN", 10 ** 9)
@@ -538,9 +538,13 @@ def test_the_arena_night_lineup_by_token_and_the_floor_and_the_legendary_minimum
             con.execute("UPDATE pets SET state = ? WHERE id = ?", (json.dumps(st), pid))
     (ana, a), (bia, b) = people
     day = datetime.fromtimestamp(night["start"], timezone(timedelta(hours=petnoite.TZ))).date()
-    with con:  # Bia defende bem: 120 mil moedas por semana na defesa, 1.428 em duas horas
-        con.execute("INSERT INTO pet_flow(day, user_id, res, src, gain, spend) VALUES (?, ?, 'moedas', 'defesa', 120000, 0)",
-                    ((day - timedelta(days=2)).isoformat(), bia.id))
+    with con:  # Bia defende bem: na semana, 120 mil moedas dos níveis e 720 mil do desmanche dos itens da defesa, 10 mil em duas horas
+        for src, n in (("defesa", 120_000), ("desmanche:chefao", 600_000), ("desmanche:muro", 120_000), ("covil", 900_000),
+                       ("desmanche:covil", 900_000)):  # o covil e o desmanche dele não contam: a Noite se compara com a defesa
+            con.execute("INSERT INTO pet_flow(day, user_id, res, src, gain, spend) VALUES (?, ?, 'moedas', ?, ?, 0)",
+                        ((day - timedelta(days=2)).isoformat(), bia.id, src, n))
+    # a Hora dos Chefes segue com a moeda dos níveis (lá, cada chefão que cai paga a defesa parada)
+    assert petnoite.defense_coins(con, bia.id, night) == pytest.approx(7 * petnoite.defense_coins(con, bia.id, night, scrap=False))
     token, _ = auth.new_token(con, ana.id, "Agente", "bichinho", 30)
     monkeypatch.setattr("cardline.server.time.time", lambda: t1)
     with TestClient(create_app(settings)) as client:
@@ -560,7 +564,8 @@ def test_the_arena_night_lineup_by_token_and_the_floor_and_the_legendary_minimum
         pet.view(con, u.id, u, now=later)
     chests = {u.id: next(json.loads(r["data"]) for r in con.execute("SELECT data FROM pet_chests WHERE user_id = ? AND kind = 'liga'", (u.id,))
                          if "night" in json.loads(r["data"])) for u, _ in people}
-    assert chests[bia.id]["coins"] >= petnoite.FLOOR * 120000 / 7 / 12 - 1
+    assert chests[bia.id]["coins"] == pytest.approx(petnoite.FLOOR * 840_000 / 7 / 12, abs=1)
+    assert chests[bia.id]["coins"] > petnoite.prize(1.0, 1)["coins"]  # mais que o teto de quem venceu sem piso
     drawn = [uid for uid, ch in chests.items() if ch["night"].get("drawn")]
     assert len(drawn) == 1 and not chests[drawn[0]]["night"]["legend"]
     src = con.execute("SELECT source FROM pet_gear WHERE id = ?", (chests[drawn[0]]["gear"][0],)).fetchone()["source"]
