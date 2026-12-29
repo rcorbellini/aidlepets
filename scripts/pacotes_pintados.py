@@ -256,13 +256,18 @@ def thumbs(web=WEB):
 
 def stains(web=WEB):
     """A mancha de cada lugar: a pintura em 24 × 38 quadros de 16 cores (as cores primeiro, depois um dígito por quadro).
-    É o que a página mostra enquanto a pintura não chega."""
-    out = {}
+    É o que a página mostra enquanto a pintura não chega. O lugar com a pintura do sol tem uma mancha por luz."""
+    out, skies = {}, {}
     for path in sorted(CENAS.glob("*/pintura.png")):
-        art = np.pad(np.asarray(open_rgba(path).convert("RGB")).astype(int), ((0, 8), (0, 8), (0, 0)), "edge")
-        small = (art.reshape(38, 16, 24, 16, 3).sum((1, 3)) + 128) // 256
+        place = path.parent.name
+        skies[place] = pintada.load(place)[0]
+        skies |= {f"{place}-{name}": art for name, art in pintada.lights(place).items()}
+    for name, art in skies.items():
+        cell = 16 * art.shape[1] // pintada.W
+        art = np.pad(art.astype(int), ((0, cell // 2), (0, cell // 2), (0, 0)), "edge")
+        small = (art.reshape(38, cell, 24, cell, 3).sum((1, 3)) + cell * cell // 2) // (cell * cell)
         im = Image.fromarray(small.astype("uint8")).quantize(16, dither=Image.Dither.NONE)
-        out[path.parent.name] = "".join(f"{v:02x}" for v in im.getpalette()[:48]) + "".join(f"{v:x}" for v in np.asarray(im).ravel())
+        out[name] = "".join(f"{v:02x}" for v in im.getpalette()[:48]) + "".join(f"{v:x}" for v in np.asarray(im).ravel())
     return out
 
 
@@ -272,7 +277,8 @@ def floors(web=WEB):
     out = {}
     for path in sorted(CENAS.glob("*/pintura.png")):
         art, layer, plan = pintada.load(path.parent.name)
-        soil = art[pintada.walkable(layer, plan)].astype(int)
+        k = art.shape[1] // pintada.W
+        soil = art[pintada.walkable(layer, plan).repeat(k, 0).repeat(k, 1)].astype(int)
         light = soil @ np.array([299, 587, 114])
         tones = []
         for lo, hi in ((35, 65), (8, 25), (78, 95)):

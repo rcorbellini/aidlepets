@@ -30,8 +30,8 @@ SHOW = """async ([key, mode]) => {
   }
   const {scene}=PET.layout;
   const cv=document.createElement('canvas');
-  cv.width=376; cv.height=600;
-  const c=cv.getContext('2d'); c.scale(2,2); c.imageSmoothingEnabled=false;
+  const k=window.fine[key]; cv.width=188*k; cv.height=300*k;  // um para um com a pintura
+  const c=cv.getContext('2d'); c.scale(k,k); c.imageSmoothingEnabled=false;
   scene.still(c);
   return {image:cv.toDataURL().split(',')[1], active:petXmas(), errors:[...PET_DRAW_ERR],
     geometry:scene.props.map(o=>[o.kind,o.x,o.y,o.contact,o.approach,o.mask && Array.from(petMask(o.mask))]),
@@ -43,7 +43,7 @@ def dry(place, base, image):
     """A parte da água, da lava e das chamas que a neve cobriu. As folhas do lago e o barco, por cima, podem ficar brancos."""
     folder = SCENES / place
     plan = json.loads(next(folder.glob("scene-*.json")).read_text())
-    wet = Image.new("L", (376, 600))
+    wet = Image.new("L", tuple(plan["size"]))
     with Image.open(folder / plan["atlas"]) as im:
         alpha = im.convert("RGBA").getchannel("A")
     for stream in plan["streams"]:
@@ -75,6 +75,8 @@ def run(root, out, width=390, theme="light"):
             const snapshot=S.pet;
             Object.defineProperty(S,"pet",{configurable:true,get:()=>snapshot,set:()=>{}});
             return Object.keys(PET_BUNDLES)}""")
+        fine = {p.parent.name: json.loads(p.read_text())["size"][0] // 188 for p in SCENES.glob("*/scene-*.json")}
+        page.evaluate("fine=>{window.fine=fine}", fine)
         for key in keys:
             checks = {}
             try:

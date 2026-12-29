@@ -10,7 +10,7 @@ from PIL import Image
 
 WEB = Path(__file__).resolve().parents[1] / "cardline/web"
 KEY = re.compile(r"[a-z][a-z0-9_-]{0,63}")
-CENTER = [188, 300]  # onde as rotas dos monstros se encontram, na grade 376 × 600
+CENTER = [188, 300]  # onde as rotas dos monstros se encontram, na grade 376 × 600. No dobro dos pixels, dobra
 MOUTHS = ("mato", "agua", "pedra", "lava", "neve", "areia", "nuvem", "sombra", "portao")  # de onde um monstro sai
 
 
@@ -29,9 +29,10 @@ def pair(values, limit=4096):
 
 def validate(doc, images):
     check(
-        doc["format"] == 1 and doc["size"] == [376, 600],
-        "Use o formato 1 na grade 376 × 600.",
+        doc["format"] == 1 and doc["size"] in ([376, 600], [752, 1200]),
+        "Use o formato 1 na grade 376 × 600 ou no dobro dela.",
     )
+    k = doc["size"][0] // 376
     check(images[doc["collision"]].size == tuple(doc["size"]), "Confira o piso.")
     check(doc["layers"] and doc["assets"], "Faltam camadas ou objetos.")
 
@@ -61,7 +62,7 @@ def validate(doc, images):
         check(len(monsters) == len(ways), "Cada ponto de nascimento precisa da rota dele.")
         for spot, way in zip(monsters, ways):
             check(spot["kind"] in MOUTHS and spot["at"] == way[0], "Confira de onde o monstro sai.")
-            check(way[-1] == CENTER, "A rota termina no meio do campo.")
+            check(way[-1] == [k * v for v in CENTER], "A rota termina no meio do campo.")
             # Só a primeira perna sai de trás da moldura. As curvas ficam no chão livre.
             check(all(firm(p) for p in way[2:]), "A rota atravessa o que não é chão.")
     if loot := doc.get("loot"):
@@ -95,7 +96,7 @@ def validate(doc, images):
         )
         check(
             p["role"] in ("fixed", "fruit", "leaf", "grass")
-            and 0 <= p["amplitude"] <= 8
+            and 0 <= p["amplitude"] <= 8 * k
             and 1 <= p["period"] <= 1000
             and type(p["phase"]) is int,
             "Confira a animação.",
@@ -116,8 +117,11 @@ def validate(doc, images):
         )
 
 
-def compile_scene(source, place, web=WEB):
-    check(KEY.fullmatch(place), "Use uma chave simples para o lugar.")
+LIGHTS = ("sol", "dia")  # as outras luzes do lugar, cada uma numa pasta do pacote (scripts/cena_pintada.py)
+
+
+def read(source):
+    """O manifesto e as imagens de um pacote local, conferidos."""
     doc = json.loads((source / "bundle.json").read_text())
     images = {}
     pixels = 0
@@ -132,32 +136,55 @@ def compile_scene(source, place, web=WEB):
         with Image.open(path, formats=["PNG"]) as im:
             pixels += im.width * im.height
             check(
-                im.width <= 1024 and im.height <= 2048 and pixels <= 4_000_000,
+                im.width <= 1024 and im.height <= 2048 and pixels <= 8_000_000,
                 "O pacote excede o limite de textura.",
             )
             images[name] = im.convert("RGBA")
     validate(doc, images)
+    return doc, images
+
+
+def pack(images, rects, size):
+    """O atlas de uma luz. Todas usam os mesmos lugares: a página troca só a imagem."""
+    import io
+
+    atlas = Image.new("RGBA", size)
+    for name, im in images.items():
+        atlas.paste(im, tuple(rects[name][:2]))
+    buf = io.BytesIO()
+    atlas.save(buf, "WEBP", lossless=True, quality=91, method=4)
+    raw = buf.getvalue()
+    return "atlas-" + hashlib.sha256(raw).hexdigest()[:16] + ".webp", raw
+
+
+def compile_scene(source, place, web=WEB):
+    check(KEY.fullmatch(place), "Use uma chave simples para o lugar.")
+    doc, images = read(source)
+    skies = {}
+    for name in LIGHTS:
+        if (source / name).is_dir():
+            other, skies[name] = read(source / name)
+            check(other == doc and {n: im.size for n, im in skies[name].items()} == {n: im.size for n, im in images.items()},
+                  "As luzes de um lugar mudam só a cor. A forma das peças é a mesma.")
     rects = {}
     x = y = height = 0
+    width = 1024 * (doc["size"][0] // 376)
     for name, im in sorted(images.items(), key=lambda item: (-item[1].height, item[0])):
-        if x + im.width > 1024:
+        if x + im.width > width:
             x, y, height = 0, y + height + 1, 0
         rects[name] = [x, y, im.width, im.height]
         x += im.width + 1
         height = max(height, im.height)
     check(y + height <= 4096, "Reduza a altura do atlas.")
-    atlas = Image.new("RGBA", (1024, y + height))
-    for name, im in images.items():
-        atlas.paste(im, tuple(rects[name][:2]))
     dest = web / "scenes" / place
     dest.mkdir(parents=True, exist_ok=True)
-    import io
-
-    buf = io.BytesIO()
-    atlas.save(buf, "WEBP", lossless=True, quality=91, method=4)
-    raw = buf.getvalue()
-    image = "atlas-" + hashlib.sha256(raw).hexdigest()[:16] + ".webp"
+    image, raw = pack(images, rects, (width, y + height))
     doc.update(rects=rects, atlas=image)
+    if skies:
+        packed = {name: pack(pics, rects, (width, y + height)) for name, pics in skies.items()}
+        doc["skies"] = {name: file for name, (file, _) in packed.items()}
+        for file, data in packed.values():
+            (dest / file).write_bytes(data)
     content = json.dumps(
         doc, ensure_ascii=False, separators=(",", ":"), sort_keys=True
     ).encode()
@@ -181,10 +208,11 @@ def compile_scene(source, place, web=WEB):
         and re.fullmatch(r"scene-[0-9a-f]{16}\.json", old)
         and (dest / old).exists()
     ):
-        previous = json.loads((dest / old).read_text())["atlas"]
+        gone = json.loads((dest / old).read_text())
         (dest / old).unlink()
-        if previous != image and re.fullmatch(r"atlas-[0-9a-f]{16}\.webp", previous):
-            (dest / previous).unlink(missing_ok=True)
+        for previous in {gone["atlas"], *gone.get("skies", {}).values()} - {image, *doc.get("skies", {}).values()}:
+            if re.fullmatch(r"atlas-[0-9a-f]{16}\.webp", previous):
+                (dest / previous).unlink(missing_ok=True)
     return dest / manifest
 
 

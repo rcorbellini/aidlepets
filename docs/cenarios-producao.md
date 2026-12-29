@@ -5,7 +5,7 @@ O caminho da pintura ao jogo está em [Cenários: da pintura ao jogo](cenas-modu
 
 ## Aprovar a base antes dos recortes
 
-Abra a [revisão dos cenários](revisao-cenarios/README.md). Preserve a identidade do local e todos os usos existentes. Compare com o Bosque, o piloto aprovado, a 1×, sem interface, primeiro vazio e depois com Mino, Jougofix, Dante e Leiteiro (`scripts/qa_identidade.py`). Confira filhote, jovem, adulto e veterano. Olhos, patas e sombras precisam ser fáceis de localizar. Se a textura do chão chamar a atenção primeiro, agrupe tons. Se a folha virar um bloco quadrado, recupere a silhueta em 376 × 600. Evite textura minúscula ou ampliar uma pintura de 188 × 300.
+Abra a [revisão dos cenários](revisao-cenarios/README.md). Preserve a identidade do local e todos os usos existentes. Compare com o Bosque, o piloto aprovado, a 1×, sem interface, primeiro vazio e depois com Mino, Jougofix, Dante e Leiteiro (`scripts/qa_identidade.py`). Confira filhote, jovem, adulto e veterano. Olhos, patas e sombras precisam ser fáceis de localizar. Se a textura do chão chamar a atenção primeiro, agrupe tons. Se a folha virar um bloco quadrado, recupere a silhueta em 376 × 600. Evite textura minúscula ou ampliar uma pintura menor.
 
 Mostre a proposta e aguarde a aprovação da base. Depois separe os volumes e compare o repouso com o aprovado. Cada unidade da cena vale dois pixels da pintura. Faça a prova funcional abaixo antes de publicar.
 

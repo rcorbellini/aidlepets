@@ -17,9 +17,12 @@ da fronteira, as 40 bancas, as miniaturas e as 29 salas da expedição estão pi
 - **A câmera fica longe.** O dono: "parece que ficou muito próximo diminuindo o tamanho do cenário". A qualidade não depende
   do enquadramento. O chão livre ocupa perto de dois terços da tela, o marco do lugar cabe em um quarto da largura no tronco,
   e um arbusto tem no máximo o tamanho de um bichinho e meio.
-- **A sombra tem cor.** No Bosque ela é azul-arroxeada. Preto e cinza puros não entram.
+- **A luz segue o tempo.** O dono (29/12/2026): "esse tom azulado durante o dia não sei se gosto muito dele", e da versão quente: "Gostei mais dessa
+  versão, pra fazer durante dia ensolarado". No sol e no calor, sombra verde-oliva, contorno marrom e verde de folha. Nublado, chuva e os outros tempos do dia
+  ficam no meio do caminho. O azul é da noite. O Rancho e o Bosque já são assim, e os outros esperam o aval dele ([como se faz](cenas-modulares.md#a-luz-do-dia)).
+- **A sombra tem cor.** De noite ela é azul-arroxeada, e no sol, verde-oliva. Preto e cinza puros não entram.
 - **O chão é calmo.** Dois ou três tons próximos, em manchas grandes de borda recortada. O detalhe fica na moldura.
-- **A moldura é escura e fria, e o miolo é claro.** O olho cai onde os bichinhos lutam.
+- **A moldura é escura, e o miolo é claro.** O olho cai onde os bichinhos lutam.
 - **Poucas luzes quentes.** Dois lampiões bastam. De noite eles abrem o escuro em volta deles.
 - **A noite é azul.** A cena escurece por multiplicação (`petDark` com `tint`). O véu escuro por cima deixava tudo cinza.
 - **A neve do Natal cobre por igual** e conserva a sombra pintada em lilás (`soft` em `petSnowOver`). As manchas sorteadas
@@ -28,7 +31,7 @@ da fronteira, as 40 bancas, as miniaturas e as 29 salas da expedição estão pi
 - **Uma mão só em todo lugar.** O lugar, o mapa, a miniatura, a sala da expedição e a banca aparecem lado a lado na mesma tela. Um
   desenho antigo no meio dos novos parece erro. Pintou uma coisa, olhe o que está em volta dela.
 - **O pixel é um só.** A arte tem dois pixels por unidade da cena, e a tela mostra um número inteiro de vezes. A exceção é o bichinho, que tem quatro no
-  mapa (o dono, 29/12/2026: "Vamos de opcao 2"): o pixel fino é de quem é de casa, e o monstrinho e o chefão continuam com o do chão. No computador a
+  mapa (o dono, 29/12/2026: "Vamos de opcao 2"), e o chão do Rancho e do Bosque, que também têm quatro. O monstrinho, o chefão, os baús e as coisas do rancho continuam com dois. No computador a
   expedição aparece em 4 vezes, porque em 3 cada pixel da pintura ficaria com largura quebrada.
 - **Os monstrinhos das fases, os chefões e os bichinhos seguem o mesmo tom** (de 25 a 28/12/2026), na mesma grade de pixel: seção 2, "Os
   monstrinhos das fases" e "Os chefões são pinturas", e a seção logo abaixo.

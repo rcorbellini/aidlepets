@@ -5,7 +5,7 @@ Cada pasta guarda a pintura, as camadas e a receita de um lugar. As pastas `banc
 [Cenários: da pintura ao jogo](../cenas-modulares.md).
 
 As pinturas saíram do FLUX.2 klein 4B (licença Apache 2.0), no PC do dono, em 752 × 1200 e 6 passos, e foram reduzidas para
-376 × 600 com até 240 cores. As referências foram só nossas: a captura do lugar como estava antes (image 1) e a pintura aprovada do
+376 × 600 com até 240 cores (o Rancho e o Bosque ficaram em 752 × 1200). As referências foram só nossas: a captura do lugar como estava antes (image 1) e a pintura aprovada do
 Bosque (image 2). Nenhuma captura de outro jogo entrou no gerador nem neste repositório. O Bosque foi pintado só com texto, em
 1120 × 1792. O recorte das peças foi feito com o SAM 2.1 (Apache 2.0) e retocado à mão. O lampião da Pedreira e o do Abismo são o do
 Bosque.
@@ -187,3 +187,25 @@ chão foi pintado de novo, com a semente 71.
 ## Abismo · semente 72
 
 > Repaint the place shown in image 1 in exactly the same hand-pixeled art style, mood, brush language and pixel density as image 2: muted hazy palette, soft low-contrast ground with large ragged patches, thin dark blue outlines, purple-blue shadows, chunky clustered shapes in three tones, only a few tiny warm lights. Keep the same layout and the same objects of image 1, each one in the same position and at the same small size, with the wide open empty ground in the middle. The bottom of an abyss: the giant pale ribs and skull of an ancient creature at the top, dark violet rock walls, purple crystals, pale blue glowing mushrooms, a small ruined arch and a broken stone bridge over a glowing chasm at the bottom. The ground is calm dark muted violet stone. No characters, no people, no animals, no text, no user interface.
+
+## A luz do sol · Rancho e Bosque (29/12/2026)
+
+O dono pediu o dia mais quente e com o dobro dos pixels. O modelo, a licença e a regra das referências são os mesmos. A image 1 é a nossa pintura do lugar em 752 × 1200,
+a mesma que virou a `pintura.png` nova, agora sem reduzir (o Bosque foi reduzido de 1120 × 1792). Cada `sol.png` junta duas pinturas da mesma planta, a da manhã
+e a de verão, em 8 passos: no Rancho, a semente 3, com 35% da cor da segunda; no Bosque, a semente 1, com 30%. A cor sai da mistura, e a forma, da manhã.
+
+Rancho, a manhã:
+
+> Repaint image 1 as the very same place under a different light. Keep exactly the same layout, every object in the same position, at the same size and with the same shape, and the same hand-pixeled art style with crisp small square pixels and clustered foliage. The light is now a soft sunny morning in late spring. The lawn is calm natural grass green, muted and slightly warm, not yellow. Shadows on the grass are a deeper green, never blue, never grey, never purple. Foliage goes from fresh light green in the light to deep forest green in the shadow. Outlines are thin dark brown. Stones are warm grey and beige. White walls are cream. Wood is honey brown. The pond is turquoise, the hydrangeas stay blue, the tree on the left stays pink. The place: a cosy homestead with a red tiled cottage at the upper left, a pet house and golden hay bales near the top, a stone well with a red roof at the upper right, a pink blossom tree on the left, a fenced vegetable garden at the lower left, a pond with water lilies and a willow at the lower right, a wooden fence with an open gate at the bottom, and a wide open empty lawn in the middle. No characters, no people, no animals, no text, no user interface.
+
+Rancho, o verão:
+
+> Repaint image 1 as the very same place under a different light. Keep exactly the same layout, every object in the same position, at the same size and with the same shape, and the same hand-pixeled art style with crisp small square pixels and clustered foliage. Change only the colour of the shadows and of the light. The light is mild and slightly warm, natural colours. The lawn is a muted sage green with a touch of olive, low contrast. Every blue or purple shadow becomes a deeper olive green shadow on the grass, a brown shadow on wood and stone, a dark green shadow in the foliage. Outlines are dark brown instead of dark blue. White walls are cream. The pond stays teal, the hydrangeas stay blue, the blossom tree stays pink. The place: a cosy homestead with a red tiled cottage at the upper left, a pet house and golden hay bales near the top, a stone well with a red roof at the upper right, a pink blossom tree on the left, a fenced vegetable garden at the lower left, a pond with water lilies and a willow at the lower right, a wooden fence with an open gate at the bottom, and a wide open empty lawn in the middle. No characters, no people, no animals, no text, no user interface.
+
+Bosque, a manhã:
+
+> Repaint image 1 as the very same place under a different light. Keep exactly the same layout, every object in the same position, at the same size and with the same shape, and the same hand-pixeled art style with crisp small square pixels and clustered foliage. The light is now a soft sunny morning in late spring. The clearing is calm natural grass green, muted and slightly warm, not yellow. Shadows on the grass are a deeper green, never blue, never grey, never purple. Foliage goes from fresh light green in the light to deep forest green in the shadow, never blue. Outlines are thin dark brown. Stones are warm grey and beige. Wood is honey brown. The pool is turquoise. The place: a forest clearing with a huge old oak with exposed roots at the upper left, a waterfall over mossy rocks into a pool at the upper right, a fallen mossy log at the lower right, two small lanterns on the ground, grey stones, ferns, dense bushes around all edges, and a wide open empty ground in the middle. No characters, no people, no animals, no text, no user interface.
+
+Bosque, o verão:
+
+> Repaint image 1 as the very same place under a different light. Keep exactly the same layout, every object in the same position, at the same size and with the same shape, and the same hand-pixeled art style with crisp small square pixels and clustered foliage. Change only the colour of the shadows and of the light. The light is mild and slightly warm, natural colours. The ground is a muted sage green with a touch of olive, low contrast. Every blue or purple shadow becomes a deeper olive green shadow on the grass, a brown shadow on wood and stone, a dark green shadow in the foliage. Outlines are dark brown instead of dark blue. The pool stays teal. The place: a forest clearing with a huge old oak with exposed roots at the upper left, a waterfall over mossy rocks into a pool at the upper right, a fallen mossy log at the lower right, two small lanterns on the ground, grey stones, ferns, dense bushes around all edges, and a wide open empty ground in the middle. No characters, no people, no animals, no text, no user interface.
