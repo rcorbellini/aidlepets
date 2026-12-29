@@ -646,7 +646,7 @@ guardar um equipamento para cada rival. O que aparece como "na Arena" só vale l
 
 ### A arma
 O oitavo lugar do bichinho, sempre lendária. A arma não soma força nem poder: ela traz a **habilidade de um chefão**, que
-sai sozinha na hora certa e gasta {_pct(petarms.COST)} da garra de um poder. Conta como uma peça do conjunto. São doze:
+sai sozinha na hora certa e não gasta garra: só a recarga a segura. Conta como uma peça do conjunto. São doze:
 
 | Arma | Chefão | O que faz | Força no +0, qualidade 50 | Recarga |
 |---|---|---|---|---|
@@ -655,8 +655,8 @@ sai sozinha na hora certa e gasta {_pct(petarms.COST)} da garra de um poder. Con
 O dano da arma sai no **elemento do bichinho**, com as vantagens e as resistências do poder dele. De vez em quando
 ({_pct(petarms.SLIP)} das vezes, mais no teimoso e menos no disciplinado) ele se atrapalha e perde {_n(petarms.SLIP_LATE)} segundos.
 
-**Contra chefão, quem é de golpe paga mais caro:** o poder dele é grande, e a arma gasta parte da garra. As que seguram o chefão
-trocam dano por proteção. A Adaga do Breu é a que rende dano para o golpe ali, e mais conforme melhora.
+As que ferem batem pelo poder de verdade dele: crescem junto com o bichinho. **Contra chefão**, as que seguram trocam dano
+por proteção. A Adaga do Breu é a que rende dano para o golpe ali, e mais conforme melhora.
 
 Cada arma sorteia:
 - **Um tempo bom e de um a quatro ruins.** Com o tempo bom no lugar, a habilidade rende mais; com um ruim, menos: {swing}.

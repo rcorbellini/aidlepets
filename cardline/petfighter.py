@@ -219,15 +219,17 @@ def _skill(f: dict) -> dict:
     return {"skill": petskills.sheet(f["state"], pettalents.lean(f["state"]), f["every"])}
 
 
-def _arm(f: dict, sheet: dict) -> dict:
-    """A arma na ficha dos três campos (`petarms.sheet`): os números da habilidade, com o tempo do lugar. O dano dela sai do dano
-    por segundo desta ficha, então acompanha o golpe, o poder e o ritmo dele em cada campo. Sem arma, a ficha não muda."""
+def _arm(f: dict, sheet: dict, k: float | None = None) -> dict:
+    """A arma na ficha dos três campos (`petarms.sheet`): os números da habilidade, com o tempo do lugar. O dano dela sai do maior entre o dano
+    por segundo desta ficha e um poder dele, então acompanha o golpe, o poder e o ritmo dele em cada campo. Sem arma, a ficha não muda."""
     if not f["arm"]:
         return sheet
     from . import petreunion
     arm = dict(f["arm"], reach=round(f["arm"]["reach"] * f["reach"], 2))
     if arm["key"] in petarms.DAMAGE:
-        arm["hit"] = round(petreunion.dps(sheet) * arm["v"], 3)
+        # pelo poder de verdade: a conta seca da ficha deixava a arma em 0,4% do dano de um arcano forte
+        base = max(petreunion.dps(sheet), sheet.get("splash", 0.0) * petpower.POWER_K)
+        arm["hit"] = round(base * arm["v"] * (petarms.HIT if k is None else k), 3)
     return sheet | {"arm": arm}
 
 
@@ -243,7 +245,7 @@ def as_arena(f: dict) -> dict:
             "vel": s["velocidade"], "double": m["double"], "fx_k": m["fx"], "chain_add": m["chain"], "basic_chance": m["basic_chance"],
             "guard": f["guard"], "lean": pettalents.lean(f["state"]),
             "skill": petskills.sheet(f["state"], pettalents.lean(f["state"]), f["every"]) if petskills.ON else None,
-            **{key: m[key] for key in _MODS}, **{key: m[key] for key in petpower.COMBAT_MODS}, **_rules(m)})
+            **{key: m[key] for key in _MODS}, **{key: m[key] for key in petpower.COMBAT_MODS}, **_rules(m)}, petarms.HIT_ARENA)
 
 
 def as_brawler(f: dict) -> dict:
