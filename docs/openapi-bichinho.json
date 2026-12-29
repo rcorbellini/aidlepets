@@ -314,7 +314,7 @@
      },
      "expedicao": {
       "arg": "`destino:ID` (ex.: `trilha:12`; os destinos em `pet.trips`)",
-      "faz": "Manda um morador numa expedição. `pet.trips[].gives` mostra as chances base. Na Trilha, `kind=remedio` indica o remédio comum. O guardião: `pet.trips[].guard.hold` é a força que passa numa sala, e cada sala a mais aceita `guard.k` vezes menos; `guard.need` é a força mínima que passa a tempo na duração de base. Em `pet.travelers[]`, por destino: `force` (o golpe e o poder do morador, com os itens e o elemento), `need` (a força que passa a tempo), `guard` (as salas) e `passes`.",
+      "faz": "Manda um morador numa expedição. `pet.trips[].gives` mostra as chances base. Cada destino tem um foco: a Trilha, a comida rara; as Ruínas, o pó; a Ilha, o cristal de memória. O prêmio certo (`chance` 1 em `rara` e `po`, sem `end`) e o cristal das Ruínas aparecem na última sala. Na Trilha, `kind=remedio` indica o remédio comum. O guardião: `pet.trips[].guard.hold` é a força que passa numa sala, e cada sala a mais aceita `guard.k` vezes menos; `guard.need` é a força mínima que passa a tempo na duração de base. Em `pet.travelers[]`, por destino: `force` (o golpe e o poder do morador, com os itens e o elemento), `need` (a força que passa a tempo), `guard` (as salas) e `passes`.",
       "grupo": "rancho"
      },
      "ferreiro": {
@@ -1868,6 +1868,41 @@
      "type"
     ],
     "title": "ValidationError",
+    "type": "object"
+   },
+   "ViewLink": {
+    "properties": {
+     "expires_at": {
+      "title": "Expires At",
+      "type": "string"
+     },
+     "view_url": {
+      "title": "View Url",
+      "type": "string"
+     }
+    },
+    "required": [
+     "view_url",
+     "expires_at"
+    ],
+    "title": "ViewLink",
+    "type": "object"
+   },
+   "ViewLinkBody": {
+    "properties": {
+     "expires_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Expires At"
+     }
+    },
+    "title": "ViewLinkBody",
     "type": "object"
    }
   },
@@ -6945,6 +6980,105 @@
     "summary": "Inscrever o time no Torneio dos Trios",
     "tags": [
      "Lutar"
+    ]
+   }
+  },
+  "/api/pet/view-link": {
+   "post": {
+    "description": "Devolve `view_url` e `expires_at` (201). Abra o link num navegador com JavaScript e você vê a página desta conta como ela está, com a cena e os painéis, **só para consultar**: nada ali age no bichinho. `expires_at` (ISO 8601 com fuso) diz até quando vale; sem ele, 1 hora. Nunca passa da validade do token (uma data além dela vale até o token vencer). O link abre quantas vezes precisar até vencer; um novo, pedido pelo mesmo token, troca o anterior, e revogar o token fecha na hora. Quem tiver o link vê o que o token lê, inclusive o diário: mande só à pessoa dona da conta e não o publique. Use um navegador em que ninguém tenha entrado no aidlepets (senão, 409).\n\nUm link que abre a página desta conta só para ver, sem agir, e vence sozinho. Para quem precisa olhar a cena.",
+    "operationId": "pet_view_link_api_pet_view_link_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "anyOf": [
+         {
+          "$ref": "#/components/schemas/ViewLinkBody"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "Body"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ViewLink"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "falta algo ou a regra não deixa"
+     },
+     "401": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "token inválido, vencido ou revogado"
+     },
+     "403": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "fora do escopo do token"
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "não existe para você"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     },
+     "429": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "o limite do dia acabou"
+     }
+    },
+    "summary": "Um link para ver a cena",
+    "tags": [
+     "Ler"
     ]
    }
   },

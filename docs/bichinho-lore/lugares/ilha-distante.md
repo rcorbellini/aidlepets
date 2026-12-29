@@ -11,7 +11,7 @@ vale (`PET_MAP.ilha`, no `petmap.js`).
 
 | O quê | O que já existia |
 |---|---|
-| O nome e o texto | "Ilha distante": "A noite toda: a que mais rende, e a única que traz, com sorte, um cristal de memória ou um ovo selvagem" |
+| O nome e o texto | "Ilha distante": "A noite toda: a que mais rende, e a única que traz, com sorte, um cristal de memória ou um ovo selvagem" (desde 29/12/2026: "A noite toda: a que mais rende e a melhor chance de um cristal de memória. Só ela traz, com sorte, um ovo selvagem") |
 | No mapa | uma ilhota de areia com um coqueiro, no mar, no canto de baixo à direita, longe da Praia |
 | A regra | a mais longa: 8 horas (16 salas); o mar vem antes (até 4 salas) e a chegada depois; traz alga, pimenta e fruta, a comida rara metade das vezes, a cápsula, o visual que não se vende e, só ela, o cristal de memória (5%) e o ovo selvagem (1%) |
 | A Praia | o lugar mais perto do mar no vale, com o píer de madeira e o barquinho de vela listrada |
@@ -46,7 +46,7 @@ abre quando a água desce; e quem acende a fogueira na praia tem companhia até 
 | 8 horas e 16 salas, "a noite toda" | a viagem longa, com a noite no mar | a sala da noite no mar: o céu de estrelas, a lua e a lanterna |
 | a primeira sala é o píer, e o mar vem antes da ilha (até 4 salas) | sair do píer da Praia e remar até a ilha | o píer com o barco; nas salas do mar, o barco e a ilha que cresce no horizonte a cada sala |
 | a chegada | o barco encosta na areia | o barco na beira, ele pula para a areia |
-| o cristal de memória, só na Ilha, numa sala só dele | o que fica de quem se foi, que o mar devolve | o cristal preso na pedra da areia, brilhando |
+| o cristal de memória, o foco da Ilha, numa sala só dele | o que fica de quem se foi, que o mar devolve | o cristal preso na pedra da areia, brilhando |
 | o ovo selvagem, só na Ilha, numa sala só dele | o ninho dos bichinhos selvagens, acima da maré | o ninho de gravetos com o ovo |
 | a comida: alga, pimenta e fruta | a alga da beira, a pimenteira do mato, os cocos | o achado na areia |
 | o guloso: o coqueiral | os cocos que caem | ele come o coco aberto |
@@ -74,7 +74,8 @@ abre quando a água desce; e quem acende a fogueira na praia tem companhia até 
 
 - É a viagem longa, de uma noite inteira, por mar, no barco da Praia.
 - O nome Ilha distante, no canto do mapa, com o coqueiro.
-- Só a Ilha traz o cristal de memória e o ovo selvagem, e cada um tem a sala dele.
+- A Ilha é a do cristal de memória, e só ela traz o ovo selvagem; cada um tem a sala dele. Fora dela, o cristal só vem das Ruínas, muito
+  raro e sem sala própria (29/12/2026, o dono).
 - O ovo selvagem é comum, nasce livre e tem o desenho do ovo do bichinho.
 
 ## O guardião: o Caranguejo das pedras (23/11/2026, a sugestão #7 da caixa)

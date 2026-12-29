@@ -451,6 +451,14 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
                                         "traz o ensino por origem (`by_origin`: quantas vezes, a recompensa somada e as ligações que mais "
                                         "mudaram, `fight` quando a ligação leva a uma jogada de luta) e os últimos elogios, broncas e mini jogos "
                                         "(`recent`, com a decisão do treino a que se ligaram, `did`). Só leitura; leva cerca de um segundo."),
+    ("POST", "/api/pet/view-link"): ("Ler", "Um link para ver a cena",
+                                     "Devolve `view_url` e `expires_at` (201). Abra o link num navegador com JavaScript e você vê a "
+                                     "página desta conta como ela está, com a cena e os painéis, **só para consultar**: nada ali "
+                                     "age no bichinho. `expires_at` (ISO 8601 com fuso) diz até quando vale; sem ele, 1 hora. Nunca "
+                                     "passa da validade do token (uma data além dela vale até o token vencer). O link abre quantas vezes precisar até vencer; um novo, pedido pelo mesmo token, "
+                                     "troca o anterior, e revogar o token fecha na hora. Quem tiver o link vê o que o token lê, "
+                                     "inclusive o diário: mande só à pessoa dona da conta e não o publique. Use um navegador em "
+                                     "que ninguém tenha entrado no aidlepets (senão, 409)."),
     ("GET", "/api/pet/looks"): ("Cuidar", "A vitrine do visual", "Só aparência; não muda a força."),
     ("GET", "/api/pet/feira"): ("Cuidar", "A feira", "As barracas, os preços e o estoque do dia do ferreiro. Comprar exige ele na feira (`ir` `feira`)."),
     ("GET", "/api/pet/ranch"): ("Ler", "Os bichinhos que a conta vê, e a liga do dia", "Para achar com quem brincar, a quem presentear e quem desafiar."),
@@ -643,7 +651,10 @@ ACTIONS: dict[str, tuple[str, str, str]] = {
                              "das salas já visíveis e traz o restante. `result.lost` indica a perda ou null se a trouxinha estava vazia. "
                              "Uma viagem encerrada não aceita abandono."),
     "expedicao": ("rancho", "`destino:ID` (ex.: `trilha:12`; os destinos em `pet.trips`)",
-                  "Manda um morador numa expedição. `pet.trips[].gives` mostra as chances base. Na Trilha, `kind=remedio` indica o remédio comum. "
+                  "Manda um morador numa expedição. `pet.trips[].gives` mostra as chances base. Cada destino tem um foco: a Trilha, a comida rara; "
+                  "as Ruínas, o pó; a Ilha, o cristal de memória. O prêmio certo (`chance` 1 em `rara` e `po`, sem `end`) e o "
+                  "cristal das Ruínas aparecem na última sala. "
+                  "Na Trilha, `kind=remedio` indica o remédio comum. "
                   "O guardião: `pet.trips[].guard.hold` é a força que passa numa sala, e cada sala a mais aceita `guard.k` vezes menos; "
                   "`guard.need` é a força mínima que passa a tempo na duração de base. "
                   "Em `pet.travelers[]`, por destino: `force` (o golpe e o poder do morador, com os itens e o elemento), `need` (a força "
