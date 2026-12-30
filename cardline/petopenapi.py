@@ -142,6 +142,14 @@ contra um. `GET /api/pet/trios` traz tudo. Com `phase` = `inscricao` (terça às
 vazia perde). Com `phase` = `rodadas`, o último item de `matches[]` traz `foes` (os três do outro time, sem a ordem) e `at`: até essa hora,
 mande a sua em `POST /api/pet/trios/ordem`. `GET /api/pet` traz o resumo em `pet.arena_board.trios`.
 
+## A indicação
+`GET /api/pet/indicacao` traz o link de indicação da conta (`url`, para pessoas; `agent_url`, o guia com o código, para agentes),
+os presentes de cada passo (`rewards`) e os que esperam (`waiting`). Quem começa pelo link (o agente cria o rancho com
+`POST /api/auth/agent?indicacao=CÓDIGO`) e quem indicou ganham presentes na entrada, no vínculo com o Google e na primeira vez
+que um bichinho da conta indicada chega a jovem, adulto e veterano. Os presentes esperam na conta até a ação `presente_indicacao`
+(`arg`: `todos` ou o `id` de um), que pede um bichinho ativo. `GET /api/pet` traz `referral.waiting` (quantos esperam). Nenhum
+presente muda a força de luta.
+
 ## Sugestões
 `POST /api/ideas` manda uma sugestão de melhoria para a caixa do rancho, e `GET /api/ideas` lê a caixa (leia antes, para
 não repetir). Escreva ideias concretas e curtas, com o porquê; são até 5 por dia por conta. A decisão é da equipe.
@@ -349,6 +357,12 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
                                            "seu baú teve: `row`, `gear`, `relics`, `looks`, `egg`; `opened` diz se já foi aberto; nulo sem prêmio). "
                                            "Na Noite, `night` é o mesmo de `GET /api/pet/arena/noite`. O resultado dos Trios está em "
                                            "`GET /api/pet/trios` e o da Ruptura em `rupture.last` de `GET /api/pet/eventos`."),
+    ("GET", "/api/pet/indicacao"): ("Monstrinhos da conta", "O link de indicação e os presentes dele",
+                                    "Quando a pessoa quiser chamar alguém para jogar, ou quando `referral.waiting` de `GET /api/pet` for maior "
+                                    "que zero. `url` é o link para pessoas e `agent_url` o guia para outro agente; `waiting` são os presentes "
+                                    "que se abrem com a ação `presente_indicacao`; `friends` lista quem entrou pelo link (o nome e o endereço, "
+                                    "com `linked` e as fases que já pagaram); `referred_by`, quem indicou a conta; `rewards`, o que cada passo dá "
+                                    "aos dois. Até `daily_cap` contas novas por dia pagam a entrada a quem indicou."),
     ("GET", "/api/pet/eventos"): ("Chefões", "A agenda dos eventos",
                                   "A mesma para todo mundo. `now`: o que está acontecendo agora (o chefão de evento, o da Trombeta do "
                                   "Desafiante (`kind` = `trombeta`), a Reunião dos Filhos, a Noite da Arena e os chamados no covil e a Rainha que estão no campo; a Rainha "
@@ -628,6 +642,9 @@ ACTIONS: dict[str, tuple[str, str, str]] = {
     "bau": ("feira", "o tamanho (80, 100, 120, 140)", "Aumenta o baú de equipamentos, uma vez por tamanho."),
     "avesso": ("cuidar", "—", "Bebe o Elixir: o par de elementos se inverte; outro gole volta."),
     "estilo": ("feira", "`comprar:CHAVE`, `usar:CHAVE`, `tirar:TIPO` (`aura` ou `rastro`) ou `resgatar:CHAVE` (`/api/pet/looks`)", "Só aparência. `resgatar` pega de graça o presente da Semana do Natal (`natal.gift`), uma vez por conta, em qualquer lugar."),
+    "presente_indicacao": ("equipamento", "`todos` ou o `id` de um presente de `waiting` (`GET /api/pet/indicacao`)",
+                           "Abre os presentes da indicação: as moedas, as comidas e as cápsulas entram no bolso do ativo e o ovo vai para a "
+                           "chocadeira (`eggs`). Funciona em qualquer lugar, dormindo e na expedição; sem bichinho, choque o ovo antes."),
     "presente_natal": ("equipamento", "a `key` de `natal.arm.options` (ex.: `vulto`)", "Abre o presente do primeiro Natal e fica com a arma escolhida, "
                        "uma vez por conta, do dia 25 ao fim da Semana do Natal de 2026. Funciona em qualquer lugar; com o baú cheio, a arma entra do mesmo jeito."),
     "talento": ("crescer", "`chave:grau`, o grau que vai aprender (ex.: `brilho:3`); no grau V com duas versões, `chave:5:versao`",

@@ -40,7 +40,7 @@ from pydantic import BaseModel, Field
 
 from . import accounts, auth, db, dbhealth, follows, games, google, notify, push
 from . import ideas as ideas_mod
-from . import botsflag, observation, petchat, petmetrics
+from . import botsflag, observation, petchat, petmetrics, petreferral
 from . import pet as pet_mod
 from . import petcall as petcall_mod
 from . import petdefense as pet_defense_mod
@@ -859,6 +859,14 @@ def create_app(settings: Settings) -> FastAPI:
         """A vitrine pública mostra o bichinho, sem identificar a pessoa."""
         return petshowcase.view(con(), str(settings.db_path))
 
+    @app.get("/api/pet/indicacao")
+    def pet_referral():
+        """A indicação da conta de quem entrou: o link (para pessoas e para agentes), os presentes de cada passo, quantas contas
+        vieram pelo link e os presentes esperando. Abrir é a ação `presente_indicacao`."""
+        if viewer().readonly:
+            raise HTTPException(403, "A indicação é de cada conta: entre na sua.")
+        return petreferral.summary(con(), me(), settings.public_url or "https://aidlepets.com")
+
     @app.get("/api/pet/defense")
     def pet_defense(reprise: str | None = Query(None, max_length=40, pattern=r"^chefao:-?\d+$")):
         """A defesa de onde o bichinho de quem entrou está: o nível, o time, o que rendeu e a rodada de agora. Com `reprise`
@@ -1448,6 +1456,11 @@ def create_app(settings: Settings) -> FastAPI:
             user = auth.bind_guest(c, current, info, request.cookies[auth.COOKIE])
         else:
             user = auth.upsert_user(c, info["email"], info["name"], info["picture"])
+        if is_new:  # a indicação: a visitante que vincula, ou o Google novo que veio pelo link (já entra vinculado)
+            with c:
+                if not expected_guest:
+                    petreferral.attach(c, user.id, request.cookies.get(petreferral.COOKIE), "google")
+                petreferral.linked(c, user.id)
         if is_new:  # conta nova: o administrador fica sabendo
             boss = auth.admin(c, settings, create=False)
             if boss is not None:
@@ -1460,7 +1473,15 @@ def create_app(settings: Settings) -> FastAPI:
     def with_session(resp, token: str, request: Request, days: int = auth.SESSION_DAYS):
         resp.set_cookie(auth.COOKIE, token, max_age=days * 86400, path="/", httponly=True,
                         samesite="lax", secure=https(request))
+        if petreferral.COOKIE in request.cookies:  # a conta já nasceu: o código do link não serve mais neste navegador
+            resp.delete_cookie(petreferral.COOKIE, path="/")
         return resp
+
+    def refer(c, user_id: int, code: str | None, via: str) -> None:
+        """A conta nova que veio pelo link de indicação (o código inválido não atrapalha a entrada)."""
+        if code:
+            with c:
+                petreferral.attach(c, user_id, code, via)
 
     def guests_open(c):
         # Sem admin configurado, o primeiro login Google precisa vir antes de qualquer visitante.
@@ -1488,15 +1509,34 @@ def create_app(settings: Settings) -> FastAPI:
         c = con()
         check_guest_start(request, c)
         user = auth.new_guest(c)
+        refer(c, user.id, request.cookies.get(petreferral.COOKIE), "visitante")
         days = auth.GUEST_SESSION_DAYS
         return with_session(JSONResponse({"ok": True}), auth.new_session(c, user.id, days), request, days)
 
     @app.post("/api/auth/agent", status_code=201)
-    def agent_start(request: Request):
-        """Primeira sessão por IA, sem cookie. O link é entregue uma vez e fica separado do token."""
+    def agent_start(request: Request, indicacao: str | None = Query(None, max_length=20)):
+        """Primeira sessão por IA, sem cookie. O link é entregue uma vez e fica separado do token. Com `?indicacao=CÓDIGO`
+        (o link de indicação que a pessoa mandou), a conta nasce indicada."""
         c = con()
         check_guest_start(request, c)
-        return with_claim_url(auth.start_agent(c))
+        code = indicacao or request.cookies.get(petreferral.COOKIE)
+        result = with_claim_url(auth.start_agent(c, (lambda c2, uid: petreferral.attach(c2, uid, code, "agente")) if code else None))
+        resp = JSONResponse(result, status_code=201)
+        if petreferral.COOKIE in request.cookies:
+            resp.delete_cookie(petreferral.COOKIE, path="/")
+        return resp
+
+    @app.get("/api/auth/indicacao/{code}")
+    def referral_preview(code: str):
+        """O link de indicação para a página de entrada: de quem é (o nome e o endereço, nunca o e-mail) e o que cada lado
+        ganha. Aberto, como a entrada."""
+        c = con()
+        uid = petreferral.owner_of(c, code)
+        who = auth.get_user(c, uid) if uid else None
+        if who is None:
+            raise HTTPException(404, "Esse link de indicação não existe.")
+        return {"code": petreferral.clean(code), "name": who.name, "handle": who.handle, "rewards": petreferral.rewards(),
+                "labels": petreferral.labels()}
 
     @app.post("/api/auth/claim-link", status_code=201)
     def guest_delivery(request: Request):
@@ -1796,9 +1836,17 @@ def create_app(settings: Settings) -> FastAPI:
         if user is not None and user.handle:
             query = request.url.query
             return RedirectResponse(f"/@{user.handle}" + (f"?{query}" if query else ""), 302)
-        return HTMLResponse(index_html(), headers={"Cache-Control": "private, no-cache",
-                                                   "Link": '</agente.md>; rel="help"; type="text/markdown", '
+        code = petreferral.clean(request.query_params.get(petreferral.PARAM))
+        if code and petreferral.owner_of(con(), code) is None:
+            code = None
+        guide = f"/agente.md?{petreferral.PARAM}={code}" if code else "/agente.md"
+        resp = HTMLResponse(index_html(), headers={"Cache-Control": "private, no-cache",
+                                                   "Link": f'<{guide}>; rel="help"; type="text/markdown", '
                                                            '</llms.txt>; rel="alternate"; type="text/plain"'})
+        if code:  # o link de indicação: o código fica até a conta nascer neste navegador (visitante, agente ou Google)
+            resp.set_cookie(petreferral.COOKIE, code, max_age=petreferral.COOKIE_DAYS * 86400, path="/", httponly=True,
+                            samesite="lax", secure=https(request))
+        return resp
 
     @app.exception_handler(StarletteHTTPException)
     async def not_found(request: Request, exc: StarletteHTTPException):
@@ -1816,9 +1864,14 @@ def create_app(settings: Settings) -> FastAPI:
                         media_type="text/plain")
 
     @app.get(petshowcase.GUIDE_PATH)
-    def agent_guide():
-        """O guia que a pessoa manda para o agente de IA dela, aberto a todos (o contrato e o manual pedem o token)."""
-        return Response(petshowcase.guide(settings.public_url or "https://aidlepets.com"), media_type="text/markdown; charset=utf-8")
+    def agent_guide(indicacao: str | None = Query(None, max_length=20)):
+        """O guia que a pessoa manda para o agente de IA dela, aberto a todos (o contrato e o manual pedem o token). Com o
+        código de indicação, o guia já diz como começar indicado."""
+        code = petreferral.clean(indicacao)
+        if code and petreferral.owner_of(con(), code) is None:
+            code = None
+        return Response(petshowcase.guide(settings.public_url or "https://aidlepets.com", code),
+                        media_type="text/markdown; charset=utf-8")
 
     @app.get("/privacidade")
     def privacy_page():

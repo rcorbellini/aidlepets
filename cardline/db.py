@@ -10,7 +10,7 @@ from pathlib import Path
 
 from . import dbhealth
 
-SCHEMA_VERSION = 107
+SCHEMA_VERSION = 108
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS sets (
@@ -352,6 +352,37 @@ CREATE TABLE IF NOT EXISTS claim_links (  -- o link único para o dono assumir a
 );
 
 CREATE INDEX IF NOT EXISTS claim_links_expiry ON claim_links(expires_at);
+
+CREATE TABLE IF NOT EXISTS referral_codes (  -- o código do link de indicação de cada conta (petreferral.code_of)
+    user_id    INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    code       TEXT NOT NULL UNIQUE,
+    created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS referrals (  -- a conta que nasceu pelo link de outra (uma vez, na criação: petreferral.attach)
+    referred_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    referrer_id INTEGER REFERENCES users(id) ON DELETE SET NULL,  -- quem indicou (some se a conta dele for excluída)
+    at          REAL NOT NULL,
+    via         TEXT NOT NULL,                 -- visitante, agente ou google
+    paid_start  INTEGER NOT NULL DEFAULT 0,    -- se quem indicou levou o presente de entrada (o teto do dia)
+    linked_at   REAL,                          -- quando a conta indicada passou a ter o Google (o presente do vínculo)
+    stages      TEXT NOT NULL DEFAULT '[]'     -- as fases que já pagaram (jovem, adulto, veterano)
+);
+
+CREATE INDEX IF NOT EXISTS referrals_referrer ON referrals(referrer_id, at);
+
+CREATE TABLE IF NOT EXISTS referral_gifts (  -- os presentes da indicação, até a pessoa abrir (petreferral.open_gifts)
+    id       INTEGER PRIMARY KEY,
+    user_id  INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    step     TEXT NOT NULL,     -- entrada, vinculo, jovem, adulto ou veterano
+    side     TEXT NOT NULL,     -- indicado (quem entrou pelo link) ou indicou
+    other_id INTEGER REFERENCES users(id) ON DELETE SET NULL,  -- a outra conta, para o nome
+    at       REAL NOT NULL,
+    opened   REAL,
+    data     TEXT NOT NULL      -- o que tem dentro, gravado na hora
+);
+
+CREATE INDEX IF NOT EXISTS referral_gifts_user ON referral_gifts(user_id, opened);
 
 CREATE TABLE IF NOT EXISTS view_links (  -- o link de consulta: abre a página só para ver e vence (auth.new_view_link)
     token_hash TEXT PRIMARY KEY,   -- sha256 do segredo do link: o banco não guarda o link em si
@@ -1270,6 +1301,7 @@ MIGRATIONS = {
     105: lambda con: _add_column(con, "users", "last_pet_action", "REAL"),
     106: _eagle_potion,  # o Olho de águia mudou: um Elixir do esquecimento na conta de quem já o tinha
     107: _close_combat_potion,  # o Corpo a corpo sem o passo na defesa: um elixir para quem investiu nele
+    108: lambda con: None,  # a indicação (referral_codes, referrals e referral_gifts nascem pelo SCHEMA)
 }
 OWNED = ("runs", "collection", "sealed", "jobs", "lists", "storages")  # tabelas com dono (user_id)
 

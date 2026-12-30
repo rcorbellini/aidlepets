@@ -678,6 +678,76 @@
   "week": 0.25,
   "xp": 50
  },
+ "indicação · adulto · indicado": {
+  "capsules": 5,
+  "coins": 30000,
+  "egg": "raro"
+ },
+ "indicação · adulto · indicou": {
+  "capsules": 5,
+  "coins": 30000,
+  "egg": "raro"
+ },
+ "indicação · entrada · indicado": {
+  "capsules": 2,
+  "coins": 5000,
+  "items": {
+   "acai": 2,
+   "bolo": 2,
+   "guarana": 5
+  }
+ },
+ "indicação · entrada · indicou": {
+  "capsules": 1,
+  "coins": 3000,
+  "items": {
+   "acai": 1,
+   "bolo": 1
+  }
+ },
+ "indicação · jovem · indicado": {
+  "capsules": 3,
+  "coins": 15000,
+  "items": {
+   "acai": 3,
+   "bolo": 3
+  }
+ },
+ "indicação · jovem · indicou": {
+  "capsules": 3,
+  "coins": 15000,
+  "items": {
+   "acai": 3,
+   "bolo": 3
+  }
+ },
+ "indicação · teto do dia de quem indicou": 5,
+ "indicação · veterano · indicado": {
+  "capsules": 5,
+  "coins": 60000,
+  "egg": "epico",
+  "items": {
+   "bolo": 5
+  }
+ },
+ "indicação · veterano · indicou": {
+  "capsules": 5,
+  "coins": 60000,
+  "egg": "epico",
+  "items": {
+   "bolo": 5
+  }
+ },
+ "indicação · vinculo · indicado": {
+  "capsules": 2,
+  "coins": 10000,
+  "egg": "raro"
+ },
+ "indicação · vinculo · indicou": {
+  "capsules": 2,
+  "coins": 10000,
+  "egg": "raro"
+ },
  "liga · 0 pontos · 0 da Arena": {
   "coins": 0,
   "full": false,

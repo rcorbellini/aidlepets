@@ -1421,6 +1421,30 @@ As moedas e a sacola são da conta e andam com o ativo. O pó, a pedra, o crista
 fragmentos e as barracas da feira são da conta: ficam para os próximos."""
 
 
+def _indicacao() -> str:
+    from . import petreferral as r
+
+    def side(step: str, who: str) -> str:
+        return ", ".join(r._things(r.GIFTS[step][who]))
+    rows = "\n".join(f"| {r.STEP_LABELS[s]} | {side(s, 'indicado')} | {side(s, 'indicou')} |" for s in r.STEPS)
+    return f"""\
+Cada conta tem um **link de indicação**, no botão de compartilhar da cena (ao lado da sugestão) e no Perfil. Quem começa o
+jogo por ele, pessoa ou agente, e quem indicou ganham presentes a cada passo:
+
+| Passo | Quem entrou | Quem indicou |
+|---|---|---|
+{rows}
+
+- A conta é indicada uma vez só, quando nasce pelo link: como visitante, pelo agente ou entrando com um Google novo (esse já
+  conta como vinculado). A conta que já existe não vira indicada depois.
+- As fases pagam na primeira vez que um bichinho da conta indicada chega a jovem (nível 25), adulto (100) e veterano (200).
+  O segundo bichinho na mesma fase não paga de novo.
+- Quem indicou leva o presente de entrada em até {r.REFERRER_DAY} contas novas por dia. O vínculo e as fases não têm teto.
+- Os presentes esperam na conta: abra no botão de compartilhar, com um bichinho ativo. As moedas, as comidas e as cápsulas
+  entram no bolso dele, e o ovo vai para a chocadeira do rancho.
+- Nenhum presente muda a força de luta. Ninguém se indica: o próprio link não vale para a própria conta."""
+
+
 def _automacao() -> str:
     return """\
 Dá para jogar por um programa, pelas mesmas regras da página: o servidor decide o resultado, o programa só escolhe a
@@ -1508,6 +1532,10 @@ SECTIONS: list[dict] = [
      "body": _hora, "api": "A Hora em `GET /api/pet/eventos` (`hora`: quando, os chefões e os lugares, a vida de cada um na de agora, "
      "`mine` com as quedas e a parte da conta, e a rota do ativo em `route`). `/api/pet/act`: `rota_hora` com os lugares na ordem, "
      "separados por vírgula (`vulcao,pico,praca`), e `sem_rota_hora` tira a rota.", "sources": ("pethora", "petdefense", "petchest")},
+    {"key": "indicacao", "title": "A indicação", "summary": "O link que dá presentes a quem indicou e a quem entrou por ele.",
+     "body": _indicacao, "api": "O link e os presentes em `GET /api/pet/indicacao` (`referral.waiting` em `GET /api/pet`). O agente começa "
+     "indicado com `POST /api/auth/agent?indicacao=CÓDIGO`. `/api/pet/act`: `presente_indicacao` com `todos` ou o `id` de um presente.",
+     "sources": ("petreferral",)},
     {"key": "natal", "title": "A Semana do Natal", "summary": "Todo ano: a neve, os presentes e a aura de graça.",
      "body": _natal, "api": "O bloco `natal` em `GET /api/pet` e `GET /api/pet/eventos` (null fora da semana). `/api/pet/act`: `estilo` com "
      "`resgatar:flocos_natal`; `presente_natal` com a chave da arma (`natal.arm.options`).", "sources": ("petnatal", "petlook")},

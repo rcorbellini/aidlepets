@@ -17,7 +17,9 @@ Os pontos:
 - o que a defesa daria nas horas da Noite (que soma `petnoite.DEFENSE_K` disso) e da Hora dos Chefes (que tem o piso de
   `petnoite.FLOOR` vezes), com `petnoite.defense_coins`, para uma conta com a semana de `DEFENSE_WEEK` no fluxo: a Noite conta o
   desmanche dos itens da defesa, a Hora só a moeda dos níveis;
-- o chefão de evento, para quem bateu, pelo recorde da conta no lugar e pela parte do dano (`petdefense.event_prize`).
+- o chefão de evento, para quem bateu, pelo recorde da conta no lugar e pela parte do dano (`petdefense.event_prize`);
+- a indicação: o presente de cada passo (a entrada, o vínculo e as fases), para quem entrou pelo link e para quem indicou,
+  e o teto do dia de quem indicou (`petreferral.GIFTS`, `REFERRER_DAY`).
 """
 
 from __future__ import annotations
@@ -174,9 +176,21 @@ def event_boss() -> dict:
             for worth in (0, 50, 100, 300, 1000) for share in (0.0, 0.12, 0.4, 1.0)}
 
 
+def referral() -> dict:
+    """A indicação: o que cada passo dá a cada lado, e quantas contas novas por dia pagam a entrada a quem indicou."""
+    from ci_norm import norm
+
+    from cardline import petreferral
+
+    out = {f"indicação · {step} · {side}": norm(petreferral.GIFTS[step][side]) for step in petreferral.STEPS for side in petreferral.SIDES}
+    out["indicação · teto do dia de quem indicou"] = petreferral.REFERRER_DAY
+    return out
+
+
 def prizes() -> dict:
     try:
-        return {**lair_caller(), **lair_tables(), **reunion_queen(), **night_and_league(), **stopped_defense(), **event_boss()}
+        return {**lair_caller(), **lair_tables(), **reunion_queen(), **night_and_league(), **stopped_defense(), **event_boss(),
+                **referral()}
     finally:
         while FOLDERS:
             shutil.rmtree(FOLDERS.pop(), ignore_errors=True)
