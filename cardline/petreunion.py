@@ -1426,10 +1426,10 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
 
     def blast(p: dict, x: float, y: float, size: float, radius: float, k: float, of_arm: bool = False) -> int:
         """Um estouro de `p` no ponto (o Meteoro, o Avatar, o Leque fora do alvo): os irmãos e as crias no raio. Devolve quantos."""
-        n = 0
+        n, src = 0, petarms.source(p) if of_arm else p  # o raio da arma bate no elemento dela
         for b in alive():
             if math.hypot(b["x"] - x, b["y"] - y) <= radius + BOSS_R and not gone(b, p):
-                felt = power_damage(b, size, petarena.edge(p, b), guard(b, p)) * gate("power", p, b)
+                felt = power_damage(b, size, petarena.edge(src, b), guard(b, src)) * gate("power", src, b)
                 if felt > 0:
                     felt = bro_hurt(b, felt, p)
                     p["threat"] += felt
@@ -1657,7 +1657,17 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
         return b["heal"] if b["role"] == "cura" or (event and "curandeiro" in (aff.get("keys") or [])) else None
 
     def arm_aim(p: dict) -> dict | None:
-        """O irmão em que a arma vai agora, ou None fora da hora certa neste campo (`petarms.FIELDS`)."""
+        """O irmão em que a arma vai agora, ou None sem ninguém ao alcance. A hora certa (`petarms.FIELDS`) escolhe o alvo; fora
+        dela, vai no mais perto (30/12/2026: zerou a recarga, ela sai)."""
+        a = p["arm"]
+        far = max(a["reach"], p["reach"]) if a["key"] in ("trovao", "raizes", "gelo", "mordida") else a["reach"]
+        close = [b for b in alive() if not gone(b, p) and dist(b, p) - BOSS_R <= far]
+        if not close:
+            return None
+        return arm_best(p) or min(close, key=lambda b: (dist(b, p), b["k"]))
+
+    def arm_best(p: dict) -> dict | None:
+        """A hora certa da arma neste campo (`petarms.FIELDS`): o melhor irmão, ou None para ir no mais perto."""
         a, i = p["arm"], p["i"]
         key_, far = a["key"], a["reach"]
         seen = [b for b in alive() if not gone(b, p)]
@@ -1688,8 +1698,10 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
         return first([b for b in seen if near(b, far)])  # a Agulha e a Marreta: em volta dele
 
     def arm_hit(p: dict, b: dict) -> float:
-        """O dano da arma no irmão: do elemento principal dele, na roda, na defesa, na guarda e no momento, como o poder."""
-        return power_damage(b, p["arm"]["hit"], petarena.edge(p, b), guard(b, p)) * gate("power", p, b)
+        """O dano da arma no irmão: do elemento da arma (`petarms.source`), na roda, na defesa, na guarda e no momento, como um poder
+        daquele elemento (a Rainha imune ao elemento da arma não sente)."""
+        src = petarms.source(p)
+        return power_damage(b, p["arm"]["hit"], petarena.edge(src, b), guard(b, src)) * gate("power", src, b)
 
     def use_arm(p: dict, g: dict) -> None:
         a = p["arm"]
@@ -1748,11 +1760,10 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
             arm_log.append([round(t, 1), p["i"], key_, got, round(x, 1), round(y, 1), round(dur, 1)])
 
     def arm_try(p: dict) -> None:
-        """A arma sai se está pronta, com garra e na hora certa. Ela olha no relógio e também no golpe que acabou de encher a garra
-        (antes do poder): quem solta um poder a cada golpe nunca teria sobra para ela."""
+        """A arma sai assim que a recarga zera, com alguém ao alcance, no relógio (30/12/2026, o dono: "zerou cooldown solta"): sem
+        gastar garra e sem esperar o golpe, o poder ou a habilidade dele. Atordoado, engolido ou empurrado, não sai."""
         a = p["arm"]
-        if (p["arm_wait"] > 0 or p["hits"] < a["garra"] or on(p, "stun") or on(p, "gulp") or p["push"]
-                or petskills.saving(p, t) or (has_dome and support.holding(p["i"], t))):
+        if p["arm_wait"] > 0 or on(p, "stun") or on(p, "gulp") or p["push"]:
             return
         g = arm_aim(p)
         if g is None:
@@ -1760,13 +1771,9 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
         if arm_rng.random() < a["slip"]:  # ele se atrapalhou e perdeu a hora
             p["arm_wait"] = petarms.SLIP_LATE
             return
-        before = p["hits"]
-        p["hits"] -= a["garra"]
         p["arm_wait"] = a["cd"]
         p["arm_uses"] += 1
         log["arma:" + a["key"]] += 1
-        if record:
-            petpower.record_charge(charge_tracks[p["i"]], t, p["hits"], p["every"], before)
         use_arm(p, g)
 
     def arm_tick() -> None:
@@ -2037,8 +2044,6 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
                         if record:
                             petpower.record_charge(charge_tracks[j], t, charges[j], capacity[j])
             p["hits"] += gain  # a garra no ritmo do centro (`petpower.GARRA_CENTRO`): a sobra fica para o próximo
-            if p.get("arm"):
-                arm_try(p)
             pk, solo = 1.0, False  # o tamanho do poder deste ataque, em poderes; `solo`: sem combo (o estouro do Avatar)
             if model:  # a garra da v2 (o I12): o teto de dois poderes, e o que passa vira a sobra do próximo estouro
                 p["lost"] = p.get("lost", 0.0) + petskills.overflow(p, petskills.ceiling(p, p["every"]), p["every"], "hits")

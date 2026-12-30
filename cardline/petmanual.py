@@ -614,6 +614,7 @@ def _equipamento() -> str:
     assim = "; ".join(f"no {to}, {_n(c['po'])} de pó e {_n(c['coins'])} moedas" for to in petgear.ASSIM_UNITS
                       for c in [petgear.assimilate_cost(False, to)]) + f" (nas outras forças; na principal, o dobro), e sempre {petgear.ASSIM_CRYSTALS} cristais"
     swing = "; ".join(f"{_and([petarms.SKY[w].lower() for w, v in petarms.SWING.items() if v == k])}, {_pct(k)}" for k in sorted(set(petarms.SWING.values())))
+    hurt = "; ".join(f"{'a' if k == 'veneno' else 'o'} {petarms.ARMS[k]['label']} é de {pet.ELEMENTS[petarms.element(k)]['label'].lower()}" for k in petarms.DAMAGE)
     arms = "\n".join(f"| {a['label']} | {next(b['label'] for b in petdefense.BOSSES.values() if b['key'] == a['boss'])} | {a['skill']}: {a['text']} | "
                      f"{petarms.value_text(k, a['v'])} | {_n(a['cd'])} s |" for k, a in petarms.ARMS.items())
     when = "\n".join(f"- **{petarms.ARMS[k]['label']}:** na Arena, {f['arena'][0].lower() + f['arena'][1:]} Na defesa, {f['defesa'][0].lower() + f['defesa'][1:]} "
@@ -646,13 +647,15 @@ guardar um equipamento para cada rival. O que aparece como "na Arena" só vale l
 
 ### A arma
 O oitavo lugar do bichinho, sempre lendária. A arma não soma força nem poder: ela traz a **habilidade de um chefão**, que
-sai sozinha na hora certa e não gasta garra: só a recarga a segura. Conta como uma peça do conjunto. São doze:
+sai sozinha **assim que a recarga zera**, com alguém ao alcance: não gasta garra e não espera o golpe, o poder nem a habilidade
+dele (sai até quando ele não está batendo). Atordoado, não sai. Conta como uma peça do conjunto. São doze:
 
 | Arma | Chefão | O que faz | Força no +0, qualidade 50 | Recarga |
 |---|---|---|---|---|
 {arms}
 
-O dano da arma sai no **elemento do bichinho**, com as vantagens e as resistências do poder dele. De vez em quando
+O dano das que ferem sai no **elemento da arma**, o do chefão que a deixa, e não no do bichinho ({hurt}). A roda, a
+resistência e o protegido olham o elemento dela, e o segundo elemento dele não soma; o tamanho do dano sai do poder dele. De vez em quando
 ({_pct(petarms.SLIP)} das vezes, mais no teimoso e menos no disciplinado) ele se atrapalha e perde {_n(petarms.SLIP_LATE)} segundos.
 
 As que ferem batem pelo poder de verdade dele: crescem junto com o bichinho. **Contra chefão**, as que seguram trocam dano
@@ -679,7 +682,7 @@ chefão da última frente que cair) e o **covil**, com {_pct(petarms.COVIL_CHANC
 tem, sempre com a arma mais melhorada (refino e qualidade; a que um morador usa fica com ele). A dos talentos troca entre as do
 galho, de graça. A do elemento bebe o Elixir do avesso. A troca vale a partir da próxima luta.
 
-Quando cada uma sai:
+Em quem cada uma vai (sem ninguém que sirva, vai no mais perto):
 {when}
 
 ### De onde vêm

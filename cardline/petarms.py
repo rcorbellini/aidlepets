@@ -11,8 +11,10 @@ conjunto. No tempo bom a habilidade rende mais; no ruim, menos (`SWING`: o tempo
 tempo ruim com outra arma que tenha aquele tempo como bom (`donors`); e **desmanchar** armas para subir a qualidade (`RUNGS`).
 A perfeita: nenhum tempo ruim e a qualidade no 100, perto de um ano de caça (docs/bichinho-armas.md).
 
-**Na luta** a arma não tem elemento: todo dano sai no elemento principal do bichinho, na roda, na resistência e no protegido como
-o poder dele (o dono, 24/12/2026: "os de danos vão precisar continuar dando dano do mesmo elemento principal ativo"). Os números
+**Na luta** o dano das que ferem sai no elemento da arma, o do chefão que a deixa (`element`), e não no do bichinho: na roda, na
+resistência e no protegido, como um poder daquele elemento (o dono, 30/12/2026: "o dano ser do tipo da arma e não do personagem").
+O tamanho do dano continua saindo do poder dele. Ela sai assim que a recarga zera, com alguém ao alcance, sem esperar o golpe nem
+a garra (o dono, 30/12/2026: "zerou cooldown solta"); a hora certa de cada uma (`FIELDS`) só escolhe em quem ela vai. Os números
 saem daqui para a ficha pelo lutador (`petfighter`, a regra do motor único); o campo de luta só executa.
 """
 
@@ -106,27 +108,37 @@ ARMS = {
               "text": "Uma pancada no chão que atordoa quem está em volta dele."},
 }
 OF_BOSS = {spec["boss"]: key for key, spec in ARMS.items()}
-DAMAGE = tuple(k for k, s in ARMS.items() if s["unit"] == "dano")  # as que ferem: o dano é do elemento principal dele
+DAMAGE = tuple(k for k, s in ARMS.items() if s["unit"] == "dano")  # as que ferem: o dano é do elemento da arma (`element`)
+SELF = ("vulto", "vento", "gosmas")  # as que saem nele mesmo: pedem só alguém ao alcance
 
-# a hora certa de cada uma nos três campos (a página, o manual e a API leem daqui)
+
+def element(key: str) -> str | None:
+    """O elemento da arma: o do chefão que a deixa (o Cetro do Trovão é de raio, a Agulha das Dunas é de brasa, o Garfo do Abismo é
+    de sombra). O dano das que ferem sai nele (30/12/2026)."""
+    from . import petdefense
+    return next((b.get("element") for b in petdefense.BOSSES.values() if b["key"] == ARMS[key]["boss"]), None)
+
+
+def source(f: dict) -> dict:
+    """O lutador visto pela arma, para a roda e as resistências: o elemento dela no lugar do dele, sem o segundo elemento. O resto da
+    ficha é o dele (a mesma referência por baixo, só para ler)."""
+    return f | {"element": f["arm"].get("element"), "element2": None}
+
+# em quem cada uma vai nos três campos (a página, o manual e a API leem daqui): ela sai assim que a recarga zera, com alguém ao
+# alcance, e esta é a escolha do alvo; sem ninguém que sirva, vai no mais perto (30/12/2026)
 FIELDS = {
-    "trovao": {"arena": "Quando o alvo está parado, lento ou ao alcance do golpe.", "defesa": "Com um monstrinho ao alcance; pega os que andam juntos.",
-               "chefoes": "Com o chefão ou as crias ao alcance."},
-    "vulto": {"arena": "Quando alguém o alcança no golpe.", "defesa": "Quando os monstrinhos mordem nele e a vida cai. No Forte, ninguém morde ele: não sai.",
-              "chefoes": "Quando está batendo e o chefão vem nele, ou o golpe da lore vai sair: ele some da mira, e nada o acerta."},
-    "onda": {"arena": "Quando alguém o alcança.", "defesa": "Com dois ou mais ao alcance: joga todos para trás.", "chefoes": "Quando um chefão chega perto."},
-    "sopro": {"arena": "Quando o alvo pode bater nele.", "defesa": "No que está mordendo ele. No Forte, não sai.",
-              "chefoes": "Quando o chefão vem nele ou num amigo perto: o golpe de sempre e a arrancada param, o da lore não."},
-    "raizes": {"arena": "Quando o alvo é de fugir ou de chegar.", "defesa": "Com um monstrinho que anda no chão ao alcance. Quem voa não sente.",
-               "chefoes": "Quando o chefão corre atrás de alguém: ele não sai do lugar."},
-    "gelo": {"arena": "Quando o alvo bate nele.", "defesa": "Com dois ou mais ao alcance: andam e mordem mais devagar. Quem voa não sente.",
-             "chefoes": "Com o chefão ao alcance."},
-    "lingua": {"arena": "Quando quem mais ameaça está longe.", "defesa": "Chama para ele quem morde um amigo. No Forte, puxa de volta quem está mais perto do cristal.", "chefoes": "Quando o chefão vai num amigo: ele vem para cá, e depois volta para quem estava na mira."},
-    "vento": {"arena": "Quando o alvo está para soltar o poder.", "defesa": "Não sai: os monstrinhos não soltam poder.", "chefoes": "Quando o golpe da lore do chefão vai sair. O da Gosmatriz, o da Sombra e o do Sapo-rei o vento não desvia: não sai."},
-    "veneno": {"arena": "Quando alguém chega perto.", "defesa": "Com um monstrinho perto.", "chefoes": "Com o chefão perto."},
-    "mordida": {"arena": "Com o alvo ao alcance, melhor em quem se cura.", "defesa": "Vai em quem se cura; o mordido não fecha a ferida.", "chefoes": "No chefão que se cura, espera a hora da cura e corta metade dela."},
-    "gosmas": {"arena": "Quando alguém bate nele.", "defesa": "Quando os monstrinhos mordem nele. No Forte, não sai.", "chefoes": "Quando o chefão vem nele."},
-    "pisao": {"arena": "Quando alguém chega perto.", "defesa": "Com dois ou mais perto dele.", "chefoes": "Com o chefão perto: atordoa por pouco tempo, e cada vez menos."},
+    "trovao": {"arena": "No alvo dele, melhor quando está parado ou lento.", "defesa": "Onde pega mais monstrinhos juntos.", "chefoes": "No chefão ou nas crias ao alcance."},
+    "vulto": {"arena": "Some assim que alguém está ao alcance.", "defesa": "Some assim que um monstrinho está ao alcance.", "chefoes": "Some assim que o chefão está ao alcance: ele some da mira, e nada o acerta."},
+    "onda": {"arena": "Em quem está em volta dele.", "defesa": "Em quem está em volta dele: joga todos para trás.", "chefoes": "No chefão que está perto."},
+    "sopro": {"arena": "Em quem o alcança; senão, no mais perto.", "defesa": "No que morde ele; em quem não morde, não faz nada.", "chefoes": "No chefão que vai nele ou num amigo: o golpe de sempre e a arrancada param, o da lore não."},
+    "raizes": {"arena": "No alvo que foge ou vem chegando; senão, no mais perto.", "defesa": "Em volta do monstrinho ao alcance. Quem voa não sente.", "chefoes": "No chefão que corre atrás de alguém; senão, no mais perto."},
+    "gelo": {"arena": "Em quem bate nele; senão, no mais perto.", "defesa": "Onde há mais monstrinhos juntos: andam e mordem mais devagar. Quem voa não sente.", "chefoes": "No chefão ao alcance."},
+    "lingua": {"arena": "Em quem mais ameaça, de longe; senão, no mais perto.", "defesa": "Chama para ele quem morde um amigo. No Forte, puxa quem está mais perto do cristal. Quem voa, não.", "chefoes": "No chefão que vai num amigo: ele vem para cá, e depois volta para quem estava na mira."},
+    "vento": {"arena": "Gira assim que alguém está ao alcance, melhor quando o alvo vai soltar o poder.", "defesa": "Gira assim que um monstrinho está ao alcance, mas lá não faz nada: os monstrinhos não soltam poder.", "chefoes": "Gira assim que o chefão está ao alcance, melhor quando o golpe da lore vai sair. O da Gosmatriz, o da Sombra e o do Sapo-rei o vento não desvia."},
+    "veneno": {"arena": "Em quem está perto.", "defesa": "Nos monstrinhos perto.", "chefoes": "No chefão perto."},
+    "mordida": {"arena": "No alvo que mais se cura.", "defesa": "Em quem se cura; o mordido não fecha a ferida.", "chefoes": "No chefão que se cura: corta metade da cura que vier enquanto dura."},
+    "gosmas": {"arena": "Assim que alguém está ao alcance.", "defesa": "Assim que um monstrinho está ao alcance.", "chefoes": "Assim que o chefão está ao alcance."},
+    "pisao": {"arena": "Em quem está perto.", "defesa": "Nos monstrinhos perto, melhor com dois ou mais.", "chefoes": "No chefão perto: atordoa por pouco tempo, e cada vez menos."},
 }
 
 # --- o item ------------------------------------------------------------------------------------------------------------------
@@ -214,7 +226,7 @@ def sheet(items, state: dict, seed: int, place: str, now: float, every: int) -> 
     spec, a = ARMS[item["effect"]], of(item)
     notch = NOTCHES[a["notch"]]
     out = {k: spec[k] for k in ("reach", "delay", "radius", "push", "secs") if k in spec}
-    return out | {"key": item["effect"], "v": round(strength(item, sky_k(a, skies(place, now))), 4), "cd": round(spec["cd"] * notch["cd"], 2),
+    return out | {"key": item["effect"], "element": element(item["effect"]), "v": round(strength(item, sky_k(a, skies(place, now))), 4), "cd": round(spec["cd"] * notch["cd"], 2),
                   "garra": round(COST * notch["cost"] * every, 3), "slip": slip(seed, state)}
 
 
@@ -295,14 +307,15 @@ def value_text(key: str, v: float) -> str:
 
 def describe(item) -> dict:
     """A arma para a página e a API: a habilidade, os tempos, o entalhe, a qualidade e o que falta para a perfeita."""
-    from . import petdefense
+    from . import pet, petdefense
     key, a = item["effect"], of(item)
     spec, notch = ARMS[key], NOTCHES[a["notch"]]
     sky = lambda w, s: {"key": w, "label": SKY[w], "pct": round(s * SWING[w] * 100)}  # noqa: E731
     step = rung(item)
     boss = next(b for b in petdefense.BOSSES.values() if b["key"] == spec["boss"])
     return {"key": key, "label": spec["label"], "skill": spec["skill"], "text": spec["text"], "lore": spec["lore"], "boss": spec["boss"],
-            "boss_label": boss["label"], "damage": key in DAMAGE, "value": round(strength(item), 3), "value_text": value_text(key, strength(item)),
+            "boss_label": boss["label"], "damage": key in DAMAGE, "element": (el := element(key) if key in DAMAGE else None),
+            "element_label": pet.ELEMENTS[el]["label"] if el else None, "value": round(strength(item), 3), "value_text": value_text(key, strength(item)),
             "cd": round(spec["cd"] * notch["cd"], 1), "garra": round(COST * notch["cost"] * 100), "fields": FIELDS[key],
             "good": sky(a["good"], 1), "bad": [sky(w, -1) for w in a["bad"]], "notch": {"key": a["notch"], "label": notch["label"], "text": notch["text"]},
             "quality": a["q"], "rung": {"to": step[0], "arms": step[1]} if step else None, "perfect": perfect(item)}

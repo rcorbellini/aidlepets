@@ -28,10 +28,14 @@ golpe. O resto veio de casa:
 
 ## As regras
 
-- **O freio:** meia garra de um poder e recarga de 13 a 15 s. A primeira vez sai aos 3 s.
-- **A hora certa:** cada arma tem a sua em cada campo (`petarms.FIELDS`). Perto de 10% das vezes ele se atrapalha e perde 3 s, mais
-  no teimoso e menos no disciplinado.
-- **O dano:** no elemento principal do bichinho, na roda, na resistência e no protegido, como o poder dele.
+- **O freio:** só a recarga, de 13 a 15 s, sem garra (29/12/2026). A primeira vez sai aos 3 s.
+- **Quando sai:** assim que a recarga zera, com alguém ao alcance, no relógio da luta; não espera o golpe, o poder, a habilidade nem a
+  garra, e sai até no treino de defesa (30/12/2026, o dono: "zerou cooldown solta"). Atordoado, não sai. Perto de 10% das vezes ele
+  se atrapalha e perde 3 s, mais no teimoso e menos no disciplinado.
+- **Em quem vai:** cada arma tem a sua escolha em cada campo (`petarms.FIELDS`); sem ninguém que sirva, vai no mais perto.
+- **O dano:** no elemento da arma, o do chefão que a deixa (Cetro do Trovão, raio; Agulha das Dunas, brasa; Garfo do Abismo, sombra),
+  na roda, na resistência e no protegido, como um poder daquele elemento; o segundo elemento dele não soma (30/12/2026, o dono: "o
+  dano ser do tipo da arma e não do personagem"). O tamanho do dano continua saindo do poder dele.
 - **O sorteio:** um tempo bom; de um a quatro ruins (dois e três são os mais comuns, e o dia e a noite nunca juntos); o entalhe (ligeiro,
   fundo ou leve); a qualidade; o conjunto. O tempo que aparece menos pesa mais: dia e noite 20%, sol, vento e névoa 30%, chuva
   e calor 45%, tempestade e neve 60%. O nublado é neutro.
