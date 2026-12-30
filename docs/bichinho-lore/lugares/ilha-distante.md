@@ -16,7 +16,7 @@ vale (`PET_MAP.ilha`, no `petmap.js`).
 | A regra | a mais longa: 8 horas (16 salas); o mar vem antes (até 4 salas) e a chegada depois; traz alga, pimenta e fruta, a comida rara metade das vezes, a cápsula, o visual que não se vende e, só ela, o cristal de memória (5%) e o ovo selvagem (1%) |
 | A Praia | o lugar mais perto do mar no vale, com o píer de madeira e o barquinho de vela listrada |
 | O cristal de memória | "o que fica de quem se vai" (`petlegacy`): até 20/11, só vinha da despedida, dos marcos da vida e do Monstrodex |
-| O ovo selvagem (decisão do dono, 20/11/2026) | comum, sem a sorte das cartas; o desenho é o ovo do bichinho (`petart.egg`) |
+| O ovo selvagem (decisão do dono, 20/11/2026) | comum, sem a sorte dos outros ovos; o desenho é o ovo do bichinho (`petart.egg`) |
 
 ## A identidade (o que se sente lá)
 
@@ -34,9 +34,9 @@ A Ilha distante é para onde o mar leva o que se perde. Na areia chegam conchas 
 um cristal de memória: o que fica de um bichinho que se foi vai parar na Ilha, e o mar devolve. Por isso o cristal
 brilha quando alguém chega perto.
 
-Na Ilha moram os bichinhos selvagens, que nunca nasceram de uma carta. Eles fazem ninho na areia, acima da linha da
+Na Ilha moram os bichinhos selvagens, que nunca conheceram o rancho. Eles fazem ninho na areia, acima da linha da
 maré, e muito de vez em quando um ovo fica sem ninguém. Quem acha esse ovo e leva para o rancho ganha um monstrinho comum,
-sem a sorte das cartas, mas que nasceu livre. Os caranguejos vivem nas pedras e não gostam de visita; a gruta da maré só
+sem a sorte dos ovos dos chefões, mas que nasceu livre. Os caranguejos vivem nas pedras e não gostam de visita; a gruta da maré só
 abre quando a água desce; e quem acende a fogueira na praia tem companhia até de manhã.
 
 ## A regra contada pela lore
