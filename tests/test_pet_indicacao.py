@@ -42,11 +42,11 @@ def test_the_referral_link_pays_both_sides_at_start_link_and_each_stage(settings
         preview = friend.get(f"/api/auth/indicacao/{code}").json()
         assert preview["handle"] == ana.handle and "email" not in preview
         assert friend.get("/api/auth/indicacao/zzzzzzzz").status_code == 404
-        # a visitante que nasce pelo link: os dois ganham o presente de entrada
+        # a visitante que nasce pelo link ganha a entrada; quem indicou, nada só por ela entrar
         assert friend.post("/api/auth/guest", headers={"X-Aidlepets-Guest": "1"}).status_code == 200
         assert petreferral.COOKIE not in friend.cookies  # usado, sai do navegador
         guest = friend.get("/api/auth/me").json()["user"]
-        assert gifts(con, guest["id"]) == [("entrada", "indicado")] and gifts(con, ana.id) == [("entrada", "indicou")]
+        assert gifts(con, guest["id"]) == [("entrada", "indicado")] and gifts(con, ana.id) == []
         # sem bichinho, o presente espera; depois de chocar, abre no bolso dele
         assert friend.post("/api/pet/act", json={"action": "presente_indicacao", "arg": "todos"}).status_code in (400, 404, 409)
         assert friend.post("/api/pet", json={"name": "Brisa"}).status_code == 201
@@ -75,10 +75,10 @@ def test_the_referral_link_pays_both_sides_at_start_link_and_each_stage(settings
             assert petreferral.grew(con, guest["id"], "adulto") == []  # outro bichinho adulto não paga de novo
         summary = host.get("/api/pet/indicacao").json()
         assert summary["referred"] == 1 and summary["linked"] == 1 and summary["friends"][0]["stages"] == ["jovem", "adulto"]
-        assert len(summary["waiting"]) == 4  # a entrada, o vínculo, o jovem e o adulto de quem indicou
+        assert len(summary["waiting"]) == 3  # o vínculo, o jovem e o adulto de quem indicou
 
 
-def test_a_referral_cannot_be_reused_self_made_or_farmed_past_the_daily_cap(settings):
+def test_a_referral_cannot_be_reused_or_self_made_and_new_guests_alone_pay_the_referrer_nothing(settings):
     con = db.connect(settings.db_path)
     ana = auth.upsert_user(con, "ana@teste.dev", "Ana")
     code = petreferral.code_of(con, ana.id)
@@ -86,16 +86,16 @@ def test_a_referral_cannot_be_reused_self_made_or_farmed_past_the_daily_cap(sett
         assert not petreferral.attach(con, ana.id, code, "google")  # ninguém se indica
         assert not petreferral.attach(con, auth.new_guest(con).id, "naoexiste", "visitante")  # código de fora da forma
     paid = []
-    for _ in range(petreferral.REFERRER_DAY + 2):
+    for _ in range(8):  # sem teto por dia: criar visitantes pelo próprio link não rende nada a quem indicou
         guest = auth.new_guest(con)
         with con:
             assert petreferral.attach(con, guest.id, code.upper(), "visitante")  # o código vale sem diferenciar maiúsculas
             assert not petreferral.attach(con, guest.id, code, "visitante")  # a conta é indicada uma vez só
         paid.append(gifts(con, guest.id) == [("entrada", "indicado")])
-    assert all(paid)  # quem chega sempre ganha o dela
-    assert gifts(con, ana.id).count(("entrada", "indicou")) == petreferral.REFERRER_DAY  # quem indica, até o teto do dia
+    assert all(paid) and gifts(con, ana.id) == []  # quem chega ganha o dela; quem indicou, nada ainda
     with con:
         assert petreferral.linked(con, guest.id) and not petreferral.linked(con, guest.id)  # o vínculo paga uma vez
+    assert gifts(con, ana.id) == [("vinculo", "indicou")]  # o esforço do Google paga quem indicou
 
 
 def test_an_agent_starts_referred_through_the_api_and_the_guide_says_how(settings):
@@ -111,7 +111,7 @@ def test_an_agent_starts_referred_through_the_api_and_the_guide_says_how(setting
         headers = {"Authorization": f"Bearer {data.json()['token']}"}
         me = agent.get("/api/pet/indicacao", headers=headers).json()  # o escopo do token alcança a indicação
         assert me["referred_by"]["who"]["handle"] == ana.handle and len(me["waiting"]) == 1
-        assert gifts(con, ana.id) == [("entrada", "indicou")]
+        assert gifts(con, ana.id) == []  # quem indicou ganha do vínculo em diante
 
 
 def test_the_referral_schema_migrates_from_the_previous_version(tmp_path):

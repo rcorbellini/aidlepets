@@ -9,8 +9,9 @@ cada fase que a pessoa indicada evoluir, dá um presente pra ambos também. Pode
 - **Os presentes** (`GIFTS`) esperam numa caixa da conta (`referral_gifts`) até a pessoa abrir (`open_gifts`, a ação
   `presente_indicacao`), porque as moedas e as comidas moram no bichinho ativo (o bolso, `pet.purse_take`). Abrir sem bichinho
   não dá: primeiro se choca o ovo.
-  - **A entrada:** quando a conta indicada nasce. Quem indicou leva o dele em até `REFERRER_DAY` indicações por dia; as outras
-    ficam registradas e seguem valendo para o vínculo e as fases.
+  - **A entrada:** quando a conta indicada nasce, só para ela. Quem indicou não ganha nada só por alguém entrar (30/12/2026, o
+    dono: "deixa pros prêmios de quem referenciou ter que ter um esforço, ser do Google em diante"): o presente dele começa no
+    vínculo. Por isso não há teto por dia: criar visitantes pelo próprio link não rende nada a quem indicou.
   - **O vínculo:** quando a conta indicada passa a ter o Google (a visitante que vincula, ou quem já entra pelo Google). Os dois
     ganham um ovo do raro para cima.
   - **As fases:** a primeira vez que um bichinho da conta indicada chega a jovem, adulto e veterano (`pet.STAGES`), uma vez por
@@ -19,8 +20,8 @@ cada fase que a pessoa indicada evoluir, dá um presente pra ambos também. Pode
 - **A regra do dono:** nenhum presente muda o poder de luta (o golpe, a vida, o poder). Só moedas, comidas de cuidado (o bolo,
   o açaí, o guaraná), cápsulas do rancho e ovos, as mesmas coisas que os eventos já dão.
 - **Os cuidados contra o abuso:** ninguém se indica (o código da própria conta não vale, e quem já entrou não cria conta nova
-  no mesmo navegador); a conta é indicada uma vez só, na criação; o presente de entrada de quem indicou tem o teto do dia; o
-  vínculo pede um Google que nunca entrou no aidlepets (`auth.bind_guest`); e as fases pedem o bichinho crescer de verdade
+  no mesmo navegador); a conta é indicada uma vez só, na criação; quem indicou só ganha com esforço da conta indicada: o
+  vínculo pede um Google que nunca entrou no aidlepets (`auth.bind_guest`), e as fases pedem o bichinho crescer de verdade
   (o jovem no nível 25, uns dois dias de jogo). Nada guarda IP nem identifica o aparelho (a política de privacidade).
 """
 
@@ -31,7 +32,7 @@ import re
 import secrets
 import sqlite3
 import zlib
-from datetime import datetime, timedelta, timezone
+from datetime import datetime
 
 COOKIE = "aidlepets_indicacao"  # o código que veio no link, até a conta nascer
 COOKIE_DAYS = 7
@@ -41,20 +42,18 @@ CODE = re.compile(r"[a-z2-9]{%d}" % CODE_LEN)
 ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789"  # sem 0/o, 1/l/i: o código se lê e se dita
 SRC = "indicacao"  # a origem no fluxo da economia e nos ovos
 EGG_LABEL = "da indicação"
-TZ = timezone(timedelta(hours=-3))  # o dia do teto é o de Brasília, como os outros limites do dia
-REFERRER_DAY = 5  # quantas indicações por dia pagam a entrada a quem indicou
 STEPS = ("entrada", "vinculo", "jovem", "adulto", "veterano")
 STAGE_STEPS = ("jovem", "adulto", "veterano")  # as fases que pagam, na ordem de pet.STAGES
 SIDES = ("indicado", "indicou")
 STEP_LABELS = {"entrada": "Começou pelo link", "vinculo": "Vinculou a conta", "jovem": "Chegou a jovem",
                "adulto": "Chegou a adulto", "veterano": "Chegou a veterano"}
-# O que cada passo dá a cada lado. As moedas, contra os 7 a 32 mil por dia de uma conta ativa (docs/bichinho-mecanicas.md):
+# O que cada passo dá a cada lado (a entrada, só a quem entrou). As moedas, contra os 7 a 32 mil por dia de uma conta ativa (docs/bichinho-mecanicas.md):
 # a entrada é meio dia de renda de quem começa, o vínculo um dia, e as fases crescem com o tempo que levam (o veterano, no
 # nível 200, vem depois de umas duas semanas). Os ovos: a tabela do ovo da Reunião (`petreunion.egg_odds`, do raro para
 # cima), e o veterano a da Rainha (do épico para cima). As cápsulas giram a máquina do rancho (só enfeite).
 GIFTS: dict[str, dict[str, dict]] = {
     "entrada": {"indicado": {"coins": 5_000, "items": {"bolo": 2, "acai": 2, "guarana": 5}, "capsules": 2},
-                "indicou": {"coins": 3_000, "items": {"bolo": 1, "acai": 1}, "capsules": 1}},
+                "indicou": {}},
     "vinculo": {side: {"coins": 10_000, "egg": "raro", "capsules": 2} for side in SIDES},
     "jovem": {side: {"coins": 15_000, "items": {"bolo": 3, "acai": 3}, "capsules": 3} for side in SIDES},
     "adulto": {side: {"coins": 30_000, "egg": "raro", "capsules": 5} for side in SIDES},
@@ -100,14 +99,10 @@ def url(base: str, code: str) -> str:
     return f"{base.rstrip('/')}/?{PARAM}={code}"
 
 
-def _day(ts: float) -> tuple[float, float]:
-    d = datetime.fromtimestamp(ts, TZ).replace(hour=0, minute=0, second=0, microsecond=0)
-    return d.timestamp(), (d + timedelta(days=1)).timestamp()
-
-
 def _gift(con: sqlite3.Connection, user_id: int | None, step: str, side: str, other_id: int | None, now: float) -> None:
-    """Põe o presente na caixa da conta e avisa. O conteúdo fica gravado como era na hora."""
-    if user_id is None:
+    """Põe o presente na caixa da conta e avisa. O conteúdo fica gravado como era na hora. O lado sem presente (a entrada de
+    quem indicou) não grava nada."""
+    if user_id is None or not GIFTS[step][side]:
         return
     from . import notify
     con.execute("INSERT INTO referral_gifts(user_id, step, side, other_id, at, data) VALUES (?, ?, ?, ?, ?, ?)",
@@ -120,23 +115,17 @@ def _gift(con: sqlite3.Connection, user_id: int | None, step: str, side: str, ot
 
 
 def attach(con: sqlite3.Connection, referred_id: int, code: str | None, via: str, now: float | None = None) -> bool:
-    """A conta que acaba de nascer pelo link: grava quem indicou e dá o presente de entrada. Grava dentro da transação de quem
-    chama. Devolve se valeu (o código existe, não é da própria conta e a conta ainda não foi indicada)."""
+    """A conta que acaba de nascer pelo link: grava quem indicou e dá a ela o presente de entrada (quem indicou ganha do vínculo
+    em diante). Grava dentro da transação de quem chama. Devolve se valeu (o código existe, não é da própria conta e a conta
+    ainda não foi indicada)."""
     now = _now(now)
     referrer = owner_of(con, code)
     if referrer is None or referrer == referred_id:
         return False
     if con.execute("SELECT 1 FROM referrals WHERE referred_id = ?", (referred_id,)).fetchone():
         return False
-    start, end = _day(now)
-    paid_today = con.execute("SELECT COUNT(*) FROM referrals WHERE referrer_id = ? AND paid_start = 1 AND at >= ? AND at < ?",
-                             (referrer, start, end)).fetchone()[0]
-    pays = paid_today < REFERRER_DAY
-    con.execute("INSERT INTO referrals(referred_id, referrer_id, at, via, paid_start) VALUES (?, ?, ?, ?, ?)",
-                (referred_id, referrer, now, via, int(pays)))
+    con.execute("INSERT INTO referrals(referred_id, referrer_id, at, via) VALUES (?, ?, ?, ?)", (referred_id, referrer, now, via))
     _gift(con, referred_id, "entrada", "indicado", referrer, now)
-    if pays:
-        _gift(con, referrer, "entrada", "indicou", referred_id, now)
     return True
 
 
@@ -232,7 +221,7 @@ def summary(con: sqlite3.Connection, user_id: int, base: str) -> dict:
                                                 "stages": json.loads(mine["stages"])} if mine else None,
             "waiting": [gift_view(con, g) for g in gifts if g["opened"] is None],
             "opened": [gift_view(con, g) for g in gifts if g["opened"] is not None],
-            "daily_cap": REFERRER_DAY, "rewards": rewards(), "labels": labels()}
+            "rewards": rewards(), "labels": labels()}
 
 
 def waiting(con: sqlite3.Connection, user_id: int) -> int:

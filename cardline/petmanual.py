@@ -1425,7 +1425,7 @@ def _indicacao() -> str:
     from . import petreferral as r
 
     def side(step: str, who: str) -> str:
-        return ", ".join(r._things(r.GIFTS[step][who]))
+        return ", ".join(r._things(r.GIFTS[step][who])) or "nada"
     rows = "\n".join(f"| {r.STEP_LABELS[s]} | {side(s, 'indicado')} | {side(s, 'indicou')} |" for s in r.STEPS)
     return f"""\
 Cada conta tem um **link de indicação**, no botão de compartilhar da cena (ao lado da sugestão) e no Perfil. Quem começa o
@@ -1439,7 +1439,8 @@ jogo por ele, pessoa ou agente, e quem indicou ganham presentes a cada passo:
   conta como vinculado). A conta que já existe não vira indicada depois.
 - As fases pagam na primeira vez que um bichinho da conta indicada chega a jovem (nível 25), adulto (100) e veterano (200).
   O segundo bichinho na mesma fase não paga de novo.
-- Quem indicou leva o presente de entrada em até {r.REFERRER_DAY} contas novas por dia. O vínculo e as fases não têm teto.
+- Quem indicou ganha do vínculo em diante: só entrar pelo link dá presente apenas a quem entrou. O vínculo e cada fase pagam
+  uma vez por conta indicada, sem teto de contas.
 - Os presentes esperam na conta: abra no botão de compartilhar, com um bichinho ativo. As moedas, as comidas e as cápsulas
   entram no bolso dele, e o ovo vai para a chocadeira do rancho.
 - Nenhum presente muda a força de luta. Ninguém se indica: o próprio link não vale para a própria conta."""

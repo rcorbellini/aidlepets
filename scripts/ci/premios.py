@@ -19,7 +19,7 @@ Os pontos:
   desmanche dos itens da defesa, a Hora só a moeda dos níveis;
 - o chefão de evento, para quem bateu, pelo recorde da conta no lugar e pela parte do dano (`petdefense.event_prize`);
 - a indicação: o presente de cada passo (a entrada, o vínculo e as fases), para quem entrou pelo link e para quem indicou,
-  e o teto do dia de quem indicou (`petreferral.GIFTS`, `REFERRER_DAY`).
+  (`petreferral.GIFTS`; a entrada de quem indicou é vazia).
 """
 
 from __future__ import annotations
@@ -177,14 +177,12 @@ def event_boss() -> dict:
 
 
 def referral() -> dict:
-    """A indicação: o que cada passo dá a cada lado, e quantas contas novas por dia pagam a entrada a quem indicou."""
+    """A indicação: o que cada passo dá a cada lado."""
     from ci_norm import norm
 
     from cardline import petreferral
 
-    out = {f"indicação · {step} · {side}": norm(petreferral.GIFTS[step][side]) for step in petreferral.STEPS for side in petreferral.SIDES}
-    out["indicação · teto do dia de quem indicou"] = petreferral.REFERRER_DAY
-    return out
+    return {f"indicação · {step} · {side}": norm(petreferral.GIFTS[step][side]) for step in petreferral.STEPS for side in petreferral.SIDES}
 
 
 def prizes() -> dict:

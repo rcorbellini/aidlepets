@@ -697,14 +697,7 @@
    "guarana": 5
   }
  },
- "indicação · entrada · indicou": {
-  "capsules": 1,
-  "coins": 3000,
-  "items": {
-   "acai": 1,
-   "bolo": 1
-  }
- },
+ "indicação · entrada · indicou": {},
  "indicação · jovem · indicado": {
   "capsules": 3,
   "coins": 15000,
@@ -721,7 +714,6 @@
    "bolo": 3
   }
  },
- "indicação · teto do dia de quem indicou": 5,
  "indicação · veterano · indicado": {
   "capsules": 5,
   "coins": 60000,

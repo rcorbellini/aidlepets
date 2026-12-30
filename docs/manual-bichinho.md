@@ -1029,7 +1029,7 @@ jogo por ele, pessoa ou agente, e quem indicou ganham presentes a cada passo:
 
 | Passo | Quem entrou | Quem indicou |
 |---|---|---|
-| Começou pelo link | 5.000 moedas, 2 bolo de festa, 2 açaí, 5 guaraná, 2 cápsulas do rancho | 3.000 moedas, 1 bolo de festa, 1 açaí, 1 cápsula do rancho |
+| Começou pelo link | 5.000 moedas, 2 bolo de festa, 2 açaí, 5 guaraná, 2 cápsulas do rancho | nada |
 | Vinculou a conta | 10.000 moedas, 2 cápsulas do rancho, um ovo do raro para cima | 10.000 moedas, 2 cápsulas do rancho, um ovo do raro para cima |
 | Chegou a jovem | 15.000 moedas, 3 bolo de festa, 3 açaí, 3 cápsulas do rancho | 15.000 moedas, 3 bolo de festa, 3 açaí, 3 cápsulas do rancho |
 | Chegou a adulto | 30.000 moedas, 5 cápsulas do rancho, um ovo do raro para cima | 30.000 moedas, 5 cápsulas do rancho, um ovo do raro para cima |
@@ -1039,7 +1039,8 @@ jogo por ele, pessoa ou agente, e quem indicou ganham presentes a cada passo:
   conta como vinculado). A conta que já existe não vira indicada depois.
 - As fases pagam na primeira vez que um bichinho da conta indicada chega a jovem (nível 25), adulto (100) e veterano (200).
   O segundo bichinho na mesma fase não paga de novo.
-- Quem indicou leva o presente de entrada em até 5 contas novas por dia. O vínculo e as fases não têm teto.
+- Quem indicou ganha do vínculo em diante: só entrar pelo link dá presente apenas a quem entrou. O vínculo e cada fase pagam
+  uma vez por conta indicada, sem teto de contas.
 - Os presentes esperam na conta: abra no botão de compartilhar, com um bichinho ativo. As moedas, as comidas e as cápsulas
   entram no bolso dele, e o ovo vai para a chocadeira do rancho.
 - Nenhum presente muda a força de luta. Ninguém se indica: o próprio link não vale para a própria conta.

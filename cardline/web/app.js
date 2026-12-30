@@ -11858,6 +11858,7 @@ function refThings(g, labels) {  // o que um presente tem, com a coisa pintada (
   for (const [k, n] of Object.entries(g.items || {})) out.push([img(`comida-${k}`), `${nint(n)} × ${gameText(labels[k] || k)}`]);
   if (g.capsules) out.push([img('achado-capsula'), ui('ref.capsules', { n: nint(g.capsules) })]);
   if (g.egg) out.push([img('achado-ovo'), ui(g.egg === 'epico' ? 'ref.eggEpic' : 'ref.egg')]);
+  if (!out.length) return `<p class="kvnote">${ui('ref.none')}</p>`;  // a entrada é só de quem entrou: quem indicou ganha do vínculo em diante
   return `<ul class="petrefthings">${out.map(([pic, t]) => `<li>${pic}<span>${esc(t)}</span></li>`).join('')}</ul>`;
 }
 function refStepsHtml(R) {  // os cinco passos, cada um com o que os dois ganham lado a lado
@@ -11879,7 +11880,7 @@ function refPopHtml() {
   const by = R.referred_by?.who ? `<p class="kvnote">${esc(ui('ref.by', { name: refWho(R.referred_by.who) }))}</p>` : '';
   return `${wait}${refLinkHtml(R, 'ref-link')}
     <p class="kvnote">${ui('ref.count', { n: nint(R.referred), linked: nint(R.linked) })}</p>${by}
-    ${refStepsHtml(R)}<p class="kvnote">${ui('ref.rules', { n: nint(R.daily_cap) })}</p>`;
+    ${refStepsHtml(R)}<p class="kvnote">${ui('ref.rules')}</p>`;
 }
 function refAccountHtml() {  // no Perfil: o mesmo link, para quem procura lá
   const R = S.referral;

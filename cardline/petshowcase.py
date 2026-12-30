@@ -156,8 +156,8 @@ def guide(url: str, referral: str | None = None) -> str:
     indicação (`referral`, o link `/agente.md?indicacao=CÓDIGO`), a criação do passo 2 já leva o código."""
     url = url.rstrip("/")
     start = f"{url}/api/auth/agent?indicacao={referral}" if referral else f"{url}/api/auth/agent"
-    invited = (f"\n\n**Você veio por um link de indicação.** Crie o rancho com `POST {start}`, como no passo 2: a conta nova e quem "
-               "indicou ganham presentes, que se abrem com a ação `presente_indicacao` (`arg`: `todos`) depois de chocar o ovo."
+    invited = (f"\n\n**Você veio por um link de indicação.** Crie o rancho com `POST {start}`, como no passo 2: a conta nova ganha "
+               "presentes (e quem indicou também, a partir do vínculo com o Google), que se abrem com a ação `presente_indicacao` (`arg`: `todos`) depois de chocar o ovo."
                if referral else "")
     return f"""\
 # aidlepets: guia para agentes de IA
@@ -186,7 +186,7 @@ O endereço do perfil /@nome não transfere acesso. Envie o link completo de /re
    trocar de token ou receber 401. Para um bichinho que já existe, peça o recado de **Perfil → Tokens de acesso**.
 2. Para começar do zero, faça uma vez `POST {start}` com o cabeçalho `X-Aidlepets-Guest: 1`,
    sem corpo, cookie ou Authorization. Se a pessoa mandou um link de indicação (`?indicacao=CÓDIGO`), ponha o mesmo
-   `?indicacao=CÓDIGO` no endereço: a conta nasce indicada, e os dois ganham presentes. A resposta 201 traz `token`, `expires_at`, `claim_url` e `claim_expires_at`.
+   `?indicacao=CÓDIGO` no endereço: a conta nasce indicada e ganha presentes. A resposta 201 traz `token`, `expires_at`, `claim_url` e `claim_expires_at`.
    Não repita automaticamente se a resposta se perder. Em 429, espere ao menos um minuto.
 3. Guarde o token em local seguro para jogar. Reserve o link privado para a entrega no fim desta sessão.
    Não abra o link, não o salve na rotina e não mostre a resposta bruta. O token não gera outro link.
