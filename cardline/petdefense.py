@@ -903,6 +903,8 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
     fronts = [None] * len(posts)
     pdown: list[float | None] = [None] * len(posts)  # quando caiu (na sobrevivência)
     talent_memory: list[dict] = [{} for _ in posts]  # as sequências e os revides duram uma rodada
+    from .petfighter import Windup
+    wind = [Windup(f, LEVEL_TIME) for _, f in posts]
     can_retarget = level >= PROTECTED[-1][0]
     retarget_tries = [f.get("retarget_tries", 0) if can_retarget else 0 for _, f in posts]
     blocked_targets: list[tuple[int | None, int]] = [(None, 0)] * len(posts)
@@ -1092,6 +1094,7 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
             if j != i and php[j] <= 0 and before[j] > 0:
                 if support.active:
                     support.reset_life(j)
+                wind[j].reset(t)
                 pdown[j], return_at[j] = round(t, 1), t + QUEEN_DOWN
         return dmg
 
@@ -1122,6 +1125,7 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
         st = sks[i]
         extra = st["tguard"][1] if st and t < st["tguard"][0] else 0.0  # a pedra da Investida, o Brado (a v2)
         dmg = bulk * ATK_K * max(0.0, 1 - f.get("guard", 0.0) - extra + .5 * f.get("spell_guard", 0.0)) * 100 / (100 + .5 * f.get("defense", 0.0))
+        dmg *= wind[i].incoming(t)
         if arm_st[i]:  # sumido no breu (a Adaga), a mordida não acha; as gosminhas do Frasco levam a dela
             dmg = 0.0 if t < arm_st[i]["hide"] else petarms.goo_takes(arm_st[i]["goo"], t, dmg) if arm_st[i]["goo"] else dmg
         dmg = protected(i, dmg, attacker=m["id"])
@@ -1140,12 +1144,13 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
         if record:
             bites.append([round(t, 1), m["id"], i, round(dmg, 1)])
         if f.get("thorns"):
-            hurt(m, dmg * f["thorns"], i, 9)
+            hurt(m, dmg * f["thorns"] * wind[i].returned(t), i, 9)
         if f.get("chill") and not m["fly"]:
             mark(m, "slow", t + 2.0, f["chill"])
         if php[i] <= 0:
             if support.active:
                 support.reset_life(i)
+            wind[i].reset(t)
             pdown[i], return_at[i] = round(t, 1), t + QUEEN_DOWN
 
     def mend(m: dict, amount: float) -> None:
@@ -1255,7 +1260,13 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
         """O protegido não sente quem tem o elemento dele (o combo passa: quem chama checa). `elem`: o da arma, no lugar do dele."""
         return bool(m.get("immune")) and 0 <= i < len(posts) and (elem or posts[i][1]["element"]) == m["immune"]
 
+    def marked_target(i: int, near: list[dict]) -> dict | None:
+        target = wind[i].priority(m["id"] for m in near if not shielded(m, i))
+        return next((m for m in near if m["id"] == target), None) if target is not None else None
+
     def attack_target(i: int, near: list[dict]) -> dict:
+        if wind[i].seals and (marked := marked_target(i, near)) is not None:
+            return marked
         if not hunt:  # quem está sem fôlego primeiro
             return max(near, key=lambda m: (over_left(m) <= 0, m["x"], -m["id"]))
         f = posts[i][1]
@@ -1397,7 +1408,7 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
             if fx.get("pull"):
                 jump(m, center + (m["x"] - center) * .2)
 
-    def fire(j: int, target: dict) -> None:
+    def fire(j: int, target: dict, primary: bool = True) -> None:
         """O poder de quem está no posto `j`, no ponto do alvo: o estouro (sem casca nem esquiva) e o efeito do elemento."""
         nonlocal fired
         f = posts[j][1]
@@ -1405,7 +1416,8 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
         second = f["element2"] if f.get("spice") and fx != petpower.power(f["element"])["fx"] else None  # o tempero, para o desenho
         radius = petpower.POWER_RADIUS * f.get("radius", 1.0)  # a Vastidão estoura mais longe
         echo = 1.5 if f.get("echo") and rng.random() < f["echo"] else 1.0  # o Eco arcano: o poder se repete pela metade
-        focus = pettalents.spell_multiplier(talent_memory[j], f, target["id"])
+        seal = wind[j].attack(t, target["id"])[0] if primary else 1.0
+        focus = pettalents.spell_multiplier(talent_memory[j], f, target["id"]) * seal
         if f.get("far_spell"):  # o poder de longe (o lendário), como a Mira de longe do golpe
             focus *= pettalents.ranged(f["far_spell"], pdist(j, target), f["reach"])
         restore = f.get("spell_heal", 0.0) if php_max[j] else 0.0
@@ -1452,7 +1464,7 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
                             key=lambda m: (shielded(m, j), mdist(m, target), m["id"]))[:sk["targets"] - 1]
             f["splash"] = keep_s * k * sk["k"] + extra
             for m in [target] + others:
-                fire(j, m)
+                fire(j, m, primary=m is target)
                 f["splash"] = keep_s * k * sk["k"]
             skill_log.append([round(t, 1), j, "leque", 1 + len(others)])
         else:
@@ -1630,7 +1642,9 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
         sente a arma, como não sente o poder."""
         f, a = posts[i][1], posts[i][1]["arm"]
         key, far = a["key"], max(a["reach"], f["reach"]) if a["key"] in ("trovao", "raizes", "gelo", "mordida") else a["reach"]
-        seen = [m for m in active if m["hp"] > 0 and m["seen"] and not shielded(m, i, a.get("element")) and m.get("hide", 0.0) <= t
+        # O Sinete reforça o ataque do portador. Um protegido do elemento dele não sentiria esse ataque.
+        elem = None if key == "sinete" else a.get("element")
+        seen = [m for m in active if m["hp"] > 0 and m["seen"] and not shielded(m, i, elem) and m.get("hide", 0.0) <= t
                 and pdist(i, m) <= far]
         if not seen:
             return None
@@ -1659,6 +1673,9 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
             return top, [top]
         if key == "vento":
             return None
+        if key == "sinete":
+            top = attack_target(i, seen)
+            return top, [top]
         ground = [m for m in seen if not m["fly"]]
         if key == "lingua":  # na caça, quem morde um amigo; no caminho, quem está mais perto do Ovo
             pull = [m for m in ground if m.get("bite") is not None and m not in biting] if surv else [m for m in ground if m["x"] > .5 * PATH]
@@ -1686,7 +1703,9 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
         f, a, st = posts[i][1], posts[i][1]["arm"], arm_st[i]
         key, v, dur = a["key"], a["v"], a.get("secs", a["v"])
         x, lane = top["x"], top.get("lane", 0)
-        if key == "trovao":  # cai aonde o alvo vai estar
+        if key == "sinete":
+            wind[i].mark(t, top["id"], top["fx"] if record else None, local=True)
+        elif key == "trovao":  # cai aonde o alvo vai estar
             dur, got = a["delay"], []
             x = min(PATH, x + top["speed"] * (top["f"] or 0.0) * dur)
             bolts.append([t + dur, i, {"x": x, "lane": lane}])
@@ -1773,6 +1792,7 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
         while events_in and events_in[0][0] <= t + 1e-6:  # quem entra e quem sai neste segundo (a luta ao vivo)
             e = events_in.pop(0)
             blocked_targets[e[2]] = (None, 0)
+            wind[e[2]].reset(t)
             if support.active:
                 support.reset_life(e[2])
             posts[e[2]][1]["awake"] = e[1] == "entra"
@@ -1887,7 +1907,7 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
                         crowd = 1.5 * min(2, claims[m["id"]]) if not f.get("taunt") and m["hp"] <= 2 * f["dmg"] else 0
                         return pdist(i, m) + crowd - (m["id"] == previous) - (PATH if m.get("thief") else 0), m["id"]
 
-                    target = min(quarry, key=chase_score)
+                    target = (marked_target(i, quarry) if wind[i].seals else None) or min(quarry, key=chase_score)
                     quarry_ids[i] = target["id"]
                     claims[target["id"]] += 1
                     px, py = spots[i]
@@ -2105,6 +2125,7 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
             if mode == "avatar":  # o Avatar: o golpe vira um estouro do elemento em volta do alvo, e o poder espera
                 skill_fire(i, target, near, max(st["skill"]["k"], st["skill"].get("floor", 0.0) * add / f["every"]), avatar=True)
                 continue
+            seal, extra_crit = wind[i].attack(t, target["id"])
             sure = bool(st) and st["sk_sure"]
             if not sure and ((target["dodge"] and rng.random() < target["dodge"]) or (t < blind[i] and rng.random() < blindk[i])
                              or (f.get("miss") and rng.random() < f["miss"])):  # desviou, ou ele (de tinta ou frustrado) errou
@@ -2134,7 +2155,7 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
             armor = min(.8, target["armor"] + guard) * (crack[1] if crack else 1.0)
             armor *= 1 - petpower.bare(f, target["element"])  # as Luvas de Gosma: a casca do parente não segura
             base = _edge(f, target) * (1 - armor * (CRIT_PIERCE * (1 - min(1.0, f.get("pierce", 0.0))) if crit else 1))  # o lendário e a Ponta da Lança furam mais
-            dmg = f["dmg"] * base * (2 + f.get("critdmg", 0.0) if crit else 1) * petpower.fierce(f, php[i], php_max[i])
+            dmg = f["dmg"] * base * (2 + f.get("critdmg", 0.0) + extra_crit if crit else 1) * petpower.fierce(f, php[i], php_max[i])
             if sure:  # o Tiro certeiro
                 dmg *= st["skill"]["k"]
                 st["sk_sure"] = False
@@ -2144,7 +2165,7 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
             blow = dmg
             if (support.openings or f.get("aid_open")) and not shielded(target, i):
                 blow = support.hit(i, target["id"], t, dmg, partners(i))
-            hurt(target, blow + talent_memory[i].pop("riposte", 0.0) * base, i, 1 if crit else 0)
+            hurt(target, blow * seal + talent_memory[i].pop("riposte", 0.0) * base, i, 1 if crit else 0)
             if target["hp"] > 0 and not shielded(target, i):
                 cut = pettalents.bleed_cut(on(target, "bleed"), t, i, f.get("bleed_cashout", 0.0)) if crit else 0.0
                 if cut:

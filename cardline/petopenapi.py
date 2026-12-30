@@ -20,6 +20,8 @@ from . import auth, petversions
 VERSION = petversions.of("contrato")  # a publicação dá a nova quando o contrato muda (rota, corpo, ação, campo ou o texto do guia)
 CHARGE_REPLAY = (" Nas reprises novas, `replay.charge` tem uma lista por lutador, na ordem do time. Cada mudança traz "
                  "[segundo, fração de garra de 0 a 1] e, quando há gasto, um terceiro valor com a fração antes do poder.")
+SEAL_REPLAY = (' Cada marca do Sinete aparece em `replay.fx` como `[início, fim, "sinete", alvo]`, '
+               'com os tempos em segundos e o índice do alvo.')
 AREAS = (" traz em `areas` até onde vai o que ele faz nesta luta (a sonda que a página marca no chão), por encaixe da barra: `poder`, "
          "`habilidade` e `arma`, cada um [o alcance em volta dele, o raio do estouro em volta do alvo ou null no que pega um só]. A arma "
          "que age nele mesmo não tem alcance.")
@@ -115,7 +117,8 @@ numa rodada sorteada da defesa de cada lugar a cada `natal.thief.every_min` minu
 remédio quando a rodada fecha, sem ação nenhuma, com uma linha no diário; `natal.thief.caught` conta quantos a conta já pegou neste Natal. O bloco `natal` (também em `GET /api/pet`; null fora da semana) traz `gift`, a aura de presente: com `owned: false`,
 resgate de graça com a ação `estilo` e `resgatar:CHAVE`. Só no primeiro Natal (2026), `natal.arm` é uma arma à escolha, uma por conta:
 abre em `opens_at` (`open`) e vai até `ends_at`; com `taken: false`, escolha a `key` de uma das `options` e mande a ação `presente_natal`.
-O tempo bom, os ruins, o entalhe, a qualidade e o conjunto saem no sorteio, e a resposta traz a arma em `result.gift`.
+O presente oferece os doze modelos originais. O tempo bom, os ruins, o entalhe, a qualidade e o conjunto saem no sorteio.
+A resposta traz a arma em `result.gift`.
 A Reunião dos Filhos traz `queen`: `oferecida` (alguém ofereceu as doze relíquias e a Rainha das Doze desce se os três
 caírem), `aberta` (a oferenda ainda pode ser feita, `POST /api/pet/reuniao/oferenda`) ou null. Do selo ao fim,
 `POST /api/pet/reuniao/escalar` com `on: true` escala o ativo: quando ela começa, ele vai sozinho para o lugar dela
@@ -130,7 +133,8 @@ Leia `fronts` para ver os defensores, pulsos, corrupção, bônus de vida (`heal
 (`extra_enemies_pct`) e a espera atual (`waiting`: `defensores`, `proxima`, `segurando` ou null).
 Uma frente vazia abre a leva na chegada do primeiro defensor. Levas resolvidas fecham na hora, em até 100 s. Se a frente liberar `can_hold`, um defensor
 presente pode votar em `POST /api/pet/ruptura/segurar`. O relatório traz o próprio baú em `my.chest_id`.
-O lendário do sorteio é a arma do chefão da última frente que cair: `fronts[].arm` diz qual é a de cada uma.
+O lendário do sorteio é a arma do chefão da última frente que cair. Na Pedreira, a Marreta (`pisao`) e o Sinete
+(`sinete`) se alternam pela semana de início. Vale a arma anunciada em `fronts[].arm.key`, inclusive nas edições anteriores.
 Da prévia ao fim, `POST /api/pet/ruptura/escalar` com `order` (as frentes, da primeira à última) escala o ativo: na hora do
 começo ele vai sozinho para a primeira da ordem que ainda não foi purificada, e quando a frente onde ele está é purificada,
 vai para a próxima aberta da ordem. Mudar de lugar à mão vale até a próxima purificação. `lineup` traz a sua ordem, `next`,
@@ -277,7 +281,10 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
                                   "perdida, junto com os monstros que sobraram (`wall.leaks`). `wall.shut_out` diz quantos protegidos "
                                   "contra o elemento do seu bichinho passaram nessa tentativa (`wall.shut_label`, o elemento): o golpe e o "
                                   "poder dele não os ferem, e um amigo de outro elemento ou um combo derruba. Em `bestiary`, a leva "
-                                  "protegida traz `you`, o texto com o nome e o elemento dele." + CHARGE_REPLAY + " `reinforcement` indica a meta, "
+                                  "protegida traz `you`, o texto com o nome e o elemento dele." + CHARGE_REPLAY +
+                                  ' Nas levas, cada marca do Sinete aparece em `replay.tracks[].fx` do alvo como `[início, fim, "sinete"]` em segundos. '
+                                  'Nos chefões, ela vem em `replay.marks` como `[início, fim, "sinete", alvo]` (o `k` do chefão ou 10 mais o número da cria). '
+                                  "`reinforcement` indica a meta, "
                                   "o prazo e os amigos chamados. `reunion.command` indica o foco de grupo e se você pode mudá-lo, "
                                   "e `reunion.command_have` mostra quantos Berrantes de comando você tem. `reunion.phase` é 1 (os três filhos) ou 2: "
                                   "com a oferenda das doze relíquias (`reunion.offering`, `POST /api/pet/reuniao/oferenda`) e os três caídos dentro da janela, `reunion.queen` traz a Rainha das Doze (`state`: preparo, luta, caiu ou "
@@ -339,7 +346,8 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
                                   "`cake.rares` diz quantas raras que faltam cada Bolo de festa cobre, com `use_cake` (até 23/12/2026 era `cake.per_rare`, os bolos por rara). "
                                   "O equipamento do prêmio sai com 90% do nível de defesa do grau, até o teto do bichinho, em qualquer lugar. "
                                   "`arm`, em cada chefão, é a arma dele: `chance` (na primeira vitória da semana contra ele, em qualquer grau) e `open` "
-                                  "(se a chance desta semana ainda está de pé)."),
+                                  "(se a chance desta semana ainda está de pé). No Golem da Pedreira, `bosses[].arm.key` alterna entre `pisao` "
+                                  "(Marreta) e `sinete` (Sinete do Colosso) a cada segunda-feira."),
     ("GET", "/api/pet/eventos/passados"): ("Chefões", "O resultado dos eventos que acabaram",
                                            "Os últimos sete dias (desde `since`), do mais novo para o mais velho, em `items`: o chefão de evento, a "
                                            "Trombeta, a Hora dos Chefes, a Reunião dos Filhos, a Rainha, os chamados no covil em que você entrou, a "
@@ -434,10 +442,17 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
                                "No lendário, a qualidade de cada atributo (`bonus[].quality`), a geral (`quality`) e as assimilações possíveis (`assimilate`). O próximo refino vem em `next`: a chance de agora (`chance`), as falhas do item nesse + (`fails`), a chance se esta falhar (`chance_next`), a falha em que ela começa a subir (`grows_at`) e a tentativa que é certa (`sure_at`); os três últimos valem do +10 em diante. "
                                "O lendário único diz em `unique` o que faz: o de sempre (`always`, vazio quando ele só age num lugar), o de cada lugar "
                                "(`contexts`: na defesa, contra os chefões, na Arena) e a ressonância (`res`). Alguns ganham num lugar e pagam em outro: leia os três. "
-                               "A arma (`kind: arma`) traz em `arm` a habilidade: o que ela rende (`value_text`), a recarga (`cd`), a garra em % do preço de um poder (`garra`, hoje zero: ela sai assim que a recarga zera), "
+                               "Em `unique.key`, `elmo_fortaleza`, `amuleto_retorno` e `lenco_espreita` ganham proteção, devolução e dano crítico, respectivamente, "
+                               "até 3 s sem atacar. A contagem recomeça a cada tentativa de golpe ou poder, mesmo se errar. Arma, cura e devolução de dano "
+                               "mantêm a contagem. `botas_arranque` troca ritmo por movimento. "
+                               "A arma (`kind: arma`) traz em `arm` a habilidade: o que ela rende (`value_text`), a recarga (`cd`), a garra em % do preço de um poder (`garra`, hoje zero), "
                                "o elemento do dano das que ferem (`element` e `element_label`, o do chefão que a deixa), "
                                "o tempo bom (`good`) e os ruins (`bad`), o entalhe (`notch`), a qualidade (`quality`) e em quem ela vai em cada campo (`fields`); em `improve`, o que o baú "
-                               "tem para melhorá-la (`limpar_arma` e `polir_arma`). Ela se refina com `forjar`, como todo item."),
+                               "tem para melhorá-la (`limpar_arma` e `polir_arma`). Ela se refina com `forjar`, como todo item. "
+                               "A arma sai assim que a recarga zera, com alguém ao alcance e o portador sem atordoamento. Com `arm.key` = `sinete`, "
+                               "`arm.value` é a fração de dano adicional por marca antes do clima. O portador prioriza marcar e atacar "
+                               "o alvo com mais marcas dele (até 3 por alvo). No empate, prefere o primeiro que marcou. O golpe ou poder gasta as marcas dele "
+                               "nesse alvo mesmo se errar. Só o impacto direto no alvo principal recebe o bônus e o ataque conserva seu elemento."),
     ("GET", "/api/pet/talentos/valor"): ("Cuidar", "O valor de verdade de cada talento",
                                          "Os números da Ficha do bichinho ativo (o ataque e a defesa contra o treinador do campo) sem os graus "
                                          "de cada talento e com eles (`talents.CHAVE.now`) e com o próximo grau (`next`), cada número como "
@@ -528,7 +543,7 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
                                               "está aberta. `fighters` aqui traz os participantes do ciclo de `pet.arena_round.battle`. "
                                               "O par element e element2 segue a ordem de combate. O desenho em sprite.rig mantém a espécie de nascença mesmo com o Elixir do avesso. "
                                               "No ciclo de agora (`live`), o placar vem vazio até o ciclo acabar, e a reprise "
-                                              "traz quem chegou e saiu no meio (`replay.joins`, `replay.leaves`). Cada um de `fighters[]`" + AREAS + CHARGE_REPLAY),
+                                              "traz quem chegou e saiu no meio (`replay.joins`, `replay.leaves`). Cada um de `fighters[]`" + AREAS + CHARGE_REPLAY + SEAL_REPLAY),
     ("GET", "/api/pet/{pet_id}"): ("Outras contas", "A ficha de um bichinho: de outra conta ou um seu fora do ativo",
                                    "De outra conta: o que dá para ver dele e o que o seu pode fazer com ele. Um seu (o morador, "
                                    "o da Arena, o da expedição ou o da reserva): a ficha só para ler (`mine: true`), com a "
@@ -567,17 +582,18 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
                                 "`total` e `meter` trazem o dano dela em `habilidade` (já contado em `golpe` e `arcano`), a parte que veio de golpe em "
                                 "`habilidade_golpe` e quantas vezes saiu em `habilidade_usos`. `arm` identifica a arma equipada (key e label, null sem arma). "
                                 "No ataque, `meter` e `total` separam `arma` e `arma_usos`. A parte `arma_efeito` (veneno) já está em "
-                                "`efeito` e o restante de `arma` em `arcano`. A arma não entra em `habilidade` nem em `por_poder`. Na defesa só sai a do "
-                                "tanque (`skill.defends`): `habilidade_usos`, o que ela segurou em `habilidade_segurado` e o dano que ela deu em "
+                                "`efeito` e o restante de `arma` em `arcano`. A arma não entra em `habilidade` nem em `por_poder`. O Sinete reforça o dano do próprio "
+                                "golpe ou poder, sem dano separado em `arma`. A arma sai nos dois modos. Na defesa, a única habilidade de talento que sai "
+                                "é a do tanque (`skill.defends`). A ficha traz `habilidade_usos`, o que ela segurou em `habilidade_segurado` e o dano que ela deu em "
                                 "`habilidade_dano` (`devolvido` é só dos espinhos). A reprise vem dentro de "
-                                "`result`; nela, o golpe da habilidade tem um 6º campo em `shots`, a chave dela." + CHARGE_REPLAY),
+                                "`result`; nela, o golpe da habilidade tem um 6º campo em `shots`, a chave dela." + CHARGE_REPLAY + SEAL_REPLAY),
     ("POST", "/api/pet/{pet_id}/cheer"): ("Outras contas", "Torcer por um bichinho", "Uma por dia em cada um."),
     ("POST", "/api/pet/{pet_id}/play"): ("Outras contas", "Brincar junto", "No mesmo lugar, uma vez por dia em cada par."),
     ("POST", "/api/pet/{pet_id}/gift"): ("Outras contas", "Dar uma comida de presente", "A comida da sua sacola é consumida na hora, com os efeitos e limites normais, mesmo se ele estiver dormindo: guaraná e açaí o acordam; com as outras comidas ele come e volta a dormir. Só comida: o cristal de memória não vai de presente. Um presente por dia em cada um, e o que o seu bichinho dá sozinho ao amigo conta como o de hoje."),
     ("POST", "/api/pet/{pet_id}/battle"): ("Outras contas", "Desafiar",
                                            "5 desafios por dia, até 3 contra o mesmo. Um contra um, sem sair do lugar: a luta de um "
                                            "ciclo da Arena só com os dois (quem cai volta, a areia fecha, vence o último em pé). "
-                                           "Quem é desafiado nunca perde nada. O desafio que o seu bichinho faz sozinho ao rival conta nos do dia." + CHARGE_REPLAY),
+                                           "Quem é desafiado nunca perde nada. O desafio que o seu bichinho faz sozinho ao rival conta nos do dia." + CHARGE_REPLAY + SEAL_REPLAY),
     ("GET", "/api/notifications"): ("Sino", "Os avisos", "Fome, a volta da expedição, o chefão, o placar da Arena."),
     ("POST", "/api/notifications/read"): ("Sino", "Marcar os avisos como lidos", "Depois de ler."),
     ("GET", "/api/bots/estado"): ("Bots de teste", "Ler se os bots estão pausados",
@@ -630,10 +646,11 @@ ACTIONS: dict[str, tuple[str, str, str]] = {
     "estilo": ("feira", "`comprar:CHAVE`, `usar:CHAVE`, `tirar:TIPO` (`aura` ou `rastro`) ou `resgatar:CHAVE` (`/api/pet/looks`)", "Só aparência. `resgatar` pega de graça o presente da Semana do Natal (`natal.gift`), uma vez por conta, em qualquer lugar."),
     "presente_natal": ("equipamento", "a `key` de `natal.arm.options` (ex.: `vulto`)", "Abre o presente do primeiro Natal e fica com a arma escolhida, "
                        "uma vez por conta, do dia 25 ao fim da Semana do Natal de 2026. Funciona em qualquer lugar; com o baú cheio, a arma entra do mesmo jeito."),
-    "talento": ("crescer", "`chave:grau`, o grau que vai aprender (ex.: `brilho:3`); no grau V com duas versões, `chave:5:versao`",
-                "Gasta um ponto na árvore de golpe, tanque, arcano ou suporte. As versões disponíveis vêm na ficha. O grau III pede antes o 1º nó de atributo dele; o IV e o V, o 2º. "
+    "talento": ("crescer", "`chave:grau`, o grau que vai aprender (ex.: `golpe_pesado:1`); no grau V com duas versões, `chave:5:versao`",
+                "Gasta um ponto na árvore de golpe, tanque, arcano ou suporte. O talento de tanque `golpe_pesado` reduz o ritmo e reforça o golpe comum. "
+                "As versões disponíveis vêm na ficha. O grau III pede antes o 1º nó de atributo dele; o IV e o V, o 2º. "
                 "O grau III de um talento de outro galho pede 20 pontos no galho dele. A pedra-chave (`tier` `pedra`, ex.: `atirador:1`) tem um grau só, custa `cost` pontos e pede `need` pontos no galho."),
-    "atributo_talento": ("crescer", "`chave:etapa:atributo`, a etapa de 1 a 4 e um dos dois atributos do ramo (ex.: `brilho:1:inteligencia`)",
+    "atributo_talento": ("crescer", "`chave:etapa:atributo`, a etapa de 1 a 4 e um dos dois atributos do ramo (ex.: `golpe_pesado:1:defesa`)",
                          "Gasta um ponto: soma no atributo e destrava os graus seguintes do talento; o 4º completa o talento e libera a próxima escolha única."),
     "caminho": ("crescer", "a escolha única oferecida (`pet.talents.path_offer`)", "A escolha única a cada dez pontos."),
     "refazer": ("crescer", "—", "Bebe o Elixir do esquecimento (`pet.talents.respec.have`): refaz a árvore e as escolhas únicas. "

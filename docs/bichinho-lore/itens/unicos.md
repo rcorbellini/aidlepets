@@ -16,8 +16,8 @@ efeitos). A pintura de cada um está em `docs/cenas/itens/unicos.png` (`docs/ite
 | O efeito | o de sempre, o de cada contexto (a defesa, os chefões, a arena) e a ressonância no bichinho do mesmo elemento |
 | As regras (desde 02/12/2026) | os 8 novos mudam o jeito de lutar, e não só o número (o dono: "itens que mudem a forma de jogar"): uma força que conta como outra, o crítico que atravessa, o poder que acerta crítico, o poder refletido, o poder de longe, o revide e a cura pelo poder |
 
-Desde 29/12/2026 são **trinta**: entraram os dez que viram a balança (mais abaixo). O elmo e o amuleto têm quatro opções; o lenço e
-as botas, cinco; os óculos e as luvas, seis.
+Com os dez que viram a balança e os quatro do Golpe pesado são **34**. O elmo e o amuleto têm cinco opções. O lenço e
+as botas têm seis, assim como os óculos e as luvas.
 
 ## A identidade
 
@@ -145,12 +145,25 @@ mordida por quem a usava. A manta tem o pelo aberto embaixo, por onde o soco ent
   embaixo da barra de vida. A mordida do Dente é a cruz verde da cura, partida por um rasgo roxo (`petMagic.mark`, `cut` e `scar`).
 - **O corpo do bichinho continua livre.** O traço de cada um existe só no sprite de reserva, o dos programas (`petart._gear_unico`).
 
+## Os quatro do Golpe pesado
+
+Quem luta desse jeito passa mais tempo esperando o golpe do que batendo. Cada peça mostra o que faz nesse intervalo.
+
+| Peça | De onde veio | O que se reconhece na miniatura |
+|---|---|---|
+| Elmo da Fortaleza | o muro do Forte | As ameias de pedra ficam em cima da testa, com dois vãos para as orelhas. Cada bloco encaixa no de baixo quando ele baixa a cabeça. |
+| Amuleto do Retorno | o Vulcão | Duas línguas de fogo fazem a volta no cordão de bronze. A chama que ia embora já está a caminho de quem a mandou. |
+| Lenço da Espreita | a Gruta | O pano roxo cai em bico. Só o olho dourado no fecho continua aberto, esperando a hora de acertar. |
+| Botas de Arranque | o Pico | A sola se enrola numa mola no calcanhar. A faísca escapa para trás quando a pata larga o chão. |
+
+As quatro peças aparecem no baú em 24 e 48 pixels. No sprite de reserva ficam as ameias, a volta de fogo, o fecho de olho e a mola.
+
 ## As âncoras (o que não muda)
 
 - O nome diz de onde o único veio: um lugar ou um chefão que já existe no jogo.
 - A regra é contada pela lore, e não o contrário: o Gorro bate com a defesa porque é do Mamute, que aguenta o frio.
 - Um único lançado nunca fica mais fraco: o efeito fica gravado no item de quem já tem.
-- Os trinta têm o desenho próprio. Ele muda com a lore, nunca vira o desenho genérico do tipo. Único novo entra já com o dele.
+- Os 34 têm o desenho próprio. Ele muda com a lore, nunca vira o desenho genérico do tipo. Único novo entra já com o dele.
 - A pedra se troca na forja, e o corpo do único é sempre o mesmo: mudam a pedra, a luz em volta e o emblema do canto.
 
 ## O que mudou

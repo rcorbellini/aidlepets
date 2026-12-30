@@ -1,6 +1,6 @@
 """A régua das armas (`petarms`, docs/bichinho-armas.md): o que cada uma muda nos três campos, com o antes ao lado.
 
-    uv run python scripts/bichinho_armas.py duelo --lutas 6            # o um contra um da Arena no 400, as doze nos três pontos
+    uv run python scripts/bichinho_armas.py duelo --lutas 6            # o um contra um da Arena no 400, todas nos três pontos
     uv run python scripts/bichinho_armas.py defesa chefoes             # o muro e a vida tirada dos chefões
     uv run python scripts/bichinho_armas.py efeito                     # cada arma em cada chefão: os usos e o que ela fez mesmo
     uv run python scripts/bichinho_armas.py duelo --armas trovao --mexe trovao.v=1.2
@@ -145,7 +145,8 @@ def bosses(pool, a) -> None:
 # arma mexeu mesmo no irmão, ou o tanto do golpe que ela tirou (em vidas de quem a leva), ou o dano (em segundos do dano dele)
 EFFECT = {"vulto": ("vulto", "s sumido"), "onda": ("onda", "s de passos"), "sopro": ("sopro", "s sem bater"), "raizes": ("raizes", "s preso"),
           "gelo": ("gelo", "s de golpe"), "lingua": ("lingua", "s chamado"), "vento": ("vento", "vidas"), "veneno": ("veneno", "s de dano"),
-          "mordida": ("mordida", "s de dano"), "gosmas": ("gosmas", "vidas"), "trovao": ("trovao", "s de dano"), "pisao": ("pisao", "s atordoado")}
+          "mordida": ("mordida", "s de dano"), "gosmas": ("gosmas", "vidas"), "trovao": ("trovao", "s de dano"), "pisao": ("pisao", "s atordoado"),
+          "sinete": ("sinete", "marcas gastas")}
 
 
 def _effect(args):

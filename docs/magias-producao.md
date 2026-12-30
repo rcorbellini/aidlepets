@@ -14,10 +14,10 @@ O desenho nunca mexe na regra. O dano, a hora, o alcance e o nome são do servid
 | Os 22 combos | `petpower._PAIRS` | `combo-<a>-<b>` |
 | O golpe de todo dia e o acerto | o elemento de quem bate | `golpes` |
 | As doze habilidades | `petskills.SKILLS` | `habilidades` |
-| As doze armas em uso | `petarms.ARMS` | `armas` |
+| As treze armas em uso | `petarms.ARMS` | `armas` |
 | O que voa: a brasa, a gota, a folha, a faísca, o fiapo, a pedra, a fumaça, a poeira | | `miudezas` |
 | O que fica em quem levou: o fogo, a ferida, o atordoado, o corta-cura | a lista `fx` da reprise (`marks`, para o chefão da luta solta) | os sinais, em `habilidades`, e as miudezas |
-| Os 95 ícones | `pettalents`, `petskills`, `petpower` | `icones`, e `glifos` para subir na cena |
+| Os 96 ícones | `pettalents`, `petskills`, `petpower` | `icones`, e `glifos` para subir na cena |
 | A sonda do alcance | `petfighter.areas` | não tem: é desenhada na hora |
 
 As folhas ficam em `docs/cenas/magias/`. A [receita](cenas/magias/receita.json) diz onde está cada quadro, e [pedidos.json](cenas/magias/pedidos.json), o
@@ -85,7 +85,9 @@ A reprise manda uma lista: `[de, até, qual]`, e na Arena e na luta solta també
 - **Miúdo e no lugar dele.** A marca fica no pé, escorre pelo corpo ou vai em cima da cabeça. Cada uma tem o seu canto, para caber com as outras.
 - **A que soma mostra quantas são.** A ferida das Pinças (`cut`) chega várias vezes ao mesmo tempo: `wear` conta e desenha uma gota por ferida, até seis. A da Sangria
   (`bleed`) também chega repetida, mas é a mesma ferida renovada, e por isso é sempre uma. A regra diz qual das duas manda.
-- **No chefão, a conta sobe.** O pé dele fica coberto por quem luta colado. Acima de 44 unidades de altura, a fila vai para baixo da barra de vida.
+- **O Sinete do Colosso** (`sinete`) deixa até três losangos turquesa ao lado do corpo. A marca da cria da Gosmatriz usa o mesmo número da cria
+  na lista de alvos, `10 + j`. Quando o golpe gasta os selos, o tempo deles termina junto na reprise.
+- **No chefão, a conta das feridas sobe.** O pé dele fica coberto por quem luta colado. Acima de 44 unidades de altura, a fila vai para baixo da barra de vida.
 - **O sinal que contradiz outro parte dele.** O corta-cura (`scar`) é a cruz verde da cura, partida por um rasgo roxo.
 - **Marca que a página não conhece é ignorada.** O servidor pode mandar uma nova antes do desenho.
 
@@ -130,8 +132,8 @@ uv run -q --with playwright python scripts/qa_magia.py "$SCRATCH/qa" praia --pod
 uv run -q --with playwright python scripts/qa_magia.py "$SCRATCH/qa" praia --poder brasa,brasa+rocha --saida fogo.gif   # os escolhidos, andando
 uv run -q --with playwright python scripts/qa_magia.py "$SCRATCH/qa" abismo --combo todos --noite --saida combos.png
 uv run -q --with playwright python scripts/qa_magia.py "$SCRATCH/qa" praia --golpe todos --saida golpes.png         # também: --habilidade, --arma e --marca
-uv run -q --with playwright python scripts/qa_magia.py "$SCRATCH/qa" praia --marca 'cut*4,scar' --saida ferida.png   # `*4`: quatro da mesma marca abertas juntas
-uv run -q --with playwright python scripts/bichinho_vitrine.py "$SCRATCH/qa" --parte talentos                       # os 95 ícones nas três medidas
+uv run -q --with playwright python scripts/qa_magia.py "$SCRATCH/qa" praia --marca 'cut*4,scar,sinete*3' --saida ferida.png   # `*4`: quatro da mesma marca abertas juntas
+uv run -q --with playwright python scripts/bichinho_vitrine.py "$SCRATCH/qa" --parte talentos                       # os 96 ícones nas três medidas
 ```
 
 O que olhar:

@@ -475,14 +475,15 @@ def view(con: sqlite3.Connection, user_id: int, here: str, now: float) -> dict:
         relic = petgear.RELICS[spec["key"]]
         best = _best_defeated(con, user_id, place, r["best"], now)
         top = best + 1
-        arm = petarms.ARMS[petarms.OF_BOSS[spec["key"]]]
+        key = petarms.weekly(spec["key"], now)
+        arm = petarms.ARMS[key]
         # a semana de verdade do próximo chamado: o que já caiu e ainda espera a contagem do dano conta como vencido
         won = set(r["won"] if r["week"] == wk else []) | _fallen_this_week(con, user_id, place, now)
         calls = r["tries"] if r["day"] == day else 0
         boost = petrupture.effect(con, place, now)
         out.append({"place": place,
                     # a arma do chefão: a chance da primeira vitória da semana, e se ela ainda está de pé
-                    "arm": {"key": petarms.OF_BOSS[spec["key"]], "label": arm["label"], "skill": arm["skill"], "text": arm["text"], "colors": list(arm["colors"]),
+                    "arm": {"key": key, "label": arm["label"], "skill": arm["skill"], "text": arm["text"], "colors": list(arm["colors"]),
                             "chance": petarms.COVIL_CHANCE, "open": not won}, "key": spec["key"], "label": spec["label"], "here": place == here, "element": spec["element"],
                     "egg_element": pet.ELEMENTS[spec["element"] or "neutro"]["label"].lower(),
                     "text": spec["text"], "best": best, "best_roman": roman(best) if best else None, "open": top,
@@ -682,7 +683,7 @@ def _arm(con: sqlite3.Connection, user_id: int, spec: dict, now: float, state: d
     rng = random.Random(zlib.crc32(f"covil-arma:{user_id}:{spec['key']}:{now}".encode()))
     if rng.random() >= petarms.COVIL_CHANCE:
         return
-    item = petarms.roll(spec["key"], rng.randrange(2 ** 31))
+    item = petarms.roll_model(petarms.weekly(spec["key"], now), rng.randrange(2 ** 31))
     lost: list = []
     chest["gear"].append(petgear.add(con, user_id, item, f"covil:{spec['key']}:arma", now, state, force=True, lost=lost))
     got.append(f"{petgear.name(item)} (a arma do chefão)")

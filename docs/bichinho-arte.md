@@ -126,6 +126,8 @@ antes e agora estão na [revisão](revisao-itens/README.md).
 - **O lendário se diz na carta.** As três faíscas que iam em cima de cada desenho foram para o fundo da carta de ouro. O item fica limpo.
 - **O emblema do elemento é dono do canto de cima, à direita** (29/12/2026). Nos únicos, a parte que diz o que a peça é olha para a esquerda: a ponta da pinça, a
   ponta caída do chapéu, as penas da pata. Pintadas para a direita, as três sumiam atrás dele.
+- **Golpe pesado** (30/12/2026). Cada peça se reconhece pelo que faz na espera. O elmo tem as ameias do Forte, as chamas do amuleto dão a volta,
+  o olho do lenço vigia e a mola das botas empurra a pata. O Sinete do Colosso leva na face o losango turquesa do núcleo do Golem.
 - **Quem compra vê nele.** No ateliê, a aura aparece no próprio bichinho, e não num vulto. A volta abre com a largura do corpo.
 - **A arma enche o botão.** No botão da habilidade, ela vai inteira, no centro, e passa um pouco da moldura por igual.
 - **O que ficou como estava:** o Ladrão de Presentes e a decoração do Natal, por serem de temporada (o baú dele, que fica no lugar até alguém abrir, já é
@@ -151,8 +153,10 @@ vale o que está aqui.
 - **O que se acumula se conta** (29/12/2026). A ferida das Pinças soma, e cada uma é uma gota na frente do pé de quem levou, até seis. A mesma marca repetida por
   cima não dizia nada. No chefão, quem luta colado cobre o pé dele, e a fila fica embaixo da barra de vida. O corta-cura é a cruz verde da cura partida por um rasgo
   roxo: a cruz já quer dizer cura no jogo inteiro, e partida ela diz o contrário.
+- **O Selo de pedra** (30/12/2026). A cada uso do Sinete, o losango faz um arco até o alvo. Fica um losango por marca, até três, um sobre o outro
+  ao lado do corpo. A coluna deixa o pé livre para as feridas e o rosto à vista. Com movimento reduzido, ficam os losangos parados e a luz do contato.
 - **A raiva é vapor.** A Fúria solta dois jatos dos lados da cabeça. O X vermelho na testa saiu: é sinal de desenho japonês, e não do vale.
-- **Cada ícone é uma coisa.** São 95 ladrilhos, com o fundo na cor do galho, em 48, 38 e 24. Nenhum é igual a outro.
+- **Cada ícone é uma coisa.** São 96 ladrilhos, com o fundo na cor do galho, em 48, 38 e 24. Nenhum é igual a outro.
 - **O que ficou como estava:** os sinais de uma cor ao lado de texto (`PET_ICONS` e `PET_SKILL_ICONS`), o tremor e o clarão da cena (`PET_SCREEN`) e os golpes
   dos chefões.
 

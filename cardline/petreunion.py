@@ -974,6 +974,8 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
         P.append(dict(p, **stats, x=x, y=y, hp=p["hp_max"] if p.get("awake", True) else 0.0,
                       down=None if p.get("awake", True) else -1e9, out=not p.get("awake", True), cd=rng.uniform(0, .8),
                       keys=[[0.0, round(x, 1), round(y, 1), 1.0 if p.get("awake", True) else 0.0]]))
+    from .petfighter import Windup
+    wind = [Windup(p, length) for p in P]
     support = petsupport.Support(P)
     medics = {i for i, p in enumerate(P) if p.get("aid_heal") or p.get("aid_cleanse")}
     casters = {i for i, p in enumerate(P) if p.get("aid_shield") or p.get("aid_call")}
@@ -1132,6 +1134,7 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
             a["keys"].append([round(t, 1), round(a["x"], 1), round(a["y"], 1), round(max(0.0, life), 2)])
 
     def fall(p: dict) -> None:
+        wind[p["i"]].reset(t)
         if support.active:
             support.reset_life(p["i"])
         p["return_at"] = t + DOWN
@@ -1237,6 +1240,7 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
             extra = p["tguard"][1] if p.get("tguard") and t < p["tguard"][0] else 0.0  # a pedra da Investida, o Brado (a v2)
             extra += 0.0 if common else p.get("turned", 0.0)  # a guarda do avesso (a Manta do Mamute): só contra o poder
             amount *= boss_k * max(0.0, 1 - p["guard"] - extra) * petarena.through(p["armor"], kind != "golpe", amount / max(1.0, p["hp_max"]) * 100)
+        amount *= wind[p["i"]].incoming(t)
         if common and p.get("goo"):  # as gosminhas do Frasco levam o golpe no lugar dele
             before_goo = amount
             amount = petarms.goo_takes(p["goo"], t, amount)
@@ -1292,6 +1296,7 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
 
     def poison(p: dict, amount: float) -> None:
         """O veneno do ferrão pinga em `p` (já com a defesa e a guarda dele, contadas na picada)."""
+        amount *= wind[p["i"]].incoming(t)
         if protected_party:
             element = next((b["element"] for b in B if b["k"] == p["venom_of"]), None)
             amount = protect(p, amount, element)
@@ -1339,6 +1344,13 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
                 rec["bro_downs"].append([round(t, 1), b["k"]])
         return amount
 
+    def target_id(g: dict) -> int:
+        return g["k"] if "kit" in g else 10 + g["j"]
+
+    def marked_target(p: dict, targets: list[dict]) -> dict | None:
+        selected = wind[p["i"]].priority(target_id(g) for g in targets)
+        return next((g for g in targets if target_id(g) == selected), None) if selected is not None else None
+
     def goal(p: dict):
         """Em quem o bichinho bate agora: o Escudo, se ele chamou; a cria que está no caminho; ou o irmão dele. O irmão que saiu
         de cena (`gone`) não é alvo: vale a cria mais perto ou o próximo irmão à vista; sem nenhum, o bichinho fica pronto sem
@@ -1347,6 +1359,12 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
         if not live:
             return None
         seen = [b for b in live if not gone(b, p)]
+        if wind[p["i"]].seals:
+            targets = seen + [s for s in S if s["down"] is None]
+            near = [g for g in targets if dist(g, p) - (BOSS_R if "kit" in g else BROOD_R) <= p["reach"]]
+            marked = marked_target(p, near) or marked_target(p, targets)
+            if marked is not None:
+                return marked
         if command:
             chosen = next((b for b in seen if b["role"] == command["role"]), None)
             if chosen is not None:
@@ -1662,6 +1680,15 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
         a = p["arm"]
         far = max(a["reach"], p["reach"]) if a["key"] in ("trovao", "raizes", "gelo", "mordida") else a["reach"]
         close = [b for b in alive() if not gone(b, p) and dist(b, p) - BOSS_R <= far]
+        if a["key"] == "sinete":
+            close.extend(s for s in S if s["down"] is None and dist(s, p) - BROOD_R <= far)
+            if not close:
+                return None
+            marked = marked_target(p, close)
+            if marked is not None:
+                return marked
+            current = goal(p)
+            return current if current in close else min(close, key=lambda g: (dist(g, p), target_id(g)))
         if not close:
             return None
         return arm_best(p) or min(close, key=lambda b: (dist(b, p), b["k"]))
@@ -1705,9 +1732,12 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
 
     def use_arm(p: dict, g: dict) -> None:
         a = p["arm"]
-        key_, v, dur, x, y, got = a["key"], a["v"], a.get("secs", a["v"]), p["x"], p["y"], [g["k"]]
+        key_, v, dur, x, y, got = a["key"], a["v"], a.get("secs", a["v"]), p["x"], p["y"], [target_id(g)]
         ring = [b for b in alive() if dist(b, p) - BOSS_R <= a["reach"] and not gone(b, p)]
-        if key_ == "trovao":
+        if key_ == "sinete":
+            wind[p["i"]].mark(t, target_id(g), rec["marks"] if record else None)
+            x, y = g["x"], g["y"]
+        elif key_ == "trovao":
             x, y, dur, got = g["x"], g["y"], a["delay"], []
             bolts.append([t + dur, p["i"], x, y])
         elif key_ in ("vulto", "vento"):
@@ -1826,6 +1856,7 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
             if e[1] == "entra":
                 p = P[e[2]]
                 jr = random.Random(zlib.crc32(f"reuniao-entra:{salt}:{p['pet']}:{e[0]}".encode()))  # o sorteio dele, à parte
+                wind[p["i"]].reset(t)
                 p.update(out=False, down=None, hp=p["hp_max"], x=W / 2 + jr.uniform(-15, 15), y=H - 4.0, cd=jr.uniform(0, .8))
                 if record:
                     key(p, True)
@@ -1834,6 +1865,7 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
                 p = P[e[2]]
                 if support.active:
                     support.reset_life(p["i"])
+                wind[p["i"]].reset(t)
                 p.update(out=True, down=t if p["down"] is None else p["down"])
                 if record:
                     key(p, True)
@@ -1903,6 +1935,7 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
                 if t >= p.get("return_at", p["down"] + DOWN):
                     if support.active:
                         support.reset_life(p["i"])
+                    wind[p["i"]].reset(t)
                     p.update(down=None, hp=p["hp_max"], x=W / 2 + rng.uniform(-15, 15), y=H - 4.0, fx={}, push=0.0, venom=[])
                     if record:
                         key(p, True)
@@ -2028,6 +2061,7 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
             if not deflected and roll > aim_ * (p.get("blind_k", .5) if on(p, "blind") and not inked else 1.0):
                 if sk:
                     p["sk_hits"] = 0  # o erro quebra a sequência da Fúria
+                wind[i].attack(t, target_id(g))
                 log["errou"] += 1
                 if record:  # o erro, para a cena (o sopro do golpe que passou longe): não muda a luta
                     rec["shots"].append([round(t, 1), p["i"], g["k"] if "kit" in g else 10 + g["j"], 3, 0])
@@ -2082,6 +2116,9 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
                     continue  # o poder virou a ajuda do Suporte: o ataque foi ela (como na arena)
             if deflected and not power:
                 continue
+            seal, extra_crit = wind[i].attack(t, target_id(g), log)
+            if p.get("tame"):
+                seal **= petdefense.FREE_EXPONENT
             if missed and not deflected:
                 log["errou na tinta"] += 1
                 if record:
@@ -2104,10 +2141,10 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
                 mother = next((b_ for b_ in B if b_["k"] == g["of"]), None)
                 if power and mother is not None and moment_on(mother):
                     power_in(mother, p)  # o poder em área que limpa a ninhada conta para abrir a mãe (a resposta do arcano)
-                basic = p["dmg"] * (petarena.CRIT_K + p["critdmg"] if crit else 1.0) * luck * soak * rage if blow else 0.0
+                basic = p["dmg"] * (petarena.CRIT_K + p["critdmg"] + extra_crit if crit else 1.0) * luck * soak * rage if blow else 0.0
                 if basic and (support.openings or p.get("aid_open")):
                     basic = support.hit(i, ("cria", g["j"]), t, basic, partners(i))
-                amount = basic + (p["splash"] * pk if power else 0.0)
+                amount = (basic + (p["splash"] * pk if power else 0.0)) * seal
                 for s in S:
                     if s["down"] is None and (s is g or (power and dist(s, g) <= splash_r)):
                         s["hp"] -= amount if s is g else p["splash"] * pk  # a vizinha leva o tamanho do poder que saiu, como na arena e na defesa
@@ -2127,7 +2164,7 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
             # a roda da arena, com o segundo elemento (o pacote 1, 15/12/2026; antes, só o primeiro). A roda é a dos bichinhos (1,08 e
             # 0,93), e não a dos monstrinhos da defesa: o chefão sente o elemento como um bichinho (a exceção com nome é o monstrinho)
             edge = petarena.edge(p, g)
-            basic = 0.0 if dark(g) or not blow else p["dmg"] * (petarena.CRIT_K + p["critdmg"] if crit else 1.0) * luck * rage  # no escuro, só o poder e o combo acertam
+            basic = 0.0 if dark(g) or not blow else p["dmg"] * (petarena.CRIT_K + p["critdmg"] + extra_crit if crit else 1.0) * luck * rage  # no escuro, só o poder e o combo acertam
             # a guarda do chefão, que pode valer só na janela do poder dele (o terceiro número de `DEFENSE`, a guarda fora dela;
             # no Kraken, a janela é a tinta: o manto que o golpe não acha é para quem está nela)
             gd = guard(g, p)
@@ -2196,6 +2233,7 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
                                 key(s, True)
                 if p["spell_heal"]:
                     mended(p, splash * p["spell_heal"])
+            amount *= seal  # só o impacto no alvo marcado. A área, o duplo e a sangria usam a força de sempre.
             if amount > 0 and moment_on(g) and (g["MO"].get("end") or {}).get("pass") and beats(p, g):
                 g["mo"]["passes"] += 1  # quem vence o elemento dele acha o irmão, no golpe ou no poder (o poder toma o lugar do golpe)
             felt_ = bro_hurt(g, amount, p) if amount > 0 else 0.0
@@ -2374,7 +2412,7 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
                     strike(b["k"], "onda", hit_, hurt_k, "mud" if mud else None, mud or 0.0)
                     for p in hit_:  # os espinhos devolvem um pouco
                         if p["thorns"] and p["down"] is None:
-                            bro_hurt(b, p["thorns"] * hurt_k * .1, p)
+                            bro_hurt(b, p["thorns"] * hurt_k * .1 * wind[p["i"]].returned(t), p)
             # o golpe dele (a lore) e a arrancada do Golpe
             b["big"] -= DT
             if b["big"] <= 0:

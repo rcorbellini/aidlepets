@@ -117,6 +117,67 @@ def _rules(m: dict) -> dict:
     return out
 
 
+class Windup:
+    """O intervalo entre ataques e as marcas de um portador, só nesta luta. A ficha pode ser reutilizada na próxima."""
+
+    def __init__(self, fighter: dict, end: float):
+        self.last = 0.0
+        self.guard = fighter.get("wind_guard", 0.0)
+        self.back = fighter.get("wind_return", 0.0)
+        self.critical = fighter.get("wind_crit", 0.0)
+        self.end = end
+        arm = fighter.get("arm")
+        self.value = arm["v"] if arm and arm["key"] == "sinete" else 0.0
+        self.seals: dict[int, list[list]] = {}
+
+    def charge(self, t: float) -> float:
+        return min(1.0, max(0.0, (t - self.last) / petpower.WIND_TIME))
+
+    def incoming(self, t: float) -> float:
+        return 1 - self.guard * self.charge(t) if self.guard else 1.0
+
+    def returned(self, t: float) -> float:
+        return 1 + self.back * self.charge(t) if self.back else 1.0
+
+    def priority(self, targets) -> int | None:
+        """Entre os alvos possíveis, prefere o mais marcado. No empate, continua no primeiro que marcou."""
+        if not self.seals:
+            return None
+        available = set(targets)
+        return max((k for k in self.seals if k in available), key=lambda k: len(self.seals[k]), default=None)
+
+    def mark(self, t: float, target: int, replay: list | None, *, local: bool = False) -> None:
+        """Cada marca leva a própria linha da reprise. Na defesa a lista já é do alvo."""
+        marks = self.seals.setdefault(target, [])
+        if len(marks) < petarms.SEAL_MAX:
+            entry = [round(t, 1), self.end, "sinete"]
+            if not local:
+                entry.append(target)
+            marks.append(entry)
+            if replay is not None:
+                replay.append(entry)
+
+    def clear(self, t: float, target: int) -> int:
+        marks = self.seals.pop(target, ())
+        for entry in marks:
+            entry[1] = round(t, 1)
+        return len(marks)
+
+    def reset(self, t: float) -> None:
+        self.last = t
+        for target in list(self.seals):
+            self.clear(t, target)
+
+    def attack(self, t: float, target: int, log: dict | None = None) -> tuple[float, float]:
+        """O multiplicador do impacto principal e o adicional do crítico comum. A tentativa gasta a espera mesmo se errar."""
+        extra = self.critical * self.charge(t) if self.critical else 0.0
+        self.last = t
+        count = self.clear(t, target) if self.seals else 0
+        if count and log is not None:
+            log["arma efeito:sinete"] += count
+        return 1 + count * self.value, extra
+
+
 def fighter(row, state: dict, items, now: float, place: str, profile: str, ctx: str | None = None) -> dict:
     """O lutador no perfil `profile` ("defesa", "arena" ou "chefoes"): os números da luta, sem arredondar. `ctx` é o contexto
     do único dos itens (`pve`, `pvp`, `pvm`; None: pelo lugar)."""

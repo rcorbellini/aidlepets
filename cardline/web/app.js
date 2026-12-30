@@ -2193,6 +2193,7 @@ const PET_ARMS = {  // a habilidade e a frase dela, as cores do servidor (`petar
   veneno: { skill: 'Ferroada', say: 'soltou a ferroada', k: ['#3a2408', '#a8691c', '#f6dc9a', '#9be04a'], show: .5 },
   mordida: { skill: 'Mordida', say: 'deu uma mordida', k: ['#0c0c1a', '#34305e', '#c3bdf0', '#c45aff'], lead: .2, show: .8 },
   gosmas: { skill: 'Gosminhas', say: 'soltou as gosminhas', k: ['#123a2a', '#2f9e6b', '#c4ffe0', '#7dffb0'], out: .5, own: true },
+  sinete: { skill: 'Selo de pedra', say: 'marcou o alvo', k: ['#2a1b19', '#b16e33', '#ffe5a3', '#5ae2d2'], lead: .25, show: .4 },
   pisao: { skill: 'Pisão', say: 'deu um pisão', k: ['#2a2622', '#6f6559', '#ded6c8', '#5ae2d2'], lead: .25, show: .9 },
 };
 function petArmIcon(c, key, x, y, z = 1, down = false) {  // a arma em cena, com o canto em (x, y): 12 unidades, ou 24 com `z` em 2; `down`, de cabeça para baixo (a marreta que bate)
@@ -2254,7 +2255,8 @@ function petArmRows(things, c, time, tick, o) {  // as armas da luta agora
     // marreta que cai já é ela; no Sumiço ele fica por baixo dos golpes: o crítico sai do escuro bem ali
     const pop = time - span[0];
     if (pop >= 0 && pop < 1.4 && (key !== 'pisao' || calm)) things.push({ y: key === 'vulto' ? 997 : 999, draw: () => petArmIcon(c, key, x - 6, Math.max(2, top - 19 - (calm ? 0 : Math.round(Math.min(1, pop / .25) * 5)))) });
-    if (o.mine?.(i) && o.seen && !o.seen.has(`ar${t}:${i}`)) { o.seen.add(`ar${t}:${i}`); petBanner(`${A.skill}!`); }
+    const notice = key === 'sinete' ? `sinete:${i}` : `ar${t}:${i}`;  // o Sinete volta a cada segundo. Só o primeiro uso ganha aviso.
+    if (o.mine?.(i) && o.seen && !o.seen.has(notice)) { o.seen.add(notice); petBanner(`${A.skill}!`); }
   }
 }
 function petAbilityLayer(things, c, log, time, tick, o) {
@@ -7799,6 +7801,7 @@ function petReuFreeDraw(c, W, t, things) {  // a rodada da Reunião solta na cen
       petMobs.draw(c, a.key, 'perola', gx, gy, { ...look, ink: flash ? '#ffffff' : null });
     } }, { y: 993, draw: () => {  // por cima da multidão (ela nasce no pé da mãe, onde a sala se junta): o contorno perolado, como o dos irmãos, e a barrinha
       if (rise >= 1) petMobs.draw(c, a.key, 'perola', gx, gy, { ...look, edge: flash ? '#ffffff' : PET_REU_PEARL[2] });
+      if (rp.marks?.length) petMagic.wear(c, rp.marks, time, gx, gy, gy - a.up - h, tick, 10 + s.j);
       if (left < .995 && born >= .45) {  // a barrinha: aparece depois do primeiro golpe
         const bx = Math.round(gx) - 4, by = Math.round(gy - a.up - h) - 5;
         c.globalAlpha = .75; petPx(c, '#000000', bx - 1, by - 1, 10, 4); c.globalAlpha = 1;
@@ -7970,7 +7973,7 @@ function petReuFreeDraw(c, W, t, things) {  // a rodada da Reunião solta na cen
   petAbilityLayer(things, c, rp.skills, time, tick, {
     arms: rp.arms, soft: i => d.team.length > 4 && !me(i), spot: ev => pt(ev[4], ev[5]).map(Math.round),
     foes: (ev, at) => ev[3].map(g => {
-      const l = L[g], b = g >= 10 && !(at >= rp.brood?.[g - 10]?.down) && cria(g - 10, at);
+      const l = L[g], down = rp.brood?.[g - 10]?.down, b = g >= 10 && (down == null || at < down) && cria(g - 10, at);
       return b ? [...b, b[1] - 14, 7] : l && !l.gone ? [Math.round(l.Q ? l.mx : l.fx), l.fy, l.top, Math.round(Math.min(l.w / 2, 20))] : null;
     }).filter(Boolean),
     foot, top, half: i => { const a = actorOf(i); return a && petRig.girth(a.sprite); }, eyes: i => { const a = actorOf(i); return a && petEyesAt(a); }, el: i => d.team[i]?.element, own: i => d.team[i]?.element2, area: (i, what) => petAreaOf(d.team[i], what, [F.sx, F.sy]), mine: me, dir: i => actorOf(i)?.flip ? -1 : 1,

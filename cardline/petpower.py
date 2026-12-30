@@ -211,6 +211,10 @@ TALENTS = {
     "corpo_a_corpo": {"tier": "comum", "build": "tanque", "label": "Corpo a corpo",
                       "text": "Anda mais rápido e, na Arena, só para colado no rival. O golpe e o poder alcançam menos.",
                       "trait": "valente", "mod": {"far": .9, "steps": 1.12, "close": 1.0}, "mark": "ombreiras", "tree_only": True},
+    # A potência do grau V é 2,2 (pettalents.WEIGHTS). O produto de dano e ritmo do golpe comum se mantém a cada grau.
+    "golpe_pesado": {"tier": "raro", "build": "tanque", "label": "Golpe pesado",
+                     "text": "Bate mais devagar para reforçar o golpe comum. No grau V, o ritmo cai pela metade e o golpe dobra.",
+                     "trait": "disciplinado", "mod": {"haste": .5 ** (1 / 2.2), "dmg_id": 2 ** (1 / 2.2)}, "mark": "ombreiras", "tree_only": True},
     "retomada": {"tier": "raro", "build": "tanque", "label": "Retomada", "text": "Ao sair de um atordoamento ou raiz, recupera parte da vida perdida durante o controle.",
                  "trait": "disciplinado", "mod": {"recover_control": .14}, "mark": "ombreiras", "tree_only": True},
     "selo_arcano": {"tier": "raro", "build": "arcano", "label": "Selo Arcano", "text": "O segundo poder seguido no mesmo alvo principal tem um impacto mais forte. A marca se desfaz ao reforçar o acerto.",
@@ -332,7 +336,9 @@ GEAR_RULES = (
     "turn",  # a guarda do avesso: segura o poder, e não o golpe
     "no_crit",  # parte dos críticos que ele leva vira golpe comum
     "hunger",  # a queda de um rival ao alcance dele o cura e enche a garra
-    "shell_heal")  # a Carapaça cura parte do que segurou
+    "shell_heal",  # a Carapaça cura parte do que segurou
+    "wind_guard", "wind_return", "wind_crit")  # até o próximo ataque, a proteção, a devolução e o dano do crítico
+WIND_TIME = 3.0  # segundos de espera para as peças do Golpe pesado chegarem à força toda
 NO_MOD.update(dict.fromkeys(GEAR_RULES, 0.0))
 SCAR_TIME, AGONY_TIME = 4.0, 8.0  # quanto dura o corta-cura; em quanto tempo a dor chega ao máximo
 TURNED, TURN_THORNS = 1.25, .5  # a guarda do avesso: quanto segura do poder por ponto que segurava do golpe, e a parte dos espinhos que vai junto

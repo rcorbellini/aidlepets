@@ -382,10 +382,11 @@ como falha. Com **Sozinho** ligado, ele treina sem o mini jogo e a nota sai do f
 Na ficha, o treinador mede uma rodada de 30 segundos de **ataque** (o dano por segundo, os críticos, o dano médio de cada
 golpe e de cada poder, de quantos em quantos segundos o poder sai e, em barras separadas, o dano da habilidade do talento e o da arma) ou de **defesa** (o que ele leva, esquiva e segura),
 sem gastar nada. O treinador nunca cai: a rodada vai sempre até o fim, e o dano por segundo é o que se sustenta.
-A barra da arma mostra quantas vezes ela saiu. O veneno da Agulha conta na barra da arma. A queima e a sangria ficam em Efeito.
-A habilidade pode não sair numa rodada: é ele quem escolhe a hora. A arma sai assim que a recarga zera, nos dois treinos. Na
-defesa ele não bate: só a habilidade do tanque e a arma saem, e a rodada mostra quantas vezes a habilidade saiu, quanto segurou
-e quanto dano ela deu.
+A barra da arma mostra quantas vezes ela saiu. O veneno da Agulha conta na barra da arma. O reforço do Sinete entra no golpe
+ou poder que gastou as marcas. A queima e a sangria ficam em Efeito.
+O bichinho escolhe a hora de usar a habilidade e pode passar uma rodada sem usá-la. A arma sai assim que a recarga zera,
+nos dois treinos. Na defesa ele não bate, mas ainda usa a arma e a habilidade do tanque. A rodada mostra quantas vezes
+a habilidade saiu, quanto segurou e quanto dano ela deu.
 Use antes e depois de trocar um item ou um talento: o número de "poder do equipamento" sozinho não diz se a luta melhorou.
 
 ### O Elixir do molde
@@ -492,6 +493,8 @@ def _arvore_nova() -> str:
 - **O perto e o longe:** o **Olho de águia** faz o golpe e o poder alcançarem bem mais longe. Em troca, ele anda mais devagar e tem um
   pouco menos de vida. O **Corpo a corpo**, do tanque, é o contrário: ele alcança menos, anda mais rápido e, na Arena, só para colado no
   rival, onde a lentidão em volta do tanque pega.
+- **Golpe pesado** é um talento de tanque. {petpower.TALENTS['golpe_pesado']['text']}
+  A força do poder continua igual. Combine com **Bastião** para aproveitar a defesa no golpe e **Corpo a corpo** para chegar perto.
 - **A trava de outro galho:** o grau III de um talento de outro galho pede {petskills.LOCK_NEED} pontos no galho dele.
 - **As pedras-chave:** um grau só, que custa {petskills.STONE_COST} pontos e pede pontos no galho ({pedras}).
 - **A habilidade da build:** com {petskills.NEED} pontos no galho dele, o bichinho leva uma habilidade ({menu}).
@@ -592,7 +595,7 @@ conta sem mexer no seu, os monstrinhos que passaram e o que rendeu; no chefão, 
 
 
 def _trade(key: str) -> str:
-    """A linha de um lendário da troca (`petunique.TRADES`) na tabela, com o texto que a página mostra no item."""
+    """A linha de um lendário na tabela, com o texto que a página mostra no item."""
     u, view = petunique.UNIQUES[key], petunique.describe(key, petgear.mod_text)
     what = [view["always"]] + [f"**na Arena,** {c['text']}" for c in view["contexts"]]
     where = f"{petgear.KINDS[u['kind']]['label'].lower()}, {petpower.BUILDS[u['build']].lower()}"
@@ -623,6 +626,7 @@ def _equipamento() -> str:
     notches = "; ".join(f"**{n['label'].lower()}**: {n['text'][0].lower() + n['text'][1:].rstrip('.')}" for n in petarms.NOTCHES.values())
     rungs = _and([f"{n} para o {q}" for q, n in petarms.RUNGS.items()])
     trades = "\n".join(_trade(key) for key in petunique.TRADES)
+    heavy = "\n".join(_trade(key) for key in ("elmo_fortaleza", "amuleto_retorno", "lenco_espreita", "botas_arranque"))
     return f"""\
 Seis tipos, um em cada parte do corpo: {kinds}. Cinco raridades: {rar}. O item multiplica o golpe e amplia as forças
 treinadas; os seis tipos pesam igual, então suba todos e não só um. O item do mesmo elemento dele rende
@@ -646,17 +650,39 @@ guardar um equipamento para cada rival. O que aparece como "na Arena" só vale l
 - **A ferida que soma:** as Pinças, o Chapéu e o Dente andam juntos. Um deles sozinho não vence um tanque completo; os três viram a luta.
 - **O corte da cura** não soma com outro igual: dois Dentes cortam o mesmo que um.
 
+### Os lendários do Golpe pesado
+Quanto mais tempo o bichinho passa sem atacar, mais o elmo protege, mais o amuleto devolve e mais forte fica o crítico
+do golpe. O bônus cresce até o máximo em **{_n(petpower.WIND_TIME)} segundos**. Na metade desse tempo, ele já tem metade do bônus.
+Cada tentativa de golpe ou poder recomeça a contagem, mesmo se errar. Usar a arma, curar ou devolver dano mantém a espera.
+A habilidade do talento só interrompe a espera se soltar um golpe ou poder. As botas aceleram o passo desde o começo.
+Cada peça funciona sozinha. Você pode encontrá-la quando cai um lendário do tipo dela, ao subir um épico no cubo
+ou ao trocar o efeito de outro lendário do mesmo tipo.
+
+Se a luta se arrasta, experimente o **Coração da Raiz Antiga** no lugar do amuleto para recuperar vida entre as pancadas.
+O golpe lento rende mais contra um alvo de cada vez. No Forte, os outros monstrinhos podem chegar ao cristal antes da próxima pancada.
+
+| O lendário | Tipo e build | O que faz | A ressonância (no bichinho do mesmo elemento) |
+|---|---|---|---|
+{heavy}
+
 ### A arma
-O oitavo lugar do bichinho, sempre lendária. A arma não soma força nem poder: ela traz a **habilidade de um chefão**, que
-sai sozinha **assim que a recarga zera**, com alguém ao alcance: não gasta garra e não espera o golpe, o poder nem a habilidade
-dele (sai até quando ele não está batendo). Atordoado, não sai. Conta como uma peça do conjunto. São doze:
+A arma ocupa o oitavo lugar e é sempre lendária. Ela traz a **habilidade de um chefão**, que sai sozinha
+**assim que a recarga zera**, com alguém ao alcance. Não gasta garra nem espera pelo golpe, poder ou habilidade do bichinho. Sai até
+quando ele não está batendo, mas fica parada se ele estiver atordoado. Conta para o conjunto e não soma força nem Poder.
+Há {len(petarms.ARMS)} modelos.
 
 | Arma | Chefão | O que faz | Força no +0, qualidade 50 | Recarga |
 |---|---|---|---|---|
 {arms}
 
-O dano das que ferem sai no **elemento da arma**, o do chefão que a deixa, e não no do bichinho ({hurt}). A roda, a
-resistência e o protegido olham o elemento dela, e o segundo elemento dele não soma; o tamanho do dano sai do poder dele. De vez em quando
+O **Sinete do Colosso** marca enquanto o bichinho se aproxima ou espera o próximo ataque. Entre os alvos disponíveis,
+ele prefere marcar e atacar o que tem mais marcas suas. No empate, continua no primeiro que marcou. Só o portador gasta
+as próprias marcas naquele alvo. Se o alvo atacar, as marcas ficam. Com {_pct(petarms.ARMS["sinete"]["v"])} por marca,
+{petarms.SEAL_MAX} marcas dão {_pct(petarms.SEAL_MAX * petarms.ARMS["sinete"]["v"])} a mais no impacto direto. Os vizinhos e o segundo acerto do Golpe duplo ficam de fora.
+
+O Sinete reforça o ataque do bichinho e preserva o elemento desse ataque. As armas que causam dano por conta própria
+usam o **elemento da arma**, o do chefão que a deixa ({hurt}). A roda, a resistência e o protegido levam em conta só
+o elemento dela. O tamanho do dano depende do poder do bichinho. De vez em quando
 ({_pct(petarms.SLIP)} das vezes, mais no teimoso e menos no disciplinado) ele se atrapalha e perde {_n(petarms.SLIP_LATE)} segundos.
 
 As que ferem batem pelo poder de verdade dele: crescem junto com o bichinho. **Contra chefão**, as que seguram trocam dano
@@ -678,6 +704,8 @@ Como ela melhora:
 
 Ela não se desmonta, não sobe de nível nem troca de efeito. De onde vem: o sorteio da **Grande Ruptura** (a arma do
 chefão da última frente que cair) e o **covil**, com {_pct(petarms.COVIL_CHANCE)} de chance na primeira vitória da semana contra cada chefão.
+Na **Pedreira**, o Golem alterna entre a **Marreta** e o **Sinete do Colosso** a cada segunda-feira. Na Ruptura,
+vale a arma anunciada na prévia para a semana em que o evento começa.
 
 **A troca rápida:** na luta, toque numa habilidade da barra embaixo da cena. A da arma mostra uma opção por habilidade que você
 tem, sempre com a arma mais melhorada (refino e qualidade; a que um morador usa fica com ele). A dos talentos troca entre as do
@@ -913,6 +941,7 @@ carapaça dele.
   cair na hora, a comida de todos os graus foi gasta.
 
 - **A arma do chefão** tem {_pct(petarms.COVIL_CHANCE)} de chance na primeira vitória da semana contra ele, em qualquer grau.
+  Confira a arma da semana antes de chamar o Golem da Pedreira. A Marreta e o Sinete do Colosso se alternam às segundas.
 - **O prêmio grande** (item do grau, pó, pedra, relíquia, a chance de um ovo do elemento dele, fragmentos) vem na
   primeira vitória da semana em cada grau perto do seu melhor. A repetida do seu melhor grau dá item, pó e moedas.
   O equipamento sai com {petlair.GEAR_PERCENT}% do nível de defesa do grau, até o teto do seu bichinho, em qualquer lugar.
@@ -1014,8 +1043,8 @@ você fora. Os sacos ficam no **baú dele**, verde e peludo, no chão do lugar, 
 fica com você depois do evento, para usar ou tirar no ateliê. Quem não resgatou espera o Natal seguinte.
 
 **O presente do primeiro Natal ({petnatal.ARM_YEAR}):** uma **arma à sua escolha**, uma por conta. O presente fica no **mapa**, com a contagem até o
-dia 25, à meia-noite, e vai até o fim da semana. Ao abrir, você escolhe uma das doze; o tempo bom, os ruins, o entalhe, a
-qualidade e o conjunto dela saem no sorteio de toda arma e aparecem depois."""
+dia 25, à meia-noite, e vai até o fim da semana. Ao abrir, você escolhe uma das doze armas originais. O tempo bom, os ruins,
+o entalhe, a qualidade e o conjunto dela saem no sorteio de toda arma e aparecem depois."""
 
 
 def _hora() -> str:
@@ -1472,9 +1501,9 @@ SECTIONS: list[dict] = [
      "O Elixir do molde: `/api/pet/act` `molde` com as partes (`forca:3,vida:1`; a prévia em `pet.molde`), e `elixir` com `molde` compra. "
      "O treinador: `POST /api/pet/spar` com `mode` `ataque` ou `defesa`.", "sources": ("pet", "petarena")},
     {"key": "crescer", "title": "Níveis, fases e talentos", "summary": "As fases, a árvore, os nós de atributo e as escolhas únicas.",
-     "body": _crescer, "api": "`/api/pet/act`: `talento` com `chave:grau` (o grau que vai aprender; no V com duas versões, "
+     "body": _crescer, "api": "`/api/pet/act`: `talento` com `chave:grau` (por exemplo, `golpe_pesado:1`; no V com duas versões, "
      "`chave:5:versao`), `atributo_talento` com `chave:etapa:atributo` (etapa 1 a 4; o atributo do ramo, ex.: "
-     "`brilho:1:inteligencia`), `caminho` com a chave da escolha única, `refazer` (bebe o Elixir do esquecimento; o `arg` não conta), `lembranca`, "
+     "`golpe_pesado:1:defesa`), `caminho` com a chave da escolha única, `refazer` (bebe o Elixir do esquecimento; o `arg` não conta), `lembranca`, "
      "`habilidade` com a chave da habilidade (`pet.talents.ability.options`). "
      "A árvore em `pet.talents`; o valor de verdade de cada talento em `GET /api/pet/talentos/valor`.",
      "sources": ("pet", "pettalents", "petpower", "petsupport", "petlegacy", "petskills")},
@@ -1491,7 +1520,7 @@ SECTIONS: list[dict] = [
     {"key": "equipamento", "title": "O equipamento", "summary": "Os seis tipos, a qualidade do lendário, a forja, o elevar, o cubo, a assimilação, as armas, as relíquias e o baú.",
      "body": _equipamento, "api": "`GET /api/pet/gear`. `/api/pet/act`: `vestir`/`tirar` (o id; `ID@MORADOR` no morador), "
      "`forjar` (`ID`, `ID:pedra`, `ID:volta` do +10 em diante, ou `ID:pedra:volta`), `elevar` (`ID` ou `ID:COMBUSTIVEL`), `cubo`, `assimilar` (`RECEPTOR:DOADOR:ATRIBUTO`), `efeito`, `trocar_pedra` (`ID` ou `ID:proteger`; na tentativa certa, `ID:ELEMENTO` com o código de `gem.pool`. Erro de formato ou de elemento não gasta nada nem arrisca o item), `limpar_arma` (`ARMA:DOADORA`), `polir_arma` (`ARMA:ID,ID`), `estrela`, `desmontar` (`ID` ou `ID,ID,ID`), "
-     "`salvar_equipamento`, `usar_equipamento`, `apagar_equipamento`.", "sources": ("petgear", "petarms", "petunique", "petlegacy", "petshop")},
+     "`salvar_equipamento`, `usar_equipamento`, `apagar_equipamento`.", "sources": ("petgear", "petarms", "petunique", "petlegacy", "petshop", "petfighter", "petpower", "petlair", "petrupture")},
     {"key": "feira", "title": "A feira", "summary": "As quatro barracas, o que cada nível abre e o ferreiro.", "body": _feira,
      "api": "`GET /api/pet/feira`. Com ele na feira: `comprar`, `vender`, `ferreiro` (o id do estoque), `investir` (a barraca), "
      "`encomenda` (`tipo:gema`), `aposta`, `pedra_ferreiro`, `melhorar_trombeta` (`trombeta_filhos` ou `trombeta_chefes`), `bau` (o tamanho), `berrante`, `berrante_reforco`, `berrante_comando`, `elixir`, `estilo`.",
