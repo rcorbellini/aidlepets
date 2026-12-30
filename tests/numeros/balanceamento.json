@@ -7468,14 +7468,14 @@
  "pettrios.ACTIVE_DAYS": 7,
  "pettrios.BACK": 691200.0,
  "pettrios.BOT_EVEN": 0.35,
+ "pettrios.BOT_FLOOR": {
+  "level": 100,
+  "power": 1500
+ },
  "pettrios.BOT_GEAR": [
   25,
   6000
  ],
- "pettrios.BOT_START": {
-  "gear": 100,
-  "level": 20
- },
  "pettrios.BOT_TRAIN": {
   "arcano": {
    "inteligencia": 2.0
