@@ -785,7 +785,10 @@ O dono: a aba é "a gestão completa do evento", com os últimos sete dias, os v
 - **Embaixo, o botão dos berrantes** (`.pethornfab`) é um encaixe da fila das habilidades: mesma medida (38 px), mesmo vão e
   mesma linha (`#pet-actbar`). Sem luta, ele fica sozinho no meio. Só aparece para quem guarda algum.
 - **O pop-up dos eventos e das trombetas** (`#pet-pop`, `.pethornpop`): no celular, uma folha presa embaixo; no computador (960
-  px ou mais), um cartão ao lado do botão (à esquerda dele quando não cabe à direita), sem escurecer a cena. A resposta do que se fez aparece dentro dele. O `<dialog>` mora dentro do
+  px ou mais), um cartão ao lado do botão (à esquerda dele quando não cabe à direita), sem escurecer a cena.
+  Cada berrante tem a ação dele ali mesmo, porque o botão é o atalho para não procurar no menu (o dono, 30/12/2026): o de
+  comando, na luta da Reunião, mostra os mesmos botões de mirar da Defesa (`petCommandHtml`); com a Reunião em outro lugar, o
+  **Ir**. A resposta do que se fez aparece dentro dele. O `<dialog>` mora dentro do
   `#home-bichinho` para os toques caírem no mesmo ouvinte das ações do bichinho.
 
 A prévia põe **Sem amigos** e **Com amigos** lado a lado. Mostra o tempo até derrubar o chefão ou a fração da vida

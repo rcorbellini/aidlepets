@@ -812,7 +812,8 @@ A cada {_h(petdefense.BOSS_EVERY)} um chefão aparece num lugar do mapa e fica a
 Todo domingo à noite, na Hora dos Chefes, vêm todos de uma vez, cada um no lugar dele (a seção dela conta como funciona).
 **Na cena**, no alto à direita, uma linha mostra um evento só, o que está rodando ou o próximo, e quanto falta: o toque abre o
 evento ali mesmo, com o **Ir até lá** e a preparação, e **Ver todos os eventos** leva a **Lugares → Eventos**. O que já caiu
-sai da cena e da aba **Agora**. No pé da cena, junto das habilidades, o botão do berrante reúne as suas trombetas e os seus berrantes.
+sai da cena e da aba **Agora**. No pé da cena, junto das habilidades, o botão do berrante reúne as suas trombetas e os seus berrantes,
+cada um com a ação dele ali mesmo: na luta da Reunião, o **Berrante de comando** escolhe o alvo do grupo sem passar pela Defesa.
 **Lugares → Eventos** é a central: os **últimos 7 dias** (o placar, a sua parte, o seu prêmio e o baú que ficou esperando), o
 que está rodando **agora** e os **próximos 7 dias**. Tocar num evento abre a gestão dele: a escalação e o alvo da Reunião, a
 rota da Hora dos Chefes, as frentes da Ruptura, quem luta na Noite e o **Ir até lá** (um para cada lugar, quando são vários).

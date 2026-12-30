@@ -11745,10 +11745,25 @@ function petHornsPopHtml(p) {
       : h.key === 'berrante_rancho' ? ['ranch', boss && !p.called && !p.trip && !!p.residents?.list?.length, ui('pop.callRanch')]
       : h.key === 'berrante_reforco' ? ['defense', !!D?.holding && !D.siege && !p.asleep && !p.called && !p.trip, ui('pop.callWall')]
       : [null, false, ui('pop.callCommand')];
+    if (h.key === 'berrante_comando') return petCommandPopHtml(p, h, row);
     return row(h.key, gameText(h.label), h.n, note, mode === null ? ''
       : `<button type="button" class="btn small pethornsend" data-call-open="${mode}" data-write${can ? '' : ' disabled'}>${ui('pop.call')}</button>`);
   });
   return [...trumpets, ...calls].join('') || `<p class="kvnote">${ui('pop.noHorns')}</p>`;
+}
+// -- o Berrante de comando no pop-up (30/12/2026, o dono: "o botão do berrante é justamente um atalho pra não procurar no menu"):
+//    na luta da Reunião, os mesmos botões de mirar da tela da Defesa (`petCommandHtml`, POST /api/pet/reuniao/comando); com a
+//    Reunião rodando noutro lugar, o Ir até lá; fora dela, quando ele serve
+function petCommandPopHtml(p, h, row) {
+  const R = p.reunion, F = S.def?.defense?.reunion;
+  const label = gameText(h.label);
+  if (F && !F.done && !p.trip) {
+    return petCommandHtml(F) || row(h.key, label, h.n, ui('pop.commandOne'), '');  // o bloco da Defesa já traz o berrante e quantos há
+  }
+  const away = R?.now && !R.done && R.place !== p.scene.place;
+  const why = p.trip ? ui('map.onTrip', { name: p.name }) : p.asleep ? ui('map.asleep', { name: p.name }) : '';
+  return row(h.key, label, h.n, away ? ui('pop.commandGo', { name: p.name }) : ui('pop.callCommand'), away
+    ? `<button type="button" class="btn small pethornsend" data-pet-act="ir" data-arg="${esc(R.place)}" data-write${why ? ' disabled' : ''}>${ui('pop.goShort')}</button>` : '');
 }
 function petEventGoHtml(p, x, main = true, map = false) {  // ir até o lugar do evento, ou ver a luta de quem já está lá
   const place = x.place, pl = p.places.find(q => q.key === place);
