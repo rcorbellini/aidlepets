@@ -788,6 +788,8 @@ O dono: a aba é "a gestão completa do evento", com os últimos sete dias, os v
   mesma linha (`#pet-actbar`). Sem luta, ele fica sozinho no meio. Só aparece para quem guarda algum.
 - **O pop-up dos eventos e das trombetas** (`#pet-pop`, `.pethornpop`): no celular, uma folha presa embaixo; no computador (960
   px ou mais), um cartão ao lado do botão (à esquerda dele quando não cabe à direita), sem escurecer a cena.
+  Com o teclado aberto (a sugestão do rancho), a folha sobe acima dele e cabe no que sobra da tela: `petPopKeyboard` lê o
+  `visualViewport` e põe `--petkb` e `--petvh` no `<dialog>` (o teclado não encolhe a página no Android nem no iPhone).
   Cada berrante tem a ação dele ali mesmo, porque o botão é o atalho para não procurar no menu (o dono, 30/12/2026): o de
   comando, na luta da Reunião, mostra os mesmos botões de mirar da Defesa (`petCommandHtml`); com a Reunião em outro lugar, o
   **Ir**. A resposta do que se fez aparece dentro dele. O `<dialog>` mora dentro do

@@ -776,7 +776,9 @@ dialog.pethornpop:not([open]) { display: none; }  /* a grade do bichinho dá `di
 .petpopbody { display: grid; gap: 12px; min-width: 0; }
 .petpopsay { margin: 0; font-weight: 600; }
 .petpopsay:empty { display: none; }
-@media (max-width: 959px) { dialog.pethornpop.narrow { margin: auto auto 8px; } }
+@media (max-width: 959px) {  /* com o teclado aberto, a folha sobe acima dele e cabe no que sobra da tela (`petPopKeyboard`) */
+  dialog.pethornpop.narrow { margin: auto auto calc(8px + var(--petkb, 0px)); max-height: min(80dvh, calc(var(--petvh, 100dvh) - 16px)); }
+}
 dialog.pethornpop.anchored { position: fixed; margin: 0; width: 420px; max-height: min(640px, calc(100dvh - 16px)); }
 dialog.pethornpop.anchored::backdrop { background: transparent; }
 .petsktip { position: absolute; left: 50%; bottom: calc(100% + 16px); transform: translateX(-50%); z-index: 3; display: grid; gap: 4px; width: 264px; pointer-events: auto; padding: 10px 12px;
