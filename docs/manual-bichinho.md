@@ -1354,7 +1354,8 @@ Os amigos no mesmo lugar entram no seu time da defesa, e você no deles. É o qu
 um bichinho forte no lugar leva o time a níveis que o seu não passaria sozinho.
 
 ### A caixa de sugestões
-No rancho, mande ideias para o jogo e vote nas dos outros. A equipe responde com a decisão.
+No rancho, mande ideias para o jogo e vote nas dos outros. A equipe responde com a decisão. Na cena, ao lado do **Chat**,
+o botão da lâmpada abre o envio ali mesmo, sem ir ao rancho.
 
 **Pelo token:** `POST /api/pet/{id}/cheer`, `/play`, `/gift` (`item`), `/battle`. Quem está onde: `GET /api/pet/ranch` e `pet.scene.others`.
 
