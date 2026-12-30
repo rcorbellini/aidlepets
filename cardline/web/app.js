@@ -541,6 +541,7 @@ const PET_GLYPHS = {  // o que aparece no balão ou em volta do bichinho
   dP: ['###', '#.#', '###', '#..', '#..'], 'd-': ['...', '...', '###', '...', '...'], dN: ['#..#', '##.#', '#.##', '#..#', '#..#'], dV: ['#.#', '#.#', '#.#', '#.#', '.#.'], bolt: ['..###', '..##.', '.##..', '#####', '..##.', '.##..', '.#...'], star: ['..#..', '#####', '.###.', '#...#'], bulb: ['.###.', '#####', '#####', '.###.', '..#..', '.###.'],
 };
 const PET_ICONS = {  // os botões redondos, em pixels
+  ideia: ['..###..', '.#####.', '#######', '#######', '.#####.', '..###..', '..###..', '...#...'],  // a sugestão do rancho, ao lado do Chat na cena
   cuidar: ['.##...##.', '####.####', '#########', '#########', '.#######.', '..#####..', '...###...', '....#....'],
   subir: ['....#....', '...###...', '..##.##..', '.##...##.', '....#....', '...###...', '..##.##..', '.##...##.'],
   treino: ['.........', '#.......#', '##.....##', '#########', '#########', '##.....##', '#.......#', '.........'],
@@ -8845,9 +8846,10 @@ const PET_CHAT_PANEL = `<section class="editcard petchatpanel">
 </section>`;
 const petChatActive = () => currentView() === 'resumo' && homeTab === 'bichinho' && !RO() && !!S.me?.user && !!S.pet?.mine && !S.pet.error;
 const petChatSelected = () => !!$('#pet-chat-body')?.open;
-function petChatLine(tall = false) {
+function petChatLine(tall = false) {  // na cena em pé, a sugestão do rancho vem junto (o dono, 30/12/2026: "em baixo próximo das mensagens de chat")
+  const idea = tall ? `<button type="button" class="petideabtn" data-pet-pop="ideia" aria-haspopup="dialog" aria-label="${ui('idea.submit')}" title="${ui('idea.submit')}">${petIcon('ideia')}</button>` : '';
   return `<div class="petchatline${tall ? ' pettallsay' : ''}">
-    <button type="button" data-chat-toggle aria-haspopup="dialog" aria-controls="pet-chat-body" aria-expanded="false"><span class="petchatlabel"><b>Chat</b><span class="badge num" data-chat-unread hidden></span></span></button></div>`;
+    <button type="button" data-chat-toggle aria-haspopup="dialog" aria-controls="pet-chat-body" aria-expanded="false"><span class="petchatlabel"><b>Chat</b><span class="badge num" data-chat-unread hidden></span></span></button>${idea}</div>`;
 }
 const PET_CHAT_TAG = /(?<![\p{L}\p{N}_@#!%])[@#!%][a-zA-Z0-9][a-zA-Z0-9_-]{0,29}(?![\p{L}\p{N}_-])/gu;
 function petChatText(message) {
@@ -11829,10 +11831,27 @@ function petPopEvent(key) {  // o evento do pop-up, entre os de agora e os que v
   const later = next.find(x => `ev:${petEventId(x)}` === key);
   return later ? { ...later, on: false } : null;
 }
+function petIdeaPopHtml() {  // a caixa de sugestões do rancho, só o envio: a lista e os votos ficam no Rancho
+  const I = S.ideas;
+  if (!I) return `<p class="kvnote">${ui('loading')}</p>`;
+  if (I.error) return `<p class="kvnote">${esc(I.error)}</p>`;
+  const sent = IDEA.sentAt && Date.now() - IDEA.sentAt < 120e3 ? `<p class="kvnote" role="status">${ui('pop.ideaSent')}</p>` : '';
+  return `${sent}<form class="ideaform" id="idea-pop-form"><label for="idea-pop-text">${ui('idea.input')}</label>
+      <textarea id="idea-pop-text" rows="4" maxlength="${I.limits.max}" placeholder="${ui('idea.prompt')}">${esc(IDEA.draft)}</textarea>
+      <div class="actions"><small class="ideacount" id="idea-pop-count">${ideaCounter(IDEA.draft.length)}</small>
+        <button type="submit" class="btn"${I.left_today ? '' : ' disabled'}>${ui('idea.submit')}</button></div></form>
+    <div class="actions"><button type="button" class="linkbtn" data-pet-idea-box>${ui('pop.ideaBox')}</button></div>`;
+}
 function petPopDraw() {
   const dlg = $('#pet-pop');
   if (!dlg?.open) return;
   const p = S.pet?.mine && !RO() ? S.pet.pet : null;
+  if (p && PET.popup === 'ideia') {
+    patch(dlg.querySelector('.petpophead'), `<h2 id="pet-pop-title">${esc(ui('idea.title'))}</h2><p class="sub">${esc(ui('idea.about'))}</p>`);
+    patch(dlg.querySelector('.petpopsay'), '');
+    patch(dlg.querySelector('.petpopbody'), petIdeaPopHtml());
+    return;
+  }
   const ev = PET.popup !== 'horns', x = p && ev ? petPopEvent(PET.popup) : null;
   if (!p || (ev && !x)) { petPopClose(); return; }  // o evento caiu ou acabou, ou o bichinho saiu
   const sub = x ? [x.place_label && gameText(x.place_label), x.on ? ui('agenda.until', { time: petHour(x.ends_at) })
@@ -11860,7 +11879,8 @@ function petPopOpen(anchor) {  // no celular, uma folha que sobe de baixo; no co
   if (!dlg.open) dlg.showModal();
   petPopDraw();
   petPopPlace(anchor);
-  if (PET.popup !== 'horns') loadAgenda(true);  // a vida dos chefões de agora
+  if (PET.popup === 'ideia') { loadIdeas(); $('#idea-pop-text')?.focus({ preventScroll: true }); }  // os limites do dia e o que já foi mandado
+  else if (PET.popup !== 'horns') loadAgenda(true);  // a vida dos chefões de agora
 }
 function petEvRailPlace() {  // o evento fica na coluna da direita, logo embaixo dos outros botões dela (os saldos, o baú, as metas, os postos e o foco)
   const scene = $('#pet-top .petscene');
@@ -12448,19 +12468,19 @@ function ideaClick(el) {  // os botões da caixa: votar, apagar, o filtro e a or
 }
 function ideaInput(ev) {  // o rascunho vai guardado a cada tecla, para a página não perder o que a pessoa escreveu
   const t = ev.target;
-  if (t.id === 'idea-text') {
+  if (t.id === 'idea-text' || t.id === 'idea-pop-text') {  // a caixa do Rancho e o pop-up da cena dividem o rascunho
     IDEA.draft = t.value;
-    const c = $('#idea-count'); if (c) c.textContent = ideaCounter(t.value.length);
+    for (const c of [$('#idea-count'), $('#idea-pop-count')]) if (c) c.textContent = ideaCounter(t.value.length);
   } else if (t.dataset.ideaReply) IDEA.replies[t.dataset.ideaReply] = t.value;
 }
 function ideaSubmit(ev) {  // o envio da sugestão e a decisão da equipe (sem recarregar a página)
   const f = ev.target;
-  if (f.id !== 'idea-form' && !f.dataset.ideaDecide) return;  // os outros formulários do bichinho seguem o caminho deles
+  if (f.id !== 'idea-form' && f.id !== 'idea-pop-form' && !f.dataset.ideaDecide) return;  // os outros formulários do bichinho seguem o caminho deles
   ev.preventDefault();
-  if (f.id === 'idea-form') {
+  if (f.id === 'idea-form' || f.id === 'idea-pop-form') {
     const text = IDEA.draft.trim();
     if (!text) return;
-    ideaCall('/api/ideas', json({ text }), () => { IDEA.draft = ''; });  // o texto só some se foi gravado
+    ideaCall('/api/ideas', json({ text }), () => { IDEA.draft = ''; IDEA.sentAt = Date.now(); });  // o texto só some se foi gravado
     return;
   }
   if (f.dataset.ideaDecide) {  // a decisão da equipe: só o administrador vê o formulário, e o servidor confere de novo
@@ -16705,6 +16725,13 @@ $('#home-bichinho').addEventListener('click', async ev => {
   if (popBtn) { petPopOpen(popBtn); return; }
   if (hit('[data-pet-pop-close]')) { petPopClose(); return; }
   if (hit('#pet-pop') && hit('[data-call-open], [data-pet-event-map], [data-pet-trios], [data-pet-ev-see]')) petPopClose();  // o que vem depois é outra tela
+  if (hit('[data-pet-idea-box]')) {  // do pop-up para a caixa inteira, no Rancho
+    petPopClose();
+    PET.ranchPanel = 'ideias';
+    petEncounterOpen('rancho');
+    $('#ideas')?.scrollIntoView({ block: 'start', behavior: calmMotion() ? 'auto' : 'smooth' });
+    return;
+  }
   const evGo = hit('[data-pet-ev-go]');
   if (evGo) { petEventsShow(evGo.dataset.petEvTab, evGo.dataset.petEvGo); return; }
   if (hit('[data-pet-ev-see]')) { $('#pet-top').scrollIntoView({ block: 'start', behavior: calmMotion() ? 'auto' : 'smooth' }); return; }

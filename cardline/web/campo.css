@@ -922,6 +922,10 @@ dialog.dlg.petxmasdlg { width: min(900px, calc(100vw - 24px)); background: repea
 .pettallover .petchatline [data-chat-toggle] { width: 36px; min-height: 30px; justify-content: center; }
 .pettallover .petchatline .petchatlabel { position: relative; }
 .pettallover .petchatline .badge { position: absolute; top: -14px; left: 12px; }
+/* a sugestão do rancho, colada ao Chat na mesma pílula (30/12/2026, o dono): abre o pop-up da cena */
+.pettallover .petchatline .petideabtn { display: grid; place-items: center; width: 36px; min-height: 30px; padding: 0; border-left: 1px solid #fff3da30; pointer-events: auto; }
+.pettallover .petchatline .petideabtn .petico { width: 12px; height: 14px; }
+.pettallover .petchatline .petideabtn:focus-visible { outline: 3px solid #fff; outline-offset: 1px; }
 .pettallover .petchatline b { font-size: 0; width: 18px; height: 15px; background: currentColor;
   clip-path: polygon(0 0,100% 0,100% 80%,36% 80%,13% 100%,13% 80%,0 80%); }
 .pettallover .petchatline b::before { content: ""; display: block; margin: 5px auto 0; width: 2px; height: 2px;
