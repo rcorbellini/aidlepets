@@ -1325,6 +1325,20 @@ Toque no contador de objetivos no topo da cena para consultar o progresso sem sa
   a encomenda, a aposta, a pedra e os berrantes). O ateliê não tem objetivo.
 - **A pipeline** não conta mais nos objetivos desde 28/12: ela segue dando comida, moedas e itens ao bichinho.
 
+### Os primeiros passos
+Toque em **Primeiros passos**, no topo da cena, para ler as 7 etapas. Cada uma conta um sistema por cima e paga
+um prêmio, uma vez por conta, quando você lê e faz a prática dela (se tiver). A que ainda não dá para fazer não trava as outras.
+
+- **A Rainha e o Primeiro Ovo:** só ler. Prêmio: o rastro de folhas.
+- **O farm na defesa:** passar 5 níveis da defesa num lugar. Prêmio: 500 moedas.
+- **O farm no covil:** só ler. Prêmio: 1 bolo de festa.
+- **As expedições:** só ler. Prêmio: 1 cápsula.
+- **Os eventos:** desafiar um bichinho e lutar contra um chefão. Prêmio: 500 moedas e 1 cápsula.
+- **A feira e o rancho:** comprar numa barraca da feira e girar a máquina do rancho. Prêmio: 500 moedas.
+- **Os itens e as builds:** elevar o nível de um item. Prêmio: 30 de pó de forja.
+
+Quem já tinha o rastro leva o preço dele: 140 moedas.
+
 ### O relógio do jogo
 - A defesa: uma rodada a cada 100 segundos, até 12 horas sem ninguém olhar.
 - A Arena: um ciclo a cada 3 minutos.
@@ -1336,7 +1350,7 @@ Toque no contador de objetivos no topo da cena para consultar o progresso sem sa
 
 Olhar não faz o jogo andar mais depressa: o tempo conta sozinho, e a página faz a conta quando você volta.
 
-**Pelo token:** Os objetivos em `pet.goals`.
+**Pelo token:** Os objetivos em `pet.goals`; os primeiros passos em `pet.first_steps`, e a ação `primeiros_passos` com a etapa.
 
 ## Os outros bichinhos
 

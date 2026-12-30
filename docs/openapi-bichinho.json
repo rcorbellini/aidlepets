@@ -120,6 +120,7 @@
        "pedra_ferreiro",
        "polir_arma",
        "presente_natal",
+       "primeiros_passos",
        "rancho",
        "refazer",
        "rota_hora",
@@ -381,6 +382,11 @@
       "arg": "a `key` de `natal.arm.options` (ex.: `vulto`)",
       "faz": "Abre o presente do primeiro Natal e fica com a arma escolhida, uma vez por conta, do dia 25 ao fim da Semana do Natal de 2026. Funciona em qualquer lugar; com o baú cheio, a arma entra do mesmo jeito.",
       "grupo": "equipamento"
+     },
+     "primeiros_passos": {
+      "arg": "a `key` de `pet.first_steps.steps[]` (ex.: `lore`)",
+      "faz": "Marca a etapa dos primeiros passos como lida e, com a prática dela feita (`needs[].done`), paga o prêmio, uma vez por conta. Funciona em qualquer lugar, dormindo também.",
+      "grupo": "cuidar"
      },
      "rancho": {
       "arg": "`capsula` (a grátis), `girar` (2.000 moedas), `capsula:N` ou `girar:N` (de 1 a 10 de uma vez) ou a arrumação de um item",
@@ -1341,6 +1347,9 @@
        },
        "event": {
         "description": "o chefão de evento de agora"
+       },
+       "first_steps": {
+        "description": "os primeiros passos da conta, uma vez por conta: `steps[]` com `key`, `label`, as páginas do texto (`pages[]`, `title` e `text`), a prática (`needs[]`, com `done`), `read`, `ready` (o prêmio pronto: a prática feita e ainda não pago), `paid` e `prize`; `paid` e `total` contam as etapas pagas. Mande a ação `primeiros_passos` com a `key`"
        },
        "gear": {
         "description": "o que veste"

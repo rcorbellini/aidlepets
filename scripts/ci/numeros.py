@@ -47,7 +47,7 @@ BALANCE_MODULES = ("pet", "petpower", "petskills", "pettalents", "petfighter", "
                    "petreunion", "petlive", "petnoite", "pettrios", "petunique", "petarms", "petsupport", "petsessions", "petrupture",
                    "petrupture_live", "petidentity", "petbirth", "petlean", "petmoments", "petmind", "petbond")  # a ficha (o PR #1):
 # o jeito muda a decisão, nunca o dano, mas os pesos dele são números de equilíbrio que o dono aprova
-ECONOMY_MODULES = ("petgear", "petshop", "petchest", "petranch", "petlegacy", "petcall", "petgoals", "petleague", "petdex",
+ECONOMY_MODULES = ("petgear", "petshop", "petchest", "petranch", "petlegacy", "petcall", "petgoals", "petleague", "petdex", "petpassos",
                    "petlook")
 # nos módulos da luta, a constante com nome de dinheiro é da economia (o preço do remédio no `pet.py`, o prêmio do covil). O
 # `petskills` fica de fora: lá, `STONES` são as pedras-chave dos talentos e `FEED`, os graus das habilidades
