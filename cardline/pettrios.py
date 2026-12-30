@@ -18,7 +18,8 @@ ajuda no confronto e não dá ponto. Os adversários são os vizinhos na tabela,
 entra na tabela.
 
 **Os robôs** são iguais para todos: o nível e o Poder do meio dos três melhores bichinhos de cada conta que jogou na semana,
-fixados quando a inscrição abre (`robots`).
+fixados quando a inscrição abre (`robots`), e nunca abaixo do piso (`BOT_FLOOR`: nível 100 e Poder 1.500, pedido do dono em
+29/12/2026, "pelo menos lvl 100 e 1500 de poder").
 
 **O prêmio** é o baú da Noite da Arena pela parte dos pontos do 1º (`petnoite.prize`, sem a metade da defesa); até quem perde
 tudo leva. O campeão ganha o título, contado no cartão da Arena. Perder não tira nada: nem alegria, nem saúde, nem desafio do
@@ -59,7 +60,7 @@ LINK = "#/inicio/bichinho?aba=lugares"
 
 BOTS = {"tanque": "Tampinha Tanque", "golpe": "Tampinha Golpe", "arcano": "Tampinha Arcano", "suporte": "Tampinha Suporte"}
 ACTIVE_DAYS = 7  # as contas que jogaram nestes dias dizem o que é mediano
-BOT_START = {"level": 20, "gear": 100}  # sem ninguém para medir
+BOT_FLOOR = {"level": 100, "power": 1500}  # o piso dos robôs, com ou sem gente para medir (o dono, 29/12/2026)
 BOT_RARITY = "epico"
 BOT_GEAR = (25, 6000)  # entre que níveis de item se procura o que dá o Poder do meio
 BOT_TRAIN = {"golpe": {"forca": 2.0}, "arcano": {"inteligencia": 2.0}, "tanque": {"vida": 1.0, "defesa": 1.0},
@@ -127,9 +128,28 @@ def _power(entry: dict, now: float) -> float:
     return petarena.fighter(entry["row"], entry["state"], entry["items"], now)["rating"]
 
 
+def _fit(level: int, goal: float, now: float) -> dict:
+    """O nível de item épico que dá o Poder `goal` aos quatro robôs, na média deles. Fica um degrau abaixo do alvo, como
+    sempre, a não ser que isso deixe o Poder abaixo do piso (`BOT_FLOOR`): aí sobe um degrau."""
+    def mean(gear: int) -> float:
+        return statistics.fmean(_power(bot(b, {"level": level, "gear": gear}, now), now) for b in BOTS)
+
+    lo, hi = BOT_GEAR
+    while hi - lo > BOT_GEAR[0]:
+        mid = (lo + hi) // 2
+        lo, hi = (mid, hi) if mean(mid) < goal else (lo, mid)
+    gear = hi if mean(lo) < BOT_FLOOR["power"] else lo
+    return {"level": level, "gear": gear, "power": round(mean(gear))}
+
+
+def _below(robots: dict) -> bool:
+    return robots["level"] < BOT_FLOOR["level"] or robots["power"] < BOT_FLOOR["power"]
+
+
 def median_robots(con: sqlite3.Connection, now: float) -> dict:
     """O nível e o Poder do meio dos três melhores bichinhos (ativo e moradores) de cada conta que jogou nos últimos
-    `ACTIVE_DAYS`, e o nível de item épico que dá esse Poder aos quatro robôs, na média deles."""
+    `ACTIVE_DAYS`, e o nível de item épico que dá esse Poder aos quatro robôs, na média deles. Nunca abaixo do piso
+    (`BOT_FLOOR`), nem sem ninguém para medir."""
     from . import pet
     found = []
     since = pet._iso(now - ACTIVE_DAYS * 86400.0)
@@ -138,17 +158,24 @@ def median_robots(con: sqlite3.Connection, now: float) -> dict:
         mine = [(_power(e, now), pet.level_of(e["state"]["xp"])) for e in _own(con, uid, now)]
         found += sorted(mine, reverse=True)[:SLOTS]
     if not found:
-        return {**BOT_START, "power": round(statistics.fmean(_power(bot(b, BOT_START, now), now) for b in BOTS))}
-    goal, level = statistics.median(p for p, _ in found), max(1, round(statistics.median(n for _, n in found)))
+        return _fit(BOT_FLOOR["level"], BOT_FLOOR["power"], now)
+    goal, level = statistics.median(p for p, _ in found), round(statistics.median(n for _, n in found))
+    return _fit(max(BOT_FLOOR["level"], level), max(BOT_FLOOR["power"], goal), now)
 
-    def mean(gear: int) -> float:
-        return statistics.fmean(_power(bot(b, {"level": level, "gear": gear}, now), now) for b in BOTS)
 
-    lo, hi = BOT_GEAR
-    while hi - lo > BOT_GEAR[0]:
-        mid = (lo + hi) // 2
-        lo, hi = (mid, hi) if mean(mid) < goal else (lo, mid)
-    return {"level": level, "gear": lo, "power": round(mean(lo))}
+def lift_robots(con: sqlite3.Connection, now: float) -> int:
+    """Sobe ao piso os robôs das edições que ainda não acabaram e foram fixadas antes dele (a da estreia, 31/12/2026). O que já
+    estava acima do piso fica. Devolve quantas edições mudaram."""
+    lifted = 0
+    for ed in con.execute("SELECT start, robots FROM pet_trios WHERE finished IS NULL").fetchall():
+        robots = json.loads(ed["robots"])
+        if not _below(robots):
+            continue
+        new = _fit(max(BOT_FLOOR["level"], robots["level"]), max(BOT_FLOOR["power"], robots["power"]), now)
+        with con:
+            lifted += con.execute("UPDATE pet_trios SET robots = ? WHERE start = ? AND robots = ?",
+                                  (json.dumps(new), ed["start"], ed["robots"])).rowcount
+    return lifted
 
 
 # --- o calendário -----------------------------------------------------------------------------------------------------------
@@ -447,6 +474,7 @@ def advance(con: sqlite3.Connection, now: float) -> int:
         with con:
             con.execute("INSERT OR IGNORE INTO pet_trios(start, seed, robots) VALUES (?, ?, ?)",
                         (int(start), random.SystemRandom().randrange(2 ** 53), json.dumps(robots)))
+    lift_robots(con, now)
     for ed in con.execute("SELECT * FROM pet_trios WHERE finished IS NULL AND start - ? <= ? ORDER BY start", (CLOSE + WARN, now)).fetchall():
         if now < ed["start"] - CLOSE:
             sent += _warn(con, ed)

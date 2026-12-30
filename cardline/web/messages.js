@@ -485,6 +485,8 @@ const UI_MESSAGES = {
   "pop.commandGo": ["The Reunion is on now. Take {name} there to pick the group’s target.", "A Reunião está rolando. Leve {name} até lá para escolher o alvo do grupo."],
   "pop.go": ["Go there", "Ir até lá"],
   "pop.map": ["See on the map", "Ver no mapa"],
+  "pop.ideaSent": ["Suggestion sent. The team posts its decision in the Ranch box.", "Sugestão enviada. A equipe publica a decisão na caixa do Rancho."],
+  "pop.ideaBox": ["See all suggestions in the Ranch", "Ver todas as sugestões no Rancho"],
   "pop.central": ["See all events", "Ver todos os eventos"],
   "pop.see": ["Watch the fight", "Ver a luta"],
   "pop.there": ["{name} is already there", "{name} já está lá"],

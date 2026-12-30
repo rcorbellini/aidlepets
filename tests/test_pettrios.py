@@ -279,11 +279,37 @@ def test_the_robots_are_the_median_of_the_week_and_follow_the_balance_builds(wor
     assert arena_balance.BUILDS["sabio"] == pettrios.BOT_TRAIN["arcano"]
     for name, level in (("Ana", 20), ("Bia", 40), ("Caio", 60)):
         account(con, name, level)
+    robots = pettrios.median_robots(con, OPEN)  # o meio da semana (nível 40, sem itens) fica abaixo do piso: vale o piso
+    assert robots["level"] == pettrios.BOT_FLOOR["level"] == 100 and robots["power"] >= pettrios.BOT_FLOOR["power"] == 1500
+    assert robots["power"] < 1.05 * pettrios.BOT_FLOOR["power"]  # o piso, não muito acima dele
+    away = pettrios.median_robots(con, OPEN + 30 * 86400)  # ninguém jogou na semana: o piso também
+    assert away["level"] == 100 and away["power"] >= 1500
+
+
+def test_above_the_floor_the_robots_keep_the_median_of_the_week(world):
+    _, con = world
+    for name, level in (("Ana", 120), ("Bia", 150), ("Caio", 180)):
+        account(con, name, level)
     robots = pettrios.median_robots(con, OPEN)
-    mids = sorted(pettrios._power(e, OPEN) for u in (1, 2, 3) for e in pettrios._own(con, u, OPEN))
-    assert robots["level"] == 40 and (robots["gear"] == pettrios.BOT_GEAR[0] or abs(robots["power"] - mids[1]) < .05 * mids[1])
-    away = pettrios.median_robots(con, OPEN + 30 * 86400)  # ninguém jogou na semana
-    assert away["level"] == pettrios.BOT_START["level"]
+    assert robots["level"] == 150 and robots["power"] >= pettrios.BOT_FLOOR["power"]
+    strong = pettrios._fit(150, 1900, OPEN)  # Poder acima do piso: fica perto do alvo, como antes
+    assert abs(strong["power"] - 1900) < .05 * 1900 and strong["power"] <= 1900
+
+
+def test_the_robots_fixed_before_the_floor_are_lifted_until_the_edition_ends(world):
+    _, con = world
+    account(con, "Ana")
+    weak = {"level": 40, "gear": 400, "power": 146}  # como saíam antes do piso
+    with con:
+        con.execute("INSERT INTO pet_trios(start, seed, robots) VALUES (?, ?, ?)", (int(START), 7, json.dumps(weak)))
+    pettrios.advance(con, OPEN + 60)
+    robots = json.loads(pettrios.edition(con, START)["robots"])
+    assert robots["level"] == 100 and robots["power"] >= 1500
+    assert pettrios.lift_robots(con, OPEN + 90) == 0  # já no piso: não mexe de novo
+    seen = pettrios.view(con, 1, OPEN + 120)
+    assert {(r["level"], r["power"]) for r in seen["robots"]} == {(robots["level"], robots["power"])}
+    fighter = pettrios.bot("golpe", robots, OPEN)
+    assert pet.level_of(fighter["state"]["xp"]) == 100 and round(pettrios._power(fighter, OPEN)) >= 1500
 
 
 def test_the_robot_drawings_fit_the_page_format():
