@@ -1251,9 +1251,9 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
                 m["bs"].dot(cut, "sangria")
         return {"cuts": cuts} | {e: petpower.agony(o, m["ache"]) for e, o in owner.items()}
 
-    def shielded(m: dict, i: int) -> bool:
-        """O protegido não sente quem tem o elemento dele (o combo passa: quem chama checa)."""
-        return bool(m.get("immune")) and 0 <= i < len(posts) and posts[i][1]["element"] == m["immune"]
+    def shielded(m: dict, i: int, elem: str | None = None) -> bool:
+        """O protegido não sente quem tem o elemento dele (o combo passa: quem chama checa). `elem`: o da arma, no lugar do dele."""
+        return bool(m.get("immune")) and 0 <= i < len(posts) and (elem or posts[i][1]["element"]) == m["immune"]
 
     def attack_target(i: int, near: list[dict]) -> dict:
         if not hunt:  # quem está sem fôlego primeiro
@@ -1288,7 +1288,7 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
             radius = max(radius, CHAIN_REACH)
         return not any(m["hp"] > 0 and m["seen"] and not shielded(m, i) and mdist(m, target) <= radius for m in active)
 
-    def hurt(m: dict, dmg: float, i: int, kind: int, through: bool = False) -> float:
+    def hurt(m: dict, dmg: float, i: int, kind: int, through: bool = False, elem: str | None = None) -> float:
         if not m["seen"]:  # ainda fora da cena: o estouro e o raio não pegam
             return 0.0
         if m.get("thief"):  # um acerto de qualquer força tira um dos `THIEF_HITS`
@@ -1299,7 +1299,7 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
                     shots.append([round(t, 1), i, m["id"], 1, kind])
             return 0.0
         blocked = None  # o tipo do acerto que o protegido segurou (a página desenha o golpe que voa e bate na bolha)
-        if kind != 5 and not through and shielded(m, i):  # o protegido: o golpe não pega (a página mostra o acerto sem dano)
+        if kind != 5 and not through and shielded(m, i, elem):  # o protegido: o golpe não pega (a página mostra o acerto sem dano)
             dmg, kind, blocked = 0.0, 10, kind
         if dmg > 0 and kind in (0, 1, 2, 5, 6) and m.get("shield", 0):
             m["shield"] -= 1
@@ -1322,7 +1322,7 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
                 pst[i][HIT_NAME.get(kind, "outro")] += dmg
                 m["last"] = i
         if "bs" in m:
-            m["bs"].hurt(dmg, kind, i, posts[i][1]["element"] if 0 <= i < len(posts) else None)
+            m["bs"].hurt(dmg, kind, i, elem or (posts[i][1]["element"] if 0 <= i < len(posts) else None))
         if dmg > 0 and kind != 9 and 0 <= i < len(posts) and posts[i][1].get("scar"):
             mark(m, "scar", t + petpower.SCAR_TIME, posts[i][1]["scar"], i)
         if surv and 0 <= i < len(posts) and posts[i][1].get("lifesteal") and pdown[i] is None:  # o roubo de vida
@@ -1625,18 +1625,39 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
                     row.append(round(st["sk_until"], 1))
 
     def arm_aim(i: int) -> tuple[dict, list[dict]] | None:
-        """O alvo da arma e em quem ela pega agora, ou None fora da hora certa neste campo (`petarms.FIELDS`). O protegido do
-        elemento dele não sente a arma, como não sente o poder."""
+        """O alvo da arma e em quem ela pega agora, ou None sem ninguém ao alcance. A hora certa de cada uma (`petarms.FIELDS`)
+        escolhe o alvo; fora dela, vai no mais perto (30/12/2026: zerou a recarga, ela sai). O protegido do elemento da arma não
+        sente a arma, como não sente o poder."""
         f, a = posts[i][1], posts[i][1]["arm"]
         key, far = a["key"], max(a["reach"], f["reach"]) if a["key"] in ("trovao", "raizes", "gelo", "mordida") else a["reach"]
-        seen = [m for m in active if m["hp"] > 0 and m["seen"] and not shielded(m, i) and m.get("hide", 0.0) <= t and pdist(i, m) <= far]
+        seen = [m for m in active if m["hp"] > 0 and m["seen"] and not shielded(m, i, a.get("element")) and m.get("hide", 0.0) <= t
+                and pdist(i, m) <= far]
+        if not seen:
+            return None
+        best = arm_best(i, key, seen)
+        if best is not None:
+            return best
+        ground = [m for m in seen if not m["fly"]]
+        if key == "lingua" and not ground:  # a língua não puxa quem voa
+            return None
+        top = min(ground if key == "lingua" else seen, key=lambda m: (pdist(i, m), m["id"]))
+        if key in ("onda", "pisao", "veneno"):  # em volta dele
+            return top, seen
+        if key in ("trovao", "gelo", "raizes"):  # em volta do alvo; quem voa não sente o chão
+            radius = petpower.POWER_RADIUS * a.get("radius", 1.0)
+            return top, [o for o in (seen if key == "trovao" else ground) if mdist(o, top) <= radius]
+        return top, [top]
+
+    def arm_best(i: int, key: str, seen: list[dict]) -> tuple[dict, list[dict]] | None:
+        """A hora certa da arma neste campo (`petarms.FIELDS`): o melhor alvo, ou None para ir no mais perto."""
+        f, a = posts[i][1], posts[i][1]["arm"]
         biting = [m for m in active if m["hp"] > 0 and m.get("bite") is not None and pdist(i, m) <= SURV_STOP + 1e-6] if surv else []
         if key in ("vulto", "gosmas", "sopro"):  # só onde mordem nele
             if not biting or (key != "sopro" and php[i] >= .85 * php_max[i]):
                 return None
             top = max(biting, key=lambda m: (m["max"], m["id"]))
             return top, [top]
-        if key == "vento" or not seen:
+        if key == "vento":
             return None
         ground = [m for m in seen if not m["fly"]]
         if key == "lingua":  # na caça, quem morde um amigo; no caminho, quem está mais perto do Ovo
@@ -1661,7 +1682,7 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
         return (top, ring) if len(ring) >= 2 or key != "gelo" else None
 
     def use_arm(i: int, top: dict, got: list[dict]) -> None:
-        """A habilidade da arma no campo da defesa. O dano sai pelo elemento principal dele (`_edge`), como o poder."""
+        """A habilidade da arma no campo da defesa. O dano sai pelo elemento da arma (`petarms.source`), como um poder dele."""
         f, a, st = posts[i][1], posts[i][1]["arm"], arm_st[i]
         key, v, dur = a["key"], a["v"], a.get("secs", a["v"])
         x, lane = top["x"], top.get("lane", 0)
@@ -1673,7 +1694,7 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
             st["hide"] = t + v
         elif key == "gosmas":
             st["goo"] = [t + dur, v * php_max[i]]
-        elif key == "sopro":
+        elif key == "sopro" and top.get("bite") is not None:  # quem não está mordendo nele não sente
             top["bite"] = max(top["bite"], v)
         elif key == "lingua" and surv:  # chama a mordida para ele
             top["called"] = (t + 2 * v, i)
@@ -1681,7 +1702,7 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
             jump(top, max(0.0, min(top["x"], spots[i][0]) - 6.0))
             mark(top, "root", t + v)
         elif key == "mordida":
-            hurt(top, a["hit"] * _edge(f, top), i, 2)
+            hurt(top, a["hit"] * _edge(petarms.source(f), top), i, 2, elem=a.get("element"))
             mark(top, "starve", t + dur, 1.0, i)
         else:
             for m in got:
@@ -1696,17 +1717,16 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
                 elif key == "pisao":
                     mark(m, "stun", t + v)
                 elif key == "veneno":
-                    mark(m, "venom", t + dur, a["hit"] * _edge(f, m) / dur, i)
+                    mark(m, "venom", t + dur, a["hit"] * _edge(petarms.source(f), m) / dur, i)
         arm_uses[i] += 1
         if record:
             arm_log.append([round(t, 1), i, key, [m["id"] for m in got], round(x, 1), lane, round(dur, 1)])
 
     def arm_try(i: int) -> None:
-        """A arma sai se está pronta, com garra e na hora certa, no relógio e no golpe que acabou de encher a garra
-        (`petreunion.fight` faz o mesmo)."""
+        """A arma sai assim que a recarga zera, com alguém ao alcance, no relógio (30/12/2026, o dono: "zerou cooldown solta"): sem
+        gastar garra e sem esperar o golpe, o poder ou a habilidade dele. Atordoado, não sai (`petreunion.fight` faz o mesmo)."""
         f, st = posts[i][1], arm_st[i]
-        if (st["wait"] > 0 or hits[i] < f["arm"]["garra"] or t < stun[i] or (has_dome and support.holding(i, t))
-                or (sks[i] and petskills.saving(sks[i], t))):
+        if st["wait"] > 0 or t < stun[i]:
             return
         aim_ = arm_aim(i)
         if aim_ is None:
@@ -1714,11 +1734,7 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
         if arm_rng.random() < f["arm"]["slip"]:  # ele se atrapalhou e perdeu a hora
             st["wait"] = petarms.SLIP_LATE
             return
-        before = hits[i]
-        hits[i] -= f["arm"]["garra"]
         st["wait"] = f["arm"]["cd"]
-        if record:
-            petpower.record_charge(charge_tracks[i], t, hits[i], f["every"], before)
         use_arm(i, *aim_)
 
     def arm_tick() -> None:
@@ -1730,11 +1746,11 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
                 continue
             got = [m for m in active if m["hp"] > 0 and m["seen"] and mdist(m, b[2]) <= petpower.POWER_RADIUS * f["arm"]["radius"]]
             for m in got:
-                hurt(m, f["arm"]["hit"] * _edge(f, m), i, 2)
+                hurt(m, f["arm"]["hit"] * _edge(petarms.source(f), m), i, 2, elem=f["arm"].get("element"))
             if record:
                 arm_log.append([round(t, 1), i, "trovao", [m["id"] for m in got], round(b[2]["x"], 1), b[2]["lane"], 0.0])
         for i, st in enumerate(arm_st):
-            if st and posts[i][1]["awake"] and posts[i][1]["dmg"] > 0 and pdown[i] is None:
+            if st and posts[i][1]["awake"] and pdown[i] is None:
                 st["wait"] -= DT
                 arm_try(i)
 
@@ -2018,9 +2034,6 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
                 add, mode = 0.0, st["sk_mode"]
             if st and mode == "furia" and st["sk_tgt"] != target["id"]:  # trocou de alvo: a fúria acaba
                 st["sk_until"], mode = t, None
-            if arm_st[i] and arm_st[i]["wait"] <= 0:  # a garra do golpe entra antes, para a arma sair antes do poder
-                hits[i], add = hits[i] + add, 0.0
-                arm_try(i)
             charged = hits[i] + add
             many = 1  # os poderes deste golpe (a garra da v2: até dois)
             if st:

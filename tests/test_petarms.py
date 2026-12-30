@@ -145,13 +145,16 @@ def test_every_arm_comes_out_in_the_arena_and_the_fight_without_one_has_none():
         assert used, key
 
 
-def test_the_arm_damage_in_the_arena_follows_the_main_element_of_the_pet():
-    """O dono, 24/12/2026: "os de danos vão precisar continuar dando dano do mesmo elemento principal ativo"."""
-    strong, weak = pair("mordida", "mare", "brasa")[0], pair("mordida", "mare", "raio")[0]
-    assert strong["element"] == "mare" and "element" not in strong["arm"]
-    assert strong["arm"]["hit"] == pytest.approx(weak["arm"]["hit"]) and strong["arm"]["hit"] == pytest.approx(max(petreunion.dps(strong), strong["splash"] * petpower.POWER_K) * strong["arm"]["v"] * petarms.HIT_ARENA, rel=1e-3)
+def test_the_arm_damage_in_the_arena_follows_the_element_of_the_arm_not_of_the_pet():
+    """O dono, 30/12/2026: "vamos fazer as armas que dão dano o dano ser do tipo da arma e não do personagem". O Garfo do Abismo é de
+    sombra (o Devorador-rei): na roda, ele vence a folha e empata com a rocha, mesmo na mão de um bichinho da maré (que empata com a
+    folha e perde para a rocha). O tamanho continua saindo do poder dele."""
+    assert {k: petarms.element(k) for k in petarms.DAMAGE} == {"trovao": "raio", "veneno": "brasa", "mordida": "sombra"}
+    strong, even = pair("mordida", "mare", "folha")[0], pair("mordida", "mare", "rocha")[0]
+    assert strong["element"] == "mare" and strong["arm"]["element"] == "sombra"
+    assert strong["arm"]["hit"] == pytest.approx(even["arm"]["hit"]) and strong["arm"]["hit"] == pytest.approx(max(petreunion.dps(strong), strong["splash"] * petpower.POWER_K) * strong["arm"]["v"] * petarms.HIT_ARENA, rel=1e-3)
     seen = {}
-    for foe in ("brasa", "raio"):
+    for foe in ("folha", "rocha"):
         for salt in range(20):
             fs = pair("mordida", "mare", foe)
             fs[0]["splash"] = fs[0]["dmg"] = 1e-6  # só a arma fere
@@ -161,7 +164,21 @@ def test_the_arm_damage_in_the_arena_follows_the_main_element_of_the_pet():
             if hits:
                 seen[foe] = hits[0]
                 break
-    assert seen["brasa"] / seen["raio"] == pytest.approx(petarena.EDGE[1] / petarena.EDGE[pet.edge("mare", "raio")], rel=.05)
+    assert seen["folha"] / seen["rocha"] == pytest.approx(petarena.EDGE[1] / petarena.EDGE[0], rel=.05)
+
+
+@pytest.mark.parametrize("key", ["sopro", "trovao", "vulto"])
+def test_the_arm_comes_out_when_the_cooldown_ends_even_without_attacking(key):
+    """O dono, 30/12/2026: "zerou cooldown solta". No treino de defesa ele não bate (`passive`), e no de ataque o treinador não
+    bate nele: a arma sai assim mesmo, na primeira vez aos `FIRST` segundos e de novo a cada recarga."""
+    row, st, items = AB.make(5, element="mare", level=120)
+    items = items + [arm(key) | {"id": 9, "pet_id": 1, "source": "t", "refine": 15}]
+    for mode in ("ataque", "defesa"):
+        out = petarena.spar(row, st, items, AB.NOW, mode, 3)
+        me = petarena.fighter(row, st, items, AB.NOW)
+        casts = sorted(a[0] for a in out["replay"].get("arms", []) if a[1] == 0 and a[6] > 0)
+        assert casts and casts[0] <= 10, (key, mode, casts)  # a primeira, logo que o treinador entra no alcance
+        assert all(b - a <= me["arm"]["cd"] + petarms.SLIP_LATE + .5 for a, b in zip(casts, casts[1:])), (key, mode, casts)
 
 
 @pytest.mark.parametrize("key", list(petarms.ARMS))
@@ -192,7 +209,8 @@ def test_every_arm_works_in_the_defense_and_against_the_bosses(key):
 
 
 def test_the_arm_comes_out_even_for_whoever_fires_a_power_on_every_hit():
-    """O arcano com a garra no fim solta um poder por golpe e nunca tem sobra: a arma olha a garra antes do poder."""
+    """O arcano com a garra no fim solta um poder por golpe e nunca tem sobra: a arma não olha a garra (nem a que uma ficha antiga
+    ainda diga), só a recarga."""
     row, st, items = AB.make(5, element="mare", level=120)
     items = items + [arm("trovao") | {"id": 9, "pet_id": 1, "source": "t"}]
     spec, place = petdefense.BOSSES["pico"], "pico"
@@ -292,9 +310,11 @@ def test_every_arm_that_comes_out_against_a_boss_does_something():
         assert uses and effect > 0, key
 
 
-def test_the_wind_turns_the_powers_that_hurt_and_waits_in_the_ones_that_do_not():
+def test_the_wind_turns_the_powers_that_hurt_and_comes_out_where_the_lore_does_not():
+    """Desde 30/12/2026 ela sai assim que a recarga zera (o dono: "zerou cooldown solta"), também onde o golpe da lore não fere."""
     for place in ("pantano", "praca", "gruta"):  # a língua, a ninhada e o escuro da Sombra não ferem
-        assert not boss_fight("vento", place)["log"]["arma:vento"]
+        log = boss_fight("vento", place)["log"]
+        assert log["arma:vento"]
     for place in ("cidadela", "abismo", "dunas"):  # a arrancada, a boca e o veneno
         assert sum(boss_fight("vento", place, salt=str(s))["log"]["arma efeito:vento"] for s in range(4)) > 0, place
 

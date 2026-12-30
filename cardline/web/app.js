@@ -2349,7 +2349,7 @@ function petArmState(s, garra, i, time, arms, slips) {  // o encaixe da arma: el
   if (cast && time < cast[0] + Math.max(.5, cast[6])) return { st: 'ativa', fill, left, say: 'Em uso.' };
   if (left > 0) return { st: 'recarga', fill, left, say: slip && (!cast || slip[0] > cast[0]) ? `Ele se atrapalhou: ${Math.ceil(left)} s.` : `${cast ? 'Recarregando' : 'Preparando'}: ${Math.ceil(left)} s.` };
   if (fill < .999) return { st: 'garra', fill, left: 0, say: `Sem garra: faltam ${Math.max(1, Math.round((s.cost - garra) * 100))}%.` };
-  return { st: 'pronta', fill, left: 0, say: 'Pronta: sai sozinha na hora certa.' };
+  return { st: 'pronta', fill, left: 0, say: 'Pronta: sai assim que alguém estiver ao alcance.' };
 }
 function petSkillState(s, charge, log, i, time, down, arms, slips) {  // o estado de um encaixe agora: `st` (o visual), a garra (0 a 1), a recarga que falta e a frase; `arms` e `slips`, os usos da arma e as vezes em que ele se atrapalhou
   if (!s.on) return { st: 'vazia', fill: 0, left: 0, say: '' };
@@ -9371,7 +9371,7 @@ function petArmHtml(a) {  // a arma: o que a habilidade faz agora, os tempos e a
     <small><b>${esc(petCatalogText(a.value_text))}</b> · ${ui('talent.armCost', { time: petNum1(a.cd), pct: nint(a.garra) })}</small>
     ${petSkyChips(a)}
     <small class="petqual${a.perfect ? ' top' : ''}">${a.perfect ? `★ ${ui('gear.perfectArm')}` : ui('gear.quality', { n: nint(a.quality) })} · ${esc(ui('gear.notch', { type: gameText(a.notch.label).toLocaleLowerCase(uiLocale) }))}</small>
-    <details class="petmore petarmwhen"><summary>${ui('gear.trigger')}</summary><p class="kvnote"><b>Arena:</b> ${esc(gameText(a.fields.arena))}<br><b>${ui('defense')}:</b> ${esc(gameText(a.fields.defesa))}<br><b>${gameText('Chefões')}:</b> ${esc(gameText(a.fields.chefoes))}<br>${esc(gameText(a.notch.text))}${a.damage ? ' ' + ui('gear.weaponDamage') : ''}</p></details>`;
+    <details class="petmore petarmwhen"><summary>${ui('gear.trigger')}</summary><p class="kvnote">${ui('gear.weaponWhen')}<br><b>Arena:</b> ${esc(gameText(a.fields.arena))}<br><b>${ui('defense')}:</b> ${esc(gameText(a.fields.defesa))}<br><b>${gameText('Chefões')}:</b> ${esc(gameText(a.fields.chefoes))}<br>${esc(gameText(a.notch.text))}${a.damage ? ' ' + ui('gear.weaponDamage', { element: esc(gameText(a.element_label || '')) }) : ''}</p></details>`;
 }
 const petGearDetails = (g, equipped = null) => (g.arm ? petArmHtml(g.arm) : petGearEffect(g)) + petGearSetHtml(g.set, equipped);
 function petGearHtml(p) {  // os lugares do equipamento, o que tudo junto soma e os efeitos únicos

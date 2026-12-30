@@ -548,7 +548,7 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
         if g["st"].get("ward") and kind in (2, 5):  # o Catavento: o vento desvia uma parte do poder
             dmg *= 1 - on(g, "ward")
         if kind == 2 and 0 <= i != j:  # as Patas do Grifo, os Óculos de Obsidiana: o poder pega diferente pelo elemento de quem soltou
-            dmg *= petpower.warded(g, fighters[i]["element"])
+            dmg *= petpower.warded(g, element or fighters[i]["element"])
         if g.get("goo") and kind in (0, 1, 6):  # as gosminhas do Frasco levam o golpe no lugar dele, até estourarem
             left = petarms.goo_takes(g["goo"], t, dmg)
             if left <= 0:
@@ -1095,7 +1095,20 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
     bolts: list[list] = []  # os raios do Cetro que ainda vão cair: [quando, quem, x, y]
 
     def arm_aim(i: int) -> int | None:
-        """Em quem a arma vai agora, ou None fora da hora certa (`petarms.FIELDS`). O controle não vai em quem se cura dele."""
+        """Em quem a arma vai agora, ou None sem ninguém ao alcance. A hora certa (`petarms.FIELDS`) escolhe o alvo; fora dela, vai no
+        mais perto (30/12/2026: zerou a recarga, ela sai)."""
+        f, a = fighters[i], fighters[i]["arm"]
+        far = a["reach"] / zoom
+        if a["key"] in ("trovao", "raizes", "gelo", "mordida"):
+            far = max(far, reach(f))
+        close = [k for k in foes_of(i) if dist(f, fighters[k]) <= far]
+        if not close:
+            return None
+        best = arm_best(i)
+        return best if best is not None else min(close, key=lambda k: (dist(f, fighters[k]), k))
+
+    def arm_best(i: int) -> int | None:
+        """A hora certa da arma (`petarms.FIELDS`): o melhor alvo, ou None para ir no mais perto. O controle não vai em quem se cura dele."""
         f, a = fighters[i], fighters[i]["arm"]
         key, far, j = a["key"], a["reach"] / zoom, f["target"]
         foes = foes_of(i)
@@ -1130,23 +1143,20 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
         return first([k for k in foes if near(k, far)])  # a Agulha
 
     def arm_damage(i: int, k: int) -> float:
-        """O dano da arma em `k`: do elemento principal dele, na roda, na defesa e na resistência, como o poder."""
-        f, g, size = fighters[i], fighters[k], fighters[i]["arm"]["hit"]
+        """O dano da arma em `k`: do elemento da arma (`petarms.source`), na roda, na defesa e na resistência, como um poder dele."""
+        f, g, size = petarms.source(fighters[i]), fighters[k], fighters[i]["arm"]["hit"]
         return size * edge(f, g) * mitigate(g, True, size) * resist(f, g)
 
     def arm_hurt(i: int, ks: list[int]) -> None:
         casting[i] = fighters[i]["arm"]["key"]
         for k in ks:
-            hurt(i, k, arm_damage(i, k), 2)
+            hurt(i, k, arm_damage(i, k), 2, fighters[i]["arm"].get("element"))
         casting.pop(i, None)
 
     def use_arm(i: int, j: int) -> None:
-        """A habilidade da arma sai: a garra, a recarga e o que ela faz no campo."""
+        """A habilidade da arma sai: a recarga e o que ela faz no campo (sem garra)."""
         f, g, a = fighters[i], fighters[j], fighters[i]["arm"]
         key, v, far = a["key"], a["v"], a["reach"] / zoom
-        before = f["charge"]
-        f["charge"] -= a["garra"]
-        keep_charge(i, before)
         f["arm_wait"] = a["cd"]
         ring = [k for k in foes_of(i) if dist(fighters[k], g) <= petpower.POWER_RADIUS]  # em volta do alvo
         close = [k for k in foes_of(i) if dist(fighters[k], f) <= far]  # em volta dele
@@ -1199,8 +1209,9 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
         arms.append([round(t, 1), i, key, hit, round(x, 1), round(y, 1), round(dur, 1)])
 
     def arm_tick() -> None:
-        """O relógio das armas: o raio que cai e, na hora certa, o uso. Ela vem antes do poder (custa menos que ele e tem a recarga
-        maior), a não ser quando ele junta garra para uma habilidade que pede mais. Às vezes ele se atrapalha e perde a hora."""
+        """O relógio das armas: o raio que cai e o uso, assim que a recarga zera e alguém está ao alcance (30/12/2026, o dono: "zerou
+        cooldown solta"). Não depende do golpe, da garra nem de ele estar batendo: sai até no treino de defesa. Atordoado, não sai.
+        Às vezes ele se atrapalha e perde a hora."""
         for b in [b for b in bolts if t >= b[0]]:
             bolts.remove(b)
             i = b[1]
@@ -1215,8 +1226,7 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
             if not a:
                 continue
             f["arm_wait"] -= DT
-            if (f["arm_wait"] > 0 or f["charge"] < a["garra"] or on(f, "stun") or f.get("passive") or f["target"] is None
-                    or petskills.saving(f, t) or (support.active and support.holding(i, t))):
+            if f["arm_wait"] > 0 or on(f, "stun"):
                 continue
             j = arm_aim(i)
             if j is None:
@@ -1521,7 +1531,7 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
                 dmg = burn * DT * (1 + on(f, "vuln"))
                 if support.active:
                     dmg = sum(support_damage(i, on(f, effect) * grown.get(effect, 1.0) * DT * (1 + on(f, "vuln")),
-                                             "brasa" if effect == "burn" else fighters[f["st"]["venom"][2]]["element"] if effect == "venom" else None)
+                                             "brasa" if effect == "burn" else (fighters[f["st"]["venom"][2]].get("arm") or {}).get("element") if effect == "venom" else None)
                               for effect in ("burn", "bleed", "venom") if on(f, effect))
                 f["hp"] = max(0.0, f["hp"] - dmg)
                 if f.get("endless") and on(f, "venom"):
