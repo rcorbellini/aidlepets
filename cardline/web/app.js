@@ -11893,6 +11893,23 @@ function petEvRailPlace() {  // o evento fica na coluna da direita, logo embaixo
   if (low) scene.style.setProperty('--petevtop', `${Math.round(low + 6)}px`); else scene.style.removeProperty('--petevtop');
 }
 function petPopClose() { $('#pet-pop')?.close(); }
+// o teclado do celular (30/12/2026, o dono: "fica com o teclado por cima da caixa de texto e não dá pra ver o que tá digitando"):
+// no Android e no iPhone ele cobre o pé da tela sem encolher a página, e a folha do pop-up, presa embaixo, ficava atrás dele.
+// A parte da tela que se vê (`visualViewport`) diz quanto o teclado tomou: a folha sobe essa altura (`--petkb`) e cabe no que
+// sobra (`--petvh`); o campo focado rola para dentro da folha
+function petPopKeyboard() {
+  const dlg = $('#pet-pop'), vv = window.visualViewport;
+  if (!dlg || !vv) return;
+  const kb = dlg.open ? Math.max(0, innerHeight - vv.height - vv.offsetTop) : 0;
+  if (kb < 80) { dlg.style.removeProperty('--petkb'); dlg.style.removeProperty('--petvh'); return; }  // menos que isso é a barra do navegador, não o teclado
+  dlg.style.setProperty('--petkb', `${Math.round(kb)}px`);
+  dlg.style.setProperty('--petvh', `${Math.round(vv.height)}px`);
+  const field = dlg.contains(document.activeElement) && /^(TEXTAREA|INPUT)$/.test(document.activeElement.tagName) ? document.activeElement : null;
+  field?.scrollIntoView({ block: 'nearest' });
+}
+window.visualViewport?.addEventListener('resize', petPopKeyboard);
+window.visualViewport?.addEventListener('scroll', petPopKeyboard);
+document.addEventListener('focusin', ev => { if (ev.target.closest?.('#pet-pop')) setTimeout(petPopKeyboard, 300); });  // o teclado ainda está subindo
 
 // -- o covil dos chefões (petlair.py): o chefão do lugar em graus sem fim, chamado ao campo (23/11/2026, a sugestão #14: a
 //    luta é a do chefão de evento, coletiva, com a vida pelo grau), a mecânica da semana, os chamados do dia e a relíquia
