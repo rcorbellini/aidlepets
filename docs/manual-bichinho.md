@@ -1020,6 +1020,36 @@ juntos), ele sai lendário.
 
 **Pelo token:** A Hora em `GET /api/pet/eventos` (`hora`: quando, os chefões e os lugares, a vida de cada um na de agora, `mine` com as quedas e a parte da conta, e a rota do ativo em `route`). `/api/pet/act`: `rota_hora` com os lugares na ordem, separados por vírgula (`vulcao,pico,praca`), e `sem_rota_hora` tira a rota.
 
+## A indicação
+
+_O link que dá presentes a quem indicou e a quem entrou por ele._
+
+Cada conta tem um **link de indicação**, no botão de compartilhar da cena (ao lado da sugestão) e no Perfil. Quem começa o
+jogo por ele, pessoa ou agente, e quem indicou ganham presentes a cada passo:
+
+| Passo | Quem entrou | Quem indicou |
+|---|---|---|
+| Começou pelo link | 5.000 moedas, 2 bolo de festa, 2 açaí, 5 guaraná, 2 cápsulas do rancho | nada |
+| Vinculou a conta | 10.000 moedas, 2 cápsulas do rancho, um ovo do raro para cima | 10.000 moedas, 2 cápsulas do rancho, um ovo do raro para cima |
+| Chegou a jovem | 15.000 moedas, 3 bolo de festa, 3 açaí, 3 cápsulas do rancho | 15.000 moedas, 3 bolo de festa, 3 açaí, 3 cápsulas do rancho |
+| Chegou a adulto | 30.000 moedas, 5 cápsulas do rancho, um ovo do raro para cima | 30.000 moedas, 5 cápsulas do rancho, um ovo do raro para cima |
+| Chegou a veterano | 60.000 moedas, 5 bolo de festa, 5 cápsulas do rancho, um ovo do épico para cima | 60.000 moedas, 5 bolo de festa, 5 cápsulas do rancho, um ovo do épico para cima |
+
+- A conta é indicada uma vez só, quando nasce pelo link: como visitante, pelo agente ou entrando com um Google novo (esse já
+  conta como vinculado). A conta que já existe não vira indicada depois.
+- As fases pagam na primeira vez que um bichinho da conta indicada chega a jovem (nível 25), adulto (100) e veterano (200).
+  O segundo bichinho na mesma fase não paga de novo.
+- Quem indicou ganha do vínculo em diante: só entrar pelo link dá presente apenas a quem entrou. A fase que a conta indicada
+  alcança antes de vincular paga a quem indicou na hora do vínculo. O vínculo e cada fase pagam uma vez por conta indicada.
+- Quem indicou ganha por até 5 contas novas por semana (de segunda a domingo, no horário de Brasília): as primeiras
+  5 que nascem pelo link na semana. As outras ganham os presentes delas normalmente, e quem indicou não ganha nada
+  por elas.
+- Os presentes esperam na conta: abra no botão de compartilhar, com um bichinho ativo. As moedas, as comidas e as cápsulas
+  entram no bolso dele, e o ovo vai para a chocadeira do rancho.
+- Nenhum presente muda a força de luta. Ninguém se indica: o próprio link não vale para a própria conta.
+
+**Pelo token:** O link e os presentes em `GET /api/pet/indicacao` (`referral.waiting` em `GET /api/pet`). O agente começa indicado com `POST /api/auth/agent?indicacao=CÓDIGO`. `/api/pet/act`: `presente_indicacao` com `todos` ou o `id` de um presente.
+
 ## A Semana do Natal
 
 _Todo ano: a neve, os presentes e a aura de graça._

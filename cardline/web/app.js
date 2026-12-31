@@ -542,6 +542,7 @@ const PET_GLYPHS = {  // o que aparece no balão ou em volta do bichinho
 };
 const PET_ICONS = {  // os botões redondos, em pixels
   ideia: ['..###..', '.#####.', '#######', '#######', '.#####.', '..###..', '..###..', '...#...'],  // a sugestão do rancho, ao lado do Chat na cena
+  indicar: ['.....##', '....###', '.##..#.', '####...', '####...', '.##..#.', '....###', '.....##'],  // a indicação, ao lado da sugestão: o compartilhar
   cuidar: ['.##...##.', '####.####', '#########', '#########', '.#######.', '..#####..', '...###...', '....#....'],
   subir: ['....#....', '...###...', '..##.##..', '.##...##.', '....#....', '...###...', '..##.##..', '.##...##.'],
   treino: ['.........', '#.......#', '##.....##', '#########', '#########', '##.....##', '#.......#', '.........'],
@@ -8847,7 +8848,9 @@ const PET_CHAT_PANEL = `<section class="editcard petchatpanel">
 const petChatActive = () => currentView() === 'resumo' && homeTab === 'bichinho' && !RO() && !!S.me?.user && !!S.pet?.mine && !S.pet.error;
 const petChatSelected = () => !!$('#pet-chat-body')?.open;
 function petChatLine(tall = false) {  // na cena em pé, a sugestão do rancho vem junto (o dono, 30/12/2026: "em baixo próximo das mensagens de chat")
-  const idea = tall ? `<button type="button" class="petideabtn" data-pet-pop="ideia" aria-haspopup="dialog" aria-label="${ui('idea.submit')}" title="${ui('idea.submit')}">${petIcon('ideia')}</button>` : '';
+  const gifts = S.pet?.referral?.waiting || 0;  // a indicação (o dono, 30/12/2026: "um elemento na interface da cena de compartilhar"), com os presentes esperando
+  const share = tall ? `<button type="button" class="petideabtn petrefbtn" data-pet-pop="indicacao" aria-haspopup="dialog" aria-label="${ui('ref.button')}" title="${ui('ref.button')}">${petIcon('indicar')}${gifts ? `<span class="badge num">${nint(gifts)}</span>` : ''}</button>` : '';
+  const idea = tall ? `<button type="button" class="petideabtn" data-pet-pop="ideia" aria-haspopup="dialog" aria-label="${ui('idea.submit')}" title="${ui('idea.submit')}">${petIcon('ideia')}</button>${share}` : '';
   return `<div class="petchatline${tall ? ' pettallsay' : ''}">
     <button type="button" data-chat-toggle aria-haspopup="dialog" aria-controls="pet-chat-body" aria-expanded="false"><span class="petchatlabel"><b>Chat</b><span class="badge num" data-chat-unread hidden></span></span></button>${idea}</div>`;
 }
@@ -11842,10 +11845,74 @@ function petIdeaPopHtml() {  // a caixa de sugestões do rancho, só o envio: a 
         <button type="submit" class="btn"${I.left_today ? '' : ' disabled'}>${ui('idea.submit')}</button></div></form>
     <div class="actions"><button type="button" class="linkbtn" data-pet-idea-box>${ui('pop.ideaBox')}</button></div>`;
 }
+// ---- a indicação (30/12/2026, o dono): o link que dá presentes a quem indicou e a quem entrou por ele, em cada passo ----
+async function loadReferral() {
+  try { S.referral = await api('/api/pet/indicacao'); } catch (e) { S.referral = { error: e.message }; }
+  petPopDraw();
+  if ($('#ref-account')) $('#ref-account').innerHTML = refAccountHtml();
+}
+function refThings(g, labels) {  // o que um presente tem, com a coisa pintada (as mesmas das trouxinhas e dos baús)
+  const img = key => petItems.img(key, { cls: 'petfood', size: 24 });
+  const out = [];
+  if (g.coins) out.push([img('achado-moeda'), ui('ref.coins', { n: nint(g.coins) })]);
+  for (const [k, n] of Object.entries(g.items || {})) out.push([img(`comida-${k}`), `${nint(n)} × ${gameText(labels[k] || k)}`]);
+  if (g.capsules) out.push([img('achado-capsula'), ui('ref.capsules', { n: nint(g.capsules) })]);
+  if (g.egg) out.push([img('achado-ovo'), ui(g.egg === 'epico' ? 'ref.eggEpic' : 'ref.egg')]);
+  if (!out.length) return `<p class="kvnote">${ui('ref.none')}</p>`;  // a entrada é só de quem entrou: quem indicou ganha do vínculo em diante
+  return `<ul class="petrefthings">${out.map(([pic, t]) => `<li>${pic}<span>${esc(t)}</span></li>`).join('')}</ul>`;
+}
+function refStepsHtml(R) {  // os cinco passos, cada um com o que os dois ganham lado a lado
+  return `<ol class="petrefsteps">${R.rewards.map((r, i) => `<li><h3><span class="num" aria-hidden="true">${i + 1}</span>${esc(ui('ref.step.' + r.step))}</h3>
+    <div class="petrefsides"><div><small>${ui('ref.friend')}</small>${refThings(r.indicado, R.labels)}</div><div><small>${ui('ref.you')}</small>${refThings(r.indicou, R.labels)}</div></div></li>`).join('')}</ol>`;
+}
+const refWho = w => w ? (w.name && w.name !== 'Visitante' ? w.name : `@${w.handle}`) : '';
+function refLinkHtml(R, id) {
+  return `<label for="${id}">${ui('ref.link')}</label><div class="petreflink"><input id="${id}" readonly value="${esc(R.url)}" spellcheck="false">
+    <button type="button" class="btn small" data-ref-copy>${ui('ref.copy')}</button></div>
+    <div class="actions"><button type="button" class="linkbtn" data-ref-copy-agent>${ui('ref.copyAgent')}</button></div>`;
+}
+function refPopHtml() {
+  const R = S.referral;
+  if (!R) return `<p class="kvnote">${ui('loading')}</p>`;
+  if (R.error) return `<p class="kvnote">${esc(R.error)}</p>`;
+  const wait = R.waiting.length ? `<div class="petrefwait" role="status"><p><b>${ui('ref.waiting', { n: nint(R.waiting.length) })}</b></p>
+    ${S.pet?.pet ? `<button type="button" class="btn" data-ref-open>${ui('ref.open')}</button>` : `<p class="kvnote">${ui('ref.hatchFirst')}</p>`}</div>` : '';
+  const by = R.referred_by?.who ? `<p class="kvnote">${esc(ui('ref.by', { name: refWho(R.referred_by.who) }))}</p>` : '';
+  return `${wait}${refLinkHtml(R, 'ref-link')}
+    <p class="kvnote">${ui('ref.count', { n: nint(R.referred), linked: nint(R.linked) })}</p>
+    <p class="kvnote">${ui('ref.week', { n: nint(R.week_left), cap: nint(R.week_cap) })}</p>${by}
+    ${refStepsHtml(R)}<p class="kvnote">${ui('ref.rules', { n: nint(R.week_cap) })}</p>`;
+}
+function refAccountHtml() {  // no Perfil: o mesmo link, para quem procura lá
+  const R = S.referral;
+  if (!R || R.error) return `<div><p class="kvnote">${esc(R?.error || ui('loading'))}</p></div>`;
+  return `<div class="petrefacct">${refLinkHtml(R, 'ref-account-link')}<p class="kvnote">${ui('ref.count', { n: nint(R.referred), linked: nint(R.linked) })}</p>
+    <p class="kvnote">${ui('ref.week', { n: nint(R.week_left), cap: nint(R.week_cap) })}</p>
+    <p class="kvnote">${ui('ref.about')}</p></div>`;
+}
+async function refClick(ev) {  // copiar o link, o recado para a IA e abrir os presentes (no pop-up da cena e no Perfil)
+  const hit = sel => ev.target.closest(sel), R = S.referral;
+  const copy = hit('[data-ref-copy], [data-ref-copy-agent]');
+  if (copy && R?.url) {
+    const text = copy.hasAttribute('data-ref-copy') ? R.url : ui('ref.agentText', { url: R.agent_url });
+    const label = copy.textContent;
+    if (await copyText(text)) { copy.textContent = ui('copied'); setTimeout(() => { if (copy.isConnected) copy.textContent = label; }, 2500); }
+    return true;
+  }
+  if (hit('[data-ref-open]')) { await petAct('presente_indicacao', 'todos', hit('[data-ref-open]')); loadReferral(); return true; }
+  return false;
+}
 function petPopDraw() {
   const dlg = $('#pet-pop');
   if (!dlg?.open) return;
   const p = S.pet?.mine && !RO() ? S.pet.pet : null;
+  if (S.pet?.mine && !RO() && PET.popup === 'indicacao') {
+    patch(dlg.querySelector('.petpophead'), `<h2 id="pet-pop-title">${esc(ui('ref.title'))}</h2><p class="sub">${esc(ui('ref.about'))}</p>`);
+    const say = PET.say && PET.sayAt >= PET.popAt ? PET.say : '';  // o que os presentes trouxeram
+    patch(dlg.querySelector('.petpopsay'), esc(say));
+    patch(dlg.querySelector('.petpopbody'), refPopHtml());
+    return;
+  }
   if (p && PET.popup === 'ideia') {
     patch(dlg.querySelector('.petpophead'), `<h2 id="pet-pop-title">${esc(ui('idea.title'))}</h2><p class="sub">${esc(ui('idea.about'))}</p>`);
     patch(dlg.querySelector('.petpopsay'), '');
@@ -11880,6 +11947,7 @@ function petPopOpen(anchor) {  // no celular, uma folha que sobe de baixo; no co
   petPopDraw();
   petPopPlace(anchor);
   if (PET.popup === 'ideia') { loadIdeas(); $('#idea-pop-text')?.focus({ preventScroll: true }); }  // os limites do dia e o que já foi mandado
+  else if (PET.popup === 'indicacao') loadReferral();  // o link e os presentes esperando
   else if (PET.popup !== 'horns') loadAgenda(true);  // a vida dos chefões de agora
 }
 function petEvRailPlace() {  // o evento fica na coluna da direita, logo embaixo dos outros botões dela (os saldos, o baú, as metas, os postos e o foco)
@@ -16741,6 +16809,7 @@ $('#home-bichinho').addEventListener('click', async ev => {
   const popBtn = hit('[data-pet-pop]');
   if (popBtn) { petPopOpen(popBtn); return; }
   if (hit('[data-pet-pop-close]')) { petPopClose(); return; }
+  if (hit('#pet-pop') && await refClick(ev)) return;
   if (hit('#pet-pop') && hit('[data-call-open], [data-pet-event-map], [data-pet-trios], [data-pet-ev-see]')) petPopClose();  // o que vem depois é outra tela
   if (hit('[data-pet-idea-box]')) {  // do pop-up para a caixa inteira, no Rancho
     petPopClose();
@@ -17613,6 +17682,7 @@ function openAccount() {
           autocomplete="off" spellcheck="false" data-i18n-aria-label="profile.url"><button class="btn ghost small" data-i18n="save"></button></form>
       ${setRow(`<label for="profile-ranked" data-i18n="profile.show"></label>${localInfoBtn('profile.info', 'profile.shown')}`, `<input type="checkbox" role="switch" class="switch" id="profile-ranked" ${u.ranked ? 'checked' : ''}>`)}
     </div><p class="error" id="profile-error" hidden></p></section>
+    <section>${kvHead('<span data-i18n="ref.button"></span>')}<div class="kv" id="ref-account">${refAccountHtml()}</div></section>
     ${others.length ? `<section>${kvHead('<span data-i18n="profile.shared"></span>')}<div class="kv">
       ${others.map(o => `<div><a class="viewitem" href="/@${esc(o.handle)}">${avatar(o, 'small')}
         <span><b>${esc(userName(o))}</b><small class="muted">@${esc(o.handle)} · <span data-i18n="profile.readOnly"></span></small></span><span class="chev" aria-hidden="true">›</span></a></div>`).join('')}
@@ -17628,6 +17698,8 @@ function openAccount() {
   </div>`;
   localizePage($('#dlgbody'));
   loadTokens();
+  loadReferral();
+  $('#ref-account').onclick = refClick;
   $('#dlg').className = 'dlg narrow';
   if (!$('#dlg').open) $('#dlg').showModal();  // "Voltar" da exclusão da conta volta para cá com o diálogo aberto
   $('#logout').onclick = async () => {
