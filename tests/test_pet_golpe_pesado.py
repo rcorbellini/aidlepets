@@ -176,30 +176,57 @@ def test_the_signet_amplifies_the_boss_hit_and_misses_also_erase_the_mark():
     assert (2, 0) in counts and (1, 3) in counts
 
 
-def test_heavy_counter_is_only_on_boss_sheets_and_scales_with_rank():
+def test_heavy_counter_has_the_same_rank_in_every_field():
     for rank, multiplier in enumerate((0, .7, 1.2, 1.6, 1.9, 2.2)):
         st = state("golpe_pesado", rank)
         fighters = sheets(st)
-        assert "boss_counter" not in fighters["arena"] and "boss_counter" not in fighters["defesa"]
-        lair = petreunion.brawler(ROW, st, [], T0, "pico", False, "covil")
-        for fighter in (fighters["chefão"], lair):
-            assert fighter.get("boss_counter", 0) == pytest.approx(multiplier)
+        fighters["covil"] = petreunion.brawler(ROW, st, [], T0, "pico", False, "covil")
+        for fighter in fighters.values():
+            assert fighter.get("heavy_counter", 0) == pytest.approx(multiplier)
 
 
-def test_heavy_counter_limits_the_total_and_returns_only_what_the_same_boss_sent():
-    wind = petfighter.Windup({"hp_max": 100, "boss_counter": 2.2, "wind_return": .2}, 100)
-    wind.hold(0, 80)
-    wind.hold(1, 100)
-    wind.hold(1, 100)
-    wind.hold(1, 100)
-    assert wind.counterblow(1.5, 0) == pytest.approx(80 * 2.2 * .5 * 1.1)
-    assert wind.counterblow(4, 1) == pytest.approx(220 * 2.2 * 1.2)
-    assert wind.counterblow(4, 2) == 0
-    wind.attack(4, 2)  # mesmo uma tentativa contra outro alvo gasta a espera
-    assert wind.counterblow(7, 0) == wind.counterblow(7, 1) == 0
+def test_heavy_counter_stores_the_entire_interval_per_attacker_with_no_timer_or_total_cap():
+    wind = petfighter.Windup({"hp_max": 100, "heavy_counter": 2.2, "wind_return": .2}, 100)
+    wind.hold(0, 50)
+    assert wind.counterblow(1.5, 0) == pytest.approx(50 * .55 * 1.1)
+    assert wind.counterblow(3, 0) == wind.counterblow(10, 0) == pytest.approx(50 * .55 * 1.2)
+    wind.hold(0, 50)
+    assert wind.counterblow(11, 0) == pytest.approx(100 * 2.2 * 1.2)
+    for _ in range(4):
+        wind.hold(1, 200)  # uma vida por pancada
+    assert wind.counterblow(15, 1) == pytest.approx(400 * 2.2 * 1.2)
+    assert wind.counterblow(15, 0) == pytest.approx(100 * 2.2 * 1.2)
+    assert wind.counterblow(15, 2) == 0
+    wind.attack(15, 2)  # mesmo uma tentativa contra outro alvo gasta a espera
+    assert wind.counterblow(19, 0) == wind.counterblow(19, 1) == 0
     wind.hold(0, 90)
-    wind.reset(8)  # caiu ou saiu da sala
-    assert wind.counterblow(11, 0) == 0
+    wind.reset(20)  # caiu ou saiu da sala
+    assert wind.counterblow(25, 0) == 0
+
+
+@pytest.mark.parametrize("enemy_power", [False, True])
+def test_arena_counter_stores_direct_hits_after_three_seconds_and_never_chains(monkeypatch, enemy_power):
+    monkeypatch.setattr(petarena, "aim", lambda *args: 1)
+    monkeypatch.setattr(petarena, "LUCK", (1., 1.))
+    # O tanque bate a cada 5 s. O rival põe na reserva cada golpe ou poder que mira nele.
+    a = actor(ROW, 50) | {"hp_max": 10000, "dmg": 30., "armor": 0., "guard": .75, "rate": .2,
+                          "double": 1., "crit": 0., "lifesteal": .2, "heavy_counter": 2.2}
+    b = actor(FOE, 55) | {"hp_max": 50000, "dmg": 400., "splash": 300., "armor": 0., "guard": 0.,
+                          "rate": 1., "every": 1 if enemy_power else 1000, "heavy_counter": 2.2, "thorns": .3}
+    plain, heavy = (duel(a | {"heavy_counter": k}, b, limit=11) for k in (0, 2.2))
+    before, after = (hits(r, 0, 1, (0, 1)) for r in (plain, heavy))
+    assert len(after) == len(before) == 6
+    assert after[1::2] == before[1::2]  # o Duplo
+    assert after[2] > before[2]
+    assert hits(plain, 1, 0, (0, 1, 2, 9)) == hits(heavy, 1, 0, (0, 1, 2, 9))
+    healing = hits(plain, -1, 0, (7,))
+    assert healing and healing == hits(heavy, -1, 0, (7,))
+    if not enemy_power:
+        times = [s[0] for s in heavy["shots"] if s[1] == 0 and s[4] in (0, 1)]
+        received = [s for s in heavy["shots"] if s[1] == 1 and s[4] == 0 and times[0] < s[0] < times[2]]
+        assert received[-1][0] > times[0] + 3
+        held = 400 * len(received)
+        assert after[2] - before[2] == pytest.approx(2.2 * held * (held / a["hp_max"]) ** 2, abs=.1)
 
 
 def _counter_round(**mods):
@@ -214,7 +241,7 @@ def _counter_round(**mods):
 
 
 def test_heavy_counter_only_adds_to_the_main_hit_without_extra_bleed_double_or_healing():
-    plain, heavy = _counter_round(boss_counter=0), _counter_round()
+    plain, heavy = _counter_round(heavy_counter=0), _counter_round()
     a, b = plain["pets"][0], heavy["pets"][0]
     assert b["held"][0] == a["held"][0] > 0
     assert b["healed"] == pytest.approx(a["healed"]) and a["healed"] > 0
@@ -252,5 +279,5 @@ def test_the_bichinho_token_invests_in_heavy_blow_and_equips_all_four_pieces(set
         learned = client.get("/api/pet").json()["pet"]["talents"]["learned"]
         heavy = next(t for t in learned if t["key"] == "golpe_pesado")
         assert heavy["rank"] == 1
-        assert "70% do que segurou do chefão" in heavy["effect"]["total"]
+        assert "70% do que segurou do alvo" in heavy["effect"]["total"]
     assert set(PIECES) <= {i["effect"] for i in petgear.worn(con, pid)}

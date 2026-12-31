@@ -975,7 +975,6 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
                       down=None if p.get("awake", True) else -1e9, out=not p.get("awake", True), cd=rng.uniform(0, .8),
                       keys=[[0.0, round(x, 1), round(y, 1), 1.0 if p.get("awake", True) else 0.0]]))
     from .petfighter import Windup
-    wind = [Windup(p, length) for p in P]
     support = petsupport.Support(P)
     medics = {i for i, p in enumerate(P) if p.get("aid_heal") or p.get("aid_cleanse")}
     casters = {i for i, p in enumerate(P) if p.get("aid_shield") or p.get("aid_call")}
@@ -986,6 +985,7 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
         if not p["out"]:
             p["hp"] = p["hp_max"]
     max_hp = [p["hp_max"] for p in P]
+    wind = [Windup(p, length) for p in P]
     # as habilidades da v2 (`petskills`, desligadas no jogo; o P1 dos talentos v2): a mesma ficha da arena, a mesma garra, e no
     # Automático (sem a rede: cada uma sai quando está pronta e a ocasião dela aparece, `skill_use`). Sem habilidade, nada daqui
     skilled = any(p.get("skill") for p in P)

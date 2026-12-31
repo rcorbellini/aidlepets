@@ -109,9 +109,9 @@ def inside_out(m: dict) -> dict:
 
 
 def _rules(m: dict) -> dict:
-    """As regras dos lendários de 29/12/2026 (`petpower.GEAR_RULES`) na ficha dos três campos. Só quem veste leva o campo, e o resto das
-    fichas não muda. `mend` é quanto de qualquer cura entra nele: nada com a Coleira da Fome, menos com o Dente do Devorador."""
-    out = {k: m[k] for k in petpower.GEAR_RULES + ("turned",) if m.get(k)}
+    """Os efeitos dos lendários e o revide do Golpe pesado nos três campos. A ficha só leva os efeitos ativos.
+    `mend` é quanto de qualquer cura entra nele: nada com a Coleira da Fome, menos com o Dente do Devorador."""
+    out = {k: m[k] for k in petpower.GEAR_RULES + ("turned", "heavy_counter") if m.get(k)}
     if m["pact"] or m["hollow"]:
         out["mend"] = 0.0 if m["pact"] else 1 - m["hollow"]
     return out
@@ -120,13 +120,13 @@ def _rules(m: dict) -> dict:
 class Windup:
     """O intervalo entre ataques e as marcas de um portador, só nesta luta. A ficha pode ser reutilizada na próxima."""
 
-    def __init__(self, fighter: dict, end: float):
+    def __init__(self, fighter: dict, end: float, *, hp_max: float | None = None):
         self.last = 0.0
         self.guard = fighter.get("wind_guard", 0.0)
         self.back = fighter.get("wind_return", 0.0)
         self.critical = fighter.get("wind_crit", 0.0)
-        self.counter = fighter.get("boss_counter", 0.0)
-        self.limit = fighter.get("hp_max", 0.0) * petpower.COUNTER_LIVES if self.counter else 0.0
+        self.counter = fighter.get("heavy_counter", 0.0)
+        self.hp_max = fighter.get("hp_max", fighter.get("hp", 0.0)) if hp_max is None else hp_max
         self.held: dict[int, float] = {}
         self.end = end
         arm = fighter.get("arm")
@@ -143,15 +143,16 @@ class Windup:
         return 1 + self.back * self.charge(t) if self.back else 1.0
 
     def hold(self, source: int, blow: float) -> None:
-        """O mesmo dano da participação. Os irmãos dividem o teto, mas cada um só recebe de volta o que mandou."""
-        if self.counter:
-            room = self.limit - sum(self.held.values())
-            if room > 0:
-                self.held[source] = self.held.get(source, 0.0) + min(blow, room)
+        """A força das pancadas na mira, antes da defesa. Cada agressor só recebe o que mandou desde o último ataque."""
+        if self.counter and self.hp_max and blow > 0:
+            self.held[source] = self.held.get(source, 0.0) + min(blow, self.hp_max)
 
     def counterblow(self, t: float, target: int) -> float:
-        """Antes de gastar a espera. O Amuleto do Retorno também reforça o revide."""
-        return self.held.get(target, 0.0) * self.counter * self.charge(t) * self.returned(t) if self.held else 0.0
+        """A fração devolvida cresce até uma vida. Depois disso, cada pancada ainda aumenta o revide."""
+        held = self.held.get(target, 0.0)
+        if not held:
+            return 0.0
+        return held * min(1.0, held / self.hp_max) ** 2 * self.counter * self.returned(t)
 
     def priority(self, targets) -> int | None:
         """Entre os alvos possíveis, prefere o mais marcado. No empate, continua no primeiro que marcou."""
@@ -336,7 +337,6 @@ def as_brawler(f: dict) -> dict:
             "armor": f["armor"], "dex": k["stats"]["destreza"], "crit": f["crit"], "critdmg": m["critdmg"], "pierce": m["pierce"], "every": f["every"],
             "guard": f["guard"], "thorns": m["thorns"], "regen": m["regen"], "lifesteal": m["lifesteal"], "spell_heal": m.get("spell_heal", 0.0),
             "taunt": m["taunt"], "echo": m["echo"], "bleed": m["bleed"], "double": m["double"], "disrupt": m["disrupt"],
-            **({"boss_counter": m["boss_counter"]} if m["boss_counter"] else {}),
             "pref": max(.35, min(.95, .8 - .4 * traits.get("valente", 0.0) + .15 * traits.get("sensivel", 0.0) + lean["pref"])),
             "brave": traits.get("valente", 0.0), "escape_k": lean["escape"], "wounded": lean["wounded"],
             "gain": f["gain"], **{key: m[key] for key in petsupport.MODS}, **_rules(m), **_skill(f)})

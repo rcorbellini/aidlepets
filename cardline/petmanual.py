@@ -494,10 +494,13 @@ def _arvore_nova() -> str:
   pouco menos de vida. O **Corpo a corpo**, do tanque, é o contrário: ele alcança menos, anda mais rápido e, na Arena, só para colado no
   rival, onde a lentidão em volta do tanque pega.
 - **Golpe pesado** é um talento de tanque. {petpower.TALENTS['golpe_pesado']['text']}
-  O revide vale só contra chefões. Conta o que veio na mira antes da defesa e da guarda, até uma vida sua por pancada
-  e {_n(petpower.COUNTER_LIVES)} vidas ao todo. O próximo ataque gasta tudo. Só o golpe comum que acerta o próprio agressor
-  devolve a parte dele. Após {_n(petpower.WIND_TIME)} s sem atacar, o grau V devolve {_pct(pettalents.spec_at("golpe_pesado", 5)["boss_counter"])}
-  do que segurou, antes das defesas do chefão. O Sinete e o Amuleto do Retorno reforçam o revide. O crítico, a sangria,
+  Na Arena, na defesa e nos chefões, conta a força das pancadas que miraram em você antes da defesa e da guarda.
+  Cada uma conta até uma vida sua. A soma de cada inimigo continua crescendo enquanto você não atacar, sem prazo.
+  O próximo ataque gasta tudo. Só um golpe comum que acerta devolve a parte do alvo. Você perde a reserva se errar,
+  soltar poder, cair ou sair da luta. Usar a arma não interrompe a espera.
+  No grau V, se um inimigo mandou o equivalente à metade da sua vida, você devolve {_pct(pettalents.spec_at("golpe_pesado", 5)["heavy_counter"] / 4)}
+  do que ele mandou. Com uma vida ou mais, devolve {_pct(pettalents.spec_at("golpe_pesado", 5)["heavy_counter"])} do total.
+  O Sinete e o Amuleto do Retorno reforçam o revide. A defesa e a guarda do alvo ainda contam. O crítico, a sangria,
   o golpe duplo e o roubo de vida usam só a pancada original. Na Reunião, o revide segue a mesma redução dos outros bônus.
   Combine com **Provocação** para puxar a mira e **Bastião** para aproveitar a defesa no golpe. A força do poder continua igual.
 - **A trava de outro galho:** o grau III de um talento de outro galho pede {petskills.LOCK_NEED} pontos no galho dele.
@@ -657,7 +660,8 @@ guardar um equipamento para cada rival. O que aparece como "na Arena" só vale l
 
 ### Os lendários do Golpe pesado
 Quanto mais tempo o bichinho passa sem atacar, mais o elmo protege, mais o amuleto devolve e mais forte fica o crítico
-do golpe. O bônus cresce até o máximo em **{_n(petpower.WIND_TIME)} segundos**. Na metade desse tempo, ele já tem metade do bônus.
+do golpe. As três peças chegam ao bônus máximo em **{_n(petpower.WIND_TIME)} segundos**. Depois disso,
+o talento **Golpe pesado** continua acumulando as pancadas até o próximo ataque.
 Cada tentativa de golpe ou poder recomeça a contagem, mesmo se errar. Usar a arma, curar ou devolver dano mantém a espera.
 A habilidade do talento só interrompe a espera se soltar um golpe ou poder. As botas aceleram o passo desde o começo.
 Cada peça funciona sozinha. Você pode encontrá-la quando cai um lendário do tipo dela, ao subir um épico no cubo

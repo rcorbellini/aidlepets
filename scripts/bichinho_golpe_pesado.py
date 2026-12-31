@@ -2,7 +2,8 @@
 
     uv run python scripts/bichinho_golpe_pesado.py --lutas 1 --procs 4
     uv run python scripts/bichinho_golpe_pesado.py --vestidos --arma perfeita --campos
-    uv run python scripts/bichinho_golpe_pesado.py --chefes --lutas 3 --procs 4
+    uv run python scripts/bichinho_golpe_pesado.py --chefes --lutas 4 --procs 4
+    uv run python scripts/bichinho_golpe_pesado.py --kit-chefes --lutas 2 --campos
 
 A régua dos únicos dá as forças, a árvore e os conjuntos. O tanque de referência gasta os últimos nove pontos em
 magias. O segundo fecha o Golpe pesado no lugar delas. O terceiro também veste os quatro únicos e o Sinete.
@@ -19,6 +20,7 @@ chefões de evento, com os seis elementos do tanque.
 Sinete. O pesado troca a Capa do Kraken pelo Lenço da Espreita e fecha o Golpe pesado. Em cada elemento mede as
 três fases sem afixos. No evento, a parte da barra por rodada e o tempo no chão. No Covil, o grau estimado que
 ainda cai dentro de uma hora, somando o tempo de cada terço da barra pela média de dano da fase dele.
+Com --kit-chefes, leva esses mesmos equipamentos aos duelos e, com --campos, também à defesa.
 """
 
 from __future__ import annotations
@@ -44,6 +46,8 @@ SOLO = ("tanque", "pesado", "arcano", "golpe")
 
 
 def variants(args):
+    if args.kit_chefes:
+        return ("referência", "lenço")
     return VARIANTS + ("com coração",) if args.vestidos else VARIANTS
 
 
@@ -65,7 +69,7 @@ def make(build, element, seed, variant, args):
             order.insert(order.index("corpo_a_corpo") + 1, "golpe_pesado")
         spec.update(petskills.tree_kit(build, LEVEL, element, order=order))
     row, state, items = arena.make(seed, **spec)
-    if variant in ("completo", "com coração"):
+    if variant in ("completo", "com coração") or args.kit_chefes:
         items.append(arms.item("sinete", args.arma))
     return row, state, items
 
@@ -119,7 +123,6 @@ def solo(job):
     place, element, build, args = job
     kit, variant = ("tanque", "lenço") if build == "pesado" else (build, "referência")
     row, state, items = make(kit, element, 11, variant, args)
-    items.append(arms.item("sinete", args.arma))
     state["place"] = place
     bros, _ = bosses.brothers(place, "evento")
     duration = petdefense.LEVEL_TIME
@@ -194,11 +197,13 @@ def main() -> None:
     parser.add_argument("--arma", choices=arms.POINTS, default="meio")
     parser.add_argument("--campos", action="store_true", help="inclui a defesa e os chefões")
     parser.add_argument("--chefes", action="store_true", help="compara os quatro kits no evento e no Covil, sem duelos")
+    parser.add_argument("--kit-chefes", action="store_true", help="leva os kits de --chefes aos duelos, com o mesmo Sinete dos dois lados")
     args = parser.parse_args()
     if min(args.procs, args.lutas) < 1:
         parser.error("Escolha pelo menos uma luta e um processo.")
+    if args.chefes or args.kit_chefes:
+        args.vestidos = args.kit_chefes = True
     if args.chefes:
-        args.vestidos = True
         with ProcessPoolExecutor(args.procs, initializer=setup) as pool:
             compare_bosses(pool, args)
         return

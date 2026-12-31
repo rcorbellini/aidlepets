@@ -393,6 +393,7 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
         wind[i].reset(t)
         for w in wind:  # a nova vida não herda as marcas da anterior
             w.clear(t, i)
+            w.held.pop(i, None)
 
     def closing() -> float:
         """O quanto a areia já fechou: 0 até o tempo, 1 no fim."""
@@ -548,24 +549,31 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
         """O quanto do golpe passa pela defesa de `f` (`through`): rachada, vale menos, e o poder sente menos."""
         return through(f["armor"] * (on(f, "crack") or 1.0), power, size)
 
-    def hurt(i: int, j: int, dmg: float, kind: int, element=None) -> float:
+    def hurt(i: int, j: int, dmg: float, kind: int, element=None, *, counter: float = 0.0) -> float:
         """O dano em `j`: a marca aumenta, e a guarda segura o golpe comum (presa, não segura; o poder e o combo passam)."""
         g = fighters[j]
-        dmg *= (1 + on(g, "vuln")) * wind[j].incoming(t)
+        incoming = (1 + on(g, "vuln")) * wind[j].incoming(t)
+        dmg *= incoming
+        counter *= incoming
         if g["st"].get("ward") and kind in (2, 5):  # o Catavento: o vento desvia uma parte do poder
             dmg *= 1 - on(g, "ward")
         if kind == 2 and 0 <= i != j:  # as Patas do Grifo, os Óculos de Obsidiana: o poder pega diferente pelo elemento de quem soltou
             dmg *= petpower.warded(g, element or fighters[i]["element"])
         if g.get("goo") and kind in (0, 1, 6):  # as gosminhas do Frasco levam o golpe no lugar dele, até estourarem
-            left = petarms.goo_takes(g["goo"], t, dmg)
+            left = petarms.goo_takes(g["goo"], t, dmg + counter)
             if left <= 0:
                 shots.append([round(t, 1), i, j, 0, 12])
                 return 0.0
-            dmg = left
+            if counter:
+                counter *= left / (dmg + counter)
+            dmg = left - counter
         if kind in (0, 1, 6) and g["stance"] == "defende" and not on(g, "root") and not on(g, "stun"):
             dmg *= GUARD
+            counter *= GUARD
             kind = 8 if kind != 6 else kind
         guard = g["guard"] * (POWER_GUARD if kind in (2, 5) else 1.0) + (g["tguard"][1] if g.get("tguard") and t < g["tguard"][0] else 0.0)
+        if counter:  # o revide encontra a guarda normal, mesmo no crítico
+            counter *= max(0.0, 1 - guard + .5 * g.get("spell_guard", 0.0))
         if kind == 1 and 0 <= i != j and fighters[i].get("pierce"):  # o crítico que atravessa: a guarda também segura menos
             guard *= 1 - min(1.0, fighters[i]["pierce"])
         if kind in (0, 1, 8) and 0 <= i != j:  # as Luvas de Gosma: a guarda de quem é do elemento dele não segura o golpe
@@ -580,7 +588,8 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
             guard -= .5 * g.get("spell_guard", 0.0)
         if g.get("passive") and kind != 2 and g.get("tguard") and t < g["tguard"][0]:  # o treino mede o que a habilidade segurou
             held_log.append([round(t, 1), j, round(dmg * g["tguard"][1], 1), 0])
-        dmg = max(1.0, dmg * (1 - guard))
+        dmg = max(1.0, dmg * (1 - guard)) + counter
+        direct = 1 - counter / dmg if counter else 1.0
         if g.get("shell") and t < g["shell"][0] and g["shell"][2] < g["shell"][1]:  # a Carapaça segura até o teto dela
             held = min(dmg, g["shell"][1] - g["shell"][2])
             g["shell"][2] += held
@@ -604,7 +613,7 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
         if 0 <= i != j:
             fighters[i]["dealt_sum"] = fighters[i].get("dealt_sum", 0.0) + dmg
         if kind in (0, 1, 2, 6, 8) and g["hp"] > 0:
-            pettalents.ready_riposte(talent_memory[j], g, dmg, g["hp_max"])
+            pettalents.ready_riposte(talent_memory[j], g, dmg * direct, g["hp_max"])
         g["pain"] += dmg / g["hp_max"]
         if 0 <= i != j and side[i] != side[j]:  # apanhou de alguém: quem estava recuando decide de novo já no próximo passo
             g["hit_at"], g["hit_by"] = t, i
@@ -613,7 +622,7 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
         if 0 <= i != j and kind != 9:
             f = fighters[i]
             if g["thorns"] and f["hp"] > 0 and kind in (0, 1, 6, 8):  # os Espinhos: devolve uma parte do golpe comum a quem bateu (o poder vem de longe)
-                back = dmg * g["thorns"] * (1 - min(1.0, f.get("pierce", 0.0)) if kind == 1 else 1.0)  # o crítico que atravessa (o lendário, a Ponta da Lança) passa pelos espinhos
+                back = dmg * direct * g["thorns"] * (1 - min(1.0, f.get("pierce", 0.0)) if kind == 1 else 1.0)  # o crítico que atravessa (o lendário, a Ponta da Lança) passa pelos espinhos
                 back *= 1 - petpower.bare(f, g["element"])  # e o golpe das Luvas de Gosma, pelos espinhos do parente
                 back *= wind[j].returned(t) * wind[i].incoming(t)
                 if support.active:
@@ -630,7 +639,7 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
             if g["chill"] and kind in (0, 1, 8):  # a Pele gelada: quem bate de perto no golpe comum fica lento
                 mark(f, "slow", CHILL_TIME, g["chill"])
             if f["lifesteal"] and f["hp"] > 0:  # o roubo de vida (as relíquias): cura com o dano
-                heal(i, dmg * f["lifesteal"])
+                heal(i, dmg * direct * f["lifesteal"])
         if g["pain"] >= PAIN_CHARGE and not (support.active and support.holding(j, t)):  # apanhar enche a garra: quem está perdendo solta o poder antes
             g["pain"] -= PAIN_CHARGE
             gain = gain_for(j, 1.0) if support.active else 1
@@ -745,6 +754,8 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
             dmg = size * edge(f, g) * mitigate(g, True, size) * resist(f, g)
             if j == target:
                 before = g["hp"]
+                if primary and wind[j].counter:
+                    wind[j].hold(i, size * edge(f, g) * resist(f, g) * focus * (1 - restore))
                 dealt = hurt(i, j, dmg * focus * (1 - restore), 2)
                 spill = max(0.0, dealt - before) * f.get("overflow_spell", 0.0)
                 if restore:
@@ -853,6 +864,7 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
         f, g = fighters[i], fighters[j]
         if support.active and (f.get("aid_heal") or f.get("aid_cleanse")) and support_basic(i):
             return
+        counter = wind[i].counterblow(t, j)
         seal, extra_crit = wind[i].attack(t, j)
         # de longe erra mais, e preso ou tonto não se esquiva (`aim`, a mesma regra contra o chefão)
         sure = f.get("sk_sure")
@@ -874,7 +886,8 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
             crit = False
         # o que atravessa a defesa: o crítico (o lendário, a Ponta da Lança) e o golpe das Luvas de Gosma no parente; vale o maior
         pierce = max(petpower.bare(f, g["element"]), min(1.0, f.get("pierce", 0.0)) if crit else 0.0)
-        base = edge(f, g) * (through(g["armor"] * (on(g, "crack") or 1.0) * (1 - pierce), False, f["dmg"]) if pierce else mitigate(g, False, f["dmg"]))
+        armor_k = through(g["armor"] * (on(g, "crack") or 1.0) * (1 - pierce), False, f["dmg"]) if pierce else mitigate(g, False, f["dmg"])
+        base = edge(f, g) * armor_k
         dmg = f["dmg"] * (1 + md(f, "dmg")) * base * rng.uniform(*LUCK) * (CRIT_K + f["critdmg"] + extra_crit if crit else 1)
         dmg *= petpower.fierce(f, f["hp"], f["hp_max"])  # a Coleira da Fome: quanto menos vida, mais forte
         if sure:  # o Tiro certeiro
@@ -886,7 +899,11 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
         if support.active:
             dmg = support.hit(i, j, t, dmg, mates(i))
         standing = g["hp"] > 0
-        hurt(i, j, dmg * seal + talent_memory[i].pop("riposte", 0.0) * base, 1 if crit else 0)
+        if wind[j].counter and armor_k:  # só o ataque direto. O revide de um nunca carrega o do outro.
+            wind[j].hold(i, dmg * seal / armor_k)
+        if counter:
+            counter *= edge(f, g) * mitigate(g, False, counter) * seal
+        hurt(i, j, dmg * seal + talent_memory[i].pop("riposte", 0.0) * base, 1 if crit else 0, counter=counter)
         if standing and g["hp"] <= 0 and V2.get("execucao_abate") and "execucao" in f["talents"]:  # a variante de teste do A3: o abate
             f["charge"] = min(full(f), f["charge"] + V2["execucao_abate"] * every(f))  # devolve a garra de um tanto do poder e a
             keep_charge(i)  # recarga da habilidade (a Execução, a pedra do golpe)

@@ -232,22 +232,29 @@ Para comparar o que cada build tira da barra, use a segunda tabela.
 | Tanque | Tentativas de golpe/s | Maior pancada | Vence o golpe | Vence o tanque | Vence o arcano | Dano na primeira fase |
 |---|---:|---:|---:|---:|---:|---:|
 | Referência | 0,78 | 3.202 | 100% | 52,8% | 23,6% | 1,00× |
-| Só o talento | 0,42 | 7.789 | 100% | 47,2% | 18,1% | 33,18× |
-| Talento, quatro peças e Sinete | 0,35 | 10.272 | 98,6% | 0% | 0% | 27,89× |
-| Mistura com o Coração | 0,36 | 10.384 | 100% | 40,3% | 2,8% | 33,77× |
+| Só o talento | 0,42 | 11.654 | 100% | 47,2% | 31,9% | 19,70× |
+| Talento, quatro peças e Sinete | 0,36 | 28.770 | 98,6% | 0% | 15,3% | 14,36× |
+| Mistura com o Coração | 0,36 | 25.316 | 100% | 40,3% | 20,8% | 20,15× |
 
 A regeneração do Coração pesa mais no fim dos duelos demorados. O Amuleto favorece a devolução. A espera custa caro
 contra levas. Na régua solo, o muro médio do Forte cai de 1.506 para 32 com as quatro peças, e o do Bosque de 1.538 para 612.
 O número é uma estimativa por busca binária com uma semente por elemento. A referência da régua geral continua a mesma.
 
-**O revide contra chefões** (30/12/2026). O Golpe pesado aproveita a participação que a luta já mede em `held`.
-Conta só quando o chefão mirou nele. Cada pancada soma no máximo uma vida do tanque antes da defesa e da guarda.
-A reserva tem teto de três vidas no total. A próxima tentativa de ataque gasta tudo. Cair, sair e voltar também zeram.
-O golpe comum que acerta o agressor devolve só a parte dele, de 0 a 220% no grau V conforme a espera de até 3 s.
+**O revide do Golpe pesado** (30/12/2026). A Arena, a defesa e os chefões usam a mesma reserva por agressor
+(`petfighter.Windup`). Ela cresce durante **todo o intervalo entre ataques**. Os 3 s dos equipamentos só limitam o
+bônus das peças. Cada pancada que mira o tanque entra antes da defesa e da guarda, até uma vida dele por pancada.
+Na Arena entram golpes e poderes diretos, nos mapas entram mordidas e nos chefões entra o dano que já conta para a
+participação de quem segurou a mira (`held`). No Forte, quem leva a pancada é o núcleo. Esperar sem apanhar não cria dano.
+
+O próximo ataque gasta a reserva toda. Só o golpe comum que acerta o agressor devolve a parte dele. Cair ou sair
+também zera. Se esse inimigo mandou `d` desde o último ataque, o revide vale `d × bônus do grau × min(1, d / vida máxima)²`.
+Com meia vida acumulada, devolve 55% no grau V. Com uma vida, 220%. A partir daí a porcentagem fica igual e cada
+nova pancada aumenta a base. Assim, uma sequência longa contra o mesmo alvo rende mais do que golpes rápidos ou dispersos.
+
 O Amuleto do Retorno e o Sinete reforçam o revide. Ele passa pela defesa, pela guarda, pelo elemento e pelos bloqueios
-do chefão. Na Reunião, a razão entre o impacto com revide e o de antes passa pela curva da luta. Como os espinhos, o
-revide dá crédito de dano sem puxar a próxima mira. Fica fora do crítico, do golpe duplo, da sangria e do roubo de vida.
-A Arena e as levas não recebem esse efeito.
+do alvo. Na Reunião, a razão entre o impacto com revide e o de antes passa pela curva da luta. Como os espinhos, o
+revide dá crédito de dano sem puxar a próxima mira. Fica fora do crítico, do golpe duplo, da sangria, do roubo de vida e
+da próxima reserva de quem o recebeu.
 
 A régua `scripts/bichinho_golpe_pesado.py --chefes --lutas 4` usa o nível 400, os seis elementos, quatro sorteios por
 fase e nenhum afixo. Todos têm o Sinete +15 de qualidade 50 com tempo neutro e os seis únicos da build. O pesado fecha
@@ -256,16 +263,29 @@ bichinho tira sozinho por rodada de 100 s, contando o tempo caído. A referênci
 
 | Chefão | Referência | Pesado | Arcano | Golpe |
 |---|---:|---:|---:|---:|
-| Dragão de Brasa | 1,76% | 9,31% | 4,76% | 7,87% |
-| Ave-trovão Gigante | 1,78% | 8,22% | 4,96% | 7,76% |
-| Grifo da tempestade | 2,02% | 8,45% | 5,64% | 9,08% |
-| Kraken | 1,17% | 1,22% | 3,68% | 3,65% |
-| Média dos doze | 1,44% | 3,98% | 4,51% | 7,10% |
+| Gosmatriz | 1,11% | 1,01% | 4,36% | 5,30% |
+| Dragão de Brasa | 1,76% | 9,52% | 4,76% | 7,87% |
+| Kraken | 1,17% | 1,12% | 3,68% | 3,65% |
+| Ent Ancião | 1,57% | 1,59% | 4,97% | 8,64% |
+| Ave-trovão Gigante | 1,78% | 8,32% | 4,96% | 7,76% |
+| Sombra Faminta | 0,96% | 1,71% | 4,53% | 4,02% |
+| Sapo-rei | 1,24% | 1,25% | 4,10% | 7,45% |
+| Mamute de gelo | 1,39% | 1,63% | 4,17% | 7,68% |
+| Escorpião-rei | 1,42% | 1,84% | 4,60% | 8,08% |
+| Grifo da tempestade | 2,02% | 8,24% | 5,64% | 9,08% |
+| Devorador do abismo | 1,53% | 6,22% | 4,18% | 8,26% |
+| Golem Colossal | 1,34% | 1,41% | 4,12% | 7,38% |
+| Média dos doze | 1,44% | 3,65% | 4,51% | 7,10% |
 
 O pesado liderou em dois chefões, o arcano em dois e o golpe em oito. Contra o Dragão e a Ave, o pesado ficou os
 100 s de pé. O golpe passou 64,3 s e 54,3 s no chão. No Covil, estimando uma hora pelas três fases, o pesado chegou
-ao grau 178 nesses dois chefes e empatou com o golpe no Grifo. Na média dos doze ficou em 172,4 contra 174,9
-do arcano e 177,1 do golpe. Os graus são estimativas por busca binária. Sorteios e afixos mudam o resultado.
+ao grau 179 no Dragão, na Ave e no Grifo. Na média dos doze ficou em 172,6 contra 174,9 do arcano e 177,1 do golpe.
+Os graus são estimativas por busca binária. Sorteios e afixos mudam o resultado.
+
+Com os mesmos kits (`--kit-chefes --lutas 2 --campos`), o pesado venceu 72 de 72 duelos contra o golpe, 30 contra
+o tanque e 17 contra o arcano. Na primeira tentativa, a fração devolvida crescia em linha reta e o pesado ganhava
+45 de 72 contra o arcano. A curva quadrática preserva a resposta do arcano. Com esses kits, o muro solo médio no
+Bosque foi de 1.885,7 para 1.620,3 e o do Forte, de 1.764,5 para 62.
 
 **Regra que tira dano fora do golpe, ou que muda a vida de quem veste, passa por quatro contas dos chefões** (29/12/2026, os furos que a
 revisão achou): a conta côncava da Reunião sai da ficha (`petreunion.tame`), a ameaça é o que cada um tira (`threat`), o chefão bate pela
