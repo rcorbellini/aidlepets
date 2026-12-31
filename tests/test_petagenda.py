@@ -191,3 +191,58 @@ def test_the_reunion_leaves_now_only_when_the_three_fell(world):
     with con:
         con.execute("UPDATE pet_bosses SET hp = 0, done = ? WHERE slot = ?", (now, rv["slots"][2]))
     assert not [x for x in petagenda.now_items(con, now + 1) if x["kind"] == "reuniao"]
+
+
+def test_the_pet_token_can_book_two_bosses_cancel_one_and_return_after_the_fall(world, monkeypatch):
+    client, con = world
+    now = quiet_time()
+    monkeypatch.setattr("cardline.server.time.time", lambda: now)
+    user = auth.upsert_user(con, "eu@teste.dev", "Eu Souza")
+    pet.hatch(con, user.id, None, "Musgo", now=now)
+    token, _ = auth.new_token(con, user.id, "bot", "bichinho", 30)
+    headers = {"Authorization": f"Bearer {token}"}
+    url = "/api/pet/eventos"
+    events = client.get(url, headers=headers).json()["next"]
+    first, second = [x for x in events if x["kind"] == "evento"][:2]
+
+    def save(key, on=True):
+        return client.post(url + "/escalar", headers=headers, json={"event": key, "on": on})
+
+    assert save("evento:rancho:inventado").status_code == 400
+    for x in (first, second):
+        assert save(x["lineup"]["id"]).status_code == 200
+    assert save(second["lineup"]["id"], False).status_code == 200
+    assert sum(bool(x.get("lineup", {}).get("on")) for x in client.get(url, headers=headers).json()["next"]) == 1
+    petagenda.drive(con, now)
+    assert pet.active(con, user.id)["place"] == "rancho"
+    now += HOUR
+    petagenda.drive(con, now)
+    assert pet.active(con, user.id)["place"] == first["place"]
+    assert client.get(url, headers=headers).json()["now"][0]["lineup"]["placed"]
+    boss = petdefense.boss_at(now)
+    with con:
+        con.execute("INSERT OR REPLACE INTO pet_bosses(slot, place, hp, hp_max, starts_at, ends_at, done) VALUES (?, ?, 0, 100, ?, ?, ?)",
+                    (boss["slot"], first["place"], first["starts_at"], first["ends_at"], now + 10))
+    petagenda.drive(con, now + 30)
+    assert pet.active(con, user.id)["place"] == "rancho"
+    now += 60
+    assert save(first["lineup"]["id"]).status_code == 400
+
+
+def test_a_manual_move_cancels_the_event_return(world):
+    _, con = world
+    now = quiet_time() + HOUR
+    user = auth.upsert_user(con, "eu@teste.dev", "Eu Souza")
+    pet.hatch(con, user.id, None, "Musgo", now=now)
+    x = petagenda.view(con, now, user)["now"][0]
+    petagenda.lineup(con, user.id, x["lineup"]["id"], True, now)
+    row = pet.active(con, user.id)
+    assert row["place"] == x["place"]
+    dest = "campo" if row["place"] != "campo" else "praia"
+    with con:
+        state = pet._open(row, now + 10)
+        pet._travel(con, row, state, dest, now + 10)
+        pet._save(con, row, state, now + 10)
+    petagenda.drive(con, now + 30)
+    petagenda.drive(con, now + 4 * HOUR)
+    assert pet.active(con, user.id)["place"] == dest

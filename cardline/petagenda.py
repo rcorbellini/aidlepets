@@ -5,7 +5,7 @@ O dono: "Dentro de lugar poderia ter uma aba de eventos pra informar os evento a
 agendamento do admin mostrar aqui também e informar que é uma sessão experimental para validação." E a sugestão #51 da
 caixa: os avisos do chat ficavam desatualizados (o chefão anunciado já tinha caído, ou nem existia).
 
-Nada aqui é regra nova: a agenda só lê os lugares em que o jogo já procura cada luta.
+A escalação de uma luta usa a mesma agenda que a página e confere a ocorrência de novo antes de viajar.
 
 - o chefão de evento: `petdefense.boss_at`, que é uma função do tempo (o de amanhã já está sorteado hoje);
 - os chamados no covil e a Rainha das Doze: as linhas de `pet_bosses` com dono que estão no campo;
@@ -203,14 +203,140 @@ def next_items(now: float, horizon: float = HORIZON, con: sqlite3.Connection | N
     return sorted(out, key=lambda x: x["starts_at"])
 
 
+# As lutas de um lugar usam a mesma ida e volta. Cada evento semanal conserva a preparação própria.
+SINGLE = {"evento", "trombeta", "rainha", "covil"}
+
+
+def _id(item: dict) -> str:
+    return f"{item['kind']}:{item['place']}:{item['starts_at']}"
+
+
+def lineup(con: sqlite3.Connection, user_id: int, event: str, on: bool, now: float) -> str:
+    """Só a agenda escolhe o destino e os horários. A conta pode reservar mais de uma ocorrência."""
+    from . import petrupture
+
+    with petrupture._write(con):
+        row, st = pet._mine(con, user_id, now)
+        plans = st.setdefault("event_lineup", {})
+        if not on:
+            if event not in plans:
+                raise ValueError("Atualize a agenda para ver as escalações de agora.")
+            plans.pop(event)
+            if (st.get("event_return") or {}).get("id") == event:
+                _back(con, row, st, now)
+            text = f"{row['name']} saiu da escalação."
+        else:
+            items = now_items(con, now) + next_items(now, con=con)
+            x = next((x for x in items if x["kind"] in SINGLE and _id(x) == event), None)
+            if x is None:
+                raise ValueError("Esse evento não está mais disponível. Atualize a agenda e escolha outro.")
+            if event in plans:
+                raise ValueError("Ele já está escalado para esse evento.")
+            plans[event] = {"kind": x["kind"], "place": x["place"], "start": _epoch(x["starts_at"]),
+                            "end": _epoch(x["ends_at"]), "at": now}
+            text = f"{row['name']} está escalado para {pet._to(x['place'])}."
+        guide(con, row, st, now)
+        pet._save(con, row, st, now)
+    return text
+
+
+def _back(con, row, st, now):
+    trip = st.pop("event_return")
+    dest = trip["from"]
+    if dest not in pet.PLACES or pet.locked_for(st, dest):
+        dest = "rancho"
+    if st["place"] != dest and not st.get("trip") and not petnoite.holding(st, now):
+        pet._travel(con, row, st, dest, now)
+        pet._event(con, row, "fight", f"{row['name']} voltou para {pet._to(dest)} depois da escalação.", now)
+
+
+def _ended(con, trip, now):
+    if "rupture" in trip:
+        return now >= trip["end"] or not con.execute(
+            "SELECT 1 FROM pet_ruptures WHERE id = ? AND finished_at IS NULL", (trip["rupture"],)).fetchone()
+    slots = trip["slots"]
+    if len(slots) > 1 and (queen := petreunion.queen_end(con, slots)) is not None:
+        return now >= queen
+    return now >= trip["end"] or all(con.execute("SELECT 1 FROM pet_bosses WHERE slot = ? AND done <= ?", (slot, now)).fetchone()
+                                     for slot in slots)
+
+
+def guide(con: sqlite3.Connection, row: sqlite3.Row, st: dict, now: float) -> bool:
+    """Leva uma vez. Uma viagem manual apaga a volta e a escala já atendida não puxa o ativo de novo."""
+    if st.get("dead"):
+        return False
+    changed = False
+    trip = st.get("event_return")
+    plans = st.get("event_lineup", {})
+    if trip and _ended(con, trip, now):
+        plans.pop(trip.get("id"), None)
+        _back(con, row, st, now)
+        changed = True
+    for key, mark in list(plans.items()):
+        if now < mark["start"]:
+            continue
+        if now >= mark["end"]:
+            plans.pop(key)
+            changed = True
+            continue
+        if mark.get("placed"):
+            continue
+        place = mark["place"]
+        boss = petdefense.present(con, place, now)
+        if not boss or int(boss["start"]) != int(mark["start"]) or _life(con, boss["slot"], now)["down"]:
+            # Uma sessão cancelada ou um chefão que caiu antes da chegada não leva ninguém.
+            if now >= mark["start"] + 1:
+                plans.pop(key)
+                changed = True
+            continue
+        if st.get("trip") or petnoite.holding(st, now) or st.get("event_return") or pethora.pending(st, now):
+            continue
+        if pet.locked_for(st, place) and not petdefense.event_open(con, place, now):
+            continue
+        went = pet.go_alone(con, row, st, place, now)
+        if went["blocked"]:
+            continue
+        mark["placed"] = now
+        st["event_return"] = {"id": key, "from": went["origin"], "end": boss["end"], "slots": [boss["slot"]]}
+        pet._event(con, row, "fight", f"{row['name']} entrou na luta {petdefense.IN[place]} pela sua escalação.", now)
+        changed = True
+    if not plans:
+        st.pop("event_lineup", None)
+    return changed
+
+
+def drive(con: sqlite3.Connection, now: float) -> None:
+    """Na agenda do servidor, só disputa a escrita para quem tem uma ida ou volta na hora."""
+    from . import petrupture
+
+    rows = con.execute(f"SELECT id, state FROM pets WHERE {pet.LIVE} AND (json_type(state, '$.event_lineup') IS NOT NULL"
+                       " OR json_type(state, '$.event_return') IS NOT NULL)").fetchall()
+    for saved in rows:
+        st = json.loads(saved["state"])
+        if not ((st.get("event_return") and _ended(con, st["event_return"], now)) or any(
+                now >= (m["end"] if m.get("placed") else m["start"]) for m in st.get("event_lineup", {}).values())):
+            continue
+        with petrupture._write(con):
+            row = con.execute(f"SELECT * FROM pets WHERE id = ? AND {pet.LIVE}", (saved["id"],)).fetchone()
+            if row and guide(con, row, st := pet._open(row, now), now):
+                pet._save(con, row, st, now)
+
+
 def view(con: sqlite3.Connection, now: float, viewer: auth.User | None = None) -> dict:
     """A agenda inteira: `now` (acontecendo), `next` (os próximos sete dias) e o texto das sessões experimentais."""
     from . import petrupture
     rupture = petrupture.view(con, viewer.id if viewer else None, now)
     rupture["upcoming"] = petrupture.upcoming(con, now)
     mine = pet.active(con, viewer.id) if viewer is not None and viewer.id else None  # a rota da Hora mora no estado do ativo
-    hora = pethora.view(con, viewer.id if viewer else None, json.loads(mine["state"]) if mine else None, now)
-    return {"rupture": rupture, "hora": hora, "natal": petnatal.view(con, viewer.id if viewer else None, now), "now": now_items(con, now, viewer), "next": next_items(now, con=con), "until": petdefense._iso(now + HORIZON),
+    state = json.loads(mine["state"]) if mine else {}
+    hora = pethora.view(con, viewer.id if viewer else None, state or None, now)
+    live, upcoming = now_items(con, now, viewer), next_items(now, con=con)
+    for x in live + upcoming:
+        if x["kind"] in SINGLE:
+            key = _id(x)
+            plan = state.get("event_lineup", {}).get(key)
+            x["lineup"] = {"id": key, "on": bool(plan), "placed": bool(plan and plan.get("placed"))}
+    return {"rupture": rupture, "hora": hora, "natal": petnatal.view(con, viewer.id if viewer else None, now), "now": live, "next": upcoming, "until": petdefense._iso(now + HORIZON),
             "experimental_text": EXPERIMENTAL, "kinds": KINDS}
 
 

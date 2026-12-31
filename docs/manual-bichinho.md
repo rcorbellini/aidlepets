@@ -795,13 +795,16 @@ e o poder, quando sai, toma o lugar do golpe. O que muda é o chefão: o jeito, 
 ### O chefão de evento
 A cada 6 horas um chefão aparece num lugar do mapa e fica até 3 horas ou até cair.
 Todo domingo à noite, na Hora dos Chefes, vêm todos de uma vez, cada um no lugar dele (a seção dela conta como funciona).
-**Na cena**, no alto à direita, uma linha mostra um evento só, o que está rodando ou o próximo, e quanto falta: o toque abre o
-evento ali mesmo, com o **Ir até lá** e a preparação, e **Ver todos os eventos** leva a **Lugares → Eventos**. O que já caiu
+**Na cena**, no alto à direita, veja o próximo evento semanal e o próximo dos demais. Em cada grupo, a luta em andamento
+tem preferência. Toque para preparar ou use **Ver todos os eventos** para abrir **Lugares → Eventos**. O que já caiu
 sai da cena e da aba **Agora**. No pé da cena, junto das habilidades, o botão do berrante reúne as suas trombetas e os seus berrantes,
 cada um com a ação dele ali mesmo: na luta da Reunião, o **Berrante de comando** escolhe o alvo do grupo sem passar pela Defesa.
 **Lugares → Eventos** é a central: os **últimos 7 dias** (o placar, a sua parte, o seu prêmio e o baú que ficou esperando), o
 que está rodando **agora** e os **próximos 7 dias**. Tocar num evento abre a gestão dele: a escalação e o alvo da Reunião, a
-rota da Hora dos Chefes, as frentes da Ruptura, quem luta na Noite e o **Ir até lá** (um para cada lugar, quando são vários).
+rota da Hora dos Chefes, as frentes da Ruptura, quem luta na Noite e a preparação dos Trios.
+No chefão diário, na Trombeta, na Rainha e no chamado do covil, **Escalar** reserva o ativo só para aquela luta.
+Ele acorda e vai quando começar ou assim que voltar da expedição. Quando o chefão cair ou sair, ele volta para onde estava.
+Você pode reservar vários horários. Se mudar de lugar à mão durante a luta, o jogo respeita a escolha.
 No mapa, o cartão de um lugar mostra o que roda ou se prepara ali. Os chamados no covil aparecem enquanto estão no campo.
 O que tem o selo **Experimental** é uma sessão da equipe para validar o jogo: a
 potência dela pode deixar o chefão mais forte ou mais fraco, e o prêmio sai igual.
@@ -860,6 +863,7 @@ Desde a prévia, a agenda em **Eventos** aceita a **escalação**: a ordem das f
 Ruptura começa, ele vai sozinho para a primeira frente da ordem que ainda não foi purificada, acordando se estiver
 dormindo. Você pode mudá-lo de lugar quando quiser. Quando a frente onde ele está é purificada, ele volta a seguir a ordem
 e vai para a primeira que ainda está aberta. Se todas as frentes da ordem já tiverem sido purificadas, ele fica onde está.
+Quando a Ruptura acaba, o ativo que seguiu a escalação volta à origem.
 Mudar a ordem durante a Ruptura não tira o bichinho de uma frente ainda aberta: a ordem nova vale a partir da próxima purificação.
 
 Abra o relatório em **Eventos** para ver o pódio, tocar nos participantes e consultar destaques, ordem, pulsos e o seu

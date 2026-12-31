@@ -108,6 +108,8 @@ bichinho. As atualizações do jogo estão em `GET /api/pet/changelog`.
 (o chefão de evento, o da Trombeta do Desafiante, a Reunião dos Filhos, a Noite da Arena, a Hora dos Chefes e os chefões chamados no
 covil, com o grau, a vida em %, até que horas ficam e quem chamou, em `by`; a luta em que todos os chefões já caíram sai de `now` na hora e passa a
 vir em `GET /api/pet/eventos/passados`); em `next`, o que vem nos próximos sete dias, com o lugar e a hora.
+Onde houver `lineup.id`, escale o ativo para a ida e a volta com `POST /api/pet/eventos/escalar` (`event` e `on`).
+Os semanais têm as preparações próprias abaixo.
 Na Hora dos Chefes (`kind` = `hora`, todo domingo das 21h à meia-noite), há um chefão de evento em cada lugar ao mesmo tempo: o item
 traz os doze em `bosses[]`, cada um com `place`. O bloco `hora` traz a de agora ou a próxima, a rota do ativo (`route`, montada com
 a ação `rota_hora`) e, na de agora, as quedas e a parte da conta (`mine`).
@@ -137,7 +139,7 @@ O lendário do sorteio é a arma do chefão da última frente que cair. Na Pedre
 (`sinete`) se alternam pela semana de início. Vale a arma anunciada em `fronts[].arm.key`, inclusive nas edições anteriores.
 Da prévia ao fim, `POST /api/pet/ruptura/escalar` com `order` (as frentes, da primeira à última) escala o ativo: na hora do
 começo ele vai sozinho para a primeira da ordem que ainda não foi purificada, e quando a frente onde ele está é purificada,
-vai para a próxima aberta da ordem. Mudar de lugar à mão vale até a próxima purificação. `lineup` traz a sua ordem, `next`,
+vai para a próxima aberta da ordem e volta à origem no fim do evento. Mudar de lugar à mão vale até a próxima purificação. `lineup` traz a sua ordem, `next`,
 a última ida (`last`) e o que impede a ida (`why`); `order: []` tira a escalação.
 
 No Torneio dos Trios (`kind` = `trios`, toda quinta, cinco rodadas das 13h às 21h), o time de três da sua conta enfrenta o de outra, um
@@ -358,6 +360,11 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
                                   "`arm`, em cada chefão, é a arma dele: `chance` (na primeira vitória da semana contra ele, em qualquer grau) e `open` "
                                   "(se a chance desta semana ainda está de pé). No Golem da Pedreira, `bosses[].arm.key` alterna entre `pisao` "
                                   "(Marreta) e `sinete` (Sinete do Colosso) a cada segunda-feira."),
+    ("POST", "/api/pet/eventos/escalar"): ("Chefões", "Escalar o ativo em uma luta da agenda",
+                                          "Em `event`, mande o `lineup.id` de uma ocorrência de `evento`, `trombeta`, `rainha` ou `covil` "
+                                          "em `GET /api/pet/eventos`. `on: true` reserva a ida automática e a volta no fim. `on: false` cancela. "
+                                          "Se já começou, ele vai assim que puder. Uma viagem manual depois da ida cancela a volta. "
+                                          "Devolve `message` e a `agenda` atualizada. `lineup.on` indica a reserva e `placed` indica a ida."),
     ("GET", "/api/pet/eventos/passados"): ("Chefões", "O resultado dos eventos que acabaram",
                                            "Os últimos sete dias (desde `since`), do mais novo para o mais velho, em `items`: o chefão de evento, a "
                                            "Trombeta, a Hora dos Chefes, a Reunião dos Filhos, a Rainha, os chamados no covil em que você entrou, a "
@@ -397,7 +404,7 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
                                          "Envia `order`, as frentes da edição anunciada ou em andamento, da primeira à última. "
                                          "No começo, o ativo vai sozinho para a primeira que ainda não foi purificada (acordando, "
                                          "se dormia). Quando a frente onde ele está é purificada, ele vai para a próxima aberta da "
-                                         "ordem, mesmo que tenha sido levado à mão para ela. Se a ordem acabar, ele fica onde está. "
+                                         "ordem, mesmo que tenha sido levado à mão para ela. Se a ordem acabar, ele fica onde está até o fim do evento, quando volta à origem. "
                                          "`order` vazia tira a escalação. Devolve `message` e `rupture`, com `lineup` em "
                                          "`announced` ou `active` (`order`, `next`, `last`, `why`, `placed_at`)."),
     ("POST", "/api/pet/ruptura/segurar"): ("Chefões", "Votar para segurar uma frente da Grande Ruptura",

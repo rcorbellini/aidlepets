@@ -2385,6 +2385,8 @@ def _sweep(con: sqlite3.Connection, now: float | None = None) -> int:
         petrupture_live.advance(con, now)
     petrupture.drive(con, now)  # a escalação da Ruptura
     petreunion.drive(con, now)  # e a da Reunião dos Filhos
+    from . import petagenda
+    petagenda.drive(con, now)
     from . import petqueen
     petqueen.keep(con, now)  # o que cada um fez na Rainha, para o desfecho
     petsessions.refresh(con)  # as sessões do painel ficam na memória do processo: a varredura relê o banco
@@ -3951,7 +3953,7 @@ def _scene_effects(state: dict, element: str, items, place: str, now: float) -> 
 def view(con: sqlite3.Connection, owner_id: int, viewer: auth.User, now: float | None = None) -> dict:
     """A tela do bichinho de `owner_id`, para quem olha. O dono vê tudo e a leitura dele absorve as pipelines novas (e
     enterra quem morreu); outra pessoa vê o bichinho, as forças e a rede, sem o diário, e a leitura dela não grava nada."""
-    from . import petnatal, petrupture, petrupture_live
+    from . import petagenda, petnatal, petrupture, petrupture_live
     now, mine = _ts(now), viewer.id == owner_id
     natal = {"natal": petnatal.view(con, viewer.id, now)}  # a Semana do Natal: a neve e os presentes na página, e o presente da conta
     if mine:  # a indicação: os presentes esperando (o link inteiro fica em GET /api/pet/indicacao)
@@ -4015,6 +4017,7 @@ def view(con: sqlite3.Connection, owner_id: int, viewer: auth.User, now: float |
             moved |= petcall.home(con, row, state, now)  # o bichinho volta quando acaba o chamado
             moved |= visit_home(con, row, state, now)  # e o da visita à fronteira
             moved |= market_home(con, row, state, now)  # e o esquecido na feira
+            moved |= petagenda.guide(con, row, state, now)
             moved |= pethora.guide(con, row, state, now)  # a rota da Hora dos Chefes: o próximo chefão de pé, ou a volta
             moved |= autonomy(con, row, state, now)  # o que a personalidade fez sozinha desde a última vez
             defense, fought = petdefense.advance(con, row, state, now)  # a defesa do lugar anda até agora
@@ -5181,6 +5184,7 @@ def _travel(con: sqlite3.Connection, row: sqlite3.Row, state: dict, dest: str, n
         if "goal" in called:
             state["called_off"] = called["slot"]
         petcall.note_departure(con, row, called, f"{row['name']} saiu do chamado e foi para {_to(dest)}.", now)
+    state.pop("event_return", None)  # sair por conta própria cancela a volta da escalação
     state.pop("visit", None)  # e quem visitava a fronteira no chefão de evento também
     state["place"], state["stay"] = dest, {"at": now, "finds": 0}
     petdefense.arrive(con, row["user_id"], dest, now, row, state)

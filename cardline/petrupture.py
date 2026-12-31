@@ -666,6 +666,7 @@ def _lineup_go(con: sqlite3.Connection, event: sqlite3.Row, state: dict, uid: in
         mark.update(placed=mark.get("placed") or now, why=None)
         _lineup_save(con, event["id"], uid, mark)
         return 0
+    previous = st.get("event_return", {})
     went = pet.go_alone(con, row, st, target, now)  # a ida sozinha de sempre, a mesma da Noite da Arena (acorda e viaja)
     if went["blocked"] == "dead":
         mark.update(placed=now, why=f"{row['name']} não pode mais lutar.")
@@ -676,6 +677,8 @@ def _lineup_go(con: sqlite3.Connection, event: sqlite3.Row, state: dict, uid: in
         _lineup_save(con, event["id"], uid, mark)
         return 0
     woke = went["woke"]
+    origin = previous["from"] if previous.get("rupture") == event["id"] else went["origin"]
+    st["event_return"] = {"from": origin, "end": event["ends_at"], "rupture": event["id"]}
     pet._save(con, row, st, now)
     first = mark["order"].index(target) == 0
     why = "o primeiro da sua escalação" if first else "o próximo da sua escalação que ainda não foi purificado"
@@ -719,6 +722,8 @@ def lineup(con: sqlite3.Connection, user_id: int, order: list[str], now: float) 
             if old is None:
                 raise ValueError(f"Você não tem escalação nesta {LABEL}.")
             _lineup_save(con, event["id"], user_id, None)
+            con.execute("UPDATE pets SET state = json_remove(state, '$.event_return') WHERE id = ?"
+                        " AND json_extract(state, '$.event_return.rupture') = ?", (row["id"], event["id"]))
             return f"Sua escalação saiu da {LABEL}. {row['name']} fica onde você deixar."
         mark = {"order": order, "at": now, "placed": (old or {}).get("placed"), "why": None}
         if old and old.get("last"):

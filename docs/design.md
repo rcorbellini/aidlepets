@@ -760,9 +760,8 @@ O dono: a aba é "a gestão completa do evento", com os últimos sete dias, os v
 - **No que passou** (`petPastBodyHtml`): a sua colocação e a parte, **Seu prêmio** (a fileira do baú, com **Abrir o baú** se
   ele ainda está no chão), o **Placar** (você destacado; a conta privada vem sem nome) e, onde já havia uma tela própria
   (Noite, Ruptura, Rainha, Trios), o botão que a abre. Os selos **você lutou** e **baú esperando** ficam na linha fechada.
-- **No que roda e no que vem** (`petEventBodyHtml`): a vida dos chefões, a escala que o evento já tem (Reunião, Hora, Ruptura,
-  Noite) e o ir até lá. Com vários lugares (Hora, Ruptura), um **Ir** por lugar (`.petevplaces`). Um só botão principal: a
-  preparação; sem preparação, o **Ir até lá**.
+- **No que roda e no que vem** (`petEventBodyHtml`): a vida dos chefões, a escalação por ocorrência ou a preparação própria do semanal. Com vários lugares (Hora, Ruptura), um **Ir** por lugar (`.petevplaces`). Um só botão principal: a
+  preparação ou a escalação.
 - **No mapa**, o cartão do lugar mostra as mesmas linhas em **Eventos aqui** (o que roda ou começa em até um dia), sem repetir
   o que o cartão já traz (a Reunião, a Noite, o encontro). Uma linha só já vem aberta. **Não há aviso de evento no alto do
   mapa**: a agenda é a central, e o mapa mostra o do lugar.
@@ -772,11 +771,11 @@ O dono: a aba é "a gestão completa do evento", com os últimos sete dias, os v
 
 ### O evento e os berrantes por cima da cena (29/12/2026, pedido do dono)
 
-- **No alto, à direita, uma linha fina com um evento só** (`.petev`): o que está rodando ou, sem nenhum, o próximo. O desenho
+- **No alto à direita, duas linhas finas** (`.petev`). Uma para os eventos avulsos e diários e outra para os semanais. Cada uma prioriza a luta em andamento e depois a próxima. O desenho
   do mapa e quanto falta, curto: **3h**, ou **40min** quando falta menos de uma hora. O contorno âmbar marca o que está rodando.
   Fica na coluna da direita, com os outros botões da cena (os saldos, o baú, as metas, os postos e o foco): `petEvRailPlace`
   mede onde essa coluna acaba e põe a linha logo embaixo (`--petevtop`). O toque abre o pop-up do evento (`#pet-pop`), com o
-  **Ir até lá**, a preparação e **Ver todos os eventos**, que leva à central (o dono, 29/12/2026: "era esperado abrir em
+  **Escalar**, a preparação e **Ver todos os eventos**, que leva à central (o dono, 29/12/2026: "era esperado abrir em
   pop-up no celular"). O que já caiu sai da linha e da aba Agora na hora. As versões anteriores (quadrados e depois uma linha
   por evento) ocupavam espaço demais (o dono, 29/12/2026).
 - **O atalho do Chat** fica no canto de baixo, à direita, também com os outros botões (antes ficava à esquerda).
@@ -784,7 +783,7 @@ O dono: a aba é "a gestão completa do evento", com os últimos sete dias, os v
   com o rascunho dividido com a caixa do Rancho e o atalho para ela.
   Abaixo dela, o compartilhar (`.petrefbtn`) abre a indicação no centro da tela (o dono, 30/12/2026): os presentes esperando com
   o botão de abrir, o link com Copiar e o recado para a IA, e os cinco passos com o que cada lado ganha, com as coisas pintadas
-  (`petItems`). O número sobre o ícone é o dos presentes esperando. O mesmo link fica no Perfil, na seção Indicar amigos.
+  (`petItems`). O número sobre o ícone é o dos presentes esperando. O mesmo link fica no Perfil, na seção Indicar amigos. No computador, os dois atalhos acompanham o Chat ao lado da cena.
 - **No cartão do lugar no mapa**, a linha do que vem diz o dia (**Amanhã, 16:00–19:00**): ali não há o título do dia da aba, e o
   de amanhã no mesmo horário parecia o de agora.
 - **Embaixo, o botão dos berrantes** (`.pethornfab`) é um encaixe da fila das habilidades: mesma medida (38 px), mesmo vão e

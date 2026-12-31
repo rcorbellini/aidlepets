@@ -8852,8 +8852,9 @@ const petChatActive = () => currentView() === 'resumo' && homeTab === 'bichinho'
 const petChatSelected = () => !!$('#pet-chat-body')?.open;
 function petChatLine(tall = false) {  // na cena em pé, a sugestão do rancho vem junto (o dono, 30/12/2026: "em baixo próximo das mensagens de chat")
   const gifts = S.pet?.referral?.waiting || 0;  // a indicação (o dono, 30/12/2026: "um elemento na interface da cena de compartilhar"), com os presentes esperando
-  const share = tall ? `<button type="button" class="petideabtn petrefbtn" data-pet-pop="indicacao" aria-haspopup="dialog" aria-label="${ui('ref.button')}" title="${ui('ref.button')}">${petIcon('indicar')}${gifts ? `<span class="badge num">${nint(gifts)}</span>` : ''}</button>` : '';
-  const idea = tall ? `<button type="button" class="petideabtn" data-pet-pop="ideia" aria-haspopup="dialog" aria-label="${ui('idea.submit')}" title="${ui('idea.submit')}">${petIcon('ideia')}</button>${share}` : '';
+  const shortcuts = tall || !!S.pet?.pet;
+  const share = shortcuts ? `<button type="button" class="petideabtn petrefbtn" data-pet-pop="indicacao" aria-haspopup="dialog" aria-label="${ui('ref.button')}" title="${ui('ref.button')}">${petIcon('indicar')}${gifts ? `<span class="badge num">${nint(gifts)}</span>` : ''}</button>` : '';
+  const idea = shortcuts ? `<button type="button" class="petideabtn" data-pet-pop="ideia" aria-haspopup="dialog" aria-label="${ui('idea.submit')}" title="${ui('idea.submit')}">${petIcon('ideia')}</button>${share}` : '';
   return `<div class="petchatline${tall ? ' pettallsay' : ''}">
     <button type="button" data-chat-toggle aria-haspopup="dialog" aria-controls="pet-chat-body" aria-expanded="false"><span class="petchatlabel"><b>Chat</b><span class="badge num" data-chat-unread hidden></span></span></button>${idea}</div>`;
 }
@@ -11687,17 +11688,16 @@ function petMapEventsHtml(p, key, x) {  // no cartão do lugar: o que está roda
   if (!found.length) return '';
   return `<div class="petmapevents"><h4 class="petevh">${ui('agenda.here')}</h4><ul class="petagenda">${found.map(([e, live]) => petAgendaRow(p, e, live, found.length === 1 ? 'alone' : true)).join('')}</ul></div>`;
 }
-// -- o evento e os berrantes por cima da cena (29/12/2026, o pedido do dono): à direita, com os outros botões da cena, uma linha
-//    fina com um evento só (o que está rodando ou, sem nenhum, o próximo) e quanto falta; o toque abre o pop-up dele, com o
-//    Ir até lá, a preparação e o caminho para a central (Lugares → Eventos). Embaixo, junto das
-//    habilidades, o botão das trombetas e dos berrantes abre um pop-up (`#pet-pop`): no celular, uma folha que sobe de baixo;
-//    no computador, um cartão ao lado do botão. Nada de regra nova: os controles são os que já existem
-function petEventNext() {  // o da cena: o que está rodando (o que acaba antes; o chamado dos outros por último) ou o próximo
+// A cena reserva uma linha para cada frequência. Uma chamada avulsa não esconde o próximo semanal.
+function petEventNext() {
   const { now, next } = petEventGroups();
-  const soon = now.filter(x => x.kind !== 'natal').sort((a, b) => Number(a.kind === 'covil') - Number(b.kind === 'covil') || Date.parse(a.ends_at) - Date.parse(b.ends_at));
-  if (soon.length) return { ...soon[0], on: true };
-  const later = next.find(x => x.kind !== 'natal');
-  return later ? { ...later, on: false } : null;
+  const weekly = x => !x.by && ['reuniao', 'hora', 'arena', 'trios', 'ruptura'].includes(x.kind);
+  const live = now.sort((a, b) => Number(a.kind === 'covil') - Number(b.kind === 'covil') || Date.parse(a.ends_at) - Date.parse(b.ends_at));
+  return [false, true].map(week => {
+    const match = x => x.kind !== 'natal' && weekly(x) === week;
+    const current = live.find(match), later = next.find(match);
+    return current ? { ...current, on: true } : later ? { ...later, on: false } : null;
+  }).filter(Boolean);
 }
 function petEvShort(iso) {  // só as horas; com menos de uma, só os minutos
   const min = Math.max(1, Math.ceil((Date.parse(iso) - Date.now()) / 60e3));
@@ -11718,11 +11718,12 @@ function petEventFig(p, x) {  // o desenho dele no mapa, em miniatura
 }
 function petEventRailHtml(d) {
   if (!d?.mine || !d.pet || RO()) return '';
-  const x = petEventNext();
-  if (!x) return '';
-  const time = petEvShort(x.on ? x.ends_at : x.starts_at);  // quanto falta: para acabar, no que roda (âmbar); para começar, no que vem
-  const say = [petEventName(x), x.on ? ui('pop.running') : `${petAgendaDay(x.starts_at)}, ${petHour(x.starts_at)}`, time].join(', ');
-  return `<div class="petevrail" role="group" aria-label="${gameText('Eventos')}"><button type="button" class="petev${x.on ? ' on' : ''}" data-pet-pop="ev:${esc(petEventId(x))}" aria-haspopup="dialog" aria-label="${esc(say)}"><span class="petevfig" aria-hidden="true">${petEventFig(d.pet, x)}</span><span class="num">${esc(time)}</span></button></div>`;
+  const buttons = petEventNext().map(x => {
+    const time = petEvShort(x.on ? x.ends_at : x.starts_at);
+    const say = [petEventName(x), x.on ? ui('pop.running') : `${petAgendaDay(x.starts_at)}, ${petHour(x.starts_at)}`, time].join(', ');
+    return `<button type="button" class="petev${x.on ? ' on' : ''}" data-pet-pop="ev:${esc(petEventId(x))}" aria-haspopup="dialog" aria-label="${esc(say)}" title="${esc(say)}"><span class="petevfig" aria-hidden="true">${petEventFig(d.pet, x)}</span><span class="num">${esc(time)}</span></button>`;
+  }).join('');
+  return buttons ? `<div class="petevrail" role="group" aria-label="${gameText('Eventos')}">${buttons}</div>` : '';
 }
 function petEventsShow(tab, id) {  // abre Lugares → Eventos na linha pedida
   Object.assign(PET, { evTab: tab, evOpen: id || null });
@@ -11797,6 +11798,17 @@ function petNightPickHtml(p) {  // a escala da Noite no pop-up: quem vai e um bo
     : `<button type="button" class="btn small" data-pet-act="escalar" data-arg="${c.pet}" data-write${c.can ? '' : ' disabled'}>${ui('pop.pick')}</button>`}</li>`).join('');
   return `<ul class="petpoplist">${rows}</ul>`;
 }
+async function petEventLineup(btn) {
+  btn.disabled = true;
+  try {
+    const result = await api('/api/pet/eventos/escalar', json({ event: btn.dataset.eventLineup, on: btn.dataset.on === 'true' }));
+    PET.agendaRequest = null;
+    S.agenda = result.agenda;
+    petSay({ text: result.message });
+    loadPet(true);
+  } catch (e) { btn.disabled = false; petSay({ text: e.message, pose: 'sad' }); }
+  renderPet();
+}
 function petEventBodyHtml(p, x, map = false) {
   const bosses = x.bosses || [], A = S.agenda;
   const life = x.on && x.kind !== 'hora' ? bosses.map(b => `<div class="petpopboss"><span>${esc(gameText(b.label))}</span><b class="num">${b.down ? ui('map.down') : `${nint(b.hp_pct)}%`}</b>${b.down ? '' : `<span class="petstatbar" aria-hidden="true"><i style="width:${b.hp_pct}%"></i></span>`}</div>`).join('') : '';
@@ -11823,7 +11835,14 @@ function petEventBodyHtml(p, x, map = false) {
     }
   } else if (x.kind === 'arena') { prep = petNightPickHtml(p); go = toMap; }
   else if (x.kind === 'trios') { prep = `<div class="actions"><button type="button" class="btn" data-pet-trios>${ui('pop.prepare')}</button></div>`; go = toMap; }
-  else if (x.kind !== 'natal') {
+  else if (x.lineup) {
+    const L = x.lineup, pl = p.places.find(q => q.key === x.place);
+    const locked = pl?.locked && ['rainha', 'covil'].includes(x.kind) && !L.on;
+    const note = locked ? ui('map.unlock', { n: nint(pl.min) }) : ui(L.on ? 'pop.enrolled' : 'pop.return', { name: p.name });
+    prep = `<p class="kvnote">${esc(note)}</p><div class="actions">
+      ${map ? '' : `<button type="button" class="btn ghost" data-pet-event-map="${esc(x.place)}">${ui('pop.map')}</button>`}
+      <button type="button" class="btn${L.on ? ' ghost' : ''}" data-event-lineup="${esc(L.id)}" data-on="${!L.on}" data-write${locked ? ' disabled' : ''}>${L.on ? ui('reunion.leave') : esc(ui('reunion.join', { name: p.name }))}</button></div>`;
+  } else if (x.kind !== 'natal') {
     prep = x.on ? '' : `<p class="kvnote">${esc(ui('pop.noPrep', { name: p.name }))}</p>`;
     go = petEventGoHtml(p, x, true, map);
   }
@@ -16852,6 +16871,8 @@ $('#home-bichinho').addEventListener('click', async ev => {
     $('#ideas')?.scrollIntoView({ block: 'start', behavior: calmMotion() ? 'auto' : 'smooth' });
     return;
   }
+  const lineup = hit('[data-event-lineup]');
+  if (lineup) { await petEventLineup(lineup); return; }
   const evGo = hit('[data-pet-ev-go]');
   if (evGo) { petEventsShow(evGo.dataset.petEvTab, evGo.dataset.petEvGo); return; }
   if (hit('[data-pet-ev-see]')) { $('#pet-top').scrollIntoView({ block: 'start', behavior: calmMotion() ? 'auto' : 'smooth' }); return; }

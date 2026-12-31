@@ -300,6 +300,11 @@ class PetMilestone(BaseModel):
     level: int
 
 
+class PetEventLineup(BaseModel):
+    event: str = Field(max_length=128)
+    on: bool = True
+
+
 class PetReunionLineup(BaseModel):
     on: bool = True  # true escala o ativo na Reunião dos Filhos; false tira a escalação
 
@@ -1026,6 +1031,13 @@ def create_app(settings: Settings) -> FastAPI:
         found = pet_mod._living(c, me(), time.time())
         return pet_call(pet_lair_mod.view, c, me(), found[1]["place"] if found else "", time.time())
 
+    @app.post("/api/pet/eventos/escalar")
+    def pet_event_lineup(body: PetEventLineup):
+        """Reserva ou cancela a ida do ativo à luta escolhida na agenda."""
+        c, now = con(), time.time()
+        message = pet_call(pet_agenda_mod.lineup, c, me(), body.event, body.on, now)
+        return {"message": message, "agenda": pet_agenda_mod.view(c, now, viewer().user)}
+
     @app.get("/api/pet/eventos/passados")
     def pet_events_past():
         """O que acabou nos últimos sete dias, com o placar de cada luta, a parte e o prêmio da conta. Só leitura."""
@@ -1405,6 +1417,7 @@ def create_app(settings: Settings) -> FastAPI:
                 with c:
                     petrupture_live.advance(c, when)
                 petrupture.drive(c, when)  # a escalação: quem vai sozinho para a próxima frente
+                pet_agenda_mod.drive(c, when)
                 pet_reunion_mod.drive(c, when)  # e o escalado da Reunião dos Filhos, quando ela começa
                 if petrupture.settle_ready(c, when):
                     push_job.wake()
