@@ -256,6 +256,11 @@ do alvo. Na Reunião, a razão entre o impacto com revide e o de antes passa pel
 revide dá crédito de dano sem puxar a próxima mira. Fica fora do crítico, do golpe duplo, da sangria, do roubo de vida e
 da próxima reserva de quem o recebeu.
 
+A fotografia obrigatória `tests/numeros/golpe_pesado.json` cobre o kit de chefões e o completo no nível 400.
+Mede as quatro fichas, a espera de 1 e 5 segundos, 36 duelos de elementos iguais e o muro no Bosque e no Forte.
+Nos 12 chefões, usa o kit de chefões de Rocha com um sorteio fixo por fase para medir a barra, o tempo caído e o grau
+do Covil. Se qualquer resultado mudar, o teste falha. Atualizar a fotografia exige aprovação do dono.
+
 A régua `scripts/bichinho_golpe_pesado.py --chefes --lutas 4` usa o nível 400, os seis elementos, quatro sorteios por
 fase e nenhum afixo. Todos têm o Sinete +15 de qualidade 50 com tempo neutro e os seis únicos da build. O pesado fecha
 o talento e troca a Capa do Kraken pelo Lenço da Espreita. Cada coluna mostra a parte média da barra de evento que o

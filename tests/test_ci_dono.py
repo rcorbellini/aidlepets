@@ -26,7 +26,8 @@ def test_a_pr_out_of_the_owner_areas_passes_without_the_label():
 
 
 def test_a_pr_in_the_owner_areas_waits_for_the_label_from_an_owner():
-    owned = {"tests/numeros/premios.json": ["rcorbellini"]}
+    owned = dono.touched(RULES, ["tests/numeros/golpe_pesado.json"])
+    assert owned == {"tests/numeros/golpe_pesado.json": ["rcorbellini"]}
     assert dono.decide(owned, [], "opened", None)[0] is False
     ok, why, _ = dono.decide(owned, [dono.LABEL], "labeled", "alguem")
     assert not ok and "não é dono" in why
