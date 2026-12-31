@@ -780,19 +780,20 @@ O dono: a aba é "a gestão completa do evento", com os últimos sete dias, os v
   pop-up no celular"). O que já caiu sai da linha e da aba Agora na hora. As versões anteriores (quadrados e depois uma linha
   por evento) ocupavam espaço demais (o dono, 29/12/2026).
 - **O atalho do Chat** fica no canto de baixo, à direita, também com os outros botões (antes ficava à esquerda).
-  Na mesma pílula, a lâmpada (`.petideabtn`) abre o envio da caixa de sugestões do rancho no pop-up da cena (o dono, 30/12/2026),
+  Os três atalhos ficam separados em coluna, acima da barra de habilidades. A lâmpada (`.petideabtn`) abre o envio da caixa de sugestões do rancho no pop-up da cena (o dono, 30/12/2026),
   com o rascunho dividido com a caixa do Rancho e o atalho para ela.
-  Ao lado dela, o compartilhar (`.petrefbtn`) abre a indicação no mesmo pop-up (o dono, 30/12/2026): os presentes esperando com
+  Abaixo dela, o compartilhar (`.petrefbtn`) abre a indicação no centro da tela (o dono, 30/12/2026): os presentes esperando com
   o botão de abrir, o link com Copiar e o recado para a IA, e os cinco passos com o que cada lado ganha, com as coisas pintadas
   (`petItems`). O número sobre o ícone é o dos presentes esperando. O mesmo link fica no Perfil, na seção Indicar amigos.
 - **No cartão do lugar no mapa**, a linha do que vem diz o dia (**Amanhã, 16:00–19:00**): ali não há o título do dia da aba, e o
   de amanhã no mesmo horário parecia o de agora.
 - **Embaixo, o botão dos berrantes** (`.pethornfab`) é um encaixe da fila das habilidades: mesma medida (38 px), mesmo vão e
   mesma linha (`#pet-actbar`). Sem luta, ele fica sozinho no meio. Só aparece para quem guarda algum.
-- **O pop-up dos eventos e das trombetas** (`#pet-pop`, `.pethornpop`): no celular, uma folha presa embaixo; no computador (960
+- **O pop-up dos eventos e das sugestões** (`#pet-pop`, `.pethornpop`): no celular, uma folha presa embaixo; no computador (960
   px ou mais), um cartão ao lado do botão (à esquerda dele quando não cabe à direita), sem escurecer a cena.
   Com o teclado aberto (a sugestão do rancho), a folha sobe acima dele e cabe no que sobra da tela: `petPopKeyboard` lê o
   `visualViewport` e põe `--petkb` e `--petvh` no `<dialog>` (o teclado não encolhe a página no Android nem no iPhone).
+  As trombetas abrem acima do encaixe, em cartão claro e compacto como os talentos, com rolagem interna.
   Cada berrante tem a ação dele ali mesmo, porque o botão é o atalho para não procurar no menu (o dono, 30/12/2026): o de
   comando, na luta da Reunião, mostra os mesmos botões de mirar da Defesa (`petCommandHtml`); com a Reunião em outro lugar, o
   **Ir**. A resposta do que se fez aparece dentro dele. O `<dialog>` mora dentro do

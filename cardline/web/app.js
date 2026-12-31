@@ -11934,10 +11934,18 @@ function petPopDraw() {
 }
 function petPopPlace(anchor) {  // no computador, o pop-up fica ao lado do ícone tocado, sem escurecer a cena
   const dlg = $('#pet-pop'), wide = matchMedia('(min-width: 960px)').matches;
-  dlg.classList.toggle('anchored', wide);
+  const compact = PET.popup === 'horns', centered = PET.popup === 'indicacao';
+  dlg.classList.toggle('anchored', wide && !compact && !centered);
+  dlg.classList.toggle('compact', compact);
+  dlg.classList.toggle('centered', centered);
   dlg.style.left = dlg.style.top = '';
-  if (!wide || !anchor) return;
+  if (centered || (!wide && !compact) || !anchor) return;
   const at = anchor.getBoundingClientRect(), box = dlg.getBoundingClientRect();
+  if (compact) {
+    dlg.style.left = `${Math.max(8, Math.min(at.left + (at.width - box.width) / 2, innerWidth - box.width - 8))}px`;
+    dlg.style.top = `${Math.max(8, Math.min(at.top - box.height - 16, innerHeight - box.height - 8))}px`;
+    return;
+  }
   const side = at.right + 12 + box.width <= innerWidth - 8 ? at.right + 12 : at.left - 12 - box.width;  // sem lugar à direita (o evento fica na beira direita da cena), abre à esquerda dele
   dlg.style.left = `${Math.max(8, Math.min(side, innerWidth - box.width - 8))}px`;
   dlg.style.top = `${Math.max(8, Math.min(at.top, innerHeight - box.height - 8))}px`;
@@ -11949,6 +11957,7 @@ function petPopOpen(anchor) {  // no celular, uma folha que sobe de baixo; no co
   if (!dlg.open) dlg.showModal();
   petPopDraw();
   petPopPlace(anchor);
+  dlg.querySelector('.petpopscroll').scrollTop = 0;
   if (PET.popup === 'ideia') { loadIdeas(); $('#idea-pop-text')?.focus({ preventScroll: true }); }  // os limites do dia e o que já foi mandado
   else if (PET.popup === 'indicacao') loadReferral();  // o link e os presentes esperando
   else if (PET.popup !== 'horns') loadAgenda(true);  // a vida dos chefões de agora
