@@ -125,6 +125,9 @@ class Windup:
         self.guard = fighter.get("wind_guard", 0.0)
         self.back = fighter.get("wind_return", 0.0)
         self.critical = fighter.get("wind_crit", 0.0)
+        self.counter = fighter.get("boss_counter", 0.0)
+        self.limit = fighter.get("hp_max", 0.0) * petpower.COUNTER_LIVES if self.counter else 0.0
+        self.held: dict[int, float] = {}
         self.end = end
         arm = fighter.get("arm")
         self.value = arm["v"] if arm and arm["key"] == "sinete" else 0.0
@@ -138,6 +141,17 @@ class Windup:
 
     def returned(self, t: float) -> float:
         return 1 + self.back * self.charge(t) if self.back else 1.0
+
+    def hold(self, source: int, blow: float) -> None:
+        """O mesmo dano da participação. Os irmãos dividem o teto, mas cada um só recebe de volta o que mandou."""
+        if self.counter:
+            room = self.limit - sum(self.held.values())
+            if room > 0:
+                self.held[source] = self.held.get(source, 0.0) + min(blow, room)
+
+    def counterblow(self, t: float, target: int) -> float:
+        """Antes de gastar a espera. O Amuleto do Retorno também reforça o revide."""
+        return self.held.get(target, 0.0) * self.counter * self.charge(t) * self.returned(t) if self.held else 0.0
 
     def priority(self, targets) -> int | None:
         """Entre os alvos possíveis, prefere o mais marcado. No empate, continua no primeiro que marcou."""
@@ -165,6 +179,7 @@ class Windup:
 
     def reset(self, t: float) -> None:
         self.last = t
+        self.held.clear()
         for target in list(self.seals):
             self.clear(t, target)
 
@@ -172,6 +187,7 @@ class Windup:
         """O multiplicador do impacto principal e o adicional do crítico comum. A tentativa gasta a espera mesmo se errar."""
         extra = self.critical * self.charge(t) if self.critical else 0.0
         self.last = t
+        self.held.clear()
         count = self.clear(t, target) if self.seals else 0
         if count and log is not None:
             log["arma efeito:sinete"] += count
@@ -320,6 +336,7 @@ def as_brawler(f: dict) -> dict:
             "armor": f["armor"], "dex": k["stats"]["destreza"], "crit": f["crit"], "critdmg": m["critdmg"], "pierce": m["pierce"], "every": f["every"],
             "guard": f["guard"], "thorns": m["thorns"], "regen": m["regen"], "lifesteal": m["lifesteal"], "spell_heal": m.get("spell_heal", 0.0),
             "taunt": m["taunt"], "echo": m["echo"], "bleed": m["bleed"], "double": m["double"], "disrupt": m["disrupt"],
+            **({"boss_counter": m["boss_counter"]} if m["boss_counter"] else {}),
             "pref": max(.35, min(.95, .8 - .4 * traits.get("valente", 0.0) + .15 * traits.get("sensivel", 0.0) + lean["pref"])),
             "brave": traits.get("valente", 0.0), "escape_k": lean["escape"], "wounded": lean["wounded"],
             "gain": f["gain"], **{key: m[key] for key in petsupport.MODS}, **_rules(m), **_skill(f)})

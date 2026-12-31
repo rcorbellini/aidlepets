@@ -396,8 +396,13 @@ somam no atributo do ramo: o 1º (+3) abre o grau III, o 2º (+5) abre os graus 
 - **O perto e o longe:** o **Olho de águia** faz o golpe e o poder alcançarem bem mais longe. Em troca, ele anda mais devagar e tem um
   pouco menos de vida. O **Corpo a corpo**, do tanque, é o contrário: ele alcança menos, anda mais rápido e, na Arena, só para colado no
   rival, onde a lentidão em volta do tanque pega.
-- **Golpe pesado** é um talento de tanque. Bate mais devagar para reforçar o golpe comum. No grau V, o ritmo cai pela metade e o golpe dobra.
-  A força do poder continua igual. Combine com **Bastião** para aproveitar a defesa no golpe e **Corpo a corpo** para chegar perto.
+- **Golpe pesado** é um talento de tanque. No grau V, dobra o golpe comum e bate na metade do ritmo. Na mira de um chefão, guarda o dano para revidar nele. O revide cresce por 3 s e se perde se errar, soltar poder ou cair.
+  O revide vale só contra chefões. Conta o que veio na mira antes da defesa e da guarda, até uma vida sua por pancada
+  e 3 vidas ao todo. O próximo ataque gasta tudo. Só o golpe comum que acerta o próprio agressor
+  devolve a parte dele. Após 3 s sem atacar, o grau V devolve 220%
+  do que segurou, antes das defesas do chefão. O Sinete e o Amuleto do Retorno reforçam o revide. O crítico, a sangria,
+  o golpe duplo e o roubo de vida usam só a pancada original. Na Reunião, o revide segue a mesma redução dos outros bônus.
+  Combine com **Provocação** para puxar a mira e **Bastião** para aproveitar a defesa no golpe. A força do poder continua igual.
 - **A trava de outro galho:** o grau III de um talento de outro galho pede 20 pontos no galho dele.
 - **As pedras-chave:** um grau só, que custa 4 pontos e pede pontos no galho (golpe: Atirador (20) e Execução (40); arcano: Lançador (20) e Sobrecarga (40); tanque: Bastião (20) e Muralha (40); suporte: Triagem (20) e Cura que Transborda (40)).
 - **A habilidade da build:** com 10 pontos no galho dele, o bichinho leva uma habilidade (golpe: Fúria, Tiro certeiro, Cambalhota; arcano: Leque, Meteoro, Avatar do elemento; tanque: Investida de pedra, Brado, Carapaça; suporte: Casca Emprestada, Abraço, Compasso).

@@ -176,6 +176,66 @@ def test_the_signet_amplifies_the_boss_hit_and_misses_also_erase_the_mark():
     assert (2, 0) in counts and (1, 3) in counts
 
 
+def test_heavy_counter_is_only_on_boss_sheets_and_scales_with_rank():
+    for rank, multiplier in enumerate((0, .7, 1.2, 1.6, 1.9, 2.2)):
+        st = state("golpe_pesado", rank)
+        fighters = sheets(st)
+        assert "boss_counter" not in fighters["arena"] and "boss_counter" not in fighters["defesa"]
+        lair = petreunion.brawler(ROW, st, [], T0, "pico", False, "covil")
+        for fighter in (fighters["chefão"], lair):
+            assert fighter.get("boss_counter", 0) == pytest.approx(multiplier)
+
+
+def test_heavy_counter_limits_the_total_and_returns_only_what_the_same_boss_sent():
+    wind = petfighter.Windup({"hp_max": 100, "boss_counter": 2.2, "wind_return": .2}, 100)
+    wind.hold(0, 80)
+    wind.hold(1, 100)
+    wind.hold(1, 100)
+    wind.hold(1, 100)
+    assert wind.counterblow(1.5, 0) == pytest.approx(80 * 2.2 * .5 * 1.1)
+    assert wind.counterblow(4, 1) == pytest.approx(220 * 2.2 * 1.2)
+    assert wind.counterblow(4, 2) == 0
+    wind.attack(4, 2)  # mesmo uma tentativa contra outro alvo gasta a espera
+    assert wind.counterblow(7, 0) == wind.counterblow(7, 1) == 0
+    wind.hold(0, 90)
+    wind.reset(8)  # caiu ou saiu da sala
+    assert wind.counterblow(11, 0) == 0
+
+
+def _counter_round(**mods):
+    f = sheets(state("golpe_pesado"))["chefão"] | {"guard": .97, "taunt": 1, "rate": .35, "double": 1, "bleed": .15,
+                                                "lifesteal": .01, "crit": 1, "awake": True, "skill": None} | mods
+    place = "vulcao"
+    spec = petdefense.BOSSES[place]
+    bro = {"k": 0, "place": place, "key": spec["key"], "label": spec["label"], "element": spec["element"],
+           "role": petreunion.ROLE_OF[place], "hp": petreunion.HP, "hp_max": petreunion.HP, "alive": True}
+    event = petreunion.solo_event(place, {"keys": []}, 1, False)
+    return petreunion.fight([f], [0], [True], [bro], "teste", length=50, event=event, record=True)
+
+
+def test_heavy_counter_only_adds_to_the_main_hit_without_extra_bleed_double_or_healing():
+    plain, heavy = _counter_round(boss_counter=0), _counter_round()
+    a, b = plain["pets"][0], heavy["pets"][0]
+    assert b["held"][0] == a["held"][0] > 0
+    assert b["healed"] == pytest.approx(a["healed"]) and a["healed"] > 0
+    extra = heavy["log"]["revide do tanque"]
+    assert extra > 0 and b["dealt"][0] - a["dealt"][0] == pytest.approx(extra)
+    # A reprise anota o Duplo antes da pancada principal, no mesmo instante.
+    shots = heavy["replay"]["shots"]
+    before = plain["replay"]["shots"]
+    assert any(s[4] > old[4] for s, old in zip(shots, before))
+    for i, s in enumerate(shots):
+        if s[3] == 4 or (i + 1 < len(shots) and shots[i + 1][:4] == s[:4]):
+            assert s == before[i]
+
+
+def test_heavy_counter_respects_reunion_scaling_and_is_never_a_power():
+    extra = _counter_round()["log"]["revide do tanque"]
+    assert 0 < _counter_round(tame=.5)["log"]["revide do tanque"] < .5 * extra
+    powers = _counter_round(every=1, gain=1.)
+    assert powers["pets"][0]["held"][0] > 0 and powers["log"]["revide do tanque"] == 0
+
+
 @pytest.mark.contas
 def test_the_bichinho_token_invests_in_heavy_blow_and_equips_all_four_pieces(settings, people):
     con, user, *_ = people
@@ -190,5 +250,7 @@ def test_the_bichinho_token_invests_in_heavy_blow_and_equips_all_four_pieces(set
             result = client.post("/api/pet/act", json={"action": action, "arg": arg})
             assert result.status_code == 200, result.text
         learned = client.get("/api/pet").json()["pet"]["talents"]["learned"]
-        assert next(t for t in learned if t["key"] == "golpe_pesado")["rank"] == 1
+        heavy = next(t for t in learned if t["key"] == "golpe_pesado")
+        assert heavy["rank"] == 1
+        assert "70% do que segurou do chefão" in heavy["effect"]["total"]
     assert set(PIECES) <= {i["effect"] for i in petgear.worn(con, pid)}

@@ -494,7 +494,12 @@ def _arvore_nova() -> str:
   pouco menos de vida. O **Corpo a corpo**, do tanque, é o contrário: ele alcança menos, anda mais rápido e, na Arena, só para colado no
   rival, onde a lentidão em volta do tanque pega.
 - **Golpe pesado** é um talento de tanque. {petpower.TALENTS['golpe_pesado']['text']}
-  A força do poder continua igual. Combine com **Bastião** para aproveitar a defesa no golpe e **Corpo a corpo** para chegar perto.
+  O revide vale só contra chefões. Conta o que veio na mira antes da defesa e da guarda, até uma vida sua por pancada
+  e {_n(petpower.COUNTER_LIVES)} vidas ao todo. O próximo ataque gasta tudo. Só o golpe comum que acerta o próprio agressor
+  devolve a parte dele. Após {_n(petpower.WIND_TIME)} s sem atacar, o grau V devolve {_pct(pettalents.spec_at("golpe_pesado", 5)["boss_counter"])}
+  do que segurou, antes das defesas do chefão. O Sinete e o Amuleto do Retorno reforçam o revide. O crítico, a sangria,
+  o golpe duplo e o roubo de vida usam só a pancada original. Na Reunião, o revide segue a mesma redução dos outros bônus.
+  Combine com **Provocação** para puxar a mira e **Bastião** para aproveitar a defesa no golpe. A força do poder continua igual.
 - **A trava de outro galho:** o grau III de um talento de outro galho pede {petskills.LOCK_NEED} pontos no galho dele.
 - **As pedras-chave:** um grau só, que custa {petskills.STONE_COST} pontos e pede pontos no galho ({pedras}).
 - **A habilidade da build:** com {petskills.NEED} pontos no galho dele, o bichinho leva uma habilidade ({menu}).

@@ -1280,6 +1280,8 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
                 bro_ = next((b for b in B if b["k"] == src), None)  # irmão (a participação, `petlive.participation`)
                 if bro_ is not None and bro_["target"] == p["i"]:
                     p["held"][src] += blow
+                    if p["down"] is None:  # o golpe fatal já apagou a espera
+                        wind[p["i"]].hold(src, blow)
             if fx and p["down"] is None:
                 if fx == "push":
                     p["push"], p["fx"]["slow"] = 1.0, t + 4.0
@@ -2116,7 +2118,9 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
                     continue  # o poder virou a ajuda do Suporte: o ataque foi ela (como na arena)
             if deflected and not power:
                 continue
-            seal, extra_crit = wind[i].attack(t, target_id(g), log)
+            target = target_id(g)
+            counter = wind[i].counterblow(t, target) if not power else 0.0
+            seal, extra_crit = wind[i].attack(t, target, log)
             if p.get("tame"):
                 seal **= petdefense.FREE_EXPONENT
             if missed and not deflected:
@@ -2233,10 +2237,22 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
                                 key(s, True)
                 if p["spell_heal"]:
                     mended(p, splash * p["spell_heal"])
+            # O revide acompanha só o impacto comum no chefão que ele segurou. A defesa, a guarda, a semana e o
+            # momento valem também para ele. Fica fora da base do crítico, do Duplo, da Sangria e do roubo de vida.
+            counter_share = 0.0
+            if counter and basic > 0 and amount > 0:
+                back = counter * edge * gate("hit", p, g, crit) * (1 - gd) * petarena.through(g["defense"], False, counter)
+                if p.get("tame"):  # na Reunião, a ficha não viu a força que entrou durante a luta
+                    back = amount * ((1 + back / amount) ** petdefense.FREE_EXPONENT - 1)
+                amount += back
+                counter_share = back / amount
             amount *= seal  # só o impacto no alvo marcado. A área, o duplo e a sangria usam a força de sempre.
             if amount > 0 and moment_on(g) and (g["MO"].get("end") or {}).get("pass") and beats(p, g):
                 g["mo"]["passes"] += 1  # quem vence o elemento dele acha o irmão, no golpe ou no poder (o poder toma o lugar do golpe)
             felt_ = bro_hurt(g, amount, p) if amount > 0 else 0.0
+            reflected = felt_ * counter_share
+            if reflected:
+                log["revide do tanque"] += reflected
             area_damage = 0.0
             beside: dict[int, list] = {}  # quem mais o poder pegou, para a cena: o alvo (como nos `shots`) → [o dano, se foi um poder do Leque]
             if power:
@@ -2273,7 +2289,9 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
                             rec["marks"].append([round(t, 1), round(t + petarena.BLEED_TIME, 1), "cut", g["k"]])
                     elif not g["bleed"] or t >= g["bleed"][0] or rate_ >= g["bleed"][1]:
                         g["bleed"] = (t + petarena.BLEED_TIME, rate_, p["i"])
-            p["threat"] += felt_
+            # Como nos espinhos, devolver dano não atrai a próxima pancada por conta própria.
+            direct = felt_ - reflected
+            p["threat"] += direct
             if p.get("scar") and amount > 0:  # o Dente do Devorador: o que ele morde fecha menos (dois Dentes não somam)
                 g["scar"] = (t + petpower.SCAR_TIME, max(p["scar"], g["scar"][1] if t < g["scar"][0] else 0.0))
                 if record:  # a mordida nova estica a marca aberta, em vez de abrir outra
@@ -2282,7 +2300,7 @@ def fight(pets: list[dict], aim: list[int], auto: list[bool], bros: list[dict], 
                     else:
                         rec["marks"].append([round(t, 1), round(t + petpower.SCAR_TIME, 1), "scar", g["k"]])
             if p["lifesteal"] and amount > 0:
-                mended(p, felt_ * p["lifesteal"])
+                mended(p, direct * p["lifesteal"])
             if record:
                 rec["shots"].append([round(t, 1), p["i"], g["k"], kind, round(felt_)])
         powers = [x for x in powers if t - x[0] <= PET_COMBO[0]]

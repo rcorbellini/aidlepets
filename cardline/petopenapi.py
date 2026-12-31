@@ -648,6 +648,9 @@ ACTIONS: dict[str, tuple[str, str, str]] = {
                        "uma vez por conta, do dia 25 ao fim da Semana do Natal de 2026. Funciona em qualquer lugar; com o baú cheio, a arma entra do mesmo jeito."),
     "talento": ("crescer", "`chave:grau`, o grau que vai aprender (ex.: `golpe_pesado:1`); no grau V com duas versões, `chave:5:versao`",
                 "Gasta um ponto na árvore de golpe, tanque, arcano ou suporte. O talento de tanque `golpe_pesado` reduz o ritmo e reforça o golpe comum. "
+                "Na mira de um chefão, guarda o dano antes da defesa e da guarda, até uma vida por pancada e três no total. "
+                "O revide cresce por 3 s e chega a 220% no grau V. O próximo ataque gasta a reserva. Só o golpe comum que acerta "
+                "o mesmo chefão devolve a parte dele. Cair ou sair da luta zera a reserva. "
                 "As versões disponíveis vêm na ficha. O grau III pede antes o 1º nó de atributo dele; o IV e o V, o 2º. "
                 "O grau III de um talento de outro galho pede 20 pontos no galho dele. A pedra-chave (`tier` `pedra`, ex.: `atirador:1`) tem um grau só, custa `cost` pontos e pede `need` pontos no galho."),
     "atributo_talento": ("crescer", "`chave:etapa:atributo`, a etapa de 1 a 4 e um dos dois atributos do ramo (ex.: `golpe_pesado:1:defesa`)",

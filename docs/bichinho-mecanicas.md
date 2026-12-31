@@ -225,18 +225,47 @@ Só o impacto direto no alvo principal ganha o bônus. É o degrau 4, estender a
 Em 30/12/2026, `scripts/bichinho_golpe_pesado.py --lutas 2 --vestidos --arma perfeita --campos` mediu 72 duelos
 de nível 400 por confronto, alternando o lado e cruzando os seis elementos. A referência é o tanque com nove pontos
 de magia. A mistura mantém o Coração da Raiz Antiga no lugar do Amuleto do Retorno. Só as duas últimas linhas usam a arma.
-O ritmo e a maior pancada são as medianas contra o golpe. O dano nos doze chefões é relativo à referência.
+O ritmo e a maior pancada são as medianas contra o golpe. A última coluna soma o dano contra os doze chefões
+na primeira fase, descontada a cura, **antes** de converter em pontos da barra. A conversão por conta usa expoente 0,33.
+Para comparar o que cada build tira da barra, use a segunda tabela.
 
-| Tanque | Tentativas de golpe/s | Maior pancada | Vence o golpe | Vence o tanque | Vence o arcano | Chefões |
+| Tanque | Tentativas de golpe/s | Maior pancada | Vence o golpe | Vence o tanque | Vence o arcano | Dano na primeira fase |
 |---|---:|---:|---:|---:|---:|---:|
 | Referência | 0,78 | 3.202 | 100% | 52,8% | 23,6% | 1,00× |
-| Só o talento | 0,42 | 7.789 | 100% | 47,2% | 18,1% | 1,05× |
-| Talento, quatro peças e Sinete | 0,35 | 10.272 | 98,6% | 0% | 0% | 0,92× |
-| Mistura com o Coração | 0,36 | 10.384 | 100% | 40,3% | 2,8% | 0,98× |
+| Só o talento | 0,42 | 7.789 | 100% | 47,2% | 18,1% | 33,18× |
+| Talento, quatro peças e Sinete | 0,35 | 10.272 | 98,6% | 0% | 0% | 27,89× |
+| Mistura com o Coração | 0,36 | 10.384 | 100% | 40,3% | 2,8% | 33,77× |
 
 A regeneração do Coração pesa mais no fim dos duelos demorados. O Amuleto favorece a devolução. A espera custa caro
 contra levas. Na régua solo, o muro médio do Forte cai de 1.506 para 32 com as quatro peças, e o do Bosque de 1.538 para 612.
 O número é uma estimativa por busca binária com uma semente por elemento. A referência da régua geral continua a mesma.
+
+**O revide contra chefões** (30/12/2026). O Golpe pesado aproveita a participação que a luta já mede em `held`.
+Conta só quando o chefão mirou nele. Cada pancada soma no máximo uma vida do tanque antes da defesa e da guarda.
+A reserva tem teto de três vidas no total. A próxima tentativa de ataque gasta tudo. Cair, sair e voltar também zeram.
+O golpe comum que acerta o agressor devolve só a parte dele, de 0 a 220% no grau V conforme a espera de até 3 s.
+O Amuleto do Retorno e o Sinete reforçam o revide. Ele passa pela defesa, pela guarda, pelo elemento e pelos bloqueios
+do chefão. Na Reunião, a razão entre o impacto com revide e o de antes passa pela curva da luta. Como os espinhos, o
+revide dá crédito de dano sem puxar a próxima mira. Fica fora do crítico, do golpe duplo, da sangria e do roubo de vida.
+A Arena e as levas não recebem esse efeito.
+
+A régua `scripts/bichinho_golpe_pesado.py --chefes --lutas 4` usa o nível 400, os seis elementos, quatro sorteios por
+fase e nenhum afixo. Todos têm o Sinete +15 de qualidade 50 com tempo neutro e os seis únicos da build. O pesado fecha
+o talento e troca a Capa do Kraken pelo Lenço da Espreita. Cada coluna mostra a parte média da barra de evento que o
+bichinho tira sozinho por rodada de 100 s, contando o tempo caído. A referência é o tanque de antes.
+
+| Chefão | Referência | Pesado | Arcano | Golpe |
+|---|---:|---:|---:|---:|
+| Dragão de Brasa | 1,76% | 9,31% | 4,76% | 7,87% |
+| Ave-trovão Gigante | 1,78% | 8,22% | 4,96% | 7,76% |
+| Grifo da tempestade | 2,02% | 8,45% | 5,64% | 9,08% |
+| Kraken | 1,17% | 1,22% | 3,68% | 3,65% |
+| Média dos doze | 1,44% | 3,98% | 4,51% | 7,10% |
+
+O pesado liderou em dois chefões, o arcano em dois e o golpe em oito. Contra o Dragão e a Ave, o pesado ficou os
+100 s de pé. O golpe passou 64,3 s e 54,3 s no chão. No Covil, estimando uma hora pelas três fases, o pesado chegou
+ao grau 178 nesses dois chefes e empatou com o golpe no Grifo. Na média dos doze ficou em 172,4 contra 174,9
+do arcano e 177,1 do golpe. Os graus são estimativas por busca binária. Sorteios e afixos mudam o resultado.
 
 **Regra que tira dano fora do golpe, ou que muda a vida de quem veste, passa por quatro contas dos chefões** (29/12/2026, os furos que a
 revisão achou): a conta côncava da Reunião sai da ficha (`petreunion.tame`), a ameaça é o que cada um tira (`threat`), o chefão bate pela
@@ -498,7 +527,7 @@ Para comparar a troca de alvo com as mesmas fichas e sementes, rode `uv run pyth
 | Para medir | Ferramenta |
 |---|---|
 | O que já existe (as constantes e as funções, com o comentário) | `uv run python scripts/bichinho_alavancas.py --busca TERMO [--funcoes]` |
-| O Golpe pesado no nível 400. A régua compara o tanque híbrido, o de talento e o com os quatro únicos e o Sinete. Os duelos cruzam os seis elementos dos dois lados. A opção `--campos` inclui o muro no Bosque e no Forte e o dano nos doze chefões de evento. | `uv run python scripts/bichinho_golpe_pesado.py --lutas 1 --campos` |
+| O Golpe pesado no nível 400. A régua compara o tanque híbrido, o de talento e o com os quatro únicos e o Sinete. Os duelos cruzam os seis elementos dos dois lados. A opção `--campos` inclui o muro no Bosque e no Forte e o dano nos doze chefões de evento. Com `--chefes`, mede em vez disso a barra do evento, o tempo no chão e o grau do Covil das quatro builds. | `uv run python scripts/bichinho_golpe_pesado.py --lutas 1 --campos` |
 | As armas (24/12/2026): o um contra um da Arena no 400, o muro e o dano nos chefões, com a arma nova, no meio e perfeita, contra o bichinho sem arma. O `efeito` conta os usos e o que cada arma fez em cada chefão e contexto. As metas: a perfeita até +7 no duelo, a do meio de +1 a +3 | `uv run python scripts/bichinho_armas.py duelo defesa chefoes efeito [--armas trovao] [--mexe trovao.v=1.2]` |
 | A régua equilibrada (15/12/2026, o dono: "medir de forma equilibrada, cruzando build x elemento, lvl 400+, set lendário fechado do seu tipo"): 21 combinações (ou 63, com as habilidades) no mesmo nível, lendário, o conjunto do tipo; o um contra um cruzado (o triângulo pela relação dos elementos), a arena de seis sorteada, o muro sem os degraus por jeito de leva, os chefões de evento, a raridade e as alavancas da força do nível e do item; o detector da combinação soberana (`soberana --ler`) | `PYTHONPATH=. python scripts/bichinho_equilibrio.py matriz seis muro chefoes --niveis 400,600 [--habilidades] --saida ARQ` |
 | O arcano e o golpe da v2 contra os chefões (a régua dos alvos e a árvore de verdade por nível, sem e com a v2, por peça; os alvos com o bichinho da árvore; o `V2_K`; a terça refeita) | `uv run python scripts/bichinho_v2_arcano_chefoes.py [razao\|arvore\|alvos\|terca\|k] [--variante sem:PEÇA,perfil:X,fusao:X]` |

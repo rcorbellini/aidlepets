@@ -2,6 +2,7 @@
 
     uv run python scripts/bichinho_golpe_pesado.py --lutas 1 --procs 4
     uv run python scripts/bichinho_golpe_pesado.py --vestidos --arma perfeita --campos
+    uv run python scripts/bichinho_golpe_pesado.py --chefes --lutas 3 --procs 4
 
 A régua dos únicos dá as forças, a árvore e os conjuntos. O tanque de referência gasta os últimos nove pontos em
 magias. O segundo fecha o Golpe pesado no lugar delas. O terceiro também veste os quatro únicos e o Sinete.
@@ -13,11 +14,17 @@ Cada rodada cruza os seis elementos dos dois lados contra as três builds, com o
 A frequência conta as tentativas do golpe comum da reprise, inclusive os erros. A maior pancada inclui o crítico.
 As duas colunas mostram a mediana das lutas. Com --campos, mede também o muro sozinho e o dano líquido nos doze
 chefões de evento, com os seis elementos do tanque.
+
+--chefes roda só a comparação solo dos quatro kits, sempre com os seis únicos de referência da build e o mesmo
+Sinete. O pesado troca a Capa do Kraken pelo Lenço da Espreita e fecha o Golpe pesado. Em cada elemento mede as
+três fases sem afixos. No evento, a parte da barra por rodada e o tempo no chão. No Covil, o grau estimado que
+ainda cai dentro de uma hora, somando o tempo de cada terço da barra pela média de dano da fase dele.
 """
 
 from __future__ import annotations
 
 import argparse
+import copy
 import statistics
 from concurrent.futures import ProcessPoolExecutor
 
@@ -27,12 +34,13 @@ import bichinho_chefoes_habilidades as bosses
 import bichinho_muro as wall
 import bichinho_unicos_situacao as gear
 
-from cardline import pet, petarena, petarms, petdefense, petreunion, petskills, petunique
+from cardline import pet, petarena, petarms, petdefense, petlair, petlive, petreunion, petskills, petunique
 
 LEVEL = 400
 VARIANTS = ("referência", "talento", "completo")
 PIECES = ("elmo_fortaleza", "amuleto_retorno", "lenco_espreita", "botas_arranque")
 PLACES = ("bosque", "forte")
+SOLO = ("tanque", "pesado", "arcano", "golpe")
 
 
 def variants(args):
@@ -48,6 +56,8 @@ def make(build, element, seed, variant, args):
     worn = gear.full_dress(build) if args.vestidos else {}
     if variant in ("completo", "com coração"):
         worn.update({petunique.UNIQUES[key]["kind"]: key for key in PIECES if variant == "completo" or key != "amuleto_retorno"})
+    elif variant == "lenço":
+        worn["lenco"] = "lenco_espreita"
     spec = gear.build_cell(build, element, LEVEL, worn)
     if build == "tanque":
         order = [key for key in petskills.ORDER[build] if key != "golpe_pesado"]
@@ -105,6 +115,77 @@ def fields(pool, args) -> None:
         print(f"{variant:12} Bosque {walls[0]:7.1f} · Forte {walls[1]:7.1f} · chefões {damage / base:.2f}×", flush=True)
 
 
+def solo(job):
+    place, element, build, args = job
+    kit, variant = ("tanque", "lenço") if build == "pesado" else (build, "referência")
+    row, state, items = make(kit, element, 11, variant, args)
+    items.append(arms.item("sinete", args.arma))
+    state["place"] = place
+    bros, _ = bosses.brothers(place, "evento")
+    duration = petdefense.LEVEL_TIME
+
+    def fighter(profile):
+        return petreunion.brawler(row, state, items, arena.NOW, place, profile == "chefoes", profile) | {"awake": True, "auto_k": 0}
+
+    def phase_mean(member, phase, tier=0):
+        ref = petreunion.lair_ref(petlair.level(tier)) | {"rounds": petlair.ROUNDS} if tier else None
+        ev = petreunion.solo_event(place, {"keys": []}, phase, False, ref)
+        hp = petlair.tier_hp(place, tier) if tier else petdefense.event_hp(place)
+        points = down = 0.0
+        for seed in range(args.lutas):
+            # O mesmo sorteio para todos, inclusive no Covil, pela semente da régua do tanque.
+            salt = f"ci-covil:tanque:{LEVEL}:{seed + 1}" if tier else f"pesado:{place}:{phase}:{seed}"
+            team = [copy.deepcopy(member)]
+            result = petreunion.fight(team, [0], [True], bros, salt, length=duration, record=not tier, event=ev)
+            room = {"pets": team, "crowd": 1, "event": ev, "hp_max": hp}
+            points += sum(petlive.free_points(room, result, duration).values()) / hp
+            if not tier:
+                replay = result["replay"]
+                # Quem ainda está caído no fim só perde o que sobrou da rodada.
+                down += sum(up[0] - fall[0] for fall, up in zip(replay["downs"], replay["ups"] + [[duration]]))
+        return points / args.lutas, down / args.lutas
+
+    event = fighter("chefoes")
+    bar, down = zip(*(phase_mean(event, phase) for phase in (1, 2, 3)))
+    lair = fighter("covil")
+    lo, hi = 0, 1001  # o mesmo teto de scripts/ci/reguas.py
+    while hi - lo > 1:
+        tier = (lo + hi) // 2
+        seconds = 0.0
+        for phase in (1, 2, 3):
+            rate, _ = phase_mean(lair, phase, tier)
+            seconds += duration / (3 * rate) if rate else float("inf")
+            if seconds > petlair.STAY:
+                hi = tier
+                break
+        else:
+            lo = tier
+    return statistics.mean(bar), statistics.mean(down), lo
+
+
+def compare_bosses(pool, args) -> None:
+    print(f"Nível {LEVEL} · Sinete +{arms.POINTS[args.arma][0]} · sorteios por fase: {args.lutas} · média dos seis elementos")
+    print(f"Evento em {petdefense.LEVEL_TIME:g} s (barra e segundos no chão) e grau do Covil, nessa ordem")
+    print(f"{'Chefão':22}" + "".join(f"  {b.capitalize():^22}" for b in SOLO))
+    totals = {b: [] for b in SOLO}
+
+    def show(label, rows):
+        cells = []
+        for build in SOLO:
+            bar, down, tier = map(statistics.mean, zip(*rows[build]))
+            cells.append(f"{bar:7.2%} {down:5.1f} s {tier:6.1f}")
+        print(f"{label:22}  " + "  ".join(cells), flush=True)
+
+    for place, spec in petlair.bosses().items():
+        rows = {b: [] for b in SOLO}
+        jobs = [(place, e, b, args) for e in pet.WHEEL for b in SOLO]
+        for (_, _, build, _), result in zip(jobs, pool.map(solo, jobs)):
+            rows[build].append(result)
+            totals[build].append(result)
+        show(spec["label"], rows)
+    show("Média", totals)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--lutas", type=int, default=1, help="repetições por par de elementos e sementes por chefão")
@@ -112,9 +193,15 @@ def main() -> None:
     parser.add_argument("--vestidos", action="store_true")
     parser.add_argument("--arma", choices=arms.POINTS, default="meio")
     parser.add_argument("--campos", action="store_true", help="inclui a defesa e os chefões")
+    parser.add_argument("--chefes", action="store_true", help="compara os quatro kits no evento e no Covil, sem duelos")
     args = parser.parse_args()
     if min(args.procs, args.lutas) < 1:
         parser.error("Escolha pelo menos uma luta e um processo.")
+    if args.chefes:
+        args.vestidos = True
+        with ProcessPoolExecutor(args.procs, initializer=setup) as pool:
+            compare_bosses(pool, args)
+        return
     count = len(pet.WHEEL) ** 2 * args.lutas
     print(f"Nível {LEVEL} · {count} duelos por linha · {'com' if args.vestidos else 'sem'} únicos de referência · arma {args.arma}")
     print(f"{'tanque':12} {'contra':9} {'vitórias':>8}  {'golpes/s':>8}  {'maior pancada':>13}")

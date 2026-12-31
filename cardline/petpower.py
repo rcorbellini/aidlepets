@@ -213,8 +213,8 @@ TALENTS = {
                       "trait": "valente", "mod": {"far": .9, "steps": 1.12, "close": 1.0}, "mark": "ombreiras", "tree_only": True},
     # A potência do grau V é 2,2 (pettalents.WEIGHTS). O produto de dano e ritmo do golpe comum se mantém a cada grau.
     "golpe_pesado": {"tier": "raro", "build": "tanque", "label": "Golpe pesado",
-                     "text": "Bate mais devagar para reforçar o golpe comum. No grau V, o ritmo cai pela metade e o golpe dobra.",
-                     "trait": "disciplinado", "mod": {"haste": .5 ** (1 / 2.2), "dmg_id": 2 ** (1 / 2.2)}, "mark": "ombreiras", "tree_only": True},
+                     "text": "No grau V, dobra o golpe comum e bate na metade do ritmo. Na mira de um chefão, guarda o dano para revidar nele. O revide cresce por 3 s e se perde se errar, soltar poder ou cair.",
+                     "trait": "disciplinado", "mod": {"haste": .5 ** (1 / 2.2), "dmg_id": 2 ** (1 / 2.2), "boss_counter": 1.0}, "mark": "ombreiras", "tree_only": True},
     "retomada": {"tier": "raro", "build": "tanque", "label": "Retomada", "text": "Ao sair de um atordoamento ou raiz, recupera parte da vida perdida durante o controle.",
                  "trait": "disciplinado", "mod": {"recover_control": .14}, "mark": "ombreiras", "tree_only": True},
     "selo_arcano": {"tier": "raro", "build": "arcano", "label": "Selo Arcano", "text": "O segundo poder seguido no mesmo alvo principal tem um impacto mais forte. A marca se desfaz ao reforçar o acerto.",
@@ -303,7 +303,7 @@ NO_MOD = {"double": 0.0, "reach": 1.0, "crit": 0.0, "rate": 1.0, "every": 0, "sl
           # (a sangria, o crítico mais forte) e o arcano (o estouro maior, o eco), e o roubo de vida das relíquias
           "guard": 0.0, "thorns": 0.0, "chill": 0.0, "hp": 1.0, "regen": 0.0, "taunt": 0.0, "bleed": 0.0, "critdmg": 0.0, "radius": 1.0,
           "echo": 0.0, "lifesteal": 0.0, "disrupt": 0.0,
-          "hunt_streak": 0.0, "bleed_cashout": 0.0, "riposte": 0.0, "spell_guard": 0.0,
+          "hunt_streak": 0.0, "bleed_cashout": 0.0, "riposte": 0.0, "boss_counter": 0.0, "spell_guard": 0.0,
           "recover_control": 0.0, "spell_mark": 0.0, "overflow_spell": 0.0, "spell_heal": 0.0, "focused_spell": 0.0, "spell_pierce": 0.0,
           # as regras dos lendários de 02/12/2026 (petunique, o dono: "itens que mudem a forma de jogar"): o crítico que
           # atravessa a defesa e a guarda (desde 11/12/2026, também a Ponta da Lança da árvore do golpe; a maior vale, não
@@ -338,6 +338,7 @@ GEAR_RULES = (
     "hunger",  # a queda de um rival ao alcance dele o cura e enche a garra
     "shell_heal",  # a Carapaça cura parte do que segurou
     "wind_guard", "wind_return", "wind_crit")  # até o próximo ataque, a proteção, a devolução e o dano do crítico
+COUNTER_LIVES = 3  # limite do que ele segura entre dois ataques na mira dos chefões, em vidas dele
 WIND_TIME = 3.0  # segundos de espera para as peças do Golpe pesado chegarem à força toda
 NO_MOD.update(dict.fromkeys(GEAR_RULES, 0.0))
 SCAR_TIME, AGONY_TIME = 4.0, 8.0  # quanto dura o corta-cura; em quanto tempo a dor chega ao máximo
@@ -586,6 +587,7 @@ def _phrases(vals: dict[str, float]) -> list[str]:
             "hunt_streak": f"{pc} pontos de chance de duplo por acerto na sequência",
             "bleed_cashout": f"antecipa {pc}% da ferida restante",
             "riposte": f"reserva {pc}% da pancada para o revide",
+            "boss_counter": f"devolve até {pc}% do que segurou do chefão",
             "spell_guard": f"segura mais {pc}% do poder direto",
             "recover_control": f"recupera {pc}% da vida perdida durante o controle",
             "spell_mark": f"o segundo impacto bate {pc}% mais forte",

@@ -5012,6 +5012,7 @@
  "petpower.COMBO_CHANCE": 0.35,
  "petpower.COMBO_K": 0.6,
  "petpower.COMBO_RADIUS": 14.0,
+ "petpower.COUNTER_LIVES": 3,
  "petpower.CRIT_BANDS": [
   [
    50,
@@ -5081,6 +5082,7 @@
   "basic_chance": 0.0,
   "bleed": 0.0,
   "bleed_cashout": 0.0,
+  "boss_counter": 0.0,
   "caster": 0.0,
   "chain": 0,
   "chill": 0.0,
@@ -6124,10 +6126,11 @@
    "label": "Golpe pesado",
    "mark": "ombreiras",
    "mod": {
+    "boss_counter": 1.0,
     "dmg_id": 1.37035,
     "haste": 0.72974
    },
-   "text": "Bate mais devagar para reforçar o golpe comum. No grau V, o ritmo cai pela metade e o golpe dobra.",
+   "text": "No grau V, dobra o golpe comum e bate na metade do ritmo. Na mira de um chefão, guarda o dano para revidar nele. O revide cresce por 3 s e se perde se errar, soltar poder ou cair.",
    "tier": "raro",
    "trait": "disciplinado",
    "tree_only": true
