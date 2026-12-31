@@ -2337,7 +2337,6 @@ button.runrow.petrow[aria-pressed="true"]::after { content: "✓"; }
 .petdexsearch input, .petdexsearch .menusel { font-size: 14px; min-height: 40px; min-width: 0; }
 .petdexsearch input { flex: 1; width: 0; padding: 6px 8px; }
 .petdexsearch .menusel { width: 42%; max-width: 150px; padding-left: 6px; }
-.petdexbook + .petpane { scroll-margin-top: 64px; }
 @container (max-width: 315px) {
   .petdexsearch { flex-wrap: wrap; }
   .petdexsearch input, .petdexsearch .menusel { flex: 1 1 100%; width: 100%; max-width: none; }

@@ -1379,6 +1379,7 @@ das forças de cada um e pode subir de raridade.
 
 ### O Monstrodex
 Um corpo e um elemento fazem uma espécie, e cada uma tem nome: o Quadrúpede da Maré é a Capivara, a Serpente da Brasa é o Boitatá.
+Em **Formas raras**, consulte as descobertas por elemento, as combinações tentadas e quem ainda está crescendo. Volte a **Espécies** para pesquisar.
 Em Mais → Álbum, procure pelo nome ou pela família. São 63 espécies, uma para cada combinação de corpo e natureza.
 Por exemplo, a Bibi e o Pavio são da família Bolota. Ela é de Maré e ele é de Brasa. Se a Bibi ganhar afinidade de
 Brasa, continua sendo Bibi. A inversão pelo Elixir do Avesso também preserva a espécie.

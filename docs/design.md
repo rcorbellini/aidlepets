@@ -1646,8 +1646,8 @@ invalida a anterior. Assumir o rancho encerra as sessões anteriores e preserva 
 O catálogo agrupa as 63 espécies por família. A grade usa a largura da coluna disponível, com três, quatro ou
 sete posições por linha. A busca aceita o nome da espécie, o apelido, a família e a natureza, sem depender de
 acentos. Os filtros continuam selecionados ao voltar. A estrela de pesquisa e o símbolo ✦ de brilhante têm
-leituras diferentes. Quem só viu a espécie vê o nome, quem a criou também vê o retrato. O atalho Formas raras
-evita percorrer as nove famílias.
+leituras diferentes. Quem só viu a espécie vê o nome, quem a criou também vê o retrato. As abas Espécies e Formas raras dividem o mesmo painel e mostram o progresso de cada coleção.
+A ficha de uma espécie substitui o painel inteiro.
 
 A ficha ocupa o lugar da grade. Um único retrato animado usa a pintura da ficha em tamanho grande. Cada botão
 demonstra uma ação e depois devolve o bichinho ao repouso. Com movimento reduzido, mostra uma pose. As miniaturas

@@ -12821,7 +12821,7 @@ const petFate = h => h.dead ? [ui('reserve.died', { cause: gameText(h.dead.label
 // Monstrodex. A espécie é o corpo com a natureza. A afinidade pode mudar sem trocar de espécie.
 const PET_DEX_AGES = ['filhote', 'jovem', 'adulto', 'veterano'];
 const PET_DEX_ELEMENTS = { brasa: 'Brasa', mare: 'Maré', folha: 'Folha', raio: 'Raio', sombra: 'Sombra', rocha: 'Rocha', neutro: 'Sem elemento' };
-const petDex = { search: '', filter: 'all', element: '', key: null, id: null, affinity: null, age: null };
+const petDex = { forms: false, search: '', filter: 'all', element: '', key: null, id: null, affinity: null, age: null };
 const petDexElement = key => gameText(PET_DEX_ELEMENTS[key]);
 const petDexAffinity = key => key === 'neutro' ? ui('dex.none') : petDexElement(key);
 const petDexAge = key => gameText(key[0].toUpperCase() + key.slice(1));
@@ -12872,11 +12872,16 @@ function petDexHtml(d) {
   const row = X.species.find(x => x.key === petDex.key && x.specimens.length);
   if (row) return petDexDetail(row);
   const next = X.milestones.find(m => !m.done);
-  return `<section class="panel tradegroup petpane petdexbook"><div class="blockhead"><h3>Monstrodex</h3>${infoBtn(ui('dex.help'), ui('dex.about'))}<span class="kindchip">${ui('album.count', { n: nint(X.made), total: nint(X.total) })}</span></div>
+  const album = d.album?.elements?.length ? d.album : null, forms = album && petDex.forms;
+  const tabs = album ? `<div class="petfilter" role="group" aria-label="Monstrodex">
+    <button type="button" data-dex-forms="no" aria-pressed="${!forms}">${ui('dex.species')}</button>
+    <button type="button" data-dex-forms="yes" aria-pressed="${!!forms}">${ui('album.title')}</button></div>` : '';
+  const head = `<section class="panel tradegroup petpane petdexbook"><div class="blockhead"><h3>Monstrodex</h3>${infoBtn(ui('dex.help'), ui('dex.about'))}<span class="kindchip">${ui('album.count', { n: nint(forms ? album.found : X.made), total: nint(forms ? album.total : X.total) })}</span></div>${tabs}`;
+  if (forms) return `${head}${petAlbumHtml(d)}</section>`;
+  return `${head}
     <div class="petdexprogress"><progress max="${X.total}" value="${X.made}" aria-label="${ui('dex.made')}"></progress>${ui('dex.progress', { seen: nint(X.seen), pct: nint(X.pct) })}</div>
     <details class="petmore" data-pet-fold="dex-marcos"><summary>${next ? esc(ui('dex.next', { pct: nint(next.need), reward: gameText(next.text) })) : ui('dex.complete')}</summary>
       <p class="kvnote">${ui('dex.milestonesHelp')}</p><ul class="petfoodtext">${X.milestones.map(m => `<li${m.done ? '' : ' class="muted"'}>${nint(m.need)}% · ${esc(gameText(m.text))}${m.done ? ' ✓' : ''}</li>`).join('')}</ul></details>
-    ${d.pet && d.album?.elements?.length ? `<button type="button" class="linkbtn" data-dex-forms>${ui('album.title')} ↓</button>` : ''}
     <div class="petdexsearch"><input id="pet-dex-search" type="search" data-dex-search placeholder="${ui('dex.search')}" aria-label="${ui('dex.search')}" value="${esc(petDex.search)}">
       <select data-dex-element aria-label="${ui('dex.elements')}"><option value="">${ui('dex.elements')}</option>${Object.keys(PET_DEX_ELEMENTS).map(k => `<option value="${k}"${petDex.element === k ? ' selected' : ''}>${petDexElement(k)}</option>`).join('')}</select></div>
     <div class="petfilter petdexfilters">${['all', 'made', 'seen', 'shiny'].map(k => `<button type="button" data-dex-filter="${k}" aria-pressed="${petDex.filter === k}">${ui('dex.filter.' + k)}</button>`).join('')}</div>
@@ -12933,9 +12938,9 @@ $('#home-bichinho').addEventListener('change', ev => {
 function petDexClick(button) {
   const a = button.dataset;
   if ('dexForms' in a) {
-    const forms = $('.petdexbook + .petpane');
-    forms?.scrollIntoView({ block: 'start' });
-    forms?.querySelector('summary')?.focus({ preventScroll: true });
+    petDex.forms = a.dexForms === 'yes';
+    renderPet();
+    $('.petdexbook [data-dex-forms][aria-pressed="true"]')?.focus({ preventScroll: true });
     return;
   }
   if (a.dexFilter) {
@@ -12992,10 +12997,10 @@ function petAlbumHtml(d) {  // o álbum das formas raras, por elemento: as achad
     <p class="petalbumsub">${ui(E.tries.length ? 'album.attempts' : 'album.none', { n: nint(E.tries.length), total: nint(E.combos) })}</p>
     ${E.tries.length ? `<ul class="petshoplist petalbum">${E.tries.map(tryRow).join('')}</ul>` : ''}</details>`;
   const first = A.elements[0];
-  return `<section class="panel tradegroup petpane"><div class="blockhead"><h3>${ui('album.title')}</h3><span class="kindchip">${ui('album.count', { n: nint(A.found), total: nint(A.total) })}</span></div>
+  return `<div class="petdexprogress"><progress max="${A.total}" value="${A.found}" aria-label="${ui('album.title')}"></progress></div>
     ${A.elements.map(group).join('')}
     ${A.waiting.length ? `<details class="petmore" data-pet-fold="album-espera"><summary>${ui('album.waiting', { n: nint(A.waiting.length) })}</summary><p class="kvnote">${esc(ui('album.awaken', { names: petAnd(A.waiting) }))}</p></details>` : ''}
-    <details class="petmore pethow" data-pet-fold="album-ajuda"><summary>${ui('mind.how')}</summary><p class="kvnote">${ui('album.help', { formAt: nint(first.form_at), styleAt: nint(first.style_at) })}</p></details></section>`;
+    <details class="petmore pethow" data-pet-fold="album-ajuda"><summary>${ui('mind.how')}</summary><p class="kvnote">${ui('album.help', { formAt: nint(first.form_at), styleAt: nint(first.style_at) })}</p></details>`;
 }
 function petLegacyHtml(d) {  // a herança da conta: os cristais de memória, a linhagem, a volta rápida e a fusão
   const L = d.legacy;
@@ -13198,7 +13203,7 @@ function petChangelogHtml() {
 function petMoreHtml(d, sub) {
   if (sub === 'changelog') return petChangelogHtml();
   if (sub === 'manual') return petManualHtml();
-  if (sub === 'album') return petDexHtml(d) + petAlbumHtml(d);
+  if (sub === 'album') return petDexHtml(d);
   return petDiaryHtml(d);
 }
 function petSubBar(bar, mode, tabs) {

@@ -724,6 +724,7 @@ const UI_MESSAGES = {
   "dex.next": ["At {pct}% · {reward}", "Aos {pct}% · {reward}"],
   "dex.complete": ["All milestones complete.", "Todos os marcos concluídos."],
   "dex.allMilestones": ["All milestones", "Todos os marcos"],
+  "dex.species": ["Species", "Espécies"],
   "album.title": ["Rare forms", "Formas raras"],
   "album.empty": ["No rare forms yet.", "Nenhuma forma rara ainda."],
   "album.found": ["{combo}. {text} Awakened by {name}.", "{combo}. {text} Despertou com {name}."],
