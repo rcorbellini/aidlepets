@@ -861,8 +861,8 @@ carapaça dele.
   um grau já vencido não dá experiência.
 - **Subir paga mais que repetir.** O grau novo (ainda não vencido) paga 25% do prêmio grande
   inteiro: o pó, os fragmentos, as moedas, a experiência e a chance do item. O grau já vencido (repetir o seu melhor, ou a
-  primeira vitória da semana nos graus da beira) paga a metade disso, 12,5%, e os fragmentos de
-  sempre. A pedra, a relíquia e o ovo (o bônus da semana) saem com 20% da chance cheia no grau já
+  primeira vitória da semana nos graus da beira) paga a metade disso, 12,5%, e os mesmos fragmentos do grau
+  novo: repetir nunca dá mais fragmentos que subir. A pedra, a relíquia e o ovo (o bônus da semana) saem com 20% da chance cheia no grau já
   vencido e 25% no grau novo, então abrir um grau novo nunca vale menos que repetir. A comida do grau novo é 20% da de um chamado;
   depois de vencido, ele come a comida inteira. Do grau 11 em diante, o número vem em algarismos.
 - **Os fragmentos** do grau já vencido só vêm nos 3 primeiros chamados do dia de cada chefão.

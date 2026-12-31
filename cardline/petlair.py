@@ -389,8 +389,11 @@ def prize(tier: int, part: float = 1.0, new: bool | None = None, cut: float = 1.
     grau novo, `REPEAT_PART` no já vencido): o pó, as moedas e a chance do item vezes ela. A pedra, a relíquia e o ovo (o
     bônus da semana) vão pelo `week` (`week_odds`): inteiros no grau já vencido, e com a parte a mais no grau novo. A experiência
     (`XP_GRADE`) só no grau novo (`new`; sem dizer, o de `part` igual a `NEW_PART`) e com o teto do X, como a pedra
-    (09/12/2026, a decisão do dono). Os fragmentos ficam fora da parte do grau já vencido: o grau novo dá a parte dele
-    (arredondada para cima), e o já vencido, os de sempre (o teto deles é o limite do dia, `FRAG_CALLS`). `cut` é a parte
+    (09/12/2026, a decisão do dono). Os fragmentos são os mesmos no grau novo e no já vencido, a parte do grau novo
+    (`NEW_PART`, arredondada para cima), e também os da vitória repetida (`repeat`, abaixo da beira ou já paga na semana):
+    repetir nunca paga mais fragmentos que subir (30/12/2026, o dono: "Não faz sentido repetido pagar mais que um novo, o
+    incentivo é fazer as pessoas evoluir"; "Mantém 34 em ambos"). Antes, o já vencido dava os inteiros (133 no 327) e o de
+    baixo, o grau de antes (66), contra 34 do grau novo. O teto do já vencido é o limite do dia, `FRAG_CALLS`. `cut` é a parte
     de quem chamou pelo dano (`cut`, a função): tudo vezes ela, as quantidades e as chances (`odds`, a do item; `week`, a do
     bônus da semana). Os fragmentos arredondam para cima, então quem chamou leva ao menos um."""
     w = worth(tier)
@@ -399,8 +402,8 @@ def prize(tier: int, part: float = 1.0, new: bool | None = None, cut: float = 1.
     week = week_odds(new) * cut
     k = part * cut
     return {"po": round(po(tier) * k), "stone": round(min(1.0, (STONE + .05 * t) * week), 3), "week": week,
-            "frags": math.ceil(2 * w * (part if new else 1.0) * cut - 1e-9), "coins": round(50 * w * k),
-            "xp": round(XP_GRADE * t * k) if new else 0, "repeat": math.ceil(round(w) * cut - 1e-9), "part": part, "odds": k}
+            "frags": math.ceil(2 * w * (NEW_PART if part < 1 else 1.0) * cut - 1e-9), "coins": round(50 * w * k),
+            "xp": round(XP_GRADE * t * k) if new else 0, "repeat": math.ceil(2 * w * NEW_PART * cut - 1e-9), "part": part, "odds": k}
 
 
 def outlook(tier: int, best: int, won: list[int] | set[int], calls: int, owned: bool, boost: int = 0) -> dict:

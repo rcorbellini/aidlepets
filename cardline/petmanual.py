@@ -921,8 +921,8 @@ carapaça dele.
   um grau já vencido não dá experiência.
 - **Subir paga mais que repetir.** O grau novo (ainda não vencido) paga {_pct(petlair.NEW_PART)} do prêmio grande
   inteiro: o pó, os fragmentos, as moedas, a experiência e a chance do item. O grau já vencido (repetir o seu melhor, ou a
-  primeira vitória da semana nos graus da beira) paga a metade disso, {_pct(petlair.REPEAT_PART)}, e os fragmentos de
-  sempre. A pedra, a relíquia e o ovo (o bônus da semana) saem com {_pct(petlair.week_odds(False))} da chance cheia no grau já
+  primeira vitória da semana nos graus da beira) paga a metade disso, {_pct(petlair.REPEAT_PART)}, e os mesmos fragmentos do grau
+  novo: repetir nunca dá mais fragmentos que subir. A pedra, a relíquia e o ovo (o bônus da semana) saem com {_pct(petlair.week_odds(False))} da chance cheia no grau já
   vencido e {_pct(petlair.week_odds(True))} no grau novo, então abrir um grau novo nunca vale menos que repetir. A comida do grau novo é {_pct(petlair.COST_PART)} da de um chamado;
   depois de vencido, ele come a comida inteira. Do grau 11 em diante, o número vem em algarismos.
 - **Os fragmentos** do grau já vencido só vêm nos {petlair.FRAG_CALLS} primeiros chamados do dia de cada chefão.

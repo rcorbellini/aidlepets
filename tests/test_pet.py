@@ -4899,7 +4899,7 @@ def test_the_lair_calls_the_boss_to_the_field_where_everyone_there_hits_it(setti
     assert here["best"] == 1 and 1 in here["won"] and here["calls"] == 0 and here["relic"]["stars"] == 1  # os dois chamados foram em grau novo: nenhum entrou no limite
     assert here["open"] == 2 and here["tiers"][-1]["roman"] == "II" and len(view["affixes"]["keys"]) == 2
     # a página desenha o prêmio de cada grau e a barra da próxima estrela com os números da regra
-    assert here["relic"]["need"] == petgear.STAR_FRAG and {"po": 20, "frags": 2, "coins": 50, "repeat": 1}.items() <= here["tiers"][0].items()
+    assert here["relic"]["need"] == petgear.STAR_FRAG and {"po": 20, "frags": 2, "coins": 50, "repeat": 2}.items() <= here["tiers"][0].items()
     # a relíquia vestida muda o bichinho (pelo efeito dela, sem somar força nem poder), e sobe de estrela com os fragmentos
     pet.act(con, boss.id, "vestir", str(relic["id"]), now=T0 + 3280)
     worn = petgear.worn(con, pid)
@@ -4962,7 +4962,8 @@ def test_the_lair_pays_more_for_climbing_a_new_tier_than_for_repeating_one(setti
         whole, new, again = petlair.prize(t), petlair.prize(t, petlair.NEW_PART), petlair.prize(t, petlair.REPEAT_PART)
         assert abs(new["po"] - 2 * again["po"]) <= 1 and new["po"] == round(whole["po"] / 4)
         assert new["xp"] > 0 and again["xp"] == 0  # a experiência segue só no grau novo
-        assert again["frags"] == whole["frags"] and new["frags"] == math.ceil(whole["frags"] / 4)  # os fragmentos de sempre
+        # os fragmentos: a parte do grau novo nos dois, e nunca mais no repetido (30/12/2026, o dono: "Mantém 34 em ambos")
+        assert again["frags"] == new["frags"] == again["repeat"] == math.ceil(whole["frags"] / 4)
     assert petlair.prize(268, petlair.NEW_PART)["po"] == 126 and petlair.prize(268, petlair.REPEAT_PART)["po"] == 63
     # o bônus da semana soma sobre o grau novo (a ideia 77 do dono): a pedra, a relíquia e o ovo nunca valem menos que repetir a beira
     for t in (5, 20, 100, 268):
@@ -5028,7 +5029,7 @@ def test_the_lair_panel_shows_what_the_next_summon_really_pays(settings, people)
     assert nx[31]["relic"] == round(petlair.relic_chance(31) * petlair.WEEK_BASE * (1 + petlair.NEW_PART), 4)
     # a primeira da semana no melhor: a chance da semana inteira e os fragmentos inteiros, não os da parte
     assert nx[30]["kind"] == "first" and nx[30]["relic"] == round(petlair.relic_chance(30) * petlair.WEEK_BASE, 4)
-    assert nx[30]["frags"] == petlair.prize(30, petlair.REPEAT_PART, False)["frags"] > nx[31]["frags"]
+    assert nx[30]["frags"] == petlair.prize(30, petlair.REPEAT_PART, False)["frags"] <= nx[31]["frags"]  # repetir não paga mais que subir
     assert nx[27]["kind"] == "low" and nx[27]["relic"] == nx[27]["po"] == 0 and nx[27]["frags"] == petlair.prize(27)["repeat"]
     assert nx[31]["again"] == petlair.prize(31, petlair.REPEAT_PART, False)["frags"]  # depois, repetir o 31 (o melhor) paga os inteiros
     climb = fall(31, T0 + 10)
