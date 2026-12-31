@@ -1279,10 +1279,10 @@ def create_app(settings: Settings) -> FastAPI:
         return pet_call(pet_noite_mod.report, con(), me(), time.time())
 
     @app.get("/api/pet/trios")
-    def pet_trios():
+    def pet_trios(last: bool = False):
         """O Torneio dos Trios inteiro: a inscrição (quem pode ir e os quatro robôs), o seu time, o próximo confronto (os três do
         outro time, sem a ordem dele), os confrontos que já saíram, com a reprise de cada duelo, e a tabela. Só leitura."""
-        return pet_call(pet_trios_mod.view, con(), me(), time.time())
+        return pet_call(pet_trios_mod.view, con(), me(), time.time(), last)
 
     @app.post("/api/pet/trios/time")
     def pet_trios_team(body: PetTrioTeam):

@@ -4118,6 +4118,10 @@ def view(con: sqlite3.Connection, owner_id: int, viewer: auth.User, now: float |
     }
     out = {"pet": pet, "mine": mine, "hall": hall, "name_max": NAME_MAX, "powers": petpower.table()} | natal | gacha
     if mine:
+        # A página só busca os placares quando chega um prêmio. A Noite, a Rainha e os Trios já têm desfecho próprio.
+        out["event_chests"] = [r[0] for r in con.execute(
+            "SELECT id FROM pet_chests WHERE user_id = ? AND kind IN ('chefao', 'reuniao', 'ruptura')"
+            " AND opened IS NULL AND updated >= ? ORDER BY updated DESC", (owner_id, now - petagenda.PAST))]
         out["chests"] = petchest.pending(con, owner_id)  # os baús do lugar, depois de a defesa e os chefões andarem até agora
     if mine:
         last = state["last"]

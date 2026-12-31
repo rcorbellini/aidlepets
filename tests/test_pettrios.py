@@ -256,6 +256,13 @@ def test_a_lone_account_plays_the_robots_and_nobody_is_champion(world):
     st = json.loads(con.execute("SELECT state FROM pets WHERE id = ?", (ids[0],)).fetchone()[0])
     pet.view(con, u.id, u, now=START + pettrios.STAY + 60)
     assert state(con, ids[0])["coins"] >= st["coins"] + 1000
+    end = START + pettrios.STAY + 60
+    item = next(x for x in petagenda.past_items(con, end, u)["items"] if x["kind"] == "trios")
+    reward = item["reward"]
+    assert reward["row"] and not reward["opened"]
+    petchest.open_place(con, u.id, "arena", end, reward["chest"])
+    again = next(x for x in petagenda.past_items(con, end, u)["items"] if x["kind"] == "trios")
+    assert again["reward"] == reward | {"opened": True}
 
 
 def test_a_week_with_no_team_ends_quietly(world):
@@ -361,6 +368,13 @@ def test_the_trios_work_with_the_pet_token(world, monkeypatch):
         assert client.post("/api/pet/trios/time", headers=head, json={"slots": ["arcano", None, None]}).status_code == 400
         assert client.post("/api/pet/trios/ordem", headers=head, json={"order": [0, 1, 2]}).status_code == 400
         assert client.get("/api/pet", headers=head).json()["pet"]["arena_board"]["trios"]["enrolled"]
+        later = OPEN + 7 * 86400 + 60
+        pettrios.advance(con, START + pettrios.STAY + 1)
+        pettrios.advance(con, later)
+        monkeypatch.setattr("cardline.server.time.time", lambda: later)
+        assert client.get("/api/pet/trios", headers=head).json()["phase"] == "inscricao"
+        last = client.get("/api/pet/trios?last=true", headers=head).json()
+        assert last["phase"] == "fim" and last["starts_at"] == seen["starts_at"] and last["games"]
 
 
 def test_the_trios_tables_migrate(tmp_path):

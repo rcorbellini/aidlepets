@@ -715,11 +715,11 @@ def phase(ed: sqlite3.Row | None, start: float, now: float) -> str:
     return "inscricao" if ed is not None else "fechado"
 
 
-def brief(con: sqlite3.Connection, user_id: int, now: float) -> dict:
+def brief(con: sqlite3.Connection, user_id: int, now: float, *, start: float | None = None) -> dict:
     """O resumo para o cartão da Arena (vai em todo `GET /api/pet`): em que pé está, o seu próximo confronto e o último
     campeão."""
     from . import auth, feed
-    start = start_of(now)
+    start = start if start is not None else start_of(now)
     ed = edition(con, start)
     t, m = team(con, start, user_id), _next_match(con, start, user_id)
     out = {"label": LABEL, "phase": phase(ed, start, now), "opens_at": _iso(start - CLOSE - OPEN), "closes_at": _iso(start - CLOSE),
@@ -823,13 +823,19 @@ def _chest(con: sqlite3.Connection, ed: sqlite3.Row, user_id: int) -> str:
     return "fechado" if shut else "aberto"
 
 
-def view(con: sqlite3.Connection, user_id: int, now: float) -> dict:
+def view(con: sqlite3.Connection, user_id: int, now: float, last: bool = False) -> dict:
     """O torneio inteiro para quem olha: a inscrição (com quem pode ir e os robôs), o próximo confronto (os três do outro time, sem a
     ordem dele), os confrontos da conta com a reprise de cada duelo e a tabela. Fora do dia, o último resultado."""
     from . import auth, feed
-    start = start_of(now)
-    ed = edition(con, start)
-    out = brief(con, user_id, now) | {"rounds": [_iso(round_at(start, n + 1)) for n in range(ROUNDS)], "team": None, "candidates": [], "robots": []}
+    if last:  # O resultado continua disponível durante a inscrição e as rodadas da semana seguinte.
+        ed = _last(con, now)
+        if ed is None:
+            raise ValueError("Ainda não há resultado dos Trios para mostrar.")
+        start = ed["start"]
+    else:
+        start = start_of(now)
+        ed = edition(con, start)
+    out = brief(con, user_id, now, start=start) | {"rounds": [_iso(round_at(start, n + 1)) for n in range(ROUNDS)], "team": None, "candidates": [], "robots": []}
     out["spawn_options"] = list(SPAWNS)
     step = out["phase"]
     if step == "inscricao":

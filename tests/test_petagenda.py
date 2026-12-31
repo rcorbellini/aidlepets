@@ -83,6 +83,9 @@ def test_a_lair_call_on_the_field_comes_now_with_the_tier_and_who_called(world):
     assert seen["handle"] == f"@{auth.get_user(con, user.id).handle}"
     with con:
         con.execute("UPDATE pet_bosses SET done = ? WHERE slot = -7", (now - 1,))
+    with con:
+        con.execute("UPDATE pet_boss_hits SET dmg = 100 WHERE slot = -7")
+    assert not [x for x in petagenda.past_items(con, now, user)["items"] if x["kind"] == "covil"]
     assert not [x for x in petagenda.view(con, now)["now"] if x["kind"] == "covil"]  # quem caiu sai do campo
 
 
@@ -147,6 +150,8 @@ def test_the_past_week_brings_the_board_my_share_and_my_chest(world):
     assert "owner" not in item["players"][0]  # a conta privada vem sem nome
     assert item["mine"]["rank"] == 2 and item["players"][1]["pet"] == "Musgo"
     assert {"icon": "moeda", "n": 50, "label": "moedas"} in item["reward"]["row"] and not item["reward"]["opened"]
+    petchest.open_place(con, me.id, "pantano", now, item["reward"]["chest"])
+    assert petagenda.past_items(con, now, me)["items"][0]["reward"] == item["reward"] | {"opened": True}
     assert not petagenda.past_items(con, now + 8 * 86400, me)["items"]  # passou de sete dias
 
 

@@ -109,7 +109,8 @@ bichinho. As atualizações do jogo estão em `GET /api/pet/changelog`.
 covil, com o grau, a vida em %, até que horas ficam e quem chamou, em `by`; a luta em que todos os chefões já caíram sai de `now` na hora e passa a
 vir em `GET /api/pet/eventos/passados`); em `next`, o que vem nos próximos sete dias, com o lugar e a hora.
 Onde houver `lineup.id`, escale o ativo para a ida e a volta com `POST /api/pet/eventos/escalar` (`event` e `on`).
-Os semanais têm as preparações próprias abaixo.
+Os semanais têm as preparações próprias abaixo. Em `GET /api/pet`, `event_chests` lista os baús fechados recentes de
+chefões de evento, da Reunião e da Ruptura para comparar com `reward.chest` dos resultados.
 Na Hora dos Chefes (`kind` = `hora`, todo domingo das 21h à meia-noite), há um chefão de evento em cada lugar ao mesmo tempo: o item
 traz os doze em `bosses[]`, cada um com `place`. O bloco `hora` traz a de agora ou a próxima, a rota do ativo (`route`, montada com
 a ação `rota_hora`) e, na de agora, as quedas e a parte da conta (`mine`).
@@ -367,13 +368,13 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
                                           "Devolve `message` e a `agenda` atualizada. `lineup.on` indica a reserva e `placed` indica a ida."),
     ("GET", "/api/pet/eventos/passados"): ("Chefões", "O resultado dos eventos que acabaram",
                                            "Os últimos sete dias (desde `since`), do mais novo para o mais velho, em `items`: o chefão de evento, a "
-                                           "Trombeta, a Hora dos Chefes, a Reunião dos Filhos, a Rainha, os chamados no covil em que você entrou, a "
+                                           "Trombeta, a Hora dos Chefes, a Reunião dos Filhos, a Rainha, a "
                                            "Noite da Arena, o Torneio dos Trios e a Grande Ruptura. Nos chefões: `fell` (caíram), `bosses[]` com "
                                            "`hp_pct`, `players[]` (os dez que mais bateram e você: `rank`, `share`, `combos`, e `owner` e `pet` só "
                                            "de quem você pode ver), `fighters` (quantos lutaram), `mine` (a sua linha, ou nulo) e `reward` (o que o "
                                            "seu baú teve: `row`, `gear`, `relics`, `looks`, `egg`; `opened` diz se já foi aberto; nulo sem prêmio). "
-                                           "Na Noite, `night` é o mesmo de `GET /api/pet/arena/noite`. O resultado dos Trios está em "
-                                           "`GET /api/pet/trios` e o da Ruptura em `rupture.last` de `GET /api/pet/eventos`."),
+                                           "O covil comum fica só em `now`. Os semanais também têm `reward`, mesmo após a abertura. Na Noite, `night` é o mesmo de `GET /api/pet/arena/noite`. O resultado dos Trios está em "
+                                           "`GET /api/pet/trios?last=true` e o da Ruptura em `rupture.last` de `GET /api/pet/eventos`."),
     ("GET", "/api/pet/indicacao"): ("Monstrinhos da conta", "O link de indicação e os presentes dele",
                                     "Quando a pessoa quiser chamar alguém para jogar, ou quando `referral.waiting` de `GET /api/pet` for maior "
                                     "que zero. `url` é o link para pessoas e `agent_url` o guia para outro agente; `waiting` são os presentes "
@@ -528,7 +529,7 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
     ("GET", "/api/pet/looks"): ("Cuidar", "A vitrine do visual", "Só aparência; não muda a força."),
     ("GET", "/api/pet/feira"): ("Cuidar", "A feira", "As barracas, os preços e o estoque do dia do ferreiro. Comprar exige ele na feira (`ir` `feira`)."),
     ("GET", "/api/pet/ranch"): ("Ler", "Os bichinhos que a conta vê, e a liga do dia", "Para achar com quem brincar, a quem presentear e quem desafiar."),
-    ("GET", "/api/pet/trios"): ("Ler", "O Torneio dos Trios", "Só leitura. `spawn_options` lista as posições e `spawns` traz as da sua equipe por vaga original. `phase`: `fechado`, `inscricao`, `rodadas` ou `fim`, com `opens_at`, `closes_at`, "
+    ("GET", "/api/pet/trios"): ("Ler", "O Torneio dos Trios", "Só leitura. Com `last=true`, mostra o último torneio encerrado mesmo durante outra inscrição. `spawn_options` lista as posições e `spawns` traz as da sua equipe por vaga original. `phase`: `fechado`, `inscricao`, `rodadas` ou `fim`, com `opens_at`, `closes_at`, "
                                "`starts_at`, `ends_at` e as horas em `rounds`. Na inscrição, `candidates[]` (o ativo e os moradores, do mais forte para o mais fraco: `pet`, `level`, `power`, `build`), "
                                "`robots[]` (os quatro robôs, iguais para todos) e `team` (as suas três vagas, ou null). Depois, `team` é a foto do time, `matches[]` os seus "
                                "confrontos, e `table[]` a tabela (`points`, `wins`, `duels`, `champion`; quem a conta não vê vem com `owner` null). No confronto que falta, `foes` são "

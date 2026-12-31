@@ -861,7 +861,8 @@ rota da Hora dos Chefes, as frentes da Ruptura, quem luta na Noite e a preparaç
 No chefão diário, na Trombeta, na Rainha e no chamado do covil, **Escalar** reserva o ativo só para aquela luta.
 Ele acorda e vai quando começar ou assim que voltar da expedição. Quando o chefão cair ou sair, ele volta para onde estava.
 Você pode reservar vários horários. Se mudar de lugar à mão durante a luta, o jogo respeita a escolha.
-No mapa, o cartão de um lugar mostra o que roda ou se prepara ali. Os chamados no covil aparecem enquanto estão no campo.
+No mapa, o cartão de um lugar mostra o que roda ou se prepara ali. Os chamados no covil aparecem enquanto estão no campo e ficam fora de **Últimos 7 dias**. A Rainha continua no histórico.
+Quando a luta termina e o prêmio entra, o resultado aparece uma vez. Você pode rever o prêmio mesmo depois de abrir o baú.
 O que tem o selo **Experimental** é uma sessão da equipe para validar o jogo: a
 potência dela pode deixar o chefão mais forte ou mais fraco, e o prêmio sai igual.
 Quando ele visita a fronteira, ela abre para quem ainda não tem o nível. Basta ir ao lugar e ficar: todo bichinho
@@ -1571,9 +1572,10 @@ SECTIONS: list[dict] = [
      "`encomenda` (`tipo:gema`), `aposta`, `pedra_ferreiro`, `melhorar_trombeta` (`trombeta_filhos` ou `trombeta_chefes`), `bau` (o tamanho), `berrante`, `berrante_reforco`, `berrante_comando`, `elixir`, `estilo`.",
      "sources": ("petshop", "pet", "petlook")},
     {"key": "chefoes", "title": "Os chefões", "summary": "O de evento, o Berrante, o covil e a Rainha das Doze.", "body": _chefoes,
-     "api": "O de agora em `pet.event`. O covil: `GET /api/pet/lair` e `POST /api/pet/lair` com `place` e `tier` (`only_new: true` recusa sem gastar comida se o grau já foi vencido). A Rainha vem só pela "
+     "api": "A agenda em `GET /api/pet/eventos` e os resultados em `GET /api/pet/eventos/passados`. Para escalar ou tirar o ativo, "
+     "mande `event` (o `lineup.id`) e `on` a `POST /api/pet/eventos/escalar`. O de agora em `pet.event`. O covil: `GET /api/pet/lair` e `POST /api/pet/lair` com `place` e `tier` (`only_new: true` recusa sem gastar comida se o grau já foi vencido). A Rainha vem só pela "
      "oferenda na Reunião (`POST /api/pet/reuniao/oferenda`). O Berrante: `GET /api/pet/chamado` (a prévia) e `POST /api/pet/chamado` com o `ver` dela; "
-     "`defense=true` na prévia e `defense: true` no corpo chamam reforço para o muro. `voltar_chamado` sai e `dispensar_reforcos` manda os reforços de volta.", "sources": ("petdefense", "petlair", "petcall", "petgear")},
+     "`defense=true` na prévia e `defense: true` no corpo chamam reforço para o muro. `voltar_chamado` sai e `dispensar_reforcos` manda os reforços de volta.", "sources": ("petagenda", "petdefense", "petlair", "petcall", "petgear")},
     {"key": "reuniao", "title": "A Reunião dos Filhos", "summary": "Toda terça à noite: três chefões juntos, o foco e o ovo.",
      "body": _reuniao, "api": "`POST /api/pet/reuniao/foco` escolhe o alvo da conta. `POST /api/pet/reuniao/comando` escolhe o alvo de todos. Ambos recebem `focus` com `auto`, `escudo`, `cura` ou `golpe`. "
      "`POST /api/pet/reuniao/oferenda` (sem corpo) oferece as doze relíquias; `reunion.offering` diz quem ofereceu e `reunion.offer` se a sua conta pode. `GET /api/pet/reuniao/rainha` traz o desfecho da última Rainha.",
@@ -1594,7 +1596,7 @@ SECTIONS: list[dict] = [
      "`voltar:ID`) põe um morador; `escalar` (o id) e `desescalar` cuidam da Noite (a escala em `arena_board.night.lineup`). A liga em "
      "`GET /api/pet/ranch`.", "sources": ("pet", "petarena", "petleague", "petnoite")},
     {"key": "trios", "title": "O Torneio dos Trios", "summary": "Toda quinta: o seu time de três contra o de outra conta.",
-     "body": _trios, "api": "`GET /api/pet/trios` (a inscrição, os confrontos e a tabela), `POST /api/pet/trios/time` (`slots`, `spawns`) e "
+     "body": _trios, "api": "`GET /api/pet/trios` (a inscrição, os confrontos e a tabela, `?last=true` para o último resultado), `POST /api/pet/trios/time` (`slots`, `spawns`) e "
      "`POST /api/pet/trios/ordem` (`order`, `spawns`). O resumo fica em `arena_board.trios` de `GET /api/pet`.", "sources": ("pettrios",)},
     {"key": "rancho", "title": "O rancho e as expedições", "summary": "A máquina, os moradores, as viagens e a chocadeira.",
      "body": _rancho, "api": "`/api/pet/act`: `rancho` (`capsula`, `girar`, os dois com `:N` para até 10 de uma vez, ou a arrumação de um item), `morador` (`por:ID`, "

@@ -805,7 +805,8 @@ rota da Hora dos Chefes, as frentes da Ruptura, quem luta na Noite e a preparaç
 No chefão diário, na Trombeta, na Rainha e no chamado do covil, **Escalar** reserva o ativo só para aquela luta.
 Ele acorda e vai quando começar ou assim que voltar da expedição. Quando o chefão cair ou sair, ele volta para onde estava.
 Você pode reservar vários horários. Se mudar de lugar à mão durante a luta, o jogo respeita a escolha.
-No mapa, o cartão de um lugar mostra o que roda ou se prepara ali. Os chamados no covil aparecem enquanto estão no campo.
+No mapa, o cartão de um lugar mostra o que roda ou se prepara ali. Os chamados no covil aparecem enquanto estão no campo e ficam fora de **Últimos 7 dias**. A Rainha continua no histórico.
+Quando a luta termina e o prêmio entra, o resultado aparece uma vez. Você pode rever o prêmio mesmo depois de abrir o baú.
 O que tem o selo **Experimental** é uma sessão da equipe para validar o jogo: a
 potência dela pode deixar o chefão mais forte ou mais fraco, e o prêmio sai igual.
 Quando ele visita a fronteira, ela abre para quem ainda não tem o nível. Basta ir ao lugar e ficar: todo bichinho
@@ -945,7 +946,7 @@ garantido e 10% de chance de uma das três relíquias lendárias (só dela); na
 3ª vitória seguida sem ela, a relíquia vem garantida, uma que você ainda não tem. Quem lutou leva o
 prêmio da fase 2 (na Reunião, abaixo).
 
-**Pelo token:** O de agora em `pet.event`. O covil: `GET /api/pet/lair` e `POST /api/pet/lair` com `place` e `tier` (`only_new: true` recusa sem gastar comida se o grau já foi vencido). A Rainha vem só pela oferenda na Reunião (`POST /api/pet/reuniao/oferenda`). O Berrante: `GET /api/pet/chamado` (a prévia) e `POST /api/pet/chamado` com o `ver` dela; `defense=true` na prévia e `defense: true` no corpo chamam reforço para o muro. `voltar_chamado` sai e `dispensar_reforcos` manda os reforços de volta.
+**Pelo token:** A agenda em `GET /api/pet/eventos` e os resultados em `GET /api/pet/eventos/passados`. Para escalar ou tirar o ativo, mande `event` (o `lineup.id`) e `on` a `POST /api/pet/eventos/escalar`. O de agora em `pet.event`. O covil: `GET /api/pet/lair` e `POST /api/pet/lair` com `place` e `tier` (`only_new: true` recusa sem gastar comida se o grau já foi vencido). A Rainha vem só pela oferenda na Reunião (`POST /api/pet/reuniao/oferenda`). O Berrante: `GET /api/pet/chamado` (a prévia) e `POST /api/pet/chamado` com o `ver` dela; `defense=true` na prévia e `defense: true` no corpo chamam reforço para o muro. `voltar_chamado` sai e `dispensar_reforcos` manda os reforços de volta.
 
 ## A Reunião dos Filhos
 
@@ -1254,7 +1255,7 @@ final e a dos outros duelos abre para todos, também para quem não se inscreveu
 Perder não custa nada: não muda a alegria nem a saúde, não gasta os desafios do dia e não deixa Marca. Cada bichinho aprende um pouco com
 o duelo, como numa rodada da Arena. O torneio não conta na liga nem no placar do dia.
 
-**Pelo token:** `GET /api/pet/trios` (a inscrição, os confrontos e a tabela), `POST /api/pet/trios/time` (`slots`, `spawns`) e `POST /api/pet/trios/ordem` (`order`, `spawns`). O resumo fica em `arena_board.trios` de `GET /api/pet`.
+**Pelo token:** `GET /api/pet/trios` (a inscrição, os confrontos e a tabela, `?last=true` para o último resultado), `POST /api/pet/trios/time` (`slots`, `spawns`) e `POST /api/pet/trios/ordem` (`order`, `spawns`). O resumo fica em `arena_board.trios` de `GET /api/pet`.
 
 ## O rancho e as expedições
 

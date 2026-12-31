@@ -351,6 +351,8 @@ def test_lineup_respects_a_move_after_the_start_and_waits_for_the_trip(tmp_path)
     with con:
         con.execute("UPDATE pets SET state = json_remove(state, '$.trip') WHERE id = ?", (bia_pet,))
     assert petrupture.drive(con, start + 301) == 1 and row_of(con, bia_pet)["place"] == a
+    petagenda.drive(con, event["ends_at"] + 1)
+    assert row_of(con, bia_pet)["place"] == "rancho" and row_of(con, ana_pet)["place"] == b
 
 
 def test_lineup_with_bearer_token(settings):

@@ -2911,7 +2911,7 @@ def collect_boss(con: sqlite3.Connection, row: sqlite3.Row, state: dict, now: fl
                 got += said
             pos, of = petchest.rank(con, hit["slot"], row["user_id"])
             petchest.boss(con, row["user_id"], hit["place"], "chefao", now, {
-                "boss": BOSSES[hit["place"]]["key"], "label": label, "share": round(share, 3), "place_rank": pos, "of": of, "combos": hit["combos"],
+                "event_slot": hit["slot"], "boss": BOSSES[hit["place"]]["key"], "label": label, "share": round(share, 3), "place_rank": pos, "of": of, "combos": hit["combos"],
                 "coins": coins, "xp": xp, "worth": worth, "cut": pz["cut"], "items": {"bolo": 1}, "capsules": 1, "gear": gear, "dusted": dusted,
                 "mats": {"pedra": 1, f"frag:{BOSSES[hit['place']]['key']}": frags}, "looks": [look] if fresh else []})
             pet._event(con, row, "boss", f"O {label} caiu {where}! {row['name']} ajudou com {plural_combos(hit['combos'])} "

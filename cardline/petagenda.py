@@ -243,7 +243,8 @@ def lineup(con: sqlite3.Connection, user_id: int, event: str, on: bool, now: flo
 def _back(con, row, st, now):
     trip = st.pop("event_return")
     dest = trip["from"]
-    if dest not in pet.PLACES or pet.locked_for(st, dest):
+    # Uma volta automática não inscreve o ativo na Noite nem tira a vaga de outro morador.
+    if dest not in pet.PLACES or pet.locked_for(st, dest) or (dest == pet.ARENA and petnoite.at(now)):
         dest = "rancho"
     if st["place"] != dest and not st.get("trip") and not petnoite.holding(st, now):
         pet._travel(con, row, st, dest, now)
@@ -416,10 +417,12 @@ def _reward(con: sqlite3.Connection, user_id: int, chests: list, used: set[int],
             ok = c["kind"] == "reuniao" and data.get("rslot") == int(key)
         elif kind == "rainha" and int(key) >= petreunion.QUEEN_BASE:
             ok = data.get("queen_rslot") == int(key) - petreunion.QUEEN_BASE
+        elif "event_slot" in data:
+            ok = kind in ("evento", "trombeta") and data["event_slot"] == int(key)
+        elif kind == "hora":
+            ok = data.get("hora", {}).get("day") == pettrios._date(_epoch(item["starts_at"])) and c["at"] >= end - 60
         elif not end - 60 <= c["at"] <= end + REWARD_WAIT:
             ok = False
-        elif kind == "hora":
-            ok = "hora" in data
         else:
             ok = (c["kind"] == ("chefao" if kind in ("evento", "trombeta") else "covil") and "hora" not in data
                   and c["place"] == item["place"] and data.get("boss") == item["bosses"][0]["key"])
@@ -430,13 +433,11 @@ def _reward(con: sqlite3.Connection, user_id: int, chests: list, used: set[int],
 
 
 def _fights(con: sqlite3.Connection, now: float, viewer: auth.User, seen: set[int]) -> list[dict]:
-    """As lutas com chefão que acabaram nos últimos sete dias: o de evento, a Trombeta, a Hora, a Reunião, a Rainha e os
-    chamados no covil em que a conta entrou."""
+    """O covil continua no mapa e na agenda ao vivo. Do covil, só a Rainha entra no histórico."""
     since = now - PAST
-    joined = {r["slot"] for r in con.execute("SELECT slot FROM pet_boss_hits WHERE user_id = ?", (viewer.id,))}
     groups: dict[tuple[str, str], list] = {}
     for r in con.execute("SELECT slot, place, hp, hp_max, starts_at, ends_at, done, owner, tier, t1 FROM pet_bosses"
-                         " WHERE ends_at >= ? OR done >= ? OR t1 >= ? ORDER BY slot", (petdefense._iso(since - 86400), since, since)):
+                         " WHERE (owner IS NULL OR tier = 0) AND (ends_at >= ? OR done >= ? OR t1 >= ?) ORDER BY slot", (petdefense._iso(since - 86400), since, since)):
         groups.setdefault(_group(r), []).append(r)
     chests = [dict(r) | {"data": json.loads(r["data"])} for r in con.execute(
         "SELECT id, place, kind, at, opened, data FROM pet_chests WHERE user_id = ? AND kind IN ('chefao', 'covil', 'reuniao') ORDER BY at", (viewer.id,))]
@@ -444,15 +445,12 @@ def _fights(con: sqlite3.Connection, now: float, viewer: auth.User, seen: set[in
     used: set[int] = set()
     found = []
     for (kind, key), rows in groups.items():
-        first = rows[0]
         limit = max((r["t1"] if r["owner"] is not None or r["tier"] == 0 else None) or _epoch(r["ends_at"]) for r in rows)
-        over = all(r["done"] is not None and r["done"] <= now for r in rows) and (kind != "hora")
-        if kind == "reuniao" and len(rows) < 3:
+        over = all(r["done"] is not None and r["done"] <= now for r in rows)
+        if (kind == "reuniao" and len(rows) < 3) or (kind == "hora" and len(rows) < len(pethora.places())):
             over = False
         end = min(limit, max(r["done"] for r in rows)) if over else limit
         if not since <= end <= now:
-            continue
-        if kind == "covil" and first["owner"] != viewer.id and first["slot"] not in joined:
             continue
         found.append((end, kind, key, rows))
     out = []
@@ -477,11 +475,9 @@ def _fights(con: sqlite3.Connection, now: float, viewer: auth.User, seen: set[in
                 "mine": mine, "fighters": total}
         if kind == "hora":
             item |= {"place_label": "Todos os lugares", "where": "em todos os lugares", "fell": False, "down": sum(b["down"] for b in bosses)}
-        if first["owner"] is not None and kind in ("covil", "rainha"):
+        if first["owner"] is not None and kind == "rainha":
             item["by"] = _by(con, first["slot"], first["owner"], viewer, seen)
-            if kind == "covil":
-                item |= {"tier": first["tier"], "roman": petdefense._roman(first["tier"])}
-        item["reward"] = _reward(con, viewer.id, chests, used, kind, key, item, end, now)
+        item["reward"] = _reward(con, viewer.id, chests, used, kind, key, item, end, now) if mine else None
         out.append(item)
     return out
 
@@ -508,4 +504,22 @@ def past_items(con: sqlite3.Connection, now: float, viewer: auth.User) -> dict:
         out.append({"id": f"ruptura:{r['id']}", "kind": "ruptura", "kind_label": petrupture.LABEL, "place": None, "place_label": "Todos os lugares",
                     "where": "em todos os lugares", "starts_at": petdefense._iso(r["starts_at"]), "ends_at": petdefense._iso(r["finished_at"]),
                     "experimental": False, "won": bool(r["won"])})
+    # Os baús da Arena e dos Trios guardam o dia de Brasília. A Ruptura guarda o número da edição.
+    rewards = {}
+    for c in con.execute("SELECT id, place, opened, data FROM pet_chests WHERE user_id = ? AND kind IN ('liga', 'ruptura')"
+                         " AND at >= ? ORDER BY at", (viewer.id, since)):
+        data = json.loads(c["data"])
+        for kind, field in (("arena", "night"), ("trios", "trios"), ("ruptura", "ruptura")):
+            if field in data:
+                key = data[field]["id" if kind == "ruptura" else "day"]
+                rewards[kind, key] = c, data
+    for x in out:
+        if x["kind"] not in ("arena", "trios", "ruptura"):
+            continue
+        key = int(x["id"].split(":")[1]) if x["kind"] == "ruptura" else pettrios._date(_epoch(x["starts_at"]))
+        match = rewards.get((x["kind"], key))
+        x["reward"] = None
+        if match:
+            c, data = match
+            x["reward"] = petchest._things(con, viewer.id, data, now) | {"chest": c["id"], "opened": c["opened"] is not None, "place": c["place"]}
     return {"items": sorted(out, key=lambda x: x["ends_at"], reverse=True), "since": petdefense._iso(since)}
