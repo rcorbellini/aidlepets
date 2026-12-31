@@ -14,6 +14,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts" / "ci"))
 
 import numeros  # noqa: E402
 
+# Antes que as outras réguas mudem as constantes durante a coleta.
+NOW = numeros.standard()
 WHAT = {
     "balanceamento": "as constantes da luta e da progressão",
     "economia": "as constantes do que entra e sai (moedas, pó, itens, baús, prêmios e preços)",
@@ -26,15 +28,11 @@ WHAT = {
 }
 
 
-@pytest.fixture(scope="module")
-def pictures():
-    # Só simula as lutas na bateria que executa as fotografias.
-    return numeros.current()
-
-
 @pytest.mark.parametrize("name", list(WHAT))
-def test_the_numbers_of_the_game_match_the_picture_the_owner_approved(name, pictures):
-    diff = numeros.differences(numeros.stored(name), pictures[name])
+def test_the_numbers_of_the_game_match_the_picture_the_owner_approved(name):
+    # Só simula as lutas na bateria dos números.
+    actual = numeros.heavy_picture() if name == "golpe_pesado" else NOW[name]
+    diff = numeros.differences(numeros.stored(name), actual)
     assert not diff, (
         f"Mudou {WHAT[name]} (tests/numeros/{name}.json):\n  " + "\n  ".join(diff)
         + "\nFoi de propósito? Grave com `uv run python scripts/ci/numeros.py --gravar`: a fotografia nova pede a aprovação"

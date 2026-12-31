@@ -97,16 +97,22 @@ def sheets() -> dict:
     return out
 
 
-def current() -> dict[str, dict]:
+def standard() -> dict[str, dict]:
     import catalogo
     import efeitos
     import premios
     balance, economy = constants()
-    # A régua substitui funções de equipamento e clima. Não deixe essas mudanças nos demais testes.
-    heavy = subprocess.check_output([sys.executable, str(ROOT / "scripts/ci/golpe_pesado.py")], cwd=ROOT)
-
-    return {"balanceamento": balance, "economia": economy, "fichas": sheets(), "golpe_pesado": json.loads(heavy), "premios": premios.prizes(),
+    return {"balanceamento": balance, "economia": economy, "fichas": sheets(), "premios": premios.prizes(),
             "recursos": catalogo.resources(), "eventos": catalogo.events(), "efeitos": efeitos.effects()}
+
+
+def heavy_picture() -> dict:
+    # A régua substitui funções de equipamento e clima. Não deixe essas mudanças nos demais testes.
+    return json.loads(subprocess.check_output([sys.executable, str(ROOT / "scripts/ci/golpe_pesado.py")], cwd=ROOT))
+
+
+def current() -> dict[str, dict]:
+    return standard() | {"golpe_pesado": heavy_picture()}
 
 
 def stored(name: str) -> dict:
