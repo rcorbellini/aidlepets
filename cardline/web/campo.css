@@ -928,6 +928,27 @@ dialog.dlg.petxmasdlg { width: min(900px, calc(100vw - 24px)); background: repea
 .pettallover .petchatline .petideabtn { display: grid; place-items: center; width: 36px; min-height: 30px; padding: 0; border-left: 1px solid #fff3da30; pointer-events: auto; }
 .pettallover .petchatline .petideabtn .petico { width: 12px; height: 14px; }
 .pettallover .petchatline .petideabtn:focus-visible { outline: 3px solid #fff; outline-offset: 1px; }
+/* a indicação, colada à sugestão (30/12/2026, o dono): o compartilhar, com o número de presentes esperando */
+.pettallover .petchatline .petrefbtn { position: relative; }
+.pettallover .petchatline .petrefbtn .petico { width: 12px; height: 13px; }
+.pettallover .petchatline .petrefbtn .badge { top: -12px; left: 18px; }
+/* o pop-up da indicação: o link com o copiar, os presentes esperando e os cinco passos, cada um com os dois lados */
+.petreflink { display: flex; gap: 6px; min-width: 0; }
+.petreflink input { flex: 1; min-width: 0; width: 0; font: 500 13px/1.2 var(--body); }
+.petrefwait { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px;
+  border-radius: var(--radius); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--ink); }
+.petrefwait p { margin: 0; }
+.petrefsteps { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.petrefsteps > li { display: grid; gap: 6px; padding: 8px 10px; border-radius: var(--radius); background: var(--panel-2); box-shadow: 0 0 0 1px var(--line); }
+.petrefsteps h3 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; }
+.petrefsteps h3 .num { display: grid; place-items: center; width: 20px; height: 20px; flex: none; border-radius: 50%;
+  background: var(--fill); color: var(--fill-ink); font-size: 12px; box-shadow: 0 0 0 1px var(--ink); }
+.petrefsides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.petrefsides small { display: block; margin-bottom: 2px; color: var(--muted); }
+.petrefthings { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; font-size: 13px; }
+.petrefthings li { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.petrefthings img { width: 24px; height: 24px; flex: none; image-rendering: pixelated; }
+.petrefacct { display: grid; gap: 6px; }
 .pettallover .petchatline b { font-size: 0; width: 18px; height: 15px; background: currentColor;
   clip-path: polygon(0 0,100% 0,100% 80%,36% 80%,13% 100%,13% 80%,0 80%); }
 .pettallover .petchatline b::before { content: ""; display: block; margin: 5px auto 0; width: 2px; height: 2px;

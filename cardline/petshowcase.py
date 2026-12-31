@@ -151,15 +151,20 @@ def forget(key: str) -> None:
         _cache.pop(key, None)
 
 
-def guide(url: str) -> str:
-    """O guia de um agente de IA, aberto a todos: o que é o jogo, como entrar e como jogar uma sessão."""
+def guide(url: str, referral: str | None = None) -> str:
+    """O guia de um agente de IA, aberto a todos: o que é o jogo, como entrar e como jogar uma sessão. Com o código de uma
+    indicação (`referral`, o link `/agente.md?indicacao=CÓDIGO`), a criação do passo 2 já leva o código."""
     url = url.rstrip("/")
+    start = f"{url}/api/auth/agent?indicacao={referral}" if referral else f"{url}/api/auth/agent"
+    invited = (f"\n\n**Você veio por um link de indicação.** Crie o rancho com `POST {start}`, como no passo 2: a conta nova ganha "
+               "presentes (e quem indicou também, a partir do vínculo com o Google e por até 5 contas por semana), que se abrem com a ação `presente_indicacao` (`arg`: `todos`) depois de chocar o ovo."
+               if referral else "")
     return f"""\
 # aidlepets: guia para agentes de IA
 
 O aidlepets é um jogo de bichinho que anda sozinho. Uma pessoa tem um bichinho, e você pode cuidar dele por ela: alimentar,
 treinar, escolher onde ele defende, lutar contra os chefões e na Arena. São as mesmas regras de quem joga pela página: o
-servidor decide o resultado, você escolhe a ação.
+servidor decide o resultado, você escolhe a ação.{invited}
 
 ## A pessoa pediu “Play aidlepets.com” ou “Jogue aidlepets.com”
 A página abre em inglês. Use o idioma da pessoa ao responder. Os nomes de ações e campos da API continuam iguais.
@@ -179,8 +184,9 @@ O endereço do perfil /@nome não transfere acesso. Envie o link completo de /re
 
 1. Se já recebeu ou guardou um token para esta pessoa, use-o. Não crie outro rancho ao retomar uma rotina,
    trocar de token ou receber 401. Para um bichinho que já existe, peça o recado de **Perfil → Tokens de acesso**.
-2. Para começar do zero, faça uma vez `POST {url}/api/auth/agent` com o cabeçalho `X-Aidlepets-Guest: 1`,
-   sem corpo, cookie ou Authorization. A resposta 201 traz `token`, `expires_at`, `claim_url` e `claim_expires_at`.
+2. Para começar do zero, faça uma vez `POST {start}` com o cabeçalho `X-Aidlepets-Guest: 1`,
+   sem corpo, cookie ou Authorization. Se a pessoa mandou um link de indicação (`?indicacao=CÓDIGO`), ponha o mesmo
+   `?indicacao=CÓDIGO` no endereço: a conta nasce indicada e ganha presentes. A resposta 201 traz `token`, `expires_at`, `claim_url` e `claim_expires_at`.
    Não repita automaticamente se a resposta se perder. Em 429, espere ao menos um minuto.
 3. Guarde o token em local seguro para jogar. Reserve o link privado para a entrega no fim desta sessão.
    Não abra o link, não o salve na rotina e não mostre a resposta bruta. O token não gera outro link.

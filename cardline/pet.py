@@ -49,7 +49,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 from . import auth, feed, games, notify, petart, petbrain, petcall, petchest, petdefense, petgear, petarena, petarms, petdex, petgoals, petlair, petleague, petlegacy, petlook, petmetrics, petshop, petunique, petpower, petranch, petreunion
-from . import petbehavior, petbirth, petbond, petfighter, pethora, petidentity, petlean, petmind, petmoments, petnoite, petreport, petrobo, petsignature, petskills, pettalents, pettrios
+from . import petbehavior, petbirth, petbond, petfighter, pethora, petidentity, petlean, petmind, petmoments, petnoite, petreferral, petreport, petrobo, petsignature, petskills, pettalents, pettrios
 
 STATS = ("vida", "forca", "inteligencia", "destreza", "velocidade", "defesa")
 STAT_LABELS = {"vida": "Vida", "forca": "Força", "inteligencia": "Inteligência", "destreza": "Destreza",
@@ -1517,6 +1517,8 @@ def _grow(con: sqlite3.Connection, row: sqlite3.Row, state: dict, before: str, n
             if had < n <= level:
                 _event(con, row, "level", f"{row['name']} chegou ao nível {n} e liberou um ponto de talento.", now)
     key, label, _ = stage_of(state["xp"])
+    if key != "filhote":  # a indicação: a primeira vez que a conta chega a cada fase paga a ela e a quem indicou (uma vez por conta)
+        petreferral.grew(con, row["user_id"], key, now)
     missing = (key != "filhote" and not state["form"]) or (key in ("adulto", "veterano") and not state["style"]) \
         or (key == "veterano" and not state["form2"])
     if key == before and not missing:
@@ -3952,6 +3954,8 @@ def view(con: sqlite3.Connection, owner_id: int, viewer: auth.User, now: float |
     from . import petnatal, petrupture, petrupture_live
     now, mine = _ts(now), viewer.id == owner_id
     natal = {"natal": petnatal.view(con, viewer.id, now)}  # a Semana do Natal: a neve e os presentes na página, e o presente da conta
+    if mine:  # a indicação: os presentes esperando (o link inteiro fica em GET /api/pet/indicacao)
+        natal["referral"] = {"waiting": petreferral.waiting(con, owner_id)}
     if mine:
         with con:
             petrupture_live.advance(con, now)
@@ -5283,7 +5287,7 @@ def act(con: sqlite3.Connection, user_id: int, action: str, arg: str | None = No
     if action == "dispensar_reforcos":
         return petcall.dismiss(con, row, state, now)
     trip = state.get("trip")
-    if trip and action not in ("morador", "estilo", "vestir", "tirar", "forjar", "desmontar", "estrela", "elevar", "efeito", "trocar_pedra", "cubo", "assimilar", "limpar_arma", "polir_arma", "presente_natal", "comprar", "salvar_equipamento",
+    if trip and action not in ("morador", "estilo", "vestir", "tirar", "forjar", "desmontar", "estrela", "elevar", "efeito", "trocar_pedra", "cubo", "assimilar", "limpar_arma", "polir_arma", "presente_natal", "presente_indicacao", "comprar", "salvar_equipamento",
                                  "usar_equipamento", "apagar_equipamento"):
         raise ValueError(f"{name} está na expedição ({TRIPS[trip['to']]['label']}) e volta às "
                          f"{datetime.fromtimestamp(trip['end']).strftime('%H:%M')}.")
@@ -5345,6 +5349,18 @@ def act(con: sqlite3.Connection, user_id: int, action: str, arg: str | None = No
             _stim(state, "novidade", .8, now)
             _event(con, row, "gear", text, now)
             out.update(pose="happy", fx={"kind": "vestir"}, text=text, gift={"id": item_id} | got)
+            _save(con, row, state, now)
+        return out
+    if action == "presente_indicacao":  # os presentes da indicação (petreferral): de qualquer lugar, dormindo e na expedição também
+        with con:
+            con.execute("UPDATE pets SET updated_at = updated_at WHERE id = ?", (row["id"],))  # segura a escrita antes de ler de novo
+            row, state = _mine(con, user_id, now)
+            opened, total = petreferral.open_gifts(con, user_id, arg, state, now)
+            text = (f"{'O presente' if len(opened) == 1 else f'Os {len(opened)} presentes'} de indicação "
+                    f"{'trouxe' if len(opened) == 1 else 'trouxeram'} {petreferral.total_text(total)}.")
+            _stim(state, "novidade", .8, now)
+            _event(con, row, "gift", text, now)
+            out.update(pose="happy", fx={"kind": "vestir"}, text=text, referral={"opened": opened, "total": total})
             _save(con, row, state, now)
         return out
     if action == "assimilar":  # a qualidade de um atributo de um lendário passa para outro, numa transação só (dormindo também)
