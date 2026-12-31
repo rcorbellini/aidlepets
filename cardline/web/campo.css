@@ -1007,3 +1007,9 @@ dialog.dlg.petxmasdlg { width: min(900px, calc(100vw - 24px)); background: repea
 
 .language.linkbtn { min-height: 44px; }
 .prefs .language-row { flex-wrap: wrap; }
+
+/* A posição acompanha o nome, mesmo quando muda a ordem dos duelos. */
+.pettriosspawns { min-width: 0; display: grid; gap: 6px; border: 0; padding: 0; margin: 0; }
+.pettriosspawns legend { padding: 0 0 6px; font-weight: 700; }
+.pettriosspawns label { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; overflow-wrap: anywhere; }
+.pettriosspawns select { min-width: 106px; min-height: 36px; }

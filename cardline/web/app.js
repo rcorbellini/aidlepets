@@ -11822,7 +11822,7 @@ function petEventBodyHtml(p, x, map = false) {
         note: live ? `${petRuptureValue(f)} · ${ui('rift.waves', { n: nint(f.wins), total: nint(f.total) })}` : ui('rift.pulse', { reaction: gameText(f.reaction_label || f.reaction), place: gameText(petRuptureRoom(E, f.source)) }), done: f.purified })));
     }
   } else if (x.kind === 'arena') { prep = petNightPickHtml(p); go = toMap; }
-  else if (x.kind === 'trios') { prep = `<div class="actions"><button type="button" class="btn" data-pet-trios>${ui('pop.trios')}</button></div>`; go = toMap; }
+  else if (x.kind === 'trios') { prep = `<div class="actions"><button type="button" class="btn" data-pet-trios>${ui('pop.prepare')}</button></div>`; go = toMap; }
   else if (x.kind !== 'natal') {
     prep = x.on ? '' : `<p class="kvnote">${esc(ui('pop.noPrep', { name: p.name }))}</p>`;
     go = petEventGoHtml(p, x, true, map);
@@ -16283,15 +16283,30 @@ function petTriosFace(c, extra = '') {  // um do time: o desenho, o nome, a buil
   if (!c) return `<span class="pettriosface empty">${petIcon('perfil')}<b>Vaga vazia</b><small>perde o duelo</small></span>`;
   return `<span class="pettriosface">${extra}${petImg(c.sprite)}<b>${esc(c.name)}</b><small>${esc([PET_BUILDS[c.build] || 'Sem lado', ...(c.robot ? [] : [c.element_label])].join(' · '))}</small><small class="num">Poder ${nint(c.power)}</small></span>`;
 }
+function petTriosSpawns(T, team) {
+  if (!team.some(Boolean)) return '';
+  return `<fieldset class="pettriosspawns"><legend>${ui('trios.spawns')}</legend>${team.map((c, i) => c ? `
+    <label><span>${esc(c.name)}</span><select data-trios-spawn="${i}">${T.spawn_options.map(k =>
+      `<option value="${esc(k)}"${PET_TRIOS.spawns[i] === k ? ' selected' : ''}>${ui('trios.' + k)}</option>`).join('')}</select></label>` : '').join('')}</fieldset>`;
+}
+const petTriosMoved = T => PET_TRIOS.spawns.some((k, i) => k !== T.spawns[i]);
+document.addEventListener('change', ev => {
+  const select = ev.target.closest('#pet-trios [data-trios-spawn]');
+  if (!select) return;
+  PET_TRIOS.spawns[+select.dataset.triosSpawn] = select.value;
+  patch($('#pet-trios'), petTriosBodyHtml(PET_TRIOS.data));
+  $(`[data-trios-spawn="${select.dataset.triosSpawn}"]`)?.focus({ preventScroll: true });
+});
 function petTriosTeamHtml(T) {  // a inscrição: as três vagas em cima, quem pode ir embaixo; tocar põe na primeira vaga livre, tocar de novo tira
   const slots = PET_TRIOS.slots, all = [...T.candidates, ...T.robots], by = k => all.find(c => petTriosKey(c) === k);
   const row = c => { const i = slots.indexOf(petTriosKey(c)); return `<button type="button" class="petopt pettripwho" data-trios-pick="${esc(String(petTriosKey(c)))}" aria-pressed="${i >= 0}"${i < 0 && !slots.includes(null) ? ' disabled' : ''}>${petImg(c.sprite)}
     <span class="petoptname"><b>${esc(c.name)}</b><small>${petSpans([PET_BUILDS[c.build] || 'Sem lado', ...(c.robot ? [] : [c.element_label]), `nível ${nint(c.level)}`])}</small></span>
     <span class="petoptside"><b class="num">${nint(c.power)}</b><small>Poder</small>${i >= 0 ? petIcon('feito') : ''}</span></button>`; };
-  const own = slots.some(s => typeof s === 'number'), full = !slots.includes(null), same = JSON.stringify(slots) === JSON.stringify(T.team);
+  const own = slots.some(s => typeof s === 'number'), full = !slots.includes(null), same = JSON.stringify(slots) === JSON.stringify(T.team) && !petTriosMoved(T);
   return `<p class="kvnote">${esc(`Quinta, das ${petHour(T.starts_at)} às ${petHour(T.ends_at)}. A inscrição fecha ${petReuIn(T.closes_at)}. ${plural(T.teams, 'time inscrito', 'times inscritos')}.`)}</p>
     <h3 class="petnighth">Seu time</h3>
     <div class="pettriostrio">${slots.map((k, i) => k == null ? petTriosFace(null) : `<button type="button" class="pettriosslot" data-trios-out="${i}" aria-label="${esc(`Tirar ${by(k)?.name || 'este'} do time`)}">${petTriosFace(by(k))}</button>`).join('')}</div>
+    ${petTriosSpawns(T, slots.map(by))}
     <p class="kvnote" role="status">${esc(!own ? 'Pelo menos um dos três precisa ser um bichinho seu.' : !full ? 'A vaga vazia perde o duelo: ponha mais um bichinho ou um robô.' : same ? 'Time inscrito. Dá para trocar até a inscrição fechar.' : 'Falta salvar.')}</p>
     <div class="actions"><button type="button" class="btn" data-trios-save data-write${own && !same ? '' : ' disabled'}>${T.team ? 'Salvar a troca' : 'Inscrever o time'}</button>
       ${T.team ? '<button type="button" class="btn ghost" data-trios-leave data-write>Sair do torneio</button>' : ''}</div>
@@ -16299,13 +16314,14 @@ function petTriosTeamHtml(T) {  // a inscrição: as três vagas em cima, quem p
     <h3 class="petnighth">Os Tampinhas <small>robôs de força média, iguais para todos</small></h3><div class="petmenu pettripwholist">${T.robots.map(row).join('')}</div>`;
 }
 function petTriosNextHtml(T, m) {  // o confronto que vem: os três do outro time e a ordem dos seus
-  const order = PET_TRIOS.order, saved = JSON.stringify(order) === JSON.stringify(m.order), done = order.length === T.team.length;
+  const order = PET_TRIOS.order, saved = JSON.stringify(order) === JSON.stringify(m.order) && !petTriosMoved(T), done = order.length === T.team.length;
   return `<h3 class="petnighth">${esc(`${m.final ? 'A final' : `Rodada ${m.round}`} às ${petHour(m.at)}`)} <small>${esc(`${petReuIn(m.at)}, contra ${petTriosWho(m)}`)}</small></h3>
     <div class="pettriostrio">${m.foes.map(c => petTriosFace(c)).join('')}</div>
     <p class="kvnote">A ordem deles só aparece na hora. Toque nos seus na ordem em que vão lutar.</p>
     <div class="pettriostrio">${T.team.map((c, i) => { const n = order.indexOf(i); return `<button type="button" class="pettriosslot" data-trios-turn="${i}" aria-pressed="${n >= 0}" aria-label="${esc(`${c?.name || 'Vaga vazia'}${n >= 0 ? `, luta em ${n + 1}º` : ''}`)}">${petTriosFace(c)}<span class="petlineupn num" aria-hidden="true">${n >= 0 ? `${n + 1}º` : ''}</span></button>`; }).join('')}</div>
+    ${petTriosSpawns(T, T.team)}
     <p class="kvnote" role="status">${esc(saved && done ? 'Ordem salva. Dá para mudar até a hora da rodada.' : done ? 'Falta salvar.' : 'Sem escolher, a ordem é sorteada.')}</p>
-    <div class="actions"><button type="button" class="btn" data-trios-order data-write${done && !saved ? '' : ' disabled'}>Salvar a ordem</button></div>`;
+    <div class="actions"><button type="button" class="btn" data-trios-order data-write${done && !saved || !order.length && !m.order && petTriosMoved(T) ? '' : ' disabled'}>${ui('trios.save')}</button></div>`;
 }
 function petTriosMatchHtml(m) {  // um confronto que já saiu: o resultado e os três duelos, cada um com a reprise
   const mine = m.duels.filter(d => d.won).length, foe = m.duels.filter(d => d.won === false).length;
@@ -16361,7 +16377,7 @@ function petTriosGameHtml(g) {  // um confronto visto de fora: as duas contas, o
 }
 function petTriosShow(T, back = false) {  // `back`: a volta da reprise, com o rascunho e a rolagem de antes
   const next = (T.matches || []).find(m => !m.duels);
-  if (!back) Object.assign(PET_TRIOS, { data: T, slots: T.phase === 'inscricao' ? [...(T.team || [null, null, null])] : null, order: next ? [...(next.order || [])] : null, step: 0, all: false });
+  if (!back) Object.assign(PET_TRIOS, { data: T, spawns: [...(T.spawns || [])], slots: T.phase === 'inscricao' ? [...(T.team || [null, null, null])] : null, order: next ? [...(next.order || [])] : null, step: 0, all: false });
   const day = T.phase !== 'inscricao' && T.day ? ` de ${T.day}` : '';
   $('#dlgbody').innerHTML = `<div class="editcard petnight pettrios"><button class="iconbtn close" type="button" data-close aria-label="Fechar">✕</button>
     <h2>${esc(T.label + day)} ${infoBtn(PET_TRIOS_RULES, 'Como funciona o torneio')}</h2><div id="pet-trios" class="petnight"></div></div>`;
@@ -16381,7 +16397,8 @@ async function petTriosClick(ev) {
   else if (hit('[data-trios-loot]')) { $('#dlg').close(); petLootOpen('arena'); return; }
   else if (pick) {
     const key = /^\d+$/.test(pick.dataset.triosPick) ? +pick.dataset.triosPick : pick.dataset.triosPick, i = slots.indexOf(key), free = slots.indexOf(null);
-    if (i >= 0) slots[i] = null; else if (free >= 0) slots[free] = key;
+    if (i >= 0) slots[i] = null;
+    else if (free >= 0) { slots[free] = key; PET_TRIOS.spawns[free] = 'padrao'; }
   } else if (out) slots[+out.dataset.triosOut] = null;
   else if (turn) {
     const i = +turn.dataset.triosTurn, d = PET_TRIOS.order;
@@ -16391,8 +16408,8 @@ async function petTriosClick(ev) {
     if (!button) return;
     button.disabled = true;
     try {
-      const r = button.matches('[data-trios-order]') ? await api('/api/pet/trios/ordem', json({ order: PET_TRIOS.order }))
-        : await api('/api/pet/trios/time', json({ slots: button.matches('[data-trios-leave]') ? [] : slots }));
+      const r = button.matches('[data-trios-order]') ? await api('/api/pet/trios/ordem', json({ order: PET_TRIOS.order, spawns: PET_TRIOS.spawns }))
+        : await api('/api/pet/trios/time', json({ slots: button.matches('[data-trios-leave]') ? [] : slots, spawns: PET_TRIOS.spawns }));
       petSay({ text: r.message });
       petTriosShow(r.trios);
       loadPet(true);

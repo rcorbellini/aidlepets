@@ -1224,6 +1224,9 @@ com a saúde cheia, e **ninguém sai de onde está**: a defesa, a expedição e 
 **Os Tampinhas:** são os quatro robôs do Professor Apito: Tanque, Golpe, Arcano e Suporte. Têm a força do meio dos
 bichinhos da semana, a mesma para todos, e nunca ficam abaixo do nível 100 e do Poder 1.500. Completam o time de quem tem menos de três.
 
+**A posição inicial** de cada membro pode ser atrás (o padrão), acima, à frente ou abaixo. Escolha em **Preparar**
+na inscrição ou antes de cada rodada. A posição acompanha o membro até você trocar e só aparece para o adversário na luta.
+
 **A ordem:** antes de cada rodada você vê os três do outro time, mas não a ordem deles, e escolhe a sua até a hora. O seu 1º
 enfrenta o 1º deles, o 2º o 2º e o 3º o 3º. Sem escolher, a ordem é sorteada.
 
@@ -1247,7 +1250,7 @@ final e a dos outros duelos abre para todos, também para quem não se inscreveu
 Perder não custa nada: não muda a alegria nem a saúde, não gasta os desafios do dia e não deixa Marca. Cada bichinho aprende um pouco com
 o duelo, como numa rodada da Arena. O torneio não conta na liga nem no placar do dia.
 
-**Pelo token:** `GET /api/pet/trios` (a inscrição, os confrontos e a tabela), `POST /api/pet/trios/time` (`slots`) e `POST /api/pet/trios/ordem` (`order`). O resumo fica em `arena_board.trios` de `GET /api/pet`.
+**Pelo token:** `GET /api/pet/trios` (a inscrição, os confrontos e a tabela), `POST /api/pet/trios/time` (`slots`, `spawns`) e `POST /api/pet/trios/ordem` (`order`, `spawns`). O resumo fica em `arena_board.trios` de `GET /api/pet`.
 
 ## O rancho e as expedições
 
@@ -1358,6 +1361,7 @@ das forças de cada um e pode subir de raridade.
 
 ### O Monstrodex
 Um corpo e um elemento fazem uma espécie, e cada uma tem nome: o Quadrúpede da Maré é a Capivara, a Serpente da Brasa é o Boitatá.
+Em **Formas raras**, consulte as descobertas por elemento, as combinações tentadas e quem ainda está crescendo. Volte a **Espécies** para pesquisar.
 Em Mais → Álbum, procure pelo nome ou pela família. São 63 espécies, uma para cada combinação de corpo e natureza.
 Por exemplo, a Bibi e o Pavio são da família Bolota. Ela é de Maré e ele é de Brasa. Se a Bibi ganhar afinidade de
 Brasa, continua sendo Bibi. A inversão pelo Elixir do Avesso também preserva a espécie.

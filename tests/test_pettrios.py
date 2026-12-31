@@ -353,6 +353,11 @@ def test_the_trios_work_with_the_pet_token(world, monkeypatch):
         assert seen["phase"] == "inscricao" and [r["robot"] for r in seen["robots"]] == list(pettrios.BOTS) and seen["candidates"][0]["pet"] == ids[0]
         done = client.post("/api/pet/trios/time", headers=head, json={"slots": [ids[0], "arcano", None]})
         assert done.status_code == 200 and done.json()["trios"]["team"] == [ids[0], "arcano", None]
+        assert done.json()["trios"]["spawns"] == ["padrao"] * 3
+        plan = {"slots": [ids[0], "arcano", None], "spawns": ["alto", "baixo", "padrao"]}
+        assert client.post("/api/pet/trios/time", headers=head, json=plan).json()["trios"]["spawns"] == plan["spawns"]
+        for invalid in (["alto"], ["alto", "baixo", "fora"]):
+            assert client.post("/api/pet/trios/time", headers=head, json=plan | {"spawns": invalid}).status_code == 400
         assert client.post("/api/pet/trios/time", headers=head, json={"slots": ["arcano", None, None]}).status_code == 400
         assert client.post("/api/pet/trios/ordem", headers=head, json={"order": [0, 1, 2]}).status_code == 400
         assert client.get("/api/pet", headers=head).json()["pet"]["arena_board"]["trios"]["enrolled"]
@@ -371,3 +376,22 @@ def test_the_trios_tables_migrate(tmp_path):
     con = db.connect(settings.db_path)
     assert con.execute("PRAGMA user_version").fetchone()[0] == db.SCHEMA_VERSION
     assert con.execute("SELECT COUNT(*) FROM pet_trios").fetchone()[0] == 0
+
+
+def test_each_spawn_follows_its_member_on_both_sides_of_the_replay(world):
+    _, con = world
+    teams = [account(con, name) for name in NAMES[:2]]
+    pettrios.advance(con, OPEN + 1)
+    for u, ids in teams:
+        pettrios.enroll(con, u.id, [ids[0], "tanque", "golpe"], OPEN + 5, ["baixo", "alto", "padrao"])
+    pettrios.advance(con, CLOSE + 1)
+    for u, ids in teams:
+        assert pettrios.view(con, u.id, CLOSE + 2)["spawns"] == ["baixo", "alto", "padrao"]
+        pettrios.set_order(con, u.id, [], CLOSE + 3, ["baixo", "alto", "frente"])
+        pettrios.set_order(con, u.id, [2, 0, 1], CLOSE + 4)
+        assert all("spawn" not in c for c in pettrios.view(con, u.id, CLOSE + 5)["matches"][0]["foes"])
+    match = con.execute("SELECT * FROM pet_trio_matches").fetchone()
+    duels = pettrios._play(con, pettrios.edition(con, START), match)
+    for duel, y in zip(duels, (15, 27, 3)):
+        a, b = duel["fight"]["replay"]["tracks"]
+        assert a[0] == [0, 28, y] and b[0] == [0, 72, y]

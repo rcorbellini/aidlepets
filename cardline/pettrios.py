@@ -236,7 +236,26 @@ def team(con: sqlite3.Connection, start: float, user_id: int) -> sqlite3.Row | N
     return con.execute("SELECT * FROM pet_trio_teams WHERE start = ? AND user_id = ?", (int(start), user_id)).fetchone()
 
 
-def enroll(con: sqlite3.Connection, user_id: int, slots: list, now: float) -> str:
+SPAWNS = ("padrao", "alto", "frente", "baixo")
+
+
+def _team_plan(t: sqlite3.Row | None) -> tuple[list | None, list[str]]:
+    """A inscrição antiga gravava só a lista de vagas. Cada ponto acompanha a vaga, mesmo ao reordenar."""
+    data = json.loads(t["slots"]) if t is not None else None
+    if isinstance(data, dict):
+        return data["slots"], data["spawns"]
+    return data, ["padrao"] * SLOTS
+
+
+def _plan(slots: list, spawns: list[str] | None) -> str:
+    if spawns is None:
+        return json.dumps(slots)
+    if len(spawns) != SLOTS or any(p not in SPAWNS for p in spawns):
+        raise ValueError("Escolha um ponto inicial para cada uma das três vagas.")
+    return json.dumps({"slots": slots, "spawns": spawns})
+
+
+def enroll(con: sqlite3.Connection, user_id: int, slots: list, now: float, spawns: list[str] | None = None) -> str:
     """Inscreve (ou troca) o time: três vagas, cada uma com o número de um bichinho da conta, a build de um robô ou None (a vaga
     vazia, que perde o duelo). A lista vazia tira a inscrição."""
     start = start_of(now)
@@ -262,14 +281,14 @@ def enroll(con: sqlite3.Connection, user_id: int, slots: list, now: float) -> st
     if not any(not isinstance(s, str) for s in filled):
         raise ValueError("Pelo menos um dos três precisa ser um bichinho seu.")
     con.execute("INSERT INTO pet_trio_teams(start, user_id, slots) VALUES (?, ?, ?)"
-                " ON CONFLICT(start, user_id) DO UPDATE SET slots = excluded.slots", (int(start), user_id, json.dumps(slots)))
+                " ON CONFLICT(start, user_id) DO UPDATE SET slots = excluded.slots", (int(start), user_id, _plan(slots, spawns)))
     who = [BOTS[s] if isinstance(s, str) else names[s] for s in filled]
     from . import pet
     return (f"Time inscrito no {LABEL}: {pet._names(who)}. Eles lutam com os itens e a força que tiverem na quinta às "
             f"{_clock(start - CLOSE)}, e ninguém sai de onde está.")
 
 
-def set_order(con: sqlite3.Connection, user_id: int, order: list[int], now: float) -> str:
+def set_order(con: sqlite3.Connection, user_id: int, order: list[int], now: float, spawns: list[str] | None = None) -> str:
     """A ordem do time na próxima rodada: as vagas (0, 1 e 2) na ordem em que lutam. Vale até a hora da rodada."""
     start = start_of(now)
     m = _next_match(con, start, user_id)
@@ -278,8 +297,14 @@ def set_order(con: sqlite3.Connection, user_id: int, order: list[int], now: floa
     at = round_at(start, m["round"])
     if now >= at:
         raise ValueError(f"A rodada das {_clock(at)} já começou. Escolha a ordem da próxima quando ela aparecer.")
-    if sorted(order) != list(range(SLOTS)):
+    if (order or spawns is None) and sorted(order) != list(range(SLOTS)):
         raise ValueError("A ordem leva as três vagas do time (0, 1 e 2), cada uma uma vez.")
+    if spawns is not None:
+        slots, _ = _team_plan(team(con, start, user_id))
+        con.execute("UPDATE pet_trio_teams SET slots = ? WHERE start = ? AND user_id = ?",
+                    (_plan(slots, spawns), int(start), user_id))
+        if not order:
+            return "Posições salvas. A ordem será sorteada." if not m["a_order" if m["a_user"] == user_id else "b_order"] else "Posições salvas."
     side = "a" if m["a_user"] == user_id else "b"
     con.execute(f"UPDATE pet_trio_matches SET {side}_order = ? WHERE start = ? AND round = ? AND idx = ?",
                 (json.dumps(order), m["start"], m["round"], m["idx"]))
@@ -363,8 +388,9 @@ def _draw(con: sqlite3.Connection, ed: sqlite3.Row, n: int) -> list[tuple[int, i
 def _lineup(con: sqlite3.Connection, ed: sqlite3.Row, m: sqlite3.Row, side: str) -> list[dict | None]:
     """Os três de um lado, na ordem em que lutam (a escolhida ou a sorteada): a foto de cada bichinho ou o robô."""
     uid, robots = m[f"{side}_user"], json.loads(ed["robots"])
+    t = team(con, ed["start"], uid) if uid else None
+    _, spawns = _team_plan(t)
     if uid:
-        t = team(con, ed["start"], uid)
         slots = json.loads(t["snap"]) if t is not None else [None] * SLOTS
     else:
         slots = json.loads(m["house"])
@@ -372,7 +398,7 @@ def _lineup(con: sqlite3.Connection, ed: sqlite3.Row, m: sqlite3.Row, side: str)
     out = []
     for i in order:
         s = slots[i]
-        out.append(None if s is None else (bot(s, robots, ed["closed"], uid) | {"robot": s} if isinstance(s, str) else s) | {"slot": i})
+        out.append(None if s is None else (bot(s, robots, ed["closed"], uid) | {"robot": s} if isinstance(s, str) else s) | {"slot": i, "spawn": spawns[i]})
     return out
 
 
@@ -380,6 +406,12 @@ def _duel(a: dict, b: dict, now: float, salt: int) -> dict:
     """Um duelo, um contra um, sem volta: quem cai perde. Devolve quem venceu (0, 1 ou None) e a luta inteira."""
     from . import petarena
     fighters = [petarena.fighter(x["row"], x["state"], x["items"], now) for x in (a, b)]
+    # Os limites já vêm da areia. Os dois escolhem do próprio lado e só o eixo horizontal se espelha.
+    home, _, high, low, front, *_ = petarena.SPOTS
+    positions = {"padrao": home, "alto": (front[0], high[1]), "frente": (front[0], home[1]), "baixo": front}
+    for i, entry in enumerate((a, b)):
+        x, y = positions[entry.get("spawn", "padrao")]
+        fighters[i]["spot"] = (petarena.FIELD[0] - x if i else x, y)
     winners, replay = petarena.brawl(fighters, [0, 1], now, salt, last=True, hunt=True)
     return {"winner": winners[0] if winners else None, "fighters": fighters, "replay": replay}
 
@@ -518,7 +550,8 @@ def _close(con: sqlite3.Connection, ed: sqlite3.Row, now: float) -> int:
         robots = json.loads(ed["robots"])
         for t in con.execute("SELECT * FROM pet_trio_teams WHERE start = ?", (ed["start"],)).fetchall():
             snap, power = [], 0.0
-            for s in json.loads(t["slots"]):
+            slots, _ = _team_plan(t)
+            for s in slots:
                 if s is None or isinstance(s, str):
                     snap.append(s)
                     power += robots["power"] if s else 0
@@ -797,13 +830,14 @@ def view(con: sqlite3.Connection, user_id: int, now: float) -> dict:
     start = start_of(now)
     ed = edition(con, start)
     out = brief(con, user_id, now) | {"rounds": [_iso(round_at(start, n + 1)) for n in range(ROUNDS)], "team": None, "candidates": [], "robots": []}
+    out["spawn_options"] = list(SPAWNS)
     step = out["phase"]
     if step == "inscricao":
         robots = json.loads(ed["robots"])
         out["candidates"] = sorted((_card(e | {"power": round(_power(e, now))}, 0, robots) for e in _own(con, user_id, now)), key=lambda c: -c["power"])
         out["robots"] = [_card(b, 0, robots) for b in BOTS]
         t = team(con, start, user_id)
-        out["team"] = json.loads(t["slots"]) if t is not None else None
+        out["team"], out["spawns"] = _team_plan(t)
         return out
     shown = ed if step == "rodadas" or step == "fim" and ed["round"] else _last(con, now)
     if shown is None:
@@ -826,6 +860,7 @@ def view(con: sqlite3.Connection, user_id: int, now: float) -> dict:
     if mine is None or mine["snap"] is None:
         return out
     out["team"] = _cards(json.loads(mine["snap"]), robots)
+    _, out["spawns"] = _team_plan(mine)
     if shown["finished"] is not None:
         out["chest"] = _chest(con, shown, user_id)
     out["matches"] = []

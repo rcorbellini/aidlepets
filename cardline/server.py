@@ -305,10 +305,12 @@ class PetReunionLineup(BaseModel):
 
 
 class PetTrioTeam(BaseModel):
+    spawns: list[str] | None = Field(default=None, max_length=3)
     slots: list[int | str | None] = Field(default_factory=list, max_length=3)  # cada vaga: o número do bichinho, a build do robô ou null; a lista vazia tira a inscrição
 
 
 class PetTrioOrder(BaseModel):
+    spawns: list[str] | None = Field(default=None, max_length=3)
     order: list[int] = Field(max_length=3)  # as vagas do time (0, 1 e 2) na ordem em que lutam
 
 
@@ -1275,7 +1277,7 @@ def create_app(settings: Settings) -> FastAPI:
         """Inscreve ou troca o time do Torneio dos Trios, até quinta às 11h (a lista vazia tira a inscrição)."""
         c, now = con(), time.time()
         with c:
-            message = pet_call(pet_trios_mod.enroll, c, me(), body.slots, now)
+            message = pet_call(pet_trios_mod.enroll, c, me(), body.slots, now, body.spawns)
         return {"message": message, "trios": pet_trios_mod.view(c, me(), now)}
 
     @app.post("/api/pet/trios/ordem")
@@ -1283,7 +1285,7 @@ def create_app(settings: Settings) -> FastAPI:
         """A ordem dos três na próxima rodada do Torneio dos Trios, até a hora dela."""
         c, now = con(), time.time()
         with c:
-            message = pet_call(pet_trios_mod.set_order, c, me(), body.order, now)
+            message = pet_call(pet_trios_mod.set_order, c, me(), body.order, now, body.spawns)
         return {"message": message, "trios": pet_trios_mod.view(c, me(), now)}
 
     @app.get("/api/pet/reuniao/rainha")
