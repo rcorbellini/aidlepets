@@ -757,7 +757,9 @@ O dono: a aba é "a gestão completa do evento", com os últimos sete dias, os v
   sem nada rodando, nos próximos. Os dias vão como título pequeno e cinza.
 - **A linha abre ali mesmo** (`.petevitem`, `aria-expanded`), numa folha colada com o contorno inteiro. Uma aberta por vez na
   aba. Nada de pop-up nem de outra tela para ver um evento.
-- **No que passou** (`petPastBodyHtml`): a sua colocação e a parte, **Seu prêmio** (a fileira do baú, com **Abrir o baú** se
+- **Quando o prêmio entra**, o resultado abre uma vez, sem interromper outro diálogo. Se chegaram vários juntos,
+  a mesma janela reúne os resultados. Abrir um baú por aqui ou pelo histórico abre só o da luta escolhida.
+- **No que passou** (`petPastBodyHtml`), o covil comum fica de fora. A Rainha continua. A linha mostra a sua colocação e a parte, **Seu prêmio** (a fileira do baú, com **Abrir o baú** se
   ele ainda está no chão), o **Placar** (você destacado; a conta privada vem sem nome) e, onde já havia uma tela própria
   (Noite, Ruptura, Rainha, Trios), o botão que a abre. Os selos **você lutou** e **baú esperando** ficam na linha fechada.
 - **No que roda e no que vem** (`petEventBodyHtml`): a vida dos chefões, a escalação por ocorrência ou a preparação própria do semanal. Com vários lugares (Hora, Ruptura), um **Ir** por lugar (`.petevplaces`). Um só botão principal: a
@@ -769,6 +771,9 @@ O dono: a aba é "a gestão completa do evento", com os últimos sete dias, os v
   pode ver a conta.
 - **Conferido:** 390, 320 e 1280 px, escuro e claro, sem rolagem lateral.
 
+No Torneio dos Trios, **Preparar** abre o time. A inscrição e a próxima rodada apresentam a posição inicial de cada membro
+ao lado do nome. A ordem dos duelos fica nos três cartões e pode continuar no sorteio.
+
 ### O evento e os berrantes por cima da cena (29/12/2026, pedido do dono)
 
 - **No alto à direita, duas linhas finas** (`.petev`). Uma para os eventos avulsos e diários e outra para os semanais. Cada uma prioriza a luta em andamento e depois a próxima. O desenho
@@ -779,7 +784,7 @@ O dono: a aba é "a gestão completa do evento", com os últimos sete dias, os v
   pop-up no celular"). O que já caiu sai da linha e da aba Agora na hora. As versões anteriores (quadrados e depois uma linha
   por evento) ocupavam espaço demais (o dono, 29/12/2026).
 - **O atalho do Chat** fica no canto de baixo, à direita, também com os outros botões (antes ficava à esquerda).
-  Os três atalhos ficam separados em coluna, acima da barra de habilidades. A lâmpada (`.petideabtn`) abre o envio da caixa de sugestões do rancho no pop-up da cena (o dono, 30/12/2026),
+  Os três atalhos ficam separados em coluna, acima da barra de habilidades. Nas telas baixas, a coluna e a barra sobem juntas para deixar livre o menu fixo. A lâmpada (`.petideabtn`) abre o envio da caixa de sugestões do rancho no pop-up da cena (o dono, 30/12/2026),
   com o rascunho dividido com a caixa do Rancho e o atalho para ela.
   Abaixo dela, o compartilhar (`.petrefbtn`) abre a indicação no centro da tela (o dono, 30/12/2026): os presentes esperando com
   o botão de abrir, o link com Copiar e o recado para a IA, e os cinco passos com o que cada lado ganha, com as coisas pintadas

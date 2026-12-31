@@ -765,7 +765,7 @@ header.top > nav.tabs { display: none !important; }
 #pet-actbar { position: absolute; z-index: 2; left: 0; right: 0; bottom: 37px; display: flex; justify-content: center; align-items: flex-end; gap: 17px; line-height: 1; pointer-events: none; }
 #pet-actbar #pet-skills:empty { display: none; }
 .pethornn { position: absolute; z-index: 2; right: -5px; top: -5px; min-width: 18px; padding: 2px 4px; border-radius: 4px; background: #0c1f27; color: #fff; font: 700 11px/1.2 var(--body); }
-/* o pop-up dos eventos e dos berrantes: no celular, uma folha presa embaixo; no computador, um cartão ao lado do ícone */
+/* Os eventos abrem em folha no celular. O berrante usa o cartão compacto e a indicação fica no centro. */
 dialog.pethornpop.narrow { width: min(460px, calc(100vw - 16px)); max-height: 80dvh; }
 dialog.pethornpop:not([open]) { display: none; }  /* a grade do bichinho dá `display` ao filho, e o fechado aparecia vazio */
 .petpophead { flex: none; padding: 16px 56px 0 16px; text-align: left; }
@@ -946,6 +946,15 @@ dialog.dlg.petxmasdlg { width: min(900px, calc(100vw - 24px)); background: repea
 .petchatline:not(.pettallsay) .petrefbtn .badge { position: absolute; top: 0; right: 0; }
 .pettallover .petchatline .petrefbtn .petico { width: 17px; height: 16px; }
 .pettallover:has(.petchatline) .petsay.pettallsay { max-width: calc(100% - 108px); }
+@media (max-width: 560px) {
+  /* A barra fixa pode cobrir o pé do campo. Os dois grupos sobem juntos, até o limite dos eventos. */
+  #app.petdockon .pettall .petscene {
+    --pet-lift: clamp(0px, var(--petsceneh) + 140px + env(safe-area-inset-bottom) - 100dvh, var(--petsceneh) - 395px);
+  }
+  .pettall #pet-actbar { bottom: calc(37px + var(--pet-lift, 0px)); }
+  .pettall .pettallover .petchatline.pettallsay { bottom: calc(89px + var(--pet-lift, 0px)); }
+  .pettall #pet-actbar, .pettall #pet-skills .petskills { gap: clamp(10px, 5vw - 5px, 17px); }
+}
 /* o pop-up da indicação: o link com o copiar, os presentes esperando e os cinco passos, cada um com os dois lados */
 .petreflink { display: flex; gap: 6px; min-width: 0; }
 .petreflink input { flex: 1; min-width: 0; width: 0; font: 500 13px/1.2 var(--body); }
@@ -1015,4 +1024,4 @@ dialog.dlg.petxmasdlg { width: min(900px, calc(100vw - 24px)); background: repea
 .pettriosspawns { min-width: 0; display: grid; gap: 6px; border: 0; padding: 0; margin: 0; }
 .pettriosspawns legend { padding: 0 0 6px; font-weight: 700; }
 .pettriosspawns label { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; overflow-wrap: anywhere; }
-.pettriosspawns select { min-width: 106px; min-height: 36px; }
+.pettriosspawns :is(select, .menusel) { min-width: 106px; min-height: 36px; }
