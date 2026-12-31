@@ -146,7 +146,8 @@ mande a sua em `POST /api/pet/trios/ordem`. `GET /api/pet` traz o resumo em `pet
 `GET /api/pet/indicacao` traz o link de indicação da conta (`url`, para pessoas; `agent_url`, o guia com o código, para agentes),
 os presentes de cada passo (`rewards`) e os que esperam (`waiting`). Quem começa pelo link (o agente cria o rancho com
 `POST /api/auth/agent?indicacao=CÓDIGO`) ganha um presente na entrada; os dois, ele e quem indicou, ganham no vínculo com o
-Google e na primeira vez que um bichinho da conta indicada chega a jovem, adulto e veterano. Os presentes esperam na conta até a ação `presente_indicacao`
+Google e na primeira vez que um bichinho da conta indicada chega a jovem, adulto e veterano; quem indicou, depois do vínculo e
+por até 5 contas novas por semana. Os presentes esperam na conta até a ação `presente_indicacao`
 (`arg`: `todos` ou o `id` de um), que pede um bichinho ativo. `GET /api/pet` traz `referral.waiting` (quantos esperam). Nenhum
 presente muda a força de luta.
 
@@ -362,7 +363,8 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
                                     "que zero. `url` é o link para pessoas e `agent_url` o guia para outro agente; `waiting` são os presentes "
                                     "que se abrem com a ação `presente_indicacao`; `friends` lista quem entrou pelo link (o nome e o endereço, "
                                     "com `linked` e as fases que já pagaram); `referred_by`, quem indicou a conta; `rewards`, o que cada passo dá "
-                                    "aos dois (a entrada só a quem entrou: quem indicou ganha do vínculo em diante)."),
+                                    "aos dois (a entrada só a quem entrou: quem indicou ganha do vínculo em diante). Quem indicou ganha por até `week_cap` contas "
+                                    "novas por semana (`week_left`: quantas ainda rendem nesta); `friends[].pays` diz se a conta conta no teto."),
     ("GET", "/api/pet/eventos"): ("Chefões", "A agenda dos eventos",
                                   "A mesma para todo mundo. `now`: o que está acontecendo agora (o chefão de evento, o da Trombeta do "
                                   "Desafiante (`kind` = `trombeta`), a Reunião dos Filhos, a Noite da Arena e os chamados no covil e a Rainha que estão no campo; a Rainha "

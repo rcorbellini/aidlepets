@@ -364,6 +364,7 @@ CREATE TABLE IF NOT EXISTS referrals (  -- a conta que nasceu pelo link de outra
     referrer_id INTEGER REFERENCES users(id) ON DELETE SET NULL,  -- quem indicou (some se a conta dele for excluída)
     at          REAL NOT NULL,
     via         TEXT NOT NULL,                 -- visitante, agente ou google
+    pays_referrer INTEGER NOT NULL DEFAULT 1,  -- se a conta paga quem indicou (o teto da semana: petreferral.WEEK_CAP)
     linked_at   REAL,                          -- quando a conta indicada passou a ter o Google (o presente do vínculo)
     stages      TEXT NOT NULL DEFAULT '[]'     -- as fases que já pagaram (jovem, adulto, veterano)
 );

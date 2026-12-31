@@ -11,18 +11,22 @@ cada fase que a pessoa indicada evoluir, dá um presente pra ambos também. Pode
   não dá: primeiro se choca o ovo.
   - **A entrada:** quando a conta indicada nasce, só para ela. Quem indicou não ganha nada só por alguém entrar (30/12/2026, o
     dono: "deixa pros prêmios de quem referenciou ter que ter um esforço, ser do Google em diante"): o presente dele começa no
-    vínculo. Por isso não há teto por dia: criar visitantes pelo próprio link não rende nada a quem indicou.
+    vínculo.
   - **O vínculo:** quando a conta indicada passa a ter o Google (a visitante que vincula, ou quem já entra pelo Google). Os dois
     ganham um ovo do raro para cima.
   - **As fases:** a primeira vez que um bichinho da conta indicada chega a jovem, adulto e veterano (`pet.STAGES`), uma vez por
     fase e por conta: o segundo bichinho que chega a jovem não paga de novo. Pular uma fase (a experiência que sobe de uma vez)
-    paga as do caminho.
+    paga as do caminho. Quem indicou só leva a fase depois do vínculo; a fase que veio antes paga a ele na hora do vínculo.
+  - **O teto da semana** (31/12/2026, o dono: "um teto de até 5 indicações por semana"): das contas que nascem pelo link numa
+    semana (de segunda a domingo, no horário de Brasília), só as `WEEK_CAP` primeiras pagam quem indicou (`pays_referrer`).
+    As outras ganham os presentes delas normalmente; quem indicou não ganha nada por elas. Sem o teto, um agente criava contas
+    pelo próprio código e as levava às fases, sem limite de moedas e ovos.
 - **A regra do dono:** nenhum presente muda o poder de luta (o golpe, a vida, o poder). Só moedas, comidas de cuidado (o bolo,
   o açaí, o guaraná), cápsulas do rancho e ovos, as mesmas coisas que os eventos já dão.
 - **Os cuidados contra o abuso:** ninguém se indica (o código da própria conta não vale, e quem já entrou não cria conta nova
   no mesmo navegador); a conta é indicada uma vez só, na criação; quem indicou só ganha com esforço da conta indicada: o
-  vínculo pede um Google que nunca entrou no aidlepets (`auth.bind_guest`), e as fases pedem o bichinho crescer de verdade
-  (o jovem no nível 25, uns dois dias de jogo). Nada guarda IP nem identifica o aparelho (a política de privacidade).
+  vínculo pede um Google que nunca entrou no aidlepets (`auth.bind_guest`), as fases pedem o bichinho crescer de verdade
+  (o jovem no nível 25, uns dois dias de jogo) e o vínculo, e no máximo `WEEK_CAP` contas por semana pagam quem indicou. Nada guarda IP nem identifica o aparelho (a política de privacidade).
 """
 
 from __future__ import annotations
@@ -32,7 +36,7 @@ import re
 import secrets
 import sqlite3
 import zlib
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 
 COOKIE = "aidlepets_indicacao"  # o código que veio no link, até a conta nascer
 COOKIE_DAYS = 7
@@ -41,6 +45,8 @@ CODE_LEN = 8
 CODE = re.compile(r"[a-z2-9]{%d}" % CODE_LEN)
 ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789"  # sem 0/o, 1/l/i: o código se lê e se dita
 SRC = "indicacao"  # a origem no fluxo da economia e nos ovos
+TZ = timezone(timedelta(hours=-3))  # a semana do teto é a de Brasília, como os outros limites
+WEEK_CAP = 5  # quantas contas indicadas por semana pagam quem indicou (as outras ganham só os presentes delas)
 EGG_LABEL = "da indicação"
 STEPS = ("entrada", "vinculo", "jovem", "adulto", "veterano")
 STAGE_STEPS = ("jovem", "adulto", "veterano")  # as fases que pagam, na ordem de pet.STAGES
@@ -99,6 +105,20 @@ def url(base: str, code: str) -> str:
     return f"{base.rstrip('/')}/?{PARAM}={code}"
 
 
+def _week(ts: float) -> tuple[float, float]:
+    """O começo (segunda, 0h) e o fim da semana de `ts`, no horário de Brasília."""
+    d = datetime.fromtimestamp(ts, TZ).replace(hour=0, minute=0, second=0, microsecond=0)
+    start = d - timedelta(days=d.weekday())
+    return start.timestamp(), (start + timedelta(days=7)).timestamp()
+
+
+def week_used(con: sqlite3.Connection, referrer_id: int, now: float | None = None) -> int:
+    """Quantas contas indicadas nesta semana já contam no teto de quem indicou."""
+    start, end = _week(_now(now))
+    return con.execute("SELECT COUNT(*) FROM referrals WHERE referrer_id = ? AND pays_referrer = 1 AND at >= ? AND at < ?",
+                       (referrer_id, start, end)).fetchone()[0]
+
+
 def _gift(con: sqlite3.Connection, user_id: int | None, step: str, side: str, other_id: int | None, now: float) -> None:
     """Põe o presente na caixa da conta e avisa. O conteúdo fica gravado como era na hora. O lado sem presente (a entrada de
     quem indicou) não grava nada."""
@@ -116,37 +136,45 @@ def _gift(con: sqlite3.Connection, user_id: int | None, step: str, side: str, ot
 
 def attach(con: sqlite3.Connection, referred_id: int, code: str | None, via: str, now: float | None = None) -> bool:
     """A conta que acaba de nascer pelo link: grava quem indicou e dá a ela o presente de entrada (quem indicou ganha do vínculo
-    em diante). Grava dentro da transação de quem chama. Devolve se valeu (o código existe, não é da própria conta e a conta
-    ainda não foi indicada)."""
+    em diante, e só pelas `WEEK_CAP` primeiras contas da semana). Grava dentro da transação de quem chama. Devolve se valeu
+    (o código existe, não é da própria conta e a conta ainda não foi indicada)."""
     now = _now(now)
     referrer = owner_of(con, code)
     if referrer is None or referrer == referred_id:
         return False
     if con.execute("SELECT 1 FROM referrals WHERE referred_id = ?", (referred_id,)).fetchone():
         return False
-    con.execute("INSERT INTO referrals(referred_id, referrer_id, at, via) VALUES (?, ?, ?, ?)", (referred_id, referrer, now, via))
+    pays = week_used(con, referrer, now) < WEEK_CAP
+    con.execute("INSERT INTO referrals(referred_id, referrer_id, at, via, pays_referrer) VALUES (?, ?, ?, ?, ?)",
+                (referred_id, referrer, now, via, int(pays)))
     _gift(con, referred_id, "entrada", "indicado", referrer, now)
     return True
 
 
 def linked(con: sqlite3.Connection, user_id: int, now: float | None = None) -> bool:
-    """A conta indicada passou a ter o Google: os dois ganham o presente do vínculo, uma vez. Dentro da transação de quem chama."""
+    """A conta indicada passou a ter o Google: os dois ganham o presente do vínculo, uma vez, e quem indicou leva também as fases
+    que a conta já tinha alcançado (antes do vínculo, elas pagavam só a ela). Quem indicou só ganha se a conta está dentro do
+    teto da semana dele. Dentro da transação de quem chama."""
     now = _now(now)
-    row = con.execute("SELECT referrer_id FROM referrals WHERE referred_id = ? AND linked_at IS NULL", (user_id,)).fetchone()
+    row = con.execute("SELECT referrer_id, stages, pays_referrer FROM referrals WHERE referred_id = ? AND linked_at IS NULL",
+                      (user_id,)).fetchone()
     if row is None:
         return False
     con.execute("UPDATE referrals SET linked_at = ? WHERE referred_id = ?", (now, user_id))
     _gift(con, user_id, "vinculo", "indicado", row["referrer_id"], now)
-    _gift(con, row["referrer_id"], "vinculo", "indicou", user_id, now)
+    if row["pays_referrer"]:
+        for step in ("vinculo", *json.loads(row["stages"])):
+            _gift(con, row["referrer_id"], step, "indicou", user_id, now)
     return True
 
 
 def grew(con: sqlite3.Connection, user_id: int, stage: str, now: float | None = None) -> list[str]:
-    """Um bichinho da conta chegou a `stage`: as fases até ela que a conta indicada ainda não tinha pagam aos dois, uma vez
-    por conta. Dentro da transação de quem chama (`pet._grow`). Devolve as fases que pagaram."""
+    """Um bichinho da conta chegou a `stage`: as fases até ela que a conta indicada ainda não tinha pagam a ela, uma vez por
+    conta, e a quem indicou só se ela já vinculou o Google e está no teto da semana dele (a fase de antes do vínculo paga a
+    quem indicou no vínculo, `linked`). Dentro da transação de quem chama (`pet._grow`). Devolve as fases que pagaram."""
     if stage not in STAGE_STEPS:
         return []
-    row = con.execute("SELECT referrer_id, stages FROM referrals WHERE referred_id = ?", (user_id,)).fetchone()
+    row = con.execute("SELECT referrer_id, stages, linked_at, pays_referrer FROM referrals WHERE referred_id = ?", (user_id,)).fetchone()
     if row is None:
         return []
     now = _now(now)
@@ -157,7 +185,8 @@ def grew(con: sqlite3.Connection, user_id: int, stage: str, now: float | None = 
     con.execute("UPDATE referrals SET stages = ? WHERE referred_id = ?", (json.dumps(done + new), user_id))
     for s in new:
         _gift(con, user_id, s, "indicado", row["referrer_id"], now)
-        _gift(con, row["referrer_id"], s, "indicou", user_id, now)
+        if row["linked_at"] is not None and row["pays_referrer"]:
+            _gift(con, row["referrer_id"], s, "indicou", user_id, now)
     return new
 
 
@@ -210,7 +239,7 @@ def summary(con: sqlite3.Connection, user_id: int, base: str) -> dict:
     friends = []
     for r in rows[:50]:
         friends.append({"who": _who(con, r["referred_id"]), "at": r["at"], "linked": r["linked_at"] is not None,
-                        "stages": json.loads(r["stages"])})
+                        "stages": json.loads(r["stages"]), "pays": bool(r["pays_referrer"])})
     mine = con.execute("SELECT referrer_id, linked_at, stages FROM referrals WHERE referred_id = ?", (user_id,)).fetchone()
     gifts = con.execute("SELECT * FROM referral_gifts WHERE user_id = ? AND (opened IS NULL OR opened >= ?) ORDER BY at",
                         (user_id, _now(None) - 7 * 86400)).fetchall()
@@ -221,6 +250,7 @@ def summary(con: sqlite3.Connection, user_id: int, base: str) -> dict:
                                                 "stages": json.loads(mine["stages"])} if mine else None,
             "waiting": [gift_view(con, g) for g in gifts if g["opened"] is None],
             "opened": [gift_view(con, g) for g in gifts if g["opened"] is not None],
+            "week_cap": WEEK_CAP, "week_left": max(0, WEEK_CAP - week_used(con, user_id)),
             "rewards": rewards(), "labels": labels()}
 
 

@@ -11879,13 +11879,15 @@ function refPopHtml() {
     ${S.pet?.pet ? `<button type="button" class="btn" data-ref-open>${ui('ref.open')}</button>` : `<p class="kvnote">${ui('ref.hatchFirst')}</p>`}</div>` : '';
   const by = R.referred_by?.who ? `<p class="kvnote">${esc(ui('ref.by', { name: refWho(R.referred_by.who) }))}</p>` : '';
   return `${wait}${refLinkHtml(R, 'ref-link')}
-    <p class="kvnote">${ui('ref.count', { n: nint(R.referred), linked: nint(R.linked) })}</p>${by}
-    ${refStepsHtml(R)}<p class="kvnote">${ui('ref.rules')}</p>`;
+    <p class="kvnote">${ui('ref.count', { n: nint(R.referred), linked: nint(R.linked) })}</p>
+    <p class="kvnote">${ui('ref.week', { n: nint(R.week_left), cap: nint(R.week_cap) })}</p>${by}
+    ${refStepsHtml(R)}<p class="kvnote">${ui('ref.rules', { n: nint(R.week_cap) })}</p>`;
 }
 function refAccountHtml() {  // no Perfil: o mesmo link, para quem procura lá
   const R = S.referral;
   if (!R || R.error) return `<div><p class="kvnote">${esc(R?.error || ui('loading'))}</p></div>`;
   return `<div class="petrefacct">${refLinkHtml(R, 'ref-account-link')}<p class="kvnote">${ui('ref.count', { n: nint(R.referred), linked: nint(R.linked) })}</p>
+    <p class="kvnote">${ui('ref.week', { n: nint(R.week_left), cap: nint(R.week_cap) })}</p>
     <p class="kvnote">${ui('ref.about')}</p></div>`;
 }
 async function refClick(ev) {  // copiar o link, o recado para a IA e abrir os presentes (no pop-up da cena e no Perfil)

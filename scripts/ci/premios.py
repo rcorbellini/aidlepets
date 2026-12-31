@@ -19,7 +19,7 @@ Os pontos:
   desmanche dos itens da defesa, a Hora só a moeda dos níveis;
 - o chefão de evento, para quem bateu, pelo recorde da conta no lugar e pela parte do dano (`petdefense.event_prize`);
 - a indicação: o presente de cada passo (a entrada, o vínculo e as fases), para quem entrou pelo link e para quem indicou,
-  (`petreferral.GIFTS`; a entrada de quem indicou é vazia).
+  (`petreferral.GIFTS`; a entrada de quem indicou é vazia) e o teto da semana de quem indicou (`WEEK_CAP`).
 """
 
 from __future__ import annotations
@@ -177,12 +177,14 @@ def event_boss() -> dict:
 
 
 def referral() -> dict:
-    """A indicação: o que cada passo dá a cada lado."""
+    """A indicação: o que cada passo dá a cada lado e quantas contas por semana pagam quem indicou."""
     from ci_norm import norm
 
     from cardline import petreferral
 
-    return {f"indicação · {step} · {side}": norm(petreferral.GIFTS[step][side]) for step in petreferral.STEPS for side in petreferral.SIDES}
+    out = {f"indicação · {step} · {side}": norm(petreferral.GIFTS[step][side]) for step in petreferral.STEPS for side in petreferral.SIDES}
+    out["indicação · contas por semana que pagam quem indicou"] = petreferral.WEEK_CAP
+    return out
 
 
 def prizes() -> dict:

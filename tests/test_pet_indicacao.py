@@ -85,17 +85,46 @@ def test_a_referral_cannot_be_reused_or_self_made_and_new_guests_alone_pay_the_r
     with con:
         assert not petreferral.attach(con, ana.id, code, "google")  # ninguém se indica
         assert not petreferral.attach(con, auth.new_guest(con).id, "naoexiste", "visitante")  # código de fora da forma
-    paid = []
-    for _ in range(8):  # sem teto por dia: criar visitantes pelo próprio link não rende nada a quem indicou
-        guest = auth.new_guest(con)
-        with con:
-            assert petreferral.attach(con, guest.id, code.upper(), "visitante")  # o código vale sem diferenciar maiúsculas
-            assert not petreferral.attach(con, guest.id, code, "visitante")  # a conta é indicada uma vez só
-        paid.append(gifts(con, guest.id) == [("entrada", "indicado")])
-    assert all(paid) and gifts(con, ana.id) == []  # quem chega ganha o dela; quem indicou, nada ainda
+    guest = auth.new_guest(con)
+    with con:
+        assert petreferral.attach(con, guest.id, code.upper(), "visitante")  # o código vale sem diferenciar maiúsculas
+        assert not petreferral.attach(con, guest.id, code, "visitante")  # a conta é indicada uma vez só
+    assert gifts(con, guest.id) == [("entrada", "indicado")] and gifts(con, ana.id) == []  # quem indicou, nada ainda
+    # a fase antes do vínculo paga só a quem entrou; quem indicou leva quando ela vincula o Google
+    with con:
+        assert petreferral.grew(con, guest.id, "jovem") == ["jovem"]
+    assert gifts(con, ana.id) == []
     with con:
         assert petreferral.linked(con, guest.id) and not petreferral.linked(con, guest.id)  # o vínculo paga uma vez
-    assert gifts(con, ana.id) == [("vinculo", "indicou")]  # o esforço do Google paga quem indicou
+    assert gifts(con, ana.id) == [("vinculo", "indicou"), ("jovem", "indicou")]
+
+
+def test_only_the_first_referrals_of_the_week_pay_the_referrer(settings):
+    from datetime import datetime, timedelta
+
+    con = db.connect(settings.db_path)
+    ana = auth.upsert_user(con, "ana@teste.dev", "Ana")
+    code = petreferral.code_of(con, ana.id)
+    monday = datetime(2027, 1, 4, 10, tzinfo=petreferral.TZ).timestamp()  # uma segunda-feira
+    guests = []
+    for k in range(petreferral.WEEK_CAP + 2):  # sete contas na mesma semana, pelo mesmo código (o agente que cria várias)
+        g = auth.new_guest(con)
+        with con:
+            assert petreferral.attach(con, g.id, code, "agente", monday + k * 3600)
+            petreferral.linked(con, g.id, monday + k * 3600 + 60)
+            petreferral.grew(con, g.id, "veterano", monday + k * 3600 + 120)
+        guests.append(g)
+    assert all(gifts(con, g.id)[:2] == [("entrada", "indicado"), ("vinculo", "indicado")] for g in guests)  # todas ganham as delas
+    assert gifts(con, ana.id).count(("vinculo", "indicou")) == petreferral.WEEK_CAP  # quem indicou, só pelas cinco primeiras
+    assert gifts(con, ana.id).count(("veterano", "indicou")) == petreferral.WEEK_CAP
+    assert petreferral.week_used(con, ana.id, monday) == petreferral.WEEK_CAP
+    # a semana seguinte começa do zero
+    later = auth.new_guest(con)
+    with con:
+        petreferral.attach(con, later.id, code, "agente", monday + 7 * 86400)
+        petreferral.linked(con, later.id, monday + 7 * 86400 + 60)
+    assert gifts(con, ana.id).count(("vinculo", "indicou")) == petreferral.WEEK_CAP + 1
+    assert petreferral.week_used(con, ana.id, monday - timedelta(days=1).total_seconds()) == 0  # o domingo de antes é outra semana
 
 
 def test_an_agent_starts_referred_through_the_api_and_the_guide_says_how(settings):

@@ -157,7 +157,7 @@ def guide(url: str, referral: str | None = None) -> str:
     url = url.rstrip("/")
     start = f"{url}/api/auth/agent?indicacao={referral}" if referral else f"{url}/api/auth/agent"
     invited = (f"\n\n**Você veio por um link de indicação.** Crie o rancho com `POST {start}`, como no passo 2: a conta nova ganha "
-               "presentes (e quem indicou também, a partir do vínculo com o Google), que se abrem com a ação `presente_indicacao` (`arg`: `todos`) depois de chocar o ovo."
+               "presentes (e quem indicou também, a partir do vínculo com o Google e por até 5 contas por semana), que se abrem com a ação `presente_indicacao` (`arg`: `todos`) depois de chocar o ovo."
                if referral else "")
     return f"""\
 # aidlepets: guia para agentes de IA
