@@ -414,9 +414,9 @@ ORDER = {  # a ordem da régua: o galho, as pedras quando o galho deixa (`need`)
     "golpe": ("firme", "letal", "ponta_lanca", "impeto", "certeiro", "aguia", "duplo", "sangria", "atirador", "execucao"),
     "arcano": ("canalizar", "eco_arcano", "foco", "fresta_arcana", "vastidao", "elemento", "selo_arcano", "transbordo", "lancador", "sobrecarga"),
     # o tanque leva as magias com o que sobra (o híbrido do dono); com a trava do grau III, cada uma para no II e os pontos que sobram
-    # vão para a próxima
+    # vão para a próxima. O Golpe pesado é a alternativa pura aos nove pontos de magia (scripts/bichinho_golpe_pesado.py).
     "tanque": ("casca", "vigor", "espinhos", "provocar", "gelo", "guarda_arcana", "corpo_a_corpo", "bastiao", "muralha", "canalizar", "foco",
-               "eco_arcano", "fresta_arcana", "vastidao"),
+               "eco_arcano", "fresta_arcana", "vastidao", "golpe_pesado"),
     # os oito talentos (72 pontos) e as duas pedras fecham os 80
     "suporte": (*petsupport.TALENTS, "triagem", "transborda"),
 }

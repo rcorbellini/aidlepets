@@ -2438,7 +2438,8 @@
    "poder-sombra",
    "poder-rocha",
    "poder-neutro",
-   "corpo_a_corpo"
+   "corpo_a_corpo",
+   "golpe_pesado"
   ],
   "colunas": 16,
   "lados": [

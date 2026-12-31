@@ -82,8 +82,12 @@ Nenhum desenho de outro jogo entrou no gerador.
 ## Os itens
 
 O equipamento, os únicos, as relíquias, as armas, as comidas, os itens da conta, o que se acha, os prêmios, as coisas do rancho, o bilhete, o ovo
-e o baú do Ladrão de Presentes. O modelo e a licença são os mesmos dos lugares. O pedido e a semente de cada um estão em [itens/pedidos.json](itens/pedidos.json), e o
-caminho até o jogo, em [Itens: da ideia ao jogo](../itens-producao.md).
+e o baú do Ladrão de Presentes. A primeira leva usa o mesmo modelo e a mesma licença dos lugares. O pedido e a semente de cada um estão em
+[itens/pedidos.json](itens/pedidos.json), e o caminho até o jogo, em [Itens: da ideia ao jogo](../itens-producao.md).
+
+As quatro peças do Golpe pesado, o Sinete do Colosso e a marreta do talento vieram de uma prancha transparente de 1536 × 1024 do OpenAI ImageGen
+(30/12/2026). O pedido, o SHA-256 e a posição de cada célula de 512 × 512 estão no mesmo arquivo. A ferramenta não informou a semente.
+A redução, o contorno e o fundo do talento seguem a receita da fábrica.
 
 | Passo | Como foi |
 |---|---|
@@ -100,8 +104,8 @@ Nenhum desenho de outro jogo entrou no gerador.
 
 ## As magias
 
-Os poderes, os combos, o golpe de todo dia, as habilidades, as armas em uso, as miudezas que voam e os ícones dos talentos. O modelo e a licença são os mesmos
-dos lugares. O pedido e a semente de cada um estão em [magias/pedidos.json](magias/pedidos.json), e o caminho até o jogo, em
+Os poderes, os combos, o golpe de todo dia, as habilidades, as armas em uso, as miudezas que voam e os ícones dos talentos. A pintura usa o mesmo modelo
+e a mesma licença dos lugares, salvo a marreta de [Golpe pesado](#os-itens). As origens estão em [magias/pedidos.json](magias/pedidos.json), e o caminho até o jogo, em
 [Magias: da ideia ao jogo](../magias-producao.md).
 
 | Passo | Como foi |

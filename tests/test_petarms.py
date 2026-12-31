@@ -4,6 +4,7 @@ import random
 import sqlite3
 import sys
 import time
+from datetime import datetime
 from pathlib import Path
 
 import pytest
@@ -19,7 +20,7 @@ import arena_balance as AB  # noqa: E402
 
 def arm(key="trovao", **over):
     """Uma arma pronta, com o sorteio que o teste pede."""
-    made = petarms.roll(petarms.ARMS[key]["boss"], 7)
+    made = petarms.roll_model(key, 7)
     made["arm"] |= {"good": "sol", "bad": [], "notch": "fundo", "q": 50, "set": None} | over
     return made
 
@@ -40,7 +41,7 @@ def test_an_arm_item_rolls_one_good_sky_one_to_four_bad_ones_and_never_day_and_n
         assert a["q"] in petarms.QUALITY and a["notch"] in petarms.NOTCHES and a["set"] in petgear.SETS
         seen.add((a["good"], a["notch"], a["q"]))
     assert len(seen) > 60  # é um sorteio de verdade: quase nunca sai a mesma
-    assert set(petarms.OF_BOSS) == {b["key"] for b in petdefense.BOSSES.values()}  # um chefão, uma arma
+    assert set(petarms.OF_BOSS) == {b["key"] for b in petdefense.BOSSES.values()}  # todos têm uma arma de origem
 
 
 def test_the_arm_is_the_eighth_item_slot_and_only_counts_for_the_set(settings, people):
@@ -242,6 +243,25 @@ def test_the_lair_pays_the_arm_at_most_once_a_week_per_boss(settings, people, mo
     assert not view["praca"]["open"] and view["vulcao"]["open"]
 
 
+def test_the_golem_lair_alternates_the_announced_arm_each_monday_even_after_week_53(people, monkeypatch):
+    con, user, *_ = people
+    monday = datetime(2026, 12, 28).timestamp()
+    pid = pet.hatch(con, user.id, None, "Gota", now=monday)
+    monkeypatch.setattr(petarms, "COVIL_CHANCE", 1.0)
+    assert petarms.roll("golem", 7) == petarms.roll_model("pisao", 7)  # a Marreta é a arma original
+    assert petarms.weekly("golem", monday - 1) == "pisao"
+    for week, key in enumerate(("sinete", "pisao", "sinete")):
+        now = monday + week * 7 * 86400
+        view = petlair.view(con, user.id, "pedreira", now)
+        preview = next(b["arm"] for b in view["bosses"] if b["here"])
+        assert preview["open"] and preview["key"] == key and preview["skill"] == petarms.ARMS[key]["skill"]
+        with con:
+            for dt in (0, 60):
+                petlair.settle(con, row_of(con, pid), state_of(con, pid), "pedreira", 1, 1.0, now + dt)
+        items = [i for i in petgear.items(con, user.id) if i["kind"] == petgear.ARM]
+        assert len(items) == week + 1 and max(items, key=lambda i: i["id"])["effect"] == key
+
+
 def test_the_rupture_draws_the_arm_of_the_last_front_to_fall(tmp_path):
     con = db.connect(tmp_path / "db.sqlite")
     start = 1_800_000_000.0
@@ -257,6 +277,27 @@ def test_the_rupture_draws_the_arm_of_the_last_front_to_fall(tmp_path):
         petrupture.complete(con, event, state, start + 60, True)
     gear = petrupture.load(con.execute("SELECT * FROM pet_ruptures").fetchone())["gear"]
     assert gear["kind"] == petgear.ARM and petarms.ARMS[gear["effect"]]["boss"] == petdefense.BOSSES[fronts[1]["place"]]["key"]
+
+
+@pytest.mark.parametrize(("legacy", "key"), [(False, "sinete"), (True, "pisao")])
+def test_the_rupture_keeps_the_announced_golem_arm_when_it_ends_on_monday(tmp_path, legacy, key):
+    con = db.connect(tmp_path / "db.sqlite")
+    start = datetime(2027, 1, 3, 23, 59).timestamp()
+    with con:
+        fronts = petrupture._draw(con, start, start + petrupture.STAY, 1)
+        if legacy:  # uma edição já anunciada antes de o Golem ter duas armas
+            for f in fronts:
+                del f["arm"]
+        event = petrupture._create(con, start, fronts, 1)
+        preview = petrupture._view(con, event, None, set(), start - 3600)
+        assert next(f["arm"]["key"] for f in preview["fronts"] if f["place"] == "pedreira") == key
+        user = auth.upsert_user(con, "ana@teste.dev", "Ana")
+        state = petrupture.load(event) | {"boss": {"place": "pedreira"}}
+        state["players"] = {str(user.id): {"valid": petrupture.PRESENCE, "wins": 3}}
+        petrupture.complete(con, event, state, start + 120, True)
+    assert petrupture.settle_ready(con, start + 121) == 1
+    assert petrupture.settle_ready(con, start + 122) == 0
+    assert [i["effect"] for i in petgear.items(con, user.id) if i["kind"] == petgear.ARM] == [key]
 
 
 def test_migration_adds_the_arm_column_to_an_old_chest(tmp_path):
@@ -376,13 +417,15 @@ def test_coach_does_not_credit_the_bolt_to_the_talent_or_count_its_landing_twice
 
 
 @pytest.mark.contas
-def test_coach_reports_equipped_weapon_by_token(settings, people):
+@pytest.mark.parametrize("key", ["trovao", "sinete"])
+def test_coach_reports_equipped_weapon_by_token(settings, people, key):
     con, user, *_ = people
     now = time.time()
     pet.hatch(con, user.id, None, "Gota", now=now)
-    pet.act(con, user.id, "vestir", str(owned(con, user)), now=now)
+    item = owned(con, user, key)
     token, _ = auth.new_token(con, user.id, "treinador", "bichinho", 30)
     with TestClient(create_app(settings), headers={"Authorization": f"Bearer {token}"}) as client:
+        assert client.post("/api/pet/act", json={"action": "vestir", "arg": str(item)}).status_code == 200
         result = client.post("/api/pet/spar", json={"mode": "ataque"}).json()["result"]
-        assert result["arm"] == {"key": "trovao", "label": "Cetro do Trovão"}
+        assert result["arm"] == {"key": key, "label": petarms.ARMS[key]["label"]}
         assert result["total"]["arma"] == result["meter"][-1]["arma"]

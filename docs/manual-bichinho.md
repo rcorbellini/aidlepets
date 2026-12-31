@@ -329,10 +329,11 @@ como falha. Com **Sozinho** ligado, ele treina sem o mini jogo e a nota sai do f
 Na ficha, o treinador mede uma rodada de 30 segundos de **ataque** (o dano por segundo, os críticos, o dano médio de cada
 golpe e de cada poder, de quantos em quantos segundos o poder sai e, em barras separadas, o dano da habilidade do talento e o da arma) ou de **defesa** (o que ele leva, esquiva e segura),
 sem gastar nada. O treinador nunca cai: a rodada vai sempre até o fim, e o dano por segundo é o que se sustenta.
-A barra da arma mostra quantas vezes ela saiu. O veneno da Agulha conta na barra da arma. A queima e a sangria ficam em Efeito.
-A habilidade pode não sair numa rodada: é ele quem escolhe a hora. A arma sai assim que a recarga zera, nos dois treinos. Na
-defesa ele não bate: só a habilidade do tanque e a arma saem, e a rodada mostra quantas vezes a habilidade saiu, quanto segurou
-e quanto dano ela deu.
+A barra da arma mostra quantas vezes ela saiu. O veneno da Agulha conta na barra da arma. O reforço do Sinete entra no golpe
+ou poder que gastou as marcas. A queima e a sangria ficam em Efeito.
+O bichinho escolhe a hora de usar a habilidade e pode passar uma rodada sem usá-la. A arma sai assim que a recarga zera,
+nos dois treinos. Na defesa ele não bate, mas ainda usa a arma e a habilidade do tanque. A rodada mostra quantas vezes
+a habilidade saiu, quanto segurou e quanto dano ela deu.
 Use antes e depois de trocar um item ou um talento: o número de "poder do equipamento" sozinho não diz se a luta melhorou.
 
 ### O Elixir do molde
@@ -395,6 +396,16 @@ somam no atributo do ramo: o 1º (+3) abre o grau III, o 2º (+5) abre os graus 
 - **O perto e o longe:** o **Olho de águia** faz o golpe e o poder alcançarem bem mais longe. Em troca, ele anda mais devagar e tem um
   pouco menos de vida. O **Corpo a corpo**, do tanque, é o contrário: ele alcança menos, anda mais rápido e, na Arena, só para colado no
   rival, onde a lentidão em volta do tanque pega.
+- **Golpe pesado** é um talento de tanque. No grau V, dobra o golpe comum e bate na metade do ritmo. Até o próximo ataque, acumula as pancadas de cada inimigo. Quanto mais ele bater em você, mais forte será o revide nele.
+  Na Arena, na defesa e nos chefões, conta a força das pancadas que miraram em você antes da defesa e da guarda.
+  Cada uma conta até uma vida sua. A soma de cada inimigo continua crescendo enquanto você não atacar, sem prazo.
+  O próximo ataque gasta tudo. Só um golpe comum que acerta devolve a parte do alvo. Você perde a reserva se errar,
+  soltar poder, cair ou sair da luta. Usar a arma não interrompe a espera.
+  No grau V, se um inimigo mandou o equivalente à metade da sua vida, você devolve 55%
+  do que ele mandou. Com uma vida ou mais, devolve 220% do total.
+  O Sinete e o Amuleto do Retorno reforçam o revide. A defesa e a guarda do alvo ainda contam. O crítico, a sangria,
+  o golpe duplo e o roubo de vida usam só a pancada original. Na Reunião, o revide segue a mesma redução dos outros bônus.
+  Combine com **Provocação** para puxar a mira e **Bastião** para aproveitar a defesa no golpe. A força do poder continua igual.
 - **A trava de outro galho:** o grau III de um talento de outro galho pede 20 pontos no galho dele.
 - **As pedras-chave:** um grau só, que custa 4 pontos e pede pontos no galho (golpe: Atirador (20) e Execução (40); arcano: Lançador (20) e Sobrecarga (40); tanque: Bastião (20) e Muralha (40); suporte: Triagem (20) e Cura que Transborda (40)).
 - **A habilidade da build:** com 10 pontos no galho dele, o bichinho leva uma habilidade (golpe: Fúria, Tiro certeiro, Cambalhota; arcano: Leque, Meteoro, Avatar do elemento; tanque: Investida de pedra, Brado, Carapaça; suporte: Casca Emprestada, Abraço, Compasso).
@@ -430,7 +441,7 @@ somam no atributo do ramo: o 1º (+3) abre o grau III, o 2º (+5) abre os graus 
 - **A lembrança:** o bichinho novo pode nascer sabendo um talento do último que se foi (uma de
   3 opções).
 
-**Pelo token:** `/api/pet/act`: `talento` com `chave:grau` (o grau que vai aprender; no V com duas versões, `chave:5:versao`), `atributo_talento` com `chave:etapa:atributo` (etapa 1 a 4; o atributo do ramo, ex.: `brilho:1:inteligencia`), `caminho` com a chave da escolha única, `refazer` (bebe o Elixir do esquecimento; o `arg` não conta), `lembranca`, `habilidade` com a chave da habilidade (`pet.talents.ability.options`). A árvore em `pet.talents`; o valor de verdade de cada talento em `GET /api/pet/talentos/valor`.
+**Pelo token:** `/api/pet/act`: `talento` com `chave:grau` (por exemplo, `golpe_pesado:1`; no V com duas versões, `chave:5:versao`), `atributo_talento` com `chave:etapa:atributo` (etapa 1 a 4; o atributo do ramo, ex.: `golpe_pesado:1:defesa`), `caminho` com a chave da escolha única, `refazer` (bebe o Elixir do esquecimento; o `arg` não conta), `lembranca`, `habilidade` com a chave da habilidade (`pet.talents.ability.options`). A árvore em `pet.talents`; o valor de verdade de cada talento em `GET /api/pet/talentos/valor`.
 
 ## Os lugares e a defesa
 
@@ -554,10 +565,30 @@ guardar um equipamento para cada rival. O que aparece como "na Arena" só vale l
 - **A ferida que soma:** as Pinças, o Chapéu e o Dente andam juntos. Um deles sozinho não vence um tanque completo; os três viram a luta.
 - **O corte da cura** não soma com outro igual: dois Dentes cortam o mesmo que um.
 
+### Os lendários do Golpe pesado
+Quanto mais tempo o bichinho passa sem atacar, mais o elmo protege, mais o amuleto devolve e mais forte fica o crítico
+do golpe. As três peças chegam ao bônus máximo em **3 segundos**. Depois disso,
+o talento **Golpe pesado** continua acumulando as pancadas até o próximo ataque.
+Cada tentativa de golpe ou poder recomeça a contagem, mesmo se errar. Usar a arma, curar ou devolver dano mantém a espera.
+A habilidade do talento só interrompe a espera se soltar um golpe ou poder. As botas aceleram o passo desde o começo.
+Cada peça funciona sozinha. Você pode encontrá-la quando cai um lendário do tipo dela, ao subir um épico no cubo
+ou ao trocar o efeito de outro lendário do mesmo tipo.
+
+Se a luta se arrasta, experimente o **Coração da Raiz Antiga** no lugar do amuleto para recuperar vida entre as pancadas.
+O golpe lento rende mais contra um alvo de cada vez. No Forte, os outros monstrinhos podem chegar ao cristal antes da próxima pancada.
+
+| O lendário | Tipo e build | O que faz | A ressonância (no bichinho do mesmo elemento) |
+|---|---|---|---|
+| Elmo da Fortaleza | elmo, tanque | golpes 10% mais lentos; recebe cada vez menos dano, até 15% a menos após 3 s sem atacar | Rocha: +5% vida |
+| Amuleto do Retorno | amuleto, tanque | +5% do golpe devolvido; devolve cada vez mais dano com espinhos e reflexo, até 20% a mais após 3 s sem atacar | Brasa: +4% do golpe devolvido |
+| Lenço da Espreita | lenço, tanque | o crítico do golpe ganha até 60% do dano de um golpe comum após 3 s sem atacar | Sombra: +4% chance de crítico |
+| Botas de Arranque | botas, tanque | golpes 15% mais lentos, +25% velocidade de movimento | Raio: +5% velocidade de movimento |
+
 ### A arma
-O oitavo lugar do bichinho, sempre lendária. A arma não soma força nem poder: ela traz a **habilidade de um chefão**, que
-sai sozinha **assim que a recarga zera**, com alguém ao alcance: não gasta garra e não espera o golpe, o poder nem a habilidade
-dele (sai até quando ele não está batendo). Atordoado, não sai. Conta como uma peça do conjunto. São doze:
+A arma ocupa o oitavo lugar e é sempre lendária. Ela traz a **habilidade de um chefão**, que sai sozinha
+**assim que a recarga zera**, com alguém ao alcance. Não gasta garra nem espera pelo golpe, poder ou habilidade do bichinho. Sai até
+quando ele não está batendo, mas fica parada se ele estiver atordoado. Conta para o conjunto e não soma força nem Poder.
+Há 13 modelos.
 
 | Arma | Chefão | O que faz | Força no +0, qualidade 50 | Recarga |
 |---|---|---|---|---|
@@ -573,9 +604,16 @@ dele (sai até quando ele não está batendo). Atordoado, não sai. Conta como u
 | Garfo do Abismo | Devorador do abismo | Mordida: Uma mordida no alvo, e por alguns segundos nada cura quem foi mordido. | 0,3 segundos do dano dele | 14 s |
 | Frasco de Gosma | Gosmatriz | Gosminhas: Três gosminhas pulam na frente dele e levam os golpes no lugar dele, até estourarem. | 4% da vida dele nas gosminhas | 15 s |
 | Marreta do Colosso | Golem Colossal | Pisão: Uma pancada no chão que atordoa quem está em volta dele. | 0,3 s atordoados | 14 s |
+| Sinete do Colosso | Golem Colossal | Selo de pedra: Ele prefere marcar e atacar o mesmo alvo. Cada uso deixa uma marca, até 3. Cada marca reforça o próximo golpe ou poder dele nesse alvo. Ao atacar, ele gasta as marcas mesmo se errar. | 2% de dano a mais por marca | 1 s |
 
-O dano das que ferem sai no **elemento da arma**, o do chefão que a deixa, e não no do bichinho (o Cetro do Trovão é de raio; a Agulha das Dunas é de brasa; o Garfo do Abismo é de sombra). A roda, a
-resistência e o protegido olham o elemento dela, e o segundo elemento dele não soma; o tamanho do dano sai do poder dele. De vez em quando
+O **Sinete do Colosso** marca enquanto o bichinho se aproxima ou espera o próximo ataque. Entre os alvos disponíveis,
+ele prefere marcar e atacar o que tem mais marcas suas. No empate, continua no primeiro que marcou. Só o portador gasta
+as próprias marcas naquele alvo. Se o alvo atacar, as marcas ficam. Com 2% por marca,
+3 marcas dão 6% a mais no impacto direto. Os vizinhos e o segundo acerto do Golpe duplo ficam de fora.
+
+O Sinete reforça o ataque do bichinho e preserva o elemento desse ataque. As armas que causam dano por conta própria
+usam o **elemento da arma**, o do chefão que a deixa (o Cetro do Trovão é de raio; a Agulha das Dunas é de brasa; o Garfo do Abismo é de sombra). A roda, a resistência e o protegido levam em conta só
+o elemento dela. O tamanho do dano depende do poder do bichinho. De vez em quando
 (10% das vezes, mais no teimoso e menos no disciplinado) ele se atrapalha e perde 3 segundos.
 
 As que ferem batem pelo poder de verdade dele: crescem junto com o bichinho. **Contra chefão**, as que seguram trocam dano
@@ -597,6 +635,8 @@ Como ela melhora:
 
 Ela não se desmonta, não sobe de nível nem troca de efeito. De onde vem: o sorteio da **Grande Ruptura** (a arma do
 chefão da última frente que cair) e o **covil**, com 1% de chance na primeira vitória da semana contra cada chefão.
+Na **Pedreira**, o Golem alterna entre a **Marreta** e o **Sinete do Colosso** a cada segunda-feira. Na Ruptura,
+vale a arma anunciada na prévia para a semana em que o evento começa.
 
 **A troca rápida:** na luta, toque numa habilidade da barra embaixo da cena. A da arma mostra uma opção por habilidade que você
 tem, sempre com a arma mais melhorada (refino e qualidade; a que um morador usa fica com ele). A dos talentos troca entre as do
@@ -615,6 +655,7 @@ Em quem cada uma vai (sem ninguém que sirva, vai no mais perto):
 - **Garfo do Abismo:** na Arena, no alvo que mais se cura. Na defesa, em quem se cura; o mordido não fecha a ferida. Nos chefões, no chefão que se cura: corta metade da cura que vier enquanto dura.
 - **Frasco de Gosma:** na Arena, assim que alguém está ao alcance. Na defesa, assim que um monstrinho está ao alcance. Nos chefões, assim que o chefão está ao alcance.
 - **Marreta do Colosso:** na Arena, em quem está perto. Na defesa, nos monstrinhos perto, melhor com dois ou mais. Nos chefões, no chefão perto: atordoa por pouco tempo, e cada vez menos.
+- **Sinete do Colosso:** na Arena, com o rival ao alcance. Na defesa, com um monstrinho ao alcance. Nos chefões, com o chefão ou as crias ao alcance.
 
 ### De onde vêm
 O chefão da defesa (de 10 em 10 níveis), o covil, o chefão de evento, a Reunião, as pipelines e o ferreiro da feira. O
@@ -853,6 +894,7 @@ carapaça dele.
   cair na hora, a comida de todos os graus foi gasta.
 
 - **A arma do chefão** tem 1% de chance na primeira vitória da semana contra ele, em qualquer grau.
+  Confira a arma da semana antes de chamar o Golem da Pedreira. A Marreta e o Sinete do Colosso se alternam às segundas.
 - **O prêmio grande** (item do grau, pó, pedra, relíquia, a chance de um ovo do elemento dele, fragmentos) vem na
   primeira vitória da semana em cada grau perto do seu melhor. A repetida do seu melhor grau dá item, pó e moedas.
   O equipamento sai com 90% do nível de defesa do grau, até o teto do seu bichinho, em qualquer lugar.
@@ -1068,8 +1110,8 @@ você fora. Os sacos ficam no **baú dele**, verde e peludo, no chão do lugar, 
 fica com você depois do evento, para usar ou tirar no ateliê. Quem não resgatou espera o Natal seguinte.
 
 **O presente do primeiro Natal (2026):** uma **arma à sua escolha**, uma por conta. O presente fica no **mapa**, com a contagem até o
-dia 25, à meia-noite, e vai até o fim da semana. Ao abrir, você escolhe uma das doze; o tempo bom, os ruins, o entalhe, a
-qualidade e o conjunto dela saem no sorteio de toda arma e aparecem depois.
+dia 25, à meia-noite, e vai até o fim da semana. Ao abrir, você escolhe uma das doze armas originais. O tempo bom, os ruins,
+o entalhe, a qualidade e o conjunto dela saem no sorteio de toda arma e aparecem depois.
 
 **Pelo token:** O bloco `natal` em `GET /api/pet` e `GET /api/pet/eventos` (null fora da semana). `/api/pet/act`: `estilo` com `resgatar:flocos_natal`; `presente_natal` com a chave da arma (`natal.arm.options`).
 

@@ -199,7 +199,7 @@ MOD_TEXT = {"dmg": "dano do golpe", "splash": "dano do poder", "rate": "golpes m
             "vel_armor": "da velocidade contando como defesa", "vel_spell": "da velocidade contando como inteligência no poder",
             "spell_heal": "do dano do poder em cura", "riposte": "da pancada guardada para o revide",
             "far_spell": "a mais no poder na ponta do alcance (a menos colado)",
-            "dmg_id": "dano do golpe", "hp_id": "vida"}  # os que valem inteiros também na arena, fora da potência dela
+            "dmg_id": "dano do golpe", "hp_id": "vida", "steps": "velocidade de movimento"}  # os que valem inteiros também na arena, fora da potência dela
 
 # as regras dos lendários de 29/12/2026 (`petpower.GEAR_RULES`): cada uma vale a porcentagem inteira, e não "a mais"
 RULE_TEXT = {
@@ -212,7 +212,10 @@ RULE_TEXT = {
     "kin_ward": "o poder de quem é de um dos dois elementos dele pega {}% menos",
     "no_crit": "{}% dos críticos que ele leva viram golpe comum",
     "hunger": "quando um rival cai ao alcance dele, cura {}% da vida, enche a garra e a habilidade volta",
-    "shell_heal": "a habilidade Carapaça cura {}% do que segurou"}
+    "shell_heal": "a habilidade Carapaça cura {}% do que segurou",
+    "wind_guard": f"recebe cada vez menos dano, até {{}}% a menos após {petpower.WIND_TIME:g} s sem atacar",
+    "wind_return": f"devolve cada vez mais dano com espinhos e reflexo, até {{}}% a mais após {petpower.WIND_TIME:g} s sem atacar",
+    "wind_crit": f"o crítico do golpe ganha até {{}}% do dano de um golpe comum após {petpower.WIND_TIME:g} s sem atacar"}
 
 
 # a lentidão em volta tira coisas diferentes em cada lugar: na defesa e contra os chefões (o motor da defesa), só o
@@ -242,7 +245,7 @@ def mod_text(mod: dict, ctx: str | None = None) -> str:
         elif k == "haste":
             out.append(f"golpes {abs(v - 1) * 100:.0f}% mais {'rápidos' if v > 1 else 'lentos'}")
         else:
-            pct = (v - 1) * 100 if k in ("dmg", "splash", "rate", "hp", "slow", "fx", "radius", "reach", "dmg_id", "hp_id") else v * 100
+            pct = (v - 1) * 100 if k in ("dmg", "splash", "rate", "hp", "slow", "fx", "radius", "reach", "dmg_id", "hp_id", "steps") else v * 100
             out.append((f"+{pct:.0f}%" if pct >= 0 else f"{-pct:.0f}% menos") + f" {MOD_TEXT.get(k, k)}"
                        + (f" {SLOW_WHERE.get(ctx, SLOW_WHERE[None])}" if k == "slow" else ""))
     return ("; " if RULE_TEXT.keys() & mod.keys() else ", ").join(out)  # a regra é uma frase inteira

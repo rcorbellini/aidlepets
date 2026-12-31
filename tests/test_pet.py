@@ -4815,7 +4815,7 @@ def test_tree_combat_effects_track_the_primary_action_and_the_original_bleed_sou
     from cardline import pettalents
 
     keys = [key for key, spec in petpower.TALENTS.items() if spec.get("tree_only")]
-    assert len(keys) == 19  # onze no triângulo de duelos e oito no Suporte
+    assert len(keys) == 20  # doze no triângulo de duelos e oito no Suporte
     assert all(pettalents.effect(key, n)["gain"] for key in keys for n in range(2, 6))
     assert pettalents.effect("casca", 5)["total"] == "segura 22% do dano"
     assert all(pettalents.effect("foco", n)["gain"] for n in range(2, 6))

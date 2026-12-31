@@ -12,7 +12,7 @@ como sempre, com o peso dele no humor. A neve, os presentes e a aura são desenh
   conta depois do evento, como todo visual, e volta a ser oferecida no Natal seguinte a quem não a tem.
 - **A arma do primeiro Natal** (24/12/2026, o dono: "como presente do primeiro evento de natal do jogo vamos dá uma arma a escolha
   do jogador"): só em `ARM_YEAR`, do dia 25 ao fim da semana, uma por conta. A pessoa escolhe o modelo; o tempo, o entalhe, a
-  qualidade e o conjunto saem no sorteio de toda arma (`petarms.roll`), e a página diz isso sem mostrar o clima antes. O
+  qualidade e o conjunto saem no sorteio de toda arma (`petarms.roll_model`), e a página diz isso sem mostrar o clima antes. O
   registro é uma linha em `pet_mats` (como o tamanho do baú), que fica mesmo que a arma se gaste.
 - **O Ladrão de Presentes** (25/12/2026, a sugestão #85 da caixa; o dono: "deixa ele uns segundos invulnerável pra conseguir ver ele, dá um
   destaque visual e as recompensas ser as coisas limitadas tipo açaí, remédio e comida rara [...] pode ser generoso"): uma vez a
@@ -136,7 +136,7 @@ def arm_options() -> list[dict]:
     boss = {b["key"]: b["label"] for b in petdefense.BOSSES.values()}
     return [{"key": k, "label": a["label"], "skill": a["skill"], "text": a["text"], "lore": a["lore"], "boss": a["boss"],
              "boss_label": boss[a["boss"]], "build": a["build"], "cd": a["cd"], "value_text": petarms.value_text(k, a["v"]),
-             "fields": petarms.FIELDS[k]} for k, a in petarms.ARMS.items()]
+             "fields": petarms.FIELDS[k]} for k, a in petarms.ARMS.items() if k in petarms.OF_BOSS.values()]
 
 
 def arm_view(con: sqlite3.Connection, user_id: int | None, now: float) -> dict | None:
@@ -153,7 +153,7 @@ def take_arm(con: sqlite3.Connection, user_id: int, key: str | None, now: float,
     """A pessoa abriu o presente e escolheu a arma `key`: ela entra no baú, mesmo cheio. Uma vez por conta. Chame numa transação."""
     from . import petgear
     start, end = arm_window()
-    if key not in petarms.ARMS:
+    if key not in petarms.OF_BOSS.values():
         raise ValueError("Escolha uma das doze armas.")
     if now < start:
         raise ValueError("O presente só abre no Natal, dia 25, à meia-noite.")
@@ -161,7 +161,7 @@ def take_arm(con: sqlite3.Connection, user_id: int, key: str | None, now: float,
         raise ValueError("O presente do primeiro Natal já foi embora.")
     if not con.execute("INSERT OR IGNORE INTO pet_mats(user_id, key, n) VALUES (?, ?, 1)", (user_id, ARM_KEY)).rowcount:
         raise ValueError("Você já abriu o seu presente de Natal.")
-    item = petarms.roll(petarms.ARMS[key]["boss"], secrets.randbelow(2 ** 31))
+    item = petarms.roll_model(key, secrets.randbelow(2 ** 31))
     lost: list = []
     return petgear.add(con, user_id, item, "natal:arma", now, state, force=True, lost=lost), {"lost": lost}
 

@@ -360,9 +360,10 @@ function petXmasStage(c, W, H, t, view, u) {
   if (view === 'fechado' || open) petHalo(c, x, foot - 16, 40, '#ffd24a', open ? .6 : .3, .8);
   petRcPut(c, petXmasTrunk(open), x + dx, foot - hop);
   if (view === 'abrindo' && v >= 0) {
-    Object.keys(PET_ARMS).forEach((key, i) => {  // as doze em leque, uma atrás da outra
+    const options = petXmasArm()?.options || [];
+    options.forEach(({ key }, i) => {  // só as armas daquele Natal, uma atrás da outra
       const a = v - .05 * i; if (a < 0) return;
-      const q = Math.min(1, a / .5), e = 1 - (1 - q) ** 2, ang = Math.PI * (1.04 - i / 11 * 1.08), rx = Math.min(W / 2 - 8, 74), ry = i % 2 ? 34 : 24;
+      const q = Math.min(1, a / .5), e = 1 - (1 - q) ** 2, ang = Math.PI * (1.04 - i / Math.max(1, options.length - 1) * 1.08), rx = Math.min(W / 2 - 8, 74), ry = i % 2 ? 34 : 24;
       petArmIcon(c, key, x + Math.cos(ang) * rx * e - 6, foot - 18 - Math.sin(ang) * ry * e - 6);
     });
     if (v < .3) { c.globalAlpha = .85 * (1 - v / .3); petPx(c, '#fff6d0', 0, 0, W, H); c.globalAlpha = 1; }

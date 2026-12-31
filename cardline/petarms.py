@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import json
 import random
+from datetime import datetime
 
 KIND = "arma"
 QUALITY = {0: .8, 25: .9, 50: 1.0, 75: 1.1, 100: 1.2}  # a mesma variação dos atributos do lendário (`petgear.QUALITY`)
@@ -30,6 +31,7 @@ COST = 0.0  # a garra da habilidade, em vezes o preço do poder: zero, só a rec
 HIT = 2.5  # o dano das que ferem: tantas vezes `v` do maior entre o dano por segundo da ficha e um poder dele
 HIT_ARENA = .6  # o mesmo na Arena, onde o multiplicador dos chefões passava das metas (`scripts/bichinho_armas.py duelo`)
 FIRST = 3.0  # os segundos até a primeira vez em cada vida
+SEAL_MAX = 3  # as marcas do Sinete por bichinho e por alvo
 BITE_CUT = .5  # a mordida do Garfo no chefão: a parte da cura dele que não entra
 GROW = .7  # o refino, a qualidade e o entalhe juntos, elevados a isto: do +0 ao +50 com a qualidade no 100, a habilidade vai a quase três vezes
 COVIL_CHANCE = .01  # a chance na primeira vitória da semana contra cada chefão do covil (o dono, 24/12/2026)
@@ -45,14 +47,14 @@ FLAWS = {1: 1, 2: 3, 3: 3, 4: 1}  # quantos tempos ruins ela traz, e o peso de c
 FLOOR, CEIL = .25, 2.0  # os ruins e o bom somam; a soma nunca apaga nem dobra a habilidade além disto
 
 # --- o entalhe ---------------------------------------------------------------------------------------------------------------
-# a mesma troca para as doze: o que ele dá e o que cobra, nas três alavancas do dono (a força, a recarga e a garra)
+# a mesma troca para todas: o que ele dá e o que cobra, nas três alavancas do dono (a força, a recarga e a garra)
 NOTCHES = {
     "ligeiro": {"label": "Ligeiro", "text": "Recarrega 15% mais depressa, com 12% menos força.", "cd": .85, "power": .88, "cost": 1.0},
     "fundo": {"label": "Fundo", "text": "12% mais força, e recarrega 15% mais devagar.", "cd": 1.15, "power": 1.12, "cost": 1.0},
     "leve": {"label": "Leve", "text": "Recarrega 8% mais depressa, com 8% menos força.", "cd": .92, "power": .92, "cost": 1.0},
 }
 
-# --- as doze -----------------------------------------------------------------------------------------------------------------
+# --- as armas -----------------------------------------------------------------------------------------------------------------
 # `boss`: o chefão que a deixa. `v`: a força de base, no +0, na qualidade 50 e com o tempo neutro, na unidade de cada uma (`unit`:
 # "dano", em segundos do dano dele; "segundos"; "parte", uma fração). A perfeita com um tempo raro vai a umas 4,7 vezes isto.
 # `reach`: até onde ela alcança, em vezes o alcance dele (a arma vale igual na mão do que bate de perto e na do que bate de longe).
@@ -106,8 +108,17 @@ ARMS = {
               "cd": 14.0, "reach": 0.8, "colors": ("#2a2622", "#6f6559", "#ded6c8", "#5ae2d2"),
               "lore": "O dedo mindinho do Golem Colossal, com cabo.",
               "text": "Uma pancada no chão que atordoa quem está em volta dele."},
+    "sinete": {"boss": "golem", "label": "Sinete do Colosso", "skill": "Selo de pedra", "build": "tanque", "unit": "parte", "v": .02,
+               "cd": 1.0, "reach": 1.1, "secs": .4, "colors": ("#2a1b19", "#b16e33", "#ffe5a3", "#5ae2d2"),
+               "lore": "O Golem deixa a impressão do núcleo em cada pedra que aperta.",
+               "text": f"Ele prefere marcar e atacar o mesmo alvo. Cada uso deixa uma marca, até {SEAL_MAX}. Cada marca reforça o próximo golpe ou poder "
+                       "dele nesse alvo. Ao atacar, ele gasta as marcas mesmo se errar."},
 }
-OF_BOSS = {spec["boss"]: key for key, spec in ARMS.items()}
+# O primeiro modelo de cada chefão é o que já valia no Natal e nas edições antigas da Ruptura.
+BY_BOSS: dict[str, list[str]] = {}
+for _key, _spec in ARMS.items():
+    BY_BOSS.setdefault(_spec["boss"], []).append(_key)
+OF_BOSS = {boss: models[0] for boss, models in BY_BOSS.items()}
 DAMAGE = tuple(k for k, s in ARMS.items() if s["unit"] == "dano")  # as que ferem: o dano é do elemento da arma (`element`)
 SELF = ("vulto", "vento", "gosmas")  # as que saem nele mesmo: pedem só alguém ao alcance
 
@@ -139,6 +150,7 @@ FIELDS = {
     "mordida": {"arena": "No alvo que mais se cura.", "defesa": "Em quem se cura; o mordido não fecha a ferida.", "chefoes": "No chefão que se cura: corta metade da cura que vier enquanto dura."},
     "gosmas": {"arena": "Assim que alguém está ao alcance.", "defesa": "Assim que um monstrinho está ao alcance.", "chefoes": "Assim que o chefão está ao alcance."},
     "pisao": {"arena": "Em quem está perto.", "defesa": "Nos monstrinhos perto, melhor com dois ou mais.", "chefoes": "No chefão perto: atordoa por pouco tempo, e cada vez menos."},
+    "sinete": {"arena": "Com o rival ao alcance.", "defesa": "Com um monstrinho ao alcance.", "chefoes": "Com o chefão ou as crias ao alcance."},
 }
 
 # --- o item ------------------------------------------------------------------------------------------------------------------
@@ -152,10 +164,23 @@ def of(item) -> dict:
             "q": int(got.get("q", 50)), "set": got.get("set")}
 
 
+def weekly(boss: str, now: float) -> str:
+    """O covil e a Ruptura alternam os modelos a cada segunda, inclusive da semana 53 para a 1."""
+    models = BY_BOSS[boss]
+    weeks = (datetime.fromtimestamp(now).toordinal() - 1) // 7  # a data de número 1 foi uma segunda
+    return models[weeks % len(models)]
+
+
 def roll(boss: str, seed: int, level: int = 1) -> dict:
-    """A arma que o chefão deixa, sorteada pela semente (ainda fora do baú): a mesma semente dá sempre a mesma arma."""
+    """O modelo original do chefão, com os detalhes sorteados pela semente."""
+    return roll_model(OF_BOSS[boss], seed, level)
+
+
+def roll_model(key: str, seed: int, level: int = 1) -> dict:
+    """Sorteia os detalhes do modelo escolhido, mesmo quando o chefão tem mais de uma arma."""
     from . import petgear
-    key = OF_BOSS[boss]
+    if key not in ARMS:
+        raise KeyError(key)
     rng = random.Random(f"arma:{key}:{seed}")
     good = rng.choice(list(SWING))
     n = rng.choices(list(FLAWS), list(FLAWS.values()))[0]
@@ -288,6 +313,8 @@ def swaps(items, pet_id: int) -> list:
 
 def _num(key: str, v: float) -> str:
     unit = ARMS[key]["unit"]
+    if key == "sinete":  # uma marca vale pouco, e o entalhe aparece na primeira casa decimal
+        return f"{v * 100:.1f}%".replace(".0%", "%").replace(".", ",")
     if unit == "parte":
         return f"{v * 100:.0f}%"
     return f"{v:.1f}".replace(".", ",") + " s"
@@ -295,7 +322,7 @@ def _num(key: str, v: float) -> str:
 
 MAIN = {"trovao": "segundos do dano dele em cada um", "vulto": "sumido", "onda": "de passos mais pesados", "sopro": "sem bater", "raizes": "presos",
         "gelo": "do ritmo do golpe a menos", "lingua": "seguro", "vento": "da força do poder desviada", "veneno": "segundos do dano dele em cada um",
-        "mordida": "segundos do dano dele", "gosmas": "da vida dele nas gosminhas", "pisao": "atordoados"}
+        "mordida": "segundos do dano dele", "gosmas": "da vida dele nas gosminhas", "pisao": "atordoados", "sinete": "de dano a mais por marca"}
 
 
 def value_text(key: str, v: float) -> str:

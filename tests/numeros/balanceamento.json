@@ -1470,6 +1470,25 @@
    "unit": "segundos",
    "v": 0.55
   },
+  "sinete": {
+   "boss": "golem",
+   "build": "tanque",
+   "cd": 1.0,
+   "colors": [
+    "#2a1b19",
+    "#b16e33",
+    "#ffe5a3",
+    "#5ae2d2"
+   ],
+   "label": "Sinete do Colosso",
+   "lore": "O Golem deixa a impressão do núcleo em cada pedra que aperta.",
+   "reach": 1.1,
+   "secs": 0.4,
+   "skill": "Selo de pedra",
+   "text": "Ele prefere marcar e atacar o mesmo alvo. Cada uso deixa uma marca, até 3. Cada marca reforça o próximo golpe ou poder dele nesse alvo. Ao atacar, ele gasta as marcas mesmo se errar.",
+   "unit": "parte",
+   "v": 0.02
+  },
   "sopro": {
    "boss": "dragao",
    "build": "tanque",
@@ -1615,6 +1634,7 @@
   "50": 2,
   "75": 3
  },
+ "petarms.SEAL_MAX": 3,
  "petarms.SLIP": 0.1,
  "petarms.SLIP_LATE": 3.0,
  "petarms.SWING": {
@@ -5081,6 +5101,7 @@
   "fx": 1.0,
   "guard": 0.0,
   "haste": 1.0,
+  "heavy_counter": 0.0,
   "hollow": 0.0,
   "hp": 1.0,
   "hp_id": 1.0,
@@ -5120,6 +5141,9 @@
   "turn": 0.0,
   "vel_armor": 0.0,
   "vel_spell": 0.0,
+  "wind_crit": 0.0,
+  "wind_guard": 0.0,
+  "wind_return": 0.0,
   "wounds": 0.0
  },
  "petpower.PATHS": {
@@ -6096,6 +6120,20 @@
    "tier": "raro",
    "trait": "sereno"
   },
+  "golpe_pesado": {
+   "build": "tanque",
+   "label": "Golpe pesado",
+   "mark": "ombreiras",
+   "mod": {
+    "dmg_id": 1.37035,
+    "haste": 0.72974,
+    "heavy_counter": 1.0
+   },
+   "text": "No grau V, dobra o golpe comum e bate na metade do ritmo. Até o próximo ataque, acumula as pancadas de cada inimigo. Quanto mais ele bater em você, mais forte será o revide nele.",
+   "tier": "raro",
+   "trait": "disciplinado",
+   "tree_only": true
+  },
   "guarda_arcana": {
    "build": "tanque",
    "label": "Guarda Arcana",
@@ -6448,6 +6486,7 @@
  "petpower.TALENT_RANKS": 3,
  "petpower.TURNED": 1.25,
  "petpower.TURN_THORNS": 0.5,
+ "petpower.WIND_TIME": 3.0,
  "petreunion.BASE": 10000000,
  "petreunion.BOSS_EXPLORE": 0.2,
  "petreunion.BOSS_MOVES": {
@@ -7505,6 +7544,52 @@
  "pettrios.WIN_POINTS": 1,
  "petunique.STRENGTH": 1.5,
  "petunique.UNIQUES": {
+  "amuleto_retorno": {
+   "build": "tanque",
+   "colors": [
+    "#461613",
+    "#c4471a",
+    "#ffe796",
+    "#ff5a3a"
+   ],
+   "ctx": {},
+   "element": "brasa",
+   "k": 1,
+   "kind": "amuleto",
+   "label": "Amuleto do Retorno",
+   "lore": "As duas chamas dão a volta e queimam a mão de quem bateu.",
+   "mod": {
+    "thorns": 0.05,
+    "wind_return": 0.2
+   },
+   "res": {
+    "thorns": 0.04
+   },
+   "shape": 1
+  },
+  "botas_arranque": {
+   "build": "tanque",
+   "colors": [
+    "#172039",
+    "#3a5c8f",
+    "#ffe293",
+    "#ffe23a"
+   ],
+   "ctx": {},
+   "element": "raio",
+   "k": 1,
+   "kind": "botas",
+   "label": "Botas de Arranque",
+   "lore": "A mola do salto leva o raio das mãos para os pés.",
+   "mod": {
+    "haste": 0.85,
+    "steps": 1.25
+   },
+   "res": {
+    "steps": 1.05
+   },
+   "shape": 2
+  },
   "botas_carapaca": {
    "build": "tanque",
    "colors": [
@@ -7775,6 +7860,29 @@
    },
    "shape": 2
   },
+  "elmo_fortaleza": {
+   "build": "tanque",
+   "colors": [
+    "#2b2524",
+    "#8f6440",
+    "#f9d38d",
+    "#5ae2d2"
+   ],
+   "ctx": {},
+   "element": "rocha",
+   "k": 1,
+   "kind": "elmo",
+   "label": "Elmo da Fortaleza",
+   "lore": "Entre uma pancada e outra, as pedras da muralha voltam a se encaixar.",
+   "mod": {
+    "haste": 0.9,
+    "wind_guard": 0.15
+   },
+   "res": {
+    "hp": 1.05
+   },
+   "shape": 2
+  },
   "elmo_montanha": {
    "build": "tanque",
    "colors": [
@@ -7864,6 +7972,28 @@
     "chain": 1
    },
    "shape": 2
+  },
+  "lenco_espreita": {
+   "build": "tanque",
+   "colors": [
+    "#170f2f",
+    "#57328f",
+    "#dac7ff",
+    "#c45aff"
+   ],
+   "ctx": {},
+   "element": "sombra",
+   "k": 1,
+   "kind": "lenco",
+   "label": "Lenço da Espreita",
+   "lore": "O olho do fecho espera a brecha na guarda.",
+   "mod": {
+    "wind_crit": 0.6
+   },
+   "res": {
+    "crit": 0.04
+   },
+   "shape": 0
   },
   "luvas_gosma": {
    "build": "golpe",
