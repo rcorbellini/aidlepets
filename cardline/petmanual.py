@@ -1005,7 +1005,8 @@ prêmio da fase 2 (na Reunião, abaixo)."""
 
 
 def _trios() -> str:
-    clock = pettrios.clock_at
+    clock, whole = pettrios.clock_at, sum(petreunion.COINS)
+    podium = "\n".join(f"| {i + 1}º | {_n(round(whole * k['coins']))} | {str(k['po']).replace('.', ',')}× | {k['pedra']} | {k['frags']} |" for i, k in enumerate(pettrios.PODIUM))
     return f"""
 Toda quinta à noite, o seu time de três enfrenta o de outra conta, **os seis na areia ao mesmo tempo**. São {pettrios.ROUNDS} rodadas, uma a cada
 {int(pettrios.EVERY // 60)} minutos, das {clock(0)} às {clock((pettrios.ROUNDS - 1) * pettrios.EVERY)} (horário de Brasília).
@@ -1037,7 +1038,17 @@ Os adversários são os vizinhos na tabela. Às {clock((pettrios.ROUNDS - 1) * p
 vence a final é o campeão**. Se sobra uma conta sem par, ela enfrenta um time só de robôs, que não entra na tabela.
 
 **O prêmio:** todo time inscrito leva um baú na Arena, até o que perde tudo: de {_n(petreunion.COINS[0])} a {_n(sum(petreunion.COINS))} moedas pela parte
-dos pontos do 1º, pó de forja e uma pedra de proteção. O campeão ganha o título, contado no cartão da Arena.
+dos pontos do 1º, pó de forja e uma pedra de proteção. O pódio leva mais. O vice é quem perde a final, e o 3º, o melhor dos outros na tabela:
+
+| Lugar | Moedas | Pó de forja | Pedras de proteção | Fragmentos de relíquia |
+|---|---|---|---|---|
+{podium}
+
+O pó é tantas vezes o do baú cheio, que cresce com o seu recorde na defesa. Os fragmentos são da relíquia que o ativo veste. Se ela já tem {petgear.STARS_MAX}
+estrelas, ou ele não veste nenhuma, são de outra que a conta tem. Sem nenhuma, são de um chefão sorteado. O campeão ganha o título, contado no cartão da Arena.
+
+**O sorteio:** no fim, um prêmio sai entre todos os times, com a mesma chance para cada um. Se os pontos somados de todos chegam a **{pettrios.GOAL}**, é uma
+arma. Senão, é um item com as chances de sempre. A tela do torneio mostra quanto falta.
 
 **O resultado:** por {int(pettrios.BACK // 86400)} dias, o cartão da Arena mostra o pódio, o prêmio de cada conta, os destaques (quem mais derrubou, bateu, segurou
 e ajudou) e todos os confrontos. A reprise de cada um abre para todos, também para quem não se inscreveu.

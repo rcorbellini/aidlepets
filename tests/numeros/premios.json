@@ -179,6 +179,24 @@
   "pedra": 1,
   "po": 120
  },
+ "Torneio dos Trios · grau 1 · 1º lugar": {
+  "coins": 12000,
+  "frags": 15,
+  "pedra": 3,
+  "po": 360
+ },
+ "Torneio dos Trios · grau 1 · 2º lugar": {
+  "coins": 9000,
+  "frags": 10,
+  "pedra": 2,
+  "po": 240
+ },
+ "Torneio dos Trios · grau 1 · 3º lugar": {
+  "coins": 6000,
+  "frags": 5,
+  "pedra": 2,
+  "po": 180
+ },
  "Torneio dos Trios · grau 1 · 40%": {
   "coins": 1800,
   "pedra": 1,
@@ -194,6 +212,24 @@
   "pedra": 1,
   "po": 496
  },
+ "Torneio dos Trios · grau 141 · 1º lugar": {
+  "coins": 12000,
+  "frags": 15,
+  "pedra": 3,
+  "po": 1488
+ },
+ "Torneio dos Trios · grau 141 · 2º lugar": {
+  "coins": 9000,
+  "frags": 10,
+  "pedra": 2,
+  "po": 992
+ },
+ "Torneio dos Trios · grau 141 · 3º lugar": {
+  "coins": 6000,
+  "frags": 5,
+  "pedra": 2,
+  "po": 744
+ },
  "Torneio dos Trios · grau 141 · 40%": {
   "coins": 1800,
   "pedra": 1,
@@ -208,6 +244,24 @@
   "coins": 3000,
   "pedra": 1,
   "po": 328
+ },
+ "Torneio dos Trios · grau 60 · 1º lugar": {
+  "coins": 12000,
+  "frags": 15,
+  "pedra": 3,
+  "po": 984
+ },
+ "Torneio dos Trios · grau 60 · 2º lugar": {
+  "coins": 9000,
+  "frags": 10,
+  "pedra": 2,
+  "po": 656
+ },
+ "Torneio dos Trios · grau 60 · 3º lugar": {
+  "coins": 6000,
+  "frags": 5,
+  "pedra": 2,
+  "po": 492
  },
  "Torneio dos Trios · grau 60 · 40%": {
   "coins": 1800,

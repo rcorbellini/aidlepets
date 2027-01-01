@@ -13,7 +13,7 @@ Os pontos:
   o que entra na arca (as moedas, a experiência, o pó, os fragmentos, a pedra, o item, a relíquia, o ovo) e na bolsa;
 - o covil, a tabela do grau (`petlair.prize`, com a parte do grau novo) e o pó de quem ajuda (`petlair.help_po`);
 - a Rainha da Reunião, para cada parte do dano (`petreunion._queen_pay`, com a conta no recorde de três níveis de defesa);
-- a Noite da Arena (`petnoite.prize`), o Torneio dos Trios (`pettrios.prize`) e a liga (`petleague.prize`);
+- a Noite da Arena (`petnoite.prize`), o Torneio dos Trios (`pettrios.prize`, pela parte dos pontos e por lugar do pódio) e a liga (`petleague.prize`);
 - o que a defesa daria nas horas da Noite (que soma `petnoite.DEFENSE_K` disso) e da Hora dos Chefes (que tem o piso de
   `petnoite.FLOOR` vezes), com `petnoite.defense_coins`, para uma conta com a semana de `DEFENSE_WEEK` no fluxo: a Noite conta o
   desmanche dos itens da defesa, a Hora só a moeda dos níveis;
@@ -158,6 +158,8 @@ def night_and_league() -> dict:
             for defense in (0.0, 5_000.0):
                 out[f"Noite · grau {grade} · {round(share * 100)}% · defesa {int(defense)}"] = norm(petnoite.prize(share, grade, defense))
             out[f"Torneio dos Trios · grau {grade} · {round(share * 100)}%"] = norm(pettrios.prize(share, grade))
+        for place in range(1, len(pettrios.PODIUM) + 1):
+            out[f"Torneio dos Trios · grau {grade} · {place}º lugar"] = norm(pettrios.prize(1.0, grade, place))
         out[f"Hora dos Chefes · grau {grade} · 0% · 5000 dos níveis da defesa"] = norm(petnoite.prize(0.0, grade, floor=5_000.0))
     for n in (0, 3, petleague.CAP):
         for arena in (0, 5):
