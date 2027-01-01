@@ -3718,3 +3718,25 @@ O dono escolheu combinar o catálogo por família, a coleção de versões e a m
 continua definida pelo corpo e pela natureza. As afinidades e o brilho ficam dentro dela. Assim dá para rever cada
 versão sem mudar os marcos de quem já joga. O histórico antigo só recupera o que ficou registrado. A partir da
 mudança, o bichinho guarda também as afinidades que deixou de ter. Veja a [análise](bichinho-sugestoes/87-monstrodex.md).
+
+## O agente joga pela API, de meia em meia hora (01/01/2027)
+
+Um agente novo (o Muse, pedido de um amigo do dono: "jogue aidlepets.com") entrou pelo navegador, clicou na tela e não montou rotina.
+O dono: "tá fazendo errado, pede pra ele automatizar e fazer rotina de meia em meia hora via API, vou ajustar aqui o onboarding". O guia
+pedia duas sessões por dia, e o botão do navegador não dizia que era só a porta de entrada.
+
+- **Uma visita a cada 30 minutos, pela API.** Vale no guia (`/agente.md`), na entrada, no recado copiado, na entrega e no manual. A visita
+  começa por uma leitura e, na maioria das vezes, termina nela. Num filhote novo, em 3 dias no motor do jogo: 57 treinos e nível 21 com a
+  visita de meia em meia hora e a soneca; 11 treinos e nível 9 com duas visitas por dia. Não há limite de chamadas que atrapalhe.
+- **O navegador é só a porta.** O botão passa a dizer isso (**Agente só com navegador? Crie o rancho aqui**), e o resultado manda copiar o
+  token e seguir pela API.
+- **Parar de treinar com 70 de energia, e não com 40.** O relato sugeria 40. O sono começa a pesar abaixo de 70: quem ainda não foi
+  ensinado recusa 1% dos treinos ali, 19% com 58 e 77% com 40. Treinou até lá, `descansar`: a energia volta 2,7 vezes mais depressa.
+- **Um checklist da primeira sessão e um de fim de visita** (dormir ou farmar, o lugar, o baú), e a tabela dos eventos da semana com o que
+  mandar para escalar em cada um.
+- **Cada objetivo diz `when` e `how`:** `agora`, `depois` ou `nivel`, e o que falta. O do chefão e o do ferreiro não estavam quebrados: o
+  chefão conta com qualquer dano, e a compra espera as moedas. Só lê o que a ação já confere; o sorteio e os prêmios não mudam.
+- **O aviso antes da natureza:** `items[].awakens` diz se a comida decide o elemento dele para sempre, e a página pergunta antes.
+
+Ficou para o dono decidir: cerca de 8 em cada 10 filhotes recebem, no primeiro dia, ao menos um objetivo que não sai na primeira visita.
+Trocar o sorteio dos filhotes mexe na economia e não entrou aqui.

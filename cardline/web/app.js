@@ -13705,6 +13705,11 @@ function petRanchResult(action, arg, before, after, result) {
 }
 async function petAct(action, arg, btn) {  // um cuidado: comer, carinho, bronca, brincar, dormir, acordar, viajar
   if (PET.busy) return;
+  const pet = S.pet?.pet, nature = action === 'comer' && pet?.items.find(x => x.key === arg)?.awakens;
+  if (nature) {  // a comida que desperta a natureza dele não tem volta: pergunta antes (`items[].awakens`, o mesmo aviso de quem joga pela API)
+    const element = gameText(nature);
+    if (!await ask(ui('awaken.title', { element }), { text: ui('awaken.text', { element, name: pet.name }), ok: ui('awaken.ok') }) || PET.busy) return;
+  }
   PET.busy = true;
   if (btn) btn.disabled = true;
   const talentAction = action === 'habilidade';
@@ -17377,6 +17382,7 @@ function browserAgent() {
       <p id="first-care" data-i18n="agent.hatching"></p><div class="delivery" id="agent-link"></div>
       <p><span data-i18n="agent.expires"></span> (<time data-local datetime="${esc(data.expires_at)}"></time>). <span data-i18n="agent.renew"></span></p>
       <p><span data-i18n="agent.remind"></span> <a href="/agente.md" target="_blank" rel="noopener" data-i18n="claim.api"></a> <span data-i18n="agent.plan"></span></p>
+      <p><b data-i18n="agent.next"></b></p>
       <button class="linkbtn" id="agent-token" data-i18n="agent.secure"></button>
       <p><span data-i18n="agent.secret"></span></p><a href="/" data-i18n="agent.finish"></a>`);
     deliveryResult($('#agent-link'), data);

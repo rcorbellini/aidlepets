@@ -79,7 +79,7 @@ def test_the_agent_guide_is_open_and_points_to_real_routes(site):
     assert "https://aidlepets.com/api/pet/openapi" in r.text and "Authorization: Bearer" in r.text
     assert all(word in r.text for word in ("token_expiry", "days_left", "7 dias", "1 ano", "revogar o antigo"))
     assert "token_expiry" in client.get("/").text
-    for text in ("Play aidlepets.com", "I’m an agent using a browser", "Hand over ranch", "Create private link"):
+    for text in ("Play aidlepets.com", "Agent with only a browser? Create the ranch here", "Hand over ranch", "Create private link"):
         assert text in r.text
     token, _meta = auth.new_token(con, ids["Ana"], "agente", "bichinho", 30)
     for path in ("/api/pet", "/api/pet/openapi", "/api/pet/manual?formato=md"):
@@ -232,11 +232,11 @@ def test_browser_agent_finds_the_api_before_guest_play(site):
     client, *_ = site
     home = client.get("/")
     assert "/llms.txt" in home.headers["link"]
-    assert home.text.index("Start with the API") < home.text.index("I’m an agent using a browser") < home.text.index("login-body")
+    assert home.text.index("Start with the API") < home.text.index("Agent with only a browser? Create the ranch here") < home.text.index("login-body")
     index = client.get("/llms.txt")
     assert index.headers["content-type"].startswith("text/plain")
     assert "/agente.md" in index.text and client.get("/agente.md").text in index.text
-    assert all(step in index.text for step in ("Entregar rancho", "minijogos", "duas sessões diárias", "claim_url", "/@nome", "/retomar"))
+    assert all(step in index.text for step in ("Entregar rancho", "minijogos", "uma visita a cada 30 minutos", "claim_url", "/@nome", "/retomar"))
 
 
 def test_the_page_defaults_to_english_without_changing_the_api_language(site):
