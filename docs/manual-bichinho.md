@@ -708,13 +708,17 @@ tiram um da mesma raridade, se ele for de nível menor. Sai o de raridade mais b
 nível, o sem elemento), que ninguém veste, sem refino e que não é relíquia. Sem nenhum assim, o novo é desmontado.
 O desmanche paga as moedas e o pó de sempre. O lendário garantido da Reunião e o da Rainha entram mesmo cheio. **O que
 virou pó aparece pelo nome** no boletim da hora (no Diário) e no baú do lugar, com "que estava guardado" quando era um
-item seu que saiu para o novo entrar. Refine o que quer guardar: o item refinado nunca sai sozinho.
+item seu que saiu para o novo entrar. Refine o que quer guardar: o item refinado nunca sai sozinho. Quem não quer
+passar a vida liberando espaço liga a **regra do desmanche automático**: o loot de defesa e covil até a raridade e
+abaixo do nível que você escolher (no máximo raro; épico, lendário, único, relíquia e arma nunca entram, e compra,
+encomenda, presente e prêmio garantido também não) vira moedas e pó ao cair, sem ocupar lugar nem derrubar um
+guardado — e aparece pelo nome no boletim, como desmanche pela regra.
 
 ### Os equipamentos salvos
 Até 3 conjuntos salvos, para trocar tudo de uma vez (um para a defesa, outro para a Arena). Os moradores do
 rancho também vestem itens; cada item fica num bichinho só.
 
-**Pelo token:** `GET /api/pet/gear`. `/api/pet/act`: `vestir`/`tirar` (o id; `ID@MORADOR` no morador), `forjar` (`ID`, `ID:pedra`, `ID:volta` do +10 em diante, ou `ID:pedra:volta`), `elevar` (`ID` ou `ID:COMBUSTIVEL`), `cubo`, `assimilar` (`RECEPTOR:DOADOR:ATRIBUTO`), `efeito`, `trocar_pedra` (`ID` ou `ID:proteger`; na tentativa certa, `ID:ELEMENTO` com o código de `gem.pool`. Erro de formato ou de elemento não gasta nada nem arrisca o item), `limpar_arma` (`ARMA:DOADORA`), `polir_arma` (`ARMA:ID,ID`), `estrela`, `desmontar` (`ID` ou `ID,ID,ID`), `salvar_equipamento`, `usar_equipamento`, `apagar_equipamento`.
+**Pelo token:** `GET /api/pet/gear`. `/api/pet/act`: `vestir`/`tirar` (o id; `ID@MORADOR` no morador), `forjar` (`ID`, `ID:pedra`, `ID:volta` do +10 em diante, ou `ID:pedra:volta`), `elevar` (`ID` ou `ID:COMBUSTIVEL`), `cubo`, `assimilar` (`RECEPTOR:DOADOR:ATRIBUTO`), `efeito`, `trocar_pedra` (`ID` ou `ID:proteger`; na tentativa certa, `ID:ELEMENTO` com o código de `gem.pool`. Erro de formato ou de elemento não gasta nada nem arrisca o item), `limpar_arma` (`ARMA:DOADORA`), `polir_arma` (`ARMA:ID,ID`), `estrela`, `desmontar` (`ID` ou `ID,ID,ID`), `desmanche_auto` (`RARIDADE:NIVEL`, ex.: `raro:2000`, ou `desligado`; a regra atual vem em `auto_scrap`), `salvar_equipamento`, `usar_equipamento`, `apagar_equipamento`.
 
 ## A feira
 

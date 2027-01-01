@@ -687,6 +687,11 @@ ACTIONS: dict[str, tuple[str, str, str]] = {
     "forjar": ("equipamento", "`ID`, `ID:pedra`, `ID:volta` ou `ID:pedra:volta` (`pedra`: uma pedra segura o item se falhar do +10 em diante; `volta`: do +10 ao +50, tantas pedras quanto o + que se tenta seguram o + de agora se falhar; as duas só se gastam na falha)",
                "Refina o item (+1); pode falhar. Do +10 em diante o item se lembra das falhas em cada +, e a chance sobe até ser certa (`next` em `GET /api/pet/gear`)."),
     "desmontar": ("equipamento", "`ID` ou `ID,ID,ID`", "Desmonta em moedas e pó."),
+    "desmanche_auto": ("equipamento", "`RARIDADE:NIVEL` (ex.: `raro:2000`) ou `desligado`",
+                       "A regra do desmanche automático do baú: o loot de defesa e covil até essa raridade (no máximo "
+                       "raro) e abaixo desse nível vira moedas e pó ao cair, sem ocupar o baú nem derrubar um guardado. "
+                       "Épico, lendário, único, relíquia e arma nunca entram; compra, encomenda, presente e prêmio "
+                       "garantido também não. A regra atual vem em `GET /api/pet/gear`, `auto_scrap` (null, desligada)."),
     "elevar": ("equipamento", "`ID` ou `ID:COMBUSTIVEL` (os épicos que servem ao lendário em `GET /api/pet/gear`, `items[].elevate_picks`)",
                "Sobe o item ao nível do combustível, que some, com pó e moedas. Só com o `ID`, o combustível é o comum, incomum ou raro de "
                "`items[].elevate`. O épico só sobe o lendário, e só quando escolhido."),

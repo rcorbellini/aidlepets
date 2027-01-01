@@ -4543,6 +4543,22 @@ def _gear_act(con: sqlite3.Connection, row: sqlite3.Row, state: dict, action: st
     if action == "desmontar" and "," in (arg or ""):  # em lote (19/11/2026, o dono): os ids separados por vírgula
         _scrap_many(con, row, state, arg, out)
         return
+    if action == "desmanche_auto":  # a regra do baú (a sugestão #88): "raro:2000" ou "desligado"
+        rarity, _, level = (arg or "").partition(":")
+        if rarity == "desligado":
+            petgear.set_auto_scrap(con, row["user_id"], None, None)
+            out["text"] = "Desmanche automático desligado: todo item que cair entra no baú."
+        else:
+            try:
+                rule = petgear.set_auto_scrap(con, row["user_id"], rarity, int(level))
+            except ValueError:
+                raise ValueError("Use RARIDADE:NIVEL (ex.: raro:2000) ou desligado. A regra vai até o raro: o loot de "
+                                 "defesa e covil até essa raridade e abaixo desse nível vira moedas e pó ao cair.") from None
+            out["text"] = (f"Desmanche automático ligado: loot de defesa e covil até "
+                           f"{petgear.RARITIES[rule['rarity']]['label'].lower()} e abaixo do nível {rule['level']} "
+                           "vira moedas e pó ao cair, sem ocupar o baú.")
+        out["auto_scrap"] = petgear.auto_scrap(con, row["user_id"])
+        return
     item_id, separator, flag = (arg or "").partition(":")
     if action == "trocar_pedra":
         # Só o ID sozinho autoriza arriscar o item sem proteção. Um sufixo vazio também é erro.
@@ -5288,7 +5304,7 @@ def act(con: sqlite3.Connection, user_id: int, action: str, arg: str | None = No
         return petcall.dismiss(con, row, state, now)
     trip = state.get("trip")
     if trip and action not in ("morador", "estilo", "vestir", "tirar", "forjar", "desmontar", "estrela", "elevar", "efeito", "trocar_pedra", "cubo", "assimilar", "limpar_arma", "polir_arma", "presente_natal", "presente_indicacao", "comprar", "salvar_equipamento",
-                                 "usar_equipamento", "apagar_equipamento"):
+                                 "usar_equipamento", "apagar_equipamento", "desmanche_auto"):
         raise ValueError(f"{name} está na expedição ({TRIPS[trip['to']]['label']}) e volta às "
                          f"{datetime.fromtimestamp(trip['end']).strftime('%H:%M')}.")
     if action == "voltar_rancho":  # tirar o morador do chefão do Berrante do rancho (`arg`: o número dele)
@@ -5370,7 +5386,7 @@ def act(con: sqlite3.Connection, user_id: int, action: str, arg: str | None = No
             _assimilate(con, row, state, arg, out, now)
             _save(con, row, state, now)
         return out
-    if action in ("vestir", "tirar", "forjar", "desmontar", "estrela", "elevar", "efeito", "trocar_pedra", "cubo"):  # o equipamento: dormindo também se troca
+    if action in ("vestir", "tirar", "forjar", "desmontar", "estrela", "elevar", "efeito", "trocar_pedra", "cubo", "desmanche_auto"):  # o equipamento: dormindo também se troca
         _gear_act(con, row, state, action, arg, out, now)
         with con:
             _save(con, row, state, now)
@@ -6142,6 +6158,7 @@ def chest(con: sqlite3.Connection, user_id: int, now: float | None = None) -> di
          "color": _color(r, _stored(r, stamp))}
         for r in petranch.residents(con, user_id)]  # quem pode vestir: o ativo e os moradores (cada item num só), cada um com a cor dele
     return {"items": items, "cap": petgear.chest(con, user_id), "coins": state["coins"] if state else 0, "worn": worn, "mats": petgear.mats(con, user_id),
+            "auto_scrap": petgear.auto_scrap(con, user_id),  # a regra do desmanche automático (a sugestão #88), ou None
             "top": petgear.cap(level_of(state["xp"]), stamp) if state else None, "effect_cost": petlegacy.EFFECT_COST,  # o teto: o nível mais alto em que o item cai para ele
             "refine": {"max": petgear.REFINE_MAX, "safe": petgear.REFINE_SAFE, "break": petgear.REFINE_BREAK, "break_k": petgear.BREAK, "regress": petgear.REGRESS_FROM},
             "pet": row["name"] if row else None, "wearers": wearers, "pulls": {k: petgear.pulled_by(k) for k in petgear.KINDS},

@@ -97,6 +97,7 @@
        "cubo",
        "descansar",
        "desescalar",
+       "desmanche_auto",
        "desmontar",
        "dispensar_reforcos",
        "efeito",
@@ -267,6 +268,11 @@
       "arg": "—",
       "faz": "Tira a escala da Noite da Arena (antes dela, ou de quem não pôde ir). Quem já está lutando fica até o fim.",
       "grupo": "lugares"
+     },
+     "desmanche_auto": {
+      "arg": "`RARIDADE:NIVEL` (ex.: `raro:2000`) ou `desligado`",
+      "faz": "A regra do desmanche automático do baú: o loot de defesa e covil até essa raridade (no máximo raro) e abaixo desse nível vira moedas e pó ao cair, sem ocupar o baú nem derrubar um guardado. Épico, lendário, único, relíquia e arma nunca entram; compra, encomenda, presente e prêmio garantido também não. A regra atual vem em `GET /api/pet/gear`, `auto_scrap` (null, desligada).",
+      "grupo": "equipamento"
      },
      "desmontar": {
       "arg": "`ID` ou `ID,ID,ID`",

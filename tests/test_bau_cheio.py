@@ -72,3 +72,52 @@ def test_the_better_rare_enters_a_full_chest_and_the_worse_one_pays_the_scrap(ch
     assert {i["id"] for i in petgear.items(con, uid)} == {best, entered}
     assert state["coins"] == petgear.scrap_value(old)
     assert [(x["level"], x["new"]) for x in lost] == [(100, False)]
+
+
+# --- a regra do desmanche automático (a sugestão #88 da caixa, 01/01/2027) --------------------------
+
+def _loot(rarity="raro", level=300):
+    return {"kind": "elmo", "shape": 0, "rarity": rarity, "level": level, "element": None, "seed": 2}
+
+
+def test_the_auto_scrap_rule_is_off_until_set_and_never_reaches_epics(chest):
+    con, uid, _ = chest
+    assert petgear.auto_scrap(con, uid) is None
+    with con:
+        assert petgear.set_auto_scrap(con, uid, "raro", 2000) == {"rarity": "raro", "level": 2000}
+    assert petgear.auto_scrap(con, uid) == {"rarity": "raro", "level": 2000}
+    with pytest.raises(ValueError):
+        petgear.set_auto_scrap(con, uid, "epico", 2000)
+    with con:
+        assert petgear.set_auto_scrap(con, uid, None, None) is None
+    assert petgear.auto_scrap(con, uid) is None
+
+
+def test_matching_loot_scraps_on_entry_even_with_room_in_the_chest(chest):
+    con, uid, put = chest
+    kept = put("raro", 500)  # o combustível guardado não é derrubado pelo loot de rotina
+    with con:
+        petgear.set_auto_scrap(con, uid, "raro", 2000)
+    state, lost = {"coins": 0}, []
+    with con:
+        entered = petgear.add(con, uid, _loot(), "defesa:praca:5100:subida", 0, state, lost=lost)
+    assert entered is None
+    assert [i["id"] for i in petgear.items(con, uid)] == [kept]
+    assert state["coins"] == petgear.scrap_value(_loot())
+    assert petgear.mats(con, uid)["po"] == petgear.scrap_po(_loot())
+    assert [(x["level"], x["new"], x.get("auto")) for x in lost] == [(300, True, True)]
+    assert petgear.lost_text(lost).startswith("Pela regra do desmanche automático, virou pó:")
+
+
+def test_the_rule_spares_high_fuel_epics_purchases_and_guaranteed_prizes(chest):
+    con, uid, _ = chest
+    with con:
+        petgear.set_auto_scrap(con, uid, "raro", 2000)
+    state = {"coins": 0}
+    with con:
+        high = petgear.add(con, uid, _loot(level=2000), "defesa:praca:5100:subida", 0, state)
+        epic = petgear.add(con, uid, _loot("epico", 300), "covil:gosmatriz:507", 0, state)
+        bought = petgear.add(con, uid, _loot(), "ferreiro:estoque", 0, state)
+        forced = petgear.add(con, uid, _loot(), "defesa:praca:5100:subida", 0, state, force=True)
+    assert None not in (high, epic, bought, forced)
+    assert state["coins"] == 0
