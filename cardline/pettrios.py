@@ -236,7 +236,19 @@ def team(con: sqlite3.Connection, start: float, user_id: int) -> sqlite3.Row | N
     return con.execute("SELECT * FROM pet_trio_teams WHERE start = ? AND user_id = ?", (int(start), user_id)).fetchone()
 
 
-SPAWNS = ("padrao", "alto", "frente", "baixo")
+# Onde cada um pode começar, na metade da areia do time dele (100 por 30): três fileiras, do fundo até perto da linha do meio, e
+# em cada uma o centro, a borda de cima e a de baixo (01/01/2027, o dono: "opções variadas, nas bordas no centro"). O primeiro é o padrão
+SPAWNS = {"fundo": (12.0, 15.0), "fundo_cima": (12.0, 3.0), "fundo_baixo": (12.0, 27.0),
+          "meio": (28.0, 15.0), "meio_cima": (28.0, 3.0), "meio_baixo": (28.0, 27.0),
+          "frente": (44.0, 15.0), "frente_cima": (44.0, 3.0), "frente_baixo": (44.0, 27.0)}
+SPAWN = "fundo"
+
+
+def spawn_at(key: str | None, side: int) -> tuple[float, float]:
+    """O ponto na areia de quem começa em `key`. O outro lado (`side` 1) é o espelho: a frente de cada time é a linha do meio."""
+    from . import petarena
+    x, y = SPAWNS[key or SPAWN]
+    return (petarena.FIELD[0] - x if side else x), y
 
 
 def _team_plan(t: sqlite3.Row | None) -> tuple[list | None, list[str]]:
@@ -244,14 +256,14 @@ def _team_plan(t: sqlite3.Row | None) -> tuple[list | None, list[str]]:
     data = json.loads(t["slots"]) if t is not None else None
     if isinstance(data, dict):
         return data["slots"], data["spawns"]
-    return data, ["padrao"] * SLOTS
+    return data, [SPAWN] * SLOTS
 
 
 def _plan(slots: list, spawns: list[str] | None) -> str:
     if spawns is None:
         return json.dumps(slots)
     if len(spawns) != SLOTS or any(p not in SPAWNS for p in spawns):
-        raise ValueError("Escolha um ponto inicial para cada uma das três vagas.")
+        raise ValueError(f"Escolha um ponto de partida para cada uma das três vagas: {', '.join(SPAWNS)}.")
     return json.dumps({"slots": slots, "spawns": spawns})
 
 
@@ -406,12 +418,8 @@ def _duel(a: dict, b: dict, now: float, salt: int) -> dict:
     """Um duelo, um contra um, sem volta: quem cai perde. Devolve quem venceu (0, 1 ou None) e a luta inteira."""
     from . import petarena
     fighters = [petarena.fighter(x["row"], x["state"], x["items"], now) for x in (a, b)]
-    # Os limites já vêm da areia. Os dois escolhem do próprio lado e só o eixo horizontal se espelha.
-    home, _, high, low, front, *_ = petarena.SPOTS
-    positions = {"padrao": home, "alto": (front[0], high[1]), "frente": (front[0], home[1]), "baixo": front}
     for i, entry in enumerate((a, b)):
-        x, y = positions[entry.get("spawn", "padrao")]
-        fighters[i]["spot"] = (petarena.FIELD[0] - x if i else x, y)
+        fighters[i]["spot"] = spawn_at(entry.get("spawn"), i)
     winners, replay = petarena.brawl(fighters, [0, 1], now, salt, last=True, hunt=True)
     return {"winner": winners[0] if winners else None, "fighters": fighters, "replay": replay}
 

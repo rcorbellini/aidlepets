@@ -1017,8 +1017,9 @@ com a saúde cheia, e **ninguém sai de onde está**: a defesa, a expedição e 
 **Os Tampinhas:** são os quatro robôs do Professor Apito: Tanque, Golpe, Arcano e Suporte. Têm a força do meio dos
 bichinhos da semana, a mesma para todos, e nunca ficam abaixo do nível {pettrios.BOT_FLOOR["level"]} e do Poder {_n(pettrios.BOT_FLOOR["power"])}. Completam o time de quem tem menos de três.
 
-**A posição inicial** de cada membro pode ser atrás (o padrão), acima, à frente ou abaixo. Escolha em **Preparar**
-na inscrição ou antes de cada rodada. A posição acompanha o membro até você trocar e só aparece para o adversário na luta.
+**A posição inicial** de cada membro é um dos {_n(len(pettrios.SPAWNS))} pontos da metade da areia do seu time: no fundo (o padrão), no meio ou na
+frente, e em cada fileira no centro, na borda de cima ou na de baixo. Escolha em **Preparar**, na inscrição ou antes de cada
+rodada. A posição acompanha o membro até você trocar e só aparece para o adversário na luta.
 
 **A ordem:** antes de cada rodada você vê os três do outro time, mas não a ordem deles, e escolhe a sua até a hora. O seu 1º
 enfrenta o 1º deles, o 2º o 2º e o 3º o 3º. Sem escolher, a ordem é sorteada.

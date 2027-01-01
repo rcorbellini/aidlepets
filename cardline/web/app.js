@@ -16457,7 +16457,7 @@ async function petTriosClick(ev) {
   else if (pick) {
     const key = /^\d+$/.test(pick.dataset.triosPick) ? +pick.dataset.triosPick : pick.dataset.triosPick, i = slots.indexOf(key), free = slots.indexOf(null);
     if (i >= 0) slots[i] = null;
-    else if (free >= 0) { slots[free] = key; PET_TRIOS.spawns[free] = 'padrao'; }
+    else if (free >= 0) { slots[free] = key; PET_TRIOS.spawns[free] = T.spawn_options[0]; }
   } else if (out) slots[+out.dataset.triosOut] = null;
   else if (turn) {
     const i = +turn.dataset.triosTurn, d = PET_TRIOS.order;

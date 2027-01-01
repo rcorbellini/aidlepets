@@ -7464,7 +7464,7 @@
   },
   "/api/pet/trios/time": {
    "post": {
-    "description": "`spawns` opcional com três posições (padrao, alto, frente ou baixo). Sem ele, todos começam atrás. `slots` com três vagas: o número de um bichinho (o ativo ou um morador), a build de um robô (`tanque`, `golpe`, `arcano`, `suporte`) ou null. Pelo menos um é da conta, e ninguém se repete. Mandar de novo troca o time; `[]` tira a inscrição. Vale de terça às 11h a quinta às 11h, no horário de Brasília. Quem luta é a ficha e os itens dessa hora: ninguém sai da defesa nem da expedição. Todo time inscrito leva o baú. Devolve `message` e `trios`.\n\nInscreve ou troca o time do Torneio dos Trios, até quinta às 11h (a lista vazia tira a inscrição).",
+    "description": "`spawns` opcional com três pontos de partida, um por vaga, entre os de `spawn_options` (`fundo`, `meio` ou `frente`, sozinhos no centro ou com `_cima` e `_baixo` nas bordas). Sem ele, todos começam em `fundo`. `slots` com três vagas: o número de um bichinho (o ativo ou um morador), a build de um robô (`tanque`, `golpe`, `arcano`, `suporte`) ou null. Pelo menos um é da conta, e ninguém se repete. Mandar de novo troca o time; `[]` tira a inscrição. Vale de terça às 11h a quinta às 11h, no horário de Brasília. Quem luta é a ficha e os itens dessa hora: ninguém sai da defesa nem da expedição. Todo time inscrito leva o baú. Devolve `message` e `trios`.\n\nInscreve ou troca o time do Torneio dos Trios, até quinta às 11h (a lista vazia tira a inscrição).",
     "operationId": "pet_trios_team_api_pet_trios_time_post",
     "requestBody": {
      "content": {
