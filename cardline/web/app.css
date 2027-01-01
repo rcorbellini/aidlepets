@@ -1299,7 +1299,8 @@ pet-portrait canvas { display: block; width: 100%; height: 100%; image-rendering
 .petlairagain { display: inline-flex; align-items: center; gap: 4px; }
 .petlairloot { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
 .petlairloot > span { display: grid; justify-items: center; align-content: start; gap: 2px; min-width: 0; }
-.petlairloot .petico { width: 18px; height: 18px; margin: 3px 0; }  /* na mesma linha dos desenhos de 24 */
+.petlairloot .petico { width: 18px; height: 18px; margin: 3px 0; }
+.petlairloot .petgearimg { width: 24px; height: 24px; }  /* a arma do chefão, do tamanho dos desenhos da fileira */  /* na mesma linha dos desenhos de 24 */
 .petlairloot b { font-size: 13px; line-height: 1.1; }
 .petlairloot small { font-size: 10px; color: var(--muted); white-space: nowrap; }
 .petlairrelic { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; margin: 10px 0 4px; }
@@ -1312,9 +1313,11 @@ pet-portrait canvas { display: block; width: 100%; height: 100%; image-rendering
 .petlairrow { display: flex; align-items: center; gap: 8px; margin-top: 3px; }
 .petlairrow > b { font-size: 12px; min-width: 2.2em; }
 .petlairrow .petlairstars { font-size: 12px; margin-left: auto; }
-.petlairruler { display: grid; grid-template-columns: repeat(10, 1fr); gap: 2px; width: 90px; flex: none; }
-.petlairruler i { height: 8px; border-radius: 2px; background: color-mix(in srgb, var(--text) 12%, transparent); }
-.petlairruler i.on { background: color-mix(in srgb, var(--text) 72%, transparent); }
+.petlairarmmark { display: inline-flex; align-items: center; gap: 4px; flex: none; min-width: 72px; }
+.petlairarmmark .petgearimg { width: 24px; height: 24px; }
+.petlairarmmark small { font-size: 11px; font-weight: 700; }
+.petlairarmmark.used .petgearimg { filter: grayscale(1); opacity: .45; }
+.petlairarmmark.used small { color: var(--muted); font-weight: 400; }
 .petshoplist.petlairlist li.here { padding: 10px 8px; background: color-mix(in srgb, var(--text) 8%, transparent); border-radius: 12px; }
 .petlairlist .petoptname { flex: 1; min-width: 0; }
 details.petmore summary:hover { color: var(--text); background: color-mix(in srgb, var(--text) 6%, transparent); }
