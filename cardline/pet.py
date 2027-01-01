@@ -4899,6 +4899,11 @@ def _scrap_many(con: sqlite3.Connection, row: sqlite3.Row, state: dict, arg: str
 LOADOUTS = 3  # quantos equipamentos salvos cabem
 
 
+def saved_gear(state: dict | None) -> set[int]:
+    """Os ids das peças que estão em algum equipamento salvo (o desmanche automático não as tira do baú)."""
+    return {i for x in (state or {}).get("loadouts") or [] for i in x["items"]}
+
+
 def _loadout(con: sqlite3.Connection, row: sqlite3.Row, state: dict, action: str, arg: str | None, out: dict) -> None:
     """Os equipamentos salvos (17/11/2026, o dono: "se eu perder na arena, consigo mudar itens e build?"): guardar o que ele
     veste agora com um nome, vestir de uma vez um guardado (o que não está mais no baú fica de fora) ou apagar. Trocar de

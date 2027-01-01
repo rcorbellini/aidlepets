@@ -1170,7 +1170,11 @@ def _plain(con: sqlite3.Connection, user_id: int, kind: str | None = None) -> li
 
 def _spared(item, state: dict | None) -> bool:
     """O item que nunca sobra: o refinado (o cuidado de quem joga) e o de um equipamento salvo do bichinho ativo."""
-    return refine_of(item) > 0 or any(item["id"] in x["items"] for x in (state or {}).get("loadouts") or [])
+    if refine_of(item) > 0:
+        return True
+    from . import pet
+
+    return item["id"] in pet.saved_gear(state)
 
 
 def surplus(con: sqlite3.Connection, user_id: int, state: dict | None = None) -> set[int]:
