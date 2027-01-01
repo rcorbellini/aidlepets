@@ -1,13 +1,13 @@
 """O baú cheio desmonta o item que vale menos, pelo nível, e o raro novo não vira pó tendo um raro pior guardado (a sugestão
-#81 da caixa, 23/12/2026). E o desmanche automático tira do baú as sobras do saque de rotina, sem nunca perder a melhor peça
-de cada tipo (a sugestão #88, 01/01/2027)."""
+#81 da caixa, 23/12/2026). E a regra do desmanche, que a pessoa configura, marca no lote e tira do saque de rotina só o que ela
+escolheu (a sugestão #88, 01/01/2027)."""
 
 import json
 import random
 
 import pytest
 
-from cardline import auth, db, pet, petchest, petdefense, petgear, petreport
+from cardline import auth, db, pet, petchest, petdefense, petgear, petreport, petscrap
 from cardline.config import Settings
 
 T0 = 1_800_000_000.0
@@ -80,9 +80,10 @@ def test_the_better_rare_enters_a_full_chest_and_the_worse_one_pays_the_scrap(ch
     assert [(x["level"], x["new"]) for x in lost] == [(100, False)]
 
 
-# --- o desmanche automático (a sugestão #88 da caixa) ---------------------------------------------------------------
+# --- a regra do desmanche, a do lote e a do automático (a sugestão #88 da caixa) ------------------------------------
 
 LOOT = "defesa:praca:5100:chefao"
+ALL = {"rarities": ["comum", "incomum", "raro"], "level": "qualquer"}  # até o raro, de qualquer nível, guardando a melhor de cada tipo
 
 
 def piece(rarity="raro", level=300, kind="elmo", seed=2) -> dict:
@@ -97,31 +98,154 @@ def drop(con, uid, item, source=LOOT, state=None, **kw):
     return entered, state["coins"], lost
 
 
-def turn_on(con, uid, upto="raro"):
+def set_rule(con, uid, **changes):
+    return petscrap.change(con, uid, changes, True)
+
+
+def marked(con, uid, **changes) -> set[int]:
+    return set(petscrap.change(con, uid, changes, False)["marked"])
+
+
+def wear(con, uid, level, kind="elmo", pet_id=None, rarity="lendario") -> int:
+    """Veste uma peça num bichinho da conta (sem dizer qual, no ativo)."""
+    pet_id = pet_id or pet.active(con, uid)["id"]
     with con:
-        petgear.set_auto_scrap(con, uid, upto)
+        con.execute("DELETE FROM pet_gear WHERE pet_id = ? AND kind = ?", (pet_id, kind))
+        new = petgear.add(con, uid, piece(rarity, level, kind), "ferreiro:estoque", T0, force=True)
+        con.execute("UPDATE pet_gear SET pet_id = ? WHERE id = ?", (pet_id, new))
+    return new
 
 
-def test_auto_scrap_starts_off_and_only_goes_up_to_rare(chest):
+@pytest.fixture
+def geared(chest):
+    """A conta com um bichinho ativo, sem nada no baú nem vestido."""
     con, uid, put = chest
-    put("raro", 500)
-    assert petgear.auto_scrap(con, uid) is None
-    assert drop(con, uid, piece())[0]  # desligado, a sobra entra como sempre
-    for bad in ("epico", "lendario", "raro:2000", ""):
-        with pytest.raises(ValueError):
-            petgear.set_auto_scrap(con, uid, bad)
-    turn_on(con, uid, "incomum")
-    assert petgear.auto_scrap(con, uid) == "incomum"
+    pet.hatch(con, uid, None, "Gota", now=T0)
     with con:
-        petgear.set_auto_scrap(con, uid, None)
-    assert petgear.auto_scrap(con, uid) is None
+        con.execute("DELETE FROM pet_gear WHERE user_id = ?", (uid,))
+    return con, uid, put
+
+
+def test_the_rule_starts_careful_and_off(geared):
+    con, uid, put = geared
+    r = petscrap.rule(con, uid)
+    assert (r["rarities"], r["level"], r["keep"], r["auto"]) == (["comum", "incomum"], "equipado", 1, False)
+    put("comum", 100), put("comum", 90)
+    assert marked(con, uid) == set()  # nada vestido no lugar: qualquer peça serviria nele
+    assert drop(con, uid, piece("comum", 1))[0]  # desligado, entra como sempre
+
+
+@pytest.mark.parametrize("bad", [
+    {"rarities": []}, {"rarities": ["epico"]}, {"rarities": ["comum", "lendario"]}, {"kinds": []}, {"kinds": ["reliquia"]}, {"kinds": ["arma"]},
+    {"level": "epico"}, {"level": 0}, {"level": -5}, {"level": 10 ** 20}, {"level": "9" * 30}, {"level": ""}, {"level": True},
+    {"keep": -1}, {"keep": 10}, {"keep": True}])
+def test_a_wrong_rule_is_refused_and_changes_nothing(geared, bad):
+    con, uid, _ = geared
+    set_rule(con, uid, **ALL)
+    before = petscrap.rule(con, uid)
+    with pytest.raises(ValueError):
+        set_rule(con, uid, **bad)
+    assert petscrap.rule(con, uid) == before
+
+
+def test_the_preview_saves_nothing_and_tells_what_it_pays(geared):
+    con, uid, put = geared
+    put("raro", 500)
+    low = put("raro", 100)
+    seen = petscrap.change(con, uid, ALL, False)
+    item = petgear.own(con, uid, low)
+    assert (seen["saved"], seen["marked"], seen["coins"], seen["po"]) == (False, [low], petgear.scrap_value(item), petgear.scrap_po(item))
+    assert petscrap.rule(con, uid) == petscrap.DEFAULT and len(petgear.items(con, uid)) == 2
+
+
+def test_who_saves_epics_and_rares_to_raise_their_rarity_loses_none_unless_chosen(geared):
+    """O caso do dono: ele guarda os épicos para subir de raridade. Nenhuma regra marca um épico, e o raro só entra escolhido."""
+    con, uid, put = geared
+    wear(con, uid, 5000)
+    epics = {put("epico", n, effect="x") for n in (100, 200, 300)}
+    rares = {put("raro", n) for n in (400, 300, 200, 100)}
+    common = put("comum", 50)
+    assert marked(con, uid) == {common}  # a de começo
+    assert marked(con, uid, rarities=["comum", "incomum", "raro"], keep=0) == rares | {common}
+    trio = marked(con, uid, rarities=["comum", "incomum", "raro"], keep=3)  # o cubo pede três iguais: os três melhores ficam
+    assert len(rares - trio) == 3 and {petgear.own(con, uid, i)["level"] for i in trio} == {100, 50}
+    set_rule(con, uid, rarities=["comum", "incomum", "raro"], level="qualquer", keep=0, auto=True)  # a mais dura que existe
+    assert drop(con, uid, piece("epico", 1))[0] and drop(con, uid, piece("raro", 1))[0] is None
+    assert epics <= {i["id"] for i in petgear.items(con, uid)}
+
+
+def test_no_rule_ever_marks_what_is_protected(geared, monkeypatch):
+    """Regras e baús ao acaso: o épico, o lendário, a relíquia, a arma, o refinado, o vestido e o salvo nunca entram, e a regra
+    respeita a raridade, o tipo, o nível e quantas guardar."""
+    con, uid, _ = geared
+    monkeypatch.setattr(petgear, "CHEST", 1000)
+    rng, pid = random.Random(88), pet.active(con, uid)["id"]
+    for kind in petgear.KINDS:
+        wear(con, uid, rng.randint(200, 800), kind)
+    with con:
+        for _ in range(300):
+            item = petgear.make(rng, rng.randint(1, 900)) | {"rarity": rng.choice(list(petgear.RARITIES))}
+            new = petgear.add(con, uid, item, "presente", T0, force=True)
+            if new and rng.random() < .1:
+                con.execute("UPDATE pet_gear SET refine = 1 WHERE id = ?", (new,))
+        loose = [i["id"] for i in petgear.items(con, uid) if i["pet_id"] is None]
+        saved = set(rng.sample(loose, 20))
+        state = json.loads(con.execute("SELECT state FROM pets WHERE id = ?", (pid,)).fetchone()[0]) | {"loadouts": [{"name": "Arena", "items": sorted(saved)}]}
+        con.execute("UPDATE pets SET state = ? WHERE id = ?", (json.dumps(state), pid))
+    everything = {i["id"]: dict(i) for i in petgear.items(con, uid)}
+    top = {i["kind"]: i["level"] for i in everything.values() if i["pet_id"]}
+    seen = 0
+    for _ in range(60):
+        r = {"rarities": rng.sample(petgear.FUEL, rng.randint(1, 3)), "level": rng.choice(["equipado", "rancho", "qualquer", 400]), "keep": rng.randint(0, 4),
+             "by_set": rng.random() < .5, "kinds": rng.sample(list(petgear.KINDS), rng.randint(1, 6))}
+        out = marked(con, uid, **r)
+        seen += len(out)
+        for i in (everything[n] for n in out):
+            assert i["rarity"] in r["rarities"] and i["kind"] in r["kinds"] and not i["pet_id"] and not i["refine"] and i["id"] not in saved
+            assert i["level"] <= (top[i["kind"]] if r["level"] in ("equipado", "rancho") else 399 if r["level"] == 400 else 10 ** 9)
+            stay = [k for k in everything.values() if k["id"] not in out and not k["pet_id"] and k["rarity"] in petgear.FUEL]
+            assert sum(petscrap.covers(k, i, r["by_set"]) for k in stay) >= r["keep"]
+    assert seen > 1000
+
+
+def test_the_level_compares_with_the_active_pet_or_with_the_ranch_too(geared):
+    con, uid, put = geared
+    pet.derive(con, uid, None, None, "Brasa", T0 + 1, wild=3)  # o outro da conta, com uma peça mais baixa que a do ativo
+    other = con.execute("SELECT id FROM pets WHERE user_id = ? AND stash IS NOT NULL", (uid,)).fetchone()[0]
+    with con:
+        con.execute("DELETE FROM pet_gear WHERE user_id = ?", (uid,))
+    wear(con, uid, 500), wear(con, uid, 300, pet_id=other), wear(con, uid, 900, "botas", pet_id=other)
+    low, mid, high = put("comum", 200), put("comum", 400), put("comum", 501)
+    with con:
+        boots = petgear.add(con, uid, piece("comum", 10, "botas"), "presente", T0)
+    assert marked(con, uid, keep=0) == {low, mid}  # a de 501 passa da equipada
+    assert marked(con, uid, keep=0, level="rancho") == {low}  # a de 400 ainda serve ao morador
+    assert marked(con, uid, keep=0, level=450) == {low, mid, boots}
+    assert marked(con, uid, keep=0, level="qualquer") == {low, mid, high, boots}  # só aqui as botas entram: o ativo está sem elas
+
+
+def test_at_the_same_level_only_what_is_not_rarer_than_the_worn_one_enters(geared):
+    """No teto, tudo cai no nível da equipada: a peça igual não eleva nada e sai, e a mais rara que ela ainda serve e fica."""
+    con, uid, put = geared
+    wear(con, uid, 300, rarity="incomum")
+    common, same, rarer = put("comum", 300), put("incomum", 300), put("raro", 300)
+    assert marked(con, uid, rarities=["comum", "incomum", "raro"], keep=0) == {common, same} and rarer
+
+
+def test_keeping_the_best_of_each_set_counts_them_apart(geared):
+    con, uid, _ = geared
+    with con:
+        square, volcano, low = (petgear.add(con, uid, piece(level=n), f"defesa:{place}:900:chefao", T0)
+                                for place, n in (("praca", 500), ("vulcao", 300), ("vulcao", 200)))
+    assert marked(con, uid, **ALL) == {volcano, low}
+    assert marked(con, uid, **ALL, by_set=True) == {low}
 
 
 @pytest.mark.parametrize("rarity,level", [("raro", 500), ("raro", 300), ("incomum", 500), ("comum", 499)])
-def test_a_spare_drop_turns_to_dust_even_with_room_and_pays_the_manual_scrap(chest, rarity, level):
-    con, uid, put = chest
+def test_an_unwanted_drop_turns_to_dust_even_with_room_and_pays_the_manual_scrap(geared, rarity, level):
+    con, uid, put = geared
     kept = put("raro", 500)
-    turn_on(con, uid)
+    set_rule(con, uid, **ALL, auto=True)
     new = piece(rarity, level)
     entered, coins, lost = drop(con, uid, new)
     assert entered is None and [i["id"] for i in petgear.items(con, uid)] == [kept]
@@ -129,91 +253,72 @@ def test_a_spare_drop_turns_to_dust_even_with_room_and_pays_the_manual_scrap(che
     assert [(x["level"], x["new"], x["auto"]) for x in lost] == [(level, True, True)]
 
 
-def test_a_better_drop_enters_and_the_spares_of_its_type_leave(chest):
-    con, uid, put = chest
-    pet_id = pet.hatch(con, uid, None, "Gota", now=T0)
+def test_auto_scrap_never_touches_what_was_in_the_chest_before_it_was_on(geared):
+    """O que já estava guardado é escolha de quem joga: o automático só tira o que ele mesmo deixou entrar."""
+    con, uid, put = geared
+    old = put("raro", 100)
+    set_rule(con, uid, **ALL, auto=True)
+    first = drop(con, uid, piece(level=200))[0]
     with con:
-        con.execute("DELETE FROM pet_gear WHERE user_id = ?", (uid,))
-    low = put("raro", 100)
-    put("incomum", 300), put("raro", 299, "mare")  # antes do novo, nenhuma das duas cobre a outra
-    refined, worn, saved, epic = put("raro", 100, refine=1), put("raro", 100), put("raro", 100), put("epico", 100, effect="x")
-    higher = put("comum", 301)  # o nível passa o do novo: ainda é o melhor combustível
-    with con:
-        con.execute("UPDATE pet_gear SET pet_id = ? WHERE id = ?", (pet_id, worn))
-        other = petgear.add(con, uid, piece(level=1, kind="botas"), "ferreiro:estoque", T0)
-    turn_on(con, uid)
-    state = {"coins": 0, "loadouts": [{"name": "Arena", "items": [saved]}]}
-    assert petgear.surplus(con, uid, state) == {low}
-    entered, _, lost = drop(con, uid, piece(level=300), state=state)
-    assert {i["id"] for i in petgear.items(con, uid)} == {entered, refined, worn, saved, epic, higher, other}
-    assert sorted(x["level"] for x in lost) == [100, 299, 300] and all(x["auto"] and not x["new"] for x in lost)
-    assert petgear.surplus(con, uid, state) == set()
+        bought = petgear.add(con, uid, piece(level=150), "ferreiro:estoque", T0)
+    best, _, lost = drop(con, uid, piece(level=300))
+    assert {i["id"] for i in petgear.items(con, uid)} == {old, bought, best} and first is not None
+    assert [(x["level"], x["new"], x["auto"]) for x in lost] == [(200, False, True)]
+    set_rule(con, uid, keep=2)  # mudou a regra: conta do zero, e o que está no baú agora fica
+    set_rule(con, uid, keep=1)
+    assert drop(con, uid, piece(level=400))[2] == []
+    set_rule(con, uid, auto=True)  # gravar a mesma regra não reinicia a conta
+    assert [x["level"] for x in drop(con, uid, piece(level=500))[2]] == [400]
 
 
-def test_the_best_piece_of_each_type_always_stays(chest):
-    """Mil itens ao acaso: nenhum que virou pó era melhor que tudo o que ficou, e o baú não enche com o saque de rotina."""
-    con, uid, _ = chest
-    turn_on(con, uid)
-    rng, seen = random.Random(88), []
-    with con:
-        for _ in range(1000):
-            item = petgear.make(rng, rng.randint(1, 900)) | {"rarity": rng.choice(petgear.FUEL)}
-            seen.append(item)
-            petgear.add(con, uid, item, rng.choice([LOOT, "covil:reigosma:12"]), T0, {"coins": 0})
-    left = petgear.items(con, uid)
-    assert all(any(petgear.covers(i, item) for i in left) for item in seen)
-    assert len(left) <= len(petgear.KINDS) * len(petgear.FUEL) < petgear.chest(con, uid)
-    assert petgear.surplus(con, uid) == set()
-
-
-def test_a_new_pet_keeps_the_first_piece_of_each_type(chest):
-    """A regra é da conta e fica quando o bichinho troca: o nível baixo do novo não pode virar motivo para perder o saque."""
-    con, uid, _ = chest
-    turn_on(con, uid)
+def test_what_the_bulk_selector_marks_is_what_the_automatic_would_take(geared):
+    """A promessa da tela: testar no lote antes de ligar. O mesmo saque, com o automático ligado ou com o lote no fim, deixa o mesmo baú."""
+    con, uid, _ = geared
     for kind in petgear.KINDS:
-        assert drop(con, uid, piece("comum", 3, kind))[0], kind
-
-
-def test_the_rarity_limit_keeps_the_rares_for_the_cube_and_the_sets(chest):
-    con, uid, put = chest
-    put("raro", 500)
-    turn_on(con, uid, "incomum")
-    assert drop(con, uid, piece("raro", 300))[0]
-    assert drop(con, uid, piece("incomum", 300))[0] is None
+        wear(con, uid, 450, kind)
+    for changes in ({}, ALL, {"rarities": ["raro"], "keep": 3}, ALL | {"by_set": True}, {"level": 600, "keep": 0}):
+        left = []
+        for auto in (True, False):
+            with con:
+                con.execute("DELETE FROM pet_gear WHERE user_id = ? AND pet_id IS NULL", (uid,))
+                con.execute("UPDATE users SET prefs = NULL WHERE id = ?", (uid,))
+            set_rule(con, uid, **changes, auto=auto)
+            rng = random.Random(7)
+            with con:
+                for n in range(50):
+                    item = petgear.make(rng, rng.randint(1, 900)) | {"rarity": rng.choice(petgear.FUEL)}
+                    petgear.add(con, uid, item | {"seed": n}, rng.choice([LOOT, "covil:dragao:12"]), T0, {"coins": 0})
+                if not auto:
+                    con.executemany("DELETE FROM pet_gear WHERE id = ?", [(i,) for i in marked(con, uid)])
+            left.append({i["seed"] for i in petgear.items(con, uid) if not i["pet_id"]})
+        assert left[0] == left[1], changes
 
 
 @pytest.mark.parametrize("source,force", [("ferreiro:estoque", False), ("ferreiro:encomenda:praca", False), ("presente", False), ("trombeta:praca:1", False),
                                           ("reuniao:praca:1", False), (LOOT, True)])
-def test_purchases_gifts_and_event_prizes_are_never_auto_scrapped(chest, source, force):
-    con, uid, put = chest
+def test_purchases_gifts_and_event_prizes_are_never_auto_scrapped(geared, source, force):
+    con, uid, put = geared
     put("raro", 500)
-    turn_on(con, uid)
+    set_rule(con, uid, **ALL, auto=True)
     assert drop(con, uid, piece(), source, force=force)[0]
 
 
-def test_epics_from_the_defense_are_never_auto_scrapped(chest):
-    con, uid, put = chest
-    put("epico", 500, effect="x")
-    turn_on(con, uid)
-    assert drop(con, uid, piece("epico", 300))[0]
-
-
-def test_in_a_full_chest_the_better_drop_takes_its_own_spare_and_not_another_type(chest, monkeypatch):
-    con, uid, put = chest
+def test_in_a_full_chest_the_better_drop_takes_the_one_it_replaces_and_not_another_type(geared, monkeypatch):
+    con, uid, _ = geared
     monkeypatch.setattr(petgear, "CHEST", 2)
     with con:
         boots = petgear.add(con, uid, piece("comum", 1, "botas"), "ferreiro:estoque", T0)
-    put("raro", 100)
-    turn_on(con, uid)
+    set_rule(con, uid, **ALL, auto=True)
+    drop(con, uid, piece(level=100))
     entered, _, lost = drop(con, uid, piece(level=300))
     assert {i["id"] for i in petgear.items(con, uid)} == {boots, entered} and [x["level"] for x in lost] == [100]
 
 
-def test_the_hourly_report_never_blames_a_full_chest_for_the_auto_scrap(chest):
+def test_the_hourly_report_never_blames_a_full_chest_for_the_auto_scrap(geared):
     """O boletim guarda só os primeiros pelo nome: os que passam disso também dizem por que viraram pó."""
-    con, uid, put = chest
+    con, uid, put = geared
     put("raro", 500)
-    turn_on(con, uid)
+    set_rule(con, uid, **ALL, auto=True)
     lost = [x for _ in range(petreport.LOST_KEEP + 3) for x in drop(con, uid, piece())[2]]
     hour = {"what": "defesa", "place": "praca", "hour": T0, "rounds": 1, "won": 1}
     d = petreport.merge(petreport.merge({}, petdefense._lost(lost[:5])), petdefense._lost(lost[5:]))
@@ -226,43 +331,30 @@ def test_the_hourly_report_never_blames_a_full_chest_for_the_auto_scrap(chest):
     assert petgear.lost_clause(lost[:1]).startswith("pelo desmanche automático, virou pó: ")  # no meio da frase do covil
 
 
-def test_the_place_chest_says_which_pieces_left_by_auto_scrap(chest):
-    con, uid, put = chest
+def test_the_place_chest_says_which_pieces_left_by_auto_scrap(geared):
+    con, uid, put = geared
     put("raro", 500)
-    turn_on(con, uid)
+    set_rule(con, uid, **ALL, auto=True)
     lost = drop(con, uid, piece())[2]
     with con:
         petchest.defense(con, uid, "praca", T0, level=31, best=30, dusted=[*lost, petgear.lost_entry(piece(), True)])
     assert [g.get("auto", False) for g in petchest.open_place(con, uid, "praca", T0 + 1)[0]["dusted"]] == [True, False]
 
 
-def test_auto_scrap_is_set_asleep_and_on_a_trip_and_survives_the_next_pet(chest):
-    con, uid, put = chest
-    pid = pet.hatch(con, uid, None, "Gota", now=T0)
-    put("raro", 500), put("raro", 300)
-
-    def patch(**changes):
-        state = json.loads(con.execute("SELECT state FROM pets WHERE id = ?", (pid,)).fetchone()[0]) | changes
-        with con:
-            con.execute("UPDATE pets SET state = ? WHERE id = ?", (json.dumps(state), pid))
-    patch(sleep_until=T0 + 3600)
-    out = pet.act(con, uid, "desmanche_auto", "raro", now=T0 + 1)
-    assert out["auto_scrap"] == "raro" and "até o raro" in out["text"] and "1 sobra para desmontar" in out["text"]
-    patch(sleep_until=0.0, trip={"to": "trilha", "start": T0, "end": T0 + 7200, "why": "", "seed": 1})
-    assert pet.act(con, uid, "desmanche_auto", "incomum", now=T0 + 2)["auto_scrap"] == "incomum"
-    for bad in (None, "", "epico", "raro:2000"):  # o erro não muda o que estava ligado
-        with pytest.raises(ValueError):
-            pet.act(con, uid, "desmanche_auto", bad, now=T0 + 3)
-    assert petgear.auto_scrap(con, uid) == "incomum"
+def test_the_rule_is_of_the_account_and_says_itself_in_words(geared):
+    con, uid, _ = geared
+    said = set_rule(con, uid, rarities=["raro", "comum"], level="rancho", keep=3, kinds=["botas", "elmo"], auto=True)["text"]
+    assert "comum e raro, até o nível das equipadas nele e no rancho, só elmo e botas, guardando as 3 melhores de cada tipo" in said
+    assert "ligado" in said and "O que já está no baú fica." in said
+    assert "abaixo do nível 2000, sem guardar nenhuma" in set_rule(con, uid, level="2000", keep=0, kinds=list(petgear.KINDS), auto=False)["text"]
     with con:
-        con.execute("UPDATE pets SET retired_at = '2027-01-15T00:00:00' WHERE id = ?", (pid,))
+        con.execute("UPDATE pets SET retired_at = '2027-01-15T00:00:00' WHERE user_id = ?", (uid,))
     pet.hatch(con, uid, None, "Brasa", now=T0 + 4)
-    assert pet.chest(con, uid, now=T0 + 5)["auto_scrap"] == "incomum"
-    assert pet.act(con, uid, "desmanche_auto", "desligado", now=T0 + 6)["auto_scrap"] is None
+    assert pet.chest(con, uid, now=T0 + 5)["scrap_rule"]["level"] == 2000
 
 
 @pytest.mark.contas
-def test_the_token_turns_auto_scrap_on_and_reads_the_spares(tmp_path):
+def test_the_token_previews_and_saves_the_rule(tmp_path):
     from fastapi.testclient import TestClient
 
     from cardline.server import create_app
@@ -274,15 +366,20 @@ def test_the_token_turns_auto_scrap_on_and_reads_the_spares(tmp_path):
     pet.hatch(con, user.id, None, "Musgo")
     with con:
         best, spare = (petgear.add(con, user.id, piece(level=n), LOOT, T0) for n in (500, 300))
-
-    def act(client, action, arg):
-        return client.post("/api/pet/act", json={"action": action, "arg": arg}, headers=headers)
     with TestClient(create_app(settings)) as client:
-        gear = client.get("/api/pet/gear", headers=headers).json()
-        assert gear["auto_scrap"] is None and {i["id"] for i in gear["items"] if i["surplus"]} == {spare}
-        assert act(client, "desmanche_auto", "99999999999999999999").status_code == 400
-        on = act(client, "desmanche_auto", "raro")
-        assert on.status_code == 200 and on.json()["result"]["auto_scrap"] == "raro"
-        assert act(client, "desmontar", f"{spare},").status_code == 200
-        gear = client.get("/api/pet/gear", headers=headers).json()
-    assert gear["auto_scrap"] == "raro" and best in {i["id"] for i in gear["items"]} and not any(i["surplus"] for i in gear["items"])
+        def send(**body):
+            return client.post("/api/pet/gear/regra", json=body, headers=headers)
+
+        def gear():
+            return client.get("/api/pet/gear", headers=headers).json()
+        assert gear()["scrap_rule"]["auto"] is False and not any(i["marked"] for i in gear()["items"])
+        seen = send(**ALL)
+        assert seen.status_code == 200 and spare in seen.json()["marked"] and best not in seen.json()["marked"] and not seen.json()["saved"]
+        assert gear()["scrap_rule"]["level"] == "equipado"  # a prévia não grava
+        assert send(level="99999999999999999999", save=True).status_code == 400 and send(rarities=["epico"]).status_code == 400
+        assert send(**ALL, save=True).json()["saved"]
+        marked_now = {i["id"] for i in gear()["items"] if i["marked"]}
+        assert marked_now == set(seen.json()["marked"])
+        assert send(auto=True, save=True).json()["rule"] == petscrap.DEFAULT | ALL | {"auto": True}  # o que não vem fica como está
+        assert client.post("/api/pet/act", json={"action": "desmontar", "arg": f"{spare},"}, headers=headers).status_code == 200
+        assert best in {i["id"] for i in gear()["items"]}

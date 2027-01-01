@@ -469,8 +469,16 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
     ("POST", "/api/pet/chamado"): ("Chefões", "Tocar o Berrante",
                                    "Mande `pets` e o `ver` da prévia. Se algo mudou, 409 com a prévia nova, sem gastar. `defense: true` usa um Berrante de reforço no muro; "
                                    "`ranch: true` usa o Berrante do rancho, e `pets` são os moradores (até três)."),
+    ("POST", "/api/pet/gear/regra"): ("Cuidar", "A regra do desmanche do baú", "O que a conta não quer guardar, a mesma conta para o lote e para o automático. Sem `save`, só a prévia: nada muda. "
+                                      "O que você não mandar fica como está. `rarities`: `comum`, `incomum` e `raro`. `level`: `equipado` (até o nível da peça que o ativo veste no lugar; no mesmo nível, "
+                                      "só se não for mais rara; com o lugar vazio, nada entra), `rancho` (até o da mais baixa que ele e os outros bichinhos vestem), `qualquer` ou um número (abaixo dele). "
+                                      "`keep`: quantas das melhores de cada tipo ficam (0 a 9; o cubo pede três iguais). `by_set`: conta as melhores em cada conjunto. `kinds`: os tipos de peça. "
+                                      "`auto`: o desmanche automático, desligado no começo. Ligado, a regra vale sozinha para o que a defesa e o covil trouxerem dali em diante; o que já está no baú fica, "
+                                      "e mudar a regra começa a conta de novo. Nunca entram o épico, o lendário, a relíquia, a arma, a peça refinada, em uso ou de um equipamento salvo. "
+                                      "Devolve `rule`, `saved`, `marked` (os ids que ela marca no baú de agora), `coins` e `po` (o que eles pagam) e `text`. Para desmontar o que está marcado, mande os ids em `desmontar`. "
+                                      "**Mostre a prévia à pessoa e só ligue `auto` com o sim dela.**"),
     ("GET", "/api/pet/gear"): ("Cuidar", "O baú de equipamentos", "Os itens, o que cada um faz e quem veste. Vestir e forjar vão pelo `/api/pet/act`. "
-                               "`items[].surplus` marca a sobra (o baú tem outra peça igual ou melhor do mesmo tipo), e `auto_scrap` diz até que raridade o desmanche automático vai. "
+                               "`scrap_rule` é a regra do desmanche da conta (`POST /api/pet/gear/regra`), e `items[].marked` diz se ela não guarda a peça. "
                                "No lendário, a qualidade de cada atributo (`bonus[].quality`), a geral (`quality`) e as assimilações possíveis (`assimilate`). O próximo refino vem em `next`: a chance de agora (`chance`), as falhas do item nesse + (`fails`), a chance se esta falhar (`chance_next`), a falha em que ela começa a subir (`grows_at`) e a tentativa que é certa (`sure_at`); os três últimos valem do +10 em diante. "
                                "O lendário único diz em `unique` o que faz: o de sempre (`always`, vazio quando ele só age num lugar), o de cada lugar "
                                "(`contexts`: na defesa, contra os chefões, na Arena) e a ressonância (`res`). Alguns ganham num lugar e pagam em outro: leia os três. "
@@ -710,13 +718,7 @@ ACTIONS: dict[str, tuple[str, str, str]] = {
     "tirar": ("equipamento", "o id do item, ou vazio para tirar tudo; `ID@MORADOR` no morador", "Tira o item."),
     "forjar": ("equipamento", "`ID`, `ID:pedra`, `ID:volta` ou `ID:pedra:volta` (`pedra`: uma pedra segura o item se falhar do +10 em diante; `volta`: do +10 ao +50, tantas pedras quanto o + que se tenta seguram o + de agora se falhar; as duas só se gastam na falha)",
                "Refina o item (+1); pode falhar. Do +10 em diante o item se lembra das falhas em cada +, e a chance sobe até ser certa (`next` em `GET /api/pet/gear`)."),
-    "desmontar": ("equipamento", "`ID` ou `ID,ID,ID`", "Desmonta em moedas e pó. As sobras do baú são os `items[].surplus` de `GET /api/pet/gear`."),
-    "desmanche_auto": ("equipamento", "`comum`, `incomum`, `raro` ou `desligado`",
-                       "Até que raridade o baú se limpa sozinho do que a defesa e o covil trazem. A peça que tem no baú outra igual ou "
-                       "melhor do mesmo tipo (na raridade e no nível) vira moedas e pó ao cair, mesmo com lugar. A que chega melhor entra, "
-                       "e as do mesmo tipo que passam a sobrar saem. Nunca saem por ele o épico, o lendário, a relíquia, a arma, a "
-                       "peça refinada, a de um equipamento salvo do ativo, a compra, o presente nem o prêmio de evento. Vale para a conta, dormindo e na expedição "
-                       "também. O de agora vem em `auto_scrap` de `GET /api/pet/gear` (null: desligado)."),
+    "desmontar": ("equipamento", "`ID` ou `ID,ID,ID`", "Desmonta em moedas e pó. As que a regra da conta não guarda são os `items[].marked` de `GET /api/pet/gear`."),
     "elevar": ("equipamento", "`ID` ou `ID:COMBUSTIVEL` (os épicos que servem ao lendário em `GET /api/pet/gear`, `items[].elevate_picks`)",
                "Sobe o item ao nível do combustível, que some, com pó e moedas. Só com o `ID`, o combustível é o comum, incomum ou raro de "
                "`items[].elevate`. O épico só sobe o lendário, e só quando escolhido."),

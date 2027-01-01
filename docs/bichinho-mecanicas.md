@@ -571,7 +571,7 @@ Para comparar a troca de alvo com as mesmas fichas e sementes, rode `uv run pyth
 | A economia de cada conta (moedas, pó, pedra, cristal, néctar, baú, recorde) | `uv run python scripts/economia_bichinho.py` |
 | **Os ponteiros da economia** (moedas, pó e cristal desde 23/11/2026; os itens desde 24/11): o que entrou e saiu por origem, a razão saída/entrada, o estoque e os dias de estoque no ritmo de gasto; conta por conta e dia a dia. Toda torneira ou ralo novo desses três anota a origem (`src` do `petgear.give`/`take`/`flow`); a origem "outro" é um nome que falta. **O item tem origem** (24/11): entra por `chefao`, `subida` e `muro` (a defesa andando num nível de chefão, num comum, e parada no muro), `covil`, `pipeline`, `ferreiro`, `aposta`; sai por `desmanche:<origem>` (que paga as moedas e o pó com a origem do item), `combustivel`, `cubo` e `partiu`. Os itens de antes de 24/11 ficam como `defesa`. **O baú cheio paga moedas e pó** (24/11, a sugestão #19): o desmanche automático rende o mesmo que o manual; o comum ou incomum novo é desmontado na hora, e o raro ou melhor desmonta o pior comum fora de uso e entra (`petgear.add`, com o `state` de quem recebe). **Desde 08/12 (a sugestão #49)** o novo tira o lugar do pior guardado de raridade menor (fora de uso, sem refino e que não é relíquia: `petgear.spare_for`), e o que virou pó vai pelo nome ao boletim da hora (`scrapped`, `dusted`) e ao baú do lugar (`dusted`); o lendário da Rainha entra mesmo cheio, como o da Reunião | `uv run python scripts/bichinho_fluxo.py [--dias 30] [--res itens] [--conta 1] [--dia 2026-11-23] [--contas] [--diario]` |
 | Os marcos da vida: quais saíram e em que dia da vida (para o ovo da despedida) | `uv run python scripts/bichinho_objetivos.py` |
-| O baú cheio: qual item sai quando um novo chega, e quantos viraram pó | `uv run python scripts/bichinho_bau_cheio.py [--desde DATA]` (`--semana`: quanto o baú enche com o desmanche automático, sem ler o banco) |
+| O baú cheio: qual item sai quando um novo chega, e quantos viraram pó | `uv run python scripts/bichinho_bau_cheio.py [--desde DATA]` (`--semana`: quanto o baú enche com cada regra do desmanche, sem ler o banco) |
 | O que cai em cada lugar e se vale rodar pelos lugares (o farm com alvo, o combustível do elevar) | `uv run python scripts/bichinho_drops.py --favor .5,.75` |
 | A experiência do covil (09/12/2026): quanto da experiência de cada conta veio do covil na semana, na regra de hoje, na A (o teto do X) e na B (o teto e só o grau novo), e a conversão da vida de cada bichinho (o nível, as forças, os talentos e o teto do item) | `uv run python scripts/bichinho_xp_covil.py [--de AAAA-MM-DD --ate AAAA-MM-DD]` |
 | O Elixir do molde nos bichinhos de verdade: o investido, os treinos que ele devolve e o que dá tudo na força que mais rende e na que menos rende | `uv run python scripts/bichinho_molde.py` |
@@ -768,11 +768,12 @@ De `docs/bichinho-longo-prazo.md` e `docs/decisoes.md`, ainda abertas:
   conjunto que saiu (a resposta guardada é o cadeado, a opção C de `bichinho-sugestoes/49-bau-cheio.md`).
   **Desde 23/12/2026 (a sugestão #81),** o comum, o incomum e o raro novos também tiram um da mesma raridade e de nível menor, e o
   elemento desempata no mesmo nível. **Conferir uma semana depois da publicação** com `scripts/bichinho_bau_cheio.py`.
-- **O baú que se limpa sozinho (01/01/2027, a sugestão #88, `docs/bichinho-sugestoes/88-bau-que-se-limpa.md`):** o Desmanche automático
-  (`petgear.auto_scrap`, desligado no começo; em `pet_mats`), até o comum, o incomum ou o raro. Do que a defesa e o covil trazem,
-  fica a melhor peça de cada tipo, e a sobra (`petgear.covers`: outra igual ou melhor do mesmo tipo, na raridade e no nível) vira as moedas
-  e o pó de sempre. O degrau 4: o desmanche do baú cheio, com outra pergunta. **Conferir uma semana depois da publicação:** quantas contas
-  ligaram, quantas ainda vivem com o baú cheio e se alguém reclama de um raro de conjunto. Um baú só de épicos ainda enche.
+- **A regra do desmanche (01/01/2027, a sugestão #88, `docs/bichinho-sugestoes/88-bau-que-se-limpa.md`):** a pessoa diz o que não quer guardar
+  (`petscrap`, em `users.prefs`): as raridades até o raro, até que nível (o da equipada no ativo, o das equipadas nele e no rancho, um número ou
+  qualquer um), quantas das melhores de cada tipo ficam e os tipos. A mesma conta (`petscrap.marks`) marca as peças no lote e, no **Desmanche
+  automático**, desligado no começo, tira o que a defesa e o covil trouxerem depois de ligado. O épico não entra em regra nenhuma. O degrau 4: o
+  desmanche do baú cheio, com outra pergunta. **Conferir uma semana depois da publicação:** quantas contas mudaram a regra e ligaram o automático,
+  quantas ainda vivem com o baú cheio e se alguém reclama de uma peça perdida.
 
 - **O guardião da expedição era parede** (08/12/2026, a sugestão #48, `docs/bichinho-sugestoes/48-guardiao.md`): as
   salas em vezes e o requisito no cartão (as duas faixas, `trips[].guard.need` e `hold`: Trilha 20/60, Ruínas

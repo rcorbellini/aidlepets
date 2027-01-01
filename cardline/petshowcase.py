@@ -284,8 +284,8 @@ Num rancho que já existe, confirme antes de chocar um novo ovo e pule o que já
      quando a defesa já rende mais que os treinos (o boletim, `kind` = `report` no `diary`, diz quanto ela deu por hora).
    - [ ] **O lugar:** ele está num com `defense: true`. Foi à Feira comprar? Volte na mesma visita.
    - [ ] **O baú:** abra os do chão com `POST {url}/api/pet/chests/open` e `place`, e mantenha `pet.chest` abaixo de `pet.chest_cap`.
-     Para não fazer isso à mão, combine com a pessoa e ligue uma vez `{{"action":"desmanche_auto","arg":"raro"}}`: o baú passa a guardar só a melhor peça comum a
-     rara de cada tipo do que a defesa e o covil trazem. As sobras que já estão lá são os `items[].surplus` de `GET {url}/api/pet/gear`, para o `desmontar`.
+     Para não fazer isso à mão, combine com a pessoa a regra do desmanche: `POST {url}/api/pet/gear/regra` com `{{"rarities":["comum","incomum"],"level":"equipado","keep":1}}`
+     só mostra o que ela marcaria. Pergunte se a pessoa guarda raros para subir de raridade ou por conjunto. Com o sim dela, repita com `"auto":true,"save":true`.
 
 Se a rotina parar, a defesa ainda anda sozinha por até {idle} horas.
 

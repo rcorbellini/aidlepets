@@ -9434,15 +9434,91 @@ async function petChest(kind = null, itemId = null) {  // o baú: os itens de um
   const whoDot = w => w?.color ? `<i class="petaldot petwhodot" style="--c:${esc(w.color)}" aria-hidden="true"></i>` : '';  // a bolinha da cor do bichinho (a sugestão #23 da caixa): a mesma no item e no nome de quem veste
   const loose = i => !petLastSlot(i.kind) && !holder(i.id);  // o que pode entrar no lote: fora de uso, sem a relíquia nem a arma
   const inView = i => loose(i) && (!kind || i.kind === kind) && (!setKey || (i.set?.key || 'sem') === setKey);  // o lote segue os filtros da tela
-  const setAuto = async value => {  // o desmanche automático (a sugestão #88): vale para a conta, então quem guarda é o servidor
-    if (busy) return;
+  // a regra do desmanche (a sugestão #88): uma por conta, para o lote e para o automático. Quem faz a conta é o servidor, e a página mostra a prévia antes de gravar
+  let cfg = null, cfgAsk = 0;
+  const openRule = () => {
+    const level = data.scrap_rule.level, low = Math.min(...(data.wearers.find(w => w.active)?.worn || []).map(id => data.items.find(i => i.id === id)).filter(i => i && !petLastSlot(i.kind)).map(i => i.level));
+    cfg = { draft: { ...data.scrap_rule }, seen: null, more: false, error: '', fixed: typeof level === 'number' ? level : Number.isFinite(low) ? low : 100 };
+    draw('[data-rule-rarity]'); previewRule();
+  };
+  const previewRule = async () => {
+    const mine = cfg, n = ++cfgAsk;
+    let seen = null, failed = '';
+    try { seen = await api('/api/pet/gear/regra', json(mine.draft)); } catch (e) { failed = e.message; }
+    if (cfg !== mine || n !== cfgAsk) return;  // fechou o painel ou já mudou de novo
+    Object.assign(mine, { seen, error: failed });
+    drawRuleSeen();
+  };
+  const changeRule = (changes, focus = '') => { Object.assign(cfg.draft, changes); cfg.seen = null; draw(focus); previewRule(); };
+  const ruleSeenHtml = () => {
+    const found = (cfg.seen?.marked || []).map(id => data.items.find(i => i.id === id)).filter(Boolean);
+    return `<p class="kvnote">${esc(cfg.error || !cfg.seen ? cfg.error || ui('chest.rule.wait') : found.length
+      ? ui('chest.rule.seen', { n: nint(found.length), total: nint(data.items.filter(loose).length), coins: nint(cfg.seen.coins), po: nint(cfg.seen.po) }) : ui('chest.rule.none'))}</p>
+      ${found.length ? `<details class="petmore" data-rule-list><summary>${esc(ui('chest.rule.list'))}</summary>
+        <ul>${found.map(i => `<li><b>${esc(i.name)}</b> · ${esc(i.rarity_label.toLowerCase())} · ${esc(ui('gear.level', { n: nint(i.level) }))}</li>`).join('')}</ul></details>` : ''}`;
+  };
+  const drawRuleSeen = () => {
+    const box = $('#dlgbody .petruleseen');
+    if (!box) return;
+    box.innerHTML = ruleSeenHtml();
+    $('#dlgbody [data-rule-save]').disabled = !cfg.seen;
+  };
+  const drawRule = focus => {
+    const r = cfg.draft, body = $('#dlgbody'), fixed = typeof r.level === 'number';
+    const chosen = (v, now) => v === now ? ' selected' : '';
+    body.innerHTML = `<div class="editcard petchest petchestrule">
+      <button class="iconbtn close" type="button" data-close aria-label="Fechar">✕</button>
+      <h2>${esc(ui('chest.rule.title'))}</h2>
+      <p class="kvnote">${esc(ui('chest.rule.intro'))}</p>
+      <div class="petchestfilter"><span id="rule-rarity">${esc(ui('chest.rule.rarity'))}</span>
+        <div class="petrulechips" role="group" aria-labelledby="rule-rarity">${['comum', 'incomum', 'raro'].map(k =>
+          `<button type="button" data-rule-rarity="${k}" aria-pressed="${r.rarities.includes(k)}">${esc(ui(`chest.rule.${k}`))}</button>`).join('')}</div></div>
+      <div class="petchestfilter"><span>${esc(ui('chest.rule.level'))}</span><select id="rule-level" aria-label="${esc(ui('chest.rule.level'))}">${['equipado', 'rancho', 'fixo', 'qualquer'].map(k =>
+        `<option value="${k}"${chosen(k, fixed ? 'fixo' : r.level)}>${esc(ui(`chest.rule.level.${k}`))}</option>`).join('')}</select>
+        ${fixed ? `<input type="number" id="rule-fixed" min="1" max="9999" step="1" inputmode="numeric" value="${r.level}" aria-label="${esc(ui('chest.rule.level.fixo'))}">` : ''}</div>
+      <div class="petchestfilter"><span>${esc(ui('chest.rule.keep'))}</span><select id="rule-keep" aria-label="${esc(ui('chest.rule.keep'))}">${[...new Set([1, 3, 0, r.keep])].map(n =>
+        `<option value="${n}"${n === 3 ? ` data-text="${esc(ui('chest.rule.keep.cube'))}"` : ''}${chosen(n, r.keep)}>${esc(n > 1 ? ui('chest.rule.keep.n', { n }) : ui(`chest.rule.keep.${n}`))}</option>`).join('')}</select></div>
+      <details class="petmore" data-rule-more${cfg.more ? ' open' : ''}><summary>${esc(ui('chest.rule.more'))}</summary>
+        <label class="switchrow petstone"><input type="checkbox" data-rule-set${r.by_set ? ' checked' : ''}${r.keep ? '' : ' disabled'}><span>${esc(ui('chest.rule.set'))}</span></label>
+        <div class="petchestfilter"><span id="rule-kinds">${esc(ui('chest.rule.kinds'))}</span><div class="petchestslots" role="group" aria-labelledby="rule-kinds">${data.slots.filter(x => !petLastSlot(x.kind)).map(x =>
+          `<button type="button" data-rule-kind="${esc(x.kind)}" aria-pressed="${r.kinds.includes(x.kind)}" aria-label="${esc(x.part)}" title="${esc(x.part)}">${petGearImg({ kind: x.kind, shape: 0, colors: PET_GEAR_GHOST }, 24)}</button>`).join('')}</div></div></details>
+      <div class="petruleseen" role="status">${ruleSeenHtml()}</div>
+      <label class="switchrow petstone"><input type="checkbox" role="switch" class="switch" data-rule-auto${r.auto ? ' checked' : ''}>
+        <span><b>${esc(ui('chest.auto'))}</b><small>${esc(ui('chest.rule.auto'))}</small></span></label>
+      <p class="kvnote">${esc(ui('chest.rule.never'))}</p>
+      <div class="petchestbar"><button type="button" class="btn ghost small" data-rule-back>${esc(ui('chest.rule.back'))}</button>
+        <button type="button" class="btn small" data-rule-save${cfg.seen ? '' : ' disabled'}>${esc(ui('chest.rule.save'))}</button></div></div>`;
+    for (const select of body.querySelectorAll('select')) menuSelect(select);
+    body.querySelector('#rule-level').onchange = ev => changeRule({ level: ev.target.value === 'fixo' ? cfg.fixed : ev.target.value }, '#rule-level-menu');
+    body.querySelector('#rule-keep').onchange = ev => changeRule({ keep: Number(ev.target.value) }, '#rule-keep-menu');
+    const number = body.querySelector('#rule-fixed');
+    if (number) number.onchange = () => { cfg.fixed = Math.max(1, Math.min(9999, Math.round(Number(number.value)) || 1)); changeRule({ level: cfg.fixed }, '#rule-fixed'); };
+    body.querySelector('[data-rule-more]').ontoggle = ev => { if (cfg) cfg.more = ev.target.open; };  // a prévia e cada escolha redesenham: o que estava aberto fica
+    if (focus) body.querySelector(focus)?.focus({ preventScroll: true });
+  };
+  const ruleClick = async ev => {
+    const flip = (list, k) => list.includes(k) ? list.filter(x => x !== k) : [...list, k];
+    const rarity = ev.target.closest('[data-rule-rarity]')?.dataset.ruleRarity, part = ev.target.closest('[data-rule-kind]')?.dataset.ruleKind;
+    if (rarity) { const list = flip(cfg.draft.rarities, rarity); if (list.length) changeRule({ rarities: list }, `[data-rule-rarity="${rarity}"]`); return; }  // a última não sai: uma regra vazia não marca nada
+    if (part) { const list = flip(cfg.draft.kinds, part); if (list.length) changeRule({ kinds: list }, `[data-rule-kind="${part}"]`); return; }
+    if (ev.target.matches('[data-rule-set]')) { changeRule({ by_set: ev.target.checked }, '[data-rule-set]'); return; }
+    if (ev.target.matches('[data-rule-auto]')) { cfg.draft.auto = ev.target.checked; return; }
+    if (ev.target.closest('[data-rule-back]')) { cfg = null; draw('[data-rule-open]'); return; }
+    if (!ev.target.closest('[data-rule-save]:not([disabled])') || busy) return;
+    const { draft, seen } = cfg, on = draft.auto && !data.scrap_rule.auto;
+    if (on && !await ask(ui('chest.rule.ask'), { text: ui('chest.rule.askText', { n: nint(seen.marked.length), total: nint(data.items.filter(loose).length) }), ok: ui('chest.rule.turnOn') })) return;
     busy = true;
-    try { S.pet = await api('/api/pet/act', json({ action: 'desmanche_auto', arg: value || 'desligado' })); result = S.pet.result.text; error = ''; data = await api('/api/pet/gear'); }
-    catch (e) { error = e.message; result = ''; }
+    try {
+      await api('/api/pet/gear/regra', json({ ...draft, save: true }));
+      data = await api('/api/pet/gear');
+      result = ui(draft.auto ? 'chest.rule.savedOn' : 'chest.rule.saved'); error = ''; cfg = null;
+      if (pick) pick = new Set(data.items.filter(i => inView(i) && i.marked).map(i => i.id));  // veio do lote: volta com a regra marcada
+    } catch (e) { cfg.error = e.message; }
     busy = false;
-    draw('#chest-auto-menu'); renderPet();
+    draw('[data-rule-open]');
   };
   const draw = (focus = '') => {
+    if (cfg) { drawRule(focus); return; }
     const W = wearer(), all = data?.items || [], worn = new Set(W ? W.worn : data?.worn || []), items = kind ? all.filter(i => i.kind === kind) : all;
     const equipped = new Map((W ? W.worn : []).map(id => { const g = all.find(x => x.id === id); return g ? [g.kind, g] : null; }).filter(Boolean));  // o item vestido de cada lugar por quem veste
     const wornSets = new Map();
@@ -9453,7 +9529,7 @@ async function petChest(kind = null, itemId = null) {  // o baú: os itens de um
     const current = !pick && kind ? equipped.get(kind) : null;
     const up = i => !petLastSlot(i.kind) && !worn.has(i.id) && i.level > (equipped.get(i.kind)?.level || 0);  // a seta: o nível passa o do vestido no mesmo lugar (indiferente da raridade)
     const upMark = i => up(i) ? petUpMark(i.part, equipped.get(i.kind)?.level) : '';
-    const picked = pick ? all.filter(i => pick.has(i.id)) : [], spares = pick ? all.filter(i => inView(i) && i.surplus) : [];
+    const picked = pick ? all.filter(i => pick.has(i.id)) : [], ruled = pick ? all.filter(i => inView(i) && i.marked) : [];
     const part = data?.slots.find(x => x.kind === kind)?.part;
     const canSpend = cost => data.pet && data.coins >= cost.coins && data.mats.po >= cost.po;
     // o custo que falta em vermelho, com o quanto tem (não depende só da cor): quem vê o botão apagado sabe o que juntar
@@ -9597,15 +9673,13 @@ async function petChest(kind = null, itemId = null) {  // o baú: os itens de um
           ...(data.mats.cristal ? [['cristal', nint(data.mats.cristal), 'cristais', `${plural(data.mats.cristal, 'cristal', 'cristais')} de memória`]] : []),
           ...(data.top ? [['feito', nint(data.top), 'nível máx.', `Os itens de ${data.pet} caem até o nível ${nint(data.top)}; o teto sobe com o nível dele`]] : [])]
           .map(([icon, n, label, tip, warn]) => `<span role="listitem" title="${esc(tip)}" aria-label="${esc(tip)}">${petStuffImg(icon)}<b class="num${warn ? ' warn' : ''}">${n}</b><small>${label}</small></span>`).join('')}</div>` : '<p class="kvnote">Carregando…</p>'}
-      ${pick ? `<p class="kvnote">Marque os itens para desmontar de uma vez. O que está em uso, a relíquia e a arma ficam de fora. ${esc(ui('chest.spare.help'))}</p>` : ''}
-      ${data ? `<div class="petchestpick">${pick ? `<button type="button" class="linkbtn" data-pick-spare${spares.length ? '' : ' disabled'}>${esc(ui('chest.spare.mark', { n: nint(spares.length) }))}</button>
-        <button type="button" class="linkbtn" data-pick-low>Marcar comuns e incomuns</button>
+      ${pick ? `<p class="kvnote">Marque os itens para desmontar de uma vez. O que está em uso, a relíquia e a arma ficam de fora.</p>` : ''}
+      ${data ? `<div class="petchestpick">${pick ? `<button type="button" class="linkbtn" data-pick-rule${ruled.length ? '' : ' disabled'}>${esc(ui('chest.rule.mark', { n: nint(ruled.length) }))}</button>
+        <button type="button" class="linkbtn" data-rule-open>${esc(ui('chest.rule.open'))}</button>
         <button type="button" class="linkbtn" data-pick-none>Desmarcar</button><button type="button" class="linkbtn" data-pick-off>Cancelar</button>`
         : `<button type="button" class="linkbtn" data-pick-on${data.pet && all.some(loose) ? '' : ' disabled'}>Desmontar vários</button>`}${pick ? '' : `<span class="petchestview" role="group" aria-label="Como ver os itens"><button type="button" class="linkbtn" data-chest-view="lista" aria-pressed="${!blocks}">Lista</button><button type="button" class="linkbtn" data-chest-view="blocos" aria-pressed="${blocks}">Blocos</button></span>`}</div>` : ''}
-      ${data?.pet && !pick ? `<div class="petchestfilter petchestauto${data.auto_scrap ? ' chosen' : ''}"><span>${esc(ui('chest.auto'))}</span>
-        <select id="chest-auto" aria-label="${esc(ui('chest.auto'))}">${['off', 'comum', 'incomum', 'raro'].map(k =>
-          `<option value="${k === 'off' ? '' : k}"${(data.auto_scrap || 'off') === k ? ' selected' : ''}>${esc(ui(`chest.auto.${k}`))}</option>`).join('')}</select>
-        <small>${esc(ui('chest.auto.help'))}</small></div>` : ''}
+      ${data?.pet && !pick ? `<div class="petchestauto"><span>${esc(ui('chest.auto'))}: <b>${esc(ui(data.scrap_rule.auto ? 'chest.auto.on' : 'chest.auto.off'))}</b></span>
+        <button type="button" class="linkbtn" data-rule-open>${esc(ui('chest.rule.open'))}</button></div>` : ''}
       ${data ? `<div class="petchestslots" role="group" aria-label="Filtrar por lugar do equipamento">
         <button type="button" data-gear-kind="" aria-pressed="${!kind}" aria-label="Todos" title="Todos">${petIcon('item')}</button>
         ${data.slots.map(x => `<button type="button" data-gear-kind="${esc(x.kind)}" aria-pressed="${kind === x.kind}" aria-label="${esc(x.part)}" title="${esc(x.part)}">${petGearImg({ kind: x.kind, shape: 0, colors: PET_GEAR_GHOST }, 24)}</button>`).join('')}</div>` : ''}
@@ -9650,7 +9724,6 @@ async function petChest(kind = null, itemId = null) {  // o baú: os itens de um
     for (const select of body.querySelectorAll('.petchestfilter select')) {
       menuSelect(select);
       select.onchange = () => {
-        if (select.id === 'chest-auto') { setAuto(select.value); return; }
         if (select.id === 'chest-who') who = Number(select.value);
         else setKey = select.value || null;
         open = null;
@@ -9667,6 +9740,8 @@ async function petChest(kind = null, itemId = null) {  // o baú: os itens de um
   draw(entry);
   if (entry && $('#dlg').open) $(entry)?.scrollIntoView({ block: 'nearest' });
   $('#dlgbody').onclick = async ev => {
+    if (cfg) { await ruleClick(ev); return; }
+    if (ev.target.closest('[data-rule-open]')) { openRule(); return; }
     if (ev.target.closest('[data-gear-stone]')) { stone = ev.target.closest('[data-gear-stone]').checked; return; }
     if (ev.target.closest('[data-gear-back]')) { back = ev.target.closest('[data-gear-back]').checked; return; }
     if (ev.target.closest('[data-gem-guard]')) { gemGuard = ev.target.closest('[data-gem-guard]').checked; return; }
@@ -9681,10 +9756,7 @@ async function petChest(kind = null, itemId = null) {  // o baú: os itens de um
     if (ev.target.closest('[data-pick-on]:not([disabled])')) { pick = new Set(); open = null; draw(); return; }
     if (ev.target.closest('[data-pick-off]')) { pick = null; draw(); return; }
     if (ev.target.closest('[data-pick-none]')) { pick.clear(); draw(); return; }
-    if (ev.target.closest('[data-pick-low]')) {
-      data.items.filter(i => inView(i) && ['comum', 'incomum'].includes(i.rarity)).forEach(i => pick.add(i.id)); draw(); return;
-    }
-    if (ev.target.closest('[data-pick-spare]:not([disabled])')) { data.items.filter(i => inView(i) && i.surplus).forEach(i => pick.add(i.id)); draw(); return; }
+    if (ev.target.closest('[data-pick-rule]:not([disabled])')) { data.items.filter(i => inView(i) && i.marked).forEach(i => pick.add(i.id)); draw(); return; }
     const go = ev.target.closest('[data-pick-go]');
     if (go && !go.disabled) {
       const picked = data.items.filter(i => pick.has(i.id));

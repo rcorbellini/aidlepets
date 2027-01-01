@@ -48,7 +48,7 @@ from collections import Counter
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from . import auth, feed, games, notify, petart, petbrain, petcall, petchest, petdefense, petgear, petarena, petarms, petdex, petgoals, petlair, petleague, petlegacy, petlook, petmetrics, petshop, petunique, petpower, petranch, petreunion
+from . import auth, feed, games, notify, petart, petbrain, petcall, petchest, petdefense, petgear, petarena, petarms, petdex, petgoals, petlair, petleague, petlegacy, petlook, petmetrics, petshop, petunique, petpower, petranch, petreunion, petscrap
 from . import petbehavior, petbirth, petbond, petfighter, pethora, petidentity, petlean, petmind, petmoments, petnoite, petreferral, petreport, petrobo, petsignature, petskills, pettalents, pettrios
 
 STATS = ("vida", "forca", "inteligencia", "destreza", "velocidade", "defesa")
@@ -4568,17 +4568,6 @@ def _gear_act(con: sqlite3.Connection, row: sqlite3.Row, state: dict, action: st
     if action == "desmontar" and "," in (arg or ""):  # em lote (19/11/2026, o dono): os ids separados por vírgula
         _scrap_many(con, row, state, arg, out)
         return
-    if action == "desmanche_auto":  # até que raridade as sobras da defesa e do covil saem sozinhas (a sugestão #88 da caixa)
-        petgear.set_auto_scrap(con, row["user_id"], None if arg == "desligado" else arg or "")
-        upto = out["auto_scrap"] = petgear.auto_scrap(con, row["user_id"])
-        if upto is None:
-            out["text"] = "Desmanche automático desligado: o que cair entra no baú."
-            return
-        n = len(petgear.surplus(con, row["user_id"], state))
-        out["text"] = (f"Desmanche automático ligado até o {petgear.RARITIES[upto]['label'].lower()}: fica no baú a melhor peça de cada tipo, "
-                       "e a que sobra da defesa e do covil vira moedas e pó."
-                       + (f" O baú já tem {n} sobra{'s' if n > 1 else ''} para desmontar." if n else ""))
-        return
     item_id, separator, flag = (arg or "").partition(":")
     if action == "trocar_pedra":
         # Só o ID sozinho autoriza arriscar o item sem proteção. Um sufixo vazio também é erro.
@@ -4897,11 +4886,6 @@ def _scrap_many(con: sqlite3.Connection, row: sqlite3.Row, state: dict, arg: str
 
 
 LOADOUTS = 3  # quantos equipamentos salvos cabem
-
-
-def saved_gear(state: dict | None) -> set[int]:
-    """Os ids das peças que estão em algum equipamento salvo (o desmanche automático não as tira do baú)."""
-    return {i for x in (state or {}).get("loadouts") or [] for i in x["items"]}
 
 
 def _loadout(con: sqlite3.Connection, row: sqlite3.Row, state: dict, action: str, arg: str | None, out: dict) -> None:
@@ -5336,7 +5320,7 @@ def act(con: sqlite3.Connection, user_id: int, action: str, arg: str | None = No
         return petcall.dismiss(con, row, state, now)
     trip = state.get("trip")
     if trip and action not in ("morador", "estilo", "vestir", "tirar", "forjar", "desmontar", "estrela", "elevar", "efeito", "trocar_pedra", "cubo", "assimilar", "limpar_arma", "polir_arma", "presente_natal", "presente_indicacao", "comprar", "salvar_equipamento",
-                                 "usar_equipamento", "apagar_equipamento", "desmanche_auto"):
+                                 "usar_equipamento", "apagar_equipamento"):
         raise ValueError(f"{name} está na expedição ({TRIPS[trip['to']]['label']}) e volta às "
                          f"{datetime.fromtimestamp(trip['end']).strftime('%H:%M')}.")
     if action == "voltar_rancho":  # tirar o morador do chefão do Berrante do rancho (`arg`: o número dele)
@@ -5418,7 +5402,7 @@ def act(con: sqlite3.Connection, user_id: int, action: str, arg: str | None = No
             _assimilate(con, row, state, arg, out, now)
             _save(con, row, state, now)
         return out
-    if action in ("vestir", "tirar", "forjar", "desmontar", "estrela", "elevar", "efeito", "trocar_pedra", "cubo", "desmanche_auto"):  # o equipamento: dormindo também se troca
+    if action in ("vestir", "tirar", "forjar", "desmontar", "estrela", "elevar", "efeito", "trocar_pedra", "cubo"):  # o equipamento: dormindo também se troca
         _gear_act(con, row, state, action, arg, out, now)
         with con:
             _save(con, row, state, now)
@@ -6175,7 +6159,8 @@ def chest(con: sqlite3.Connection, user_id: int, now: float | None = None) -> di
     row, state = found if found else (None, None)
     worn = [i["id"] for i in petgear.worn(con, row["id"])] if row else []
     element = row["element"] if row else None
-    spare = petgear.surplus(con, user_id, state)
+    scrap = petscrap.rule(con, user_id)
+    marked = {i["id"] for i in petscrap.marked(con, user_id, scrap)}
     items = []
     for i in petgear.items(con, user_id):  # cada item com o elevar de agora (o combustível que o baú tem para ele)
         fuel = petgear.fuel(con, user_id, i)
@@ -6184,7 +6169,7 @@ def chest(con: sqlite3.Connection, user_id: int, now: float | None = None) -> di
                                                                        for f in petgear.fuel_picks(con, user_id, i)],  # o épico, só escolhido
                                                      "cube": petgear.cube_info(con, user_id, i),
                                                      "assimilate": petgear.assimilate_options(con, user_id, i),
-                                                     "surplus": i["id"] in spare}  # a sobra: o baú tem outra igual ou melhor do mesmo tipo
+                                                     "marked": i["id"] in marked}  # a regra do desmanche não guarda esta peça (`petscrap`)
                      | ({"improve": petarms.options(con, user_id, i)} if i["kind"] == petgear.ARM else {}))  # apagar um tempo ruim e subir a qualidade
     items.sort(key=lambda i: (i["id"] not in worn, -i["power"], -i["level"], i["id"]))
     wearers = ([{"id": row["id"], "name": row["name"], "active": True, "worn": worn, "color": _color(row, state)}] if row else []) + [
@@ -6192,7 +6177,7 @@ def chest(con: sqlite3.Connection, user_id: int, now: float | None = None) -> di
          "color": _color(r, _stored(r, stamp))}
         for r in petranch.residents(con, user_id)]  # quem pode vestir: o ativo e os moradores (cada item num só), cada um com a cor dele
     return {"items": items, "cap": petgear.chest(con, user_id), "coins": state["coins"] if state else 0, "worn": worn, "mats": petgear.mats(con, user_id),
-            "auto_scrap": petgear.auto_scrap(con, user_id),  # até que raridade o desmanche automático vai (None: desligado)
+            "scrap_rule": scrap,  # a regra do desmanche, a do seletor em massa e a do automático
             "top": petgear.cap(level_of(state["xp"]), stamp) if state else None, "effect_cost": petlegacy.EFFECT_COST,  # o teto: o nível mais alto em que o item cai para ele
             "refine": {"max": petgear.REFINE_MAX, "safe": petgear.REFINE_SAFE, "break": petgear.REFINE_BREAK, "break_k": petgear.BREAK, "regress": petgear.REGRESS_FROM},
             "pet": row["name"] if row else None, "wearers": wearers, "pulls": {k: petgear.pulled_by(k) for k in petgear.KINDS},

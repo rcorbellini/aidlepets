@@ -1157,10 +1157,13 @@ aqui fica a história de cada tela.
   ("150 de pó (tem 10)"), para não depender só da cor. O botão rápido de Refinar diz o que falta na dica.
   Na peça equipada, o conjunto mostra em negrito quantas peças de quem veste estão em uso. Nos detalhes, pontos
   separam as faixas de 2, 4 e 6 peças no mesmo fluxo de texto, e os títulos das faixas ativas ganham contraste.
-  **Desmanche automático** (`.petchestauto`, a sugestão #88) fica logo abaixo de "Desmontar vários": o nome, o menu de quatro escolhas e a
-  explicação embaixo. É um ajuste da conta, e não um filtro: some na seleção em lote e sem bichinho vivo. Ligado, o menu ganha o
-  contorno de opção marcada. No lote, **Marcar sobras** traz quantas há na vista de agora e segue os filtros. Na ficha do baú do lugar, o que virou pó
-  vem separado por motivo: o baú cheio ou o desmanche automático.
+  **Desmanche automático** (`.petchestauto`, a sugestão #88) fica logo abaixo de "Desmontar vários": ligado ou desligado, e **Configurar**.
+  No lote, **Marcar pela regra** traz quantas há na vista de agora, segue os filtros e tem o mesmo **Configurar** ao lado.
+  **O painel da regra** (`.petchestrule`) ocupa o diálogo do baú: as raridades em três botões (`.petrulechips`, `aria-pressed`), o nível e
+  quantas guardar em menus, e **Mais opções** dobrado, com o conjunto e os tipos de peça. A última raridade e o último tipo não se desmarcam. A cada escolha, a prévia
+  (`.petruleseen`, `role="status"`) diz quantas peças a regra marca, o que elas pagam e, em **Ver quais**, os nomes. O interruptor do automático vem por último,
+  e ligar pede confirmação. Do lote, salvar volta com as peças marcadas. Na ficha do baú do lugar, o que virou pó vem separado por
+  motivo: o baú cheio ou o desmanche automático.
   Desmontar pede confirmação. Os blocos exibem nível e refino em valores separados ou as estrelas da relíquia. A regra do refino
   fica no fim. A seta verde ▲ (`.petup` e `.petchestup`) compara o nível no mesmo lugar para quem foi escolhido,
   contando também lugar vazio. A bolinha da cor do corpo indica quem veste a peça (`.petchestworn`, `.petwhodot`)

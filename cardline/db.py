@@ -320,7 +320,7 @@ CREATE TABLE IF NOT EXISTS users (  -- contas (entrar com o Google)
     last_pet_action REAL,                    -- instante da última ação de jogo bem-sucedida (página ou token)
     last_seen  TEXT,                          -- o último acesso ao site (a sessão renova, então não é só o login)
     name_edited INTEGER NOT NULL DEFAULT 0,   -- o nome foi escolhido no cardline: o do Google não o troca mais
-    prefs      TEXT,                          -- JSON: as opções da última pipeline criada (moeda, chaves, cores)
+    prefs      TEXT,                          -- JSON: as opções da última pipeline criada (moeda, chaves, cores) e a regra do desmanche do baú (`petscrap`, em `scrap`)
     ranked     INTEGER NOT NULL DEFAULT 1     -- aparece nos rankings (vem ligado; desliga no menu da foto)
 );
 

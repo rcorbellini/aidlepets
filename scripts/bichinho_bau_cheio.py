@@ -9,8 +9,8 @@ baús quase cheios (90% ou mais, com 15 raros ou mais), com três regras: a de 0
 e o elemento (`GEMMED`) são sorteados. As contas aparecem por letra.
 
 `--semana` não lê conta nenhuma: passa sete dias de saque de chefão da defesa (`petgear.make`, com a sorte 1) pela própria
-`petgear.add`, num banco novo, em três contas inventadas (`WEEK`), com o desmanche automático desligado, com uma regra de
-nível fixo (a primeira versão da #88) e com ele ligado até o raro. A semana não tem desmonte à mão.
+`petgear.add`, num banco novo, em três contas inventadas (`WEEK`), com o desmanche automático desligado e com quatro regras da
+pessoa (`RULES`). A semana não tem desmonte à mão além do lote do dia em que ela liga.
 """
 
 import argparse
@@ -22,7 +22,7 @@ import tempfile
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from cardline import auth, db, petgear
+from cardline import auth, db, pet, petgear, petscrap
 from cardline.config import Settings
 
 EPIC, GEMMED = .2, .55  # a parte de épicos nos itens que chegam e a de itens com elemento (a dos raros guardados em 23/12/2026)
@@ -91,40 +91,60 @@ WEEK = {
     "no meio, baú de 60 vazio": {"size": 60, "start": 0, "level": 900, "climb": 60, "top": 1800, "day": 48},
     "no teto, baú de 60 vazio": {"size": 60, "start": 0, "level": 1200, "climb": 0, "top": 1200, "day": 24},
 }
-FIXED = 2000  # o nível da regra fixa: o exemplo da primeira versão, `raro:2000`
+RULES: dict[str, dict | None] = {  # as regras da conta (`petscrap`), do que o baú faz hoje à mais aberta
+    "desligado": None,
+    "a de começo": {},
+    "com o raro": {"rarities": ["comum", "incomum", "raro"]},
+    "com o raro, trio": {"rarities": ["comum", "incomum", "raro"], "keep": 3},
+    "raro, todo nível": {"rarities": ["comum", "incomum", "raro"], "level": "qualquer"},
+}
 
 
-def week(rule: str, c: dict, seed: int) -> dict[str, float]:
-    """Sete dias de saque numa conta inventada: quanto do tempo o baú passa cheio, os itens no fim, os guardados que saíram,
-    o nível médio do melhor combustível de cada tipo e o épico ou lendário que virou pó."""
+def week(changes: dict | None, c: dict, seed: int) -> dict[str, float]:
+    """Sete dias de saque numa conta inventada, com uma visita por dia que eleva cada peça vestida ao melhor combustível. Quem liga
+    o automático marca pela regra uma vez, no começo. Diz quanto do tempo o baú passa cheio, os itens no fim, o nível médio do
+    que ele veste no fim e quantos raros e épicos (ou melhores) viraram pó."""
     rng, source, n = random.Random(seed), "defesa:praca:1:chefao", c["day"] * 7
     with tempfile.TemporaryDirectory() as root:
         con = db.connect(Settings(root=Path(root), admin_email="regua@cardline.invalid").db_path)
-        uid, full, out, burned = auth.upsert_user(con, "regua@cardline.invalid", "Régua").id, 0, 0, 0
+        uid, full, gone = auth.upsert_user(con, "regua@cardline.invalid", "Régua").id, 0, Counter()
+        pet.hatch(con, uid, None, "Gota")
+        pid = pet.active(con, uid)["id"]
         with con:
+            con.execute("DELETE FROM pet_gear WHERE user_id = ?", (uid,))
             con.execute("INSERT INTO pet_mats(user_id, key, n) VALUES (?, 'bau', ?)", (uid, c["size"]))
+            for kind in petgear.KINDS:
+                item = petgear.make(rng, c["level"] * 9 // 10) | {"kind": kind, "rarity": "lendario"}
+                con.execute("UPDATE pet_gear SET pet_id = ? WHERE id = ?", (pid, petgear.add(con, uid, item, "presente", 0)))
             for _ in range(c["start"]):
                 petgear.add(con, uid, petgear.make(rng, rng.randint(c["level"] * 6 // 10, c["level"]), 1), source, 0)
-            if rule == "ligado até o raro":
-                petgear.set_auto_scrap(con, uid, "raro")
-            for k in range(n):
-                item = petgear.make(rng, c["level"] + c["climb"] * 7 * k // n, 1, top=c["top"])
-                lost: list = []
-                if not (rule == "nível fixo" and item["rarity"] in petgear.FUEL and item["level"] < FIXED):
-                    petgear.add(con, uid, item, source, 0, lost=lost)
-                out += sum(not x["new"] for x in lost)
-                burned += sum(x["new"] and x["rarity"] not in petgear.FUEL for x in lost)
-                full += petgear.full(con, uid)
-        items = [dict(i) for i in petgear.items(con, uid)]
+        if changes is not None:
+            swept = petscrap.change(con, uid, changes | {"auto": True}, True)["marked"]
+            gone.update(petgear.own(con, uid, i)["rarity"] for i in swept)
+            with con:
+                con.executemany("DELETE FROM pet_gear WHERE id = ?", [(i,) for i in swept])
+        for day in range(7):
+            with con:
+                for worn in petgear.worn(con, pid):
+                    if (best := petgear.fuel(con, uid, worn)) is not None:
+                        con.execute("UPDATE pet_gear SET level = ? WHERE id = ?", (best["level"], worn["id"]))
+                        con.execute("DELETE FROM pet_gear WHERE id = ?", (best["id"],))
+                for k in range(day * c["day"], (day + 1) * c["day"]):
+                    lost: list = []
+                    petgear.add(con, uid, petgear.make(rng, c["level"] + c["climb"] * 7 * k // n, 1, top=c["top"]), source, 0, lost=lost)
+                    gone.update(x["rarity"] for x in lost)
+                    full += petgear.full(con, uid)
+        items, wears = petgear.stored(con, uid), statistics.mean(i["level"] for i in petgear.worn(con, pid))
         con.close()
-    return {"cheio": 100 * full / n, "itens": len(items), "saíram": out, "combustível": fuel(items), "épicos em pó": burned}
+    return {"cheio": 100 * full / n, "itens": items, "vestido": wears, "raros em pó": gone["raro"],
+            "épicos em pó": sum(n for k, n in gone.items() if k not in petgear.FUEL)}
 
 
 def weeks(times: int) -> None:
     for name, c in WEEK.items():
         print(f"\n{name}: {c['day']} itens por dia, do nível {c['level']} subindo {c['climb']} por dia")
-        for rule in ("desligado", "nível fixo", "ligado até o raro"):
-            got = [week(rule, c, s) for s in range(times)]
+        for rule, changes in RULES.items():
+            got = [week(changes, c, s) for s in range(times)]
             print(f"  {rule:18}" + "   ".join(f"{k}: {statistics.mean(g[k] for g in got):.0f}{'%' if k == 'cheio' else ''}" for k in got[0]))
 
 
@@ -137,7 +157,7 @@ def main() -> None:
     p.add_argument("--semana", action="store_true", help="a semana do desmanche automático, sem ler o banco")
     a = p.parse_args()
     if a.semana:
-        weeks(min(a.vezes, 20))
+        weeks(min(a.vezes, 10))
         return
     con = sqlite3.connect(f"file:{a.banco}?mode=ro", uri=True)
     con.row_factory = sqlite3.Row

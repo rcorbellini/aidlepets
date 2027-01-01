@@ -331,10 +331,6 @@ MATS = {"po": "pó de forja", "pedra": "pedra de proteção", "nectar": "néctar
         "trombeta": "Trombeta do Desafiante", "trombeta_filhos": "Trombeta dos Filhos", "trombeta_chefes": "Trombeta dos Chefes"}  # o que a conta guarda (o néctar e o cristal desde 17/11/2026)
 MATCH = 1.15  # o item do mesmo elemento do bichinho
 CHEST = 60  # quantos itens cabem no baú (o ateliê vende o maior: `chest`, `petshop.CHESTS`)
-# o desmanche automático (01/01/2027, a sugestão #88 da caixa): até que raridade a conta deixa o jogo desmontar as sobras do
-# que a defesa e o covil trazem. Fica em `pet_mats`, como o tamanho do baú: o lugar da raridade em `FUEL`, contando do 1
-AUTO_SCRAP = "desmanche_auto"
-AUTO_SCRAP_FROM = ("defesa", "covil")  # só o item de rotina: a compra, o presente e o prêmio de evento entram como sempre
 LEVEL_MAX = 9999
 # o teto (17/11/2026, a ideia do dono): o item nasce no máximo em CAP_K × o nível do bichinho, venha de onde vier. Com os
 # seis lugares, o item do nível N levava o time além de N, e o muro fugia; com o teto, o muro anda com o bichinho
@@ -1152,60 +1148,6 @@ def spare_for(con: sqlite3.Connection, user_id: int, rarity: str, level: int) ->
                        (user_id, RELIC, *lower, same, level)).fetchone()
 
 
-def covers(a, b) -> bool:
-    """A peça `a` faz sobrar a `b`: as duas do mesmo tipo e até o raro, e `a` igual ou melhor na raridade e no nível. O
-    conjunto e o elemento não contam, como no baú cheio (`spare_for`): para guardar uma peça por eles, refine."""
-    return (a["kind"] == b["kind"] and a["rarity"] in FUEL and b["rarity"] in FUEL and a["level"] >= b["level"]
-            and FUEL.index(a["rarity"]) >= FUEL.index(b["rarity"]))
-
-
-def _plain(con: sqlite3.Connection, user_id: int, kind: str | None = None) -> list[sqlite3.Row]:
-    """Os itens comuns, incomuns e raros fora de uso (de um tipo, com `kind`), do melhor ao pior. No empate, vem antes o
-    refinado, depois o que tem elemento, depois o mais antigo."""
-    rows = con.execute(f"SELECT * FROM pet_gear WHERE user_id = ? AND pet_id IS NULL AND rarity IN ({','.join('?' * len(FUEL))})",
-                       (user_id, *FUEL)).fetchall()
-    return sorted((i for i in rows if i["kind"] in KINDS and kind in (None, i["kind"])),
-                  key=lambda i: (-FUEL.index(i["rarity"]), -i["level"], -refine_of(i), i["element"] is None, i["id"]))
-
-
-def _spared(item, state: dict | None) -> bool:
-    """O item que nunca sobra: o refinado (o cuidado de quem joga) e o de um equipamento salvo do bichinho ativo."""
-    if refine_of(item) > 0:
-        return True
-    from . import pet
-
-    return item["id"] in pet.saved_gear(state)
-
-
-def surplus(con: sqlite3.Connection, user_id: int, state: dict | None = None) -> set[int]:
-    """As sobras do baú: a peça comum, incomum ou rara que tem ali outra igual ou melhor do mesmo tipo (`covers`). O
-    combustível do elevar, o melhor de cada tipo, nunca é sobra."""
-    kept, out = [], set()
-    for item in _plain(con, user_id):
-        if not _spared(item, state) and any(covers(k, item) for k in kept):
-            out.add(item["id"])
-        else:
-            kept.append(item)
-    return out
-
-
-def auto_scrap(con: sqlite3.Connection, user_id: int) -> str | None:
-    """Até que raridade o desmanche automático vai nesta conta (`comum`, `incomum` ou `raro`), ou None, desligado."""
-    row = con.execute("SELECT n FROM pet_mats WHERE user_id = ? AND key = ?", (user_id, AUTO_SCRAP)).fetchone()
-    return FUEL[row["n"] - 1] if row and 1 <= row["n"] <= len(FUEL) else None
-
-
-def set_auto_scrap(con: sqlite3.Connection, user_id: int, rarity: str | None) -> None:
-    """Liga o desmanche automático até a raridade, ou desliga (None)."""
-    if rarity is None:
-        con.execute("DELETE FROM pet_mats WHERE user_id = ? AND key = ?", (user_id, AUTO_SCRAP))
-        return
-    if rarity not in FUEL:
-        raise ValueError("O desmanche automático vai até o comum, o incomum ou o raro. Para desligar, use desligado.")
-    con.execute("INSERT INTO pet_mats(user_id, key, n) VALUES (?, ?, ?) ON CONFLICT(user_id, key) DO UPDATE SET n = excluded.n",
-                (user_id, AUTO_SCRAP, FUEL.index(rarity) + 1))
-
-
 def lost_entry(thing, new: bool, auto: bool = False) -> dict:
     """O item que virou pó, para contar: o nome, a raridade, o nível e se era o que chegou (`new`) ou um guardado que saiu
     para ele entrar. `auto` é o que saiu pelo desmanche automático; sem ele, foi o baú cheio."""
@@ -1249,9 +1191,8 @@ def add(con: sqlite3.Connection, user_id: int, item: dict, source: str, now: flo
     garantido não vira pó. `lost` recebe o que virou pó (`lost_entry`), para o boletim, o baú do lugar e o diário dizerem
     qual item foi (a sugestão #49 da caixa).
 
-    Com o desmanche automático ligado (`auto_scrap`, a sugestão #88), o item da defesa ou do covil que já chega sobrando
-    (`covers`) é desmontado, mesmo com lugar. O que chega melhor entra, e as peças do mesmo tipo que ele faz sobrar saem:
-    fica a melhor de cada tipo, e o saque de rotina não enche o baú."""
+    Com o desmanche automático ligado (`petscrap`, a sugestão #88), o item da defesa ou do covil que a regra da conta não guarda é
+    desmontado, mesmo com lugar. O que fica pode tirar o que o automático tinha deixado entrar antes."""
     flow(con, user_id, "itens", 1, origin(source))
 
     def scrap(src: str | None, thing, new: bool, auto: bool = False) -> None:
@@ -1269,14 +1210,13 @@ def add(con: sqlite3.Connection, user_id: int, item: dict, source: str, now: flo
         if lost is not None:
             lost.append(lost_entry(thing, new, auto))
 
-    upto = auto_scrap(con, user_id) if not force and source.partition(":")[0] in AUTO_SCRAP_FROM else None
-    worse: list = []  # as que passam a sobrar quando este entra
-    if upto and item["kind"] in KINDS and item["rarity"] in FUEL[:FUEL.index(upto) + 1]:
-        same = _plain(con, user_id, item["kind"])
-        if any(covers(i, item) for i in same):
+    worse: list = []  # as que a regra deixa de guardar quando este entra
+    if not force:
+        from . import petscrap
+        useless, worse = petscrap.arrival(con, user_id, item, source)
+        if useless:
             scrap(source, item, True, auto=True)
             return None
-        worse = [i for i in same if covers(item, i) and not _spared(i, state)]
     for old in worse:
         scrap(old["source"], old, False, auto=True)
         con.execute("DELETE FROM pet_gear WHERE id = ?", (old["id"],))

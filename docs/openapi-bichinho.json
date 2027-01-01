@@ -97,7 +97,6 @@
        "cubo",
        "descansar",
        "desescalar",
-       "desmanche_auto",
        "desmontar",
        "dispensar_reforcos",
        "efeito",
@@ -269,14 +268,9 @@
       "faz": "Tira a escala da Noite da Arena (antes dela, ou de quem não pôde ir). Quem já está lutando fica até o fim.",
       "grupo": "lugares"
      },
-     "desmanche_auto": {
-      "arg": "`comum`, `incomum`, `raro` ou `desligado`",
-      "faz": "Até que raridade o baú se limpa sozinho do que a defesa e o covil trazem. A peça que tem no baú outra igual ou melhor do mesmo tipo (na raridade e no nível) vira moedas e pó ao cair, mesmo com lugar. A que chega melhor entra, e as do mesmo tipo que passam a sobrar saem. Nunca saem por ele o épico, o lendário, a relíquia, a arma, a peça refinada, a de um equipamento salvo do ativo, a compra, o presente nem o prêmio de evento. Vale para a conta, dormindo e na expedição também. O de agora vem em `auto_scrap` de `GET /api/pet/gear` (null: desligado).",
-      "grupo": "equipamento"
-     },
      "desmontar": {
       "arg": "`ID` ou `ID,ID,ID`",
-      "faz": "Desmonta em moedas e pó. As sobras do baú são os `items[].surplus` de `GET /api/pet/gear`.",
+      "faz": "Desmonta em moedas e pó. As que a regra da conta não guarda são os `items[].marked` de `GET /api/pet/gear`.",
       "grupo": "equipamento"
      },
      "dispensar_reforcos": {
@@ -1331,6 +1325,94 @@
      }
     },
     "title": "PetRuptureLineup",
+    "type": "object"
+   },
+   "PetScrapRule": {
+    "properties": {
+     "auto": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Auto"
+     },
+     "by_set": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "By Set"
+     },
+     "keep": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Keep"
+     },
+     "kinds": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "maxItems": 6,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Kinds"
+     },
+     "level": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Level"
+     },
+     "rarities": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "maxItems": 3,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rarities"
+     },
+     "save": {
+      "default": false,
+      "title": "Save",
+      "type": "boolean"
+     }
+    },
+    "title": "PetScrapRule",
     "type": "object"
    },
    "PetScreen": {
@@ -5305,7 +5387,7 @@
   },
   "/api/pet/gear": {
    "get": {
-    "description": "Os itens, o que cada um faz e quem veste. Vestir e forjar vão pelo `/api/pet/act`. `items[].surplus` marca a sobra (o baú tem outra peça igual ou melhor do mesmo tipo), e `auto_scrap` diz até que raridade o desmanche automático vai. No lendário, a qualidade de cada atributo (`bonus[].quality`), a geral (`quality`) e as assimilações possíveis (`assimilate`). O próximo refino vem em `next`: a chance de agora (`chance`), as falhas do item nesse + (`fails`), a chance se esta falhar (`chance_next`), a falha em que ela começa a subir (`grows_at`) e a tentativa que é certa (`sure_at`); os três últimos valem do +10 em diante. O lendário único diz em `unique` o que faz: o de sempre (`always`, vazio quando ele só age num lugar), o de cada lugar (`contexts`: na defesa, contra os chefões, na Arena) e a ressonância (`res`). Alguns ganham num lugar e pagam em outro: leia os três. Em `unique.key`, `elmo_fortaleza`, `amuleto_retorno` e `lenco_espreita` ganham proteção, devolução e dano crítico, respectivamente, até 3 s sem atacar. A contagem recomeça a cada tentativa de golpe ou poder, mesmo se errar. Arma, cura e devolução de dano mantêm a contagem. `botas_arranque` troca ritmo por movimento. A arma (`kind: arma`) traz em `arm` a habilidade: o que ela rende (`value_text`), a recarga (`cd`), a garra em % do preço de um poder (`garra`, hoje zero), o elemento do dano das que ferem (`element` e `element_label`, o do chefão que a deixa), o tempo bom (`good`) e os ruins (`bad`), o entalhe (`notch`), a qualidade (`quality`) e em quem ela vai em cada campo (`fields`); em `improve`, o que o baú tem para melhorá-la (`limpar_arma` e `polir_arma`). Ela se refina com `forjar`, como todo item. A arma sai assim que a recarga zera, com alguém ao alcance e o portador sem atordoamento. Com `arm.key` = `sinete`, `arm.value` é a fração de dano adicional por marca antes do clima. O portador prioriza marcar e atacar o alvo com mais marcas dele (até 3 por alvo). No empate, prefere o primeiro que marcou. O golpe ou poder gasta as marcas dele nesse alvo mesmo se errar. Só o impacto direto no alvo principal recebe o bônus e o ataque conserva seu elemento.\n\nO baú de equipamentos de quem entrou (vestir, forjar e desmontar vão pelo `/api/pet/act`).",
+    "description": "Os itens, o que cada um faz e quem veste. Vestir e forjar vão pelo `/api/pet/act`. `scrap_rule` é a regra do desmanche da conta (`POST /api/pet/gear/regra`), e `items[].marked` diz se ela não guarda a peça. No lendário, a qualidade de cada atributo (`bonus[].quality`), a geral (`quality`) e as assimilações possíveis (`assimilate`). O próximo refino vem em `next`: a chance de agora (`chance`), as falhas do item nesse + (`fails`), a chance se esta falhar (`chance_next`), a falha em que ela começa a subir (`grows_at`) e a tentativa que é certa (`sure_at`); os três últimos valem do +10 em diante. O lendário único diz em `unique` o que faz: o de sempre (`always`, vazio quando ele só age num lugar), o de cada lugar (`contexts`: na defesa, contra os chefões, na Arena) e a ressonância (`res`). Alguns ganham num lugar e pagam em outro: leia os três. Em `unique.key`, `elmo_fortaleza`, `amuleto_retorno` e `lenco_espreita` ganham proteção, devolução e dano crítico, respectivamente, até 3 s sem atacar. A contagem recomeça a cada tentativa de golpe ou poder, mesmo se errar. Arma, cura e devolução de dano mantêm a contagem. `botas_arranque` troca ritmo por movimento. A arma (`kind: arma`) traz em `arm` a habilidade: o que ela rende (`value_text`), a recarga (`cd`), a garra em % do preço de um poder (`garra`, hoje zero), o elemento do dano das que ferem (`element` e `element_label`, o do chefão que a deixa), o tempo bom (`good`) e os ruins (`bad`), o entalhe (`notch`), a qualidade (`quality`) e em quem ela vai em cada campo (`fields`); em `improve`, o que o baú tem para melhorá-la (`limpar_arma` e `polir_arma`). Ela se refina com `forjar`, como todo item. A arma sai assim que a recarga zera, com alguém ao alcance e o portador sem atordoamento. Com `arm.key` = `sinete`, `arm.value` é a fração de dano adicional por marca antes do clima. O portador prioriza marcar e atacar o alvo com mais marcas dele (até 3 por alvo). No empate, prefere o primeiro que marcou. O golpe ou poder gasta as marcas dele nesse alvo mesmo se errar. Só o impacto direto no alvo principal recebe o bônus e o ataque conserva seu elemento.\n\nO baú de equipamentos de quem entrou (vestir, forjar e desmontar vão pelo `/api/pet/act`).",
     "operationId": "pet_gear_api_pet_gear_get",
     "responses": {
      "200": {
@@ -5368,6 +5450,96 @@
      }
     },
     "summary": "O baú de equipamentos",
+    "tags": [
+     "Cuidar"
+    ]
+   }
+  },
+  "/api/pet/gear/regra": {
+   "post": {
+    "description": "O que a conta não quer guardar, a mesma conta para o lote e para o automático. Sem `save`, só a prévia: nada muda. O que você não mandar fica como está. `rarities`: `comum`, `incomum` e `raro`. `level`: `equipado` (até o nível da peça que o ativo veste no lugar; no mesmo nível, só se não for mais rara; com o lugar vazio, nada entra), `rancho` (até o da mais baixa que ele e os outros bichinhos vestem), `qualquer` ou um número (abaixo dele). `keep`: quantas das melhores de cada tipo ficam (0 a 9; o cubo pede três iguais). `by_set`: conta as melhores em cada conjunto. `kinds`: os tipos de peça. `auto`: o desmanche automático, desligado no começo. Ligado, a regra vale sozinha para o que a defesa e o covil trouxerem dali em diante; o que já está no baú fica, e mudar a regra começa a conta de novo. Nunca entram o épico, o lendário, a relíquia, a arma, a peça refinada, em uso ou de um equipamento salvo. Devolve `rule`, `saved`, `marked` (os ids que ela marca no baú de agora), `coins` e `po` (o que eles pagam) e `text`. Para desmontar o que está marcado, mande os ids em `desmontar`. **Mostre a prévia à pessoa e só ligue `auto` com o sim dela.**\n\nA regra do desmanche do baú, a mesma do seletor em massa e do automático: a prévia ou, com `save`, a gravação.",
+    "operationId": "pet_scrap_rule_api_pet_gear_regra_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PetScrapRule"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "falta algo ou a regra não deixa"
+     },
+     "401": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "token inválido, vencido ou revogado"
+     },
+     "403": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "fora do escopo do token"
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "não existe para você"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     },
+     "429": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "o limite do dia acabou"
+     }
+    },
+    "summary": "A regra do desmanche do baú",
     "tags": [
      "Cuidar"
     ]
