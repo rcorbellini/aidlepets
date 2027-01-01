@@ -269,6 +269,7 @@ Num rancho que já existe, confirme antes de chocar um novo ovo e pule o que já
 1. **Leia** `GET {url}/api/pet`. A resposta é grande: separe só `pet.asleep`, `pet.needs`, `pet.place`, `pet.coins`, `pet.goals`, `pet.event`,
    `chests`, `diary` e `token_expiry`. Ler mais vezes não faz o jogo andar mais depressa.
 2. **Dormindo** (`pet.asleep`)? Termine aqui. Só use `acordar` para um chefão ou um evento, ou se ele estiver com fome.
+   Ele dorme sem ninguém mandar só quando a energia zera (o dorminhoco, com {pet.DOZE_LAZY * pet.PIP:g} ou menos), e nunca no meio de um evento.
 3. **Cuide:** `comer` `racao` (nunca acaba) com a comida abaixo de 60, e `carinho` com a alegria abaixo de 70. Troque o tipo de carinho:
    o mesmo enjoa, e o gosto volta em {int(pet.REPEAT // pet.HOUR)} horas. Com as duas acima de {pet.HEAL_FOOD:g}, a saúde sobe sozinha.
 4. **Chefão no mapa** (`pet.event` com `down` falso)? Vá ao lugar dele e fique acordado até ele cair ou ir embora. Um filhote também

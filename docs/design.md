@@ -931,7 +931,7 @@ aqui fica a história de cada tela.
   bronca foi fraca ou forte), para a cena não contradizer a frase.
 - **A vida à toa** (11/11/2026, pedido do dono): sem nada para fazer, cada bichinho escolhe uma atividade com os
   pesos que o servidor manda (`habits`: a personalidade, o elemento, o corpo, a criação e como ele está) e com o que
-  existe no lugar (`PET_ACT_SPOTS`): explorar a estátua, cheirar as flores, cavar a horta, cochilar embaixo da árvore,
+  existe no lugar (`PET_ACT_SPOTS`): explorar a estátua, cheirar as flores, cavar a horta, cochilar embaixo da árvore (só quem está no ponto de dormir, `pet.drowsy`; antes disso, o cansado senta),
   nadar no mar ou no laguinho, se esquentar na lava, subir na pedra, se esconder na moita, correr, treinar socos na pedra,
   sentar no banco; a ave voa, o fantasma flutua, o anfíbio pula. Às vezes chama outro bichinho (`PET_PAIRS`):
   cumprimentar, pega-pega, luta de brincadeira, cochilar junto, dividir um biscoito, dançar, e o sensível foge do

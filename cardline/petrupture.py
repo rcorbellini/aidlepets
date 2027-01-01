@@ -662,7 +662,7 @@ def _lineup_go(con: sqlite3.Connection, event: sqlite3.Row, state: dict, uid: in
         mark["why"] = petnoite.held_text(row["name"], st)
         _lineup_save(con, event["id"], uid, mark)
         return 0
-    if target == was and not st["dead"] and not st.get("trip"):
+    if target == was and not st["dead"] and not st.get("trip") and not pet.asleep(st, now):
         mark.update(placed=mark.get("placed") or now, why=None)
         _lineup_save(con, event["id"], uid, mark)
         return 0
@@ -676,11 +676,14 @@ def _lineup_go(con: sqlite3.Connection, event: sqlite3.Row, state: dict, uid: in
         _lineup_save(con, event["id"], uid, mark)
         return 0
     woke = went["woke"]
-    st["event_return"] = {"from": went["origin"], "end": event["ends_at"], "rupture": event["id"]}
+    if went["origin"] != target:
+        st["event_return"] = {"from": went["origin"], "end": event["ends_at"], "rupture": event["id"]}
     pet._save(con, row, st, now)
     first = mark["order"].index(target) == 0
     why = "o primeiro da sua escalação" if first else "o próximo da sua escalação que ainda não foi purificado"
-    if start:
+    if not went["moved"]:  # ele já estava na frente, dormindo: a Ruptura só o acorda
+        text = f"{row['name']} acordou para a Grande Ruptura {pet._at(target)}: você o escalou."
+    elif start:
         text = f"{row['name']} {'acordou e ' if woke else ''}foi sozinho para {pet._to(target)} na {LABEL}: é {why}."
     else:
         text = (f"{pet._to(was).capitalize()} foi purificad{'a' if pet._to(was).startswith('a ') else 'o'}, e {row['name']} "

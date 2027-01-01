@@ -311,20 +311,25 @@ def guide(con: sqlite3.Connection, row: sqlite3.Row, st: dict, now: float) -> bo
 
 
 def drive(con: sqlite3.Connection, now: float) -> None:
-    """Na agenda do servidor, só disputa a escrita para quem tem uma ida ou volta na hora."""
+    """Na agenda do servidor, só disputa a escrita para quem tem uma ida ou volta na hora, ou cochilou sozinho num lugar onde um
+    evento começou (`pet.rouse`)."""
     from . import petrupture
 
     rows = con.execute(f"SELECT id, state FROM pets WHERE {pet.LIVE} AND (json_type(state, '$.event_lineup') IS NOT NULL"
-                       " OR json_type(state, '$.event_return') IS NOT NULL)").fetchall()
+                       " OR json_type(state, '$.event_return') IS NOT NULL OR json_type(state, '$.doze') IS NOT NULL)").fetchall()
     for saved in rows:
         st = json.loads(saved["state"])
         if not ((st.get("event_return") and not st.get("called") and _ended(con, st["event_return"], now)) or any(
-                now >= (m["end"] if m.get("placed") else m["start"]) for m in st.get("event_lineup", {}).values())):
+                now >= (m["end"] if m.get("placed") else m["start"]) for m in st.get("event_lineup", {}).values())
+                or st.get("doze") is not None and pet.asleep(st, now) and pet.fighting(con, st, now)):
             continue
         with petrupture._write(con):
             row = con.execute(f"SELECT * FROM pets WHERE id = ? AND {pet.LIVE}", (saved["id"],)).fetchone()
-            if row and guide(con, row, st := pet._open(row, now), now):
-                pet._save(con, row, st, now)
+            if row:
+                st = pet._open(row, now)
+                moved = guide(con, row, st, now)
+                if pet.rouse(con, row, st, now) or moved:
+                    pet._save(con, row, st, now)
 
 
 def view(con: sqlite3.Connection, now: float, viewer: auth.User | None = None) -> dict:

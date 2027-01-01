@@ -646,7 +646,7 @@ ACTIONS: dict[str, tuple[str, str, str]] = {
     "carinho": ("cuidar", "`cafune`, `elogio`, `cocegas` ou `abraco`", "Alegria e vínculo. O elogio logo depois de um treino bom ensina."),
     "bronca": ("cuidar", "`olhar`, `voz` ou `castigo`", "Respeito; a bronca logo depois de uma teima ensina. Forte demais machuca."),
     "brincar": ("cuidar", "a brincadeira (`pet.cares`)", "Alegria e prática."),
-    "descansar": ("cuidar", "—", "Dorme e recupera a energia; acorda sozinho quando ela enche."),
+    "descansar": ("cuidar", "—", "Dorme e recupera a energia; acorda sozinho quando ela enche. Sem ninguém mandar, ele só dorme com a energia zerada (o dorminhoco, com 10 ou menos), e nunca num evento."),
     "acordar": ("cuidar", "—", "Acorda antes da hora."),
     "treinar": ("cuidar", "a força (`pet.stats`)", "O treino sem o mini jogo (igual a `/api/pet/train` com `solo`)."),
     "ir": ("lugares", "o lugar (`pet.places[].key`): `rancho`, `praca`, `campo`, `feira`, `arena`, os de defesa e os da fronteira",
@@ -917,7 +917,7 @@ def spec(app) -> dict:
                                "`name`, `role` ativo ou morador, `status` escalado, a_caminho, lutando, voltou ou nao_foi, `why` quando não "
                                "pôde ir, `from`, `back_to` e os rótulos, `at`, `went_at`, `back_at`) e `candidates` (o ativo e os moradores, "
                                "com `can`, `why_not` e `picked`); `watch`, o ciclo que está na areia entre contas que a sua vê (`battle`, `at`, `next`), ou null; "
-                               "`trios`, o resumo do Torneio dos Trios, com a luta da hora em `live`", "event": "o chefão de evento de agora", "asleep": "se está dormindo",
+                               "`trios`, o resumo do Torneio dos Trios, com a luta da hora em `live`", "event": "o chefão de evento de agora", "asleep": "se está dormindo de verdade (o cansado acordado vem `false`, e `mood` diz que ele está cansado)",
                 "raising": "a criação (só para o dono): o mimo (`spoil`) e o respeito (`respect`), de 0 a 100; o jeito que saiu ou, "
                            "até o nível `at`, o que sairia hoje (`style`, `label`, `locked`) e o vizinho quando faltam poucos "
                            "pontos (`near`); os cortes (`wild`: o vínculo abaixo do qual sai Arisco; `gap`: a diferença que dá "

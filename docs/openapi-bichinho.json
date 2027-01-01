@@ -260,7 +260,7 @@
      },
      "descansar": {
       "arg": "—",
-      "faz": "Dorme e recupera a energia; acorda sozinho quando ela enche.",
+      "faz": "Dorme e recupera a energia; acorda sozinho quando ela enche. Sem ninguém mandar, ele só dorme com a energia zerada (o dorminhoco, com 10 ou menos), e nunca num evento.",
       "grupo": "cuidar"
      },
      "desescalar": {
@@ -1350,7 +1350,7 @@
         "description": "de cada habilidade de arma que a conta tem, a arma mais melhorada (refino e qualidade) para `vestir`, sem as que os moradores usam"
        },
        "asleep": {
-        "description": "se está dormindo"
+        "description": "se está dormindo de verdade (o cansado acordado vem `false`, e `mood` diz que ele está cansado)"
        },
        "avesso": {
         "description": "o par de elementos (null sem o segundo): quem lidera, quantos elixires a conta tem (`have`) e, em `next`, o elemento e o poder que passam a valer com um gole"

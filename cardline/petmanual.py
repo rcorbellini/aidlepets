@@ -133,6 +133,10 @@ cuidado mexe nelas.
 - **Brincar:** alegria e prática na força da brincadeira (o mini jogo dela fica mais fácil): {plays}. Gasta energia.
 - **Bronca:** respeito. A força certa depende de quão sensível ele é; forte demais machuca. {scolds}
 - **Dormir:** recupera a energia. Dormindo, ele não treina nem é cuidado; acorde-o se precisar. Ele acorda sozinho quando a energia enche ou para de subir, sem esperar o fim do descanso.
+- **Dormir sozinho:** do jovem em diante, ele dorme sem você mandar, por até {_h(pet.DOZE)}, quando a barra de energia zera. O
+  **Dorminhoco** (quando o traço aparece na Ficha) cochila antes, com um quadradinho aceso ({_n(pet.DOZE_LAZY * pet.PIP)} de energia ou menos). Com mais que
+  isso, cansado, ele senta e boceja, mas segue acordado e defendendo. **Num evento ele nunca dorme por conta própria**, e a
+  soneca acaba quando um evento começa onde ele está. Se você o acorda, ele fica acordado.
 
 O carinho e a brincadeira do mesmo tipo enjoam: o gosto volta em {_h(pet.REPEAT)}. O elogio logo depois de um treino
 bom e a bronca logo depois de uma teima (até {_h(pet.JUDGE)} depois) são o que mais ensina.
@@ -156,7 +160,7 @@ por dia, cada um pelo dobro do anterior ({_n(pet.ITEMS['guarana']['price'])}, {_
 
 ### A personalidade
 Quem decide o que ele faz é uma rede de neurônios que aprende com cada cuidado. Ela fica mais forte no jovem e no
-adulto: ele passa a agir sozinho (comer, cochilar, passear, fazer carinho num amigo) e pode **teimar** no treino. O
+adulto: ele passa a agir sozinho (comer, dormir sem energia, passear, fazer carinho num amigo) e pode **teimar** no treino. O
 humor do momento (a mente) muda o ritmo na luta: com a energia baixa, ele fica cansado e rende menos.
 
 **Quem ele é** (Ficha → Quem ele é): seis eixos, cada um com dois lados, que nascem com ele. A **Coragem** (cauteloso ou

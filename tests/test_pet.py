@@ -1992,11 +1992,12 @@ def test_the_personality_shows_with_age_and_shapes_what_the_pet_does_when_idle(s
     assert pet.stubborn(young | {"learned": {"foco>teima": 1.0}}) > pet.stubborn(young)
     # a personalidade age sozinha conforme ele cresce: nada no filhote, toda no adulto
     assert [pet.will(young | {"xp": stage[2]}) for stage in pet.STAGES[:3]] == [0.0, .5, 1.0]
-    # à toa, o que ele faz vem do jeito dele: o de Maré vai para a água, o cansado cochila, o curioso explora
+    # à toa, o que ele faz vem do jeito dele: o de Maré vai para a água, o cansado senta (e só cochila zerado), o curioso explora
     row = {"seed": seed, "element": "mare", "user_id": 1, "id": 1, "name": "X"}
     sea, fire = pet.habits(row, young, T0)["acts"], pet.habits(row | {"element": "brasa"}, young, T0)["acts"]
     assert sea["agua"] > fire["agua"] and fire["aquecer"] > sea["aquecer"]
-    assert pet.habits(row, young | {"energy": 5.0}, T0)["acts"]["cochilar"] > sea["cochilar"]
+    assert pet.habits(row, young | {"energy": 5.0}, T0)["acts"]["sentar"] > sea["sentar"] and "cochilar" not in sea
+    assert pet.habits(row, young | {"energy": 0.0}, T0)["acts"]["cochilar"] > 1
     assert sea["explorar"] > pet.habits(row | {"seed": 1}, young, T0)["acts"]["explorar"] or petbrain.temperament(1)["curioso"] > 1.35
     # a tela leva os hábitos de cada bichinho da cena e a personalidade na ficha
     con, boss, _, third = people

@@ -148,6 +148,11 @@
  "pet.DAY": 86400.0,
  "pet.DIARY": 30,
  "pet.DISCOVER_XP": 10,
+ "pet.DOZE": 7200.0,
+ "pet.DOZE_LATE": 900.0,
+ "pet.DOZE_LAZY": 1,
+ "pet.DOZE_PIPS": 0,
+ "pet.DOZE_WAIT": 60.0,
  "pet.DRILLS": 4,
  "pet.DRILL_EVERY": 10800.0,
  "pet.DUEL_AT": 8.0,
@@ -720,6 +725,7 @@
    "trait": "valente"
   }
  },
+ "pet.PIP": 10.0,
  "pet.PLACES": {
   "abismo": {
    "element": "sombra",

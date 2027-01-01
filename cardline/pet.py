@@ -270,7 +270,16 @@ STIM_TAU = {"novidade": 1800.0, "raridade": 1800.0, "falha": 1800.0}  # quanto d
 CARE_TAU = 600.0
 # a luta da arena não gasta energia (18/11/2026, o dono: "tá chatão"): o limite dela são as `BATTLES_DAY` do dia
 TRAIN_ENERGY, PLAY_ENERGY = 15, 10
-WANDER_ENERGY = 20  # cansado, ele não sai passeando por conta própria (prefere cochilar); ir de um lugar a outro não gasta energia
+WANDER_ENERGY = 20  # cansado, ele não sai passeando por conta própria (prefere ficar sentado); ir de um lugar a outro não gasta energia
+# quando ele dorme sem ninguém mandar (01/01/2027, o dono: "eles deveriam dormir sozinho só quando tá zerado a energia e o
+# dorminhoco quando tivesse com uma ou menos. E em eventos eles nunca deveriam dormir"). O "uma" é o gomo da barra que a página
+# mostra (`petMeter`: dez gomos, cada um de `PIP` de energia). Vale para o sono de verdade (`_doze` e `autonomy`) e para o que a
+# tela desenha (`mood` e `habits`): com mais que isso, o cansado senta, e ninguém o vê dormindo acordado
+PIP = 10.0
+DOZE_PIPS, DOZE_LAZY = 0, 1  # com quantos gomos acesos ele dorme sozinho: nenhum; o dorminhoco, um ou nenhum
+DOZE = NAP / 2  # quanto dura a soneca por conta própria (ou até a energia encher)
+DOZE_WAIT = 60.0  # zerou num treino: o tempo do elogio, antes de ele dormir
+DOZE_LATE = 900.0  # a varredura passa a cada 10 min: depois disto sem dormir (um evento no meio), ele já se refez um pouco e segue acordado
 STAY_FIND, STAY_FINDS = 6 * HOUR, 3  # no lugar de um elemento: 1 achado a cada, até
 BATTLES_DAY = 5
 RIVAL_DAY = 3  # desafios por dia contra o mesmo bichinho (dentro dos `BATTLES_DAY`)
@@ -682,7 +691,7 @@ PERSONAS = {
     "guloso": {"label": "Guloso", "text": "Com fome, come sozinho o que tem na sacola, às vezes a comida rara."},
     "carinhoso": {"label": "Carinhoso", "text": "Faz carinho sozinho nos bichinhos que encontra."},
     "valente": {"label": "Valente", "text": "Bate mais forte na defesa e, à toa, chama os outros para lutar de brincadeira."},
-    "dorminhoco": {"label": "Dorminhoco", "text": "Cochila sozinho quando cansa, até no meio da defesa."},
+    "dorminhoco": {"label": "Dorminhoco", "text": "Cochila sozinho com um quadradinho de energia ou menos, até no meio da defesa. Num evento, não."},
     "sensivel": {"label": "Sensível", "text": "Volta para casa quando a defesa vai mal ou quando está triste."},
     "disciplinado": {"label": "Disciplinado", "text": "À toa, treina sozinho a força em que tem mais talento."},
     "mimado": {"label": "Mimado", "text": "Pede atenção: sem carinho, a alegria cai mais depressa."},
@@ -744,12 +753,13 @@ def habits(row: sqlite3.Row, state: dict, now: float) -> dict:
     tired = _clamp(1 - state["energy"] / 70, 0, 1)
     hungry = _clamp(1 - state["food"] / 80, 0, 1)
     sad = _clamp(1 - state["joy"] / 75, 0, 1)
+    doze = drowsy(row["seed"], state)  # só cochila na cena quem está no ponto de dormir de verdade; antes disso, o cansado senta
     acts = {
         "passear": 1.0,
         "explorar": .3 + .9 * p["curioso"],
         "cheirar": .2 + .6 * p["guloso"] + (.6 if el == "folha" else 0),
         "forragear": .1 + .5 * p["guloso"] + 1.2 * hungry,
-        "cochilar": .1 + .8 * p["dorminhoco"] + 1.6 * tired,
+        "cochilar": .1 + .8 * p["dorminhoco"] + 1.6 * tired if doze else 0.0,
         "brincar": (.4 + .6 * p["curioso"] + (.5 if el == "raio" else 0)) * (1 - .7 * sad),
         "agua": .1 + (1.2 if el == "mare" else 0) + (.8 if body == "anfibio" else 0),
         "aquecer": .05 + (1.2 if el == "brasa" else 0),
@@ -757,7 +767,7 @@ def habits(row: sqlite3.Row, state: dict, now: float) -> dict:
         "esconder": .1 + .8 * p["sensivel"] + (.8 if el == "sombra" else 0) + .6 * sad,
         "correr": .1 + (.9 if el == "raio" else 0) + min(.6, state["stats"]["velocidade"] / 400),
         "treinar": .1 + .6 * p["valente"] + (.7 if style == "disciplinado" else 0) + .3 * p["teimoso"],
-        "sentar": .2 + .5 * p["dorminhoco"] + (.6 if style == "equilibrado" else 0) + .6 * sad,
+        "sentar": .2 + .9 * p["dorminhoco"] + .8 * tired + (.6 if style == "equilibrado" else 0) + .6 * sad,
         "voar": .9 if body == "ave" else 0.0,
         "flutuar": .9 if body == "fantasma" else 0.0,
         "pular": .8 if body == "anfibio" else 0.0,
@@ -766,17 +776,19 @@ def habits(row: sqlite3.Row, state: dict, now: float) -> dict:
     }
     w = weather(state["place"], now) if now else "sol"
     like = weather_like(el, w)
-    if like < 0:  # o tempo de que ele não gosta: se esconde e cochila mais
+    if like < 0:  # o tempo de que ele não gosta: se esconde e fica sentado
         acts["esconder"] += 1.0 + (.8 if w == "tempestade" else 0) * (1 + p["sensivel"])
-        acts["cochilar"] += .6 + (.8 * p["dorminhoco"] if w in ("chuva", "neve") else 0)
+        acts["sentar"] += .6 + (.8 * p["dorminhoco"] if w in ("chuva", "neve") else 0)
     elif like > 0:  # o de que gosta: brinca e corre mais
         acts["brincar"] += .8
         acts["correr"] += .5 + (.6 if w == "tempestade" else 0) * p["valente"]
     if w == "nevoa":
         acts["explorar"] += 1.0 * p["curioso"]
-    if state["place"] == "rancho":  # em casa, ele usa os itens postos (dorme na cama, brinca com a bola, come no comedouro)
+    if state["place"] == "rancho":  # em casa, ele usa os itens postos (senta ou dorme na cama, brinca com a bola, come no comedouro)
         for key, _ in state.get("home") or []:
             use = petranch.ITEMS.get(key, {}).get("use")
+            if use == "cochilar" and not doze:  # sem sono, a cama é lugar de sentar (`petPlan`, na página)
+                use = "sentar"
             if use in acts:
                 acts[use] += .5
     if state["place"] == TRAIN_PLACE:  # no campo, ele treina à toa nos cantos de cada força
@@ -1148,6 +1160,24 @@ def drill_stat(state: dict) -> str:
 
 def asleep(state: dict, now: float) -> bool:
     return state["sleep_until"] > now
+
+
+def energy_pips(state: dict) -> int:
+    """Quantos gomos da barra de energia estão acesos, de 0 a 10: a mesma conta da página (`petMeter`)."""
+    return math.ceil(round(state["energy"]) / PIP)
+
+
+def drowsy(seed: int, state: dict) -> bool:
+    """Se ele está no ponto de dormir sozinho: a barra zerada ou, no dorminhoco (o traço que aparece na ficha), com um gomo."""
+    lazy = personality(seed, state)["dorminhoco"] >= PERSONA_MIN
+    return energy_pips(state) <= (DOZE_LAZY if lazy else DOZE_PIPS)
+
+
+def _tire(state: dict, amount: float, now: float) -> None:
+    """Gasta a energia. Se a barra zerou, guarda a hora: é dela que sai o sono de quem se esgotou (`_doze`)."""
+    state["energy"] = _clamp(state["energy"] - amount)
+    if energy_pips(state) <= DOZE_PIPS:
+        state["spent"] = now
 
 
 def bond(state: dict) -> float:
@@ -3328,6 +3358,7 @@ SAY = {  # o que a linha de baixo da tela diz: por expressão e pelo sentido mai
     ("murcha", "bronca"): "{n} murchou com a bronca.", ("murcha", "dor"): "{n} está doente.", ("murcha", None): "{n} está tristinho.",
     (None, None): "{n} está tranquilo.",
 }
+TIRED = "{n} está cansado, mas acordado."  # o sono venceu na rede, e ele ainda não está no ponto de dormir (`drowsy`)
 
 
 def _brain(row: sqlite3.Row, state: dict, felt: dict[str, float], salt: int, ms: int = 260, where: str = "humor",
@@ -3432,14 +3463,16 @@ def mood(con: sqlite3.Connection, row: sqlite3.Row, state: dict, now: float) -> 
         back = datetime.fromtimestamp(state["trip"]["end"]).strftime("%H:%M")
         return {"express": "passeia", "pose": "walk", "text": f"{row['name']} está na expedição ({TRIPS[state['trip']['to']]['label']}) e volta às {back}.",
                 "activity": activity, "watching": None}
-    express = activity.winner(petbrain.EXPRESS)
+    express, tired = activity.winner(petbrain.EXPRESS), False
+    if express == "cochila" and (not drowsy(row["seed"], state) or fighting(con, state, now)):  # cansado, mas acordado: a pose não mente
+        express, tired = activity.winner(tuple(x for x in petbrain.EXPRESS if x != "cochila")), True
     cause = max((s for s in felt if s not in ("vinculo", "fome", "sono", "tedio")), key=lambda s: felt[s], default=None)
     if cause is not None and felt[cause] < .15:
         cause = None
-    text = SAY.get((express, cause)) or SAY[(express, None)]
+    text = TIRED if tired and express is None else SAY.get((express, cause)) or SAY[(express, None)]
     w = weather(state["place"], now)
     like = weather_like(lead(row, state)[0], w)
-    if cause is None and like and express in ("passeia", "festeja", "murcha", None):  # nada mais forte: o que ele acha do tempo
+    if cause is None and like and not tired and express in ("passeia", "festeja", "murcha", None):  # nada mais forte: o que ele acha do tempo
         art = "a" if w in ("chuva", "tempestade", "neve", "nevoa") else "o"
         text = f"{{n}} adora {art} {WEATHERS[w].lower()}." if like > 0 else f"{{n}} não gosta d{art} {WEATHERS[w].lower()}."
     if state["health"] < WARN_HEALTH and express not in ("murcha",):
@@ -3926,7 +3959,7 @@ def _scene_effects(state: dict, element: str, items, place: str, now: float) -> 
     if like:
         if place in petdefense.SURVIVAL or place == "forte":
             add(climate, like, "+15% de dano na defesa." if like > 0 else "−10% de dano na defesa.")
-        add(climate, 0, "Brinca e corre mais." if like > 0 else "Tende a se esconder e cochilar.")
+        add(climate, 0, "Brinca e corre mais." if like > 0 else "Tende a se esconder e ficar sentado.")
     if sky == "nevoa":
         add(climate, 0, "A névoa estimula a exploração.")
     if birth.get("likes") == sky:
@@ -4451,7 +4484,8 @@ def _pet(row: sqlite3.Row, state: dict, kind: str, now: float, out: dict) -> Non
     state["joy"] = _clamp(state["joy"] + spec["joy"] * liked)
     state["spoil"] = _clamp(state["spoil"] + spec["spoil"] * liked)
     state["respect"] = _clamp(state["respect"] + spec.get("respect", 0))
-    state["energy"] = _clamp(state["energy"] + spec.get("energy", 0))
+    if spec.get("energy"):  # só as cócegas cansam
+        _tire(state, -spec["energy"], now)
     state["health"] = _clamp(state["health"] + spec.get("health", 0))
     _stim(state, "carinho", min(1.0, liked), now)
     _mold(state, spec["mold"], liked)
@@ -4515,7 +4549,7 @@ def _play(row: sqlite3.Row, state: dict, kind: str, now: float, out: dict) -> No
     liked = fondness(row["seed"], row["element"], kind) * fresh
     out["fx"] = {"kind": "brincar", "arg": kind, "liked": round(liked, 2)}
     state["joy"] = _clamp(state["joy"] + 18 * min(1.4, liked))
-    state["energy"] = _clamp(state["energy"] - 10)
+    _tire(state, 10, now)
     petmetrics.energy(row["user_id"], "brincar", 10)
     state["food"] = _clamp(state["food"] - 4)
     state["xp"] += XP["brincar"]
@@ -5616,6 +5650,8 @@ def act(con: sqlite3.Connection, user_id: int, action: str, arg: str | None = No
         from . import petlive
         petlive.leave(con, row, state["place"], now)
         state["sleep_until"] = now + NAP
+        state.pop("doze", None)  # mandado pelo dono: um evento que começa não o acorda (`rouse`)
+        state.pop("spent", None)
         out.update(pose="sleep", text=f"{name} foi dormir.", fx={"kind": "dormir"})
     elif action == "ir":
         place = PLACES.get(arg or "")
@@ -5683,9 +5719,71 @@ def _changed(before: dict[str, float], after: dict[str, float], top: int = 2) ->
 
 # --- a personalidade agindo sozinha -----------------------------------------------------------------
 
+def fighting(con: sqlite3.Connection, state: dict, now: float) -> bool:
+    """Se ele está num evento ou chamado para uma luta agora: o escalado da Noite da Arena, o chamado de um amigo, ou qualquer
+    lugar com chefão (o de evento, a Hora dos Chefes, a Reunião, a Rainha, o covil) ou com a Grande Ruptura. Aí ele não dorme
+    por conta própria."""
+    from . import petlive
+    if petnoite.holding(state, now) or ((state.get("called") or {}).get("until") or 0) > now:
+        return True
+    if state.get("trip"):
+        return False
+    fight = petlive.fight_at(con, state["place"], now)
+    return fight is not None and fight["kind"] != "levas"
+
+
+def _playing(state: dict, now: float) -> bool:
+    """Se um mini jogo de treino está aberto: ninguém dorme no meio dele."""
+    game = state.get("game")
+    return bool(game) and now - game["at"] <= GAME_TIME
+
+
+def _nap(con: sqlite3.Connection, row: sqlite3.Row, state: dict, at: float) -> None:
+    """A soneca por conta própria (`DOZE`), onde ele estiver. `doze` diz que ninguém mandou: um evento que começa ali o acorda."""
+    state["sleep_until"], state["doze"] = at + DOZE, at
+    state.pop("spent", None)
+    empty = energy_pips(state) <= DOZE_PIPS or personality(row["seed"], state)["dorminhoco"] < PERSONA_MIN
+    _event(con, row, "will", f"{row['name']} zerou a energia e dormiu sozinho." if empty else
+           f"{row['name']} cochilou sozinho: ele é dorminhoco.", at)
+    petbond.note_alone(state, at)  # o Vínculo: a Autonomia conta o que ele fez sozinho
+
+
+def _doze(con: sqlite3.Connection, row: sqlite3.Row, state: dict, now: float) -> bool:
+    """Quem zerou a energia (`spent`, em `_tire`) dorme sozinho, seja qual for o jeito dele. Espera o mini jogo e o elogio do
+    último treino (`DOZE_WAIT`), e num evento não dorme. O dorminhoco com um gomo cochila na hora cheia (`autonomy`): dormir na
+    mesma hora em que cansa o deixava dormindo mais que antes (5 a 7 h por dia, e não 2 a 3, com quem treina quatro vezes ao
+    dia). Devolve se o estado mudou."""
+    spent = state.get("spent")
+    if spent is None:
+        return False
+    since = max(spent, (state.get("last") or {}).get("at") or 0.0)  # o fim do treino que zerou, e não o começo dele
+    if asleep(state, now) or energy_pips(state) > DOZE_LAZY or now - since > DOZE_LATE:  # dormiu, comeu um energético ou já se refez
+        state.pop("spent")
+        return True
+    if _playing(state, now) or now - since < DOZE_WAIT or fighting(con, state, now):
+        return False
+    _nap(con, row, state, now)
+    return True
+
+
+def rouse(con: sqlite3.Connection, row: sqlite3.Row, state: dict, now: float) -> bool:
+    """Acorda da soneca por conta própria quem está num evento que começou (o dono: "em eventos eles nunca deveriam dormir"). O
+    descanso que o dono mandou continua: a escalação é que o acorda (`go_alone`). Devolve se o estado mudou."""
+    if state.get("doze") is None:
+        return False
+    if asleep(state, now):
+        if not fighting(con, state, now):
+            return False
+        from . import petlive
+        state["sleep_until"] = 0.0
+        petlive.join(con, row, state, state["place"], now)
+        _event(con, row, "will", f"{row['name']} acordou sozinho para o evento {_at(state['place'])}.", now)
+    state.pop("doze")
+    return True
+
 def autonomy(con: sqlite3.Connection, row: sqlite3.Row, state: dict, now: float) -> bool:
     """O que a personalidade faz por conta própria desde a última conta, hora a hora (até `WILL_SLOTS` horas): o guloso
-    come da sacola, o dorminhoco cochila, o curioso e o arisco saem do lugar, o sensível volta para casa, o carinhoso faz
+    come da sacola, quem zerou a energia dorme (o dorminhoco, com um gomo), o curioso e o arisco saem do lugar, o sensível volta para casa, o carinhoso faz
     carinho em quem encontra, o disciplinado treina sozinho. Nada no filhote; do jovem em diante, mais forte no adulto
     (`will`). Cada hora tem a sua sorte (a semente e a hora), então a conta não muda se for refeita. Grava no diário (e
     avisa o dono quando ele sai do lugar); o estado, quem chama grava. Devolve se algo aconteceu."""
@@ -5702,9 +5800,12 @@ def autonomy(con: sqlite3.Connection, row: sqlite3.Row, state: dict, now: float)
     first, last = int(start // WILL_STEP) + 1, int(now // WILL_STEP)
     first = max(first, last - WILL_SLOTS + 1)
     w = will(state)
-    if w <= 0 or first > last:
+    if w <= 0:
         return False
-    name, changed = row["name"], False
+    changed = rouse(con, row, state, now) or _doze(con, row, state, now)
+    if first > last:
+        return changed
+    name = row["name"]
     roam = petlean.defense(state)["roam"]  # o jeito (`petlean.DEFENSE`): o Inquieto larga o lugar à toa, o Leal fica
     for slot in range(first, last + 1):
         t = slot * WILL_STEP
@@ -5727,11 +5828,9 @@ def autonomy(con: sqlite3.Connection, row: sqlite3.Row, state: dict, now: float)
                 petbond.note_alone(state, t)  # o Vínculo: a Autonomia conta o que ele fez sozinho
                 changed = True
                 continue
-        roll = rng.random()
-        if state["energy"] < 30 and roll < .6 * p["dorminhoco"] * w:  # o dorminhoco cansado cochila onde estiver
-            state["sleep_until"] = t + NAP / 2
-            _event(con, row, "will", f"{name} cochilou sozinho: ele é dorminhoco.", t)
-            petbond.note_alone(state, t)  # o Vínculo: a Autonomia conta o que ele fez sozinho
+        rng.random()  # o sorteio do cochilo de antes: fica, para a sorte das outras decisões da hora não mudar
+        if p["dorminhoco"] >= PERSONA_MIN and drowsy(row["seed"], state) and not _playing(state, now) and not fighting(con, state, now):
+            _nap(con, row, state, t)  # com um gomo ou menos, onde estiver (quem o dono acordou cansado volta a cochilar na hora seguinte)
             changed = True
             continue
         roll = rng.random()
@@ -5987,7 +6086,7 @@ def train(con: sqlite3.Connection, user_id: int, stat: str | None, solo: bool = 
     if did == "teima":
         state["last"] = {"at": now, "stat": stat, "did": did, "trace": trace, "judged": False}
         state["game"] = None
-        state["energy"] = _clamp(state["energy"] - 6)
+        _tire(state, 6, now)
         petmetrics.energy(row["user_id"], "treino_curto", 6)
         state["joy"] = _clamp(state["joy"] + 2)
         out.update(pose="angry", text=f"{name} teimou e não treinou. Uma bronca agora ensina.", fx={"kind": "teima"})
@@ -6000,7 +6099,7 @@ def train(con: sqlite3.Connection, user_id: int, stat: str | None, solo: bool = 
             out["swap"] = {"asked": stat, "asked_label": STAT_LABELS[stat], "stat": swap, "label": STAT_LABELS[swap]}
             stat = swap
         focus = activity.level("foco")
-        state["energy"] = _clamp(state["energy"] - 18)
+        _tire(state, 18, now)
         petmetrics.energy(row["user_id"], "treino", 18)
         state["food"] = _clamp(state["food"] - 8)
         state["game"] = {"token": secrets.token_hex(8), "stat": stat, "at": now, "trace": trace, "focus": round(focus, 3),
@@ -6345,7 +6444,8 @@ def play_with(con: sqlite3.Connection, user: auth.User, pet_id: int, now: float 
         _stim(state, "visita", .8, now)
         _save(con, row, state, now)
         before = stage_of(mine["xp"])[0]
-        mine["joy"], mine["energy"] = _clamp(mine["joy"] + PLAY_JOY), _clamp(mine["energy"] - PLAY_ENERGY)
+        mine["joy"] = _clamp(mine["joy"] + PLAY_JOY)
+        _tire(mine, PLAY_ENERGY, now)
         mine["xp"] += XP["brincar"]
         _stim(mine, "visita", .8, now)
         _event(con, me, "playdate", f"{me['name']} brincou com {row['name']}.", now)

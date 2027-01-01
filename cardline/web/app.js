@@ -1603,10 +1603,10 @@ function petPlan(a, W) {  // escolhe o que fazer agora
   const act = petPickW(options) || 'passear';
   if (act === 'social') { petPair(a, petPickW(mates.map(o => [o, 1 / (1 + Math.hypot(o.x - a.x, o.y - a.y) / 40)])), W); return; }
   let x = 8 + Math.random() * (W - PET_S - 16), y = PET_FLOOR.top + Math.random() * (PET_FLOOR.bottom - PET_FLOOR.top), plan = { act, dur: PET_ACT_LEN[act] ?? 30 };
-  const spots = PET_ACT_SPOTS[act], items = props.filter(o => o.decor && o.use === act);
+  const spots = PET_ACT_SPOTS[act], items = props.filter(o => o.decor && (o.use === act || (act === 'sentar' && o.use === 'cochilar')));  // sem sono, ele senta na cama
   if (items.length && Math.random() < .75) {  // o item do rancho que serve para isso: ele vai até ele
     const o = items[Math.floor(Math.random() * items.length)];
-    [x, y] = act === 'cochilar' ? [o.x - 12, o.y - 26] : act === 'brincar' ? [o.x - 20, o.y - 22] : [o.x - 24, o.y - 23];
+    [x, y] = o.use === 'cochilar' ? [o.x - 12, o.y - 26] : act === 'brincar' ? [o.x - 20, o.y - 22] : [o.x - 24, o.y - 23];
     Object.assign(plan, { prop: o, height: 0, face: o.x < x + 12 });
     a.plan = Object.assign(plan, { x: petClampX(x, W), y: Math.max(4, Math.min(y, PET_FLOOR.bottom)), phase: 'go' });
     return;
@@ -1652,7 +1652,7 @@ function petPair(a, b, W) {  // um encontro: o tipo sai do jeito dos dois (a per
     ['provocar', rival ? 2.5 : 0],
     ['pegapega', .3 + .7 * (n('curioso') + m('curioso'))],
     ['luta', 2 * n('valente') * m('valente') + (rivals ? .4 : 0) + .2 * n('teimoso')],
-    ['cochilo', .6 * (n('dorminhoco') + m('dorminhoco'))],
+    ['cochilo', a.habits?.acts?.cochilar && b.habits?.acts?.cochilar ? .6 * (n('dorminhoco') + m('dorminhoco')) : 0],  // só quando os dois estão no ponto de dormir (`pet.drowsy`)
     ['dividir', .6 * n('carinhoso') + .6 * m('guloso')],
     ['danca', .2 + .4 * (n('curioso') + m('carinhoso'))],
     ['fugir', 1.5 * m('sensivel') * (n('valente') + n('teimoso'))],
