@@ -1441,7 +1441,10 @@ aqui fica a história de cada tela.
   três do outro time e os seus, com o ponto de partida de cada um (escolher um ponto ocupado troca os dois); depois, os confrontos (o
   placar, o que cada um dos seus fez e a reprise, `.pettriosfoot`) e a tabela. Tocar põe ou tira, e uma frase curta diz o que falta. A reprise abre no mesmo diálogo, com **Voltar**, que devolve o rascunho e a rolagem (quem rola é o `#dlgbody`, não o `#dlg`).
   O resultado segue o da Noite: o pódio (`.petnightpodium`, com os três desenhos de cada time em `.pettriosmini`; tocar num degrau mostra o
-  time), **Seu prêmio**, a final, os destaques, os confrontos, a tabela com o prêmio de cada conta e, recolhidos, todos os confrontos.
+  time), **Seu prêmio**, o sorteio, a final, os destaques, os confrontos, a tabela com o prêmio de cada conta e, recolhidos, todos os confrontos.
+  No fim, a tabela vem na ordem do prêmio: o campeão, o vice da final e os outros pelos pontos. **O sorteio entre todos** (01/01/2027) é uma
+  barra (`.petstatbar`, `role=meter`) dos pontos somados contra a meta; no fim, a frase diz quem levou o quê. **O que o pódio leva** fica
+  recolhido (`.pettriosgains`) na inscrição e embaixo da tabela, nas rodadas.
   Abre sozinho uma vez, com o baú esperando (`pettriosseen`).
   Ao vivo (01/01/2027, o dono: "ao selecionar a arena nem mostrava a luta ao vivo"): a luta da hora toca na Arena à vista (`petArenaNow`), que abre
   sozinha com a Arena escolhida no mapa. Antes dela, os times aparecem nos pontos com a contagem. As barras de vida vêm embaixo da luta, um

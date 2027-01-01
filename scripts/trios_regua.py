@@ -5,6 +5,7 @@ contra todas, e o ponto de partida. Não toca no banco.
     uv run python scripts/trios_regua.py composicoes --duelos     # os mesmos times na regra da estreia (três duelos), para comparar
     uv run python scripts/trios_regua.py pontos                   # cada formação contra a do padrão, com times gêmeos
     uv run python scripts/trios_regua.py lados                    # times iguais: o lado da areia não pode valer nada
+    uv run python scripts/trios_regua.py meta                     # quantos pontos um torneio inteiro soma, pelo número de times (`pettrios.GOAL`)
     uv run python scripts/trios_regua.py composicoes --faixas 100 --lutas 4 --procs 4
 
 Os bichinhos são os da régua da Arena (`arena_balance.live_kit`): a árvore do nível, o treino da build, os elementos sorteados sem repetir
@@ -111,15 +112,58 @@ def sides(pool, level: int, n: int) -> None:
     print(f"nível {level}, times iguais: o lado esquerdo vence {statistics.mean(x[0] for x in out):.0%} de {n}", flush=True)
 
 
+def tournament(job: tuple) -> int:
+    """Um torneio inteiro com `n` times: cada um com um a três bichinhos de uma faixa sorteada, e o resto de robôs. Devolve a soma dos pontos."""
+    n, k = job
+    rng = random.Random(f"meta:{n}:{k}")
+    default, robots = PLANS["todos no fundo (o padrão)"], pettrios._fit(pettrios.BOT_FLOOR["level"], pettrios.BOT_FLOOR["power"], AB.NOW)
+    teams = {}
+    for u in range(1, n + 1):
+        own = squad(tuple(rng.choices(BUILDS, k=pettrios.SLOTS)), rng.choice(list(TIERS)), rng, default)
+        for i in range(rng.randint(1, pettrios.SLOTS), pettrios.SLOTS):
+            own[i] = robot(rng.choice(BUILDS), robots, rng, i, default[i])
+        teams[u] = own
+    table = {u: {"user": u, "points": 0, "wins": 0, "rivals": []} for u in teams}
+    for r in range(1, pettrios.ROUNDS + 1):
+        order = sorted(table.values(), key=lambda t: (-t["points"], -t["wins"], t["user"]))
+        for a, b in pettrios.pair(order, final=r == pettrios.ROUNDS):
+            sides = [teams[a], teams[b] if b else [robot(x, robots, rng, i, default[i]) for i, x in enumerate(rng.sample(BUILDS, pettrios.SLOTS))]]
+            fight = pettrios._fight(*sides, AB.NOW, rng.randrange(2 ** 31))
+            got = pettrios._result_of({"teams": sides, "fight": fight, "winner": fight["winner"]})
+            for side, (u, other) in enumerate(((a, b), (b, a))):
+                if u:
+                    won = got["winner"] == side
+                    table[u]["points"] += pettrios.FOE_POINTS * got["points"][side] + pettrios.WIN_POINTS * won
+                    table[u]["wins"] += won
+                    table[u]["rivals"].append(other)
+    return sum(t["points"] for t in table.values())
+
+
+def robot(build: str, robots: dict, rng: random.Random, slot: int, spawn: str) -> dict:
+    return pettrios.bot(build, robots, AB.NOW, rng.randrange(1, 99)) | {"robot": build, "slot": slot, "spawn": spawn}
+
+
+def goal(pool, n: int, sizes: list[int]) -> None:
+    """A soma dos pontos de todos num torneio, pelo número de times, e quantas vezes ela bate a meta do sorteio."""
+    print(f"\n== a soma dos pontos de um torneio ({n} torneios por linha), contra a meta de {pettrios.GOAL}")
+    for teams in sizes:
+        out = sorted(pool.map(tournament, [(teams, k) for k in range(n)], chunksize=2))
+        print(f"{teams:>2} times: de {out[0]} a {out[-1]}, {statistics.median(out):.0f} no meio · bate a meta em {statistics.mean(x >= pettrios.GOAL for x in out):.0%}", flush=True)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=("composicoes", "pontos", "lados"))
+    ap.add_argument("what", choices=("composicoes", "pontos", "lados", "meta"))
     ap.add_argument("--faixas", type=int, nargs="*", default=list(TIERS))
-    ap.add_argument("--lutas", type=int, help="por par de times (composicoes, 6) ou por formação (pontos e lados, 200)")
+    ap.add_argument("--lutas", type=int, help="por par de times (composicoes, 6) ou por formação (pontos e lados, 200), ou os torneios de cada linha (meta, 40)")
     ap.add_argument("--duelos", action="store_true", help="a regra da estreia: três duelos de um contra um")
+    ap.add_argument("--times", type=int, nargs="*", default=[3, 4, 5, 6, 8], help="quantos times tem o torneio (meta)")
     ap.add_argument("--procs", type=int, default=8)
     a = ap.parse_args()
     with ProcessPoolExecutor(a.procs) as pool:
+        if a.what == "meta":
+            goal(pool, a.lutas or 40, a.times)
+            return
         for level in a.faixas:
             if a.what == "composicoes":
                 compositions(pool, level, a.lutas or 6, "duelos" if a.duelos else "time")

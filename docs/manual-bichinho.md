@@ -1250,7 +1250,19 @@ Os adversários são os vizinhos na tabela. Às 20h40, o 1º e o 2º fazem a fin
 vence a final é o campeão**. Se sobra uma conta sem par, ela enfrenta um time só de robôs, que não entra na tabela.
 
 **O prêmio:** todo time inscrito leva um baú na Arena, até o que perde tudo: de 1.000 a 3.000 moedas pela parte
-dos pontos do 1º, pó de forja e uma pedra de proteção. O campeão ganha o título, contado no cartão da Arena.
+dos pontos do 1º, pó de forja e uma pedra de proteção. O pódio leva mais. O vice é quem perde a final, e o 3º, o melhor dos outros na tabela:
+
+| Lugar | Moedas | Pó de forja | Pedras de proteção | Fragmentos de relíquia |
+|---|---|---|---|---|
+| 1º | 12.000 | 3× | 3 | 15 |
+| 2º | 9.000 | 2× | 2 | 10 |
+| 3º | 6.000 | 1,5× | 2 | 5 |
+
+O pó é tantas vezes o do baú cheio, que cresce com o seu recorde na defesa. Os fragmentos são da relíquia que o ativo veste. Se ela já tem 5
+estrelas, ou ele não veste nenhuma, são de outra que a conta tem. Sem nenhuma, são de um chefão sorteado. O campeão ganha o título, contado no cartão da Arena.
+
+**O sorteio:** no fim, um prêmio sai entre todos os times, com a mesma chance para cada um. Se os pontos somados de todos chegam a **50**, é uma
+arma. Senão, é um item com as chances de sempre. A tela do torneio mostra quanto falta.
 
 **O resultado:** por 8 dias, o cartão da Arena mostra o pódio, o prêmio de cada conta, os destaques (quem mais derrubou, bateu, segurou
 e ajudou) e todos os confrontos. A reprise de cada um abre para todos, também para quem não se inscreveu.
