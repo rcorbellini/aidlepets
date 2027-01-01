@@ -300,16 +300,23 @@ class PetMilestone(BaseModel):
     level: int
 
 
+class PetEventLineup(BaseModel):
+    event: str = Field(max_length=128)
+    on: bool = True
+
+
 class PetReunionLineup(BaseModel):
     on: bool = True  # true escala o ativo na Reunião dos Filhos; false tira a escalação
 
 
 class PetTrioTeam(BaseModel):
+    spawns: list[str] | None = Field(default=None, max_length=3)
     slots: list[int | str | None] = Field(default_factory=list, max_length=3)  # cada vaga: o número do bichinho, a build do robô ou null; a lista vazia tira a inscrição
 
 
 class PetTrioOrder(BaseModel):
-    order: list[int] = Field(max_length=3)  # as vagas do time (0, 1 e 2) na ordem em que lutam
+    spawns: list[str] | None = Field(default=None, max_length=3)  # o ponto de partida de cada vaga (`pettrios.SPAWNS`)
+    order: list[int] = Field(default_factory=list, max_length=3)  # dos três duelos de antes de 01/01/2027: quem ainda manda não quebra, e não muda nada
 
 
 class PetFocus(BaseModel):
@@ -1024,6 +1031,13 @@ def create_app(settings: Settings) -> FastAPI:
         found = pet_mod._living(c, me(), time.time())
         return pet_call(pet_lair_mod.view, c, me(), found[1]["place"] if found else "", time.time())
 
+    @app.post("/api/pet/eventos/escalar")
+    def pet_event_lineup(body: PetEventLineup):
+        """Reserva ou cancela a ida do ativo à luta escolhida na agenda."""
+        c, now = con(), time.time()
+        message = pet_call(pet_agenda_mod.lineup, c, me(), body.event, body.on, now)
+        return {"message": message, "agenda": pet_agenda_mod.view(c, now, viewer().user)}
+
     @app.get("/api/pet/eventos/passados")
     def pet_events_past():
         """O que acabou nos últimos sete dias, com o placar de cada luta, a parte e o prêmio da conta. Só leitura."""
@@ -1265,25 +1279,25 @@ def create_app(settings: Settings) -> FastAPI:
         return pet_call(pet_noite_mod.report, con(), me(), time.time())
 
     @app.get("/api/pet/trios")
-    def pet_trios():
+    def pet_trios(last: bool = False):
         """O Torneio dos Trios inteiro: a inscrição (quem pode ir e os quatro robôs), o seu time, o próximo confronto (os três do
-        outro time, sem a ordem dele), os confrontos que já saíram, com a reprise de cada duelo, e a tabela. Só leitura."""
-        return pet_call(pet_trios_mod.view, con(), me(), time.time())
+        outro time, sem onde cada um começa), os confrontos que já saíram, com a reprise, e a tabela. Só leitura."""
+        return pet_call(pet_trios_mod.view, con(), me(), time.time(), last)
 
     @app.post("/api/pet/trios/time")
     def pet_trios_team(body: PetTrioTeam):
-        """Inscreve ou troca o time do Torneio dos Trios, até quinta às 11h (a lista vazia tira a inscrição)."""
+        """Inscreve ou troca o time do Torneio dos Trios, até quinta às 19h30 (a lista vazia tira a inscrição)."""
         c, now = con(), time.time()
         with c:
-            message = pet_call(pet_trios_mod.enroll, c, me(), body.slots, now)
+            message = pet_call(pet_trios_mod.enroll, c, me(), body.slots, now, body.spawns)
         return {"message": message, "trios": pet_trios_mod.view(c, me(), now)}
 
     @app.post("/api/pet/trios/ordem")
     def pet_trios_order(body: PetTrioOrder):
-        """A ordem dos três na próxima rodada do Torneio dos Trios, até a hora dela."""
+        """Onde cada um dos três começa na próxima rodada do Torneio dos Trios, até a hora dela."""
         c, now = con(), time.time()
         with c:
-            message = pet_call(pet_trios_mod.set_order, c, me(), body.order, now)
+            message = pet_call(pet_trios_mod.set_spawns, c, me(), body.spawns, now)
         return {"message": message, "trios": pet_trios_mod.view(c, me(), now)}
 
     @app.get("/api/pet/reuniao/rainha")
@@ -1403,6 +1417,7 @@ def create_app(settings: Settings) -> FastAPI:
                 with c:
                     petrupture_live.advance(c, when)
                 petrupture.drive(c, when)  # a escalação: quem vai sozinho para a próxima frente
+                pet_agenda_mod.drive(c, when)
                 pet_reunion_mod.drive(c, when)  # e o escalado da Reunião dos Filhos, quando ela começa
                 if petrupture.settle_ready(c, when):
                     push_job.wake()

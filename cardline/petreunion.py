@@ -405,6 +405,8 @@ def _lineup_go(con: sqlite3.Connection, row: sqlite3.Row, st: dict, mark: dict, 
         return done(placed=now, why=f"{name} não pode mais lutar.")
     if went["blocked"] == "trip":
         return done(why=f"{pet.away_text(name, st['trip'])} Ele vai para {pet._to(place)} quando voltar.")
+    if went["origin"] != place and not locked:
+        st["event_return"] = {"from": went["origin"], "end": rv["end"], "slots": rv["slots"]}
     if went["moved"] and locked:  # a visita à fronteira, como na ida à mão (`pet.act`, "ir")
         st["visit"] = {"place": place, "slot": rv["slots"][0], "slots": rv["slots"], "until": rv["end"], "from": went["origin"]}
     st[LINEUP_KEY] = mark | {"placed": now, "why": None, "last": {"place": place, "at": now}}
@@ -436,6 +438,8 @@ def lineup(con: sqlite3.Connection, user_id: int, on: bool, now: float) -> str:
             if mine is None:
                 raise ValueError("Você não escalou o seu bichinho nesta Reunião.")
             st.pop(LINEUP_KEY)
+            if st.get("event_return", {}).get("slots") == rv["slots"]:
+                st.pop("event_return")
             pet._save(con, row, st, now)
             return f"{name} saiu da escalação da Reunião dos Filhos: ele fica onde você deixar."
         if mine is not None:

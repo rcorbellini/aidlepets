@@ -557,6 +557,12 @@ def holding(state: dict, now: float) -> bool:
     return bool(live and int(live["start"]) == int(m["start"]))
 
 
+def pending(state: dict) -> bool:
+    """Se ele foi à Noite e a volta ainda não aconteceu (a Noite acabou agora, e a rodada seguinte o traz)."""
+    m = state.get(MARK)
+    return bool(m and m.get("went") and not m.get("back"))
+
+
 def held_text(name: str, state: dict) -> str:
     return (f"{name} está na {LABEL} até as {_clock(state[MARK]['end'], hour_only=True)}: quem foi escalado fica na Arena até o fim, "
             "e no fim volta sozinho.")

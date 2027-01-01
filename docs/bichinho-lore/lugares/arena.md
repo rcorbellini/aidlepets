@@ -29,9 +29,9 @@ chefões do vale. Quem a toca num lugar de defesa chama um deles para a luta, na
 
 ## A lore do Torneio dos Trios
 
-Na quinta, a areia é dos times. O Professor Apito risca três círculos de cada lado e chama os trios um por um: o primeiro
-contra o primeiro, o segundo contra o segundo, o terceiro contra o terceiro. Ele mostra quem vem do outro lado, mas nunca a ordem: "o
-treinador também luta". Quem não fecha o trio leva um dos Tampinhas, que esperam no banco (`personagens/tampinhas.md`).
+Na quinta, quando o sol se põe, a areia é dos times. O Professor Apito risca nove círculos de cada lado, do fundo até quase o meio da areia, e
+apita uma vez só: os seis entram juntos. Ele mostra quem vem do outro lado, mas nunca o círculo de onde cada um sai: "o treinador também
+luta". Quem não fecha o trio leva um dos Tampinhas, que esperam no banco (`personagens/tampinhas.md`).
 
 ## A regra contada pela lore
 

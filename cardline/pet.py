@@ -2385,6 +2385,8 @@ def _sweep(con: sqlite3.Connection, now: float | None = None) -> int:
         petrupture_live.advance(con, now)
     petrupture.drive(con, now)  # a escalação da Ruptura
     petreunion.drive(con, now)  # e a da Reunião dos Filhos
+    from . import petagenda
+    petagenda.drive(con, now)
     from . import petqueen
     petqueen.keep(con, now)  # o que cada um fez na Rainha, para o desfecho
     petsessions.refresh(con)  # as sessões do painel ficam na memória do processo: a varredura relê o banco
@@ -3004,6 +3006,7 @@ def swap(con: sqlite3.Connection, user_id: int, pet_id: int, now: float | None =
             called = state.pop("called", None)
             if called:
                 petcall.note_departure(con, cur, called, f"{cur['name']} saiu do chamado e foi para a reserva.", now)
+            state.pop("event_return", None)  # quem sai do campo não tem volta de escalação a fazer
             state["frozen_at"] = now
             purse_stow(con, user_id, state)
             if went != "reserva":
@@ -3951,7 +3954,7 @@ def _scene_effects(state: dict, element: str, items, place: str, now: float) -> 
 def view(con: sqlite3.Connection, owner_id: int, viewer: auth.User, now: float | None = None) -> dict:
     """A tela do bichinho de `owner_id`, para quem olha. O dono vê tudo e a leitura dele absorve as pipelines novas (e
     enterra quem morreu); outra pessoa vê o bichinho, as forças e a rede, sem o diário, e a leitura dela não grava nada."""
-    from . import petnatal, petrupture, petrupture_live
+    from . import petagenda, petnatal, petrupture, petrupture_live
     now, mine = _ts(now), viewer.id == owner_id
     natal = {"natal": petnatal.view(con, viewer.id, now)}  # a Semana do Natal: a neve e os presentes na página, e o presente da conta
     if mine:  # a indicação: os presentes esperando (o link inteiro fica em GET /api/pet/indicacao)
@@ -4015,6 +4018,7 @@ def view(con: sqlite3.Connection, owner_id: int, viewer: auth.User, now: float |
             moved |= petcall.home(con, row, state, now)  # o bichinho volta quando acaba o chamado
             moved |= visit_home(con, row, state, now)  # e o da visita à fronteira
             moved |= market_home(con, row, state, now)  # e o esquecido na feira
+            moved |= petagenda.guide(con, row, state, now)
             moved |= pethora.guide(con, row, state, now)  # a rota da Hora dos Chefes: o próximo chefão de pé, ou a volta
             moved |= autonomy(con, row, state, now)  # o que a personalidade fez sozinha desde a última vez
             defense, fought = petdefense.advance(con, row, state, now)  # a defesa do lugar anda até agora
@@ -4115,6 +4119,11 @@ def view(con: sqlite3.Connection, owner_id: int, viewer: auth.User, now: float |
     }
     out = {"pet": pet, "mine": mine, "hall": hall, "name_max": NAME_MAX, "powers": petpower.table()} | natal | gacha
     if mine:
+        # A página só busca os placares quando chega um prêmio. A Noite, a Rainha e os Trios já têm desfecho próprio, e cada
+        # chefão da Hora dos Chefes espera o resultado dela, que vem com o baú da Hora
+        out["event_chests"] = [r["id"] for r in con.execute(
+            "SELECT id, json_extract(data, '$.event_slot') AS slot FROM pet_chests WHERE user_id = ? AND kind IN ('chefao', 'reuniao', 'ruptura')"
+            " AND opened IS NULL AND updated >= ? ORDER BY updated DESC", (owner_id, now - petagenda.PAST)) if r["slot"] is None or not pethora.of_slot(r["slot"])]
         out["chests"] = petchest.pending(con, owner_id)  # os baús do lugar, depois de a defesa e os chefões andarem até agora
     if mine:
         last = state["last"]
@@ -4175,7 +4184,8 @@ def view(con: sqlite3.Connection, owner_id: int, viewer: auth.User, now: float |
                          "text": i["text"] + (f" {row['name']} ainda ganha {left} dia{'s' if left != 1 else ''}." if left else
                                               f" {row['name']} já ganhou os dias dele: agora só devolve a saúde.") if k == "nectar" else i["text"],
                          "free": k == "racao", "rarity": i.get("rarity", "comum"), "rarity_label": RARITY[i.get("rarity", "comum")],
-                         "taste": taste_label(taste(seed, el, k)) if k != "racao" and k not in MEDS else None}
+                         "taste": taste_label(taste(seed, el, k)) if k != "racao" and k not in MEDS else None,
+                         "awakens": awakens(row, state, k)}
                         for k, i in ITEMS.items()]
         pet["cares"] = {
             "carinho": [{"key": k, "label": c["label"], "text": c["text"]} for k, c in PETTING.items()],
@@ -4244,6 +4254,8 @@ def view(con: sqlite3.Connection, owner_id: int, viewer: auth.User, now: float |
         pet["battles_left"] = max(0, BATTLES_DAY - con.execute("SELECT COUNT(*) FROM pet_battles WHERE a_user = ? AND at >= ?"
                                                                " AND json_extract(log, '$.revenge') IS NOT 1 AND json_extract(log, '$.round') IS NOT 1",
                                                                (owner_id, _day(now))).fetchone()[0])
+        if mine:
+            petgoals.reach(con, row, state, pet["goals"], now, pet["battles_left"])  # o que dá para fazer agora, e o que falta
         posted = next((r for r in petranch.residents(con, owner_id) if json.loads(r["state"]).get("arena_post")), None)
         # quem luta pela conta: o que lutou por último entre o ativo na Arena e o morador posto. Na Noite da Arena, o morador
         # posto sem escala para, e o ativo escalado luta: a página seguia o morador e ficava sem a luta (09/12/2026, o dono:
@@ -4293,6 +4305,16 @@ def _pending(state: dict, now: float) -> dict | None:
 
 def _mold(state: dict, deltas: dict[str, float], scale: float) -> None:
     state["learned"] = petbrain.mold(state["learned"], deltas, scale)
+
+
+def awakens(row: sqlite3.Row, state: dict, item: str) -> str | None:
+    """O elemento que vira a natureza dele, para sempre, se ele comer isto agora (None se nada desperta). É o aviso de antes da
+    mordida: a página pergunta, e quem joga por programa lê em `items[].awakens`."""
+    spec = ITEMS[item]
+    of = spec.get("element")
+    if row["element"] != "neutro" or of not in WHEEL:
+        return None
+    return ELEMENTS[of]["label"] if state["aff"].get(of, 0.0) + spec.get("aff", ITEM_AFF) >= AFF_MIN else None
 
 
 def _eat(row: sqlite3.Row, state: dict, item: str, now: float, out: dict) -> None:
@@ -4348,6 +4370,9 @@ def _eat(row: sqlite3.Row, state: dict, item: str, now: float, out: dict) -> Non
     if of:
         state["aff"][of] = round(state["aff"].get(of, 0.0) + spec.get("aff", ITEM_AFF), 2)
         out["text"] += f" Mais afinidade com {ELEMENTS[of]['label']}."
+        if row["element"] == "neutro" and state["aff"][of] < AFF_MIN:  # o aviso na hora: a natureza não tem volta
+            have = f"{state['aff'][of]:g}".replace(".", ",")
+            out["text"] += f" São {have} de {AFF_MIN:g}: em {AFF_MIN:g}, vira a natureza dele para sempre."
     if any(k in spec for k in ("gain", "xp", "health", "days")):  # a iguaria e as raras: o que fazem a mais, numa frase só
         out["fx"]["rare"] = spec.get("rarity", "rara")
         got = []
@@ -5160,7 +5185,8 @@ def go_alone(con: sqlite3.Connection, row: sqlite3.Row, state: dict, dest: str, 
     Arena (`petnoite.go`), a da Grande Ruptura (`petrupture.drive`) e a de quem mais levar o bichinho pela ordem do dono.
     Morto ou numa expedição, ele não vai (`blocked`: "dead" ou "trip", e quem chama diz o porquê do jeito dele). Senão,
     acorda (dormindo ele não luta), sai da feira e viaja pela viagem de sempre (`_travel`, sem energia), se já não está lá.
-    Devolve `woke`, `was` (onde estava), `origin` (para onde voltaria: da feira, o lugar de antes dela) e `moved`.
+    Devolve `woke`, `was` (onde estava), `origin` (para onde voltaria) e `moved`. Se ele já estava fora (noutra escalação, numa
+    visita à fronteira, num chamado ou na feira), a origem é o lugar de antes disso: duas lutas seguidas voltam para casa.
     `state` é o estado dele: quem chama grava."""
     if state.get("dead"):
         return {"blocked": "dead"}
@@ -5170,16 +5196,20 @@ def go_alone(con: sqlite3.Connection, row: sqlite3.Row, state: dict, dest: str, 
     if woke:
         state["sleep_until"] = now
     was = state["place"]
-    origin = ((state.get("shopping") or {}).get("from") or "rancho") if was == SHOP else was
+    away = state.pop("event_return", None) or state.get("visit") or state.get("called") or {}
+    origin = away.get("from") or (((state.get("shopping") or {}).get("from") or "rancho") if was == SHOP else was)
     state.pop("shopping", None)
     if was != dest:
         _travel(con, row, state, dest, now)
     return {"blocked": None, "woke": woke, "was": was, "origin": origin, "moved": was != dest}
 
 
-def _travel(con: sqlite3.Connection, row: sqlite3.Row, state: dict, dest: str, now: float, *, call_return: bool = False) -> None:
+def _travel(con: sqlite3.Connection, row: sqlite3.Row, state: dict, dest: str, now: float, *, call_return: bool = False,
+            keep_return: bool = False) -> None:
     """A viagem (mandada pelo dono ou por conta dele), que não gasta energia: a defesa de onde ele estava anda até agora
-    e para, e a do lugar novo começa. Na Arena, ele sai do ciclo de agora ou entra nele no meio (`arena_join`)."""
+    e para, e a do lugar novo começa. Na Arena, ele sai do ciclo de agora ou entra nele no meio (`arena_join`). A volta da
+    escalação (`event_return`) só cai quando é o dono que manda: com `keep_return` (ele saiu por vontade dele, ou um amigo o
+    chamou) e na volta do chamado, ela continua."""
     old = state["place"]
     if petnoite.holding(state, now) and dest != ARENA:  # o escalado da Noite fica na Arena até o fim (o dono, 09/12/2026)
         raise ValueError(petnoite.held_text(row["name"], state))
@@ -5197,6 +5227,8 @@ def _travel(con: sqlite3.Connection, row: sqlite3.Row, state: dict, dest: str, n
         if "goal" in called:
             state["called_off"] = called["slot"]
         petcall.note_departure(con, row, called, f"{row['name']} saiu do chamado e foi para {_to(dest)}.", now)
+    if not (keep_return or call_return):
+        state.pop("event_return", None)  # o dono o mandou para outro lugar: vale a escolha dele
     state.pop("visit", None)  # e quem visitava a fronteira no chefão de evento também
     state["place"], state["stay"] = dest, {"at": now, "finds": 0}
     petdefense.arrive(con, row["user_id"], dest, now, row, state)
@@ -5724,7 +5756,7 @@ def autonomy(con: sqlite3.Connection, row: sqlite3.Row, state: dict, now: float)
         loves = (state.get("birth") or {}).get("likes") == sky
         if place != "rancho" and hates and not petdefense.holding(con, row["user_id"], place, now) \
                 and state["joy"] >= 30 and roll < .2 * w * roam:  # o tempo que ele detesta o manda para casa
-            _travel(con, row, state, "rancho", t)
+            _travel(con, row, state, "rancho", t, keep_return=True)
             text = f"{name} voltou sozinho para o rancho: ele detesta {WEATHERS[sky].lower()}."
             _event(con, row, "will", text, t)
             notify.add(con, row["user_id"], "pet", text, link="#/inicio/bichinho")
@@ -5734,7 +5766,7 @@ def autonomy(con: sqlite3.Connection, row: sqlite3.Row, state: dict, now: float)
         nerve = petidentity.axis(state, row["seed"], "coragem")
         if place != "rancho" and nerve < 0 and petlean.is_night(t) and not petdefense.holding(con, row["user_id"], place, now) \
                 and state["joy"] >= 30 and roll < .15 * -nerve * w * roam:  # o cauteloso volta para casa quando anoitece
-            _travel(con, row, state, "rancho", t)
+            _travel(con, row, state, "rancho", t, keep_return=True)
             text = f"{name} voltou sozinho para o rancho: anoiteceu e ele é cauteloso."
             _event(con, row, "will", text, t)
             notify.add(con, row["user_id"], "pet", text, link="#/inicio/bichinho")
@@ -5743,7 +5775,7 @@ def autonomy(con: sqlite3.Connection, row: sqlite3.Row, state: dict, now: float)
             continue
         if place != "rancho" and (state["joy"] < 30 or petdefense.holding(con, row["user_id"], place, now)) \
                 and roll < .3 * p["sensivel"] * w * roam:  # o sensível volta para casa (o jeito: quem larga o posto à toa volta mais)
-            _travel(con, row, state, "rancho", t)
+            _travel(con, row, state, "rancho", t, keep_return=True)
             text = f"{name} voltou sozinho para o rancho: ele é sensível e {'estava triste' if state['joy'] < 30 else 'a defesa ia mal'}."
             _event(con, row, "will", text, t)
             notify.add(con, row["user_id"], "pet", text, link="#/inicio/bichinho")
@@ -5759,7 +5791,7 @@ def autonomy(con: sqlite3.Connection, row: sqlite3.Row, state: dict, now: float)
             dest = rng.choices(options, [3 if k == home else 2 if k == TRAIN_PLACE and p["disciplinado"] else 1.5 if k == "praca" else 1
                                          for k in options])[0]
             was = place
-            _travel(con, row, state, dest, t)
+            _travel(con, row, state, dest, t, keep_return=True)
             why = "é curioso" if p["curioso"] >= p["arisco"] else "é arisco"
             text = f"{name} saiu sozinho {_from(was)} e foi para {_to(dest)}: ele {why}."
             _event(con, row, "will", text, t)
@@ -6861,6 +6893,17 @@ def _arena_log(live: dict, winners: list[int], replay: dict) -> dict:
             "sheets": _round_sheets(fighters, people, live["side"]), "motor": petfighter.stage()}
 
 
+def arena_watch(con: sqlite3.Connection, user_id: int, now: float) -> dict | None:
+    """O ciclo que está na areia agora entre contas que esta vê, para quem não tem ninguém nele assistir (01/01/2027, o dono: "ao
+    selecionar a arena nem mostrava a luta ao vivo"): o número, a hora em que começou e a do próximo."""
+    with _ARENA_LOCK:
+        open_ = [(live["at"], battle, {r["user_id"] for r, _, _ in live["people"]}) for battle, live in ARENA_LIVE.items() if live["at"] <= now < live["at"] + ROUND_EVERY]
+    u = auth.get_user(con, user_id) if open_ else None
+    seen = (feed.visible(con, u) if u else set()) | {user_id}
+    at, battle, _ = max((x for x in open_ if x[2] <= seen), default=(None, None, None))
+    return {"battle": battle, "at": _iso(at), "next": _iso(at + ROUND_EVERY)} if battle else None
+
+
 def _arena_store(con: sqlite3.Connection, battle_id: int, live: dict, fight: tuple[list[int], dict]) -> None:
     """A luta refeita entra no ciclo guardado, e quem olha a Arena busca de novo (o SSE)."""
     row = con.execute("SELECT log FROM pet_battles WHERE id = ?", (battle_id,)).fetchone()
@@ -7150,6 +7193,7 @@ def arena_board(con: sqlite3.Connection, user_id: int, now: float) -> dict:
             "leader": feed._person(con, first, people) if first is not None else None,
             "holders": [feed._person(con, uid, people) for uid in held if uid in seen],
             "night": petnoite.view(con, user_id, now),  # a Noite da Arena de agora ou a próxima
+            "watch": arena_watch(con, user_id, now),  # o ciclo que dá para assistir, com ou sem alguém da conta nele
             "trios": pettrios.brief(con, user_id, now),  # o Torneio dos Trios: em que pé está (inteiro em GET /api/pet/trios)
             "rules": {"points": petarena.POINTS, "respawn": RESPAWN, "close": petarena.CLOSE, "every": ROUND_EVERY, "hour": ARENA_HOUR,
                       "per_point": ARENA_PER_POINT, "cycle_cap": ARENA_CYCLE_CAP, "presence": ARENA_PRESENCE, "league_max": ARENA_LEAGUE_MAX,
@@ -7238,10 +7282,12 @@ def _rivalry(winner: sqlite3.Row, won_state: dict, loser: sqlite3.Row, lost_stat
 
 
 def battle_json(con: sqlite3.Connection, battle_id: int, user: auth.User) -> dict:
-    """A luta para a reprise: só as duas contas dela veem. A do Torneio dos Trios que acabou abre para quem vê as duas (`pettrios.watch`)."""
+    """A luta para a reprise: só as contas dela veem. A do Torneio dos Trios que acabou abre para quem vê as duas (`pettrios.watch`), e o
+    ciclo da Arena que está na areia agora, para quem vê todas as contas dele (`arena_watch`)."""
     row = con.execute("SELECT * FROM pet_battles WHERE id = ?", (battle_id,)).fetchone()
     data = json.loads(row["log"]) if row else {}
-    if row is None or user.id not in {row["a_user"], row["b_user"], *data.get("users", [])} and not pettrios.watch(con, data, user):
+    if row is None or user.id not in {row["a_user"], row["b_user"], *data.get("users", [])} and not pettrios.watch(con, data, user) \
+            and not (data.get("cycle") and data.get("open") and set(data["users"]) <= feed.visible(con, user)):
         raise LookupError("Essa luta não existe.")
     if data.get("cycle") and "fighters" not in data:
         raise LookupError("A reprise desse ciclo da Arena já saiu: só os dois mais novos ficam guardados.")
@@ -7265,11 +7311,12 @@ def battle_json(con: sqlite3.Connection, battle_id: int, user: auth.User) -> dic
             f["sprite"] = petrobo.sprite(f["robot"]) if f.get("robot") else petart.sprite(
                 look[0], first, f["stage"], f["form"], poses, f.get("style"), f.get("form2"), second, f.get("body"),
                 f.get("shiny", False), look[1], f.get("rarity", "comum"), *look[2:])
-        mine = next((i for i, f in enumerate(data["fighters"]) if f["owner"] and f["owner"].get("id") == user.id), 0)
+        mine = next((i for i, f in enumerate(data["fighters"]) if f["owner"] and f["owner"].get("id") == user.id),
+                    None if data.get("cycle") or data.get("team") else 0)  # None: quem só assiste
         out = {"id": row["id"], "at": row["at"], "arena": True, "mine": mine, "winner": row["winner"], "place": ARENA, "place_label": PLACES[ARENA]["label"],
                "fighters": data["fighters"], "winners": data["winners"], "why": data.get("why"), "revenge": bool(data.get("revenge")),
-               "round": bool(data.get("round")), "trios": bool(data.get("trios")), "cycle": bool(data.get("cycle")), "scores": data.get("scores"),
-               "live": {"start": row["at"], "every": ROUND_EVERY} if data.get("cycle") else None}
+               "round": bool(data.get("round")), "trios": bool(data.get("trios")), "team": bool(data.get("team")), "cycle": bool(data.get("cycle")),
+               "scores": data.get("scores"), "live": {"start": row["at"], "every": ROUND_EVERY} if data.get("cycle") or data.get("team") else None}
         if "replay" in data:  # a luta em tempo real (desde 16/11/2026)
             return out | {"replay": data["replay"]}
         return out | {"turns": data["turns"]}  # a de antes, por vezes

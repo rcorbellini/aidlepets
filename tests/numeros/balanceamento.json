@@ -7528,19 +7528,62 @@
    "vida": 1.0
   }
  },
- "pettrios.CLOSE": 7200.0,
+ "pettrios.CLOSE": 1800.0,
  "pettrios.DAY": 3,
- "pettrios.DUEL_POINTS": 1,
- "pettrios.EVERY": 7200.0,
+ "pettrios.END": 300.0,
+ "pettrios.EVERY": 600.0,
+ "pettrios.FOE_POINTS": 1,
  "pettrios.FROM": 1798730000.0,
- "pettrios.HOUR": 13,
- "pettrios.OPEN": 172800.0,
+ "pettrios.HOUR": 20,
+ "pettrios.LEAD": 45.0,
+ "pettrios.OLD_EVERY": 7200.0,
+ "pettrios.OLD_HOUR": 13,
+ "pettrios.OPEN": 203400.0,
  "pettrios.ROUNDS": 5,
+ "pettrios.SHORT_FROM": 1798770000.0,
  "pettrios.SLOTS": 3,
- "pettrios.STAY": 28800.0,
+ "pettrios.SPAWNS": {
+  "frente": [
+   44.0,
+   15.0
+  ],
+  "frente_baixo": [
+   44.0,
+   27.0
+  ],
+  "frente_cima": [
+   44.0,
+   3.0
+  ],
+  "fundo": [
+   12.0,
+   15.0
+  ],
+  "fundo_baixo": [
+   12.0,
+   27.0
+  ],
+  "fundo_cima": [
+   12.0,
+   3.0
+  ],
+  "meio": [
+   28.0,
+   15.0
+  ],
+  "meio_baixo": [
+   28.0,
+   27.0
+  ],
+  "meio_cima": [
+   28.0,
+   3.0
+  ]
+ },
+ "pettrios.STAY": 2700.0,
+ "pettrios.TAIL": 4.0,
  "pettrios.TZ": -3,
  "pettrios.WARN": 3600.0,
- "pettrios.WEEK": 604800.0,
  "pettrios.WIN_POINTS": 1,
  "petunique.STRENGTH": 1.5,
  "petunique.UNIQUES": {
