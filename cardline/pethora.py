@@ -291,8 +291,10 @@ def guide(con: sqlite3.Connection, row: sqlite3.Row, state: dict, now: float) ->
     target = _next(con, h, m["route"], now)
     if target is None:  # todos os da rota caíram
         return _back(con, row, state, m, now)
+    if trip := state.pop("event_return", None):  # já estava fora por outra escalação: a volta passa a ser a da Hora
+        m.setdefault("from", trip["from"])
     if state["place"] == target or state.get("trip") or petnoite.holding(state, now):
-        return False
+        return trip is not None
     m.setdefault("from", state["place"])
     if pet.asleep(state, now):  # a Hora acorda, como a Noite da Arena: dormindo, ele não lutaria
         state["sleep_until"] = 0.0

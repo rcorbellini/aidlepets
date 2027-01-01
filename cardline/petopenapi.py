@@ -372,7 +372,7 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
                                            "Trombeta, a Hora dos Chefes, a Reunião dos Filhos, a Rainha, a "
                                            "Noite da Arena, o Torneio dos Trios e a Grande Ruptura. Nos chefões: `fell` (caíram), `bosses[]` com "
                                            "`hp_pct`, `players[]` (os dez que mais bateram e você: `rank`, `share`, `combos`, e `owner` e `pet` só "
-                                           "de quem você pode ver), `fighters` (quantos lutaram), `mine` (a sua linha, ou nulo) e `reward` (o que o "
+                                           "de quem você pode ver; quem subiu ao pódio traz `look`, a chave do desenho em `looks`), `fighters` (quantos lutaram), `mine` (a sua linha, ou nulo) e `reward` (o que o "
                                            "seu baú teve: `row`, `gear`, `relics`, `looks`, `egg`; `opened` diz se já foi aberto; nulo sem prêmio). "
                                            "O covil comum fica só em `now`. Os semanais também têm `reward`, mesmo após a abertura. Na Noite, `night` é o mesmo de `GET /api/pet/arena/noite`. O resultado dos Trios está em "
                                            "`GET /api/pet/trios?last=true` e o da Ruptura em `rupture.last` de `GET /api/pet/eventos`."),

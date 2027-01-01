@@ -32,6 +32,7 @@ from . import auth, feed, pet, petchest, petdefense, pethora, petnatal, petnoite
 
 HORIZON = 7 * 86400.0  # até onde a agenda olha para a frente
 PAST = 7 * 86400.0  # até onde o histórico olha para trás (o baú aberto fica o mesmo tempo, `petchest.KEEP`)
+PODIUM = 3  # quantos do placar vêm com o desenho, para o pódio do resultado
 PAST_TOP = 10  # quantos do placar de cada luta vão na resposta (a conta de quem olha vai sempre)
 REWARD_WAIT = 36 * 3600.0  # até quanto depois do fim o baú de uma luta ainda é dela (ele sai quando alguém olha o jogo)
 EXPERIMENTAL = ("Sessão experimental: a equipe está testando esta luta para validar o jogo. A potência pode deixar o "
@@ -232,6 +233,9 @@ def lineup(con: sqlite3.Connection, user_id: int, event: str, on: bool, now: flo
                 raise ValueError("Esse evento não está mais disponível. Atualize a agenda e escolha outro.")
             if event in plans:
                 raise ValueError("Ele já está escalado para esse evento.")
+            if x["kind"] in ("rainha", "covil") and pet.locked_for(st, x["place"]):  # só o chefão de evento abre a fronteira
+                here = pet.PLACES[x["place"]]
+                raise ValueError(f"{here['label']} abre no nível {here['min']}, e {row['name']} ainda não chegou lá.")
             plans[event] = {"kind": x["kind"], "place": x["place"], "start": _epoch(x["starts_at"]),
                             "end": _epoch(x["ends_at"]), "at": now}
             text = f"{row['name']} está escalado para {pet._to(x['place'])}."
@@ -269,7 +273,7 @@ def guide(con: sqlite3.Connection, row: sqlite3.Row, st: dict, now: float) -> bo
     changed = False
     trip = st.get("event_return")
     plans = st.get("event_lineup", {})
-    if trip and _ended(con, trip, now):
+    if trip and not st.get("called") and _ended(con, trip, now):  # chamado por um amigo, ele volta quando o chamado acabar
         plans.pop(trip.get("id"), None)
         _back(con, row, st, now)
         changed = True
@@ -290,8 +294,8 @@ def guide(con: sqlite3.Connection, row: sqlite3.Row, st: dict, now: float) -> bo
                 plans.pop(key)
                 changed = True
             continue
-        if st.get("trip") or petnoite.holding(st, now) or st.get("event_return") or pethora.pending(st, now):
-            continue
+        if st.get("trip") or petnoite.pending(st) or st.get("event_return") or pethora.pending(st, now):
+            continue  # primeiro ele volta de onde está: a origem é sempre o lugar que o dono escolheu
         if pet.locked_for(st, place) and not petdefense.event_open(con, place, now):
             continue
         went = pet.go_alone(con, row, st, place, now)
@@ -314,7 +318,7 @@ def drive(con: sqlite3.Connection, now: float) -> None:
                        " OR json_type(state, '$.event_return') IS NOT NULL)").fetchall()
     for saved in rows:
         st = json.loads(saved["state"])
-        if not ((st.get("event_return") and _ended(con, st["event_return"], now)) or any(
+        if not ((st.get("event_return") and not st.get("called") and _ended(con, st["event_return"], now)) or any(
                 now >= (m["end"] if m.get("placed") else m["start"]) for m in st.get("event_lineup", {}).values())):
             continue
         with petrupture._write(con):
@@ -380,8 +384,10 @@ def _head(row: sqlite3.Row) -> dict:
     return {"key": b["key"], "label": b["label"]}
 
 
-def _board(con: sqlite3.Connection, slots: list[int], user_id: int, seen: set[int], people: dict) -> tuple[list[dict], dict | None, int]:
-    """O placar de uma luta: quem mais bateu (até `PAST_TOP`), a linha da conta de quem olha e quantos lutaram."""
+def _board(con: sqlite3.Connection, slots: list[int], user_id: int, seen: set[int], people: dict, looks: dict, now: float
+           ) -> tuple[list[dict], dict | None, int]:
+    """O placar de uma luta: quem mais bateu (até `PAST_TOP`), a linha da conta de quem olha e quantos lutaram. Quem subiu ao
+    pódio leva `look`, a chave do desenho dele em `looks` (o mesmo bichinho sobe a muitos pódios na semana, e vai uma vez só)."""
     q = ",".join("?" * len(slots))
     sums: dict[int, dict] = {}
     for h in con.execute(f"SELECT user_id, pet_id, dmg, combos FROM pet_boss_hits WHERE slot IN ({q}) ORDER BY rowid", slots):
@@ -397,8 +403,12 @@ def _board(con: sqlite3.Connection, slots: list[int], user_id: int, seen: set[in
             continue
         row = {"rank": rank, "me": uid == user_id, "share": round(w["dmg"] / total, 4) if total else 0.0, "combos": w["combos"]}
         if uid in seen:
-            p = con.execute("SELECT name FROM pets WHERE id = ? AND user_id = ?", (w["pet_id"], uid)).fetchone() or pet.active(con, uid)
+            p = con.execute("SELECT * FROM pets WHERE id = ? AND user_id = ?", (w["pet_id"], uid)).fetchone() or pet.active(con, uid)
             row |= {"owner": feed._person(con, uid, people), "pet": p["name"] if p else None}
+            if p and rank <= PODIUM:
+                row["look"] = str(p["id"])
+                if row["look"] not in looks:
+                    looks[row["look"]] = pet._sprite(p, pet._open(p, now), ("idle",))
         rows.append(row)
         if uid == user_id:
             mine = row
@@ -432,7 +442,7 @@ def _reward(con: sqlite3.Connection, user_id: int, chests: list, used: set[int],
     return None
 
 
-def _fights(con: sqlite3.Connection, now: float, viewer: auth.User, seen: set[int]) -> list[dict]:
+def _fights(con: sqlite3.Connection, now: float, viewer: auth.User, seen: set[int], looks: dict) -> list[dict]:
     """O covil continua no mapa e na agenda ao vivo. Do covil, só a Rainha entra no histórico."""
     since = now - PAST
     groups: dict[tuple[str, str], list] = {}
@@ -456,7 +466,7 @@ def _fights(con: sqlite3.Connection, now: float, viewer: auth.User, seen: set[in
     out = []
     for end, kind, key, rows in sorted(found, key=lambda f: f[0]):  # do mais velho para o mais novo: cada baú casa uma vez
         first = rows[0]
-        players, mine, total = _board(con, [r["slot"] for r in rows], viewer.id, seen, people)
+        players, mine, total = _board(con, [r["slot"] for r in rows], viewer.id, seen, people, looks, now)
         if kind != "hora" and not total:
             continue  # ninguém lutou: não há resultado para mostrar
         session = None
@@ -483,11 +493,12 @@ def _fights(con: sqlite3.Connection, now: float, viewer: auth.User, seen: set[in
 
 
 def past_items(con: sqlite3.Connection, now: float, viewer: auth.User) -> dict:
-    """O que acabou nos últimos sete dias, do mais novo para o mais velho, com o placar, a parte e o prêmio da conta."""
+    """O que acabou nos últimos sete dias, do mais novo para o mais velho, com o placar, a parte e o prêmio da conta. Em
+    `looks`, o desenho de quem subiu ao pódio das lutas com chefão."""
     from . import petrupture
     seen = feed.visible(con, viewer) | {viewer.id}
-    since = now - PAST
-    out = _fights(con, now, viewer, seen)
+    since, looks = now - PAST, {}
+    out = _fights(con, now, viewer, seen, looks)
     for n in petnoite.nights(since - 86400, now):
         if not since <= n["end"] <= now:
             continue
@@ -522,4 +533,4 @@ def past_items(con: sqlite3.Connection, now: float, viewer: auth.User) -> dict:
         if match:
             c, data = match
             x["reward"] = petchest._things(con, viewer.id, data, now) | {"chest": c["id"], "opened": c["opened"] is not None, "place": c["place"]}
-    return {"items": sorted(out, key=lambda x: x["ends_at"], reverse=True), "since": petdefense._iso(since)}
+    return {"items": sorted(out, key=lambda x: x["ends_at"], reverse=True), "looks": looks, "since": petdefense._iso(since)}

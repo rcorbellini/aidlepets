@@ -796,7 +796,7 @@ e o poder, quando sai, toma o lugar do golpe. O que muda é o chefão: o jeito, 
 A cada 6 horas um chefão aparece num lugar do mapa e fica até 3 horas ou até cair.
 Todo domingo à noite, na Hora dos Chefes, vêm todos de uma vez, cada um no lugar dele (a seção dela conta como funciona).
 **Na cena**, no alto à direita, veja o próximo evento semanal e o próximo dos demais. Em cada grupo, a luta em andamento
-tem preferência. Toque para preparar ou use **Ver todos os eventos** para abrir **Lugares → Eventos**. O que já caiu
+tem preferência. O covil que alguém chamou aparece no mapa e na aba **Agora**. Toque para preparar ou use **Ver todos os eventos** para abrir **Lugares → Eventos**. O que já caiu
 sai da cena e da aba **Agora**. No pé da cena, junto das habilidades, o botão do berrante reúne as suas trombetas e os seus berrantes,
 cada um com a ação dele ali mesmo: na luta da Reunião, o **Berrante de comando** escolhe o alvo do grupo sem passar pela Defesa.
 **Lugares → Eventos** é a central: os **últimos 7 dias** (o placar, a sua parte, o seu prêmio e o baú que ficou esperando), o
@@ -806,7 +806,8 @@ No chefão diário, na Trombeta, na Rainha e no chamado do covil, **Escalar** re
 Ele acorda e vai quando começar ou assim que voltar da expedição. Quando o chefão cair ou sair, ele volta para onde estava.
 Você pode reservar vários horários. Se mudar de lugar à mão durante a luta, o jogo respeita a escolha.
 No mapa, o cartão de um lugar mostra o que roda ou se prepara ali. Os chamados no covil aparecem enquanto estão no campo e ficam fora de **Últimos 7 dias**. A Rainha continua no histórico.
-Quando a luta termina e o prêmio entra, o resultado aparece uma vez. Você pode rever o prêmio mesmo depois de abrir o baú.
+Quando a luta termina e o prêmio entra, o resultado aparece uma vez, com o **pódio** (nas lutas com chefão, os três que mais
+bateram), o seu prêmio e o baú. Você pode rever tudo em **Últimos 7 dias**, mesmo depois de abrir o baú.
 O que tem o selo **Experimental** é uma sessão da equipe para validar o jogo: a
 potência dela pode deixar o chefão mais forte ou mais fraco, e o prêmio sai igual.
 Quando ele visita a fronteira, ela abre para quem ainda não tem o nível. Basta ir ao lugar e ficar: todo bichinho
@@ -1232,8 +1233,8 @@ quem segura na frente protege quem bate de longe.
 **Os Tampinhas:** são os quatro robôs do Professor Apito: Tanque, Golpe, Arcano e Suporte. Têm a força do meio dos
 bichinhos da semana, a mesma para todos, e nunca ficam abaixo do nível 100 e do Poder 1.500. Completam o time de quem tem menos de três.
 
-**O ponto de partida:** cada um começa num dos 9 pontos da sua metade da areia: atrás, à frente ou no centro e, em cada um, no meio, colado
-na borda de cima ou colado na de baixo. Dois não ficam no mesmo ponto. Escolha em **Preparar** na inscrição ou antes de cada rodada. O ponto
+**O ponto de partida:** cada um começa num dos 9 pontos da sua metade da areia: no fundo, no meio ou na frente, e em
+cada fileira no centro, na borda de cima ou na de baixo. Dois não ficam no mesmo ponto. Escolha em **Preparar** na inscrição ou antes de cada rodada. O ponto
 acompanha o membro até você trocar e só aparece para o adversário na luta.
 
 **A rodada:** antes dela, você vê os três do outro time, sem onde cada um começa. A luta passa **ao vivo na Arena**, 45 segundos

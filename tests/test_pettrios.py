@@ -490,7 +490,7 @@ def test_each_one_starts_at_its_point_and_the_other_side_is_the_mirror(world):
     match = con.execute("SELECT * FROM pet_trio_matches").fetchone()
     fight = pettrios._play(con, pettrios.edition(con, START), match)["fight"]
     starts = {(k, x["slot"]): track[0] for x, k, track in zip(fight["people"], fight["sides"], fight["replay"]["tracks"])}
-    assert starts == {(0, 0): [0, 28, 27], (0, 1): [0, 43, 3], (0, 2): [0, 28, 15], (1, 0): [0, 72, 27], (1, 1): [0, 57, 3], (1, 2): [0, 72, 15]}
+    assert starts == {(0, 0): [0, 28, 27], (0, 1): [0, 44, 3], (0, 2): [0, 28, 15], (1, 0): [0, 72, 27], (1, 1): [0, 56, 3], (1, 2): [0, 72, 15]}
 
 
 def test_two_of_a_team_never_start_on_top_of_each_other():

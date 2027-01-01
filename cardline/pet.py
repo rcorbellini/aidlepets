@@ -3006,6 +3006,7 @@ def swap(con: sqlite3.Connection, user_id: int, pet_id: int, now: float | None =
             called = state.pop("called", None)
             if called:
                 petcall.note_departure(con, cur, called, f"{cur['name']} saiu do chamado e foi para a reserva.", now)
+            state.pop("event_return", None)  # quem sai do campo não tem volta de escalação a fazer
             state["frozen_at"] = now
             purse_stow(con, user_id, state)
             if went != "reserva":
@@ -4118,10 +4119,11 @@ def view(con: sqlite3.Connection, owner_id: int, viewer: auth.User, now: float |
     }
     out = {"pet": pet, "mine": mine, "hall": hall, "name_max": NAME_MAX, "powers": petpower.table()} | natal | gacha
     if mine:
-        # A página só busca os placares quando chega um prêmio. A Noite, a Rainha e os Trios já têm desfecho próprio.
-        out["event_chests"] = [r[0] for r in con.execute(
-            "SELECT id FROM pet_chests WHERE user_id = ? AND kind IN ('chefao', 'reuniao', 'ruptura')"
-            " AND opened IS NULL AND updated >= ? ORDER BY updated DESC", (owner_id, now - petagenda.PAST))]
+        # A página só busca os placares quando chega um prêmio. A Noite, a Rainha e os Trios já têm desfecho próprio, e cada
+        # chefão da Hora dos Chefes espera o resultado dela, que vem com o baú da Hora
+        out["event_chests"] = [r["id"] for r in con.execute(
+            "SELECT id, json_extract(data, '$.event_slot') AS slot FROM pet_chests WHERE user_id = ? AND kind IN ('chefao', 'reuniao', 'ruptura')"
+            " AND opened IS NULL AND updated >= ? ORDER BY updated DESC", (owner_id, now - petagenda.PAST)) if r["slot"] is None or not pethora.of_slot(r["slot"])]
         out["chests"] = petchest.pending(con, owner_id)  # os baús do lugar, depois de a defesa e os chefões andarem até agora
     if mine:
         last = state["last"]
@@ -5151,7 +5153,8 @@ def go_alone(con: sqlite3.Connection, row: sqlite3.Row, state: dict, dest: str, 
     Arena (`petnoite.go`), a da Grande Ruptura (`petrupture.drive`) e a de quem mais levar o bichinho pela ordem do dono.
     Morto ou numa expedição, ele não vai (`blocked`: "dead" ou "trip", e quem chama diz o porquê do jeito dele). Senão,
     acorda (dormindo ele não luta), sai da feira e viaja pela viagem de sempre (`_travel`, sem energia), se já não está lá.
-    Devolve `woke`, `was` (onde estava), `origin` (para onde voltaria: da feira, o lugar de antes dela) e `moved`.
+    Devolve `woke`, `was` (onde estava), `origin` (para onde voltaria) e `moved`. Se ele já estava fora (noutra escalação, numa
+    visita à fronteira, num chamado ou na feira), a origem é o lugar de antes disso: duas lutas seguidas voltam para casa.
     `state` é o estado dele: quem chama grava."""
     if state.get("dead"):
         return {"blocked": "dead"}
@@ -5161,16 +5164,20 @@ def go_alone(con: sqlite3.Connection, row: sqlite3.Row, state: dict, dest: str, 
     if woke:
         state["sleep_until"] = now
     was = state["place"]
-    origin = ((state.get("shopping") or {}).get("from") or "rancho") if was == SHOP else was
+    away = state.pop("event_return", None) or state.get("visit") or state.get("called") or {}
+    origin = away.get("from") or (((state.get("shopping") or {}).get("from") or "rancho") if was == SHOP else was)
     state.pop("shopping", None)
     if was != dest:
         _travel(con, row, state, dest, now)
     return {"blocked": None, "woke": woke, "was": was, "origin": origin, "moved": was != dest}
 
 
-def _travel(con: sqlite3.Connection, row: sqlite3.Row, state: dict, dest: str, now: float, *, call_return: bool = False) -> None:
+def _travel(con: sqlite3.Connection, row: sqlite3.Row, state: dict, dest: str, now: float, *, call_return: bool = False,
+            keep_return: bool = False) -> None:
     """A viagem (mandada pelo dono ou por conta dele), que não gasta energia: a defesa de onde ele estava anda até agora
-    e para, e a do lugar novo começa. Na Arena, ele sai do ciclo de agora ou entra nele no meio (`arena_join`)."""
+    e para, e a do lugar novo começa. Na Arena, ele sai do ciclo de agora ou entra nele no meio (`arena_join`). A volta da
+    escalação (`event_return`) só cai quando é o dono que manda: com `keep_return` (ele saiu por vontade dele, ou um amigo o
+    chamou) e na volta do chamado, ela continua."""
     old = state["place"]
     if petnoite.holding(state, now) and dest != ARENA:  # o escalado da Noite fica na Arena até o fim (o dono, 09/12/2026)
         raise ValueError(petnoite.held_text(row["name"], state))
@@ -5188,7 +5195,8 @@ def _travel(con: sqlite3.Connection, row: sqlite3.Row, state: dict, dest: str, n
         if "goal" in called:
             state["called_off"] = called["slot"]
         petcall.note_departure(con, row, called, f"{row['name']} saiu do chamado e foi para {_to(dest)}.", now)
-    state.pop("event_return", None)  # sair por conta própria cancela a volta da escalação
+    if not (keep_return or call_return):
+        state.pop("event_return", None)  # o dono o mandou para outro lugar: vale a escolha dele
     state.pop("visit", None)  # e quem visitava a fronteira no chefão de evento também
     state["place"], state["stay"] = dest, {"at": now, "finds": 0}
     petdefense.arrive(con, row["user_id"], dest, now, row, state)
@@ -5716,7 +5724,7 @@ def autonomy(con: sqlite3.Connection, row: sqlite3.Row, state: dict, now: float)
         loves = (state.get("birth") or {}).get("likes") == sky
         if place != "rancho" and hates and not petdefense.holding(con, row["user_id"], place, now) \
                 and state["joy"] >= 30 and roll < .2 * w * roam:  # o tempo que ele detesta o manda para casa
-            _travel(con, row, state, "rancho", t)
+            _travel(con, row, state, "rancho", t, keep_return=True)
             text = f"{name} voltou sozinho para o rancho: ele detesta {WEATHERS[sky].lower()}."
             _event(con, row, "will", text, t)
             notify.add(con, row["user_id"], "pet", text, link="#/inicio/bichinho")
@@ -5726,7 +5734,7 @@ def autonomy(con: sqlite3.Connection, row: sqlite3.Row, state: dict, now: float)
         nerve = petidentity.axis(state, row["seed"], "coragem")
         if place != "rancho" and nerve < 0 and petlean.is_night(t) and not petdefense.holding(con, row["user_id"], place, now) \
                 and state["joy"] >= 30 and roll < .15 * -nerve * w * roam:  # o cauteloso volta para casa quando anoitece
-            _travel(con, row, state, "rancho", t)
+            _travel(con, row, state, "rancho", t, keep_return=True)
             text = f"{name} voltou sozinho para o rancho: anoiteceu e ele é cauteloso."
             _event(con, row, "will", text, t)
             notify.add(con, row["user_id"], "pet", text, link="#/inicio/bichinho")
@@ -5735,7 +5743,7 @@ def autonomy(con: sqlite3.Connection, row: sqlite3.Row, state: dict, now: float)
             continue
         if place != "rancho" and (state["joy"] < 30 or petdefense.holding(con, row["user_id"], place, now)) \
                 and roll < .3 * p["sensivel"] * w * roam:  # o sensível volta para casa (o jeito: quem larga o posto à toa volta mais)
-            _travel(con, row, state, "rancho", t)
+            _travel(con, row, state, "rancho", t, keep_return=True)
             text = f"{name} voltou sozinho para o rancho: ele é sensível e {'estava triste' if state['joy'] < 30 else 'a defesa ia mal'}."
             _event(con, row, "will", text, t)
             notify.add(con, row["user_id"], "pet", text, link="#/inicio/bichinho")
@@ -5751,7 +5759,7 @@ def autonomy(con: sqlite3.Connection, row: sqlite3.Row, state: dict, now: float)
             dest = rng.choices(options, [3 if k == home else 2 if k == TRAIN_PLACE and p["disciplinado"] else 1.5 if k == "praca" else 1
                                          for k in options])[0]
             was = place
-            _travel(con, row, state, dest, t)
+            _travel(con, row, state, dest, t, keep_return=True)
             why = "é curioso" if p["curioso"] >= p["arisco"] else "é arisco"
             text = f"{name} saiu sozinho {_from(was)} e foi para {_to(dest)}: ele {why}."
             _event(con, row, "will", text, t)

@@ -852,7 +852,7 @@ e o poder, quando sai, toma o lugar do golpe. O que muda é o chefão: o jeito, 
 A cada {_h(petdefense.BOSS_EVERY)} um chefão aparece num lugar do mapa e fica até {_h(petdefense.BOSS_STAY)} ou até cair.
 Todo domingo à noite, na Hora dos Chefes, vêm todos de uma vez, cada um no lugar dele (a seção dela conta como funciona).
 **Na cena**, no alto à direita, veja o próximo evento semanal e o próximo dos demais. Em cada grupo, a luta em andamento
-tem preferência. Toque para preparar ou use **Ver todos os eventos** para abrir **Lugares → Eventos**. O que já caiu
+tem preferência. O covil que alguém chamou aparece no mapa e na aba **Agora**. Toque para preparar ou use **Ver todos os eventos** para abrir **Lugares → Eventos**. O que já caiu
 sai da cena e da aba **Agora**. No pé da cena, junto das habilidades, o botão do berrante reúne as suas trombetas e os seus berrantes,
 cada um com a ação dele ali mesmo: na luta da Reunião, o **Berrante de comando** escolhe o alvo do grupo sem passar pela Defesa.
 **Lugares → Eventos** é a central: os **últimos 7 dias** (o placar, a sua parte, o seu prêmio e o baú que ficou esperando), o
@@ -862,7 +862,8 @@ No chefão diário, na Trombeta, na Rainha e no chamado do covil, **Escalar** re
 Ele acorda e vai quando começar ou assim que voltar da expedição. Quando o chefão cair ou sair, ele volta para onde estava.
 Você pode reservar vários horários. Se mudar de lugar à mão durante a luta, o jogo respeita a escolha.
 No mapa, o cartão de um lugar mostra o que roda ou se prepara ali. Os chamados no covil aparecem enquanto estão no campo e ficam fora de **Últimos 7 dias**. A Rainha continua no histórico.
-Quando a luta termina e o prêmio entra, o resultado aparece uma vez. Você pode rever o prêmio mesmo depois de abrir o baú.
+Quando a luta termina e o prêmio entra, o resultado aparece uma vez, com o **pódio** (nas lutas com chefão, os três que mais
+bateram), o seu prêmio e o baú. Você pode rever tudo em **Últimos 7 dias**, mesmo depois de abrir o baú.
 O que tem o selo **Experimental** é uma sessão da equipe para validar o jogo: a
 potência dela pode deixar o chefão mais forte ou mais fraco, e o prêmio sai igual.
 Quando ele visita a fronteira, ela abre para quem ainda não tem o nível. Basta ir ao lugar e ficar: todo bichinho

@@ -749,6 +749,9 @@ header.top > nav.tabs { display: none !important; }
 .petevbody > .pethora > .blockhead > h3 { display: none; }  /* a linha já diz o nome */
 .petevh { margin: 4px 0 0; font-size: 13px; }
 .petevh small { color: var(--muted); font-weight: 400; }
+.petevpodium .petnightstep { grid-template-columns: minmax(0, 1fr); cursor: default; }  /* o pódio das lutas com chefão: só para ver */
+.petevresult + .petevresult { margin-top: 14px; padding-top: 14px; border-top: 2px solid var(--line); }
+.petevresult > h3 { font: 24px/1 var(--pixel); }
 .petevboard, .petevbosses, .petevplaces, .petpoplist { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .petevboard li { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 4px; font-size: 13px; }
 .petevboard li.me { background: color-mix(in srgb, var(--text) 9%, transparent); }
@@ -953,6 +956,7 @@ dialog.dlg.petxmasdlg { width: min(900px, calc(100vw - 24px)); background: repea
   }
   .pettall #pet-actbar { bottom: calc(37px + var(--pet-lift, 0px)); }
   .pettall .pettallover .petchatline.pettallsay { bottom: calc(89px + var(--pet-lift, 0px)); }
+  .pettall .pettallover .petsay.pettallsay { bottom: calc(103px + var(--pet-lift, 0px)); }  /* a fala dele sobe junto, sem cobrir as habilidades */
   .pettall #pet-actbar, .pettall #pet-skills .petskills { gap: clamp(10px, 5vw - 5px, 17px); }
 }
 /* o pop-up da indicação: o link com o copiar, os presentes esperando e os cinco passos, cada um com os dois lados */

@@ -7543,41 +7543,41 @@
  "pettrios.SHORT_FROM": 1798770000.0,
  "pettrios.SLOTS": 3,
  "pettrios.SPAWNS": {
-  "alto": [
-   28.0,
-   3.0
-  ],
-  "baixo": [
-   28.0,
-   27.0
-  ],
-  "centro": [
-   43.0,
-   15.0
-  ],
-  "centro_alto": [
-   43.0,
-   3.0
-  ],
-  "centro_baixo": [
-   43.0,
-   27.0
-  ],
   "frente": [
-   28.0,
+   44.0,
    15.0
   ],
-  "fundo_alto": [
-   12.0,
+  "frente_baixo": [
+   44.0,
+   27.0
+  ],
+  "frente_cima": [
+   44.0,
    3.0
+  ],
+  "fundo": [
+   12.0,
+   15.0
   ],
   "fundo_baixo": [
    12.0,
    27.0
   ],
-  "padrao": [
+  "fundo_cima": [
    12.0,
+   3.0
+  ],
+  "meio": [
+   28.0,
    15.0
+  ],
+  "meio_baixo": [
+   28.0,
+   27.0
+  ],
+  "meio_cima": [
+   28.0,
+   3.0
   ]
  },
  "pettrios.STAY": 2700.0,
