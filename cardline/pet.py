@@ -48,7 +48,7 @@ from collections import Counter
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from . import auth, feed, games, notify, petart, petbrain, petcall, petchest, petdefense, petgear, petarena, petarms, petdex, petgoals, petlair, petleague, petlegacy, petlook, petmetrics, petshop, petunique, petpower, petranch, petreunion
+from . import auth, feed, games, notify, petart, petbrain, petcall, petchest, petdefense, petgear, petarena, petarms, petdex, petgoals, petlair, petleague, petlegacy, petlook, petmetrics, petshop, petunique, petpower, petranch, petreunion, petscrap
 from . import petbehavior, petbirth, petbond, petfighter, pethora, petidentity, petlean, petmind, petmoments, petnoite, petreferral, petreport, petrobo, petsignature, petskills, pettalents, pettrios
 
 STATS = ("vida", "forca", "inteligencia", "destreza", "velocidade", "defesa")
@@ -6258,6 +6258,8 @@ def chest(con: sqlite3.Connection, user_id: int, now: float | None = None) -> di
     row, state = found if found else (None, None)
     worn = [i["id"] for i in petgear.worn(con, row["id"])] if row else []
     element = row["element"] if row else None
+    scrap = petscrap.rule(con, user_id)
+    marked = {i["id"] for i in petscrap.marked(con, user_id, scrap)}
     items = []
     for i in petgear.items(con, user_id):  # cada item com o elevar de agora (o combustível que o baú tem para ele)
         fuel = petgear.fuel(con, user_id, i)
@@ -6265,7 +6267,8 @@ def chest(con: sqlite3.Connection, user_id: int, now: float | None = None) -> di
                                                      "elevate_picks": [petgear.elevate_info(i, f) | {"fuel_refine": petgear.refine_of(f)}
                                                                        for f in petgear.fuel_picks(con, user_id, i)],  # o épico, só escolhido
                                                      "cube": petgear.cube_info(con, user_id, i),
-                                                     "assimilate": petgear.assimilate_options(con, user_id, i)}
+                                                     "assimilate": petgear.assimilate_options(con, user_id, i),
+                                                     "marked": i["id"] in marked}  # a regra do desmanche não guarda esta peça (`petscrap`)
                      | ({"improve": petarms.options(con, user_id, i)} if i["kind"] == petgear.ARM else {}))  # apagar um tempo ruim e subir a qualidade
     items.sort(key=lambda i: (i["id"] not in worn, -i["power"], -i["level"], i["id"]))
     wearers = ([{"id": row["id"], "name": row["name"], "active": True, "worn": worn, "color": _color(row, state)}] if row else []) + [
@@ -6273,6 +6276,7 @@ def chest(con: sqlite3.Connection, user_id: int, now: float | None = None) -> di
          "color": _color(r, _stored(r, stamp))}
         for r in petranch.residents(con, user_id)]  # quem pode vestir: o ativo e os moradores (cada item num só), cada um com a cor dele
     return {"items": items, "cap": petgear.chest(con, user_id), "coins": state["coins"] if state else 0, "worn": worn, "mats": petgear.mats(con, user_id),
+            "scrap_rule": scrap,  # a regra do desmanche, a do seletor em massa e a do automático
             "top": petgear.cap(level_of(state["xp"]), stamp) if state else None, "effect_cost": petlegacy.EFFECT_COST,  # o teto: o nível mais alto em que o item cai para ele
             "refine": {"max": petgear.REFINE_MAX, "safe": petgear.REFINE_SAFE, "break": petgear.REFINE_BREAK, "break_k": petgear.BREAK, "regress": petgear.REGRESS_FROM},
             "pet": row["name"] if row else None, "wearers": wearers, "pulls": {k: petgear.pulled_by(k) for k in petgear.KINDS},

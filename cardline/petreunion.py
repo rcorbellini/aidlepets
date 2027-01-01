@@ -2893,7 +2893,7 @@ def _pay(con: sqlite3.Connection, row: sqlite3.Row, state: dict, rv: dict, k: in
         gear.append(item_id)
         got.append(f"{petgear.name(item)} ({petgear.RARITIES[item['rarity']]['label'].lower()})")
     if lost:
-        got.append(petgear.lost_text(lost).rstrip(".").replace("Com o baú cheio", "com o baú cheio"))
+        got.append(petgear.lost_clause(lost))
     return {"coins": coins, "xp": xp, "items": {"bolo": 1, food: meal}, "capsules": 1, "gear": gear, "dusted": lost,
             "mats": {"po": po, "pedra": 1, f"frag:{key}": frags}}, got
 

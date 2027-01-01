@@ -106,7 +106,7 @@ As migrações ficam em `db.MIGRATIONS` e rodam em `db.connect`. Os backups ante
   numa tela pequena (o `petrig.js` monta o bichinho pintado a partir do esqueleto), desenha o cenário de cada lugar (`petDraw`: a pintura e as peças vêm do `petscenery.js`, e o que
   entra por cima, do `petLayout`; `docs/cenas-modulares.md`) e a animação de cada cuidado (`PET_FX`, pelo `fx` que o servidor
   devolve em cada resposta: o tipo, o gosto, o quanto ele gostou).
-- **O equipamento** (`petgear.py`, tabela `pet_gear`): o baú é da conta, e um item por bichinho (`pet_id`). O item é
+- **O equipamento** (`petgear.py`, tabela `pet_gear`): o baú é da conta, e um item por bichinho (`pet_id`). O que a pessoa não quer guardar é a regra do desmanche (`petscrap.py`, em `users.prefs`), a mesma no lote e no automático. O item é
   o tipo, o desenho, a raridade, o nível, a pedra e a semente; o nome, o material, os bônus e o poder saem disso
   (`describe`). O desenho do bichinho recebe o tipo, o desenho e as cores (`petart.sprite(gear=...)`). Morrer ou se
   aposentar devolve o item ao baú (`release`); o baú cheio desmonta o pior comum para caber o novo.

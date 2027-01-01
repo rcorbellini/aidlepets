@@ -51,6 +51,7 @@ from . import pettrios as pet_trios_mod
 from . import petqueen as pet_queen_mod
 from . import petreunion as pet_reunion_mod
 from . import petagenda as pet_agenda_mod
+from . import petscrap as pet_scrap_mod
 from . import petrupture, petrupture_live, petsessions
 from . import petlive as pet_live_mod
 from . import petchest as pet_chest_mod
@@ -276,6 +277,16 @@ class TokenAgentBody(BaseModel):
 class PetChest(BaseModel):
     place: str  # o lugar dos baús a abrir
     chest_id: int | None = None  # o atalho do relatório abre apenas o próprio baú
+
+
+class PetScrapRule(BaseModel):  # o que não vem fica como está na regra da conta
+    rarities: list[str] | None = Field(default=None, max_length=3)  # comum, incomum e raro
+    level: int | str | None = None  # equipado, rancho, qualquer ou um número (abaixo dele)
+    keep: int | None = None  # quantas das melhores de cada tipo ficam
+    by_set: bool | None = None  # conta as melhores em cada conjunto
+    kinds: list[str] | None = Field(default=None, max_length=6)  # os tipos de peça
+    auto: bool | None = None  # o desmanche automático
+    save: bool = False  # sem ele, só a prévia
 
 
 class PetRuptureHold(BaseModel):
@@ -1115,6 +1126,11 @@ def create_app(settings: Settings) -> FastAPI:
     def pet_gear():
         """O baú de equipamentos de quem entrou (vestir, forjar e desmontar vão pelo `/api/pet/act`)."""
         return pet_call(pet_mod.chest, con(), me())
+
+    @app.post("/api/pet/gear/regra")
+    def pet_scrap_rule(body: PetScrapRule):
+        """A regra do desmanche do baú, a mesma do seletor em massa e do automático: a prévia ou, com `save`, a gravação."""
+        return pet_call(pet_scrap_mod.change, con(), me(), body.model_dump(exclude={"save"}), body.save)
 
     @app.get("/api/pet/talentos/valor")
     def pet_talent_values():
