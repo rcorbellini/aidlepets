@@ -757,12 +757,18 @@ O dono: a aba é "a gestão completa do evento", com os últimos sete dias, os v
   sem nada rodando, nos próximos. Os dias vão como título pequeno e cinza.
 - **A linha abre ali mesmo** (`.petevitem`, `aria-expanded`), numa folha colada com o contorno inteiro. Uma aberta por vez na
   aba. Nada de pop-up nem de outra tela para ver um evento.
-- **No que passou** (`petPastBodyHtml`): a sua colocação e a parte, **Seu prêmio** (a fileira do baú, com **Abrir o baú** se
+- **Quando o prêmio entra**, o resultado abre uma vez, sem interromper outro diálogo. Se chegaram vários juntos,
+  a mesma janela reúne os resultados. Abrir um baú por aqui ou pelo histórico abre só o da luta escolhida.
+  Um resultado só leva o nome do evento no título (**Resultado: Dragão de Brasa**), e a Ruptura abre o relatório dela.
+- **O pódio em todo evento** (01/01/2027, o dono: "Precisa aparecer a parte de finalização do evento, aquele tipo podium"): as
+  lutas com chefão (o do dia, a Trombeta, a Rainha, a Reunião e a Hora) usam o `.petnightpodium` da Noite (`petPastPodiumHtml`),
+  pelo dano, com o desenho de cada um e a parte dele. O placar embaixo continua do 4º em diante. A conta privada sobe sem nome
+  e sem desenho. A Noite, a Ruptura e os Trios seguem com o pódio da tela própria.
+- **No que passou** (`petPastBodyHtml`), o covil comum fica de fora. A Rainha continua. A linha mostra a sua colocação e a parte, **Seu prêmio** (a fileira do baú, com **Abrir o baú** se
   ele ainda está no chão), o **Placar** (você destacado; a conta privada vem sem nome) e, onde já havia uma tela própria
   (Noite, Ruptura, Rainha, Trios), o botão que a abre. Os selos **você lutou** e **baú esperando** ficam na linha fechada.
-- **No que roda e no que vem** (`petEventBodyHtml`): a vida dos chefões, a escala que o evento já tem (Reunião, Hora, Ruptura,
-  Noite) e o ir até lá. Com vários lugares (Hora, Ruptura), um **Ir** por lugar (`.petevplaces`). Um só botão principal: a
-  preparação; sem preparação, o **Ir até lá**.
+- **No que roda e no que vem** (`petEventBodyHtml`): a vida dos chefões, a escalação por ocorrência ou a preparação própria do semanal. Com vários lugares (Hora, Ruptura), um **Ir** por lugar (`.petevplaces`). Um só botão principal: a
+  preparação ou a escalação.
 - **No mapa**, o cartão do lugar mostra as mesmas linhas em **Eventos aqui** (o que roda ou começa em até um dia), sem repetir
   o que o cartão já traz (a Reunião, a Noite, o encontro). Uma linha só já vem aberta. **Não há aviso de evento no alto do
   mapa**: a agenda é a central, e o mapa mostra o do lugar.
@@ -770,29 +776,34 @@ O dono: a aba é "a gestão completa do evento", com os últimos sete dias, os v
   pode ver a conta.
 - **Conferido:** 390, 320 e 1280 px, escuro e claro, sem rolagem lateral.
 
+No Torneio dos Trios, **Preparar** abre o time. A inscrição e a próxima rodada apresentam a posição inicial de cada membro
+ao lado do nome: nove pontos, no fundo, no meio ou na frente, e em cada fileira no centro ou numa das bordas. O ponto é de um só, e escolher um
+ocupado troca os dois.
+
 ### O evento e os berrantes por cima da cena (29/12/2026, pedido do dono)
 
-- **No alto, à direita, uma linha fina com um evento só** (`.petev`): o que está rodando ou, sem nenhum, o próximo. O desenho
+- **No alto à direita, duas linhas finas** (`.petev`). Uma para os eventos avulsos e diários e outra para os semanais. Cada uma prioriza a luta em andamento e depois a próxima. O covil que alguém chamou não entra: escondia o chefão do dia. O desenho
   do mapa e quanto falta, curto: **3h**, ou **40min** quando falta menos de uma hora. O contorno âmbar marca o que está rodando.
   Fica na coluna da direita, com os outros botões da cena (os saldos, o baú, as metas, os postos e o foco): `petEvRailPlace`
   mede onde essa coluna acaba e põe a linha logo embaixo (`--petevtop`). O toque abre o pop-up do evento (`#pet-pop`), com o
-  **Ir até lá**, a preparação e **Ver todos os eventos**, que leva à central (o dono, 29/12/2026: "era esperado abrir em
+  **Escalar**, a preparação e **Ver todos os eventos**, que leva à central (o dono, 29/12/2026: "era esperado abrir em
   pop-up no celular"). O que já caiu sai da linha e da aba Agora na hora. As versões anteriores (quadrados e depois uma linha
   por evento) ocupavam espaço demais (o dono, 29/12/2026).
 - **O atalho do Chat** fica no canto de baixo, à direita, também com os outros botões (antes ficava à esquerda).
-  Na mesma pílula, a lâmpada (`.petideabtn`) abre o envio da caixa de sugestões do rancho no pop-up da cena (o dono, 30/12/2026),
+  Os três atalhos ficam separados em coluna, acima da barra de habilidades. Nas telas baixas, a coluna, a barra e a fala do bichinho sobem juntas para deixar livre o menu fixo. A lâmpada (`.petideabtn`) abre o envio da caixa de sugestões do rancho no pop-up da cena (o dono, 30/12/2026),
   com o rascunho dividido com a caixa do Rancho e o atalho para ela.
-  Ao lado dela, o compartilhar (`.petrefbtn`) abre a indicação no mesmo pop-up (o dono, 30/12/2026): os presentes esperando com
+  Abaixo dela, o compartilhar (`.petrefbtn`) abre a indicação no centro da tela (o dono, 30/12/2026): os presentes esperando com
   o botão de abrir, o link com Copiar e o recado para a IA, e os cinco passos com o que cada lado ganha, com as coisas pintadas
-  (`petItems`). O número sobre o ícone é o dos presentes esperando. O mesmo link fica no Perfil, na seção Indicar amigos.
+  (`petItems`). O número sobre o ícone é o dos presentes esperando. O mesmo link fica no Perfil, na seção Indicar amigos. No computador, os dois atalhos acompanham o Chat ao lado da cena.
 - **No cartão do lugar no mapa**, a linha do que vem diz o dia (**Amanhã, 16:00–19:00**): ali não há o título do dia da aba, e o
   de amanhã no mesmo horário parecia o de agora.
 - **Embaixo, o botão dos berrantes** (`.pethornfab`) é um encaixe da fila das habilidades: mesma medida (38 px), mesmo vão e
   mesma linha (`#pet-actbar`). Sem luta, ele fica sozinho no meio. Só aparece para quem guarda algum.
-- **O pop-up dos eventos e das trombetas** (`#pet-pop`, `.pethornpop`): no celular, uma folha presa embaixo; no computador (960
+- **O pop-up dos eventos e das sugestões** (`#pet-pop`, `.pethornpop`): no celular, uma folha presa embaixo; no computador (960
   px ou mais), um cartão ao lado do botão (à esquerda dele quando não cabe à direita), sem escurecer a cena.
   Com o teclado aberto (a sugestão do rancho), a folha sobe acima dele e cabe no que sobra da tela: `petPopKeyboard` lê o
   `visualViewport` e põe `--petkb` e `--petvh` no `<dialog>` (o teclado não encolhe a página no Android nem no iPhone).
+  As trombetas abrem acima do encaixe, em cartão claro e compacto como os talentos, com rolagem interna.
   Cada berrante tem a ação dele ali mesmo, porque o botão é o atalho para não procurar no menu (o dono, 30/12/2026): o de
   comando, na luta da Reunião, mostra os mesmos botões de mirar da Defesa (`petCommandHtml`); com a Reunião em outro lugar, o
   **Ir**. A resposta do que se fez aparece dentro dele. O `<dialog>` mora dentro do
@@ -1425,13 +1436,17 @@ aqui fica a história de cada tela.
   para o (i).
 - **O Torneio dos Trios** (25/12/2026, o dono: "vai ser de time exemplo 3* [...] um time contra um time"): a faixa no cartão da Arena
   (`.pettriosbanner`, a da Noite com o botão dela) diz em que pé está e só tem a cor do destaque quando falta a pessoa agir (montar o time,
-  escolher a ordem). Um diálogo só (`petTriosShow`) serve as três fases: na inscrição, as três vagas (`.pettriostrio`, três
-  colunas também em 320 px, a vazia hachurada) e a lista de quem pode ir; nas rodadas, os três do outro time e os seus, que se tocam na
-  ordem da luta (o número no canto, `petlineupn`); depois, os confrontos e a tabela. Tocar põe ou tira, e uma frase curta diz o que
-  falta. A reprise abre no mesmo diálogo, com **Voltar**, que devolve o rascunho e a rolagem (quem rola é o `#dlgbody`, não o `#dlg`).
+  ver o adversário da rodada) ou quando a luta está na tela (**Ver a luta**). Um diálogo só (`petTriosShow`) serve as três fases: na
+  inscrição, as três vagas (`.pettriostrio`, três colunas também em 320 px, a vazia hachurada) e a lista de quem pode ir; nas rodadas, os
+  três do outro time e os seus, com o ponto de partida de cada um (escolher um ponto ocupado troca os dois); depois, os confrontos (o
+  placar, o que cada um dos seus fez e a reprise, `.pettriosfoot`) e a tabela. Tocar põe ou tira, e uma frase curta diz o que falta. A reprise abre no mesmo diálogo, com **Voltar**, que devolve o rascunho e a rolagem (quem rola é o `#dlgbody`, não o `#dlg`).
   O resultado segue o da Noite: o pódio (`.petnightpodium`, com os três desenhos de cada time em `.pettriosmini`; tocar num degrau mostra o
   time), **Seu prêmio**, a final, os destaques, os confrontos, a tabela com o prêmio de cada conta e, recolhidos, todos os confrontos.
   Abre sozinho uma vez, com o baú esperando (`pettriosseen`).
+  Ao vivo (01/01/2027, o dono: "ao selecionar a arena nem mostrava a luta ao vivo"): a luta da hora toca na Arena à vista (`petArenaNow`), que abre
+  sozinha com a Arena escolhida no mapa. Antes dela, os times aparecem nos pontos com a contagem. As barras de vida vêm embaixo da luta, um
+  time em cada coluna, com o nome dele em cima (`.petteamhps`, `.petteamname`). Sem luta do torneio, a Arena toca o ciclo de quem tem um
+  lutador nele ou, para quem não tem, um que dá para assistir ("você assiste", no cabeçalho).
   O selo do mapa é o da Noite: o que está acontecendo vem antes do que ainda falta.
 - **O selo da Noite no mapa** (09/12/2026, o dono: "ele avisa que horas vai ser e quanto tempo falta? Semelhante a batalha
   dos 3 chefes?"): o mesmo selo da Reunião (`.petpinnoite`, a pílula ao lado do nome do ponto), com a taça e o roxo da
@@ -1644,8 +1659,8 @@ invalida a anterior. Assumir o rancho encerra as sessões anteriores e preserva 
 O catálogo agrupa as 63 espécies por família. A grade usa a largura da coluna disponível, com três, quatro ou
 sete posições por linha. A busca aceita o nome da espécie, o apelido, a família e a natureza, sem depender de
 acentos. Os filtros continuam selecionados ao voltar. A estrela de pesquisa e o símbolo ✦ de brilhante têm
-leituras diferentes. Quem só viu a espécie vê o nome, quem a criou também vê o retrato. O atalho Formas raras
-evita percorrer as nove famílias.
+leituras diferentes. Quem só viu a espécie vê o nome, quem a criou também vê o retrato. As abas Espécies e Formas raras dividem o mesmo painel e mostram o progresso de cada coleção.
+A ficha de uma espécie substitui o painel inteiro.
 
 A ficha ocupa o lugar da grade. Um único retrato animado usa a pintura da ficha em tamanho grande. Cada botão
 demonstra uma ação e depois devolve o bichinho ao repouso. Com movimento reduzido, mostra uma pose. As miniaturas

@@ -859,7 +859,7 @@ CREATE TABLE IF NOT EXISTS pet_rupture_farm (  -- o centésimo que ficou para o 
 
 CREATE TABLE IF NOT EXISTS pet_trios (  -- o Torneio dos Trios (pettrios.py): cada quinta, da inscrição ao fim
     start    INTEGER PRIMARY KEY,  -- a hora da primeira rodada (segundos desde 1970)
-    seed     INTEGER NOT NULL,     -- a semente dos sorteios (a ordem de quem não escolheu, os times de robôs): ninguém vê
+    seed     INTEGER NOT NULL,     -- a semente dos sorteios (a luta de cada confronto, os times de robôs): ninguém vê
     robots   TEXT NOT NULL,        -- JSON: o nível, o item e o Poder dos robôs, fixados quando a inscrição abre
     warned   INTEGER NOT NULL DEFAULT 0,
     closed   REAL,                 -- quando a inscrição fechou (a hora da foto dos times)
@@ -869,7 +869,7 @@ CREATE TABLE IF NOT EXISTS pet_trios (  -- o Torneio dos Trios (pettrios.py): ca
 CREATE TABLE IF NOT EXISTS pet_trio_teams (  -- o time de cada conta
     start   INTEGER NOT NULL REFERENCES pet_trios(start) ON DELETE CASCADE,
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    slots   TEXT NOT NULL,  -- JSON: as três vagas (o número do bichinho, a build do robô ou null)
+    slots   TEXT NOT NULL,  -- JSON: as três vagas (o número do bichinho, a build do robô ou null), sozinhas ou em `slots`, com os pontos de partida em `spawns`
     snap    TEXT,           -- JSON: a foto da ficha e dos itens de cada um, quando a inscrição fecha
     power   REAL,           -- o Poder somado do time (o desempate e os confrontos da primeira rodada)
     prize   TEXT,           -- JSON: o que o baú paga, fixado quando o torneio acaba (o resultado mostra o de cada conta)
@@ -882,10 +882,10 @@ CREATE TABLE IF NOT EXISTS pet_trio_matches (  -- cada confronto
     idx     INTEGER NOT NULL,  -- na última rodada, o 0 é a final
     a_user  INTEGER NOT NULL,
     b_user  INTEGER NOT NULL,  -- 0: o time de robôs (as builds em `house`), ou a conta que foi excluída
-    a_order TEXT,              -- JSON: as vagas na ordem em que lutam; null: sorteada
+    a_order TEXT,              -- da estreia (31/12/2026), com três duelos: a ordem de cada time. Não se usa mais
     b_order TEXT,
     house   TEXT,
-    duels   TEXT,              -- JSON: os três duelos, com o número da luta em pet_battles
+    duels   TEXT,              -- JSON: a luta (`pettrios._result_of`), guardada quando ela vai para a tela; na estreia, a lista dos três duelos
     winner  INTEGER,           -- 0 (a), 1 (b) ou null (empate)
     done    REAL,
     PRIMARY KEY (start, round, idx)

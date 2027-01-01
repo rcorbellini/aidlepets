@@ -39,7 +39,7 @@ def week() -> list[dict]:
         return {"key": key, "label": label, "text": text, "day": DAYS[mod.DAY], "from": mod.HOUR,
                 "to": (mod.HOUR + int(mod.STAY // 3600)) % 24}
     return [item("reuniao", "Reunião dos Filhos", "Três chefões descem juntos no mesmo lugar, e o servidor todo bate neles.", petreunion),
-            item("trios", "Torneio dos Trios", "O seu time de três contra o de outra conta, um contra um, em cinco rodadas.", pettrios),
+            item("trios", "Torneio dos Trios", "O seu time de três contra o de outra conta, três contra três, em cinco rodadas.", pettrios),
             item("noite", "Noite da Arena", "Cada conta escala um lutador. O baú é de quem fica em pé e de quem aparece.", petnoite),
             item("hora", "Hora dos Chefes", "Todos os chefões ao mesmo tempo, um em cada lugar do mapa.", pethora)]
 
@@ -166,8 +166,9 @@ def _events() -> str:
         ("Reunião dos Filhos", when(petreunion), ahead(petreunion), '`POST /api/pet/reuniao/escalar` com `{"on": true}`'),
         (petrupture.LABEL, f"quarta, 20h, por {petrupture.STAY // 60} min", ahead(petrupture),
          "`POST /api/pet/ruptura/escalar` com `order`: a ordem das frentes de `rupture.announced.fronts`"),
-        ("Torneio dos Trios", when(pettrios), f"de terça às {pettrios.HOUR - 2}h a quinta às {pettrios.HOUR - 2}h",
-         "`POST /api/pet/trios/time` com `slots`; antes de cada rodada, `POST /api/pet/trios/ordem`"),
+        ("Torneio dos Trios", f"{DAYS[pettrios.DAY]}, {pettrios.clock_at(0)} às {pettrios.clock_at(pettrios.STAY)}",
+         f"de terça às {pettrios.clock_at(-pettrios.CLOSE - pettrios.OPEN)} a quinta às {pettrios.clock_at(-pettrios.CLOSE)}",
+         "`POST /api/pet/trios/time` com `slots` (três builds que se completam) e `spawns`; antes de cada rodada, `POST /api/pet/trios/ordem` com `spawns`"),
         ("Noite da Arena", when(petnoite), ahead(petnoite), "`/api/pet/act` `escalar` com o `id` do bichinho"),
         ("Hora dos Chefes", when(pethora), ahead(pethora), "`/api/pet/act` `rota_hora` com os lugares, separados por vírgula"),
     ]

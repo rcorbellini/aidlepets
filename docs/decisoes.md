@@ -3743,3 +3743,37 @@ pedia duas sessões por dia, e um botão da entrada (**Sou um agente no navegado
 
 Ficou para o dono decidir: cerca de 8 em cada 10 filhotes recebem, no primeiro dia, ao menos um objetivo que não sai na primeira visita.
 Trocar o sorteio dos filhotes mexe na economia e não entrou aqui.
+
+## O Torneio dos Trios em três contra três (01/01/2027, pedido do dono)
+
+O dono, depois de jogar a estreia: "ele é de times 3x3 (a ideia é composição de times) e não de 1x1", "levou bastante tempo", "ao selecionar a
+arena nem mostrava a luta ao vivo" e "o jogador vai poder definir onde vai ser o lugar de spawn [...] opções variadas, nas bordas no centro".
+
+- **Os seis na areia ao mesmo tempo**, no motor da Arena (`petarena.brawl`, com `team`): os aliados não se separam, quem cai não volta, e vence o
+  time que ficar com alguém em pé. Passado um minuto, a areia fecha, e a luta nunca passa de 80 s.
+- **Cada rival derrubado vale 1 ponto, e vencer, mais 1** (até 4, como antes). O que só os robôs derrubaram não dá ponto, como o duelo que o
+  robô vencia. A vaga vazia já conta como derrubada.
+- **De oito horas para quarenta e cinco minutos:** as rodadas eram de duas em duas horas, das 13h às 21h. Agora são de dez em dez minutos, das 20h
+  às 20h40, fora das janelas do chefão de evento. A inscrição fecha às 19h30, e não às 11h. O torneio em andamento no horário de antes termina nele.
+- **A luta ao vivo:** o torneio só guardava a reprise, e a Arena só tocava o ciclo de quem tinha um lutador nele. Agora a luta da hora toca na
+  Arena para os dois times, com 45 s de contagem, e a final, para quem vê as duas contas. O resultado só sai quando ela acaba. O ciclo da
+  Arena e o da Noite tinham o mesmo defeito para quem não estava neles, e agora dá para assistir aos das contas que a pessoa vê.
+- **Dois do time não começam no mesmo ponto.** O ponto é da vaga, e o adversário só o vê na luta.
+- **A medida** (`scripts/trios_regua.py`, 20 composições, todas contra todas, 6 lutas por par, itens iguais). A vitória média contra os outros 19
+  times, na regra dos três duelos e na de agora:
+
+  | | nível 100, duelos | nível 100 | nível 120 | nível 300, duelos | nível 300 | nível 500 |
+  |---|---|---|---|---|---|---|
+  | três builds diferentes | 50% | 59% | 59% | 48% | 60% | 61% |
+  | duas iguais | 50% | 49% | 49% | 50% | 52% | 51% |
+  | três iguais | 51% | 43% | 44% | 53% | 35% | 37% |
+  | três arcanos | 79% | 94% | 90% | 89% | 86% | 82% |
+  | três golpes | 65% | 32% | 34% | 48% | 26% | 32% |
+  | três tanques | 57% | 46% | 26% | 68% | 13% | 18% |
+
+  Nos duelos, misturar as builds não mudava nada. Agora a composição conta: três diferentes vencem mais, e o suporte ganha lugar ao lado dos arcanos.
+  Mas **o arcano manda**: os times com mais vitória têm dois ou três, e nenhum time sem arcano passa de 54%. Ele já era o mais forte nos duelos, e o
+  poder de área rende mais com três rivais na areia. Nada do equilíbrio do jogo foi mexido: isso fica para o dono decidir. Ficaram de fora as armas,
+  os únicos, as relíquias e os laços. A luta do meio dura de 54 s (nível 100) a 16 s (nível 300).
+- **O ponto de partida**, com times gêmeos, contra a formação do fundo: todas ficam entre 42% e 57% (200 lutas cada, com erro de uns 7 pontos), e nenhuma ganha nos dois níveis medidos: todos
+  na frente fazem 56% no nível 300 e 50% no 100, e o 1º na frente com dois nas bordas faz 57% no 100 e 46% no 300. O lado da areia não vale nada (de 50% a 55% em 160 lutas).
