@@ -953,6 +953,7 @@ dialog.dlg.petxmasdlg { width: min(900px, calc(100vw - 24px)); background: repea
   }
   .pettall #pet-actbar { bottom: calc(37px + var(--pet-lift, 0px)); }
   .pettall .pettallover .petchatline.pettallsay { bottom: calc(89px + var(--pet-lift, 0px)); }
+  .pettall .pettallover .petsay.pettallsay { bottom: calc(103px + var(--pet-lift, 0px)); }  /* a fala dele sobe junto, sem cobrir as habilidades */
   .pettall #pet-actbar, .pettall #pet-skills .petskills { gap: clamp(10px, 5vw - 5px, 17px); }
 }
 /* o pop-up da indicação: o link com o copiar, os presentes esperando e os cinco passos, cada um com os dois lados */

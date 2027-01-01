@@ -796,7 +796,7 @@ e o poder, quando sai, toma o lugar do golpe. O que muda é o chefão: o jeito, 
 A cada 6 horas um chefão aparece num lugar do mapa e fica até 3 horas ou até cair.
 Todo domingo à noite, na Hora dos Chefes, vêm todos de uma vez, cada um no lugar dele (a seção dela conta como funciona).
 **Na cena**, no alto à direita, veja o próximo evento semanal e o próximo dos demais. Em cada grupo, a luta em andamento
-tem preferência. Toque para preparar ou use **Ver todos os eventos** para abrir **Lugares → Eventos**. O que já caiu
+tem preferência. O covil que alguém chamou aparece no mapa e na aba **Agora**. Toque para preparar ou use **Ver todos os eventos** para abrir **Lugares → Eventos**. O que já caiu
 sai da cena e da aba **Agora**. No pé da cena, junto das habilidades, o botão do berrante reúne as suas trombetas e os seus berrantes,
 cada um com a ação dele ali mesmo: na luta da Reunião, o **Berrante de comando** escolhe o alvo do grupo sem passar pela Defesa.
 **Lugares → Eventos** é a central: os **últimos 7 dias** (o placar, a sua parte, o seu prêmio e o baú que ficou esperando), o

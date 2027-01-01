@@ -11693,13 +11693,14 @@ function petMapEventsHtml(p, key, x) {  // no cartão do lugar: o que está roda
   if (!found.length) return '';
   return `<div class="petmapevents"><h4 class="petevh">${ui('agenda.here')}</h4><ul class="petagenda">${found.map(([e, live]) => petAgendaRow(p, e, live, found.length === 1 ? 'alone' : true)).join('')}</ul></div>`;
 }
-// A cena reserva uma linha para cada frequência. Uma chamada avulsa não esconde o próximo semanal.
+// A cena reserva uma linha para cada frequência. Uma chamada avulsa não esconde o próximo semanal, e o covil que alguém chamou
+// não esconde o próximo chefão do dia: ele fica no mapa e na aba Agora.
 function petEventNext() {
   const { now, next } = petEventGroups();
   const weekly = x => !x.by && !x.experimental && ['reuniao', 'hora', 'arena', 'trios', 'ruptura'].includes(x.kind);
-  const live = now.sort((a, b) => Number(a.kind === 'covil') - Number(b.kind === 'covil') || Date.parse(a.ends_at) - Date.parse(b.ends_at));
+  const live = now.sort((a, b) => Date.parse(a.ends_at) - Date.parse(b.ends_at));
   return [false, true].map(week => {
-    const match = x => x.kind !== 'natal' && weekly(x) === week;
+    const match = x => !['natal', 'covil'].includes(x.kind) && weekly(x) === week;
     const current = live.find(match), later = next.find(match);
     return current ? { ...current, on: true } : later ? { ...later, on: false } : null;
   }).filter(Boolean);

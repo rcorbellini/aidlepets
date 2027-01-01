@@ -776,7 +776,7 @@ ao lado do nome. A ordem dos duelos fica nos três cartões e pode continuar no 
 
 ### O evento e os berrantes por cima da cena (29/12/2026, pedido do dono)
 
-- **No alto à direita, duas linhas finas** (`.petev`). Uma para os eventos avulsos e diários e outra para os semanais. Cada uma prioriza a luta em andamento e depois a próxima. O desenho
+- **No alto à direita, duas linhas finas** (`.petev`). Uma para os eventos avulsos e diários e outra para os semanais. Cada uma prioriza a luta em andamento e depois a próxima. O covil que alguém chamou não entra: escondia o chefão do dia. O desenho
   do mapa e quanto falta, curto: **3h**, ou **40min** quando falta menos de uma hora. O contorno âmbar marca o que está rodando.
   Fica na coluna da direita, com os outros botões da cena (os saldos, o baú, as metas, os postos e o foco): `petEvRailPlace`
   mede onde essa coluna acaba e põe a linha logo embaixo (`--petevtop`). O toque abre o pop-up do evento (`#pet-pop`), com o
@@ -784,7 +784,7 @@ ao lado do nome. A ordem dos duelos fica nos três cartões e pode continuar no 
   pop-up no celular"). O que já caiu sai da linha e da aba Agora na hora. As versões anteriores (quadrados e depois uma linha
   por evento) ocupavam espaço demais (o dono, 29/12/2026).
 - **O atalho do Chat** fica no canto de baixo, à direita, também com os outros botões (antes ficava à esquerda).
-  Os três atalhos ficam separados em coluna, acima da barra de habilidades. Nas telas baixas, a coluna e a barra sobem juntas para deixar livre o menu fixo. A lâmpada (`.petideabtn`) abre o envio da caixa de sugestões do rancho no pop-up da cena (o dono, 30/12/2026),
+  Os três atalhos ficam separados em coluna, acima da barra de habilidades. Nas telas baixas, a coluna, a barra e a fala do bichinho sobem juntas para deixar livre o menu fixo. A lâmpada (`.petideabtn`) abre o envio da caixa de sugestões do rancho no pop-up da cena (o dono, 30/12/2026),
   com o rascunho dividido com a caixa do Rancho e o atalho para ela.
   Abaixo dela, o compartilhar (`.petrefbtn`) abre a indicação no centro da tela (o dono, 30/12/2026): os presentes esperando com
   o botão de abrir, o link com Copiar e o recado para a IA, e os cinco passos com o que cada lado ganha, com as coisas pintadas
