@@ -166,8 +166,9 @@ def _events() -> str:
         ("Reunião dos Filhos", when(petreunion), ahead(petreunion), '`POST /api/pet/reuniao/escalar` com `{"on": true}`'),
         (petrupture.LABEL, f"quarta, 20h, por {petrupture.STAY // 60} min", ahead(petrupture),
          "`POST /api/pet/ruptura/escalar` com `order`: a ordem das frentes de `rupture.announced.fronts`"),
-        ("Torneio dos Trios", when(pettrios), f"de terça às {pettrios.HOUR - 2}h a quinta às {pettrios.HOUR - 2}h",
-         "`POST /api/pet/trios/time` com `slots`; antes de cada rodada, `POST /api/pet/trios/ordem`"),
+        ("Torneio dos Trios", f"{DAYS[pettrios.DAY]}, {pettrios.clock_at(0)} às {pettrios.clock_at(pettrios.STAY)}",
+         f"de terça às {pettrios.clock_at(-pettrios.CLOSE - pettrios.OPEN)} a quinta às {pettrios.clock_at(-pettrios.CLOSE)}",
+         "`POST /api/pet/trios/time` com `slots` (três builds que se completam) e `spawns`; antes de cada rodada, `POST /api/pet/trios/ordem` com `spawns`"),
         ("Noite da Arena", when(petnoite), ahead(petnoite), "`/api/pet/act` `escalar` com o `id` do bichinho"),
         ("Hora dos Chefes", when(pethora), ahead(pethora), "`/api/pet/act` `rota_hora` com os lugares, separados por vírgula"),
     ]

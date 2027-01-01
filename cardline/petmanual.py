@@ -1005,7 +1005,7 @@ prêmio da fase 2 (na Reunião, abaixo)."""
 
 
 def _trios() -> str:
-    clock = lambda s: pettrios._clock(pettrios.SHORT_FROM + pettrios.HOUR * 3600 + s)
+    clock = pettrios.clock_at
     return f"""
 Toda quinta à noite, o seu time de três enfrenta o de outra conta, **os seis na areia ao mesmo tempo**. São {pettrios.ROUNDS} rodadas, uma a cada
 {int(pettrios.EVERY // 60)} minutos, das {clock(0)} às {clock((pettrios.ROUNDS - 1) * pettrios.EVERY)} (horário de Brasília).

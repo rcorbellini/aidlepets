@@ -233,6 +233,11 @@ def _clock(ts: float) -> str:
     return at.strftime("%Hh%M") if at.minute else at.strftime("%Hh")
 
 
+def clock_at(s: float) -> str:
+    """A hora (de Brasília) `s` segundos depois da primeira rodada, para o manual e o guia dos agentes."""
+    return _clock(SHORT_FROM + HOUR * 3600.0 + s)
+
+
 def _date(ts: float) -> str:
     return datetime.fromtimestamp(ts, timezone(timedelta(hours=TZ))).strftime("%d/%m")
 

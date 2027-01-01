@@ -108,6 +108,7 @@ def test_the_event_table_follows_the_hours_of_each_event():
     reunion, rupture, trios, arena, chiefs = petshowcase._events().splitlines()[2:]
     for mod, row in ((petreunion, reunion), (pettrios, trios), (petnoite, arena), (pethora, chiefs)):
         assert f"{petshowcase.DAYS[mod.DAY]}, {mod.HOUR}h às" in row, row
+    assert "20h às 20h45" in trios and "de terça às 11h a quinta às 19h30" in trios
     opens = datetime.fromtimestamp(petrupture._weekly(T0), petrupture.TZ)  # a da Ruptura não é constante: sai da conta dela
     assert f"{petshowcase.DAYS[opens.weekday()]}, {opens.hour}h, por {petrupture.STAY // 60} min" in rupture
 
