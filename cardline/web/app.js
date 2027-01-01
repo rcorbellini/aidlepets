@@ -12138,9 +12138,12 @@ function petQueenHtml(p, L) {
 }
 const PET_AFFIX_ICONS = { blindado: () => PET_SKILL_ICONS.casca, espelho: () => PET_ICONS.espelho, furioso: () => PET_SKILL_ICONS.furia,
   curandeiro: () => PET_ICONS.curandeiro, imune: () => PET_ICONS.imune };
-function petLairRuler(best, roman) {  // a régua da dezena de graus do melhor de sempre (os graus não têm fim): acesa até ele
-  const lit = best ? (best - 1) % 10 + 1 : 0;
-  return `<span class="petlairruler" role="img" aria-label="${best ? ui('lair.best', { tier: roman }) : ui('lair.never')}">${Array.from({ length: 10 }, (_, i) => `<i${i < lit ? ' class="on"' : ''}></i>`).join('')}</span>`;
+// a marca da arma da semana na lista dos covis (01/01/2027, o dono: no lugar da régua da dezena, "algo pra marcar se já foi
+// ou não a chance de pegar o item na semana"): a arma do chefão e se a chance da primeira vitória da semana ainda está de pé
+function petLairArmMark(b) {
+  if (!b.arm) return '';
+  const say = ui(b.arm.open ? 'lair.armOpen' : 'lair.armUsed', { name: gameText(b.arm.label), chance: petPct(b.arm.chance) });
+  return `<span class="petlairarmmark${b.arm.open ? '' : ' used'}" role="img" aria-label="${esc(say)}" title="${esc(say)}">${petGearImg({ kind: 'arma', shape: 0, arm: b.arm, colors: b.arm.colors }, 24)}<small>${ui(b.arm.open ? 'lair.armOpenShort' : 'lair.armUsedShort')}</small></span>`;
 }
 // Os números de equipamentos, talentos e habilidades variam. Só traduza modelos conhecidos desses catálogos.
 function petCatalogText(text) {
@@ -12219,6 +12222,9 @@ function petLairHtml(p) {
     }).join('');
     const legend = infoBtn(ui('lair.legend') + (jumps.length ? ' ' + ui('lair.jumps', { list: petAnd(jumps.map(j => '×' + j.grades)) }) : ''), ui('lair.read'));
     const t = t0, N = t.next || {}, owned = !!here.relic.stars;
+    // a arma do chefão: a chance da primeira vitória da semana contra ele, em qualquer grau; já sorteada, zero (01/01/2027, o dono)
+    const armImg = here.arm ? petGearImg({ kind: 'arma', shape: 0, arm: here.arm, colors: here.arm.colors }, 24) : '';
+    const armCell = here.arm ? `<span>${armImg}<b class="num">${petPct(here.arm.open ? here.arm.chance : 0)}</b><small>${gameText('arma')}</small></span>` : '';
     const field = C ? `<div class="petlairfield"><span class="petoptname"><b>${ui(C.down ? 'lair.down' : 'lair.active')} · ${esc(ui('map.tier', { n: C.roman }))}</b>
       <small>${C.down ? ui('lair.reward')
         : ui('lair.hp', { n: Math.max(1, Math.round(C.hp / C.hp_max * 100)), time: petHour(C.ends_at) }) + (C.mine ? '' : ' · ' + ui('lair.other'))}</small></span>
@@ -12230,8 +12236,8 @@ function petLairHtml(p) {
     const avg = n => n.toLocaleString(uiLocale, { maximumFractionDigits: 1 });
     const leap = J && `<div class="petlairprize"><small class="petlairprizehead leap">${ui('lair.leap', { from: romanOf(J.from), to: J.roman, n: J.grades })}
         ${infoBtn(ui('lair.leapHelp', { xp: nint(J.xp) }), ui('lair.aboutLeap'))}</small>
-      <div class="petlairloot">${[['item', avg(J.items), J.items > 1 ? 'itens' : 'item'], ['po', nint(J.po), 'pó'], ['pedra', petPct(J.stone), 'pedra'], ['reliquia', petPct(J.relic), owned ? null : 'relíquia'], ['ovo', petPct(J.egg), 'ovo'], ['frag', nint(J.frags), 'fragm.'], ['moeda', nint(J.coins), 'moedas']]
-        .map(([k, n, l]) => `<span>${stuff(k)}<b class="num">${n}</b><small>${l ? gameText(l) : ui('lair.relicAsFrags')}</small></span>`).join('')}</div>
+      <div class="petlairloot">${[['item', avg(J.items), J.items > 1 ? 'itens' : 'item'], ['po', nint(J.po), 'pó'], ['pedra', petPct(J.stone), 'pedra'], ['reliquia', petPct(J.relic), 'relíquia'], ['ovo', petPct(J.egg), 'ovo'], ['frag', nint(J.frags), 'fragm.'], ['moeda', nint(J.coins), 'moedas']]
+        .map(([k, n, l]) => `<span>${stuff(k)}<b class="num">${n}</b><small>${gameText(l)}</small></span>`).join('')}${armCell}</div>
       ${owned ? `<small class="petlairagain">${ui('lair.ownedJump')}</small>` : ''}
       <small class="petlairrisk">${ui('lair.risk', { hours: L.stay === 3600 ? ui('lair.hour') : ui('lair.hours', { n: nint(Math.round(L.stay / 3600)) }), n: nint(J.grades) })}</small></div>`;
     // o prêmio do próximo chamado no grau escolhido, como o servidor vai pagar (`petlair.outlook`): grau novo, a primeira da
@@ -12242,7 +12248,7 @@ function petLairHtml(p) {
     const fragNote = N.kind === 'new' ? ui('lair.new') : N.kind === 'first' ? ui('lair.firstFrags')
       : fragsLeft ? ui(fragsLeft === 1 ? 'lair.last' : 'lair.more', { n: nint(fragsLeft) }) : ui('lair.tomorrow');
     const loot = paid ? [['item', petPct(N.item), 'item'], ['po', nint(N.po), 'pó'], ...(big ? [['pedra', petPct(N.stone), 'pedra'],
-        ['reliquia', petPct(N.relic), N.relic_frags ? null : 'relíquia'], ['ovo', petPct(N.egg), 'ovo']] : []),
+        ['reliquia', petPct(N.relic), 'relíquia'], ['ovo', petPct(N.egg), 'ovo']] : []),
         ['frag', nint(N.frags), 'fragm.'], ['moeda', nint(N.coins), 'moedas']]
       : [['frag', nint(N.frags), 'fragmentos']];
     const notes = [
@@ -12254,7 +12260,7 @@ function petLairHtml(p) {
       paid ? ui('lair.share') : '',
     ].filter(Boolean).map(x => `<small class="petlairagain">${x}</small>`).join('');
     const prize = leap || `<div class="petlairprize"><small class="petlairprizehead">${ui('lair.tier', { tier: t.roman })} · ${ui(`lair.kind.${N.kind || 'new'}`)}</small>
-      <div class="petlairloot">${loot.map(([k, n, l]) => `<span>${stuff(k)}<b class="num">${n}</b><small>${l ? gameText(l) : ui('lair.relicFrags', { n: nint(N.relic_frags) })}</small></span>`).join('')}</div>
+      <div class="petlairloot">${loot.map(([k, n, l]) => `<span>${stuff(k)}<b class="num">${n}</b><small>${gameText(l)}</small></span>`).join('')}${armCell}</div>
       ${notes}
       <small class="petlairagain">${ui('lair.repeat')} · ${ico('frag')}<b class="num">${nint(N.again ?? t.repeat)}</b>
         ${infoBtn(ui('lair.repeatHelp', { window: nint(L.window), calls: nint(L.frag_calls) }), ui('lair.repeatTitle'))}</small></div>`;
@@ -12272,7 +12278,7 @@ function petLairHtml(p) {
       <div class="petlairtiers" role="group" aria-label="${ui('lair.tiers')}">${tiers}</div>${prize}${relic}${arm}`;
   }
   const list = L.bosses.map(b => `<li${b.here ? ' class="here"' : ''}>${petMonImg(b.key, b.element)}<span class="petoptname"><b>${esc(gameText(b.label))}</b>
-    <small>${esc(where(b))}${b.here ? ' · ' + ui('lair.here') : ''}</small><span class="petlairrow">${petLairRuler(b.best, b.best_roman)}<b class="num">${b.best_roman || '–'}</b>${petLairStars(b.relic, L.stars_max)}</span></span></li>`).join('');
+    <small>${esc(where(b))}${b.here ? ' · ' + ui('lair.here') : ''}</small><span class="petlairrow">${petLairArmMark(b)}<b class="num">${b.best_roman || '–'}</b>${petLairStars(b.relic, L.stars_max)}</span></span></li>`).join('');
   return `<section class="panel tradegroup petpane petlair"><div class="blockhead"><h3>${gameText('Covil')}</h3>${infoBtn(help, ui('lair.summons'))}</div>
     ${lair}${A.keys.length ? `${kvHead(ui('lair.week'))}${affs}` : ''}
     <details class="petmore" data-pet-fold="${foldKey}:lista"><summary>${ui('lair.all')}</summary><ul class="petshoplist petlairlist">${list}</ul></details>
