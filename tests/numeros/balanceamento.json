@@ -7534,11 +7534,32 @@
  "pettrios.EVERY": 600.0,
  "pettrios.FOE_POINTS": 1,
  "pettrios.FROM": 1798730000.0,
+ "pettrios.GOAL": 50,
  "pettrios.HOUR": 20,
  "pettrios.LEAD": 45.0,
  "pettrios.OLD_EVERY": 7200.0,
  "pettrios.OLD_HOUR": 13,
  "pettrios.OPEN": 203400.0,
+ "pettrios.PODIUM": [
+  {
+   "coins": 4,
+   "frags": 15,
+   "pedra": 3,
+   "po": 3
+  },
+  {
+   "coins": 3,
+   "frags": 10,
+   "pedra": 2,
+   "po": 2
+  },
+  {
+   "coins": 2,
+   "frags": 5,
+   "pedra": 2,
+   "po": 1.5
+  }
+ ],
  "pettrios.ROUNDS": 5,
  "pettrios.SHORT_FROM": 1798770000.0,
  "pettrios.SLOTS": 3,

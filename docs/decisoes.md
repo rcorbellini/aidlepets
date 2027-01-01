@@ -3778,6 +3778,31 @@ arena nem mostrava a luta ao vivo" e "o jogador vai poder definir onde vai ser o
 - **O ponto de partida**, com times gêmeos, contra a formação do fundo: todas ficam entre 42% e 57% (200 lutas cada, com erro de uns 7 pontos), e nenhuma ganha nos dois níveis medidos: todos
   na frente fazem 56% no nível 300 e 50% no 100, e o 1º na frente com dois nas bordas faz 57% no 100 e 46% no 300. O lado da areia não vale nada (de 50% a 55% em 160 lutas).
 
+## O prêmio do Torneio dos Trios (01/01/2027, pedido do dono)
+
+O dono, depois de ganhar a estreia: "a recompensa minha que foi do primeiro lugar foi extremamente desapontadora". E o pedido: "algo semelhante aos
+eventos que quando atinge uma certa quantidade sorteia algo (pensei que seria em uma arma) entre todos [...] pro primeiro 4* o ouro, 3* o pó, 3
+pedras e um fragmento, aí precisa ajustar do segundo e terceiro que também devem estar ruim".
+
+| Lugar | Moedas | Pó | Pedras | Fragmentos |
+|---|---|---|---|---|
+| 1º | 12.000 (4×) | 3× | 3 | 15 |
+| 2º | 9.000 (3×) | 2× | 2 | 10 |
+| 3º | 6.000 (2×) | 1,5× | 2 | 5 |
+| os outros | de 1.000 a 3.000, pela parte dos pontos, como antes | 1× | 1 | 0 |
+
+- **O lugar é o do pódio**, e não o da tabela: quem vence a final é o 1º, quem a perde é o 2º, e os outros seguem os pontos. No fim, a tabela,
+  o aviso e o baú usam a mesma ordem (`pettrios.places`). Com uma conta só não há final, e ela leva o baú de sempre.
+- **Os fragmentos são 15, e não um.** A primeira estrela de uma relíquia pede 300, e um só não se nota. Quinze é o que o chefão de evento paga a
+  quem fez todo o dano. Eles são da relíquia que o ativo veste e ainda sobe de estrela. Senão, são de outra da conta ou de um chefão sorteado.
+- **O sorteio** é um por torneio, entre todos os times, com a mesma chance. Se os pontos somados de todos batem `GOAL`, sai uma arma, de qualquer
+  modelo. Abaixo da meta, sai um item com as chances de sempre, como na Noite e na Hora dos Chefes.
+- **A meta é 50** (`scripts/trios_regua.py meta`, com quatro times, um torneio soma de 35 a 53 pontos e bate a
+  meta em 10% das vezes; com cinco, de 42 a 63, em 78%; com seis, de 58 a 69, sempre (40 torneios simulados por linha)).
+- **O custo:** de 18 a 22 mil moedas a mais por semana, perto de 0,3% da entrada das contas de hoje. A arma pesa mais: ela é a segunda sorteada
+  por semana, com a da Grande Ruptura, e encurta o caminho até a perfeita (`docs/bichinho-armas.md`).
+- O torneio de 31/12/2026 já pagou pela regra antiga, e nada é pago de novo.
+
 ## O baú que se limpa sozinho (01/01/2027, a sugestão #88 da caixa)
 
 - **O pedido:** uma regra que desmonta, na entrada, o loot até uma raridade e abaixo de um nível escolhidos, porque o baú cheio virou tarefa de

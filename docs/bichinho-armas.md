@@ -44,8 +44,8 @@ golpe. O resto veio de casa:
   qualidade para 25, 50, 75 e 100.
 - **A conta da força:** base × (refino × qualidade × entalhe) elevado a 0,7 × tempo. Sem teto: o último + e o tempo bom sempre
   contam.
-- **De onde cai:** o sorteio da Grande Ruptura (a arma do chefão da última frente que cair) e o covil (1% na primeira vitória da
-  semana contra cada chefão).
+- **De onde cai:** o sorteio da Grande Ruptura (a arma do chefão da última frente que cair), o covil (1% na primeira vitória da
+  semana contra cada chefão) e, desde 01/01/2027, o sorteio do Torneio dos Trios (qualquer modelo, quando os pontos de todos batem a meta).
 
 ## O Sinete do Colosso
 
@@ -157,6 +157,10 @@ Gosminhas e a Onda, quando o chefão está em outro. A garra fica guardada. Na R
 | 20 | 12 | 1,7 ano | 1,2 |
 
 A conta não inclui o refino até o +50, e supõe que a conta se classifica em toda Ruptura e que ela sempre é vencida.
+
+A tabela é de antes do sorteio dos Trios (01/01/2027). Ela dá umas 15 armas até a perfeita. Com a arma dos Trios toda semana, a conta que
+também joga o torneio junta as 15 mais cedo: com cinco classificados na Ruptura e seis times, de 0,9 para uns 0,6 ano; com dez e dez, de 1,3
+para uns 0,9 (conta feita da tabela, sem simular de novo).
 
 ## Os riscos
 

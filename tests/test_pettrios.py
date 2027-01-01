@@ -1,5 +1,6 @@
 """O Torneio dos Trios (`pettrios`): o calendário, a inscrição, as rodadas, a tabela, os robôs, o prêmio e a API."""
 import json
+import random
 import sqlite3
 import sys
 from collections import Counter
@@ -200,17 +201,18 @@ def test_a_whole_thursday_counts_points_teaches_and_pays_without_taking_anything
     assert [i for i, f in enumerate(fight["fighters"]) if (f["side"] == me["side"]) == match["winner"]] == fight["winners"]  # vence o time todo
     house = next(m for m in pettrios.view(con, caio.id, END)["matches"] if m["robots"])
     assert sum(f["owner"] is None for f in pet.battle_json(con, house["battles"][0], caio)["fighters"]) == 3
-    # o baú: a parte dos pontos, uma vez só, e o título do campeão
+    # o baú: o do lugar no pódio, uma vez só, e o título do campeão
     end = END + 600
-    top = table[0]["points"]
+    order = pettrios.places(con, START)
     for u, _ in people.values():
         for _ in range(2):
             pet.view(con, u.id, u, now=end)
         chests = [d for r in con.execute("SELECT data FROM pet_chests WHERE user_id = ?", (u.id,)) if "trios" in (d := json.loads(r["data"]))]
-        mine = next(t for t in table if t["user"] == u.id)
-        assert len(chests) == 1 and chests[0]["trios"]["rank"] == table.index(mine) + 1
-        want = petnoite.prize(mine["points"] / top, 1)
-        assert chests[0]["coins"] == want["coins"] >= 1000 and chests[0]["mats"]["pedra"] == 1
+        place = order.index(u.id) + 1
+        assert len(chests) == 1 and chests[0]["trios"]["rank"] == place
+        want, mats = pettrios.prize(1.0, 1, place), chests[0]["mats"]
+        assert chests[0]["coins"] == want["coins"] and (mats["po"], mats["pedra"]) == (want["po"], want["pedra"])
+        assert [n for k, n in mats.items() if k.startswith("frag:")] == [want["frags"]]
         assert pettrios.titles(con, u.id) == (u.id == pettrios.champion(con, START))
     before_open = pettrios.view(con, ana.id, end)
     assert before_open["chest"] == "fechado" and petchest.open_place(con, ana.id, "arena", end + 60) and pettrios.view(con, ana.id, end + 90)["chest"] == "aberto"
@@ -286,7 +288,12 @@ def test_after_the_final_everyone_sees_the_podium_the_prizes_and_every_match(wor
     ends = [s["owner"]["id"] for s in final["sides"]]
     assert [p["owner"]["id"] for p in seen["podium"]] == [champ, *(u for u in ends if u != champ), next(t["user"] for t in table if t["user"] not in ends)]
     assert all(len(p["team"]) == 3 for p in seen["podium"]) and len(seen["games"]) == 10 and "matches" not in seen and "chest" not in seen
-    assert [t["prize"] for t in seen["table"]] == [petnoite.prize(t["points"] / table[0]["points"], 1) for t in table]
+    order = pettrios.places(con, START)
+    assert [t["owner"]["id"] for t in seen["table"]] == order and order[:3] == [p["owner"]["id"] for p in seen["podium"]]
+    last = next(t for t in table if t["user"] == order[3])
+    want = [pettrios.prize(1.0, 1, k) for k in (1, 2, 3)] + [petnoite.prize(last["points"] / table[0]["points"], 1)]
+    assert [{k: t["prize"][k] for k in w} for t, w in zip(seen["table"], want)] == want and [t["prize"]["place"] for t in seen["table"]] == [1, 2, 3, 4]
+    assert all("drawn" not in t["prize"] for t in seen["table"])
     assert pet.battle_json(con, final["battles"][0], out)["trios"] and pet.battle_json(con, early, out)
     assert all(len(g["sides"][k]["team"]) == 3 and g["score"][g["winner"]] == 3 for g in seen["games"] for k in (0, 1))
     tops = {h["key"]: h for h in seen["highlights"]}
@@ -314,6 +321,65 @@ def test_after_the_final_everyone_sees_the_podium_the_prizes_and_every_match(wor
     chest = next(d for r in con.execute("SELECT data FROM pet_chests WHERE user_id = ?", (champ,)) if "trios" in (d := json.loads(r["data"])))
     want = next(t["prize"] for t in seen["table"] if t["champion"])
     assert (chest["coins"], chest["mats"]["po"]) == (want["coins"], want["po"])
+
+
+def test_the_podium_pays_many_times_the_chest_and_the_fragments_of_a_useful_relic(world):
+    """O dono, 01/01/2027: "pro primeiro 4* o ouro, 3* o pó, 3 pedras e um fragmento", e o 2º e o 3º melhores também."""
+    _, con = world
+    full = petnoite.prize(1.0, 30)
+    first, second, third = (pettrios.prize(1.0, 30, k) for k in (1, 2, 3))
+    assert (first["coins"], first["po"], first["pedra"]) == (4 * full["coins"], 3 * full["po"], 3)
+    assert all(a[k] >= b[k] for a, b in ((first, second), (second, third)) for k in first) and third["coins"] > full["coins"] and third["po"] > full["po"]
+    assert pettrios.prize(.4, 30) == pettrios.prize(.4, 30, 4) == petnoite.prize(.4, 30)  # fora do pódio, o baú de sempre
+    # os fragmentos são da relíquia que o ativo veste e ainda sobe; depois, de outra da conta; sem nenhuma, de um chefão sorteado
+    u, (pid, _) = account(con, "Ana", extra=1)
+    roll = lambda: pettrios._relic(con, u.id, random.Random(1))
+    assert roll() in set(petgear.RELICS) - set(petgear.LEGEND_RELICS)
+    with con:
+        for effect, stars, on in (("grifo", 2, None), ("dragao", 5, pid), ("escama", 1, None)):
+            con.execute("INSERT INTO pet_gear(user_id, kind, shape, rarity, level, seed, found_at, source, effect, refine, pet_id)"
+                        " VALUES (?, 'reliquia', 0, 'lendario', 10, 1, '2027-01-01', 'covil', ?, ?, ?)", (u.id, effect, stars, on))
+    assert roll() == "grifo"  # a vestida já tem as cinco estrelas, e a da Rainha das Doze não entra
+    with con:
+        con.execute("UPDATE pet_gear SET refine = 4 WHERE effect = 'dragao'")
+    assert roll() == "dragao"
+
+
+@pytest.mark.parametrize("goal", (1, 10 ** 6))
+def test_one_draw_for_every_team_is_a_weapon_when_the_points_reach_the_goal(world, monkeypatch, goal):
+    """O dono, 01/01/2027: "quando atinge uma certa quantidade sorteia algo (pensei que seria em uma arma) entre todos"."""
+    _, con = world
+    monkeypatch.setattr(pettrios, "GOAL", goal)
+    people = {u.id: (u, ids) for u, ids in (account(con, n, level, 2) for n, level in (("Ana", 60), ("Bia", 55), ("Caio", 50)))}
+    out, _ = account(con, "Elis")
+    pettrios.advance(con, OPEN + 1)
+    for u, ids in people.values():
+        pettrios.enroll(con, u.id, ids, OPEN + 60)
+    assert "raffle" not in pettrios.view(con, out.id, OPEN + 90) and pettrios.view(con, out.id, OPEN + 90)["prizes"]["goal"] == goal
+    play(con, START + 150)
+    during = pettrios.view(con, out.id, START + 150)["raffle"]
+    assert during == {"points": sum(t["points"] for t in pettrios.standing(con, START)), "goal": goal} and during["points"]
+    play(con)
+    seen = pettrios.view(con, out.id, END)["raffle"]
+    lucky, full = seen["owner"]["id"], goal == 1
+    assert lucky in people and bool(seen["arm"]) == full and not seen["me"] and seen["points"] == sum(t["points"] for t in pettrios.standing(con, START))
+    assert pettrios.view(con, lucky, END)["raffle"]["me"]
+    told = {r["user_id"] for r in con.execute("SELECT user_id, text FROM notifications") if "O sorteio saiu para ela" in r["text"]}
+    assert told == {lucky}
+    for u, _ in people.values():
+        for _ in range(2):
+            pet.view(con, u.id, u, now=END + 60)
+    got = con.execute("SELECT user_id, kind, rarity, source FROM pet_gear WHERE source LIKE 'trios:%'").fetchall()
+    assert [(r["user_id"], r["source"]) for r in got] == [(lucky, f"trios:{'arma' if full else 'sorteio'}:{int(START)}")]
+    assert not full or (got[0]["kind"], got[0]["rarity"]) == ("arma", "lendario")
+    chest = next(c for c in petchest.open_place(con, lucky, "arena", END + 90) if c.get("trios"))
+    assert chest["trios"]["drawn"] == ("arma" if full else "item") and len(chest["gear"]) == 1 and (not full or chest["gear"][0]["name"] == seen["arm"])
+    with con:  # quem não vê a conta não sabe quem levou, e o torneio de antes do sorteio não mostra nenhum
+        con.execute("UPDATE users SET public = 0 WHERE id = ?", (lucky,))
+    assert pettrios.view(con, out.id, END)["raffle"]["owner"] is None
+    with con:
+        con.execute("UPDATE pet_trio_teams SET prize = ?", (json.dumps(petnoite.prize(1.0, 1)),))
+    assert pettrios.view(con, out.id, END)["raffle"] is None
 
 
 def test_a_lone_account_plays_the_robots_and_nobody_is_champion(world):

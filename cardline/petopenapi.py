@@ -150,6 +150,7 @@ null (a vaga vazia já conta como derrubada). Com `phase` = `rodadas`, o último
 cada um começa) e `at`: até essa hora, mande o ponto de partida de cada vaga em `POST /api/pet/trios/ordem` (`spawns`, da lista `spawn_options`;
 dois não ficam no mesmo ponto). As escolhas ficam em segredo até a luta. Os aliados se curam, se cobrem e fazem combo: escolha as builds que se
 completam. `GET /api/pet` traz o resumo em `pet.arena_board.trios`; a luta da hora vem em `live.battle`, e o resultado, quando ela acaba.
+O pódio paga várias vezes o baú (`prizes.podium`), e um time é sorteado entre todos no fim: sai uma arma se os pontos somados batem a meta (`raffle`).
 
 ## A indicação
 `GET /api/pet/indicacao` traz o link de indicação da conta (`url`, para pessoas; `agent_url`, o guia com o código, para agentes),
@@ -547,7 +548,9 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
                                "Fora do dia, vem o último torneio, por até 8 dias, "
                                "com o resumo em `last`. Quando o torneio acaba, vem o pós-evento, igual para todos: `podium[]` (o campeão é quem venceu a final; `team`), `games[]` (todos os "
                                "confrontos: `round`, `final`, `sides[]` com `team`, `winner` 0 ou 1, `score` e `battles[]`, a reprise aberta a todos), `highlights[]` (`abates`, `dano`, `levado` e `ajuda`, a soma do "
-                               "torneio), o `prize` de cada conta em `table[]` e, se você lutou, `chest` (`ao_abrir`, `fechado` ou `aberto`). A conta que você não vê vem sem nome, sem bichinho e sem reprise."),
+                               "torneio), o `prize` de cada conta em `table[]` (`coins`, `po`, `pedra` e, no pódio, `frags`, os fragmentos da relíquia `relic`) e, se você lutou, `chest` (`ao_abrir`, `fechado` ou `aberto`). No fim, `table[]` vem na ordem do prêmio: o "
+                               "campeão, o vice da final e os outros pela tabela. `prizes.podium[]` traz o que cada lugar do pódio paga à sua conta. `raffle` é o sorteio entre todos os times: `points` (os pontos somados de todos) contra `goal`, a meta "
+                               "que põe uma arma nele (abaixo dela, sai um item com as chances de sempre), e, no fim, `owner`, `me` e `arm` (o nome da arma, ou null). A conta que você não vê vem sem nome, sem bichinho e sem reprise."),
     ("POST", "/api/pet/trios/time"): ("Lutar", "Inscrever o time no Torneio dos Trios", "`slots` com três vagas: o número de um bichinho (o ativo ou um morador), a build de um robô "
                                       "(`tanque`, `golpe`, `arcano`, `suporte`) ou null. Pelo menos um é da conta, e ninguém se repete. Os três lutam juntos: escolha as builds que se completam. `spawns` é opcional: o ponto de "
                                       "partida de cada vaga, da lista `spawn_options` (dois no mesmo ponto: o segundo vai para o ponto livre mais perto). Sem ele, os três começam no fundo. Mandar de novo troca o time; `[]` tira a inscrição. Vale de terça às 11h a "
