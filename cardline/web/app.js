@@ -15155,7 +15155,7 @@ function petTripGlow(c, lights, t, boost) {  // a luz do fogo e da lanterna: o h
 const petTripFindKey = f => ['comida', 'rara', 'remedio'].includes(f.kind) ? `comida-${f.key}` : `achado-${f.kind === 'visual' ? f.key === 'pegadas' ? 'pegadas' : 'explorador' : f.kind}`;  // a comida é a de sempre; o visual é o chapéu ou o rastro
 const petTripFindCv = f => petItems.sprite(petTripFindKey(f));
 const petTripFindImg = (f, size = 24, cls = 'petfood') => petItems.img(petTripFindKey(f), { cls, size });
-const PET_STUFF = { item: 'elmo-1-bronze', bau: 'bau-60', moeda: 'achado-moeda', po: 'achado-po', pedra: 'achado-pedra', frag: 'achado-frag', cristal: 'achado-cristal', ovo: 'achado-ovo', reliquia: 'reliquia-escama' };
+const PET_STUFF = { item: 'elmo-1-bronze', bau: 'bau-60', moeda: 'achado-moeda', capsula: 'achado-capsula', po: 'achado-po', pedra: 'achado-pedra', frag: 'achado-frag', cristal: 'achado-cristal', ovo: 'achado-ovo', reliquia: 'reliquia-escama' };
 const petStuffImg = (key, art = PET_STUFF[key]) => art ? petItems.img(art, { size: 24 }) : petIcon(key);  // o prêmio na fileira, com o número embaixo: a coisa pintada. No meio de um texto fica o símbolo (`petIcon`)
 // -- a sala na cena: quando ela aparece, a reprise das salas novas e ele à toa na de agora
 const petExs = p => p?.expeditions || [];  // as expedições de agora, uma por destino
