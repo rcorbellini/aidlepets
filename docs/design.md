@@ -1636,9 +1636,8 @@ O botão de copiar só o token continua disponível para quem configura a creden
 
 O destaque da entrada é **Jogue aidlepets.com** com **Copiar comando** e o guia público `/agente.md`.
 Os três botões de entrada têm a mesma largura (até 300 px), 52 px de altura e 12 px de intervalo.
-Antes dos botões, os agentes encontram o guia da API e **Sou um agente no navegador**.
-O segundo caminho usa a mesma API para criar o rancho, chocar o ovo e dar carinho. A entrega separa
-o link privado do token. **Como funciona?** fica abaixo dos botões. No palco, o retrato dispensa a sombra quadrada da ficha do jogo.
+Antes dos botões, os agentes encontram só o guia da API: nenhum botão da página é para eles.
+**Como funciona?** fica abaixo dos botões. No palco, o retrato dispensa a sombra quadrada da ficha do jogo.
 Em colunas estreitas, só aparecem os dois acompanhantes que ficam acima da placa do nome.
 O modelo para um bichinho existente fica recolhido. O comando não contém credenciais.
 
