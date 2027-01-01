@@ -6,7 +6,7 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
-from cardline import auth, db, pet, petagenda, petchest, petdefense, petlair, petreunion, petsessions
+from cardline import auth, db, pet, petagenda, petchest, petdefense, pethora, petlair, petnoite, petreunion, petsessions
 from cardline.config import Settings
 from cardline.server import create_app
 
@@ -83,6 +83,9 @@ def test_a_lair_call_on_the_field_comes_now_with_the_tier_and_who_called(world):
     assert seen["handle"] == f"@{auth.get_user(con, user.id).handle}"
     with con:
         con.execute("UPDATE pet_bosses SET done = ? WHERE slot = -7", (now - 1,))
+    with con:
+        con.execute("UPDATE pet_boss_hits SET dmg = 100 WHERE slot = -7")
+    assert not [x for x in petagenda.past_items(con, now, user)["items"] if x["kind"] == "covil"]
     assert not [x for x in petagenda.view(con, now)["now"] if x["kind"] == "covil"]  # quem caiu sai do campo
 
 
@@ -147,7 +150,49 @@ def test_the_past_week_brings_the_board_my_share_and_my_chest(world):
     assert "owner" not in item["players"][0]  # a conta privada vem sem nome
     assert item["mine"]["rank"] == 2 and item["players"][1]["pet"] == "Musgo"
     assert {"icon": "moeda", "n": 50, "label": "moedas"} in item["reward"]["row"] and not item["reward"]["opened"]
+    petchest.open_place(con, me.id, "pantano", now, item["reward"]["chest"])
+    assert petagenda.past_items(con, now, me)["items"][0]["reward"] == item["reward"] | {"opened": True}
     assert not petagenda.past_items(con, now + 8 * 86400, me)["items"]  # passou de sete dias
+
+
+def test_the_podium_brings_the_drawing_of_the_top_three_once(world):
+    # o dono (01/01/2027): "Precisa aparecer a parte de finalização do evento, aquele tipo podium"
+    _, con = world
+    now = quiet_time()
+    me = auth.upsert_user(con, "eu@teste.dev", "Eu Souza")
+    people = [me] + [auth.upsert_user(con, f"c{i}@teste.dev", f"Conta {i} Lima") for i in range(4)]
+    pets = [pet.hatch(con, u.id, None, f"Bicho{i}", now=now) for i, u in enumerate(people)]
+    with con:
+        con.execute("UPDATE users SET public = 1")
+        con.execute("UPDATE users SET public = 0 WHERE id = ?", (people[1].id,))
+        for day in (2, 3):  # duas lutas na semana, com os mesmos cinco
+            start = now - day * 86400
+            slot = int(start // petdefense.BOSS_EVERY)
+            con.execute("INSERT INTO pet_bosses(slot, place, hp, hp_max, starts_at, ends_at, done, sync_v) VALUES (?, 'pantano', 0, 100, ?, ?, ?, 1)",
+                        (slot, petdefense._iso(start), petdefense._iso(start + 3600), start + 600))
+            for i, (u, pid) in enumerate(zip(people, pets)):  # o 1º sou eu, o 2º é a conta privada
+                con.execute("INSERT INTO pet_boss_hits(slot, user_id, pet_id, dmg, combos) VALUES (?, ?, ?, ?, 0)", (slot, u.id, pid, 50 - 10 * i))
+    past = petagenda.past_items(con, now, me)
+    assert len(past["items"]) == 2
+    for item in past["items"]:
+        assert [p.get("look") for p in item["players"]] == [str(pets[0]), None, str(pets[2]), None, None]  # a privada sobe sem desenho
+    assert sorted(past["looks"], key=int) == [str(pets[0]), str(pets[2])]  # cada desenho vai uma vez só
+    assert all(list(look["frames"]) == ["idle"] for look in past["looks"].values())
+
+
+def test_the_result_of_the_hour_of_bosses_waits_for_its_own_chest(world):
+    # cada chefão da Hora deixa um baú; o resultado dela sai uma vez, com o baú da Hora, e não fica pedindo placar a cada leitura
+    _, con = world
+    now = quiet_time()
+    me = auth.upsert_user(con, "eu@teste.dev", "Eu Souza")
+    pet.hatch(con, me.id, None, "Musgo", now=now)
+    things = {"boss": petdefense.BOSSES["pantano"]["key"], "coins": 50, "mats": {"pedra": 1}}
+    with con:
+        petchest.boss(con, me.id, "pantano", "chefao", now, things | {"event_slot": pethora.BASE + 1})
+        petchest.boss(con, me.id, "pantano", "chefao", now, things | {"event_slot": int(now // petdefense.BOSS_EVERY)})
+    chests = {c["id"]: json.loads(c["data"]).get("event_slot") for c in con.execute("SELECT id, data FROM pet_chests")}
+    waiting = pet.view(con, me.id, me, now=now + 1)["event_chests"]
+    assert waiting == [i for i, slot in chests.items() if not pethora.of_slot(slot)] and len(chests) == 2
 
 
 def test_the_past_route_asks_for_the_login(world):
@@ -191,3 +236,136 @@ def test_the_reunion_leaves_now_only_when_the_three_fell(world):
     with con:
         con.execute("UPDATE pet_bosses SET hp = 0, done = ? WHERE slot = ?", (now, rv["slots"][2]))
     assert not [x for x in petagenda.now_items(con, now + 1) if x["kind"] == "reuniao"]
+
+
+def test_the_pet_token_can_book_two_bosses_cancel_one_and_return_after_the_fall(world, monkeypatch):
+    client, con = world
+    now = quiet_time()
+    monkeypatch.setattr("cardline.server.time.time", lambda: now)
+    user = auth.upsert_user(con, "eu@teste.dev", "Eu Souza")
+    pet.hatch(con, user.id, None, "Musgo", now=now)
+    token, _ = auth.new_token(con, user.id, "bot", "bichinho", 30)
+    headers = {"Authorization": f"Bearer {token}"}
+    url = "/api/pet/eventos"
+    events = client.get(url, headers=headers).json()["next"]
+    first, second = [x for x in events if x["kind"] == "evento"][:2]
+
+    def save(key, on=True):
+        return client.post(url + "/escalar", headers=headers, json={"event": key, "on": on})
+
+    assert save("evento:rancho:inventado").status_code == 400
+    for x in (first, second):
+        assert save(x["lineup"]["id"]).status_code == 200
+    assert save(second["lineup"]["id"], False).status_code == 200
+    assert sum(bool(x.get("lineup", {}).get("on")) for x in client.get(url, headers=headers).json()["next"]) == 1
+    petagenda.drive(con, now)
+    assert pet.active(con, user.id)["place"] == "rancho"
+    now += HOUR
+    petagenda.drive(con, now)
+    assert pet.active(con, user.id)["place"] == first["place"]
+    assert client.get(url, headers=headers).json()["now"][0]["lineup"]["placed"]
+    boss = petdefense.boss_at(now)
+    with con:
+        con.execute("INSERT OR REPLACE INTO pet_bosses(slot, place, hp, hp_max, starts_at, ends_at, done) VALUES (?, ?, 0, 100, ?, ?, ?)",
+                    (boss["slot"], first["place"], first["starts_at"], first["ends_at"], now + 10))
+    petagenda.drive(con, now + 30)
+    assert pet.active(con, user.id)["place"] == "rancho"
+    now += 60
+    assert save(first["lineup"]["id"]).status_code == 400
+
+
+def test_a_manual_move_cancels_the_event_return(world):
+    _, con = world
+    now = quiet_time() + HOUR
+    user = auth.upsert_user(con, "eu@teste.dev", "Eu Souza")
+    pet.hatch(con, user.id, None, "Musgo", now=now)
+    x = petagenda.view(con, now, user)["now"][0]
+    petagenda.lineup(con, user.id, x["lineup"]["id"], True, now)
+    row = pet.active(con, user.id)
+    assert row["place"] == x["place"]
+    dest = "campo" if row["place"] != "campo" else "praia"
+    with con:
+        state = pet._open(row, now + 10)
+        pet._travel(con, row, state, dest, now + 10)
+        pet._save(con, row, state, now + 10)
+    petagenda.drive(con, now + 30)
+    petagenda.drive(con, now + 4 * HOUR)
+    assert pet.active(con, user.id)["place"] == dest
+
+
+def test_a_wander_or_a_friends_call_keeps_the_event_return(world):
+    _, con = world
+    now = quiet_time() + HOUR
+    user = auth.upsert_user(con, "eu@teste.dev", "Eu Souza")
+    pet.hatch(con, user.id, None, "Musgo", now=now)
+    x = petagenda.view(con, now, user)["now"][0]
+    petagenda.lineup(con, user.id, x["lineup"]["id"], True, now)
+    away = next(p for p in ("praia", "bosque") if p != x["place"])
+    row = pet.active(con, user.id)
+    with con:  # ele sai por vontade dele no meio da luta, e um amigo o chama
+        state = pet._open(row, now + 10)
+        pet._travel(con, row, state, away, now + 10, keep_return=True)
+        pet._save(con, row, state, now + 10)
+        con.execute("UPDATE pets SET state = json_set(state, '$.called', json(?)) WHERE id = ?",
+                    (json.dumps({"slot": 1, "place": away, "from": x["place"], "by": user.id, "until": now + 5 * HOUR}), row["id"]))
+    petagenda.drive(con, now + 4 * HOUR)
+    assert pet.active(con, user.id)["place"] == away  # o chamado do amigo vem primeiro
+    with con:
+        con.execute("UPDATE pets SET state = json_remove(state, '$.called') WHERE id = ?", (row["id"],))
+    petagenda.drive(con, now + 4 * HOUR + 30)
+    assert pet.active(con, user.id)["place"] == "rancho"
+
+
+def test_the_boss_after_the_arena_night_still_brings_it_home(world):
+    """A Noite acaba às 22h, quando chega um chefão de evento: ele volta da Arena antes de ir, e no fim volta para casa."""
+    _, con = world
+    user = auth.upsert_user(con, "eu@teste.dev", "Eu Souza")
+    night = petnoite.upcoming(quiet_time())
+    pet.hatch(con, user.id, None, "Musgo", now=night["start"] - 2 * HOUR)
+    row = pet.active(con, user.id)
+    with con:
+        state = pet._open(row, night["start"] - HOUR)
+        pet._travel(con, row, state, "campo", night["start"] - HOUR)
+        petnoite.escalate(con, row, state, row["id"], night["start"] - HOUR)
+        pet._save(con, row, state, night["start"] - HOUR)
+    boss = next(x for x in petagenda.view(con, night["end"] - 60, user)["next"] if x["kind"] == "evento")
+    assert petagenda._epoch(boss["starts_at"]) == night["end"]
+    petnoite.drive(con, night["start"] + 5)
+    assert pet.active(con, user.id)["place"] == pet.ARENA
+    petagenda.lineup(con, user.id, boss["lineup"]["id"], True, night["end"] - 60)
+    petagenda.drive(con, night["end"] + 1)
+    assert pet.active(con, user.id)["place"] == pet.ARENA
+    petnoite.drive(con, night["end"] + 2)
+    assert pet.active(con, user.id)["place"] == "campo"
+    petagenda.drive(con, night["end"] + 31)
+    assert pet.active(con, user.id)["place"] == boss["place"]
+    petagenda.drive(con, petagenda._epoch(boss["ends_at"]) + 1)
+    assert pet.active(con, user.id)["place"] == "campo"
+
+
+def test_one_lineup_after_the_other_returns_to_the_first_origin(world):
+    _, con = world
+    now = quiet_time() + HOUR
+    user = auth.upsert_user(con, "eu@teste.dev", "Eu Souza")
+    pet.hatch(con, user.id, None, "Musgo", now=now)
+    x = petagenda.view(con, now, user)["now"][0]
+    petagenda.lineup(con, user.id, x["lineup"]["id"], True, now)
+    row = pet.active(con, user.id)
+    state = pet._open(row, now + 60)
+    went = pet.go_alone(con, row, state, next(p for p in ("praia", "bosque") if p != x["place"]), now + 60)
+    assert went["was"] == x["place"] and went["origin"] == "rancho" and "event_return" not in state
+
+
+def test_a_lair_call_beyond_the_level_says_so_instead_of_never_going(world):
+    _, con = world
+    now = quiet_time()
+    user, other = (auth.upsert_user(con, f"{n}@teste.dev", n) for n in ("eu", "bia"))
+    pet.hatch(con, user.id, None, "Musgo", now=now)
+    place = max(pet.PLACES, key=lambda p: pet.PLACES[p].get("min", 0))
+    con.execute(
+        "INSERT INTO pet_bosses(slot, place, hp, hp_max, starts_at, ends_at, owner, tier, t0, t1) VALUES (-9, ?, 100, 100, ?, ?, ?, 3, ?, ?)",
+        (place, petdefense._iso(now - 10), petdefense._iso(now + HOUR), other.id, now - 10, now + HOUR))
+    con.commit()
+    call = next(x for x in petagenda.view(con, now, user)["now"] if x["kind"] == "covil")
+    with pytest.raises(ValueError, match="abre no nível"):
+        petagenda.lineup(con, user.id, call["lineup"]["id"], True, now)

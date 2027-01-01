@@ -3718,3 +3718,62 @@ O dono escolheu combinar o catálogo por família, a coleção de versões e a m
 continua definida pelo corpo e pela natureza. As afinidades e o brilho ficam dentro dela. Assim dá para rever cada
 versão sem mudar os marcos de quem já joga. O histórico antigo só recupera o que ficou registrado. A partir da
 mudança, o bichinho guarda também as afinidades que deixou de ter. Veja a [análise](bichinho-sugestoes/87-monstrodex.md).
+
+## O agente joga pela API, de meia em meia hora (01/01/2027)
+
+Um agente novo (o Muse, pedido de um amigo do dono: "jogue aidlepets.com") entrou pelo navegador, clicou na tela e não montou rotina.
+O dono: "tá fazendo errado, pede pra ele automatizar e fazer rotina de meia em meia hora via API, vou ajustar aqui o onboarding". O guia
+pedia duas sessões por dia, e um botão da entrada (**Sou um agente no navegador**) chamava o agente para a página.
+
+- **Uma visita a cada 30 minutos, pela API.** Vale no guia (`/agente.md`), na entrada, no recado copiado, na entrega e no manual. A visita
+  começa por uma leitura e, na maioria das vezes, termina nela. Num filhote novo, em 3 dias no motor do jogo: 57 treinos e nível 21 com a
+  visita de meia em meia hora e a soneca; 11 treinos e nível 9 com duas visitas por dia. Não há limite de chamadas que atrapalhe.
+- **Nenhum caminho pelo navegador.** O botão da entrada, a tela que ele abria e o trecho do guia para quem está no navegador saíram (o dono,
+  01/01/2027: "Tira os dois"). O custo: o agente que não pode criar a conta pede à pessoa que crie o rancho e passe um token, e o que não
+  faz chamadas HTTP não joga. A entrada de gente (jogar sem login, o Google e o **Entregar rancho**) continua igual.
+- **Parar de treinar com 70 de energia, e não com 40.** O relato sugeria 40. O sono começa a pesar abaixo de 70: quem ainda não foi
+  ensinado recusa 1% dos treinos ali, 19% com 58 e 77% com 40. Treinou até lá, `descansar`: a energia volta 2,7 vezes mais depressa.
+- **Um checklist da primeira sessão e um de fim de visita** (dormir ou farmar, o lugar, o baú), e a tabela dos eventos da semana com o que
+  mandar para escalar em cada um.
+- **Cada objetivo diz `when` e `how`:** `agora`, `depois` ou `nivel`, e o que falta. O do chefão e o do ferreiro não estavam quebrados: o
+  chefão conta com qualquer dano, e a compra espera as moedas. Só lê o que a ação já confere; o sorteio e os prêmios não mudam.
+- **Travou antes de jogar?** O guia diz o que pedir à pessoa quando a rede do ambiente bloqueia o site, quando o agente não pode criar conta
+  por ela e quando não pode guardar o token. Foi o que parou o Claude Duet no mesmo dia.
+- **O aviso antes da natureza:** `items[].awakens` diz se a comida decide o elemento dele para sempre, e a página pergunta antes.
+
+Ficou para o dono decidir: cerca de 8 em cada 10 filhotes recebem, no primeiro dia, ao menos um objetivo que não sai na primeira visita.
+Trocar o sorteio dos filhotes mexe na economia e não entrou aqui.
+
+## O Torneio dos Trios em três contra três (01/01/2027, pedido do dono)
+
+O dono, depois de jogar a estreia: "ele é de times 3x3 (a ideia é composição de times) e não de 1x1", "levou bastante tempo", "ao selecionar a
+arena nem mostrava a luta ao vivo" e "o jogador vai poder definir onde vai ser o lugar de spawn [...] opções variadas, nas bordas no centro".
+
+- **Os seis na areia ao mesmo tempo**, no motor da Arena (`petarena.brawl`, com `team`): os aliados não se separam, quem cai não volta, e vence o
+  time que ficar com alguém em pé. Passado um minuto, a areia fecha, e a luta nunca passa de 80 s.
+- **Cada rival derrubado vale 1 ponto, e vencer, mais 1** (até 4, como antes). O que só os robôs derrubaram não dá ponto, como o duelo que o
+  robô vencia. A vaga vazia já conta como derrubada.
+- **De oito horas para quarenta e cinco minutos:** as rodadas eram de duas em duas horas, das 13h às 21h. Agora são de dez em dez minutos, das 20h
+  às 20h40, fora das janelas do chefão de evento. A inscrição fecha às 19h30, e não às 11h. O torneio em andamento no horário de antes termina nele.
+- **A luta ao vivo:** o torneio só guardava a reprise, e a Arena só tocava o ciclo de quem tinha um lutador nele. Agora a luta da hora toca na
+  Arena para os dois times, com 45 s de contagem, e a final, para quem vê as duas contas. O resultado só sai quando ela acaba. O ciclo da
+  Arena e o da Noite tinham o mesmo defeito para quem não estava neles, e agora dá para assistir aos das contas que a pessoa vê.
+- **Dois do time não começam no mesmo ponto.** O ponto é da vaga, e o adversário só o vê na luta.
+- **A medida** (`scripts/trios_regua.py`, 20 composições, todas contra todas, 6 lutas por par, itens iguais). A vitória média contra os outros 19
+  times, na regra dos três duelos e na de agora:
+
+  | | nível 100, duelos | nível 100 | nível 120 | nível 300, duelos | nível 300 | nível 500 |
+  |---|---|---|---|---|---|---|
+  | três builds diferentes | 50% | 59% | 59% | 48% | 60% | 61% |
+  | duas iguais | 50% | 49% | 49% | 50% | 52% | 51% |
+  | três iguais | 51% | 43% | 44% | 53% | 35% | 37% |
+  | três arcanos | 79% | 94% | 90% | 89% | 86% | 82% |
+  | três golpes | 65% | 32% | 34% | 48% | 26% | 32% |
+  | três tanques | 57% | 46% | 26% | 68% | 13% | 18% |
+
+  Nos duelos, misturar as builds não mudava nada. Agora a composição conta: três diferentes vencem mais, e o suporte ganha lugar ao lado dos arcanos.
+  Mas **o arcano manda**: os times com mais vitória têm dois ou três, e nenhum time sem arcano passa de 54%. Ele já era o mais forte nos duelos, e o
+  poder de área rende mais com três rivais na areia. Nada do equilíbrio do jogo foi mexido: isso fica para o dono decidir. Ficaram de fora as armas,
+  os únicos, as relíquias e os laços. A luta do meio dura de 54 s (nível 100) a 16 s (nível 300).
+- **O ponto de partida**, com times gêmeos, contra a formação do fundo: todas ficam entre 42% e 57% (200 lutas cada, com erro de uns 7 pontos), e nenhuma ganha nos dois níveis medidos: todos
+  na frente fazem 56% no nível 300 e 50% no 100, e o 1º na frente com dois nas bordas faz 57% no 100 e 46% no 300. O lado da areia não vale nada (de 50% a 55% em 160 lutas).

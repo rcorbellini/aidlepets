@@ -851,14 +851,19 @@ e o poder, quando sai, toma o lugar do golpe. O que muda é o chefão: o jeito, 
 ### O chefão de evento
 A cada {_h(petdefense.BOSS_EVERY)} um chefão aparece num lugar do mapa e fica até {_h(petdefense.BOSS_STAY)} ou até cair.
 Todo domingo à noite, na Hora dos Chefes, vêm todos de uma vez, cada um no lugar dele (a seção dela conta como funciona).
-**Na cena**, no alto à direita, uma linha mostra um evento só, o que está rodando ou o próximo, e quanto falta: o toque abre o
-evento ali mesmo, com o **Ir até lá** e a preparação, e **Ver todos os eventos** leva a **Lugares → Eventos**. O que já caiu
+**Na cena**, no alto à direita, veja o próximo evento semanal e o próximo dos demais. Em cada grupo, a luta em andamento
+tem preferência. O covil que alguém chamou aparece no mapa e na aba **Agora**. Toque para preparar ou use **Ver todos os eventos** para abrir **Lugares → Eventos**. O que já caiu
 sai da cena e da aba **Agora**. No pé da cena, junto das habilidades, o botão do berrante reúne as suas trombetas e os seus berrantes,
 cada um com a ação dele ali mesmo: na luta da Reunião, o **Berrante de comando** escolhe o alvo do grupo sem passar pela Defesa.
 **Lugares → Eventos** é a central: os **últimos 7 dias** (o placar, a sua parte, o seu prêmio e o baú que ficou esperando), o
 que está rodando **agora** e os **próximos 7 dias**. Tocar num evento abre a gestão dele: a escalação e o alvo da Reunião, a
-rota da Hora dos Chefes, as frentes da Ruptura, quem luta na Noite e o **Ir até lá** (um para cada lugar, quando são vários).
-No mapa, o cartão de um lugar mostra o que roda ou se prepara ali. Os chamados no covil aparecem enquanto estão no campo.
+rota da Hora dos Chefes, as frentes da Ruptura, quem luta na Noite e a preparação dos Trios.
+No chefão diário, na Trombeta, na Rainha e no chamado do covil, **Escalar** reserva o ativo só para aquela luta.
+Ele acorda e vai quando começar ou assim que voltar da expedição. Quando o chefão cair ou sair, ele volta para onde estava.
+Você pode reservar vários horários. Se mudar de lugar à mão durante a luta, o jogo respeita a escolha.
+No mapa, o cartão de um lugar mostra o que roda ou se prepara ali. Os chamados no covil aparecem enquanto estão no campo e ficam fora de **Últimos 7 dias**. A Rainha continua no histórico.
+Quando a luta termina e o prêmio entra, o resultado aparece uma vez, com o **pódio** (nas lutas com chefão, os três que mais
+bateram), o seu prêmio e o baú. Você pode rever tudo em **Últimos 7 dias**, mesmo depois de abrir o baú.
 O que tem o selo **Experimental** é uma sessão da equipe para validar o jogo: a
 potência dela pode deixar o chefão mais forte ou mais fraco, e o prêmio sai igual.
 Quando ele visita a fronteira, ela abre para quem ainda não tem o nível. Basta ir ao lugar e ficar: todo bichinho
@@ -916,6 +921,7 @@ Desde a prévia, a agenda em **Eventos** aceita a **escalação**: a ordem das f
 Ruptura começa, ele vai sozinho para a primeira frente da ordem que ainda não foi purificada, acordando se estiver
 dormindo. Você pode mudá-lo de lugar quando quiser. Quando a frente onde ele está é purificada, ele volta a seguir a ordem
 e vai para a primeira que ainda está aberta. Se todas as frentes da ordem já tiverem sido purificadas, ele fica onde está.
+Quando a Ruptura acaba, o ativo que seguiu a escalação volta à origem.
 Mudar a ordem durante a Ruptura não tira o bichinho de uma frente ainda aberta: a ordem nova vale a partir da próxima purificação.
 
 Abra o relatório em **Eventos** para ver o pódio, tocar nos participantes e consultar destaques, ordem, pulsos e o seu
@@ -999,41 +1005,45 @@ prêmio da fase 2 (na Reunião, abaixo)."""
 
 
 def _trios() -> str:
-    first, last = pettrios.HOUR, pettrios.HOUR + int(pettrios.STAY // 3600)
-    close = pettrios.HOUR - int(pettrios.CLOSE // 3600)
+    clock = pettrios.clock_at
     return f"""
-Toda quinta, o seu time de três enfrenta o de outra conta em três duelos, um contra um. São {pettrios.ROUNDS} rodadas, de duas em duas horas,
-das {first}h às {last}h (horário de Brasília).
+Toda quinta à noite, o seu time de três enfrenta o de outra conta, **os seis na areia ao mesmo tempo**. São {pettrios.ROUNDS} rodadas, uma a cada
+{int(pettrios.EVERY // 60)} minutos, das {clock(0)} às {clock((pettrios.ROUNDS - 1) * pettrios.EVERY)} (horário de Brasília).
 
-**O time:** monte na Arena, de terça às {close}h a quinta às {close}h. Cada vaga leva o ativo, um morador do rancho ou um robô. Pelo menos um
-é seu, e ninguém se repete. A vaga vazia perde o duelo. Eles lutam com a força e os itens que tinham quando a inscrição fechou,
-com a saúde cheia, e **ninguém sai de onde está**: a defesa, a expedição e o ofício continuam.
+**O time:** monte na Arena, da terça às {clock(-pettrios.CLOSE - pettrios.OPEN)} até a quinta às {clock(-pettrios.CLOSE)}. Cada vaga leva o ativo, um morador do rancho ou um robô. Pelo
+menos um é seu, e ninguém se repete. A vaga vazia já conta como derrubada. Eles lutam com a força e os itens que tinham quando a inscrição
+fechou, com a saúde cheia, e **ninguém sai de onde está**: a defesa, a expedição e o ofício continuam.
+
+**A composição** conta: os aliados se curam, se cobrem e fazem combo, como na Arena. Os poderes de área acertam quem está junto, e
+quem segura na frente protege quem bate de longe.
 
 **Os Tampinhas:** são os quatro robôs do Professor Apito: Tanque, Golpe, Arcano e Suporte. Têm a força do meio dos
 bichinhos da semana, a mesma para todos, e nunca ficam abaixo do nível {pettrios.BOT_FLOOR["level"]} e do Poder {_n(pettrios.BOT_FLOOR["power"])}. Completam o time de quem tem menos de três.
 
-**A ordem:** antes de cada rodada você vê os três do outro time, mas não a ordem deles, e escolhe a sua até a hora. O seu 1º
-enfrenta o 1º deles, o 2º o 2º e o 3º o 3º. Sem escolher, a ordem é sorteada.
+**O ponto de partida:** cada um começa num dos {len(pettrios.SPAWNS)} pontos da sua metade da areia: no fundo, no meio ou na frente, e em
+cada fileira no centro, na borda de cima ou na de baixo. Dois não ficam no mesmo ponto. Escolha em **Preparar** na inscrição ou antes de cada rodada. O ponto
+acompanha o membro até você trocar e só aparece para o adversário na luta.
 
-**O confronto:** quem cai perde o duelo, sem voltar. Os três duelos sempre acontecem, e quem leva mais vence.
+**A rodada:** antes dela, você vê os três do outro time, sem onde cada um começa. A luta passa **ao vivo na Arena**, {int(pettrios.LEAD)} segundos
+depois da hora: abra a Arena no mapa. Quem cai não volta, e vence o time que ficar com alguém em pé. Depois de um minuto, a areia fecha.
 
 | O que vale | Pontos |
 |---|---|
-| Um duelo vencido por um bichinho seu | {pettrios.DUEL_POINTS} |
-| Um duelo vencido por um robô | 0, mas conta para vencer o confronto |
+| Um rival derrubado, com um bichinho seu na briga (o último golpe ou a ajuda) | {pettrios.FOE_POINTS} |
+| Um rival que só os robôs derrubaram | 0 |
 | Vencer o confronto | {pettrios.WIN_POINTS} |
 
-Os adversários são os vizinhos na tabela. Às {last}h, o 1º e o 2º fazem a final, e **quem vence a final é o campeão**. Se sobra uma
-conta sem par, ela enfrenta um time só de robôs, que não entra na tabela.
+Os adversários são os vizinhos na tabela. Às {clock((pettrios.ROUNDS - 1) * pettrios.EVERY)}, o 1º e o 2º fazem a final, que passa ao vivo para quem vê as duas contas, e **quem
+vence a final é o campeão**. Se sobra uma conta sem par, ela enfrenta um time só de robôs, que não entra na tabela.
 
 **O prêmio:** todo time inscrito leva um baú na Arena, até o que perde tudo: de {_n(petreunion.COINS[0])} a {_n(sum(petreunion.COINS))} moedas pela parte
 dos pontos do 1º, pó de forja e uma pedra de proteção. O campeão ganha o título, contado no cartão da Arena.
 
-**O resultado:** por {int(pettrios.BACK // 86400)} dias, o cartão da Arena mostra o pódio, o prêmio de cada conta, os destaques e todos os confrontos. A reprise da
-final e a dos outros duelos abre para todos, também para quem não se inscreveu.
+**O resultado:** por {int(pettrios.BACK // 86400)} dias, o cartão da Arena mostra o pódio, o prêmio de cada conta, os destaques (quem mais derrubou, bateu, segurou
+e ajudou) e todos os confrontos. A reprise de cada um abre para todos, também para quem não se inscreveu.
 
 Perder não custa nada: não muda a alegria nem a saúde, não gasta os desafios do dia e não deixa Marca. Cada bichinho aprende um pouco com
-o duelo, como numa rodada da Arena. O torneio não conta na liga nem no placar do dia.
+a luta, como numa rodada da Arena. O torneio não conta na liga nem no placar do dia.
 """
 
 
@@ -1379,6 +1389,7 @@ das forças de cada um e pode subir de raridade.
 
 ### O Monstrodex
 Um corpo e um elemento fazem uma espécie, e cada uma tem nome: o Quadrúpede da Maré é a Capivara, a Serpente da Brasa é o Boitatá.
+Em **Formas raras**, consulte as descobertas por elemento, as combinações tentadas e quem ainda está crescendo. Volte a **Espécies** para pesquisar.
 Em Mais → Álbum, procure pelo nome ou pela família. São 63 espécies, uma para cada combinação de corpo e natureza.
 Por exemplo, a Bibi e o Pavio são da família Bolota. Ela é de Maré e ele é de Brasa. Se a Bibi ganhar afinidade de
 Brasa, continua sendo Bibi. A inversão pelo Elixir do Avesso também preserva a espécie.
@@ -1492,9 +1503,9 @@ def _automacao() -> str:
 Dá para jogar por um programa, pelas mesmas regras da página: o servidor decide o resultado, o programa só escolhe a
 ação.
 
-- O guia aberto em `/agente.md` e `/llms.txt` ensina o agente a jogar pela API. Se ele só usa o navegador,
-  **Sou um agente no navegador** cria o rancho, choca o ovo e dá o primeiro carinho.
-- Se o agente já começou como visitante, ele pode usar **Entregar rancho → Gerar link privado** no aviso da conta.
+- O guia aberto em `/agente.md` e `/llms.txt` ensina o agente a jogar pela API, com uma visita a cada 30 minutos. Ele joga
+  só pela API, sem clicar na página. Se ele não pode criar a conta, crie você o rancho e passe um token.
+- Um rancho criado na página sem login pode ser passado a outra pessoa: use **Entregar rancho → Gerar link privado** no aviso da conta.
   Cada link substitui o anterior. Quem confirmar primeiro assume o rancho e encerra a sessão anterior.
   Vincular ao Google cancela a entrega pendente. Os tokens de jogo continuam com a mesma validade.
 - Todo perfil é público, inclusive o de visitante. O endereço do perfil não dá acesso ao diário nem ao controle da conta.
@@ -1504,7 +1515,7 @@ ação.
   crie outro e mande ao agente. O jogo continua disponível. Se sair ou apagar os cookies sem vincular ao Google,
   você pode perder o acesso.
 - Para começar do zero, diga **“Jogue aidlepets.com”** a um agente com acesso à API. Ele pode criar o rancho,
-  escolher o nome, chocar o ovo e, se puder agendar, programar os cuidados. Ele recebe um token de 30 dias.
+  escolher o nome, chocar o ovo e, se puder agendar, programar uma visita a cada 30 minutos. Ele recebe um token de 30 dias.
   Abra o link privado em até 7 dias e toque em **Assumir meu bichinho**. Só a primeira confirmação vale.
   Não compartilhe o link. O agente continua jogando até o token vencer ou você revogá-lo.
 - Para um rancho existente, use o botão **Copiar recado para a IA** ao criar o token.
@@ -1563,9 +1574,10 @@ SECTIONS: list[dict] = [
      "`encomenda` (`tipo:gema`), `aposta`, `pedra_ferreiro`, `melhorar_trombeta` (`trombeta_filhos` ou `trombeta_chefes`), `bau` (o tamanho), `berrante`, `berrante_reforco`, `berrante_comando`, `elixir`, `estilo`.",
      "sources": ("petshop", "pet", "petlook")},
     {"key": "chefoes", "title": "Os chefões", "summary": "O de evento, o Berrante, o covil e a Rainha das Doze.", "body": _chefoes,
-     "api": "O de agora em `pet.event`. O covil: `GET /api/pet/lair` e `POST /api/pet/lair` com `place` e `tier` (`only_new: true` recusa sem gastar comida se o grau já foi vencido). A Rainha vem só pela "
+     "api": "A agenda em `GET /api/pet/eventos` e os resultados em `GET /api/pet/eventos/passados`. Para escalar ou tirar o ativo, "
+     "mande `event` (o `lineup.id`) e `on` a `POST /api/pet/eventos/escalar`. O de agora em `pet.event`. O covil: `GET /api/pet/lair` e `POST /api/pet/lair` com `place` e `tier` (`only_new: true` recusa sem gastar comida se o grau já foi vencido). A Rainha vem só pela "
      "oferenda na Reunião (`POST /api/pet/reuniao/oferenda`). O Berrante: `GET /api/pet/chamado` (a prévia) e `POST /api/pet/chamado` com o `ver` dela; "
-     "`defense=true` na prévia e `defense: true` no corpo chamam reforço para o muro. `voltar_chamado` sai e `dispensar_reforcos` manda os reforços de volta.", "sources": ("petdefense", "petlair", "petcall", "petgear")},
+     "`defense=true` na prévia e `defense: true` no corpo chamam reforço para o muro. `voltar_chamado` sai e `dispensar_reforcos` manda os reforços de volta.", "sources": ("petagenda", "petdefense", "petlair", "petcall", "petgear")},
     {"key": "reuniao", "title": "A Reunião dos Filhos", "summary": "Toda terça à noite: três chefões juntos, o foco e o ovo.",
      "body": _reuniao, "api": "`POST /api/pet/reuniao/foco` escolhe o alvo da conta. `POST /api/pet/reuniao/comando` escolhe o alvo de todos. Ambos recebem `focus` com `auto`, `escudo`, `cura` ou `golpe`. "
      "`POST /api/pet/reuniao/oferenda` (sem corpo) oferece as doze relíquias; `reunion.offering` diz quem ofereceu e `reunion.offer` se a sua conta pode. `GET /api/pet/reuniao/rainha` traz o desfecho da última Rainha.",
@@ -1586,8 +1598,8 @@ SECTIONS: list[dict] = [
      "`voltar:ID`) põe um morador; `escalar` (o id) e `desescalar` cuidam da Noite (a escala em `arena_board.night.lineup`). A liga em "
      "`GET /api/pet/ranch`.", "sources": ("pet", "petarena", "petleague", "petnoite")},
     {"key": "trios", "title": "O Torneio dos Trios", "summary": "Toda quinta: o seu time de três contra o de outra conta.",
-     "body": _trios, "api": "`GET /api/pet/trios` (a inscrição, os confrontos e a tabela), `POST /api/pet/trios/time` (`slots`) e "
-     "`POST /api/pet/trios/ordem` (`order`). O resumo fica em `arena_board.trios` de `GET /api/pet`.", "sources": ("pettrios",)},
+     "body": _trios, "api": "`GET /api/pet/trios` (a inscrição, os confrontos e a tabela, `?last=true` para o último resultado), `POST /api/pet/trios/time` (`slots`, `spawns`) e "
+     "`POST /api/pet/trios/ordem` (`spawns`). O resumo fica em `arena_board.trios` de `GET /api/pet`, com a luta da hora em `live`.", "sources": ("pettrios",)},
     {"key": "rancho", "title": "O rancho e as expedições", "summary": "A máquina, os moradores, as viagens e a chocadeira.",
      "body": _rancho, "api": "`/api/pet/act`: `rancho` (`capsula`, `girar`, os dois com `:N` para até 10 de uma vez, ou a arrumação de um item), `morador` (`por:ID`, "
      "`tirar:ID`), `expedicao` (`destino:ID`, ex.: `trilha:12`), `abandonar_expedicao` (`ID:start` de `pet.expeditions`). Os ovos em `eggs` (a tela); abra com `POST /api/pet/eggs/open` "

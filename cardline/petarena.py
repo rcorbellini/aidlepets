@@ -320,7 +320,7 @@ def sand_zoom(fighters: list[dict]) -> float:
 
 
 def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: float = TIME, last: bool = False,
-          hunt: bool = True, respawn: float | None = None, inputs: tuple | list = ()) -> tuple[list[int], dict]:
+          hunt: bool = True, respawn: float | None = None, inputs: tuple | list = (), team: bool = False) -> tuple[list[int], dict]:
     """A luta de todos contra todos, em tempo real, até `limit` segundos. Devolve quem venceu e a reprise: o caminho de
     cada um, os jeitos que a rede escolheu, cada golpe, cada poder, cada combo, os efeitos e quem caiu. Com `last`, vai até
     sobrar um (a aliança se desfaz quando só sobram aliados, e a areia fecha depois do tempo); sem ele, para no lado que
@@ -331,6 +331,8 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
     num ponto sorteado da areia (`ups` na reprise); depois do tempo, a areia fecha e ninguém volta. Enquanto há volta,
     quando todos os que estão em pé são do mesmo time, os times se refazem na hora (`regroup`), com os caídos junto.
     Cada mudança de lado fica em `breaks`: [tempo, quem, o lado novo de cada um].
+    Com `team` (o Torneio dos Trios, 01/01/2027), os times são fixos: a areia fecha como no `last`, mas a luta acaba quando um time
+    inteiro cai, sem os aliados se separarem, e vence o time todo, com quem caiu.
 
     A arena ao vivo (05/12/2026): o lutador com `join` chega nesse segundo (num ponto sorteado só para ele) e `inputs` traz
     quem vai embora, `(t, "sai", i)`. Até o segundo de cada um, a luta sai igual à de sem ele: quem chega depois não entra no
@@ -1752,7 +1754,7 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
             continue
         if can_return:  # só um time em pé, com volta: os times se refazem na hora (`regroup`)
             moved, new = regroup(live)
-        elif not last or len(live) <= 1:
+        elif not last or team or len(live) <= 1:
             break
         else:  # só sobraram aliados e a areia fechou: cada um por si
             moved, new = live, [n + i for i in live]
@@ -1780,6 +1782,11 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
               "hp": [round(f["hp"]) for f in fighters], "hp_max": [f["hp_max"] for f in fighters]}
     if support.active:
         replay.update(support=support.events, support_credit=support.credit)
+    if team:  # o time com alguém em pé (no fim da areia, o de mais vida somada); caíram juntos, o que caiu por último (no empate, a sorte)
+        life = {s: (sum(fighters[i]["hp"] / fighters[i]["hp_max"] for i in range(n) if side[i] == s),
+                    max(t if fighters[i]["down"] is None else fighters[i]["down"] for i in range(n) if side[i] == s)) for s in sorted(set(side))}
+        win = rng.choice([s for s, v in life.items() if v == max(life.values())])
+        return [i for i in range(n) if side[i] == win], replay
     if last:  # o campeão: o último em pé; caíram juntos, quem caiu por último (no empate, a sorte); no fim, a mais vida
         if not left:
             final = max(f["down"] for f in fighters)
@@ -1878,31 +1885,40 @@ POINTS = {"abate": 3, "ajuda": 2, "time": 1, "ultimo": 3}
 HELP = 10.0
 
 
-def score(replay: dict, side: list[int], champ: int | None) -> list[dict[str, int]]:
-    """As ações de cada um numa luta (o abate, a ajuda, o time e o último em pé) e os pontos (`pontos`)."""
-    out = [dict.fromkeys(POINTS, 0) for _ in side]
-    hits: dict[int, list] = {}
+def falls(replay: dict) -> list[tuple[float, int, int | None, set[int]]]:
+    """Cada queda da luta: a hora, quem caiu, quem deu o último golpe (None: ninguém bateu nele, foi a areia) e quem ajudou."""
+    out, hits = [], {}
     for s in replay["shots"]:
         if s[1] >= 0 and s[1] != s[2] and s[3] > 0:
             hits.setdefault(s[2], []).append(s)
-    sides = list(side)
-    breaks = iter(replay.get("breaks", ()))
-    split = next(breaks, None)
     for t, down in replay["downs"]:
-        while split is not None and split[0] <= t:  # o lado novo (a reprise de antes de 01/12/2026 não traz: cada um por si)
-            for k, i in enumerate(split[1]):
-                sides[i] = split[2][k] if len(split) > 2 else len(side) + i
-            split = next(breaks, None)
         got = [s for s in hits.get(down, []) if s[0] <= t]
         if not got:
+            out.append((t, down, None, set()))
             continue
-        killer = got[-1][1]
-        out[killer]["abate"] += 1
         helped = {s[1] for s in got if s[0] >= t - HELP}
         for c in replay.get("combos", []):  # o combo fica no nome de quem soltou primeiro: quem soltou junto também ajudou
             if t - HELP <= c[0] <= t and down in c[7]:
                 helped.update(c[1])
-        for who in helped - {killer, down}:
+        out.append((t, down, got[-1][1], helped - {got[-1][1], down}))
+    return out
+
+
+def score(replay: dict, side: list[int], champ: int | None) -> list[dict[str, int]]:
+    """As ações de cada um numa luta (o abate, a ajuda, o time e o último em pé) e os pontos (`pontos`)."""
+    out = [dict.fromkeys(POINTS, 0) for _ in side]
+    sides = list(side)
+    breaks = iter(replay.get("breaks", ()))
+    split = next(breaks, None)
+    for t, down, killer, helped in falls(replay):
+        while split is not None and split[0] <= t:  # o lado novo (a reprise de antes de 01/12/2026 não traz: cada um por si)
+            for k, i in enumerate(split[1]):
+                sides[i] = split[2][k] if len(split) > 2 else len(side) + i
+            split = next(breaks, None)
+        if killer is None:
+            continue
+        out[killer]["abate"] += 1
+        for who in helped:
             out[who]["ajuda"] += 1
         for j, sd in enumerate(sides):
             if j not in (killer, down) and sd == sides[killer]:
