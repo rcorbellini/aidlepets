@@ -3178,8 +3178,12 @@ def _combos(con: sqlite3.Connection, row: sqlite3.Row, state: dict, fighters: li
 
 
 def _lost(lost: list) -> dict:
-    """O que virou pó com o baú cheio, para o boletim da hora: quantos e os primeiros (o texto diz "e mais N")."""
-    return {"scrapped": len(lost), "dusted": lost[:petreport.LOST_KEEP]} if lost else {}
+    """O que virou pó, para o boletim da hora: quantos, quantos deles pelo desmanche automático e os primeiros (o texto diz
+    "e mais N")."""
+    if not lost:
+        return {}
+    auto = sum(1 for x in lost if x.get("auto"))
+    return {"scrapped": len(lost), "dusted": lost[:petreport.LOST_KEEP]} | ({"scrapped_auto": auto} if auto else {})
 
 
 def _away(d: dict) -> dict:

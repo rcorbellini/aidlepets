@@ -1148,16 +1148,29 @@ def spare_for(con: sqlite3.Connection, user_id: int, rarity: str, level: int) ->
                        (user_id, RELIC, *lower, same, level)).fetchone()
 
 
-def lost_entry(thing, new: bool) -> dict:
-    """O item que virou pó com o baú cheio, para contar: o nome, a raridade, o nível e se era o que chegou (`new`) ou um
-    guardado que saiu para ele entrar."""
-    return {"name": name(thing), "rarity": thing["rarity"], "level": thing["level"], "new": new}
+def lost_entry(thing, new: bool, auto: bool = False) -> dict:
+    """O item que virou pó, para contar: o nome, a raridade, o nível e se era o que chegou (`new`) ou um guardado que saiu
+    para ele entrar. `auto` é o que saiu pelo desmanche automático; sem ele, foi o baú cheio."""
+    return {"name": name(thing), "rarity": thing["rarity"], "level": thing["level"], "new": new} | ({"auto": True} if auto else {})
 
 
-def lost_text(lost: list[dict], more: int = 0, top: int = 6) -> str:
-    """A frase do que virou pó com o baú cheio: "Com o baú cheio, viraram pó: Luvas de prata (raro) e Elmo de couro
-    (comum, que estava guardado)." `more` são os que viraram pó e não estão na lista (o boletim guarda só os primeiros)."""
-    if not lost:
+def lost_text(lost: list[dict], more: int = 0, more_auto: int = 0, top: int = 6) -> str:
+    """A frase do que virou pó: "Com o baú cheio, viraram pó: Luvas de prata (raro) e Elmo de couro (comum, que estava
+    guardado)." O que saiu pelo desmanche automático tem a frase dele. `more` e `more_auto` são os que viraram pó por cada
+    motivo e não estão na lista (o boletim guarda só os primeiros)."""
+    full, auto = [x for x in lost if not x.get("auto")], [x for x in lost if x.get("auto")]
+    return " ".join(filter(None, (_lost_said("Com o baú cheio", full, more, top),
+                                  _lost_said("Pelo desmanche automático", auto, more_auto, top))))
+
+
+def lost_clause(lost: list[dict]) -> str:
+    """O mesmo que `lost_text`, para o meio de uma lista ("... e com o baú cheio, virou pó: Luvas de prata (raro)")."""
+    said = lost_text(lost).rstrip(".")
+    return said[:1].lower() + said[1:]
+
+
+def _lost_said(why: str, lost: list[dict], more: int, top: int) -> str:
+    if not lost and not more:
         return ""
     shown = [f"{x['name']} ({RARITIES.get(x['rarity'], {}).get('label', x['rarity']).lower()}"
              f"{'' if x.get('new', True) else ', que estava guardado'})" for x in lost[:top]]
@@ -1166,7 +1179,7 @@ def lost_text(lost: list[dict], more: int = 0, top: int = 6) -> str:
         shown.append(f"mais {rest}")
     words = shown[0] if len(shown) == 1 else ", ".join(shown[:-1]) + " e " + shown[-1]
     n = len(lost) + more
-    return f"Com o baú cheio, {'virou pó' if n == 1 else 'viraram pó'}: {words}."
+    return f"{why}, {'virou pó' if n == 1 else 'viraram pó'}: {words}."
 
 
 def add(con: sqlite3.Connection, user_id: int, item: dict, source: str, now: float, state: dict | None = None, force: bool = False,
@@ -1176,10 +1189,13 @@ def add(con: sqlite3.Connection, user_id: int, item: dict, source: str, now: flo
     ele (`spare_for`). Sem nenhum assim, o item novo é desmontado. Devolve None quando o item novo não entrou. Com `force` (o
     lendário garantido da Reunião e da Rainha), ele entra mesmo com o baú cheio e sem nada para desmontar: um prêmio
     garantido não vira pó. `lost` recebe o que virou pó (`lost_entry`), para o boletim, o baú do lugar e o diário dizerem
-    qual item foi (a sugestão #49 da caixa)."""
+    qual item foi (a sugestão #49 da caixa).
+
+    Com o desmanche automático ligado (`petscrap`, a sugestão #88), o item da defesa ou do covil que a regra da conta não guarda é
+    desmontado, mesmo com lugar. O que fica pode tirar o que o automático tinha deixado entrar antes."""
     flow(con, user_id, "itens", 1, origin(source))
 
-    def scrap(src: str | None, thing, new: bool) -> None:
+    def scrap(src: str | None, thing, new: bool, auto: bool = False) -> None:
         coins = scrap_value(thing) if state is not None else 0
         dust = scrap_po(thing)
         origin_, _, tail = source.partition(":")
@@ -1192,9 +1208,19 @@ def add(con: sqlite3.Connection, user_id: int, item: dict, source: str, now: flo
         if state is not None:
             state["coins"] += coins
         if lost is not None:
-            lost.append(lost_entry(thing, new))
+            lost.append(lost_entry(thing, new, auto))
 
-    if stored(con, user_id) >= chest(con, user_id):
+    worse: list = []  # as que a regra deixa de guardar quando este entra
+    if not force:
+        from . import petscrap
+        useless, worse = petscrap.arrival(con, user_id, item, source)
+        if useless:
+            scrap(source, item, True, auto=True)
+            return None
+    for old in worse:
+        scrap(old["source"], old, False, auto=True)
+        con.execute("DELETE FROM pet_gear WHERE id = ?", (old["id"],))
+    if not worse and stored(con, user_id) >= chest(con, user_id):
         spare = spare_for(con, user_id, item["rarity"], item["level"])
         if spare is not None:
             scrap(spare["source"], spare, False)
