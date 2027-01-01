@@ -3,7 +3,7 @@ contra todas, e o ponto de partida. Não toca no banco.
 
     uv run python scripts/trios_regua.py composicoes              # os times de 3 contra 3, em cada faixa de nível
     uv run python scripts/trios_regua.py composicoes --duelos     # os mesmos times na regra da estreia (três duelos), para comparar
-    uv run python scripts/trios_regua.py pontos                   # cada formação contra a do padrão, com o mesmo time dos dois lados
+    uv run python scripts/trios_regua.py pontos                   # cada formação contra a do padrão, com times gêmeos
     uv run python scripts/trios_regua.py lados                    # times iguais: o lado da areia não pode valer nada
     uv run python scripts/trios_regua.py composicoes --faixas 100 --lutas 4 --procs 4
 
@@ -55,8 +55,10 @@ def squad(roles: tuple, level: int, rng: random.Random, spawns: tuple) -> list[d
 def run(job: tuple) -> tuple[bool, float, int]:
     """Uma luta: se o primeiro time venceu, quanto durou e quantos caíram. Os lados da areia se alternam."""
     mode, level, one, two, plan_one, plan_two, k = job
-    rng = random.Random(f"{level}:{one}:{two}:{k}")
-    a, b = squad(one, level, rng, plan_one), squad(two, level, rng, plan_two)
+    key = f"{level}:{one}:{two}:{k}"
+    rng = random.Random(key)
+    a = squad(one, level, rng, plan_one)
+    b = squad(two, level, random.Random(key) if mode == "pontos" else rng, plan_two)  # nos pontos, os dois times são gêmeos: só a formação muda
     now = AB.NOW + k * 3 * 3600
     if mode == "duelos":
         rng.shuffle(a)
@@ -93,12 +95,12 @@ def compositions(pool, level: int, n: int, mode: str) -> None:
 
 
 def plans(pool, level: int, n: int) -> None:
-    """Cada formação contra a do padrão, com o mesmo trio dos dois lados (os trios se revezam), e cada build sozinha em cada ponto."""
+    """Cada formação contra a do padrão, com o mesmo trio dos dois lados, até nos itens (os trios se revezam)."""
     comps = list(itertools.combinations_with_replacement(BUILDS, pettrios.SLOTS))
     default = PLANS["todos no fundo (o padrão)"]
-    print(f"\n== nível {level}: a formação contra a do padrão, com times iguais ({n} lutas cada)")
+    print(f"\n== nível {level}: a formação contra a do padrão, com times gêmeos ({n} lutas cada)")
     for label, plan in list(PLANS.items())[1:]:
-        out = list(pool.map(run, [("time", level, comps[k // 2 % len(comps)], comps[k // 2 % len(comps)], plan, default, k) for k in range(n)], chunksize=8))
+        out = list(pool.map(run, [("pontos", level, comps[k // 2 % len(comps)], comps[k // 2 % len(comps)], plan, default, k) for k in range(n)], chunksize=8))
         print(f"{label:<30} vence {statistics.mean(x[0] for x in out):4.0%}", flush=True)
 
 
