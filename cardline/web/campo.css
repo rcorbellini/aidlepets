@@ -749,6 +749,9 @@ header.top > nav.tabs { display: none !important; }
 .petevbody > .pethora > .blockhead > h3 { display: none; }  /* a linha já diz o nome */
 .petevh { margin: 4px 0 0; font-size: 13px; }
 .petevh small { color: var(--muted); font-weight: 400; }
+.petevpodium .petnightstep { grid-template-columns: minmax(0, 1fr); cursor: default; }  /* o pódio das lutas com chefão: só para ver */
+.petevresult + .petevresult { margin-top: 14px; padding-top: 14px; border-top: 2px solid var(--line); }
+.petevresult > h3 { font: 24px/1 var(--pixel); }
 .petevboard, .petevbosses, .petevplaces, .petpoplist { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .petevboard li { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 4px; font-size: 13px; }
 .petevboard li.me { background: color-mix(in srgb, var(--text) 9%, transparent); }

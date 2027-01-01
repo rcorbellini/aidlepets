@@ -862,7 +862,8 @@ No chefão diário, na Trombeta, na Rainha e no chamado do covil, **Escalar** re
 Ele acorda e vai quando começar ou assim que voltar da expedição. Quando o chefão cair ou sair, ele volta para onde estava.
 Você pode reservar vários horários. Se mudar de lugar à mão durante a luta, o jogo respeita a escolha.
 No mapa, o cartão de um lugar mostra o que roda ou se prepara ali. Os chamados no covil aparecem enquanto estão no campo e ficam fora de **Últimos 7 dias**. A Rainha continua no histórico.
-Quando a luta termina e o prêmio entra, o resultado aparece uma vez. Você pode rever o prêmio mesmo depois de abrir o baú.
+Quando a luta termina e o prêmio entra, o resultado aparece uma vez, com o **pódio** (nas lutas com chefão, os três que mais
+bateram), o seu prêmio e o baú. Você pode rever tudo em **Últimos 7 dias**, mesmo depois de abrir o baú.
 O que tem o selo **Experimental** é uma sessão da equipe para validar o jogo: a
 potência dela pode deixar o chefão mais forte ou mais fraco, e o prêmio sai igual.
 Quando ele visita a fronteira, ela abre para quem ainda não tem o nível. Basta ir ao lugar e ficar: todo bichinho

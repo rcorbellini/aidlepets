@@ -6,7 +6,7 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
-from cardline import auth, db, pet, petagenda, petchest, petdefense, petlair, petnoite, petreunion, petsessions
+from cardline import auth, db, pet, petagenda, petchest, petdefense, pethora, petlair, petnoite, petreunion, petsessions
 from cardline.config import Settings
 from cardline.server import create_app
 
@@ -153,6 +153,46 @@ def test_the_past_week_brings_the_board_my_share_and_my_chest(world):
     petchest.open_place(con, me.id, "pantano", now, item["reward"]["chest"])
     assert petagenda.past_items(con, now, me)["items"][0]["reward"] == item["reward"] | {"opened": True}
     assert not petagenda.past_items(con, now + 8 * 86400, me)["items"]  # passou de sete dias
+
+
+def test_the_podium_brings_the_drawing_of_the_top_three_once(world):
+    # o dono (01/01/2027): "Precisa aparecer a parte de finalização do evento, aquele tipo podium"
+    _, con = world
+    now = quiet_time()
+    me = auth.upsert_user(con, "eu@teste.dev", "Eu Souza")
+    people = [me] + [auth.upsert_user(con, f"c{i}@teste.dev", f"Conta {i} Lima") for i in range(4)]
+    pets = [pet.hatch(con, u.id, None, f"Bicho{i}", now=now) for i, u in enumerate(people)]
+    with con:
+        con.execute("UPDATE users SET public = 1")
+        con.execute("UPDATE users SET public = 0 WHERE id = ?", (people[1].id,))
+        for day in (2, 3):  # duas lutas na semana, com os mesmos cinco
+            start = now - day * 86400
+            slot = int(start // petdefense.BOSS_EVERY)
+            con.execute("INSERT INTO pet_bosses(slot, place, hp, hp_max, starts_at, ends_at, done, sync_v) VALUES (?, 'pantano', 0, 100, ?, ?, ?, 1)",
+                        (slot, petdefense._iso(start), petdefense._iso(start + 3600), start + 600))
+            for i, (u, pid) in enumerate(zip(people, pets)):  # o 1º sou eu, o 2º é a conta privada
+                con.execute("INSERT INTO pet_boss_hits(slot, user_id, pet_id, dmg, combos) VALUES (?, ?, ?, ?, 0)", (slot, u.id, pid, 50 - 10 * i))
+    past = petagenda.past_items(con, now, me)
+    assert len(past["items"]) == 2
+    for item in past["items"]:
+        assert [p.get("look") for p in item["players"]] == [str(pets[0]), None, str(pets[2]), None, None]  # a privada sobe sem desenho
+    assert sorted(past["looks"], key=int) == [str(pets[0]), str(pets[2])]  # cada desenho vai uma vez só
+    assert all(list(look["frames"]) == ["idle"] for look in past["looks"].values())
+
+
+def test_the_result_of_the_hour_of_bosses_waits_for_its_own_chest(world):
+    # cada chefão da Hora deixa um baú; o resultado dela sai uma vez, com o baú da Hora, e não fica pedindo placar a cada leitura
+    _, con = world
+    now = quiet_time()
+    me = auth.upsert_user(con, "eu@teste.dev", "Eu Souza")
+    pet.hatch(con, me.id, None, "Musgo", now=now)
+    things = {"boss": petdefense.BOSSES["pantano"]["key"], "coins": 50, "mats": {"pedra": 1}}
+    with con:
+        petchest.boss(con, me.id, "pantano", "chefao", now, things | {"event_slot": pethora.BASE + 1})
+        petchest.boss(con, me.id, "pantano", "chefao", now, things | {"event_slot": int(now // petdefense.BOSS_EVERY)})
+    chests = {c["id"]: json.loads(c["data"]).get("event_slot") for c in con.execute("SELECT id, data FROM pet_chests")}
+    waiting = pet.view(con, me.id, me, now=now + 1)["event_chests"]
+    assert waiting == [i for i, slot in chests.items() if not pethora.of_slot(slot)] and len(chests) == 2
 
 
 def test_the_past_route_asks_for_the_login(world):

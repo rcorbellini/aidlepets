@@ -759,6 +759,11 @@ O dono: a aba é "a gestão completa do evento", com os últimos sete dias, os v
   aba. Nada de pop-up nem de outra tela para ver um evento.
 - **Quando o prêmio entra**, o resultado abre uma vez, sem interromper outro diálogo. Se chegaram vários juntos,
   a mesma janela reúne os resultados. Abrir um baú por aqui ou pelo histórico abre só o da luta escolhida.
+  Um resultado só leva o nome do evento no título (**Resultado: Dragão de Brasa**), e a Ruptura abre o relatório dela.
+- **O pódio em todo evento** (01/01/2027, o dono: "Precisa aparecer a parte de finalização do evento, aquele tipo podium"): as
+  lutas com chefão (o do dia, a Trombeta, a Rainha, a Reunião e a Hora) usam o `.petnightpodium` da Noite (`petPastPodiumHtml`),
+  pelo dano, com o desenho de cada um e a parte dele. O placar embaixo continua do 4º em diante. A conta privada sobe sem nome
+  e sem desenho. A Noite, a Ruptura e os Trios seguem com o pódio da tela própria.
 - **No que passou** (`petPastBodyHtml`), o covil comum fica de fora. A Rainha continua. A linha mostra a sua colocação e a parte, **Seu prêmio** (a fileira do baú, com **Abrir o baú** se
   ele ainda está no chão), o **Placar** (você destacado; a conta privada vem sem nome) e, onde já havia uma tela própria
   (Noite, Ruptura, Rainha, Trios), o botão que a abre. Os selos **você lutou** e **baú esperando** ficam na linha fechada.

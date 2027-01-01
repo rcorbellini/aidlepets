@@ -4119,10 +4119,11 @@ def view(con: sqlite3.Connection, owner_id: int, viewer: auth.User, now: float |
     }
     out = {"pet": pet, "mine": mine, "hall": hall, "name_max": NAME_MAX, "powers": petpower.table()} | natal | gacha
     if mine:
-        # A página só busca os placares quando chega um prêmio. A Noite, a Rainha e os Trios já têm desfecho próprio.
-        out["event_chests"] = [r[0] for r in con.execute(
-            "SELECT id FROM pet_chests WHERE user_id = ? AND kind IN ('chefao', 'reuniao', 'ruptura')"
-            " AND opened IS NULL AND updated >= ? ORDER BY updated DESC", (owner_id, now - petagenda.PAST))]
+        # A página só busca os placares quando chega um prêmio. A Noite, a Rainha e os Trios já têm desfecho próprio, e cada
+        # chefão da Hora dos Chefes espera o resultado dela, que vem com o baú da Hora
+        out["event_chests"] = [r["id"] for r in con.execute(
+            "SELECT id, json_extract(data, '$.event_slot') AS slot FROM pet_chests WHERE user_id = ? AND kind IN ('chefao', 'reuniao', 'ruptura')"
+            " AND opened IS NULL AND updated >= ? ORDER BY updated DESC", (owner_id, now - petagenda.PAST)) if r["slot"] is None or not pethora.of_slot(r["slot"])]
         out["chests"] = petchest.pending(con, owner_id)  # os baús do lugar, depois de a defesa e os chefões andarem até agora
     if mine:
         last = state["last"]
