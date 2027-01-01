@@ -2159,6 +2159,11 @@ button.runrow.petrow[aria-pressed="true"]::after { content: "✓"; }
 .petshoplist .btn { flex: none; }
 .pethps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .pethp { display: grid; gap: 4px; min-width: 0; font-size: 13px; }
+/* o Torneio dos Trios: um time em cada coluna, com o nome dele em cima */
+.petteamhps { grid-auto-flow: dense; }
+.petteamhps > [data-side="0"] { grid-column: 1; }
+.petteamhps > [data-side="1"] { grid-column: 2; }
+.petteamname { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
 .pethp > span:first-child { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; min-width: 0; }
 .pethp b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pethp > small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -2715,13 +2720,13 @@ dialog.dlg.petcalldlg { width: min(540px, calc(100vw - 24px)); }
 .pettriosface small { max-width: 100%; color: var(--muted); font-size: 11px; line-height: 1.25; }
 .pettriosface.empty { align-content: center; background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--text) 8%, transparent) 0 5px, transparent 5px 10px); }
 .pettriosface.empty .petico { width: 20px; opacity: .5; }
-.pettriosslot[aria-pressed="true"] .pettriosface { background: color-mix(in srgb, var(--text) 12%, transparent); }
-.pettriosslot .petlineupn { position: absolute; top: 4px; left: 4px; }
-.pettriosslot[aria-pressed="true"] .petlineupn { background: var(--text); color: var(--panel); }
 .pettriosmatches, .pettriosmatches ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .pettriosmatches { gap: 14px; }
 .pettriosmatches ul li { display: flex; align-items: center; gap: 8px; }
 .pettriosmatches .petoptname { flex: 1; min-width: 0; }
+.pettriosfoot { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.pettriosfoot small { flex: 1; min-width: 0; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.pettriosfoot .btn { flex: none; }
 .pettrios .petnightstep { grid-template-columns: minmax(0, 1fr); }
 .pettriosmini { display: flex; justify-content: center; min-height: 32px; min-width: 0; width: 100%; }
 .pettriosmini .petmini { flex: 0 1 32px; width: 0; min-width: 0; height: 32px; background: none; border-radius: 0; object-fit: contain; }

@@ -6852,6 +6852,17 @@ def _arena_log(live: dict, winners: list[int], replay: dict) -> dict:
             "sheets": _round_sheets(fighters, people, live["side"]), "motor": petfighter.stage()}
 
 
+def arena_watch(con: sqlite3.Connection, user_id: int, now: float) -> dict | None:
+    """O ciclo que está na areia agora entre contas que esta vê, para quem não tem ninguém nele assistir (01/01/2027, o dono: "ao
+    selecionar a arena nem mostrava a luta ao vivo"): o número, a hora em que começou e a do próximo."""
+    with _ARENA_LOCK:
+        open_ = [(live["at"], battle, {r["user_id"] for r, _, _ in live["people"]}) for battle, live in ARENA_LIVE.items() if live["at"] <= now < live["at"] + ROUND_EVERY]
+    u = auth.get_user(con, user_id) if open_ else None
+    seen = (feed.visible(con, u) if u else set()) | {user_id}
+    at, battle, _ = max((x for x in open_ if x[2] <= seen), default=(None, None, None))
+    return {"battle": battle, "at": _iso(at), "next": _iso(at + ROUND_EVERY)} if battle else None
+
+
 def _arena_store(con: sqlite3.Connection, battle_id: int, live: dict, fight: tuple[list[int], dict]) -> None:
     """A luta refeita entra no ciclo guardado, e quem olha a Arena busca de novo (o SSE)."""
     row = con.execute("SELECT log FROM pet_battles WHERE id = ?", (battle_id,)).fetchone()
@@ -7141,6 +7152,7 @@ def arena_board(con: sqlite3.Connection, user_id: int, now: float) -> dict:
             "leader": feed._person(con, first, people) if first is not None else None,
             "holders": [feed._person(con, uid, people) for uid in held if uid in seen],
             "night": petnoite.view(con, user_id, now),  # a Noite da Arena de agora ou a próxima
+            "watch": arena_watch(con, user_id, now),  # o ciclo que dá para assistir, com ou sem alguém da conta nele
             "trios": pettrios.brief(con, user_id, now),  # o Torneio dos Trios: em que pé está (inteiro em GET /api/pet/trios)
             "rules": {"points": petarena.POINTS, "respawn": RESPAWN, "close": petarena.CLOSE, "every": ROUND_EVERY, "hour": ARENA_HOUR,
                       "per_point": ARENA_PER_POINT, "cycle_cap": ARENA_CYCLE_CAP, "presence": ARENA_PRESENCE, "league_max": ARENA_LEAGUE_MAX,
@@ -7229,10 +7241,12 @@ def _rivalry(winner: sqlite3.Row, won_state: dict, loser: sqlite3.Row, lost_stat
 
 
 def battle_json(con: sqlite3.Connection, battle_id: int, user: auth.User) -> dict:
-    """A luta para a reprise: só as duas contas dela veem. A do Torneio dos Trios que acabou abre para quem vê as duas (`pettrios.watch`)."""
+    """A luta para a reprise: só as contas dela veem. A do Torneio dos Trios que acabou abre para quem vê as duas (`pettrios.watch`), e o
+    ciclo da Arena que está na areia agora, para quem vê todas as contas dele (`arena_watch`)."""
     row = con.execute("SELECT * FROM pet_battles WHERE id = ?", (battle_id,)).fetchone()
     data = json.loads(row["log"]) if row else {}
-    if row is None or user.id not in {row["a_user"], row["b_user"], *data.get("users", [])} and not pettrios.watch(con, data, user):
+    if row is None or user.id not in {row["a_user"], row["b_user"], *data.get("users", [])} and not pettrios.watch(con, data, user) \
+            and not (data.get("cycle") and data.get("open") and set(data["users"]) <= feed.visible(con, user)):
         raise LookupError("Essa luta não existe.")
     if data.get("cycle") and "fighters" not in data:
         raise LookupError("A reprise desse ciclo da Arena já saiu: só os dois mais novos ficam guardados.")
@@ -7256,11 +7270,12 @@ def battle_json(con: sqlite3.Connection, battle_id: int, user: auth.User) -> dic
             f["sprite"] = petrobo.sprite(f["robot"]) if f.get("robot") else petart.sprite(
                 look[0], first, f["stage"], f["form"], poses, f.get("style"), f.get("form2"), second, f.get("body"),
                 f.get("shiny", False), look[1], f.get("rarity", "comum"), *look[2:])
-        mine = next((i for i, f in enumerate(data["fighters"]) if f["owner"] and f["owner"].get("id") == user.id), 0)
+        mine = next((i for i, f in enumerate(data["fighters"]) if f["owner"] and f["owner"].get("id") == user.id),
+                    None if data.get("cycle") or data.get("team") else 0)  # None: quem só assiste
         out = {"id": row["id"], "at": row["at"], "arena": True, "mine": mine, "winner": row["winner"], "place": ARENA, "place_label": PLACES[ARENA]["label"],
                "fighters": data["fighters"], "winners": data["winners"], "why": data.get("why"), "revenge": bool(data.get("revenge")),
-               "round": bool(data.get("round")), "trios": bool(data.get("trios")), "cycle": bool(data.get("cycle")), "scores": data.get("scores"),
-               "live": {"start": row["at"], "every": ROUND_EVERY} if data.get("cycle") else None}
+               "round": bool(data.get("round")), "trios": bool(data.get("trios")), "team": bool(data.get("team")), "cycle": bool(data.get("cycle")),
+               "scores": data.get("scores"), "live": {"start": row["at"], "every": ROUND_EVERY} if data.get("cycle") or data.get("team") else None}
         if "replay" in data:  # a luta em tempo real (desde 16/11/2026)
             return out | {"replay": data["replay"]}
         return out | {"turns": data["turns"]}  # a de antes, por vezes

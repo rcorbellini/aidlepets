@@ -315,8 +315,8 @@ class PetTrioTeam(BaseModel):
 
 
 class PetTrioOrder(BaseModel):
-    spawns: list[str] | None = Field(default=None, max_length=3)
-    order: list[int] = Field(max_length=3)  # as vagas do time (0, 1 e 2) na ordem em que lutam
+    spawns: list[str] | None = Field(default=None, max_length=3)  # o ponto de partida de cada vaga (`pettrios.SPAWNS`)
+    order: list[int] = Field(default_factory=list, max_length=3)  # dos três duelos de antes de 01/01/2027: quem ainda manda não quebra, e não muda nada
 
 
 class PetFocus(BaseModel):
@@ -1281,12 +1281,12 @@ def create_app(settings: Settings) -> FastAPI:
     @app.get("/api/pet/trios")
     def pet_trios(last: bool = False):
         """O Torneio dos Trios inteiro: a inscrição (quem pode ir e os quatro robôs), o seu time, o próximo confronto (os três do
-        outro time, sem a ordem dele), os confrontos que já saíram, com a reprise de cada duelo, e a tabela. Só leitura."""
+        outro time, sem onde cada um começa), os confrontos que já saíram, com a reprise, e a tabela. Só leitura."""
         return pet_call(pet_trios_mod.view, con(), me(), time.time(), last)
 
     @app.post("/api/pet/trios/time")
     def pet_trios_team(body: PetTrioTeam):
-        """Inscreve ou troca o time do Torneio dos Trios, até quinta às 11h (a lista vazia tira a inscrição)."""
+        """Inscreve ou troca o time do Torneio dos Trios, até quinta às 19h30 (a lista vazia tira a inscrição)."""
         c, now = con(), time.time()
         with c:
             message = pet_call(pet_trios_mod.enroll, c, me(), body.slots, now, body.spawns)
@@ -1294,10 +1294,10 @@ def create_app(settings: Settings) -> FastAPI:
 
     @app.post("/api/pet/trios/ordem")
     def pet_trios_order(body: PetTrioOrder):
-        """A ordem dos três na próxima rodada do Torneio dos Trios, até a hora dela."""
+        """Onde cada um dos três começa na próxima rodada do Torneio dos Trios, até a hora dela."""
         c, now = con(), time.time()
         with c:
-            message = pet_call(pet_trios_mod.set_order, c, me(), body.order, now, body.spawns)
+            message = pet_call(pet_trios_mod.set_spawns, c, me(), body.spawns, now)
         return {"message": message, "trios": pet_trios_mod.view(c, me(), now)}
 
     @app.get("/api/pet/reuniao/rainha")

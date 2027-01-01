@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from cardline import auth, db, pet, petagenda, petchest, petgear, petleague, petnoite, petrobo, petsessions, petskills, pettrios
+from cardline import auth, db, pet, petagenda, petarena, petchest, petgear, petleague, petnoite, petrobo, petsessions, petskills, pettrios
 from cardline.config import Settings
 from cardline.server import create_app
 
@@ -21,8 +21,24 @@ def ts(text: str) -> float:
     return datetime.fromisoformat(f"{text}-03:00").timestamp()
 
 
-START = ts("2026-12-31T13:00")
-OPEN, CLOSE = ts("2026-12-29T11:00"), ts("2026-12-31T11:00")
+START = ts("2027-01-07T20:00")
+OPEN, CLOSE = ts("2027-01-05T11:00"), ts("2027-01-07T19:30")
+DEBUT = ts("2026-12-31T13:00")  # a estreia, no horário de antes e com três duelos
+LAST = START + 40 * 60  # a última rodada
+END = LAST + 150  # a final já acabou na tela
+
+
+def play(con, until: float = END) -> None:
+    """A agenda do servidor de 30 em 30 segundos, da primeira rodada até `until`."""
+    t = START + 1
+    while t < until:
+        pettrios.advance(con, t)
+        t += 30
+    pettrios.advance(con, until)
+
+
+def fights(con) -> list[dict]:
+    return [json.loads(r["duels"]) for r in con.execute("SELECT duels FROM pet_trio_matches WHERE duels IS NOT NULL ORDER BY round, idx")]
 
 
 @pytest.fixture
@@ -58,14 +74,16 @@ def account(con, name: str, level: int = 40, extra: int = 0) -> tuple:
     return u, ids
 
 
-def test_the_trios_come_every_thursday_from_new_years_eve(world):
+def test_the_trios_come_every_thursday_night_and_last_forty_minutes(world):
     _, con = world
-    assert pettrios.start_of(ts("2026-12-24T12:00")) == START
-    assert pettrios.start_of(ts("2026-12-31T23:59")) == START
-    assert pettrios.start_of(ts("2027-01-01T00:00")) == START + pettrios.WEEK
-    assert START + pettrios.WEEK == ts("2027-01-07T13:00")
-    assert [pettrios._clock(pettrios.round_at(START, n)) for n in range(1, 6)] == ["13h", "15h", "17h", "19h", "21h"]
-    ahead = petagenda.view(con, ts("2026-12-26T12:00"))["next"]
+    assert pettrios.start_of(ts("2026-12-24T12:00")) == pettrios.start_of(ts("2026-12-31T23:59")) == DEBUT
+    assert pettrios.start_of(ts("2027-01-01T00:00")) == pettrios.start_of(ts("2027-01-07T23:59")) == START
+    assert pettrios.start_of(ts("2027-01-08T00:00")) == ts("2027-01-14T20:00")
+    assert [pettrios._clock(pettrios.round_at(START, n)) for n in range(1, 6)] == ["20h", "20h10", "20h20", "20h30", "20h40"]
+    assert [pettrios._clock(pettrios.round_at(DEBUT, n)) for n in range(1, 6)] == ["13h", "15h", "17h", "19h", "21h"]  # a estreia, na lista do que passou
+    assert START - pettrios.CLOSE == CLOSE and CLOSE - pettrios.OPEN == OPEN
+    assert [a for a, _ in pettrios.days(DEBUT - 60, START + 60)] == [DEBUT, START]
+    ahead = petagenda.view(con, ts("2027-01-02T12:00"))["next"]
     assert [(x["starts_at"], x["place"]) for x in ahead if x["kind"] == "trios"] == [(pettrios._iso(START), "arena")]
     assert [x["kind_label"] for x in petagenda.view(con, START + 60)["now"] if x["kind"] == "trios"] == ["Torneio dos Trios"]
 
@@ -74,7 +92,7 @@ def test_the_team_takes_own_pets_and_robots_until_the_enrollment_closes(world):
     _, con = world
     u, ids = account(con, "Ana", extra=1)
     other, theirs = account(con, "Bia")
-    with pytest.raises(ValueError, match="abre na terça, 29/12, às 11h"):
+    with pytest.raises(ValueError, match="abre na terça, 05/01, às 11h"):
         pettrios.enroll(con, u.id, [ids[0], None, None], OPEN - 60)
     pettrios.advance(con, OPEN + 1)
     for slots, why in (([ids[0], ids[0], None], "uma vez só"), ([ids[0], "tanque", "tanque"], "uma vez só"), (["golpe", "tanque", "arcano"], "bichinho seu"),
@@ -91,7 +109,7 @@ def test_the_team_takes_own_pets_and_robots_until_the_enrollment_closes(world):
     assert "Tampinha Golpe" in text and pettrios.view(con, u.id, OPEN + 10)["team"] == ["golpe", ids[0], "suporte"]
     pettrios.enroll(con, u.id, [], OPEN + 11)
     assert pettrios.view(con, u.id, OPEN + 12)["team"] is None
-    with pytest.raises(ValueError, match="fecha na quinta"):
+    with pytest.raises(ValueError, match="14/01|12/01.*fecha na quinta às 19h30"):
         pettrios.enroll(con, u.id, [ids[0], None, None], CLOSE + 1)
 
 
@@ -130,32 +148,35 @@ def test_a_whole_thursday_counts_points_teaches_and_pays_without_taking_anything
     ana, ids = people["Ana"]
     seen = pettrios.view(con, ana.id, CLOSE + 60)
     match = seen["matches"][0]
-    assert seen["phase"] == "rodadas" and len(match["foes"]) == 3 and match["order"] is None and "slot" not in match["foes"][0]
-    with pytest.raises(ValueError, match="três vagas"):
-        pettrios.set_order(con, ana.id, [0, 0, 1], CLOSE + 60)
-    pettrios.set_order(con, ana.id, [2, 0, 1], CLOSE + 60)
+    assert seen["phase"] == "rodadas" and len(match["foes"]) == 3 and not match["live"] and not {"slot", "spawn"} & set(match["foes"][0])
     before = {pid: state(con, pid) for _, all_ in people.values() for pid in all_}
     with con:  # soltar um bichinho depois da foto não muda a luta
         con.execute("UPDATE pets SET retired_at = ? WHERE id = ?", (pet._iso(CLOSE + 90), ids[2]))
-    pettrios.advance(con, START + 1)
-    pettrios.advance(con, START + 2)  # de novo: a rodada só vale uma vez
-    first = pettrios.view(con, ana.id, START + 60)["matches"]
-    assert len(first) == 2 and [d["mine"]["slot"] for d in first[0]["duels"]] == [2, 0, 1] and "foes" in first[1]
-    with pytest.raises(ValueError, match="já começou"):  # a rodada das 15h deu a hora e o servidor ainda não lutou
-        pettrios.set_order(con, ana.id, [0, 1, 2], START + 2 * 3600 + 1)
-    pettrios.advance(con, START + pettrios.STAY + 1)  # o servidor ficou parado: as que faltavam saem em ordem
+    play(con, START + 150)
+    pettrios.advance(con, START + 151)  # de novo: a rodada só vale uma vez
+    first = pettrios.view(con, ana.id, START + 152)["matches"]
+    assert len(first) == 2 and [x["slot"] for x in first[0]["mine"]] == [0, 1, 2] and "foes" in first[1]
+    assert all(x["pet"] == pid for x, pid in zip(first[0]["mine"], ids))  # os três lutam juntos, na mesma luta
+    assert len(first[0]["battles"]) == 1 and len(pet.battle_json(con, first[0]["battles"][0], ana)["fighters"]) == 6
+    with pytest.raises(ValueError, match="já começou"):  # a rodada das 20h10 deu a hora e o servidor ainda não lutou
+        pettrios.set_spawns(con, ana.id, ["meio_cima", "frente", "fundo"], START + 601)
+    pettrios.advance(con, LAST + 1)  # o servidor ficou parado: as que faltavam saem em ordem, e a última vai para a tela
+    assert pettrios.edition(con, START)["round"] == 4
+    pettrios.advance(con, END)
     ed = pettrios.edition(con, START)
     assert ed["round"] == 5 and ed["finished"]
     table = pettrios.standing(con, START)
     assert all(t["played"] == 5 for t in table)
-    rows = [json.loads(m["duels"]) for m in con.execute("SELECT duels FROM pet_trio_matches")]
-    assert len(rows) == 10 and all(len(d) == 3 for d in rows)
-    # os pontos: um por duelo do bichinho, mais um pelo confronto; o duelo do robô não dá ponto
+    rows = fights(con)
+    assert len(rows) == 10 and all(len(f["battles"]) == 1 and max(f["score"]) == 3 for f in rows)  # vence quem derruba os três
+    # os pontos: um por rival derrubado com um bichinho da conta na briga, mais um pelo confronto
     for t in table:
         got = 0
         for m in con.execute("SELECT * FROM pet_trio_matches WHERE ? IN (a_user, b_user)", (t["user"],)):
-            side = int(m["b_user"] == t["user"])
-            got += (m["winner"] == side) + sum(d["winner"] == side and not d["robot"][side] for d in json.loads(m["duels"]))
+            side, f = int(m["b_user"] == t["user"]), json.loads(m["duels"])
+            fell = sum(x["caiu"] is not None for x in f["ba"[side]])
+            assert f["score"][side] == fell and f["points"][side] <= fell and (m["winner"] == side) == (fell == 3)
+            got += (m["winner"] == side) + f["points"][side]
         assert t["points"] == got
     assert Counter(m["b_user"] == 0 for m in con.execute("SELECT b_user FROM pet_trio_matches")) == {False: 5, True: 5}
     final = con.execute("SELECT * FROM pet_trio_matches WHERE round = 5 AND idx = 0").fetchone()
@@ -165,19 +186,22 @@ def test_a_whole_thursday_counts_points_teaches_and_pays_without_taking_anything
         for pid in all_[:1]:
             st = state(con, pid)
             assert st["wins"] == before[pid]["wins"] and st["losses"] == before[pid]["losses"] and st["coins"] == before[pid]["coins"]
-            assert (st.get("moments") or {}).get("open") is None or st["moments"]["open"]["kind"] in ("grande_vitoria", "salvou")
-    assert pet.arena_tally(con, START - 1, START + pettrios.STAY + 60) == {}
-    assert petleague.points(con, START - 1, START + pettrios.STAY + 60) == {}
-    # a reprise de cada duelo, com o robô no desenho dele e o lado de quem olha
+            assert (st.get("moments") or {}).get("open") is None or st["moments"]["open"]["kind"] in ("grande_vitoria", "salvou", "caiu_protegendo")
+    assert pet.arena_tally(con, START - 1, END + 60) == {}
+    assert petleague.points(con, START - 1, END + 60) == {}
+    # a reprise, com o robô no desenho dele e o lado de quem olha
     caio = people["Caio"][0]
-    duel = next(d for m in pettrios.view(con, caio.id, START + pettrios.STAY + 60)["matches"] for d in m["duels"] if d["battle"] and d["mine"]["robot"])
-    fight = pet.battle_json(con, duel["battle"], caio)
+    match = pettrios.view(con, caio.id, END)["matches"][0]
+    fight = pet.battle_json(con, match["battles"][0], caio)
     me = fight["fighters"][fight["mine"]]
-    assert me["owner"]["id"] == caio.id and me["robot"] == duel["mine"]["robot"] and me["sprite"]["body"] == "robo" and "seed" not in me
-    house = next(d for m in pettrios.view(con, caio.id, START + pettrios.STAY + 60)["matches"] if m["robots"] for d in m["duels"] if d["battle"])
-    assert any(f["owner"] is None for f in pet.battle_json(con, house["battle"], caio)["fighters"])
+    team = [f for f in fight["fighters"] if f["side"] == me["side"]]
+    assert fight["team"] and me["owner"]["id"] == caio.id and not me.get("robot") and "seed" not in me
+    assert Counter(f.get("robot") for f in team) == {None: 1, "tanque": 1, "golpe": 1} and all(f["sprite"]["body"] == "robo" for f in team if f.get("robot"))
+    assert [i for i, f in enumerate(fight["fighters"]) if (f["side"] == me["side"]) == match["winner"]] == fight["winners"]  # vence o time todo
+    house = next(m for m in pettrios.view(con, caio.id, END)["matches"] if m["robots"])
+    assert sum(f["owner"] is None for f in pet.battle_json(con, house["battles"][0], caio)["fighters"]) == 3
     # o baú: a parte dos pontos, uma vez só, e o título do campeão
-    end = START + pettrios.STAY + 600
+    end = END + 600
     top = table[0]["points"]
     for u, _ in people.values():
         for _ in range(2):
@@ -190,8 +214,50 @@ def test_a_whole_thursday_counts_points_teaches_and_pays_without_taking_anything
         assert pettrios.titles(con, u.id) == (u.id == pettrios.champion(con, START))
     before_open = pettrios.view(con, ana.id, end)
     assert before_open["chest"] == "fechado" and petchest.open_place(con, ana.id, "arena", end + 60) and pettrios.view(con, ana.id, end + 90)["chest"] == "aberto"
-    late = pettrios.brief(con, ana.id, ts("2027-01-02T12:00"))
-    assert late["phase"] == "fechado" and late["last"]["day"] == "31/12" and late["last"]["of"] == 3
+    late = pettrios.brief(con, ana.id, ts("2027-01-09T12:00"))
+    assert late["phase"] == "fechado" and late["last"]["day"] == "07/01" and late["last"]["of"] == 3
+
+
+def test_the_fight_plays_live_in_the_arena_before_the_result_comes_out(world):
+    """A rodada abre na hora e a Arena a toca; o placar, a tabela, o aviso e o próximo confronto só saem quando ela acaba na tela. A final
+    abre para quem vê as duas contas; as outras rodadas, só para quem luta."""
+    _, con = world
+    people = [account(con, n, level, 2) for n, level in (("Ana", 60), ("Bia", 58))]
+    (ana, _), (bia, _) = people
+    out, _ = account(con, "Elis")
+    pettrios.advance(con, OPEN + 1)
+    for u, ids in people:
+        pettrios.enroll(con, u.id, ids, OPEN + 60)
+    pettrios.advance(con, CLOSE + 1)
+    con.execute("DELETE FROM notifications")
+    assert pettrios.brief(con, ana.id, START - 1)["live"] is None
+    pettrios.advance(con, START + 12)
+    live = pettrios.brief(con, ana.id, START + 13)["live"]
+    assert live["round"] == 1 and live["mine"] and not live["final"] and live["at"] == pettrios._iso(START + pettrios.LEAD)
+    assert live == pettrios.brief(con, bia.id, START + 13)["live"]  # a mesma luta, do mesmo segundo: a contagem dá tempo de a página chegar
+    fight = pet.battle_json(con, live["battle"], ana)
+    assert fight["live"]["start"] == pet._iso(START + pettrios.LEAD) and fight["replay"]["time"] + pettrios.TAIL == pytest.approx(
+        datetime.fromisoformat(live["until"]).timestamp() - START - pettrios.LEAD, abs=1)
+    match = pettrios.view(con, ana.id, START + 13)["matches"]
+    assert len(match) == 1 and match[0]["live"] and "winner" not in match[0] and not any(t["points"] for t in pettrios.standing(con, START))
+    assert not con.execute("SELECT 1 FROM notifications").fetchone()
+    assert pettrios.brief(con, out.id, START + 13)["live"] is None  # de fora, o time de cada um só aparece no fim
+    with pytest.raises(LookupError):
+        pet.battle_json(con, live["battle"], out)
+    with pytest.raises(ValueError, match="já começou"):
+        pettrios.set_spawns(con, ana.id, ["meio_cima", "frente", "fundo"], START + 13)
+    pettrios.advance(con, START + 13)
+    assert pettrios.edition(con, START)["round"] == 0  # ainda na tela
+    pettrios.advance(con, START + 150)
+    assert pettrios.edition(con, START)["round"] == 1 and pettrios.brief(con, ana.id, START + 151)["live"] is None
+    told = [r["text"] for r in con.execute("SELECT text FROM notifications WHERE user_id = ?", (ana.id,)) if r["text"].startswith("Torneio")]
+    assert len(told) == 1 and "Às 20h10" in told[0]
+    play(con, LAST + 5)
+    final = pettrios.brief(con, out.id, LAST + 6)["live"]
+    assert final["final"] and not final["mine"] and pet.battle_json(con, final["battle"], out)["mine"] is None  # a final, para todos
+    with con:
+        con.execute("UPDATE users SET public = 0 WHERE id = ?", (bia.id,))
+    assert pettrios.brief(con, out.id, LAST + 6)["live"] is None and pettrios.brief(con, ana.id, LAST + 6)["live"]
 
 
 def test_after_the_final_everyone_sees_the_podium_the_prizes_and_every_match(world):
@@ -203,40 +269,44 @@ def test_after_the_final_everyone_sees_the_podium_the_prizes_and_every_match(wor
     pettrios.advance(con, OPEN + 1)
     for u, ids in people:
         pettrios.enroll(con, u.id, ids, OPEN + 60)
-    pettrios.advance(con, START + 1)
-    during = pettrios.view(con, out.id, START + 60)
+    play(con, START + 150)
+    during = pettrios.view(con, out.id, START + 150)
     assert "games" not in during and "podium" not in during and all("prize" not in t for t in during["table"])  # durante, ninguém vê o time dos outros antes da hora
-    early = json.loads(con.execute("SELECT duels FROM pet_trio_matches WHERE round = 1").fetchone()[0])[0]["battle"]
+    early = fights(con)[0]["battles"][0]
     with pytest.raises(LookupError):
         pet.battle_json(con, early, out)
-    end = START + pettrios.STAY + 60
-    pettrios.advance(con, end)
-    seen, table = pettrios.view(con, out.id, end), pettrios.standing(con, START)
+    play(con)
+    seen, table = pettrios.view(con, out.id, END), pettrios.standing(con, START)
     champ = pettrios.champion(con, START)
     final = next(g for g in seen["games"] if g["final"])
     ends = [s["owner"]["id"] for s in final["sides"]]
     assert [p["owner"]["id"] for p in seen["podium"]] == [champ, *(u for u in ends if u != champ), next(t["user"] for t in table if t["user"] not in ends)]
     assert all(len(p["team"]) == 3 for p in seen["podium"]) and len(seen["games"]) == 10 and "matches" not in seen and "chest" not in seen
     assert [t["prize"] for t in seen["table"]] == [petnoite.prize(t["points"] / table[0]["points"], 1) for t in table]
-    assert pet.battle_json(con, final["duels"][0]["battle"], out)["trios"] and pet.battle_json(con, early, out)
-    duels = [d for r in con.execute("SELECT duels FROM pet_trio_matches") for d in json.loads(r["duels"])]
+    assert pet.battle_json(con, final["battles"][0], out)["trios"] and pet.battle_json(con, early, out)
+    assert all(len(g["sides"][k]["team"]) == 3 and g["score"][g["winner"]] == 3 for g in seen["games"] for k in (0, 1))
     tops = {h["key"]: h for h in seen["highlights"]}
-    assert set(tops) == {"vitorias", "dano", "rapido"} and tops["rapido"]["value"] == min(d["s"] for d in duels if d["winner"] is not None)
-    assert tops["vitorias"]["value"] == max(Counter(d["ab"[d["winner"]]]["pet"] for d in duels if d["winner"] is not None).values())
+    sums = Counter()
+    for f in fights(con):
+        for x in f["a"] + f["b"]:
+            sums["abates", x["pet"]] += x["abates"]
+            sums["levado", x["pet"]] += x["levado"]
+    assert {"abates", "dano", "levado"} <= set(tops) <= set(pettrios.TOPS)
+    assert all(tops[key]["value"] == max(v for (k, _), v in sums.items() if k == key) for key in ("abates", "levado"))
     with con:  # o recorde da defesa que sobe depois não muda o que já foi mostrado
-        con.execute("INSERT INTO pet_defense(user_id, place, best, updated_at) VALUES (?, 'bosque', 900, '2027-01-01')", (champ,))
+        con.execute("INSERT INTO pet_defense(user_id, place, best, updated_at) VALUES (?, 'bosque', 900, '2027-01-08')", (champ,))
         con.execute("UPDATE users SET public = 0 WHERE id = ?", (champ,))
-    hidden = pettrios.view(con, out.id, end)
+    hidden = pettrios.view(con, out.id, END)
     row = next(t for t in hidden["table"] if t["champion"])
     assert hidden["podium"][0]["owner"] is None and hidden["podium"][0]["team"] == [] and row["owner"] is None and row["prize"] is None
     closed = next(g for g in hidden["games"] if g["final"])
     k = ends.index(champ)
-    assert closed["sides"][k]["owner"] is None and all(d["names"][k] == "" and d["names"][1 - k] and d["battle"] is None for d in closed["duels"])
+    assert closed["sides"][k]["owner"] is None and closed["sides"][k]["team"] == [] and len(closed["sides"][1 - k]["team"]) == 3 and closed["battles"] == []
     assert all(h["name"] is None and h["owner"] is None for h in hidden["highlights"] if tops[h["key"]]["owner"]["id"] == champ)
     with pytest.raises(LookupError):
-        pet.battle_json(con, final["duels"][0]["battle"], out)
+        pet.battle_json(con, final["battles"][0], out)
     u = auth.get_user(con, champ)
-    pet.view(con, champ, u, now=end)
+    pet.view(con, champ, u, now=END)
     chest = next(d for r in con.execute("SELECT data FROM pet_chests WHERE user_id = ?", (champ,)) if "trios" in (d := json.loads(r["data"])))
     want = next(t["prize"] for t in seen["table"] if t["champion"])
     assert (chest["coins"], chest["mats"]["po"]) == (want["coins"], want["po"])
@@ -247,16 +317,16 @@ def test_a_lone_account_plays_the_robots_and_nobody_is_champion(world):
     u, ids = account(con, "Ana")
     pettrios.advance(con, OPEN + 1)
     pettrios.enroll(con, u.id, [ids[0], None, None], OPEN + 5)
-    pettrios.advance(con, START + pettrios.STAY + 1)
-    seen = pettrios.view(con, u.id, START + pettrios.STAY + 2)
+    play(con)
+    seen = pettrios.view(con, u.id, END)
     assert [m["robots"] for m in seen["matches"]] == [True] * 5 and pettrios.champion(con, START) is None
-    duels = [d for m in seen["matches"] for d in m["duels"]]
     assert seen["podium"] == [] and len(seen["games"]) == 5 and all(g["sides"][1]["robots"] for g in seen["games"])
-    assert sum(d["mine"] is None for d in duels) == 10 and all(d["won"] is False and d["battle"] is None for d in duels if d["mine"] is None)
+    assert all(sum(x is None for x in m["mine"]) == 2 and m["score"][1] == 3 and m["winner"] is False for m in seen["matches"])  # a vaga vazia já conta como derrubada
+    assert all(len(pet.battle_json(con, m["battles"][0], u)["fighters"]) == 4 for m in seen["matches"])
     st = json.loads(con.execute("SELECT state FROM pets WHERE id = ?", (ids[0],)).fetchone()[0])
-    pet.view(con, u.id, u, now=START + pettrios.STAY + 60)
+    pet.view(con, u.id, u, now=END + 60)
     assert state(con, ids[0])["coins"] >= st["coins"] + 1000
-    end = START + pettrios.STAY + 60
+    end = pettrios.end_of(START) + 60
     item = next(x for x in petagenda.past_items(con, end, u)["items"] if x["kind"] == "trios")
     reward = item["reward"]
     assert reward["row"] and not reward["opened"]
@@ -336,16 +406,17 @@ def test_a_deleted_account_leaves_the_trios_and_the_robots_take_its_place(world)
     pettrios.advance(con, OPEN + 1)
     for u, ids in people:
         pettrios.enroll(con, u.id, [ids[0], "tanque", "golpe"], OPEN + 5)
-    pettrios.advance(con, START + 1)
+    pettrios.advance(con, START + 1)  # a primeira luta está na tela
     gone = people[0][0].id
     with con:
         pet.forget(con, gone)
+    pettrios.advance(con, START + 31)  # quem a enfrentava luta de novo, contra os robôs
     left = [t["user"] for t in pettrios.standing(con, START)]
     assert gone not in left and len(left) == 2
-    pettrios.advance(con, START + pettrios.STAY + 1)
+    play(con)
     assert pettrios.edition(con, START)["finished"] and pettrios.champion(con, START) in left
     assert con.execute("SELECT COUNT(*) FROM pet_trio_matches WHERE ? IN (a_user, b_user)", (gone,)).fetchone()[0] == 0
-    assert pettrios.view(con, left[0], START + pettrios.STAY + 5)["matches"]
+    assert all(t["played"] == 5 for t in pettrios.standing(con, START)) and pettrios.view(con, left[0], END + 5)["matches"]
 
 
 def test_the_trios_work_with_the_pet_token(world, monkeypatch):
@@ -360,16 +431,25 @@ def test_the_trios_work_with_the_pet_token(world, monkeypatch):
         assert seen["phase"] == "inscricao" and [r["robot"] for r in seen["robots"]] == list(pettrios.BOTS) and seen["candidates"][0]["pet"] == ids[0]
         done = client.post("/api/pet/trios/time", headers=head, json={"slots": [ids[0], "arcano", None]})
         assert done.status_code == 200 and done.json()["trios"]["team"] == [ids[0], "arcano", None]
-        assert done.json()["trios"]["spawns"] == ["padrao"] * 3
-        plan = {"slots": [ids[0], "arcano", None], "spawns": ["alto", "baixo", "padrao"]}
+        assert done.json()["trios"]["spawns"] == ["fundo", "fundo_cima", "fundo_baixo"] and set(done.json()["trios"]["spawn_options"]) == set(pettrios.SPAWNS)
+        plan = {"slots": [ids[0], "arcano", None], "spawns": ["meio_cima", "meio_baixo", "fundo"]}
         assert client.post("/api/pet/trios/time", headers=head, json=plan).json()["trios"]["spawns"] == plan["spawns"]
-        for invalid in (["alto"], ["alto", "baixo", "fora"]):
+        for invalid in (["meio_cima"], ["meio_cima", "meio_baixo", "fora"]):
             assert client.post("/api/pet/trios/time", headers=head, json=plan | {"spawns": invalid}).status_code == 400
         assert client.post("/api/pet/trios/time", headers=head, json={"slots": ["arcano", None, None]}).status_code == 400
-        assert client.post("/api/pet/trios/ordem", headers=head, json={"order": [0, 1, 2]}).status_code == 400
+        assert client.post("/api/pet/trios/ordem", headers=head, json={"spawns": plan["spawns"]}).status_code == 400  # ainda sem confronto
         assert client.get("/api/pet", headers=head).json()["pet"]["arena_board"]["trios"]["enrolled"]
+        pettrios.advance(con, CLOSE + 1)
+        monkeypatch.setattr("cardline.server.time.time", lambda: CLOSE + 60)
+        moved = client.post("/api/pet/trios/ordem", headers=head, json={"order": [2, 1, 0], "spawns": ["frente", "meio_baixo", "meio_cima"]})  # o programa de antes ainda manda a ordem
+        assert moved.status_code == 200 and moved.json()["trios"]["spawns"] == ["frente", "meio_baixo", "meio_cima"]
+        assert client.post("/api/pet/trios/ordem", headers=head, json={"order": [0, 1, 2]}).status_code == 400
+        play(con, START + 20)
+        monkeypatch.setattr("cardline.server.time.time", lambda: START + 21)
+        live = client.get("/api/pet", headers=head).json()["pet"]["arena_board"]["trios"]["live"]
+        assert client.get(f"/api/pet/battles/{live['battle']}", headers=head).json()["team"]
         later = OPEN + 7 * 86400 + 60
-        pettrios.advance(con, START + pettrios.STAY + 1)
+        play(con)
         pettrios.advance(con, later)
         monkeypatch.setattr("cardline.server.time.time", lambda: later)
         assert client.get("/api/pet/trios", headers=head).json()["phase"] == "inscricao"
@@ -392,20 +472,115 @@ def test_the_trios_tables_migrate(tmp_path):
     assert con.execute("SELECT COUNT(*) FROM pet_trios").fetchone()[0] == 0
 
 
-def test_each_spawn_follows_its_member_on_both_sides_of_the_replay(world):
+def test_each_one_starts_at_its_point_and_the_other_side_is_the_mirror(world):
     _, con = world
     teams = [account(con, name) for name in NAMES[:2]]
     pettrios.advance(con, OPEN + 1)
     for u, ids in teams:
-        pettrios.enroll(con, u.id, [ids[0], "tanque", "golpe"], OPEN + 5, ["baixo", "alto", "padrao"])
+        pettrios.enroll(con, u.id, [ids[0], "tanque", "golpe"], OPEN + 5, ["meio_baixo", "meio_cima", "fundo"])
     pettrios.advance(con, CLOSE + 1)
     for u, ids in teams:
-        assert pettrios.view(con, u.id, CLOSE + 2)["spawns"] == ["baixo", "alto", "padrao"]
-        pettrios.set_order(con, u.id, [], CLOSE + 3, ["baixo", "alto", "frente"])
-        pettrios.set_order(con, u.id, [2, 0, 1], CLOSE + 4)
+        assert pettrios.view(con, u.id, CLOSE + 2)["spawns"] == ["meio_baixo", "meio_cima", "fundo"]
+        with pytest.raises(ValueError, match="ponto de partida"):
+            pettrios.set_spawns(con, u.id, ["meio_baixo", "meio_cima", "lua"], CLOSE + 3)
+        with pytest.raises(ValueError, match="a ordem não vale mais"):
+            pettrios.set_spawns(con, u.id, None, CLOSE + 3)
+        pettrios.set_spawns(con, u.id, ["meio_baixo", "frente_cima", "meio"], CLOSE + 4)
         assert all("spawn" not in c for c in pettrios.view(con, u.id, CLOSE + 5)["matches"][0]["foes"])
     match = con.execute("SELECT * FROM pet_trio_matches").fetchone()
-    duels = pettrios._play(con, pettrios.edition(con, START), match)
-    for duel, y in zip(duels, (15, 27, 3)):
-        a, b = duel["fight"]["replay"]["tracks"]
-        assert a[0] == [0, 28, y] and b[0] == [0, 72, y]
+    fight = pettrios._play(con, pettrios.edition(con, START), match)["fight"]
+    starts = {(k, x["slot"]): track[0] for x, k, track in zip(fight["people"], fight["sides"], fight["replay"]["tracks"])}
+    assert starts == {(0, 0): [0, 28, 27], (0, 1): [0, 43, 3], (0, 2): [0, 28, 15], (1, 0): [0, 72, 27], (1, 1): [0, 57, 3], (1, 2): [0, 72, 15]}
+
+
+def test_two_of_a_team_never_start_on_top_of_each_other():
+    """A inscrição antiga deixava os três no mesmo ponto: agora o repetido vai para o livre mais perto, e o escolhido não sai do lugar."""
+    assert pettrios._spread(["fundo"] * 3) == ["fundo", "fundo_cima", "fundo_baixo"]
+    assert pettrios._spread(["frente", "frente", "frente_cima"]) == ["frente", "frente_baixo", "frente_cima"]
+    assert pettrios._spread(["meio_cima", "meio", "meio_baixo"]) == ["meio_cima", "meio", "meio_baixo"]
+    assert pettrios._team_plan({"slots": json.dumps([7, None, "golpe"])}) == ([7, None, "golpe"], ["fundo", "fundo_cima", "fundo_baixo"])
+    assert all(0 < x < petarena.FIELD[0] / 2 and 0 <= y <= petarena.FIELD[1] for x, y in pettrios.SPAWNS.values())
+
+
+def test_the_team_fight_keeps_the_allies_together_until_one_side_falls():
+    """Com `team`, a aliança não se desfaz quando o outro time cai (na Arena contínua, desfaz), e vence o time todo, com quem caiu."""
+    robots = {"level": 100, "gear": 1500}
+    sides = [0, 1] * 3
+    ends = Counter()
+    for salt in range(6):
+        fs = [petarena.fighter(b["row"], b["state"], b["items"], OPEN) for b in (pettrios.bot(k, robots, OPEN) for k in
+              ("tanque", "golpe", "golpe", "arcano", "suporte", "tanque"))]
+        winners, rp = petarena.brawl(fs, sides, OPEN, salt, last=True, hunt=False, team=True)
+        won = sides[winners[0]]
+        fell = {i for _, i in rp["downs"]}
+        assert winners == [i for i in range(6) if sides[i] == won] and rp["breaks"] == []
+        assert {i for i in range(6) if sides[i] != won} <= fell and not set(winners) <= fell
+        assert rp["time"] <= petarena.TIME + petarena.CLOSE
+        ends[won] += 1
+    _, rp = petarena.brawl([petarena.fighter(b["row"], b["state"], b["items"], OPEN) for b in (pettrios.bot(k, robots, OPEN) for k in ("golpe", "arcano", "suporte"))],
+                           [0, 0, 1], OPEN, 3, last=True, hunt=False)
+    assert rp["breaks"]  # fora do torneio, a regra de sempre: até sobrar um
+
+
+def test_the_three_duels_of_the_debut_still_show_and_still_pay(world):
+    """A estreia saiu em três duelos: a tabela, o resultado e as reprises dela seguem de pé até ela sair da tela."""
+    _, con = world
+    (ana, a), (bia, b) = account(con, "Ana"), account(con, "Bia")
+    side = lambda pid, name, robot=None: {"slot": 0, "name": name, "robot": robot, "pet": pid}  # noqa: E731
+    duels = [{"winner": 0, "robot": [False, False], "battle": 11, "dano": [90, 40], "s": 9.0, "a": side(a[0], "Ana0"), "b": side(b[0], "Bia0")},
+             {"winner": 0, "robot": [True, False], "battle": 12, "dano": [70, 30], "s": 8.0, "a": side(None, "Tampinha Golpe", "golpe"), "b": side(b[0], "Bia1")},
+             {"winner": 1, "robot": [False, False], "battle": None, "dano": None, "s": None, "a": None, "b": side(b[0], "Bia2")}]
+    with con:
+        con.execute("INSERT INTO pet_trios(start, seed, robots, closed, round, finished) VALUES (?, 1, ?, ?, 5, ?)",
+                    (int(DEBUT), json.dumps({"level": 100, "gear": 4225, "power": 1501}), DEBUT - 7200, DEBUT + 8 * 3600))
+        for u in (ana, bia):
+            con.execute("INSERT INTO pet_trio_teams(start, user_id, slots, snap, power, prize) VALUES (?, ?, ?, ?, 10, ?)",
+                        (int(DEBUT), u.id, json.dumps([None] * 3), json.dumps([None] * 3), json.dumps(petnoite.prize(1.0, 1))))
+        con.execute("INSERT INTO pet_trio_matches(start, round, idx, a_user, b_user, duels, winner, done) VALUES (?, 5, 0, ?, ?, ?, 0, ?)",
+                    (int(DEBUT), ana.id, bia.id, json.dumps(duels), DEBUT + 8 * 3600))
+    table = {t["user"]: t for t in pettrios.standing(con, DEBUT)}
+    assert (table[ana.id]["points"], table[bia.id]["points"]) == (2, 1)  # o duelo do robô ajudou e não deu ponto
+    now = ts("2027-01-02T12:00")
+    seen = pettrios.view(con, ana.id, now)
+    assert seen["matches"][0]["score"] == [2, 1] and seen["matches"][0]["battles"] == [11, 12] and seen["podium"][0]["me"]
+    assert seen["games"][0]["sides"][0]["team"] == ["Ana0", "Tampinha Golpe", None] and {h["key"] for h in seen["highlights"]} == {"abates", "dano"}
+    assert pettrios.brief(con, ana.id, now)["last"]["me"] and [x["starts_at"] for x in petagenda.past_items(con, now, ana)["items"] if x["kind"] == "trios"] == [pettrios._iso(DEBUT)]
+
+
+def test_the_teams_enrolled_at_the_old_hour_move_to_the_new_one(world):
+    """A troca de horário no meio da inscrição: o torneio das 13h passa para as 20h, com os times, e avisa quem está inscrito."""
+    _, con = world
+    u, ids = account(con, "Ana")
+    old = int(START - 7 * 3600)  # a quinta, às 13h
+    with con:
+        con.execute("INSERT INTO pet_trios(start, seed, robots) VALUES (?, 9, ?)", (old, json.dumps({"level": 100, "gear": 4225, "power": 1501})))
+        con.execute("INSERT INTO pet_trio_teams(start, user_id, slots) VALUES (?, ?, ?)", (old, u.id, json.dumps([ids[0], "tanque", None])))
+    assert pettrios.advance(con, OPEN + 3600) == 1 and pettrios.advance(con, OPEN + 3700) == 0
+    assert [r["start"] for r in con.execute("SELECT start FROM pet_trios")] == [START]
+    seen = pettrios.view(con, u.id, OPEN + 3700)
+    assert seen["enrolled"] and seen["team"] == [ids[0], "tanque", None]
+    assert "às 20h, e a final, às 20h40" in con.execute("SELECT text FROM notifications WHERE user_id = ?", (u.id,)).fetchone()[0]
+    play(con)
+    assert pettrios.edition(con, START)["finished"]
+
+
+def test_the_tournament_running_at_the_old_hour_ends_at_its_own_clock(world):
+    """A publicação no meio de uma quinta das 13h: as rodadas que faltam saem nas horas delas, já de três contra três."""
+    _, con = world
+    people = [account(con, n, 40, 2) for n in NAMES[:2]]
+    old, start = START - 7 * 3600, int(START - 7 * 3600)
+    with con:
+        con.execute("INSERT INTO pet_trios(start, seed, robots, closed) VALUES (?, 9, ?, ?)", (start, json.dumps({"level": 100, "gear": 4225, "power": 1501}), old - 7200))
+        for u, ids in people:
+            snap = [pettrios._entry(con, con.execute("SELECT * FROM pets WHERE id = ?", (i,)).fetchone(), state(con, i)) | {"power": 100} for i in ids]
+            con.execute("INSERT INTO pet_trio_teams(start, user_id, slots, snap, power) VALUES (?, ?, ?, ?, 300)", (start, u.id, json.dumps(ids), json.dumps(snap)))
+        con.execute("INSERT INTO pet_trio_matches(start, round, idx, a_user, b_user, a_order) VALUES (?, 1, 0, ?, ?, '[2, 0, 1]')", (start, people[0][0].id, people[1][0].id))
+    pettrios.advance(con, old - 60)
+    assert pettrios.brief(con, people[0][0].id, old - 50)["next"]["at"] == pettrios._iso(old)
+    for n in range(5):
+        pettrios.advance(con, old + n * 7200 + 5)
+        assert pettrios.brief(con, people[0][0].id, old + n * 7200 + 6)["live"]["round"] == n + 1
+        pettrios.advance(con, old + n * 7200 + 150)
+        assert pettrios.edition(con, old)["round"] == n + 1
+    assert pettrios.edition(con, old)["finished"] and con.execute("SELECT COUNT(*) FROM pet_trios").fetchone()[0] == 1  # nem abre outro às 20h
+    assert pettrios.view(con, people[0][0].id, old + 9 * 3600)["podium"]

@@ -143,12 +143,13 @@ começo ele vai sozinho para a primeira da ordem que ainda não foi purificada, 
 vai para a próxima aberta da ordem e volta à origem no fim do evento. Mudar de lugar à mão vale até a próxima purificação. `lineup` traz a sua ordem, `next`,
 a última ida (`last`) e o que impede a ida (`why`); `order: []` tira a escalação.
 
-No Torneio dos Trios (`kind` = `trios`, toda quinta, cinco rodadas das 13h às 21h), o time de três da sua conta enfrenta o de outra, um
-contra um. `GET /api/pet/trios` traz tudo. Com `phase` = `inscricao` (terça às 11h até quinta às 11h), mande o time em
-`POST /api/pet/trios/time`: `slots` tem três vagas, cada uma com o `pet` de `candidates[]`, o `robot` de `robots[]` ou null (a vaga
-vazia perde). Com `phase` = `rodadas`, o último item de `matches[]` traz `foes` (os três do outro time, sem a ordem) e `at`: até essa hora,
-mande a sua em `POST /api/pet/trios/ordem`. Nas duas rotas, `spawns` escolhe os pontos de partida por vaga original.
-As escolhas ficam em segredo até o duelo. `GET /api/pet` traz o resumo em `pet.arena_board.trios`.
+No Torneio dos Trios (`kind` = `trios`, toda quinta, cinco rodadas de dez em dez minutos, das 20h às 20h40), o time de três da sua conta
+enfrenta o de outra, os seis na areia ao mesmo tempo. `GET /api/pet/trios` traz tudo. Com `phase` = `inscricao` (terça às 11h até quinta às
+19h30), mande o time em `POST /api/pet/trios/time`: `slots` tem três vagas, cada uma com o `pet` de `candidates[]`, o `robot` de `robots[]` ou
+null (a vaga vazia já conta como derrubada). Com `phase` = `rodadas`, o último item de `matches[]` traz `foes` (os três do outro time, sem onde
+cada um começa) e `at`: até essa hora, mande o ponto de partida de cada vaga em `POST /api/pet/trios/ordem` (`spawns`, da lista `spawn_options`;
+dois não ficam no mesmo ponto). As escolhas ficam em segredo até a luta. Os aliados se curam, se cobrem e fazem combo: escolha as builds que se
+completam. `GET /api/pet` traz o resumo em `pet.arena_board.trios`; a luta da hora vem em `live.battle`, e o resultado, quando ela acaba.
 
 ## A indicação
 `GET /api/pet/indicacao` traz o link de indicação da conta (`url`, para pessoas; `agent_url`, o guia com o código, para agentes),
@@ -317,7 +318,7 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
                                   "Um `text/event-stream` com um evento `luta` (`place`, `ver`) a cada mudança na luta do lugar "
                                   "dele: alguém chegou, saiu ou trocou o foco, ou uma rodada fechou. Busque `GET /api/pet/defense` de "
                                   "novo quando `ver` mudar. Com `lugar=arena`, a Arena: quem chegou ou saiu do ciclo de agora; busque "
-                                  "o ciclo (`pet.arena_round.battle`) em `GET /api/pet/battles/{id}`. Fora da Arena vem também o evento "
+                                  "o ciclo (`pet.arena_round.battle`, ou `pet.arena_board.watch.battle`, o que dá para assistir) em `GET /api/pet/battles/{id}`. Fora da Arena vem também o evento "
                                   "`cena` (`place`, `ver`) quando outro bichinho do lugar cuida, treina, veste ou aprende um talento: "
                                   "`GET /api/pet` traz o efeito em `pet.scene.others[].shown` (`fx`, o mesmo da resposta de quem agiu, "
                                   "e `ago`, os segundos desde que começou), por alguns segundos. A conexão fecha sozinha em 10 "
@@ -529,20 +530,25 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
     ("GET", "/api/pet/looks"): ("Cuidar", "A vitrine do visual", "Só aparência; não muda a força."),
     ("GET", "/api/pet/feira"): ("Cuidar", "A feira", "As barracas, os preços e o estoque do dia do ferreiro. Comprar exige ele na feira (`ir` `feira`)."),
     ("GET", "/api/pet/ranch"): ("Ler", "Os bichinhos que a conta vê, e a liga do dia", "Para achar com quem brincar, a quem presentear e quem desafiar."),
-    ("GET", "/api/pet/trios"): ("Ler", "O Torneio dos Trios", "Só leitura. Com `last=true`, mostra o último torneio encerrado mesmo durante outra inscrição. `spawn_options` lista as posições e `spawns` traz as da sua equipe por vaga original. `phase`: `fechado`, `inscricao`, `rodadas` ou `fim`, com `opens_at`, `closes_at`, "
-                               "`starts_at`, `ends_at` e as horas em `rounds`. Na inscrição, `candidates[]` (o ativo e os moradores, do mais forte para o mais fraco: `pet`, `level`, `power`, `build`), "
+    ("GET", "/api/pet/trios"): ("Ler", "O Torneio dos Trios", "Só leitura. Com `last=true`, mostra o último torneio encerrado mesmo durante outra inscrição. `spawn_options` lista os nove pontos de partida "
+                               "(`fundo`, `meio` ou `frente`, sozinhos no centro ou com `_cima` e `_baixo` nas bordas) "
+                               "e `spawns` traz os da sua equipe por vaga. `phase`: `fechado`, `inscricao`, `rodadas` ou `fim`, com `opens_at`, `closes_at`, `starts_at`, `ends_at` e as horas em `rounds`. "
+                               "Na inscrição, `candidates[]` (o ativo e os moradores, do mais forte para o mais fraco: `pet`, `level`, `power`, `build`), "
                                "`robots[]` (os quatro robôs, iguais para todos) e `team` (as suas três vagas, ou null). Depois, `team` é a foto do time, `matches[]` os seus "
-                               "confrontos, e `table[]` a tabela (`points`, `wins`, `duels`, `champion`; quem a conta não vê vem com `owner` null). No confronto que falta, `foes` são "
-                               "os três do outro time, sem a ordem dele, `order` a sua (null: será sorteada) e `at` a hora. No que já saiu, `duels[]` traz `mine`, `foe`, `won`, "
-                               "`point` (o duelo que o robô vence não dá ponto) e `battle` (a reprise, em `/api/pet/battles/{id}`); `robots: true` é o time só de robôs. Fora do dia, vem o último torneio, por até 8 dias, "
+                               "confrontos, e `table[]` a tabela (`points`, `wins`, `downs` (os rivais derrubados que deram ponto), `champion`; quem a conta não vê vem com `owner` null). No confronto que falta, `foes` são "
+                               "os três do outro time, sem onde cada um começa, `at` é a hora da rodada e `live` diz que a luta já está na tela. `live` (fora da lista) é a luta da hora: `battle` (em `/api/pet/battles/{id}`), `at` (o "
+                               "começo, 45 segundos depois da hora), `until` (o fim), `round`, `final` e `mine`; a final aparece também para quem vê as duas contas dela. No que já saiu, `score` traz os rivais que você e o outro time derrubaram, `points` os "
+                               "pontos, `mine[]` e `foe[]` os três de cada lado (`abates`, `dano`, `levado`, `ajuda` e `caiu`, o segundo da queda) e `battles[]` a reprise (três, nos duelos da estreia); `robots: true` é o time só de robôs. "
+                               "Fora do dia, vem o último torneio, por até 8 dias, "
                                "com o resumo em `last`. Quando o torneio acaba, vem o pós-evento, igual para todos: `podium[]` (o campeão é quem venceu a final; `team`), `games[]` (todos os "
-                               "confrontos: `round`, `final`, `sides`, `winner` 0 ou 1 e `duels[]` com `names`, `winner` e `battle`, a reprise aberta a todos), `highlights[]` (`vitorias`, `dano` e `rapido`, em "
-                               "segundos), o `prize` de cada conta em `table[]` e, se você lutou, `chest` (`ao_abrir`, `fechado` ou `aberto`). A conta que você não vê vem sem nome, sem bichinho e sem reprise."),
-    ("POST", "/api/pet/trios/time"): ("Lutar", "Inscrever o time no Torneio dos Trios", "`spawns` opcional com três posições (padrao, alto, frente ou baixo). Sem ele, todos começam atrás. `slots` com três vagas: o número de um bichinho (o ativo ou um morador), a build de um robô "
-                                      "(`tanque`, `golpe`, `arcano`, `suporte`) ou null. Pelo menos um é da conta, e ninguém se repete. Mandar de novo troca o time; `[]` tira a inscrição. Vale de terça às 11h a "
-                                      "quinta às 11h, no horário de Brasília. Quem luta é a ficha e os itens dessa hora: ninguém sai da defesa nem da expedição. Todo time inscrito leva o baú. Devolve `message` e `trios`."),
-    ("POST", "/api/pet/trios/ordem"): ("Lutar", "A ordem dos três na próxima rodada", "`order` com as vagas do time (0, 1 e 2) na ordem em que lutam: a primeira enfrenta o 1º do outro time. "
-                                       "Vale até a hora da rodada (`matches[].at`). `spawns` altera as três posições por vaga original para esta e as próximas rodadas. Com `order: []` e `spawns`, mantém a ordem anterior ou o sorteio. Devolve `message` e `trios`."),
+                               "confrontos: `round`, `final`, `sides[]` com `team`, `winner` 0 ou 1, `score` e `battles[]`, a reprise aberta a todos), `highlights[]` (`abates`, `dano`, `levado` e `ajuda`, a soma do "
+                               "torneio), o `prize` de cada conta em `table[]` e, se você lutou, `chest` (`ao_abrir`, `fechado` ou `aberto`). A conta que você não vê vem sem nome, sem bichinho e sem reprise."),
+    ("POST", "/api/pet/trios/time"): ("Lutar", "Inscrever o time no Torneio dos Trios", "`slots` com três vagas: o número de um bichinho (o ativo ou um morador), a build de um robô "
+                                      "(`tanque`, `golpe`, `arcano`, `suporte`) ou null. Pelo menos um é da conta, e ninguém se repete. Os três lutam juntos: escolha as builds que se completam. `spawns` é opcional: o ponto de "
+                                      "partida de cada vaga, da lista `spawn_options` (dois no mesmo ponto: o segundo vai para o ponto livre mais perto). Sem ele, os três começam no fundo. Mandar de novo troca o time; `[]` tira a inscrição. Vale de terça às 11h a "
+                                      "quinta às 19h30, no horário de Brasília. Quem luta é a ficha e os itens dessa hora: ninguém sai da defesa nem da expedição. Todo time inscrito leva o baú. Devolve `message` e `trios`."),
+    ("POST", "/api/pet/trios/ordem"): ("Lutar", "Onde cada um dos três começa na próxima rodada", "`spawns`, o ponto de partida de cada vaga, da lista `spawn_options` de `GET /api/pet/trios`. "
+                                       "Vale até a hora da rodada (`matches[].at`), para ela e para as seguintes. Os três lutam ao mesmo tempo: `order`, a ordem dos duelos de antes, não vale mais e é ignorado. Devolve `message` e `trios`."),
     ("GET", "/api/pet/arena/noite"): ("Ler", "O resultado da Noite da Arena", "A última Noite que acabou (até 8 dias): em `players`, o "
                                       "painel de cada conta, somado dos ciclos (`dano`, `levado`, `curado`, `dps`, `por_tipo` (com `habilidade`, a do talento, fora do golpe e do poder), `usos` da habilidade, `poderes`, "
                                       "`combos`, `quedas`, `vivo` em segundos, `pontos`, `rank`); em `ranks`, os rankings `dano`, `levado` e "
@@ -567,7 +573,8 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
                                               "Em `GET /api/pet`, `pet.arena_board.night.escalated` conta as inscrições quando a escalação "
                                               "está aberta. `fighters` aqui traz os participantes do ciclo de `pet.arena_round.battle`. "
                                               "O par element e element2 segue a ordem de combate. O desenho em sprite.rig mantém a espécie de nascença mesmo com o Elixir do avesso. "
-                                              "No ciclo de agora (`live`), o placar vem vazio até o ciclo acabar, e a reprise "
+                                              "`team: true` é uma luta do Torneio dos Trios, três contra três: `fighters[].side` é o time. O ciclo de agora abre também para quem vê todas as contas dele "
+                                              "(`pet.arena_board.watch`); quem só assiste vem com `mine` null. No ciclo de agora (`live`), o placar vem vazio até o ciclo acabar, e a reprise "
                                               "traz quem chegou e saiu no meio (`replay.joins`, `replay.leaves`). Cada um de `fighters[]`" + AREAS + CHARGE_REPLAY + SEAL_REPLAY),
     ("GET", "/api/pet/{pet_id}"): ("Outras contas", "A ficha de um bichinho: de outra conta ou um seu fora do ativo",
                                    "De outra conta: o que dá para ver dele e o que o seu pode fazer com ele. Um seu (o morador, "
@@ -902,7 +909,8 @@ def spec(app) -> dict:
                                "(desde `opens_at`, 48 h antes), `locked` (o escalado está preso na Arena), `pick` (quem a conta escalou: `pet`, "
                                "`name`, `role` ativo ou morador, `status` escalado, a_caminho, lutando, voltou ou nao_foi, `why` quando não "
                                "pôde ir, `from`, `back_to` e os rótulos, `at`, `went_at`, `back_at`) e `candidates` (o ativo e os moradores, "
-                               "com `can`, `why_not` e `picked`)", "event": "o chefão de evento de agora", "asleep": "se está dormindo",
+                               "com `can`, `why_not` e `picked`); `watch`, o ciclo que está na areia entre contas que a sua vê (`battle`, `at`, `next`), ou null; "
+                               "`trios`, o resumo do Torneio dos Trios, com a luta da hora em `live`", "event": "o chefão de evento de agora", "asleep": "se está dormindo",
                 "raising": "a criação (só para o dono): o mimo (`spoil`) e o respeito (`respect`), de 0 a 100; o jeito que saiu ou, "
                            "até o nível `at`, o que sairia hoje (`style`, `label`, `locked`) e o vizinho quando faltam poucos "
                            "pontos (`near`); os cortes (`wild`: o vínculo abaixo do qual sai Arisco; `gap`: a diferença que dá "

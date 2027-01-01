@@ -772,7 +772,8 @@ O dono: a aba é "a gestão completa do evento", com os últimos sete dias, os v
 - **Conferido:** 390, 320 e 1280 px, escuro e claro, sem rolagem lateral.
 
 No Torneio dos Trios, **Preparar** abre o time. A inscrição e a próxima rodada apresentam a posição inicial de cada membro
-ao lado do nome. A ordem dos duelos fica nos três cartões e pode continuar no sorteio.
+ao lado do nome: nove pontos, no fundo, no meio ou na frente, e em cada fileira no centro ou numa das bordas. O ponto é de um só, e escolher um
+ocupado troca os dois.
 
 ### O evento e os berrantes por cima da cena (29/12/2026, pedido do dono)
 
@@ -1430,13 +1431,17 @@ aqui fica a história de cada tela.
   para o (i).
 - **O Torneio dos Trios** (25/12/2026, o dono: "vai ser de time exemplo 3* [...] um time contra um time"): a faixa no cartão da Arena
   (`.pettriosbanner`, a da Noite com o botão dela) diz em que pé está e só tem a cor do destaque quando falta a pessoa agir (montar o time,
-  escolher a ordem). Um diálogo só (`petTriosShow`) serve as três fases: na inscrição, as três vagas (`.pettriostrio`, três
-  colunas também em 320 px, a vazia hachurada) e a lista de quem pode ir; nas rodadas, os três do outro time e os seus, que se tocam na
-  ordem da luta (o número no canto, `petlineupn`); depois, os confrontos e a tabela. Tocar põe ou tira, e uma frase curta diz o que
-  falta. A reprise abre no mesmo diálogo, com **Voltar**, que devolve o rascunho e a rolagem (quem rola é o `#dlgbody`, não o `#dlg`).
+  ver o adversário da rodada) ou quando a luta está na tela (**Ver a luta**). Um diálogo só (`petTriosShow`) serve as três fases: na
+  inscrição, as três vagas (`.pettriostrio`, três colunas também em 320 px, a vazia hachurada) e a lista de quem pode ir; nas rodadas, os
+  três do outro time e os seus, com o ponto de partida de cada um (escolher um ponto ocupado troca os dois); depois, os confrontos (o
+  placar, o que cada um dos seus fez e a reprise, `.pettriosfoot`) e a tabela. Tocar põe ou tira, e uma frase curta diz o que falta. A reprise abre no mesmo diálogo, com **Voltar**, que devolve o rascunho e a rolagem (quem rola é o `#dlgbody`, não o `#dlg`).
   O resultado segue o da Noite: o pódio (`.petnightpodium`, com os três desenhos de cada time em `.pettriosmini`; tocar num degrau mostra o
   time), **Seu prêmio**, a final, os destaques, os confrontos, a tabela com o prêmio de cada conta e, recolhidos, todos os confrontos.
   Abre sozinho uma vez, com o baú esperando (`pettriosseen`).
+  Ao vivo (01/01/2027, o dono: "ao selecionar a arena nem mostrava a luta ao vivo"): a luta da hora toca na Arena à vista (`petArenaNow`), que abre
+  sozinha com a Arena escolhida no mapa. Antes dela, os times aparecem nos pontos com a contagem. As barras de vida vêm embaixo da luta, um
+  time em cada coluna, com o nome dele em cima (`.petteamhps`, `.petteamname`). Sem luta do torneio, a Arena toca o ciclo de quem tem um
+  lutador nele ou, para quem não tem, um que dá para assistir ("você assiste", no cabeçalho).
   O selo do mapa é o da Noite: o que está acontecendo vem antes do que ainda falta.
 - **O selo da Noite no mapa** (09/12/2026, o dono: "ele avisa que horas vai ser e quanto tempo falta? Semelhante a batalha
   dos 3 chefes?"): o mesmo selo da Reunião (`.petpinnoite`, a pílula ao lado do nome do ponto), com a taça e o roxo da

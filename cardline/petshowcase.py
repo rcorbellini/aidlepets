@@ -36,7 +36,7 @@ def week() -> list[dict]:
         return {"key": key, "label": label, "text": text, "day": DAYS[mod.DAY], "from": mod.HOUR,
                 "to": (mod.HOUR + int(mod.STAY // 3600)) % 24}
     return [item("reuniao", "Reunião dos Filhos", "Três chefões descem juntos no mesmo lugar, e o servidor todo bate neles.", petreunion),
-            item("trios", "Torneio dos Trios", "O seu time de três contra o de outra conta, um contra um, em cinco rodadas.", pettrios),
+            item("trios", "Torneio dos Trios", "O seu time de três contra o de outra conta, três contra três, em cinco rodadas.", pettrios),
             item("noite", "Noite da Arena", "Cada conta escala um lutador. O baú é de quem fica em pé e de quem aparece.", petnoite),
             item("hora", "Hora dos Chefes", "Todos os chefões ao mesmo tempo, um em cada lugar do mapa.", pethora)]
 

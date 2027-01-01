@@ -1219,43 +1219,45 @@ Os destaques não pagam nada a mais: o prêmio é o do placar.
 
 _Toda quinta: o seu time de três contra o de outra conta._
 
-Toda quinta, o seu time de três enfrenta o de outra conta em três duelos, um contra um. São 5 rodadas, de duas em duas horas,
-das 13h às 21h (horário de Brasília).
+Toda quinta à noite, o seu time de três enfrenta o de outra conta, **os seis na areia ao mesmo tempo**. São 5 rodadas, uma a cada
+10 minutos, das 20h às 20h40 (horário de Brasília).
 
-**O time:** monte na Arena, de terça às 11h a quinta às 11h. Cada vaga leva o ativo, um morador do rancho ou um robô. Pelo menos um
-é seu, e ninguém se repete. A vaga vazia perde o duelo. Eles lutam com a força e os itens que tinham quando a inscrição fechou,
-com a saúde cheia, e **ninguém sai de onde está**: a defesa, a expedição e o ofício continuam.
+**O time:** monte na Arena, da terça às 11h até a quinta às 19h30. Cada vaga leva o ativo, um morador do rancho ou um robô. Pelo
+menos um é seu, e ninguém se repete. A vaga vazia já conta como derrubada. Eles lutam com a força e os itens que tinham quando a inscrição
+fechou, com a saúde cheia, e **ninguém sai de onde está**: a defesa, a expedição e o ofício continuam.
+
+**A composição** conta: os aliados se curam, se cobrem e fazem combo, como na Arena. Os poderes de área acertam quem está junto, e
+quem segura na frente protege quem bate de longe.
 
 **Os Tampinhas:** são os quatro robôs do Professor Apito: Tanque, Golpe, Arcano e Suporte. Têm a força do meio dos
 bichinhos da semana, a mesma para todos, e nunca ficam abaixo do nível 100 e do Poder 1.500. Completam o time de quem tem menos de três.
 
-**A posição inicial** de cada membro pode ser atrás (o padrão), acima, à frente ou abaixo. Escolha em **Preparar**
-na inscrição ou antes de cada rodada. A posição acompanha o membro até você trocar e só aparece para o adversário na luta.
+**O ponto de partida:** cada um começa num dos 9 pontos da sua metade da areia: atrás, à frente ou no centro e, em cada um, no meio, colado
+na borda de cima ou colado na de baixo. Dois não ficam no mesmo ponto. Escolha em **Preparar** na inscrição ou antes de cada rodada. O ponto
+acompanha o membro até você trocar e só aparece para o adversário na luta.
 
-**A ordem:** antes de cada rodada você vê os três do outro time, mas não a ordem deles, e escolhe a sua até a hora. O seu 1º
-enfrenta o 1º deles, o 2º o 2º e o 3º o 3º. Sem escolher, a ordem é sorteada.
-
-**O confronto:** quem cai perde o duelo, sem voltar. Os três duelos sempre acontecem, e quem leva mais vence.
+**A rodada:** antes dela, você vê os três do outro time, sem onde cada um começa. A luta passa **ao vivo na Arena**, 45 segundos
+depois da hora: abra a Arena no mapa. Quem cai não volta, e vence o time que ficar com alguém em pé. Depois de um minuto, a areia fecha.
 
 | O que vale | Pontos |
 |---|---|
-| Um duelo vencido por um bichinho seu | 1 |
-| Um duelo vencido por um robô | 0, mas conta para vencer o confronto |
+| Um rival derrubado, com um bichinho seu na briga (o último golpe ou a ajuda) | 1 |
+| Um rival que só os robôs derrubaram | 0 |
 | Vencer o confronto | 1 |
 
-Os adversários são os vizinhos na tabela. Às 21h, o 1º e o 2º fazem a final, e **quem vence a final é o campeão**. Se sobra uma
-conta sem par, ela enfrenta um time só de robôs, que não entra na tabela.
+Os adversários são os vizinhos na tabela. Às 20h40, o 1º e o 2º fazem a final, que passa ao vivo para quem vê as duas contas, e **quem
+vence a final é o campeão**. Se sobra uma conta sem par, ela enfrenta um time só de robôs, que não entra na tabela.
 
 **O prêmio:** todo time inscrito leva um baú na Arena, até o que perde tudo: de 1.000 a 3.000 moedas pela parte
 dos pontos do 1º, pó de forja e uma pedra de proteção. O campeão ganha o título, contado no cartão da Arena.
 
-**O resultado:** por 8 dias, o cartão da Arena mostra o pódio, o prêmio de cada conta, os destaques e todos os confrontos. A reprise da
-final e a dos outros duelos abre para todos, também para quem não se inscreveu.
+**O resultado:** por 8 dias, o cartão da Arena mostra o pódio, o prêmio de cada conta, os destaques (quem mais derrubou, bateu, segurou
+e ajudou) e todos os confrontos. A reprise de cada um abre para todos, também para quem não se inscreveu.
 
 Perder não custa nada: não muda a alegria nem a saúde, não gasta os desafios do dia e não deixa Marca. Cada bichinho aprende um pouco com
-o duelo, como numa rodada da Arena. O torneio não conta na liga nem no placar do dia.
+a luta, como numa rodada da Arena. O torneio não conta na liga nem no placar do dia.
 
-**Pelo token:** `GET /api/pet/trios` (a inscrição, os confrontos e a tabela, `?last=true` para o último resultado), `POST /api/pet/trios/time` (`slots`, `spawns`) e `POST /api/pet/trios/ordem` (`order`, `spawns`). O resumo fica em `arena_board.trios` de `GET /api/pet`.
+**Pelo token:** `GET /api/pet/trios` (a inscrição, os confrontos e a tabela, `?last=true` para o último resultado), `POST /api/pet/trios/time` (`slots`, `spawns`) e `POST /api/pet/trios/ordem` (`spawns`). O resumo fica em `arena_board.trios` de `GET /api/pet`, com a luta da hora em `live`.
 
 ## O rancho e as expedições
 
