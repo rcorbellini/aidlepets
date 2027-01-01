@@ -710,11 +710,22 @@ O desmanche paga as moedas e o pó de sempre. O lendário garantido da Reunião 
 virou pó aparece pelo nome** no boletim da hora (no Diário) e no baú do lugar, com "que estava guardado" quando era um
 item seu que saiu para o novo entrar. Refine o que quer guardar: o item refinado nunca sai sozinho.
 
+**A regra do desmanche.** Você diz ao baú o que não quer guardar, em **Configurar**: as raridades (comum, incomum e raro), até que
+nível (o da peça equipada nele, o das equipadas nele e no rancho, abaixo de um número ou qualquer um), quantas das melhores de cada tipo
+ficam sempre (uma, três para o cubo ou nenhuma) e, em **Mais opções**, os tipos de peça e as melhores de cada conjunto. A prévia diz o que
+ela marca no seu baú. No mesmo nível da equipada, a peça mais rara fica. Com o lugar vazio nele, nenhuma entra pelo nível.
+
+Essa regra faz duas coisas. Em **Desmontar vários**, **Marcar pela regra** escolhe as peças, e você confere antes de desmontar. E o
+**Desmanche automático**, desligado até você ligar, usa a mesma regra no que a defesa e o covil trouxerem **dali em diante**: o que já
+estava no baú fica, e a peça que ele guardou sai quando cai uma melhor. Mudar a regra começa a conta de novo. Nunca entram, em nenhuma
+regra: o épico, o lendário, a relíquia, a arma, a peça refinada, em uso ou de um equipamento salvo. A compra, o presente e o prêmio de evento não passam
+pelo automático.
+
 ### Os equipamentos salvos
 Até 3 conjuntos salvos, para trocar tudo de uma vez (um para a defesa, outro para a Arena). Os moradores do
 rancho também vestem itens; cada item fica num bichinho só.
 
-**Pelo token:** `GET /api/pet/gear`. `/api/pet/act`: `vestir`/`tirar` (o id; `ID@MORADOR` no morador), `forjar` (`ID`, `ID:pedra`, `ID:volta` do +10 em diante, ou `ID:pedra:volta`), `elevar` (`ID` ou `ID:COMBUSTIVEL`), `cubo`, `assimilar` (`RECEPTOR:DOADOR:ATRIBUTO`), `efeito`, `trocar_pedra` (`ID` ou `ID:proteger`; na tentativa certa, `ID:ELEMENTO` com o código de `gem.pool`. Erro de formato ou de elemento não gasta nada nem arrisca o item), `limpar_arma` (`ARMA:DOADORA`), `polir_arma` (`ARMA:ID,ID`), `estrela`, `desmontar` (`ID` ou `ID,ID,ID`), `salvar_equipamento`, `usar_equipamento`, `apagar_equipamento`.
+**Pelo token:** `GET /api/pet/gear`. `/api/pet/act`: `vestir`/`tirar` (o id; `ID@MORADOR` no morador), `forjar` (`ID`, `ID:pedra`, `ID:volta` do +10 em diante, ou `ID:pedra:volta`), `elevar` (`ID` ou `ID:COMBUSTIVEL`), `cubo`, `assimilar` (`RECEPTOR:DOADOR:ATRIBUTO`), `efeito`, `trocar_pedra` (`ID` ou `ID:proteger`; na tentativa certa, `ID:ELEMENTO` com o código de `gem.pool`. Erro de formato ou de elemento não gasta nada nem arrisca o item), `limpar_arma` (`ARMA:DOADORA`), `polir_arma` (`ARMA:ID,ID`), `estrela`, `desmontar` (`ID` ou `ID,ID,ID`; as que a regra não guarda são os `items[].marked`), `salvar_equipamento`, `usar_equipamento`, `apagar_equipamento`. A regra do desmanche: `POST /api/pet/gear/regra` (sem `save`, só a prévia).
 
 ## A feira
 

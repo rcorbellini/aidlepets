@@ -1964,6 +1964,20 @@ img.petqueenportrait { display: block; box-sizing: border-box; width: 288px; max
 .petchestfilter.chosen .fieldbtn { outline: 1px solid var(--text); outline-offset: -1px; font-weight: 700; }
 .petchestfilter .fieldbtn:focus-visible { outline: 2px solid var(--text); outline-offset: 1px; }
 #dlg:has(.petchest) > .menupop .menuitem { overflow-wrap: anywhere; }
+.petchestauto { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; margin: 0 0 12px; font-size: 13px; }  /* o desmanche automático: como está e onde se configura */
+/* o painel da regra do desmanche: uma escolha por linha, a prévia e o automático por último */
+.petchestrule { display: grid; gap: 12px; }
+.petchestrule > * { margin: 0; min-width: 0; }
+.petchestrule .switchrow { padding: 4px 0; gap: 12px; }
+.petchestrule .petchestslots { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.petchestrule #rule-fixed { width: 100%; min-height: 38px; }
+.petrulechips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.petrulechips button { min-height: 40px; padding: 0 4px; border-radius: 10px; border: 1px solid transparent; background: color-mix(in srgb, var(--text) 6%, transparent); color: var(--text); font: inherit; font-size: 13px; cursor: pointer; }
+.petrulechips button[aria-pressed="true"] { border-color: var(--text); background: color-mix(in srgb, var(--text) 13%, transparent); font-weight: 700; }
+.petrulechips button:focus-visible { outline: 2px solid var(--text); outline-offset: 1px; }
+.petruleseen { padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--text) 6%, transparent); }
+.petruleseen .kvnote { margin: 0; color: var(--text); }
+.petruleseen ul { max-height: 180px; margin: 4px 0 0; padding-left: 18px; overflow: auto; font-size: 12.5px; }
 .petchestselect { display: flex; align-items: center; gap: 2px; }
 .petchestselect .fieldbtn { flex: 1; }
 .petchestselect .iconbtn { flex: none; width: 32px; height: 36px; font-size: 18px; }

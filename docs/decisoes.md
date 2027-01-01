@@ -3802,3 +3802,22 @@ pedras e um fragmento, aí precisa ajustar do segundo e terceiro que também dev
 - **O custo:** de 18 a 22 mil moedas a mais por semana, perto de 0,3% da entrada das contas de hoje. A arma pesa mais: ela é a segunda sorteada
   por semana, com a da Grande Ruptura, e encurta o caminho até a perfeita (`docs/bichinho-armas.md`).
 - O torneio de 31/12/2026 já pagou pela regra antiga, e nada é pago de novo.
+
+## A regra do desmanche do baú (01/01/2027, a sugestão #88 da caixa)
+
+- **O pedido:** uma regra que desmonta, na entrada, o loot até uma raridade e abaixo de um nível escolhidos, porque o baú cheio virou tarefa de
+  hora em hora. O PR #253 chegou assim. O dono: "faz ele atender a dor colocada no PR, não precisa ser da forma que ele fez".
+- **O que caiu:** a regra do pedido, só com raridade e nível fixo, porque o nível envelhece e leva a peça melhor que a vestida. E uma regra
+  única, que guardava a melhor de cada tipo e desmontava o resto. O dono: "eu sou um que seguro todos épicos pra poder subir eles de raridade",
+  "precisa ser configurável e dinâmico", "eu achei perigoso".
+- **A regra é da pessoa** (`petscrap`): as raridades, até que nível, quantas das melhores de cada tipo ficam e os tipos de peça. O nível se compara ao
+  da peça equipada no ativo, ou no ativo e no rancho, como o dono pediu. Entra também a de nível **igual** ao da equipada, que não eleva nada: no
+  teto, tudo cai nesse nível. A mais rara que a equipada, no mesmo nível, fica.
+- **Uma conta só** (`petscrap.marks`) para o seletor em massa e para o automático: dá para testar no lote antes de ligar.
+- **O que a torna segura:** o automático nasce desligado para todos, as contas novas também. Ligar mostra a prévia. Ele só mexe no que caiu depois de ligado, e mudar a
+  regra começa a conta de novo. O Diário diz o nome do que saiu.
+- **O épico fica fora de toda regra**, no lote também: ele sobe para lendário no cubo e eleva o lendário, e um erro de marcação não teria volta. Quem quer
+  desmontar um épico marca um a um.
+- **O começo é cauteloso:** comum e incomum, até o nível da equipada, guardando a melhor de cada tipo.
+- **A medida** (`scripts/bichinho_bau_cheio.py --semana`): com o raro escolhido, o tempo com o baú cheio cai de 93%, 74% e 61% para 0%, 5% e 0% nas três contas da
+  régua, e o que ele veste no fim da semana não perde nível. A análise: `docs/bichinho-sugestoes/88-bau-que-se-limpa.md`.
