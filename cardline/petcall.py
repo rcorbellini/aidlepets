@@ -394,7 +394,7 @@ def _bring(con: sqlite3.Connection, pet_id: int, me: auth.User, boss: dict, now:
     st = pet._open(fr, now)
     before = pet.stage_of(st["xp"])[0]
     origin = st["place"]
-    pet._travel(con, fr, st, boss["place"], now)
+    pet._travel(con, fr, st, boss["place"], now, keep_return=True)  # se o dono o escalou para uma luta, a volta dela fica para depois
     st["called"] = {"by": me.id, "by_handle": f"@{me.handle}", "slot": boss["slot"], "place": boss["place"], "from": origin, "at": now, "until": boss["end"]}
     if boss.get("reunion"):
         st["called"]["slots"] = boss["slots"]  # os três irmãos: a volta é quando os três caem (como a visita à fronteira)

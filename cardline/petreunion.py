@@ -405,7 +405,7 @@ def _lineup_go(con: sqlite3.Connection, row: sqlite3.Row, st: dict, mark: dict, 
         return done(placed=now, why=f"{name} não pode mais lutar.")
     if went["blocked"] == "trip":
         return done(why=f"{pet.away_text(name, st['trip'])} Ele vai para {pet._to(place)} quando voltar.")
-    if went["moved"] and not locked:
+    if went["origin"] != place and not locked:
         st["event_return"] = {"from": went["origin"], "end": rv["end"], "slots": rv["slots"]}
     if went["moved"] and locked:  # a visita à fronteira, como na ida à mão (`pet.act`, "ir")
         st["visit"] = {"place": place, "slot": rv["slots"][0], "slots": rv["slots"], "until": rv["end"], "from": went["origin"]}

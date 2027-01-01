@@ -6,7 +6,7 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
-from cardline import auth, db, pet, petagenda, petchest, petdefense, petlair, petreunion, petsessions
+from cardline import auth, db, pet, petagenda, petchest, petdefense, petlair, petnoite, petreunion, petsessions
 from cardline.config import Settings
 from cardline.server import create_app
 
@@ -251,3 +251,81 @@ def test_a_manual_move_cancels_the_event_return(world):
     petagenda.drive(con, now + 30)
     petagenda.drive(con, now + 4 * HOUR)
     assert pet.active(con, user.id)["place"] == dest
+
+
+def test_a_wander_or_a_friends_call_keeps_the_event_return(world):
+    _, con = world
+    now = quiet_time() + HOUR
+    user = auth.upsert_user(con, "eu@teste.dev", "Eu Souza")
+    pet.hatch(con, user.id, None, "Musgo", now=now)
+    x = petagenda.view(con, now, user)["now"][0]
+    petagenda.lineup(con, user.id, x["lineup"]["id"], True, now)
+    away = next(p for p in ("praia", "bosque") if p != x["place"])
+    row = pet.active(con, user.id)
+    with con:  # ele sai por vontade dele no meio da luta, e um amigo o chama
+        state = pet._open(row, now + 10)
+        pet._travel(con, row, state, away, now + 10, keep_return=True)
+        pet._save(con, row, state, now + 10)
+        con.execute("UPDATE pets SET state = json_set(state, '$.called', json(?)) WHERE id = ?",
+                    (json.dumps({"slot": 1, "place": away, "from": x["place"], "by": user.id, "until": now + 5 * HOUR}), row["id"]))
+    petagenda.drive(con, now + 4 * HOUR)
+    assert pet.active(con, user.id)["place"] == away  # o chamado do amigo vem primeiro
+    with con:
+        con.execute("UPDATE pets SET state = json_remove(state, '$.called') WHERE id = ?", (row["id"],))
+    petagenda.drive(con, now + 4 * HOUR + 30)
+    assert pet.active(con, user.id)["place"] == "rancho"
+
+
+def test_the_boss_after_the_arena_night_still_brings_it_home(world):
+    """A Noite acaba às 22h, quando chega um chefão de evento: ele volta da Arena antes de ir, e no fim volta para casa."""
+    _, con = world
+    user = auth.upsert_user(con, "eu@teste.dev", "Eu Souza")
+    night = petnoite.upcoming(quiet_time())
+    pet.hatch(con, user.id, None, "Musgo", now=night["start"] - 2 * HOUR)
+    row = pet.active(con, user.id)
+    with con:
+        state = pet._open(row, night["start"] - HOUR)
+        pet._travel(con, row, state, "campo", night["start"] - HOUR)
+        petnoite.escalate(con, row, state, row["id"], night["start"] - HOUR)
+        pet._save(con, row, state, night["start"] - HOUR)
+    boss = next(x for x in petagenda.view(con, night["end"] - 60, user)["next"] if x["kind"] == "evento")
+    assert petagenda._epoch(boss["starts_at"]) == night["end"]
+    petnoite.drive(con, night["start"] + 5)
+    assert pet.active(con, user.id)["place"] == pet.ARENA
+    petagenda.lineup(con, user.id, boss["lineup"]["id"], True, night["end"] - 60)
+    petagenda.drive(con, night["end"] + 1)
+    assert pet.active(con, user.id)["place"] == pet.ARENA
+    petnoite.drive(con, night["end"] + 2)
+    assert pet.active(con, user.id)["place"] == "campo"
+    petagenda.drive(con, night["end"] + 31)
+    assert pet.active(con, user.id)["place"] == boss["place"]
+    petagenda.drive(con, petagenda._epoch(boss["ends_at"]) + 1)
+    assert pet.active(con, user.id)["place"] == "campo"
+
+
+def test_one_lineup_after_the_other_returns_to_the_first_origin(world):
+    _, con = world
+    now = quiet_time() + HOUR
+    user = auth.upsert_user(con, "eu@teste.dev", "Eu Souza")
+    pet.hatch(con, user.id, None, "Musgo", now=now)
+    x = petagenda.view(con, now, user)["now"][0]
+    petagenda.lineup(con, user.id, x["lineup"]["id"], True, now)
+    row = pet.active(con, user.id)
+    state = pet._open(row, now + 60)
+    went = pet.go_alone(con, row, state, next(p for p in ("praia", "bosque") if p != x["place"]), now + 60)
+    assert went["was"] == x["place"] and went["origin"] == "rancho" and "event_return" not in state
+
+
+def test_a_lair_call_beyond_the_level_says_so_instead_of_never_going(world):
+    _, con = world
+    now = quiet_time()
+    user, other = (auth.upsert_user(con, f"{n}@teste.dev", n) for n in ("eu", "bia"))
+    pet.hatch(con, user.id, None, "Musgo", now=now)
+    place = max(pet.PLACES, key=lambda p: pet.PLACES[p].get("min", 0))
+    con.execute(
+        "INSERT INTO pet_bosses(slot, place, hp, hp_max, starts_at, ends_at, owner, tier, t0, t1) VALUES (-9, ?, 100, 100, ?, ?, ?, 3, ?, ?)",
+        (place, petdefense._iso(now - 10), petdefense._iso(now + HOUR), other.id, now - 10, now + HOUR))
+    con.commit()
+    call = next(x for x in petagenda.view(con, now, user)["now"] if x["kind"] == "covil")
+    with pytest.raises(ValueError, match="abre no nível"):
+        petagenda.lineup(con, user.id, call["lineup"]["id"], True, now)

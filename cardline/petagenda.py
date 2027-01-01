@@ -232,6 +232,9 @@ def lineup(con: sqlite3.Connection, user_id: int, event: str, on: bool, now: flo
                 raise ValueError("Esse evento não está mais disponível. Atualize a agenda e escolha outro.")
             if event in plans:
                 raise ValueError("Ele já está escalado para esse evento.")
+            if x["kind"] in ("rainha", "covil") and pet.locked_for(st, x["place"]):  # só o chefão de evento abre a fronteira
+                here = pet.PLACES[x["place"]]
+                raise ValueError(f"{here['label']} abre no nível {here['min']}, e {row['name']} ainda não chegou lá.")
             plans[event] = {"kind": x["kind"], "place": x["place"], "start": _epoch(x["starts_at"]),
                             "end": _epoch(x["ends_at"]), "at": now}
             text = f"{row['name']} está escalado para {pet._to(x['place'])}."
@@ -269,7 +272,7 @@ def guide(con: sqlite3.Connection, row: sqlite3.Row, st: dict, now: float) -> bo
     changed = False
     trip = st.get("event_return")
     plans = st.get("event_lineup", {})
-    if trip and _ended(con, trip, now):
+    if trip and not st.get("called") and _ended(con, trip, now):  # chamado por um amigo, ele volta quando o chamado acabar
         plans.pop(trip.get("id"), None)
         _back(con, row, st, now)
         changed = True
@@ -290,8 +293,8 @@ def guide(con: sqlite3.Connection, row: sqlite3.Row, st: dict, now: float) -> bo
                 plans.pop(key)
                 changed = True
             continue
-        if st.get("trip") or petnoite.holding(st, now) or st.get("event_return") or pethora.pending(st, now):
-            continue
+        if st.get("trip") or petnoite.pending(st) or st.get("event_return") or pethora.pending(st, now):
+            continue  # primeiro ele volta de onde está: a origem é sempre o lugar que o dono escolheu
         if pet.locked_for(st, place) and not petdefense.event_open(con, place, now):
             continue
         went = pet.go_alone(con, row, st, place, now)
@@ -314,7 +317,7 @@ def drive(con: sqlite3.Connection, now: float) -> None:
                        " OR json_type(state, '$.event_return') IS NOT NULL)").fetchall()
     for saved in rows:
         st = json.loads(saved["state"])
-        if not ((st.get("event_return") and _ended(con, st["event_return"], now)) or any(
+        if not ((st.get("event_return") and not st.get("called") and _ended(con, st["event_return"], now)) or any(
                 now >= (m["end"] if m.get("placed") else m["start"]) for m in st.get("event_lineup", {}).values())):
             continue
         with petrupture._write(con):
