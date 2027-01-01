@@ -4184,7 +4184,8 @@ def view(con: sqlite3.Connection, owner_id: int, viewer: auth.User, now: float |
                          "text": i["text"] + (f" {row['name']} ainda ganha {left} dia{'s' if left != 1 else ''}." if left else
                                               f" {row['name']} já ganhou os dias dele: agora só devolve a saúde.") if k == "nectar" else i["text"],
                          "free": k == "racao", "rarity": i.get("rarity", "comum"), "rarity_label": RARITY[i.get("rarity", "comum")],
-                         "taste": taste_label(taste(seed, el, k)) if k != "racao" and k not in MEDS else None}
+                         "taste": taste_label(taste(seed, el, k)) if k != "racao" and k not in MEDS else None,
+                         "awakens": awakens(row, state, k)}
                         for k, i in ITEMS.items()]
         pet["cares"] = {
             "carinho": [{"key": k, "label": c["label"], "text": c["text"]} for k, c in PETTING.items()],
@@ -4253,6 +4254,8 @@ def view(con: sqlite3.Connection, owner_id: int, viewer: auth.User, now: float |
         pet["battles_left"] = max(0, BATTLES_DAY - con.execute("SELECT COUNT(*) FROM pet_battles WHERE a_user = ? AND at >= ?"
                                                                " AND json_extract(log, '$.revenge') IS NOT 1 AND json_extract(log, '$.round') IS NOT 1",
                                                                (owner_id, _day(now))).fetchone()[0])
+        if mine:
+            petgoals.reach(con, row, state, pet["goals"], now, pet["battles_left"])  # o que dá para fazer agora, e o que falta
         posted = next((r for r in petranch.residents(con, owner_id) if json.loads(r["state"]).get("arena_post")), None)
         # quem luta pela conta: o que lutou por último entre o ativo na Arena e o morador posto. Na Noite da Arena, o morador
         # posto sem escala para, e o ativo escalado luta: a página seguia o morador e ficava sem a luta (09/12/2026, o dono:
@@ -4302,6 +4305,16 @@ def _pending(state: dict, now: float) -> dict | None:
 
 def _mold(state: dict, deltas: dict[str, float], scale: float) -> None:
     state["learned"] = petbrain.mold(state["learned"], deltas, scale)
+
+
+def awakens(row: sqlite3.Row, state: dict, item: str) -> str | None:
+    """O elemento que vira a natureza dele, para sempre, se ele comer isto agora (None se nada desperta). É o aviso de antes da
+    mordida: a página pergunta, e quem joga por programa lê em `items[].awakens`."""
+    spec = ITEMS[item]
+    of = spec.get("element")
+    if row["element"] != "neutro" or of not in WHEEL:
+        return None
+    return ELEMENTS[of]["label"] if state["aff"].get(of, 0.0) + spec.get("aff", ITEM_AFF) >= AFF_MIN else None
 
 
 def _eat(row: sqlite3.Row, state: dict, item: str, now: float, out: dict) -> None:
@@ -4357,6 +4370,9 @@ def _eat(row: sqlite3.Row, state: dict, item: str, now: float, out: dict) -> Non
     if of:
         state["aff"][of] = round(state["aff"].get(of, 0.0) + spec.get("aff", ITEM_AFF), 2)
         out["text"] += f" Mais afinidade com {ELEMENTS[of]['label']}."
+        if row["element"] == "neutro" and state["aff"][of] < AFF_MIN:  # o aviso na hora: a natureza não tem volta
+            have = f"{state['aff'][of]:g}".replace(".", ",")
+            out["text"] += f" São {have} de {AFF_MIN:g}: em {AFF_MIN:g}, vira a natureza dele para sempre."
     if any(k in spec for k in ("gain", "xp", "health", "days")):  # a iguaria e as raras: o que fazem a mais, numa frase só
         out["fx"]["rare"] = spec.get("rarity", "rara")
         got = []

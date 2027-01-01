@@ -3601,6 +3601,15 @@ def test_the_guardian_counts_rooms_in_multiples_and_items_count(settings, people
     assert petgear.worn(con, res) == []
 
 
+def test_the_chest_capsules_use_the_capsule_icon(settings, people):
+    """01/01/2027, o dono: no baú, a cápsula "deve usar o mesmo [ícone] da expedição". A fileira manda `capsula`, que a
+    página pinta com o mesmo desenho da expedição e da mochila (`achado-capsula`), e não mais o símbolo do presente."""
+    con, boss, *_ = people
+    row = petchest._things(con, boss.id, {"coins": 10, "capsules": 3}, T0)["row"]
+    assert {"icon": "capsula", "n": 3, "label": "cápsulas"} in row
+    assert not any(r.get("icon") == "presente" for r in row)
+
+
 def test_the_chest_dot_takes_the_color_of_who_wears_it(settings, people, monkeypatch):
     """A sugestão #23 da caixa: no baú, a bolinha do item na grade é da cor do bichinho que o veste, e o nome dele na
     escolha de quem veste leva a mesma bolinha. A cor é o tom do corpo, com a luz presa na faixa legível (a tinta noite

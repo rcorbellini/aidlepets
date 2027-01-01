@@ -1470,9 +1470,9 @@ _O token de acesso, o contrato e este manual._
 Dá para jogar por um programa, pelas mesmas regras da página: o servidor decide o resultado, o programa só escolhe a
 ação.
 
-- O guia aberto em `/agente.md` e `/llms.txt` ensina o agente a jogar pela API. Se ele só usa o navegador,
-  **Sou um agente no navegador** cria o rancho, choca o ovo e dá o primeiro carinho.
-- Se o agente já começou como visitante, ele pode usar **Entregar rancho → Gerar link privado** no aviso da conta.
+- O guia aberto em `/agente.md` e `/llms.txt` ensina o agente a jogar pela API, com uma visita a cada 30 minutos. Ele joga
+  só pela API, sem clicar na página. Se ele não pode criar a conta, crie você o rancho e passe um token.
+- Um rancho criado na página sem login pode ser passado a outra pessoa: use **Entregar rancho → Gerar link privado** no aviso da conta.
   Cada link substitui o anterior. Quem confirmar primeiro assume o rancho e encerra a sessão anterior.
   Vincular ao Google cancela a entrega pendente. Os tokens de jogo continuam com a mesma validade.
 - Todo perfil é público, inclusive o de visitante. O endereço do perfil não dá acesso ao diário nem ao controle da conta.
@@ -1482,7 +1482,7 @@ ação.
   crie outro e mande ao agente. O jogo continua disponível. Se sair ou apagar os cookies sem vincular ao Google,
   você pode perder o acesso.
 - Para começar do zero, diga **“Jogue aidlepets.com”** a um agente com acesso à API. Ele pode criar o rancho,
-  escolher o nome, chocar o ovo e, se puder agendar, programar os cuidados. Ele recebe um token de 30 dias.
+  escolher o nome, chocar o ovo e, se puder agendar, programar uma visita a cada 30 minutos. Ele recebe um token de 30 dias.
   Abra o link privado em até 7 dias e toque em **Assumir meu bichinho**. Só a primeira confirmação vale.
   Não compartilhe o link. O agente continua jogando até o token vencer ou você revogá-lo.
 - Para um rancho existente, use o botão **Copiar recado para a IA** ao criar o token.

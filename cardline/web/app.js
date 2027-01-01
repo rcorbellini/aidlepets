@@ -13816,6 +13816,11 @@ function petRanchResult(action, arg, before, after, result) {
 }
 async function petAct(action, arg, btn) {  // um cuidado: comer, carinho, bronca, brincar, dormir, acordar, viajar
   if (PET.busy) return;
+  const pet = S.pet?.pet, nature = action === 'comer' && pet?.items.find(x => x.key === arg)?.awakens;
+  if (nature) {  // a comida que desperta a natureza dele não tem volta: pergunta antes (`items[].awakens`, o mesmo aviso de quem joga pela API)
+    const element = gameText(nature);
+    if (!await ask(ui('awaken.title', { element }), { text: ui('awaken.text', { element, name: pet.name }), ok: ui('awaken.ok') }) || PET.busy) return;
+  }
   PET.busy = true;
   if (btn) btn.disabled = true;
   const talentAction = action === 'habilidade';
@@ -15266,7 +15271,7 @@ function petTripGlow(c, lights, t, boost) {  // a luz do fogo e da lanterna: o h
 const petTripFindKey = f => ['comida', 'rara', 'remedio'].includes(f.kind) ? `comida-${f.key}` : `achado-${f.kind === 'visual' ? f.key === 'pegadas' ? 'pegadas' : 'explorador' : f.kind}`;  // a comida é a de sempre; o visual é o chapéu ou o rastro
 const petTripFindCv = f => petItems.sprite(petTripFindKey(f));
 const petTripFindImg = (f, size = 24, cls = 'petfood') => petItems.img(petTripFindKey(f), { cls, size });
-const PET_STUFF = { item: 'elmo-1-bronze', bau: 'bau-60', moeda: 'achado-moeda', po: 'achado-po', pedra: 'achado-pedra', frag: 'achado-frag', cristal: 'achado-cristal', ovo: 'achado-ovo', reliquia: 'reliquia-escama' };
+const PET_STUFF = { item: 'elmo-1-bronze', bau: 'bau-60', moeda: 'achado-moeda', capsula: 'achado-capsula', po: 'achado-po', pedra: 'achado-pedra', frag: 'achado-frag', cristal: 'achado-cristal', ovo: 'achado-ovo', reliquia: 'reliquia-escama' };
 const petStuffImg = (key, art = PET_STUFF[key]) => art ? petItems.img(art, { size: 24 }) : petIcon(key);  // o prêmio na fileira, com o número embaixo: a coisa pintada. No meio de um texto fica o símbolo (`petIcon`)
 // -- a sala na cena: quando ela aparece, a reprise das salas novas e ele à toa na de agora
 const petExs = p => p?.expeditions || [];  // as expedições de agora, uma por destino
@@ -17404,8 +17409,6 @@ function showLogin(who) {  // sem sessão: a página vira a tela de entrada
   landing.start();
 }
 function renderLogin() {
-  $('#ld-browser').hidden = !login.guests || login.binding;
-  $('#ld-browser').onclick = browserAgent;
   const box = $('#login-body'), l = login.info;
   const guest = login.guests ? `<button type="button" class="guest-start" data-login="guest">${ui('login.guest')}</button>`
     : login.binding ? `<a class="ld-second" href="/">${ui('login.back')}</a>` : '';
@@ -17505,57 +17508,6 @@ function offerRanch() {
     } catch (e) {
       panel.querySelector('[role=alert]').textContent = e.message;
       button.disabled = false;
-    }
-  };
-}
-
-function browserAgent() {
-  showNotice(`<h2 class="noticetitle" data-i18n="agent.new"></h2>
-    <p><span data-i18n="agent.http"></span> <a href="/agente.md" data-i18n="claim.api"></a>. <span data-i18n="agent.resume"></span></p>
-    <form class="delivery"><label for="agent-name" data-i18n="agent.petName"></label>
-      <input id="agent-name" required maxlength="16" value="Pipoca">
-      <button class="btn" data-i18n="agent.create"></button></form>
-    <p id="agent-status" role="alert"></p><a href="/" data-i18n="home"></a>`);
-  const form = $('#notice-body form'), button = form.querySelector('button');
-  form.onsubmit = async ev => {
-    ev.preventDefault();
-    const name = $('#agent-name').value.trim();
-    if (button.disabled) return;
-    if (!name) { $('#agent-status').textContent = ui('agent.choose'); return; }
-    button.disabled = true;
-    let data;
-    try {
-      data = await api('/api/auth/agent', { method: 'POST', headers: { 'X-Aidlepets-Guest': '1' } });
-    } catch (e) {
-      $('#agent-status').textContent = e.message;
-      button.disabled = !e.status;
-      return;
-    }
-    // O link fica disponível mesmo se o nascimento ou o cuidado falhar. Nada vai para o armazenamento local.
-    showNotice(`<h2 class="noticetitle" data-i18n="agent.deliver"></h2>
-      <p id="first-care" data-i18n="agent.hatching"></p><div class="delivery" id="agent-link"></div>
-      <p><span data-i18n="agent.expires"></span> (<time data-local datetime="${esc(data.expires_at)}"></time>). <span data-i18n="agent.renew"></span></p>
-      <p><span data-i18n="agent.remind"></span> <a href="/agente.md" target="_blank" rel="noopener" data-i18n="claim.api"></a> <span data-i18n="agent.plan"></span></p>
-      <button class="linkbtn" id="agent-token" data-i18n="agent.secure"></button>
-      <p><span data-i18n="agent.secret"></span></p><a href="/" data-i18n="agent.finish"></a>`);
-    deliveryResult($('#agent-link'), data);
-    const copy = $('#agent-token');
-    copy.onclick = async () => {
-      if (await copyText(data.token)) localizedText(copy, 'agent.copied');
-    };
-    const status = $('#first-care');
-    const play = (path, body) => {
-      const opts = json(body);
-      opts.headers.Authorization = 'Bearer ' + data.token;
-      return api(path, { ...opts, credentials: 'omit' });
-    };
-    try {
-      const born = await play('/api/pet', { name });
-      localizedText(status, 'egg.born', { name: born.pet.name });
-      await play('/api/pet/act', { action: 'carinho', arg: 'cafune' });
-      localizedText(status, 'agent.cared', { name: born.pet.name });
-    } catch (e) {
-      localizedText(status, 'agent.incomplete', { error: e.message });
     }
   };
 }
