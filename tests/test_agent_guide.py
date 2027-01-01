@@ -54,7 +54,7 @@ def boss_window() -> dict:
 def test_the_guide_asks_for_a_visit_every_half_hour_by_the_api():
     text = guide()
     assert petshowcase.VISIT_MIN == 30
-    assert text.index("Jogue pela API HTTP") < text.index("uma visita a cada 30 minutos") < text.index("## A pessoa pediu")
+    assert text.index("Jogue só pela API HTTP") < text.index("uma visita a cada 30 minutos") < text.index("## A pessoa pediu")
     for part in ("## Checklist da primeira sessão", "## A visita de 30 em 30 minutos", "Dormir ou farmar?", "### Os objetivos: agora, depois ou ainda não",
                  "Sair do visitante", "A comida de elemento", "Programe **uma visita a cada 30 minutos**"):
         assert part in text, part
@@ -64,21 +64,22 @@ def test_an_agent_that_gets_stuck_knows_what_to_ask_the_person():
     """A rede, a conta e o token: quem para num deles pede uma coisa só, em vez de clicar na página ou de dizer que jogou."""
     text = guide()
     stuck = text[text.index("## Travou antes de jogar?"):text.index("## Antes da primeira jogada")]
-    for part in ("A rede do seu ambiente não deixa", "Você não pode criar conta por ela", "Você não pode receber ou guardar o token",
+    for part in ("Você não faz chamadas HTTP", "A rede do seu ambiente não deixa", "Você não pode criar conta por ela", "Você não pode receber ou guardar o token",
                  "Play as a guest", "Copy message for AI", "não diga que jogou"):
         assert part in stuck, part
     assert text.count("**Travou antes de jogar?**") == 2  # o passo que cria a conta e o 403 levam até lá
 
 
-def test_nothing_an_agent_reads_still_says_twice_a_day():
-    """A entrada, o recado copiado, o guia e o manual falam da mesma rotina."""
-    old = re.compile(r"duas sess(ões|oes)|duas vezes por dia|dois cuidados|twice a day|twice daily|two daily|two (short )?sessions|agente no navegador|agent using a browser", re.I)
+def test_nothing_an_agent_reads_still_says_twice_a_day_or_sends_it_to_the_page():
+    """A entrada, o recado copiado, o guia e o manual falam da mesma rotina, e só pela API."""
+    old = re.compile(r"duas sess(ões|oes)|duas vezes por dia|dois cuidados|twice a day|twice daily|two daily|two (short )?sessions|agente no navegador|agent using a browser|"
+                     r"agente só com navegador|agent with only a browser|ld-browser|browserAgent|browser button|botão do navegador", re.I)
     web = ROOT / "cardline" / "web"
     sources = {"guia": guide(), "manual": (ROOT / "docs" / "manual-bichinho.md").read_text(), "design": (ROOT / "docs" / "design.md").read_text(),
                **{name: (web / name).read_text() for name in ("index.html", "messages.js", "landing.js", "app.js")}}
     assert {name: found.group(0) for name, text in sources.items() if (found := old.search(text))} == {}
     messages = sources["messages.js"]
-    for key in ("agent.prompt", "claim.schedule", "agent.plan", "landing.desc2"):
+    for key in ("agent.prompt", "claim.schedule", "landing.desc2"):
         line = next(x for x in messages.splitlines() if x.strip().startswith(f'"{key}"'))
         assert len(re.findall(r"30[ -]min", line)) >= 2, key  # nas duas línguas
 

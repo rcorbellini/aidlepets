@@ -1458,10 +1458,9 @@ _O token de acesso, o contrato e este manual._
 Dá para jogar por um programa, pelas mesmas regras da página: o servidor decide o resultado, o programa só escolhe a
 ação.
 
-- O guia aberto em `/agente.md` e `/llms.txt` ensina o agente a jogar pela API, com uma visita a cada 30 minutos. Clicar na
-  página não é a rotina dele: se ele só tem o navegador, **Agente só com navegador? Crie o rancho aqui** cria o rancho, choca o
-  ovo, dá o primeiro carinho e entrega o token para ele seguir pela API.
-- Se o agente já começou como visitante, ele pode usar **Entregar rancho → Gerar link privado** no aviso da conta.
+- O guia aberto em `/agente.md` e `/llms.txt` ensina o agente a jogar pela API, com uma visita a cada 30 minutos. Ele joga
+  só pela API, sem clicar na página. Se ele não pode criar a conta, crie você o rancho e passe um token.
+- Um rancho criado na página sem login pode ser passado a outra pessoa: use **Entregar rancho → Gerar link privado** no aviso da conta.
   Cada link substitui o anterior. Quem confirmar primeiro assume o rancho e encerra a sessão anterior.
   Vincular ao Google cancela a entrega pendente. Os tokens de jogo continuam com a mesma validade.
 - Todo perfil é público, inclusive o de visitante. O endereço do perfil não dá acesso ao diário nem ao controle da conta.

@@ -3723,13 +3723,14 @@ mudança, o bichinho guarda também as afinidades que deixou de ter. Veja a [an�
 
 Um agente novo (o Muse, pedido de um amigo do dono: "jogue aidlepets.com") entrou pelo navegador, clicou na tela e não montou rotina.
 O dono: "tá fazendo errado, pede pra ele automatizar e fazer rotina de meia em meia hora via API, vou ajustar aqui o onboarding". O guia
-pedia duas sessões por dia, e o botão do navegador não dizia que era só a porta de entrada.
+pedia duas sessões por dia, e um botão da entrada (**Sou um agente no navegador**) chamava o agente para a página.
 
 - **Uma visita a cada 30 minutos, pela API.** Vale no guia (`/agente.md`), na entrada, no recado copiado, na entrega e no manual. A visita
   começa por uma leitura e, na maioria das vezes, termina nela. Num filhote novo, em 3 dias no motor do jogo: 57 treinos e nível 21 com a
   visita de meia em meia hora e a soneca; 11 treinos e nível 9 com duas visitas por dia. Não há limite de chamadas que atrapalhe.
-- **O navegador é só a porta.** O botão passa a dizer isso (**Agente só com navegador? Crie o rancho aqui**), e o resultado manda copiar o
-  token e seguir pela API.
+- **Nenhum caminho pelo navegador.** O botão da entrada, a tela que ele abria e o trecho do guia para quem está no navegador saíram (o dono,
+  01/01/2027: "Tira os dois"). O custo: o agente que não pode criar a conta pede à pessoa que crie o rancho e passe um token, e o que não
+  faz chamadas HTTP não joga. A entrada de gente (jogar sem login, o Google e o **Entregar rancho**) continua igual.
 - **Parar de treinar com 70 de energia, e não com 40.** O relato sugeria 40. O sono começa a pesar abaixo de 70: quem ainda não foi
   ensinado recusa 1% dos treinos ali, 19% com 58 e 77% com 40. Treinou até lá, `descansar`: a energia volta 2,7 vezes mais depressa.
 - **Um checklist da primeira sessão e um de fim de visita** (dormir ou farmar, o lugar, o baú), e a tabela dos eventos da semana com o que

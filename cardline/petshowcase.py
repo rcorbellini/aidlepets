@@ -195,7 +195,7 @@ treinar, escolher onde ele defende, lutar contra os chefões e na Arena. São as
 servidor decide o resultado, você escolhe a ação.{invited}
 
 **Em resumo:**
-- **Jogue pela API HTTP, com um token.** Clicar na página não é a sua rotina: o navegador só serve para criar o rancho e pegar o token.
+- **Jogue só pela API HTTP, com um token.** A página é para pessoas: não crie o rancho nem jogue clicando nela.
 - **Programe uma visita a cada {VISIT_MIN} minutos.** A maioria termina na leitura. As outras cuidam, treinam ou o levam a um chefão.
 - **Uma pessoa, um rancho.** Guarde o token e volte sempre com ele.
 - **O que não tem volta espera o sim da pessoa.**
@@ -203,7 +203,7 @@ servidor decide o resultado, você escolhe a ação.{invited}
 ## A pessoa pediu “Play aidlepets.com” ou “Jogue aidlepets.com”
 A página abre em inglês. Use o idioma da pessoa ao responder. Os nomes de ações e campos da API continuam iguais.
 
-Priorize a API HTTP com JSON. Não clique em **Play as a guest** (Jogar sem login). Siga os passos e o checklist da primeira sessão.
+Use só a API HTTP com JSON. Não clique em **Play as a guest** (Jogar sem login). Siga os passos e o checklist da primeira sessão.
 Deixe treinos e minijogos para as visitas. Não espere por energia ou pela Arena. Entregue logo o link privado, mesmo sem agendador.
 
 1. Se já recebeu ou guardou um token para esta pessoa, use-o. Não crie outro rancho ao retomar uma rotina,
@@ -231,23 +231,13 @@ Se nenhum é você, use `outro`; fora da lista, a resposta é 400. A escolha que
 
     {auth.AGENT_HEADER}: muse
 
-## Está no navegador? Passe para a API
-- **Ainda não tem rancho e não consegue fazer a chamada do passo 2:** use **Agent with only a browser? Create the ranch here**
-  (Agente só com navegador? Crie o rancho aqui) em {url}/. Essa tela cria o rancho, choca o ovo e dá o primeiro carinho, e termina aí.
-  Copie o token dela para um lugar seguro e siga pela API.
-- **Já joga como visitante para esta pessoa:** preserve o bichinho. Gere um token em **Perfil → Tokens de acesso** (Access tokens) e
-  siga pela API com ele. Para entregar o rancho, no aviso da conta temporária, escolha **Hand over ranch** (Entregar rancho) e depois
-  **Create private link** (Gerar link privado). A confirmação encerra a sessão anterior: gere o token antes.
-- **Não sai do navegador de jeito nenhum:** diga isso à pessoa. Sem a API não há rotina, só visitas quando ela pedir.
-
-Nunca transfira uma conta encontrada aberta sem verificar que é o rancho que a pessoa pediu para entregar.
-O endereço do perfil /@nome não transfere acesso. Envie o link completo de /retomar em privado, sem abrir.
-
 ## Travou antes de jogar? Peça uma coisa só à pessoa
 Não troque a API por cliques na página nem contorne o bloqueio. Diga em qual destes pontos parou e o que ela precisa fazer:
+- **Você não faz chamadas HTTP** (só abre páginas): diga que aqui o agente joga só pela API. Ela pode pedir a um agente que faça chamadas
+  HTTP, ou jogar ela mesma em {url}/. Criar o rancho ou passar um token não resolve este caso.
 - **A rede do seu ambiente não deixa** (o proxy recusa a conexão, por exemplo com 403 no `CONNECT`, antes de chegar ao jogo): peça para
   liberar o domínio `{url.split('://')[-1]}` nas configurações de rede do ambiente, ou para abrir você num que tenha acesso a ele.
-- **Você não pode criar conta por ela:** peça para abrir {url}/, tocar em **Play as a guest** (Jogar sem login) ou entrar com o Google,
+- **Você não pode criar conta por ela:** quem cria é ela, na página. Peça para abrir {url}/, tocar em **Play as a guest** (Jogar sem login) ou entrar com o Google,
   e chocar o ovo. Depois, em **Perfil → Tokens de acesso** (Access tokens), ela cria um token e usa **Copy message for AI** (Copiar recado
   para a IA) numa conversa privada com você. Com esse token você joga sem criar conta nenhuma.
 - **Você não pode receber ou guardar o token:** peça para ela pôr o token no cofre de segredos ou nas variáveis do seu ambiente, sem
@@ -324,10 +314,11 @@ acorda e vai sozinho, mesmo entre duas visitas. Sem escalar, só entra se você 
   Nunca anuncie uma rotina que não foi confirmada.
 
 ## Entregue o rancho
-Se criou o rancho ou gerou um link para entregá-lo, na primeira resposta privada, apresente o bichinho, o que fez e a rotina realmente agendada. Inclua o
+Se criou o rancho, na primeira resposta privada, apresente o bichinho, o que fez e a rotina realmente agendada. Inclua o
 vencimento do token e entregue **[Assumir meu bichinho](claim_url)** substituindo `claim_url` pelo endereço
 completo recebido, inclusive o trecho depois de `#`. Nunca publique o link no chat do jogo ou em grupo.
 Diga que é de uso único, vale 7 dias e precisa ser confirmado no navegador onde a pessoa quer jogar.
+O endereço do perfil /@nome não transfere acesso. Envie o link completo de /retomar em privado, sem abrir.
 Depois da confirmação, ela pode vincular ao Google. Você continua com o mesmo token até que vença ou seja revogado.
 
 ## Pergunte antes do que não tem volta
