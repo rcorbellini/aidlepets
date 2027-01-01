@@ -14,11 +14,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts" / "ci"))
 
 import numeros  # noqa: E402
 
-NOW = numeros.current()
+# Antes que as outras réguas mudem as constantes durante a coleta.
+NOW = numeros.standard()
 WHAT = {
     "balanceamento": "as constantes da luta e da progressão",
     "economia": "as constantes do que entra e sai (moedas, pó, itens, baús, prêmios e preços)",
     "fichas": "a ficha do lutador das três builds da régua da arena, em cada faixa e em cada perfil",
+    "golpe_pesado": "as fichas e as lutas do tanque de Golpe Pesado",
     "premios": "o que cada prêmio paga em pontos fixos (o covil por grau e parte do dano, quem ajuda, a Rainha da Reunião, a Noite, a liga e o chefão de evento)",
     "recursos": "a lista dos recursos do jogo (os catálogos e as chaves que o código dá e tira): recurso novo pede a autorização do dono",
     "eventos": "a lista dos eventos do jogo (os tipos, os chefões, o que roda sozinho e a semana do calendário): evento novo pede a autorização do dono",
@@ -28,7 +30,9 @@ WHAT = {
 
 @pytest.mark.parametrize("name", list(WHAT))
 def test_the_numbers_of_the_game_match_the_picture_the_owner_approved(name):
-    diff = numeros.differences(numeros.stored(name), NOW[name])
+    # Só simula as lutas na bateria dos números.
+    actual = numeros.heavy_picture() if name == "golpe_pesado" else NOW[name]
+    diff = numeros.differences(numeros.stored(name), actual)
     assert not diff, (
         f"Mudou {WHAT[name]} (tests/numeros/{name}.json):\n  " + "\n  ".join(diff)
         + "\nFoi de propósito? Grave com `uv run python scripts/ci/numeros.py --gravar`: a fotografia nova pede a aprovação"

@@ -1,0 +1,422 @@
+{
+ "completo · arena · arcano · brasa": {
+  "golpes/s": 0.305085,
+  "maior golpe": 12482.7,
+  "venceu": false
+ },
+ "completo · arena · arcano · folha": {
+  "golpes/s": 0.288889,
+  "maior golpe": 45762.0,
+  "venceu": false
+ },
+ "completo · arena · arcano · mare": {
+  "golpes/s": 0.035461,
+  "maior golpe": 0,
+  "venceu": false
+ },
+ "completo · arena · arcano · raio": {
+  "golpes/s": 0.321637,
+  "maior golpe": 131379.0,
+  "venceu": false
+ },
+ "completo · arena · arcano · rocha": {
+  "golpes/s": 0.318182,
+  "maior golpe": 114340.0,
+  "venceu": false
+ },
+ "completo · arena · arcano · sombra": {
+  "golpes/s": 0.275591,
+  "maior golpe": 82130.8,
+  "venceu": false
+ },
+ "completo · arena · golpe · brasa": {
+  "golpes/s": 0.428571,
+  "maior golpe": 36312.6,
+  "venceu": true
+ },
+ "completo · arena · golpe · folha": {
+  "golpes/s": 0.347222,
+  "maior golpe": 68781.2,
+  "venceu": true
+ },
+ "completo · arena · golpe · mare": {
+  "golpes/s": 0.304878,
+  "maior golpe": 12248.3,
+  "venceu": true
+ },
+ "completo · arena · golpe · raio": {
+  "golpes/s": 0.5,
+  "maior golpe": 81254.4,
+  "venceu": true
+ },
+ "completo · arena · golpe · rocha": {
+  "golpes/s": 0.526316,
+  "maior golpe": 47186.7,
+  "venceu": true
+ },
+ "completo · arena · golpe · sombra": {
+  "golpes/s": 0.3125,
+  "maior golpe": 5391.0,
+  "venceu": true
+ },
+ "completo · arena · tanque · brasa": {
+  "golpes/s": 0.227848,
+  "maior golpe": 1829.3,
+  "venceu": false
+ },
+ "completo · arena · tanque · folha": {
+  "golpes/s": 0.201511,
+  "maior golpe": 2436.8,
+  "venceu": false
+ },
+ "completo · arena · tanque · mare": {
+  "golpes/s": 0.189394,
+  "maior golpe": 2438.2,
+  "venceu": false
+ },
+ "completo · arena · tanque · raio": {
+  "golpes/s": 0.241117,
+  "maior golpe": 2404.5,
+  "venceu": false
+ },
+ "completo · arena · tanque · rocha": {
+  "golpes/s": 0.264484,
+  "maior golpe": 2463.8,
+  "venceu": false
+ },
+ "completo · arena · tanque · sombra": {
+  "golpes/s": 0.253165,
+  "maior golpe": 2002.8,
+  "venceu": false
+ },
+ "completo · defesa · bosque": 1665,
+ "completo · defesa · forte": 32,
+ "completo · espera · 1 s": {
+  "alvo após atacar": null,
+  "crítico": 0.2,
+  "dano recebido": 0.95,
+  "impacto": 1.032,
+  "retorno": 1.06667,
+  "revide": 54306.6,
+  "revide após atacar": 0.0
+ },
+ "completo · espera · 5 s": {
+  "alvo após atacar": null,
+  "crítico": 0.6,
+  "dano recebido": 0.85,
+  "impacto": 1.096,
+  "retorno": 1.2,
+  "revide": 3394160.0,
+  "revide após atacar": 0.0
+ },
+ "completo · ficha · arena": {
+  "armor": 2312.0,
+  "crit": 4.714,
+  "dmg": 4057.56,
+  "every": 8,
+  "gain": 0.942283,
+  "guard": 0.53,
+  "hp": 886111.0,
+  "item": 2.40301,
+  "miss": 0.0,
+  "rate": 0.431006,
+  "rating": 701.503,
+  "reach": 23.3742,
+  "slow": 0.503145,
+  "speed": 36.1121,
+  "splash": 3026.43,
+  "will": 0.8
+ },
+ "completo · ficha · chefoes": {
+  "armor": 2312.0,
+  "crit": 0.70428,
+  "dmg": 4057.56,
+  "every": 8,
+  "gain": 0.942283,
+  "guard": 0.53,
+  "hp": 886111.0,
+  "item": 2.40301,
+  "miss": 0.0,
+  "rate": 0.431006,
+  "rating": 701.503,
+  "reach": 23.3742,
+  "slow": 0.503145,
+  "speed": 36.1121,
+  "splash": 3026.43,
+  "will": 0.8
+ },
+ "completo · ficha · covil": {
+  "armor": 2312.0,
+  "crit": 0.70428,
+  "dmg": 2.38673e+73,
+  "every": 8,
+  "gain": 0.942283,
+  "guard": 0.53,
+  "hp": 2.62213e+74,
+  "item": 1.41349e+70,
+  "miss": 0.0,
+  "rate": 0.431006,
+  "reach": 23.3742,
+  "slow": 0.503145,
+  "speed": 36.1121,
+  "splash": 1.20936e+73,
+  "will": 0.8
+ },
+ "completo · ficha · defesa": {
+  "armor": 2312.0,
+  "crit": 0.70428,
+  "dmg": 2.96361e+73,
+  "every": 8,
+  "gain": 0.942283,
+  "guard": 0.53,
+  "hp": 2.94672e+74,
+  "item": 1.41349e+70,
+  "miss": 0.0,
+  "rate": 0.431006,
+  "reach": 23.3742,
+  "slow": 0.831896,
+  "speed": 36.1121,
+  "splash": 1.28339e+73,
+  "will": 0.8
+ },
+ "lenço · arena · arcano · brasa": {
+  "golpes/s": 0.396825,
+  "maior golpe": 9844.1,
+  "venceu": false
+ },
+ "lenço · arena · arcano · folha": {
+  "golpes/s": 0.378151,
+  "maior golpe": 115080.0,
+  "venceu": false
+ },
+ "lenço · arena · arcano · mare": {
+  "golpes/s": 0.04,
+  "maior golpe": 189251.0,
+  "venceu": false
+ },
+ "lenço · arena · arcano · raio": {
+  "golpes/s": 0.377358,
+  "maior golpe": 29414.9,
+  "venceu": false
+ },
+ "lenço · arena · arcano · rocha": {
+  "golpes/s": 0.445402,
+  "maior golpe": 96681.2,
+  "venceu": false
+ },
+ "lenço · arena · arcano · sombra": {
+  "golpes/s": 0.441176,
+  "maior golpe": 28375.0,
+  "venceu": false
+ },
+ "lenço · arena · golpe · brasa": {
+  "golpes/s": 0.454545,
+  "maior golpe": 15352.8,
+  "venceu": true
+ },
+ "lenço · arena · golpe · folha": {
+  "golpes/s": 0.377358,
+  "maior golpe": 10544.2,
+  "venceu": true
+ },
+ "lenço · arena · golpe · mare": {
+  "golpes/s": 0.327869,
+  "maior golpe": 11480.6,
+  "venceu": true
+ },
+ "lenço · arena · golpe · raio": {
+  "golpes/s": 0.47619,
+  "maior golpe": 21353.6,
+  "venceu": true
+ },
+ "lenço · arena · golpe · rocha": {
+  "golpes/s": 0.47619,
+  "maior golpe": 6516.5,
+  "venceu": true
+ },
+ "lenço · arena · golpe · sombra": {
+  "golpes/s": 0.4,
+  "maior golpe": 13174.4,
+  "venceu": true
+ },
+ "lenço · arena · tanque · brasa": {
+  "golpes/s": 0.3,
+  "maior golpe": 1789.8,
+  "venceu": true
+ },
+ "lenço · arena · tanque · folha": {
+  "golpes/s": 0.275,
+  "maior golpe": 2739.4,
+  "venceu": false
+ },
+ "lenço · arena · tanque · mare": {
+  "golpes/s": 0.2125,
+  "maior golpe": 2354.4,
+  "venceu": false
+ },
+ "lenço · arena · tanque · raio": {
+  "golpes/s": 0.2625,
+  "maior golpe": 2352.2,
+  "venceu": false
+ },
+ "lenço · arena · tanque · rocha": {
+  "golpes/s": 0.3375,
+  "maior golpe": 2177.1,
+  "venceu": true
+ },
+ "lenço · arena · tanque · sombra": {
+  "golpes/s": 0.2625,
+  "maior golpe": 1914.8,
+  "venceu": false
+ },
+ "lenço · chefão · abismo": {
+  "barra": 0.0621053,
+  "grau do Covil": 174,
+  "segundos caído": 50.5333
+ },
+ "lenço · chefão · bosque": {
+  "barra": 0.0151917,
+  "grau do Covil": 171,
+  "segundos caído": 0.0
+ },
+ "lenço · chefão · cidadela": {
+  "barra": 0.0849249,
+  "grau do Covil": 179,
+  "segundos caído": 0.0
+ },
+ "lenço · chefão · dunas": {
+  "barra": 0.0188318,
+  "grau do Covil": 171,
+  "segundos caído": 0.0
+ },
+ "lenço · chefão · geleira": {
+  "barra": 0.015622,
+  "grau do Covil": 171,
+  "segundos caído": 0.0
+ },
+ "lenço · chefão · gruta": {
+  "barra": 0.0158241,
+  "grau do Covil": 169,
+  "segundos caído": 0.0
+ },
+ "lenço · chefão · pantano": {
+  "barra": 0.0123201,
+  "grau do Covil": 170,
+  "segundos caído": 0.0
+ },
+ "lenço · chefão · pedreira": {
+  "barra": 0.014114,
+  "grau do Covil": 170,
+  "segundos caído": 0.0
+ },
+ "lenço · chefão · pico": {
+  "barra": 0.0849887,
+  "grau do Covil": 179,
+  "segundos caído": 0.0
+ },
+ "lenço · chefão · praca": {
+  "barra": 0.00981595,
+  "grau do Covil": 168,
+  "segundos caído": 0.0
+ },
+ "lenço · chefão · praia": {
+  "barra": 0.0113162,
+  "grau do Covil": 168,
+  "segundos caído": 0.0
+ },
+ "lenço · chefão · vulcao": {
+  "barra": 0.0909551,
+  "grau do Covil": 179,
+  "segundos caído": 0.0
+ },
+ "lenço · defesa · bosque": 1789,
+ "lenço · defesa · forte": 61,
+ "lenço · espera · 1 s": {
+  "alvo após atacar": null,
+  "crítico": 0.2,
+  "dano recebido": 1.0,
+  "impacto": 1.032,
+  "retorno": 1.0,
+  "revide": 62943.9,
+  "revide após atacar": 0.0
+ },
+ "lenço · espera · 5 s": {
+  "alvo após atacar": null,
+  "crítico": 0.6,
+  "dano recebido": 1.0,
+  "impacto": 1.096,
+  "retorno": 1.0,
+  "revide": 3496880.0,
+  "revide após atacar": 0.0
+ },
+ "lenço · ficha · arena": {
+  "armor": 4519.25,
+  "crit": 4.714,
+  "dmg": 4057.56,
+  "every": 8,
+  "gain": 0.942283,
+  "guard": 0.71,
+  "hp": 1167220.0,
+  "item": 2.40301,
+  "miss": 0.0,
+  "rate": 0.563407,
+  "rating": 701.503,
+  "reach": 23.3742,
+  "slow": 0.503145,
+  "speed": 27.514,
+  "splash": 3026.43,
+  "will": 0.8
+ },
+ "lenço · ficha · chefoes": {
+  "armor": 4519.25,
+  "crit": 0.70428,
+  "dmg": 4057.56,
+  "every": 8,
+  "gain": 0.942283,
+  "guard": 0.71,
+  "hp": 1167220.0,
+  "item": 2.40301,
+  "miss": 0.0,
+  "rate": 0.563407,
+  "rating": 701.503,
+  "reach": 23.3742,
+  "slow": 0.503145,
+  "speed": 27.514,
+  "splash": 3026.43,
+  "will": 0.8
+ },
+ "lenço · ficha · covil": {
+  "armor": 4519.25,
+  "crit": 0.70428,
+  "dmg": 2.38673e+73,
+  "every": 8,
+  "gain": 0.942283,
+  "guard": 0.71,
+  "hp": 3.45397e+74,
+  "item": 1.41349e+70,
+  "miss": 0.0,
+  "rate": 0.563407,
+  "reach": 23.3742,
+  "slow": 0.503145,
+  "speed": 27.514,
+  "splash": 1.20936e+73,
+  "will": 0.8
+ },
+ "lenço · ficha · defesa": {
+  "armor": 4519.25,
+  "crit": 0.70428,
+  "dmg": 2.96361e+73,
+  "every": 8,
+  "gain": 0.942283,
+  "guard": 0.71,
+  "hp": 3.64309e+74,
+  "item": 1.41349e+70,
+  "miss": 0.0,
+  "rate": 0.563407,
+  "reach": 23.3742,
+  "slow": 0.831896,
+  "speed": 27.514,
+  "splash": 1.28339e+73,
+  "will": 0.8
+ }
+}
