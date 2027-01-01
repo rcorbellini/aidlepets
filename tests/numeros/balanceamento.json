@@ -7537,6 +7537,44 @@
  "pettrios.OPEN": 172800.0,
  "pettrios.ROUNDS": 5,
  "pettrios.SLOTS": 3,
+ "pettrios.SPAWNS": {
+  "frente": [
+   44.0,
+   15.0
+  ],
+  "frente_baixo": [
+   44.0,
+   27.0
+  ],
+  "frente_cima": [
+   44.0,
+   3.0
+  ],
+  "fundo": [
+   12.0,
+   15.0
+  ],
+  "fundo_baixo": [
+   12.0,
+   27.0
+  ],
+  "fundo_cima": [
+   12.0,
+   3.0
+  ],
+  "meio": [
+   28.0,
+   15.0
+  ],
+  "meio_baixo": [
+   28.0,
+   27.0
+  ],
+  "meio_cima": [
+   28.0,
+   3.0
+  ]
+ },
  "pettrios.STAY": 28800.0,
  "pettrios.TZ": -3,
  "pettrios.WARN": 3600.0,
