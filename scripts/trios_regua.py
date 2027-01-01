@@ -97,7 +97,7 @@ def plans(pool, level: int, n: int) -> None:
     comps = list(itertools.combinations_with_replacement(BUILDS, pettrios.SLOTS))
     default = PLANS["todos no fundo (o padrão)"]
     print(f"\n== nível {level}: a formação contra a do padrão, com times iguais ({n} lutas cada)")
-    for label, plan in PLANS.items():
+    for label, plan in list(PLANS.items())[1:]:
         out = list(pool.map(run, [("time", level, comps[k // 2 % len(comps)], comps[k // 2 % len(comps)], plan, default, k) for k in range(n)], chunksize=8))
         print(f"{label:<30} vence {statistics.mean(x[0] for x in out):4.0%}", flush=True)
 
@@ -113,7 +113,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("what", choices=("composicoes", "pontos", "lados"))
     ap.add_argument("--faixas", type=int, nargs="*", default=list(TIERS))
-    ap.add_argument("--lutas", type=int, help="por par de times (composicoes, 6) ou por formação (pontos e lados, 400)")
+    ap.add_argument("--lutas", type=int, help="por par de times (composicoes, 6) ou por formação (pontos e lados, 200)")
     ap.add_argument("--duelos", action="store_true", help="a regra da estreia: três duelos de um contra um")
     ap.add_argument("--procs", type=int, default=8)
     a = ap.parse_args()
@@ -122,7 +122,7 @@ def main() -> None:
             if a.what == "composicoes":
                 compositions(pool, level, a.lutas or 6, "duelos" if a.duelos else "time")
             else:
-                (plans if a.what == "pontos" else sides)(pool, level, a.lutas or 400)
+                (plans if a.what == "pontos" else sides)(pool, level, a.lutas or 200)
 
 
 if __name__ == "__main__":

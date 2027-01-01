@@ -536,7 +536,7 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
                                "Na inscrição, `candidates[]` (o ativo e os moradores, do mais forte para o mais fraco: `pet`, `level`, `power`, `build`), "
                                "`robots[]` (os quatro robôs, iguais para todos) e `team` (as suas três vagas, ou null). Depois, `team` é a foto do time, `matches[]` os seus "
                                "confrontos, e `table[]` a tabela (`points`, `wins`, `downs` (os rivais derrubados que deram ponto), `champion`; quem a conta não vê vem com `owner` null). No confronto que falta, `foes` são "
-                               "os três do outro time, sem onde cada um começa, `at` é a hora da rodada e `live` diz que a luta já está na tela. `live` (fora da lista) é a luta da hora: `battle` (em `/api/pet/battles/{id}`), `at` (o "
+                               "os três do outro time, sem onde cada um começa, `at` é a hora da rodada, `open` diz que a luta já abriu (os pontos não mudam mais) e `live`, que ela está na tela; depois dela, o resultado sai em até 30 segundos. `live` (fora da lista) é a luta da hora: `battle` (em `/api/pet/battles/{id}`), `at` (o "
                                "começo, 45 segundos depois da hora), `until` (o fim), `round`, `final` e `mine`; a final aparece também para quem vê as duas contas dela. No que já saiu, `score` traz os rivais que você e o outro time derrubaram, `points` os "
                                "pontos, `mine[]` e `foe[]` os três de cada lado (`abates`, `dano`, `levado`, `ajuda` e `caiu`, o segundo da queda) e `battles[]` a reprise (três, nos duelos da estreia); `robots: true` é o time só de robôs. "
                                "Fora do dia, vem o último torneio, por até 8 dias, "

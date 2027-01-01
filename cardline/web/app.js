@@ -16377,7 +16377,7 @@ const petTriosLoot = () => (S.pet?.chests?.arena?.prizes || []).some(z => z.trio
 const petTriosKey = c => c.robot || c.pet;
 const petTriosWho = m => m.robots ? 'os Tampinhas' : m.rival ? petOwner(m.rival) : 'outra conta';
 const petTriosRound = m => m.final ? 'A final' : `Rodada ${m.round}`;
-const petTriosSoon = N => Date.parse(N.at) > Date.now() ? `${petTriosRound(N)} do Torneio dos Trios começa às ${petHour(N.at)}, aqui na areia.` : `${petTriosRound(N)} do Torneio dos Trios está começando.`;
+const petTriosSoon = N => N.open ? `${petTriosRound(N)} do Torneio dos Trios acabou. O resultado sai em instantes.` : Date.parse(N.at) > Date.now() ? `${petTriosRound(N)} do Torneio dos Trios começa às ${petHour(N.at)}, aqui na areia.` : `${petTriosRound(N)} do Torneio dos Trios está começando.`;
 function petTriosCardHtml(p) {
   const T = p.arena_board?.trios;
   if (!T) return '';
@@ -16390,6 +16390,7 @@ function petTriosCardHtml(p) {
     const N = T.next, V = petTriosLive(p);
     if (V) return banner(`${V.final ? 'A final' : `Rodada ${V.round}`} ao vivo`, V.mine ? 'O seu time está na areia.' : 'Dá para assistir.',
       `<button type="button" class="btn small" data-pet-arenaopen>${ui('pop.see')}</button>`, true);
+    if (N?.open) return banner(`${petTriosRound(N)} acabou`, 'O resultado sai em instantes.', act('Ver o torneio'), true);
     return banner(N ? Date.parse(N.at) > Date.now() ? `${petTriosRound(N)} às ${petHour(N.at)} (${petReuIn(N.at)})` : `${petTriosRound(N)} começando` : `Até ${petHour(T.ends_at)}`,
       N ? 'Veja os três do outro time e escolha onde cada um dos seus começa.' : 'Acompanhe a tabela.', act(N ? 'Ver o adversário' : 'Ver o torneio', !!N), true);
   }
@@ -16438,6 +16439,7 @@ function petTriosNextHtml(T, m) {  // o confronto que vem (ou o que está na are
   const head = (when, note) => `<h3 class="petnighth">${esc(`${petTriosRound(m)} ${when}`)} <small>${esc(note)}</small></h3><div class="pettriostrio">${m.foes.map(c => petTriosFace(c)).join('')}</div>`;
   if (m.live) return `${head('agora', `contra ${petTriosWho(m)}`)}
     <div class="actions"><button type="button" class="btn" data-trios-watch>${ui('pop.see')}</button></div>`;
+  if (m.open) return `${head('acabou', `contra ${petTriosWho(m)}`)}<p class="kvnote" role="status">O resultado sai em instantes.</p>`;
   return `${head(`às ${petHour(m.at)}`, `${petReuIn(m.at)}, contra ${petTriosWho(m)}`)}
     <p class="kvnote">Onde cada um deles começa só aparece na hora.</p>
     <div class="pettriostrio">${T.team.map(c => petTriosFace(c)).join('')}</div>

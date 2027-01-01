@@ -248,6 +248,10 @@ def test_the_fight_plays_live_in_the_arena_before_the_result_comes_out(world):
         pettrios.set_spawns(con, ana.id, ["meio_cima", "frente", "fundo"], START + 13)
     pettrios.advance(con, START + 13)
     assert pettrios.edition(con, START)["round"] == 0  # ainda na tela
+    over = datetime.fromisoformat(live["until"]).timestamp() + 1  # acabou na tela, e a agenda ainda não passou: nem ao vivo, nem por começar
+    assert pettrios.brief(con, ana.id, over)["live"] is None and pettrios.brief(con, ana.id, over)["next"]["open"]
+    wait = pettrios.view(con, ana.id, over)["matches"][0]
+    assert wait["open"] and not wait["live"] and "winner" not in wait
     pettrios.advance(con, START + 150)
     assert pettrios.edition(con, START)["round"] == 1 and pettrios.brief(con, ana.id, START + 151)["live"] is None
     told = [r["text"] for r in con.execute("SELECT text FROM notifications WHERE user_id = ?", (ana.id,)) if r["text"].startswith("Torneio")]

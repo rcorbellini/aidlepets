@@ -879,7 +879,7 @@ def brief(con: sqlite3.Connection, user_id: int, now: float, *, start: float | N
     out = {"label": LABEL, "phase": phase(ed, start, now), "opens_at": _iso(start - CLOSE - OPEN), "closes_at": _iso(start - CLOSE),
            "starts_at": _iso(start), "ends_at": _iso(end_of(start)), "enrolled": t is not None, "titles": titles(con, user_id),
            "teams": con.execute("SELECT COUNT(*) FROM pet_trio_teams WHERE start = ?", (int(start),)).fetchone()[0],
-           "next": {"round": m["round"], "at": _iso(round_at(start, m["round"])),
+           "next": {"round": m["round"], "at": _iso(round_at(start, m["round"])), "open": m["duels"] is not None,
                     "final": ed is not None and _is_final(con, ed, m["round"], user_id)} if m else None, "live": live(con, ed, user_id, now), "last": None}
     last = _last(con, now)
     if last is not None:
@@ -1031,7 +1031,8 @@ def view(con: sqlite3.Connection, user_id: int, now: float, last: bool = False) 
             item["foes"] = sorted((c for c in _cards(slots, robots) if c), key=lambda c: -c["power"])
             for c in item["foes"]:
                 c.pop("slot")
-            item["live"] = m["duels"] is not None  # a luta já abriu: os pontos não mudam mais
+            item["open"] = m["duels"] is not None  # a luta já abriu: os pontos não mudam mais
+            item["live"] = item["open"] and now < _until(json.loads(m["duels"]))  # e está na tela (depois dela, o resultado sai na próxima passada da agenda)
         else:
             won = m["winner"] == side
             item |= {"winner": None if m["winner"] is None else won, "score": [f["score"][side], f["score"][1 - side]],
