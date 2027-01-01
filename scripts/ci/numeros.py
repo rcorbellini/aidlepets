@@ -14,6 +14,7 @@ O código fica livre; quem pede a aprovação é o teste. As fotografias ficam e
 - `fichas.json`: a ficha do lutador único (`petfighter.fighter`) das três builds da régua da arena (tanque, golpe e arcano,
   pela árvore de talentos, nas faixas de `arena_balance.TREE_LEVELS`), em cada perfil (a defesa, a arena, os chefões e o
   covil). Pega a mudança de fórmula, que não mexe em constante nenhuma.
+- `golpe_pesado.json`: fichas, duelos, defesa, evento e Covil do tanque de Golpe Pesado no nível 400.
 - `premios.json`: o que cada prêmio paga em pontos fixos, pela função do jogo (`scripts/ci/premios.py`): o covil de quem
   chama por grau e parte do dano, a tabela do grau, quem ajuda, a Rainha da Reunião, a Noite e a liga. Pega a fórmula de um
   prêmio que mudou sem mexer em constante (o PR #10, 20/12/2026).
@@ -34,6 +35,7 @@ import argparse
 import importlib
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -95,13 +97,22 @@ def sheets() -> dict:
     return out
 
 
-def current() -> dict[str, dict]:
+def standard() -> dict[str, dict]:
     import catalogo
     import efeitos
     import premios
     balance, economy = constants()
     return {"balanceamento": balance, "economia": economy, "fichas": sheets(), "premios": premios.prizes(),
             "recursos": catalogo.resources(), "eventos": catalogo.events(), "efeitos": efeitos.effects()}
+
+
+def heavy_picture() -> dict:
+    # A régua substitui funções de equipamento e clima. Não deixe essas mudanças nos demais testes.
+    return json.loads(subprocess.check_output([sys.executable, str(ROOT / "scripts/ci/golpe_pesado.py")], cwd=ROOT))
+
+
+def current() -> dict[str, dict]:
+    return standard() | {"golpe_pesado": heavy_picture()}
 
 
 def stored(name: str) -> dict:
