@@ -688,7 +688,7 @@ def _arm(con: sqlite3.Connection, user_id: int, spec: dict, now: float, state: d
     chest["gear"].append(petgear.add(con, user_id, item, f"covil:{spec['key']}:arma", now, state, force=True, lost=lost))
     got.append(f"{petgear.name(item)} (a arma do chefão)")
     if lost:
-        got.append(petgear.lost_text(lost).rstrip(".").replace("Com o baú cheio", "com o baú cheio"))
+        got.append(petgear.lost_clause(lost))
         chest.setdefault("dusted", []).extend(lost)
 
 
@@ -725,7 +725,7 @@ def _grade(con: sqlite3.Connection, row: sqlite3.Row, state: dict, spec: dict, p
             got.append(f"{petgear.name(item)} ({petgear.RARITIES[item['rarity']]['label'].lower()})")
             chest["gear"].append(item_id)
         if lost:
-            got.append(petgear.lost_text(lost).rstrip(".").replace("Com o baú cheio", "com o baú cheio"))
+            got.append(petgear.lost_clause(lost))
             chest.setdefault("dusted", []).extend(lost)
     if big or top:
         fell = con.execute("SELECT done FROM pet_bosses WHERE slot = ?", (slot,)).fetchone() if slot is not None else None
@@ -942,7 +942,7 @@ def settle_queen(con: sqlite3.Connection, row: sqlite3.Row, state: dict, place: 
     chest["gear"].append(item_id)
     chest["named"] = [{"name": petgear.name(item), "rarity": "lendario"}]  # pelo nome, para o desfecho (`petqueen`): o item pode sair do baú depois
     if lost:
-        got.append(petgear.lost_text(lost).rstrip(".").replace("Com o baú cheio", "com o baú cheio"))
+        got.append(petgear.lost_clause(lost))
         chest["dusted"] = lost
     lucky = rng.random() < QUEEN_RELIC
     owed = petgear.mats(con, user_id).get("pity:rainha", 0) + 1 >= QUEEN_PITY  # a garantia: a vitória `QUEEN_PITY` sem ela

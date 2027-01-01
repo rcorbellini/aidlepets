@@ -331,14 +331,10 @@ MATS = {"po": "pó de forja", "pedra": "pedra de proteção", "nectar": "néctar
         "trombeta": "Trombeta do Desafiante", "trombeta_filhos": "Trombeta dos Filhos", "trombeta_chefes": "Trombeta dos Chefes"}  # o que a conta guarda (o néctar e o cristal desde 17/11/2026)
 MATCH = 1.15  # o item do mesmo elemento do bichinho
 CHEST = 60  # quantos itens cabem no baú (o ateliê vende o maior: `chest`, `petshop.CHESTS`)
-# o desmanche automático configurável (01/01/2027, a sugestão #88 da caixa): a regra da conta, em `pet_mats` —
-# o nível em `AUTO_SCRAP`, a raridade (o índice em `FUEL`, mais um) em `AUTO_SCRAP_RARITY`. O loot de defesa e
-# covil até essa raridade e abaixo desse nível vira moedas e pó na entrada, sem ocupar o baú nem derrubar um
-# guardado. Só até o raro: o épico e o lendário têm efeito e servem ao cubo, e a relíquia, a arma e o único
-# nunca entram na regra. Compra, encomenda, presente e prêmio garantido também não: só o loot de rotina.
+# o desmanche automático (01/01/2027, a sugestão #88 da caixa): até que raridade a conta deixa o jogo desmontar as sobras do
+# que a defesa e o covil trazem. Fica em `pet_mats`, como o tamanho do baú: o lugar da raridade em `FUEL`, contando do 1
 AUTO_SCRAP = "desmanche_auto"
-AUTO_SCRAP_RARITY = "desmanche_auto_raridade"
-AUTO_SCRAP_SOURCES = ("defesa", "covil")
+AUTO_SCRAP_FROM = ("defesa", "covil")  # só o item de rotina: a compra, o presente e o prêmio de evento entram como sempre
 LEVEL_MAX = 9999
 # o teto (17/11/2026, a ideia do dono): o item nasce no máximo em CAP_K × o nível do bichinho, venha de onde vier. Com os
 # seis lugares, o item do nível N levava o time além de N, e o muro fugia; com o teto, o muro anda com o bichinho
@@ -1156,14 +1152,80 @@ def spare_for(con: sqlite3.Connection, user_id: int, rarity: str, level: int) ->
                        (user_id, RELIC, *lower, same, level)).fetchone()
 
 
+def covers(a, b) -> bool:
+    """A peça `a` faz sobrar a `b`: as duas do mesmo tipo e até o raro, e `a` igual ou melhor na raridade e no nível. O
+    conjunto e o elemento não contam, como no baú cheio (`spare_for`): para guardar uma peça por eles, refine."""
+    return (a["kind"] == b["kind"] and a["rarity"] in FUEL and b["rarity"] in FUEL and a["level"] >= b["level"]
+            and FUEL.index(a["rarity"]) >= FUEL.index(b["rarity"]))
+
+
+def _plain(con: sqlite3.Connection, user_id: int, kind: str | None = None) -> list[sqlite3.Row]:
+    """Os itens comuns, incomuns e raros fora de uso (de um tipo, com `kind`), do melhor ao pior. No empate, vem antes o
+    refinado, depois o que tem elemento, depois o mais antigo."""
+    rows = con.execute(f"SELECT * FROM pet_gear WHERE user_id = ? AND pet_id IS NULL AND rarity IN ({','.join('?' * len(FUEL))})",
+                       (user_id, *FUEL)).fetchall()
+    return sorted((i for i in rows if i["kind"] in KINDS and kind in (None, i["kind"])),
+                  key=lambda i: (-FUEL.index(i["rarity"]), -i["level"], -refine_of(i), i["element"] is None, i["id"]))
+
+
+def _spared(item, state: dict | None) -> bool:
+    """O item que nunca sobra: o refinado (o cuidado de quem joga) e o de um equipamento salvo do bichinho ativo."""
+    return refine_of(item) > 0 or any(item["id"] in x["items"] for x in (state or {}).get("loadouts") or [])
+
+
+def surplus(con: sqlite3.Connection, user_id: int, state: dict | None = None) -> set[int]:
+    """As sobras do baú: a peça comum, incomum ou rara que tem ali outra igual ou melhor do mesmo tipo (`covers`). O
+    combustível do elevar, o melhor de cada tipo, nunca é sobra."""
+    kept, out = [], set()
+    for item in _plain(con, user_id):
+        if not _spared(item, state) and any(covers(k, item) for k in kept):
+            out.add(item["id"])
+        else:
+            kept.append(item)
+    return out
+
+
+def auto_scrap(con: sqlite3.Connection, user_id: int) -> str | None:
+    """Até que raridade o desmanche automático vai nesta conta (`comum`, `incomum` ou `raro`), ou None, desligado."""
+    row = con.execute("SELECT n FROM pet_mats WHERE user_id = ? AND key = ?", (user_id, AUTO_SCRAP)).fetchone()
+    return FUEL[row["n"] - 1] if row and 1 <= row["n"] <= len(FUEL) else None
+
+
+def set_auto_scrap(con: sqlite3.Connection, user_id: int, rarity: str | None) -> None:
+    """Liga o desmanche automático até a raridade, ou desliga (None)."""
+    if rarity is None:
+        con.execute("DELETE FROM pet_mats WHERE user_id = ? AND key = ?", (user_id, AUTO_SCRAP))
+        return
+    if rarity not in FUEL:
+        raise ValueError("O desmanche automático vai até o comum, o incomum ou o raro. Para desligar, use desligado.")
+    con.execute("INSERT INTO pet_mats(user_id, key, n) VALUES (?, ?, ?) ON CONFLICT(user_id, key) DO UPDATE SET n = excluded.n",
+                (user_id, AUTO_SCRAP, FUEL.index(rarity) + 1))
+
+
 def lost_entry(thing, new: bool, auto: bool = False) -> dict:
-    """O item que virou pó, para contar: o nome, a raridade, o nível, se era o que chegou (`new`) ou um guardado que
-    saiu para ele entrar, e se foi pela regra do desmanche automático (`auto`, a sugestão #88)."""
-    entry = {"name": name(thing), "rarity": thing["rarity"], "level": thing["level"], "new": new}
-    return entry | {"auto": True} if auto else entry
+    """O item que virou pó, para contar: o nome, a raridade, o nível e se era o que chegou (`new`) ou um guardado que saiu
+    para ele entrar. `auto` é o que saiu pelo desmanche automático; sem ele, foi o baú cheio."""
+    return {"name": name(thing), "rarity": thing["rarity"], "level": thing["level"], "new": new} | ({"auto": True} if auto else {})
 
 
-def _lost_sentence(lost: list[dict], more: int, top: int, head: str) -> str:
+def lost_text(lost: list[dict], more: int = 0, more_auto: int = 0, top: int = 6) -> str:
+    """A frase do que virou pó: "Com o baú cheio, viraram pó: Luvas de prata (raro) e Elmo de couro (comum, que estava
+    guardado)." O que saiu pelo desmanche automático tem a frase dele. `more` e `more_auto` são os que viraram pó por cada
+    motivo e não estão na lista (o boletim guarda só os primeiros)."""
+    full, auto = [x for x in lost if not x.get("auto")], [x for x in lost if x.get("auto")]
+    return " ".join(filter(None, (_lost_said("Com o baú cheio", full, more, top),
+                                  _lost_said("Pelo desmanche automático", auto, more_auto, top))))
+
+
+def lost_clause(lost: list[dict]) -> str:
+    """O mesmo que `lost_text`, para o meio de uma lista ("... e com o baú cheio, virou pó: Luvas de prata (raro)")."""
+    said = lost_text(lost).rstrip(".")
+    return said[:1].lower() + said[1:]
+
+
+def _lost_said(why: str, lost: list[dict], more: int, top: int) -> str:
+    if not lost and not more:
+        return ""
     shown = [f"{x['name']} ({RARITIES.get(x['rarity'], {}).get('label', x['rarity']).lower()}"
              f"{'' if x.get('new', True) else ', que estava guardado'})" for x in lost[:top]]
     rest = len(lost) - len(shown) + more
@@ -1171,55 +1233,7 @@ def _lost_sentence(lost: list[dict], more: int, top: int, head: str) -> str:
         shown.append(f"mais {rest}")
     words = shown[0] if len(shown) == 1 else ", ".join(shown[:-1]) + " e " + shown[-1]
     n = len(lost) + more
-    return f"{head}, {'virou pó' if n == 1 else 'viraram pó'}: {words}."
-
-
-def lost_text(lost: list[dict], more: int = 0, top: int = 6) -> str:
-    """A frase do que virou pó: "Com o baú cheio, viraram pó: Luvas de prata (raro) e Elmo de couro (comum, que estava
-    guardado)." O que a regra do desmanche automático pegou (a sugestão #88) vem na frase dela. `more` são os que
-    viraram pó com o baú cheio e não estão na lista (o boletim guarda só os primeiros)."""
-    auto = [x for x in lost if x.get("auto")]
-    full = [x for x in lost if not x.get("auto")]
-    parts = []
-    if full or more:
-        parts.append(_lost_sentence(full, more, top, "Com o baú cheio"))
-    if auto:
-        parts.append(_lost_sentence(auto, 0, top, "Pela regra do desmanche automático"))
-    return " ".join(parts)
-
-
-def auto_scrap(con: sqlite3.Connection, user_id: int) -> dict | None:
-    """A regra do desmanche automático da conta (a sugestão #88): `{"rarity": ..., "level": ...}` — o loot de defesa
-    e covil até essa raridade e abaixo desse nível vira moedas e pó na entrada. Sem regra, None."""
-    rows = dict(con.execute("SELECT key, n FROM pet_mats WHERE user_id = ? AND key IN (?, ?)",
-                            (user_id, AUTO_SCRAP, AUTO_SCRAP_RARITY)).fetchall())
-    rank = rows.get(AUTO_SCRAP_RARITY, 0)
-    if not rows.get(AUTO_SCRAP) or not 1 <= rank <= len(FUEL):
-        return None
-    return {"rarity": FUEL[rank - 1], "level": rows[AUTO_SCRAP]}
-
-
-def set_auto_scrap(con: sqlite3.Connection, user_id: int, rarity: str | None, level: int | None) -> dict | None:
-    """Põe ou tira a regra do desmanche automático. Só até o raro (`FUEL`): o épico e o lendário têm efeito e servem
-    ao cubo, então a regra não os alcança nem pedindo."""
-    if rarity is None:
-        con.execute("DELETE FROM pet_mats WHERE user_id = ? AND key IN (?, ?)", (user_id, AUTO_SCRAP, AUTO_SCRAP_RARITY))
-        return None
-    if rarity not in FUEL or not level or level < 1:
-        raise ValueError("A regra vai até o raro, com um nível: use comum, incomum ou raro, e o nível abaixo do qual "
-                         "o loot vira moedas e pó (ex.: raro:2000), ou desligado.")
-    for key, n in ((AUTO_SCRAP, level), (AUTO_SCRAP_RARITY, FUEL.index(rarity) + 1)):
-        con.execute("INSERT INTO pet_mats(user_id, key, n) VALUES (?, ?, ?) ON CONFLICT(user_id, key) DO UPDATE SET n = excluded.n",
-                    (user_id, key, n))
-    return auto_scrap(con, user_id)
-
-
-def _auto_scrap_match(rule: dict | None, item: dict, source: str) -> bool:
-    """O item novo casa com a regra? Só loot de defesa e covil, dos seis tipos, até a raridade da regra e abaixo do
-    nível dela, sem efeito e sem ser único."""
-    return bool(rule) and source.partition(":")[0] in AUTO_SCRAP_SOURCES and item["kind"] in KINDS \
-        and item["rarity"] in FUEL and FUEL.index(item["rarity"]) <= FUEL.index(rule["rarity"]) \
-        and item["level"] < rule["level"] and not effect(item) and not unique_of(item)
+    return f"{why}, {'virou pó' if n == 1 else 'viraram pó'}: {words}."
 
 
 def add(con: sqlite3.Connection, user_id: int, item: dict, source: str, now: float, state: dict | None = None, force: bool = False,
@@ -1229,8 +1243,11 @@ def add(con: sqlite3.Connection, user_id: int, item: dict, source: str, now: flo
     ele (`spare_for`). Sem nenhum assim, o item novo é desmontado. Devolve None quando o item novo não entrou. Com `force` (o
     lendário garantido da Reunião e da Rainha), ele entra mesmo com o baú cheio e sem nada para desmontar: um prêmio
     garantido não vira pó. `lost` recebe o que virou pó (`lost_entry`), para o boletim, o baú do lugar e o diário dizerem
-    qual item foi (a sugestão #49 da caixa). Com a regra do desmanche automático ligada (a sugestão #88), o loot que
-    casa com ela vira moedas e pó na entrada, antes de olhar o baú — e nunca com `force`."""
+    qual item foi (a sugestão #49 da caixa).
+
+    Com o desmanche automático ligado (`auto_scrap`, a sugestão #88), o item da defesa ou do covil que já chega sobrando
+    (`covers`) é desmontado, mesmo com lugar. O que chega melhor entra, e as peças do mesmo tipo que ele faz sobrar saem:
+    fica a melhor de cada tipo, e o saque de rotina não enche o baú."""
     flow(con, user_id, "itens", 1, origin(source))
 
     def scrap(src: str | None, thing, new: bool, auto: bool = False) -> None:
@@ -1248,11 +1265,18 @@ def add(con: sqlite3.Connection, user_id: int, item: dict, source: str, now: flo
         if lost is not None:
             lost.append(lost_entry(thing, new, auto))
 
-    if not force and _auto_scrap_match(auto_scrap(con, user_id), item, source):
-        scrap(source, item, True, auto=True)
-        return None
-
-    if stored(con, user_id) >= chest(con, user_id):
+    upto = auto_scrap(con, user_id) if not force and source.partition(":")[0] in AUTO_SCRAP_FROM else None
+    worse: list = []  # as que passam a sobrar quando este entra
+    if upto and item["kind"] in KINDS and item["rarity"] in FUEL[:FUEL.index(upto) + 1]:
+        same = _plain(con, user_id, item["kind"])
+        if any(covers(i, item) for i in same):
+            scrap(source, item, True, auto=True)
+            return None
+        worse = [i for i in same if covers(item, i) and not _spared(i, state)]
+    for old in worse:
+        scrap(old["source"], old, False, auto=True)
+        con.execute("DELETE FROM pet_gear WHERE id = ?", (old["id"],))
+    if not worse and stored(con, user_id) >= chest(con, user_id):
         spare = spare_for(con, user_id, item["rarity"], item["level"])
         if spare is not None:
             scrap(spare["source"], spare, False)

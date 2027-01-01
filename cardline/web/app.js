@@ -1222,7 +1222,7 @@ function petLootImg(ch) {  // o desenho do baú na ficha: a pintura na frente e,
   shine(sp.height, ch.kind === 'trouxa' ? 9 : ch.kind === 'defesa' ? fill ? 11 : 12 : sp.height - 12, ch.kind === 'trouxa' ? 6 : ch.kind === 'defesa' ? 7 : 8, ch.kind !== 'trouxa' && !(ch.kind === 'defesa' && fill));
   return `<img class="petlootimg" src="${cv.toDataURL()}" alt="" ${size}>`;
 }
-// O descarte por falta de espaço pode incluir peças que já estavam guardadas.
+// O que virou pó, por motivo: o baú cheio ou o desmanche automático. Os dois podem incluir peças que já estavam guardadas.
 function petLootLosses(ch) {
   const lost = ch.dusted || [];
   const gone = ch.gone ? plural(ch.gone, 'item desmontado', 'itens desmontados') : '';
@@ -1230,8 +1230,8 @@ function petLootLosses(ch) {
   const dust = plural(lost.length, 'item virou pó', 'itens viraram pó');
   return `<details class="petlootlosses kvnote">
     <summary><span>${gone ? gone + ' · ' : ''}${dust}</span><span class="infobtn" aria-hidden="true">${INFO}</span></summary>
-    <p>O baú estava cheio. Estas peças viraram pó.</p>
-    <ul>${lost.map(g => `<li><b>${esc(g.name)}</b> · ${esc(g.rarity_label.toLowerCase())} · ${g.new ? 'acabou de chegar' : 'estava no baú'}</li>`).join('')}</ul>
+    ${[['loot.dustFull', lost.filter(g => !g.auto)], ['loot.dustAuto', lost.filter(g => g.auto)]].filter(([, list]) => list.length).map(([why, list]) => `<p>${esc(ui(why))}</p>
+    <ul>${list.map(g => `<li><b>${esc(g.name)}</b> · ${esc(g.rarity_label.toLowerCase())} · ${g.new ? 'acabou de chegar' : 'estava no baú'}</li>`).join('')}</ul>`).join('')}
   </details>`;
 }
 
@@ -9432,6 +9432,15 @@ async function petChest(kind = null, itemId = null) {  // o baú: os itens de um
   const holder = id => (data?.wearers || []).find(w => w.worn.includes(id));  // quem veste este item (um item é de um bichinho só)
   const whoDot = w => w?.color ? `<i class="petaldot petwhodot" style="--c:${esc(w.color)}" aria-hidden="true"></i>` : '';  // a bolinha da cor do bichinho (a sugestão #23 da caixa): a mesma no item e no nome de quem veste
   const loose = i => !petLastSlot(i.kind) && !holder(i.id);  // o que pode entrar no lote: fora de uso, sem a relíquia nem a arma
+  const inView = i => loose(i) && (!kind || i.kind === kind) && (!setKey || (i.set?.key || 'sem') === setKey);  // o lote segue os filtros da tela
+  const setAuto = async value => {  // o desmanche automático (a sugestão #88): vale para a conta, então quem guarda é o servidor
+    if (busy) return;
+    busy = true;
+    try { S.pet = await api('/api/pet/act', json({ action: 'desmanche_auto', arg: value || 'desligado' })); result = S.pet.result.text; error = ''; data = await api('/api/pet/gear'); }
+    catch (e) { error = e.message; result = ''; }
+    busy = false;
+    draw('#chest-auto-menu'); renderPet();
+  };
   const draw = (focus = '') => {
     const W = wearer(), all = data?.items || [], worn = new Set(W ? W.worn : data?.worn || []), items = kind ? all.filter(i => i.kind === kind) : all;
     const equipped = new Map((W ? W.worn : []).map(id => { const g = all.find(x => x.id === id); return g ? [g.kind, g] : null; }).filter(Boolean));  // o item vestido de cada lugar por quem veste
@@ -9443,7 +9452,7 @@ async function petChest(kind = null, itemId = null) {  // o baú: os itens de um
     const current = !pick && kind ? equipped.get(kind) : null;
     const up = i => !petLastSlot(i.kind) && !worn.has(i.id) && i.level > (equipped.get(i.kind)?.level || 0);  // a seta: o nível passa o do vestido no mesmo lugar (indiferente da raridade)
     const upMark = i => up(i) ? petUpMark(i.part, equipped.get(i.kind)?.level) : '';
-    const picked = pick ? all.filter(i => pick.has(i.id)) : [];
+    const picked = pick ? all.filter(i => pick.has(i.id)) : [], spares = pick ? all.filter(i => inView(i) && i.surplus) : [];
     const part = data?.slots.find(x => x.kind === kind)?.part;
     const canSpend = cost => data.pet && data.coins >= cost.coins && data.mats.po >= cost.po;
     // o custo que falta em vermelho, com o quanto tem (não depende só da cor): quem vê o botão apagado sabe o que juntar
@@ -9587,10 +9596,15 @@ async function petChest(kind = null, itemId = null) {  // o baú: os itens de um
           ...(data.mats.cristal ? [['cristal', nint(data.mats.cristal), 'cristais', `${plural(data.mats.cristal, 'cristal', 'cristais')} de memória`]] : []),
           ...(data.top ? [['feito', nint(data.top), 'nível máx.', `Os itens de ${data.pet} caem até o nível ${nint(data.top)}; o teto sobe com o nível dele`]] : [])]
           .map(([icon, n, label, tip, warn]) => `<span role="listitem" title="${esc(tip)}" aria-label="${esc(tip)}">${petStuffImg(icon)}<b class="num${warn ? ' warn' : ''}">${n}</b><small>${label}</small></span>`).join('')}</div>` : '<p class="kvnote">Carregando…</p>'}
-      ${pick ? '<p class="kvnote">Marque os itens para desmontar de uma vez. O que está em uso, a relíquia e a arma ficam de fora.</p>' : ''}
-      ${data ? `<div class="petchestpick">${pick ? `<button type="button" class="linkbtn" data-pick-low>Marcar comuns e incomuns</button>
+      ${pick ? `<p class="kvnote">Marque os itens para desmontar de uma vez. O que está em uso, a relíquia e a arma ficam de fora. ${esc(ui('chest.spare.help'))}</p>` : ''}
+      ${data ? `<div class="petchestpick">${pick ? `<button type="button" class="linkbtn" data-pick-spare${spares.length ? '' : ' disabled'}>${esc(ui('chest.spare.mark', { n: nint(spares.length) }))}</button>
+        <button type="button" class="linkbtn" data-pick-low>Marcar comuns e incomuns</button>
         <button type="button" class="linkbtn" data-pick-none>Desmarcar</button><button type="button" class="linkbtn" data-pick-off>Cancelar</button>`
         : `<button type="button" class="linkbtn" data-pick-on${data.pet && all.some(loose) ? '' : ' disabled'}>Desmontar vários</button>`}${pick ? '' : `<span class="petchestview" role="group" aria-label="Como ver os itens"><button type="button" class="linkbtn" data-chest-view="lista" aria-pressed="${!blocks}">Lista</button><button type="button" class="linkbtn" data-chest-view="blocos" aria-pressed="${blocks}">Blocos</button></span>`}</div>` : ''}
+      ${data?.pet && !pick ? `<div class="petchestfilter petchestauto${data.auto_scrap ? ' chosen' : ''}"><span>${esc(ui('chest.auto'))}</span>
+        <select id="chest-auto" aria-label="${esc(ui('chest.auto'))}">${['off', 'comum', 'incomum', 'raro'].map(k =>
+          `<option value="${k === 'off' ? '' : k}"${(data.auto_scrap || 'off') === k ? ' selected' : ''}>${esc(ui(`chest.auto.${k}`))}</option>`).join('')}</select>
+        <small>${esc(ui('chest.auto.help'))}</small></div>` : ''}
       ${data ? `<div class="petchestslots" role="group" aria-label="Filtrar por lugar do equipamento">
         <button type="button" data-gear-kind="" aria-pressed="${!kind}" aria-label="Todos" title="Todos">${petIcon('item')}</button>
         ${data.slots.map(x => `<button type="button" data-gear-kind="${esc(x.kind)}" aria-pressed="${kind === x.kind}" aria-label="${esc(x.part)}" title="${esc(x.part)}">${petGearImg({ kind: x.kind, shape: 0, colors: PET_GEAR_GHOST }, 24)}</button>`).join('')}</div>` : ''}
@@ -9635,6 +9649,7 @@ async function petChest(kind = null, itemId = null) {  // o baú: os itens de um
     for (const select of body.querySelectorAll('.petchestfilter select')) {
       menuSelect(select);
       select.onchange = () => {
+        if (select.id === 'chest-auto') { setAuto(select.value); return; }
         if (select.id === 'chest-who') who = Number(select.value);
         else setKey = select.value || null;
         open = null;
@@ -9666,8 +9681,9 @@ async function petChest(kind = null, itemId = null) {  // o baú: os itens de um
     if (ev.target.closest('[data-pick-off]')) { pick = null; draw(); return; }
     if (ev.target.closest('[data-pick-none]')) { pick.clear(); draw(); return; }
     if (ev.target.closest('[data-pick-low]')) {
-      data.items.filter(i => loose(i) && (!kind || i.kind === kind) && (!setKey || (i.set?.key || 'sem') === setKey) && ['comum', 'incomum'].includes(i.rarity)).forEach(i => pick.add(i.id)); draw(); return;
+      data.items.filter(i => inView(i) && ['comum', 'incomum'].includes(i.rarity)).forEach(i => pick.add(i.id)); draw(); return;
     }
+    if (ev.target.closest('[data-pick-spare]:not([disabled])')) { data.items.filter(i => inView(i) && i.surplus).forEach(i => pick.add(i.id)); draw(); return; }
     const go = ev.target.closest('[data-pick-go]');
     if (go && !go.disabled) {
       const picked = data.items.filter(i => pick.has(i.id));

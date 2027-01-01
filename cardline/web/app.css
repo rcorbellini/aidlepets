@@ -1961,6 +1961,8 @@ img.petqueenportrait { display: block; box-sizing: border-box; width: 288px; max
 .petchestfilter.chosen .fieldbtn { outline: 1px solid var(--text); outline-offset: -1px; font-weight: 700; }
 .petchestfilter .fieldbtn:focus-visible { outline: 2px solid var(--text); outline-offset: 1px; }
 #dlg:has(.petchest) > .menupop .menuitem { overflow-wrap: anywhere; }
+.petchestauto { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: 4px 12px; margin: 0 0 12px; }  /* o ajuste do baú: o nome, a escolha e a explicação embaixo */
+.petchestauto small { grid-column: 1 / -1; color: var(--muted); font-size: 12px; }
 .petchestselect { display: flex; align-items: center; gap: 2px; }
 .petchestselect .fieldbtn { flex: 1; }
 .petchestselect .iconbtn { flex: none; width: 32px; height: 36px; font-size: 18px; }

@@ -345,7 +345,7 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
                                        "traz `chests[].contributions`, uma lista de `ReunionContribution` igual à do relato no diário; a arca da Rainha da Reunião "
                                        "(`reunion_queen: true`, a fase 2) traz a mesma lista para a luta dela, com `heads` (as cabeças na ordem), `fell`, "
                                        "`present` (você estava na queda) e `egg_hatched` (ela chocou o seu ovo da Reunião). `chests[].dusted` lista "
-                                       "o que virou pó com o baú de itens cheio (`name`, `rarity`, `rarity_label`, `level` e `new`). `chests[].eggs` traz o ovo "
+                                       "o que virou pó com o baú de itens cheio ou pelo desmanche automático (`name`, `rarity`, `rarity_label`, `level`, `new` e `auto`). `chests[].eggs` traz o ovo "
                                        "que veio, como em `eggs` do `GET /api/pet`, mais `hatched` (já aberto na chocadeira). O baú do Ladrão de Presentes "
                                        "(`kind` = `ladrao`) junta os sacos do lugar, com `n` (quantas vezes ele caiu ali)."),
     ("GET", "/api/pet/lair"): ("Chefões", "O covil", "A mecânica da semana e, de cada chefão, o grau aberto, os vencidos, a relíquia e "
@@ -469,6 +469,7 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
                                    "Mande `pets` e o `ver` da prévia. Se algo mudou, 409 com a prévia nova, sem gastar. `defense: true` usa um Berrante de reforço no muro; "
                                    "`ranch: true` usa o Berrante do rancho, e `pets` são os moradores (até três)."),
     ("GET", "/api/pet/gear"): ("Cuidar", "O baú de equipamentos", "Os itens, o que cada um faz e quem veste. Vestir e forjar vão pelo `/api/pet/act`. "
+                               "`items[].surplus` marca a sobra (o baú tem outra peça igual ou melhor do mesmo tipo), e `auto_scrap` diz até que raridade o desmanche automático vai. "
                                "No lendário, a qualidade de cada atributo (`bonus[].quality`), a geral (`quality`) e as assimilações possíveis (`assimilate`). O próximo refino vem em `next`: a chance de agora (`chance`), as falhas do item nesse + (`fails`), a chance se esta falhar (`chance_next`), a falha em que ela começa a subir (`grows_at`) e a tentativa que é certa (`sure_at`); os três últimos valem do +10 em diante. "
                                "O lendário único diz em `unique` o que faz: o de sempre (`always`, vazio quando ele só age num lugar), o de cada lugar "
                                "(`contexts`: na defesa, contra os chefões, na Arena) e a ressonância (`res`). Alguns ganham num lugar e pagam em outro: leia os três. "
@@ -706,12 +707,13 @@ ACTIONS: dict[str, tuple[str, str, str]] = {
     "tirar": ("equipamento", "o id do item, ou vazio para tirar tudo; `ID@MORADOR` no morador", "Tira o item."),
     "forjar": ("equipamento", "`ID`, `ID:pedra`, `ID:volta` ou `ID:pedra:volta` (`pedra`: uma pedra segura o item se falhar do +10 em diante; `volta`: do +10 ao +50, tantas pedras quanto o + que se tenta seguram o + de agora se falhar; as duas só se gastam na falha)",
                "Refina o item (+1); pode falhar. Do +10 em diante o item se lembra das falhas em cada +, e a chance sobe até ser certa (`next` em `GET /api/pet/gear`)."),
-    "desmontar": ("equipamento", "`ID` ou `ID,ID,ID`", "Desmonta em moedas e pó."),
-    "desmanche_auto": ("equipamento", "`RARIDADE:NIVEL` (ex.: `raro:2000`) ou `desligado`",
-                       "A regra do desmanche automático do baú: o loot de defesa e covil até essa raridade (no máximo "
-                       "raro) e abaixo desse nível vira moedas e pó ao cair, sem ocupar o baú nem derrubar um guardado. "
-                       "Épico, lendário, único, relíquia e arma nunca entram; compra, encomenda, presente e prêmio "
-                       "garantido também não. A regra atual vem em `GET /api/pet/gear`, `auto_scrap` (null, desligada)."),
+    "desmontar": ("equipamento", "`ID` ou `ID,ID,ID`", "Desmonta em moedas e pó. As sobras do baú são os `items[].surplus` de `GET /api/pet/gear`."),
+    "desmanche_auto": ("equipamento", "`comum`, `incomum`, `raro` ou `desligado`",
+                       "Até que raridade o baú se limpa sozinho do que a defesa e o covil trazem. A peça que tem no baú outra igual ou "
+                       "melhor do mesmo tipo (na raridade e no nível) vira moedas e pó ao cair, mesmo com lugar. A que chega melhor entra, "
+                       "e as do mesmo tipo que passam a sobrar saem. Nunca saem por ele o épico, o lendário, a relíquia, a arma, a "
+                       "peça refinada, a de um equipamento salvo do ativo, a compra, o presente nem o prêmio de evento. Vale para a conta, dormindo e na expedição "
+                       "também. O de agora vem em `auto_scrap` de `GET /api/pet/gear` (null: desligado)."),
     "elevar": ("equipamento", "`ID` ou `ID:COMBUSTIVEL` (os épicos que servem ao lendário em `GET /api/pet/gear`, `items[].elevate_picks`)",
                "Sobe o item ao nível do combustível, que some, com pó e moedas. Só com o `ID`, o combustível é o comum, incomum ou raro de "
                "`items[].elevate`. O épico só sobe o lendário, e só quando escolhido."),
@@ -795,8 +797,9 @@ REPORT_FIELDS = {
     "team_falls": "as quedas do time inteiro, com as do seu", "combos": "os combos",
     "bosses": "defesa: os chefões da defesa (de dez em dez níveis) vencidos", "boss_last": "defesa: o nível do último chefão vencido",
     "coins": "defesa: as moedas que rendeu", "items": "defesa: os itens que entraram no baú",
-    "scrapped": "defesa: os itens que viraram pó com o baú cheio (o que chegou ou o guardado que saiu para ele entrar)",
-    "dusted": "defesa: os primeiros que viraram pó, pelo nome (`name`, `rarity`, `level` e `new`: true se era o que chegou)",
+    "scrapped": "defesa: os itens que viraram pó, com o baú cheio ou pelo desmanche automático (o que chegou ou o guardado que saiu para ele entrar)",
+    "scrapped_auto": "defesa: dos `scrapped`, os que saíram pelo desmanche automático",
+    "dusted": "defesa: os primeiros que viraram pó, pelo nome (`name`, `rarity`, `level`, `new`: true se era o que chegou, e `auto`: true se foi pelo desmanche automático)",
     "label": "chefão: quem (e o grau)", "dealt": "chefão: o dano do seu bichinho", "team_dealt": "chefão: o dano do time",
     "cycles": "arena: os ciclos lutados", "points": "arena: os pontos", "abate": "arena: os abates (3 pontos cada)",
     "ajuda": "arena: as ajudas (2 cada)", "time": "arena: os abates de um aliado (1 cada)", "ultimo": "arena: as vezes último em pé (3 cada)",

@@ -270,13 +270,13 @@
       "grupo": "lugares"
      },
      "desmanche_auto": {
-      "arg": "`RARIDADE:NIVEL` (ex.: `raro:2000`) ou `desligado`",
-      "faz": "A regra do desmanche automático do baú: o loot de defesa e covil até essa raridade (no máximo raro) e abaixo desse nível vira moedas e pó ao cair, sem ocupar o baú nem derrubar um guardado. Épico, lendário, único, relíquia e arma nunca entram; compra, encomenda, presente e prêmio garantido também não. A regra atual vem em `GET /api/pet/gear`, `auto_scrap` (null, desligada).",
+      "arg": "`comum`, `incomum`, `raro` ou `desligado`",
+      "faz": "Até que raridade o baú se limpa sozinho do que a defesa e o covil trazem. A peça que tem no baú outra igual ou melhor do mesmo tipo (na raridade e no nível) vira moedas e pó ao cair, mesmo com lugar. A que chega melhor entra, e as do mesmo tipo que passam a sobrar saem. Nunca saem por ele o épico, o lendário, a relíquia, a arma, a peça refinada, a de um equipamento salvo do ativo, a compra, o presente nem o prêmio de evento. Vale para a conta, dormindo e na expedição também. O de agora vem em `auto_scrap` de `GET /api/pet/gear` (null: desligado).",
       "grupo": "equipamento"
      },
      "desmontar": {
       "arg": "`ID` ou `ID,ID,ID`",
-      "faz": "Desmonta em moedas e pó.",
+      "faz": "Desmonta em moedas e pó. As sobras do baú são os `items[].surplus` de `GET /api/pet/gear`.",
       "grupo": "equipamento"
      },
      "dispensar_reforcos": {
@@ -1672,7 +1672,7 @@
       "type": "number"
      },
      "dusted": {
-      "description": "defesa: os primeiros que viraram pó, pelo nome (`name`, `rarity`, `level` e `new`: true se era o que chegou)",
+      "description": "defesa: os primeiros que viraram pó, pelo nome (`name`, `rarity`, `level`, `new`: true se era o que chegou, e `auto`: true se foi pelo desmanche automático)",
       "type": "number"
      },
      "falls": {
@@ -1748,7 +1748,11 @@
       "type": "number"
      },
      "scrapped": {
-      "description": "defesa: os itens que viraram pó com o baú cheio (o que chegou ou o guardado que saiu para ele entrar)",
+      "description": "defesa: os itens que viraram pó, com o baú cheio ou pelo desmanche automático (o que chegou ou o guardado que saiu para ele entrar)",
+      "type": "number"
+     },
+     "scrapped_auto": {
+      "description": "defesa: dos `scrapped`, os que saíram pelo desmanche automático",
       "type": "number"
      },
      "team_dealt": {
@@ -4075,7 +4079,7 @@
   },
   "/api/pet/chests/open": {
    "post": {
-    "description": "Os prêmios já estão no bolso. Abrir tira os baús do chão e devolve os prêmios de cada baú separadamente em `chests[]`. Os fechados vêm em `chests` do `GET /api/pet`, por lugar: `defense` é o caixote, e cada arca de `bosses[]` diz em `boss` de quem é (a chave do chefão, `rainha`, `reuniao` ou `hora`; vazio na da Ruptura). Com `chest_id`, abre apenas aquele baú no lugar e só se ele for seu. A Grande Ruptura expõe o resultado em `chests[].ruptura`. A Reunião dos Filhos traz `chests[].contributions`, uma lista de `ReunionContribution` igual à do relato no diário; a arca da Rainha da Reunião (`reunion_queen: true`, a fase 2) traz a mesma lista para a luta dela, com `heads` (as cabeças na ordem), `fell`, `present` (você estava na queda) e `egg_hatched` (ela chocou o seu ovo da Reunião). `chests[].dusted` lista o que virou pó com o baú de itens cheio (`name`, `rarity`, `rarity_label`, `level` e `new`). `chests[].eggs` traz o ovo que veio, como em `eggs` do `GET /api/pet`, mais `hatched` (já aberto na chocadeira). O baú do Ladrão de Presentes (`kind` = `ladrao`) junta os sacos do lugar, com `n` (quantas vezes ele caiu ali).\n\nAbre os baús do lugar (o caixote da defesa e as arcas dos chefões): devolve o que cada um tinha. O prêmio já\nestava no bolso; abrir só mostra e tira o baú do chão.",
+    "description": "Os prêmios já estão no bolso. Abrir tira os baús do chão e devolve os prêmios de cada baú separadamente em `chests[]`. Os fechados vêm em `chests` do `GET /api/pet`, por lugar: `defense` é o caixote, e cada arca de `bosses[]` diz em `boss` de quem é (a chave do chefão, `rainha`, `reuniao` ou `hora`; vazio na da Ruptura). Com `chest_id`, abre apenas aquele baú no lugar e só se ele for seu. A Grande Ruptura expõe o resultado em `chests[].ruptura`. A Reunião dos Filhos traz `chests[].contributions`, uma lista de `ReunionContribution` igual à do relato no diário; a arca da Rainha da Reunião (`reunion_queen: true`, a fase 2) traz a mesma lista para a luta dela, com `heads` (as cabeças na ordem), `fell`, `present` (você estava na queda) e `egg_hatched` (ela chocou o seu ovo da Reunião). `chests[].dusted` lista o que virou pó com o baú de itens cheio ou pelo desmanche automático (`name`, `rarity`, `rarity_label`, `level`, `new` e `auto`). `chests[].eggs` traz o ovo que veio, como em `eggs` do `GET /api/pet`, mais `hatched` (já aberto na chocadeira). O baú do Ladrão de Presentes (`kind` = `ladrao`) junta os sacos do lugar, com `n` (quantas vezes ele caiu ali).\n\nAbre os baús do lugar (o caixote da defesa e as arcas dos chefões): devolve o que cada um tinha. O prêmio já\nestava no bolso; abrir só mostra e tira o baú do chão.",
     "operationId": "pet_chest_open_api_pet_chests_open_post",
     "requestBody": {
      "content": {
@@ -5301,7 +5305,7 @@
   },
   "/api/pet/gear": {
    "get": {
-    "description": "Os itens, o que cada um faz e quem veste. Vestir e forjar vão pelo `/api/pet/act`. No lendário, a qualidade de cada atributo (`bonus[].quality`), a geral (`quality`) e as assimilações possíveis (`assimilate`). O próximo refino vem em `next`: a chance de agora (`chance`), as falhas do item nesse + (`fails`), a chance se esta falhar (`chance_next`), a falha em que ela começa a subir (`grows_at`) e a tentativa que é certa (`sure_at`); os três últimos valem do +10 em diante. O lendário único diz em `unique` o que faz: o de sempre (`always`, vazio quando ele só age num lugar), o de cada lugar (`contexts`: na defesa, contra os chefões, na Arena) e a ressonância (`res`). Alguns ganham num lugar e pagam em outro: leia os três. Em `unique.key`, `elmo_fortaleza`, `amuleto_retorno` e `lenco_espreita` ganham proteção, devolução e dano crítico, respectivamente, até 3 s sem atacar. A contagem recomeça a cada tentativa de golpe ou poder, mesmo se errar. Arma, cura e devolução de dano mantêm a contagem. `botas_arranque` troca ritmo por movimento. A arma (`kind: arma`) traz em `arm` a habilidade: o que ela rende (`value_text`), a recarga (`cd`), a garra em % do preço de um poder (`garra`, hoje zero), o elemento do dano das que ferem (`element` e `element_label`, o do chefão que a deixa), o tempo bom (`good`) e os ruins (`bad`), o entalhe (`notch`), a qualidade (`quality`) e em quem ela vai em cada campo (`fields`); em `improve`, o que o baú tem para melhorá-la (`limpar_arma` e `polir_arma`). Ela se refina com `forjar`, como todo item. A arma sai assim que a recarga zera, com alguém ao alcance e o portador sem atordoamento. Com `arm.key` = `sinete`, `arm.value` é a fração de dano adicional por marca antes do clima. O portador prioriza marcar e atacar o alvo com mais marcas dele (até 3 por alvo). No empate, prefere o primeiro que marcou. O golpe ou poder gasta as marcas dele nesse alvo mesmo se errar. Só o impacto direto no alvo principal recebe o bônus e o ataque conserva seu elemento.\n\nO baú de equipamentos de quem entrou (vestir, forjar e desmontar vão pelo `/api/pet/act`).",
+    "description": "Os itens, o que cada um faz e quem veste. Vestir e forjar vão pelo `/api/pet/act`. `items[].surplus` marca a sobra (o baú tem outra peça igual ou melhor do mesmo tipo), e `auto_scrap` diz até que raridade o desmanche automático vai. No lendário, a qualidade de cada atributo (`bonus[].quality`), a geral (`quality`) e as assimilações possíveis (`assimilate`). O próximo refino vem em `next`: a chance de agora (`chance`), as falhas do item nesse + (`fails`), a chance se esta falhar (`chance_next`), a falha em que ela começa a subir (`grows_at`) e a tentativa que é certa (`sure_at`); os três últimos valem do +10 em diante. O lendário único diz em `unique` o que faz: o de sempre (`always`, vazio quando ele só age num lugar), o de cada lugar (`contexts`: na defesa, contra os chefões, na Arena) e a ressonância (`res`). Alguns ganham num lugar e pagam em outro: leia os três. Em `unique.key`, `elmo_fortaleza`, `amuleto_retorno` e `lenco_espreita` ganham proteção, devolução e dano crítico, respectivamente, até 3 s sem atacar. A contagem recomeça a cada tentativa de golpe ou poder, mesmo se errar. Arma, cura e devolução de dano mantêm a contagem. `botas_arranque` troca ritmo por movimento. A arma (`kind: arma`) traz em `arm` a habilidade: o que ela rende (`value_text`), a recarga (`cd`), a garra em % do preço de um poder (`garra`, hoje zero), o elemento do dano das que ferem (`element` e `element_label`, o do chefão que a deixa), o tempo bom (`good`) e os ruins (`bad`), o entalhe (`notch`), a qualidade (`quality`) e em quem ela vai em cada campo (`fields`); em `improve`, o que o baú tem para melhorá-la (`limpar_arma` e `polir_arma`). Ela se refina com `forjar`, como todo item. A arma sai assim que a recarga zera, com alguém ao alcance e o portador sem atordoamento. Com `arm.key` = `sinete`, `arm.value` é a fração de dano adicional por marca antes do clima. O portador prioriza marcar e atacar o alvo com mais marcas dele (até 3 por alvo). No empate, prefere o primeiro que marcou. O golpe ou poder gasta as marcas dele nesse alvo mesmo se errar. Só o impacto direto no alvo principal recebe o bônus e o ataque conserva seu elemento.\n\nO baú de equipamentos de quem entrou (vestir, forjar e desmontar vão pelo `/api/pet/act`).",
     "operationId": "pet_gear_api_pet_gear_get",
     "responses": {
      "200": {

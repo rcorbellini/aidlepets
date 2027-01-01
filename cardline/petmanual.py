@@ -769,11 +769,16 @@ tiram um da mesma raridade, se ele for de nível menor. Sai o de raridade mais b
 nível, o sem elemento), que ninguém veste, sem refino e que não é relíquia. Sem nenhum assim, o novo é desmontado.
 O desmanche paga as moedas e o pó de sempre. O lendário garantido da Reunião e o da Rainha entram mesmo cheio. **O que
 virou pó aparece pelo nome** no boletim da hora (no Diário) e no baú do lugar, com "que estava guardado" quando era um
-item seu que saiu para o novo entrar. Refine o que quer guardar: o item refinado nunca sai sozinho. Quem não quer
-passar a vida liberando espaço liga a **regra do desmanche automático**: o loot de defesa e covil até a raridade e
-abaixo do nível que você escolher (no máximo raro; épico, lendário, único, relíquia e arma nunca entram, e compra,
-encomenda, presente e prêmio garantido também não) vira moedas e pó ao cair, sem ocupar lugar nem derrubar um
-guardado — e aparece pelo nome no boletim, como desmanche pela regra.
+item seu que saiu para o novo entrar. Refine o que quer guardar: o item refinado nunca sai sozinho.
+
+**As sobras.** Sobra é a peça comum, incomum ou rara que tem no baú outra igual ou melhor do mesmo tipo, na raridade e no
+nível. Em **Desmontar vários**, **Marcar sobras** escolhe todas de uma vez. O **Desmanche automático**, na tela do baú, faz isso
+sozinho com o que a defesa e o covil trazem: desligado no começo, vai até o comum, o incomum ou o raro. Ligado, a peça que
+já chega sobrando vira moedas e pó mesmo com lugar. A que chega melhor entra, e as do mesmo tipo que passam a sobrar saem. Assim
+fica sempre a melhor de cada tipo, que é o combustível do elevar, e o saque de rotina não enche o baú. O conjunto e o
+elemento não contam: quem junta raros de um conjunto, ou para o cubo, para no incomum ou refina as peças. O épico, o
+lendário, a relíquia, a arma, o item refinado, o de um equipamento salvo do ativo, a compra, o presente e o prêmio de evento nunca saem
+por ele.
 
 ### Os equipamentos salvos
 Até {pet.LOADOUTS} conjuntos salvos, para trocar tudo de uma vez (um para a defesa, outro para a Arena). Os moradores do
@@ -1571,7 +1576,7 @@ SECTIONS: list[dict] = [
      "sources": ("pet", "petdefense", "petgear", "petchest", "petreport", "petchat")},
     {"key": "equipamento", "title": "O equipamento", "summary": "Os seis tipos, a qualidade do lendário, a forja, o elevar, o cubo, a assimilação, as armas, as relíquias e o baú.",
      "body": _equipamento, "api": "`GET /api/pet/gear`. `/api/pet/act`: `vestir`/`tirar` (o id; `ID@MORADOR` no morador), "
-     "`forjar` (`ID`, `ID:pedra`, `ID:volta` do +10 em diante, ou `ID:pedra:volta`), `elevar` (`ID` ou `ID:COMBUSTIVEL`), `cubo`, `assimilar` (`RECEPTOR:DOADOR:ATRIBUTO`), `efeito`, `trocar_pedra` (`ID` ou `ID:proteger`; na tentativa certa, `ID:ELEMENTO` com o código de `gem.pool`. Erro de formato ou de elemento não gasta nada nem arrisca o item), `limpar_arma` (`ARMA:DOADORA`), `polir_arma` (`ARMA:ID,ID`), `estrela`, `desmontar` (`ID` ou `ID,ID,ID`), `desmanche_auto` (`RARIDADE:NIVEL`, ex.: `raro:2000`, ou `desligado`; a regra atual vem em `auto_scrap`), "
+     "`forjar` (`ID`, `ID:pedra`, `ID:volta` do +10 em diante, ou `ID:pedra:volta`), `elevar` (`ID` ou `ID:COMBUSTIVEL`), `cubo`, `assimilar` (`RECEPTOR:DOADOR:ATRIBUTO`), `efeito`, `trocar_pedra` (`ID` ou `ID:proteger`; na tentativa certa, `ID:ELEMENTO` com o código de `gem.pool`. Erro de formato ou de elemento não gasta nada nem arrisca o item), `limpar_arma` (`ARMA:DOADORA`), `polir_arma` (`ARMA:ID,ID`), `estrela`, `desmontar` (`ID` ou `ID,ID,ID`; as sobras são os `items[].surplus`), `desmanche_auto` (`comum`, `incomum`, `raro` ou `desligado`; o de agora vem em `auto_scrap`), "
      "`salvar_equipamento`, `usar_equipamento`, `apagar_equipamento`.", "sources": ("petgear", "petarms", "petunique", "petlegacy", "petshop", "petfighter", "petpower", "petlair", "petrupture")},
     {"key": "feira", "title": "A feira", "summary": "As quatro barracas, o que cada nível abre e o ferreiro.", "body": _feira,
      "api": "`GET /api/pet/feira`. Com ele na feira: `comprar`, `vender`, `ferreiro` (o id do estoque), `investir` (a barraca), "

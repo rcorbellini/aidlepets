@@ -3777,3 +3777,19 @@ arena nem mostrava a luta ao vivo" e "o jogador vai poder definir onde vai ser o
   os únicos, as relíquias e os laços. A luta do meio dura de 54 s (nível 100) a 16 s (nível 300).
 - **O ponto de partida**, com times gêmeos, contra a formação do fundo: todas ficam entre 42% e 57% (200 lutas cada, com erro de uns 7 pontos), e nenhuma ganha nos dois níveis medidos: todos
   na frente fazem 56% no nível 300 e 50% no 100, e o 1º na frente com dois nas bordas faz 57% no 100 e 46% no 300. O lado da areia não vale nada (de 50% a 55% em 160 lutas).
+
+## O baú que se limpa sozinho (01/01/2027, a sugestão #88 da caixa)
+
+- **O pedido:** uma regra que desmonta, na entrada, o loot até uma raridade e abaixo de um nível escolhidos, porque o baú cheio virou tarefa de
+  hora em hora. O PR #253 chegou assim. O dono: "faz ele atender a dor colocada no PR, não precisa ser da forma que ele fez".
+- **Por que não o nível fixo:** ele envelhece. Com o exemplo do PR (`raro:2000`), quem está no fim continuava com o baú cheio o tempo todo, e
+  quem está antes do nível 167 perdia todo comum, incomum e raro, até o melhor que a peça vestida. A regra é da conta: valeria também para o bichinho seguinte.
+- **A regra** (`petgear.add`, `covers`): com o **Desmanche automático** ligado, do que a defesa e o covil trazem fica a melhor peça de cada tipo. A
+  sobra, a que tem no baú outra igual ou melhor do mesmo tipo na raridade e no nível, vira as moedas e o pó do desmonte. A que chega melhor tira as que passam a
+  sobrar. Nunca saem por ele o épico, o lendário, a relíquia, a arma, a peça refinada, a de um equipamento salvo do ativo, a compra, o presente e o
+  prêmio de evento.
+- **Até que raridade:** o raro também serve ao cubo e ao conjunto, então a pessoa escolhe entre o comum, o incomum e o raro.
+- **O que já está guardado:** **Marcar sobras**, no desmonte em lote, e `items[].surplus`, pelo token.
+- **A medida** (`scripts/bichinho_bau_cheio.py --semana`): o tempo com o baú cheio cai de 100%, 82% e 65% para zero nas três contas da régua, com o mesmo
+  combustível. A análise: `docs/bichinho-sugestoes/88-bau-que-se-limpa.md`.
+- **Em aberto:** nasce desligado. Ligar para as contas novas é escolha do dono.

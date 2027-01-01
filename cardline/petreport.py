@@ -16,7 +16,7 @@ KIND = "report"
 LOW = ("from", "lost_from")  # os campos que guardam o menor (o primeiro nível da hora)
 HIGH = ("to", "lost_to", "boss_last")  # os que guardam o maior
 KEEP = ("what", "label", "place", "map", "hour", "fighter")  # os que ficam como vieram (o último)
-LOST_KEEP = 12  # (`dusted`) os itens que viraram pó com o baú cheio guardados pelo nome em cada hora; o resto conta em `scrapped`
+LOST_KEEP = 12  # (`dusted`) os itens que viraram pó guardados pelo nome em cada hora; o resto conta em `scrapped` e `scrapped_auto`
 
 
 def hour_of(at: float) -> float:
@@ -169,8 +169,9 @@ def _defense(name: str, d: dict) -> str:
         out.append(f"Rendeu {' e '.join(gain)}.")
     if d.get("scrapped"):
         from .petgear import lost_text
-        lost = d.get("dusted") or []
-        out.append(lost_text(lost, more=d["scrapped"] - len(lost)))
+        lost, auto = d.get("dusted") or [], d.get("scrapped_auto", 0)
+        named = sum(1 for x in lost if x.get("auto"))  # os do desmanche automático que já saem pelo nome
+        out.append(lost_text(lost, more=d["scrapped"] - auto - (len(lost) - named), more_auto=auto - named))
     return " ".join(out)
 
 

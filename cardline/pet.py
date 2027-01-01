@@ -4568,21 +4568,16 @@ def _gear_act(con: sqlite3.Connection, row: sqlite3.Row, state: dict, action: st
     if action == "desmontar" and "," in (arg or ""):  # em lote (19/11/2026, o dono): os ids separados por vírgula
         _scrap_many(con, row, state, arg, out)
         return
-    if action == "desmanche_auto":  # a regra do baú (a sugestão #88): "raro:2000" ou "desligado"
-        rarity, _, level = (arg or "").partition(":")
-        if rarity == "desligado":
-            petgear.set_auto_scrap(con, row["user_id"], None, None)
-            out["text"] = "Desmanche automático desligado: todo item que cair entra no baú."
-        else:
-            try:
-                rule = petgear.set_auto_scrap(con, row["user_id"], rarity, int(level))
-            except ValueError:
-                raise ValueError("Use RARIDADE:NIVEL (ex.: raro:2000) ou desligado. A regra vai até o raro: o loot de "
-                                 "defesa e covil até essa raridade e abaixo desse nível vira moedas e pó ao cair.") from None
-            out["text"] = (f"Desmanche automático ligado: loot de defesa e covil até "
-                           f"{petgear.RARITIES[rule['rarity']]['label'].lower()} e abaixo do nível {rule['level']} "
-                           "vira moedas e pó ao cair, sem ocupar o baú.")
-        out["auto_scrap"] = petgear.auto_scrap(con, row["user_id"])
+    if action == "desmanche_auto":  # até que raridade as sobras da defesa e do covil saem sozinhas (a sugestão #88 da caixa)
+        petgear.set_auto_scrap(con, row["user_id"], None if arg == "desligado" else arg or "")
+        upto = out["auto_scrap"] = petgear.auto_scrap(con, row["user_id"])
+        if upto is None:
+            out["text"] = "Desmanche automático desligado: o que cair entra no baú."
+            return
+        n = len(petgear.surplus(con, row["user_id"], state))
+        out["text"] = (f"Desmanche automático ligado até o {petgear.RARITIES[upto]['label'].lower()}: fica no baú a melhor peça de cada tipo, "
+                       "e a que sobra da defesa e do covil vira moedas e pó."
+                       + (f" O baú já tem {n} sobra{'s' if n > 1 else ''} para desmontar." if n else ""))
         return
     item_id, separator, flag = (arg or "").partition(":")
     if action == "trocar_pedra":
@@ -6175,6 +6170,7 @@ def chest(con: sqlite3.Connection, user_id: int, now: float | None = None) -> di
     row, state = found if found else (None, None)
     worn = [i["id"] for i in petgear.worn(con, row["id"])] if row else []
     element = row["element"] if row else None
+    spare = petgear.surplus(con, user_id, state)
     items = []
     for i in petgear.items(con, user_id):  # cada item com o elevar de agora (o combustível que o baú tem para ele)
         fuel = petgear.fuel(con, user_id, i)
@@ -6182,7 +6178,8 @@ def chest(con: sqlite3.Connection, user_id: int, now: float | None = None) -> di
                                                      "elevate_picks": [petgear.elevate_info(i, f) | {"fuel_refine": petgear.refine_of(f)}
                                                                        for f in petgear.fuel_picks(con, user_id, i)],  # o épico, só escolhido
                                                      "cube": petgear.cube_info(con, user_id, i),
-                                                     "assimilate": petgear.assimilate_options(con, user_id, i)}
+                                                     "assimilate": petgear.assimilate_options(con, user_id, i),
+                                                     "surplus": i["id"] in spare}  # a sobra: o baú tem outra igual ou melhor do mesmo tipo
                      | ({"improve": petarms.options(con, user_id, i)} if i["kind"] == petgear.ARM else {}))  # apagar um tempo ruim e subir a qualidade
     items.sort(key=lambda i: (i["id"] not in worn, -i["power"], -i["level"], i["id"]))
     wearers = ([{"id": row["id"], "name": row["name"], "active": True, "worn": worn, "color": _color(row, state)}] if row else []) + [
@@ -6190,7 +6187,7 @@ def chest(con: sqlite3.Connection, user_id: int, now: float | None = None) -> di
          "color": _color(r, _stored(r, stamp))}
         for r in petranch.residents(con, user_id)]  # quem pode vestir: o ativo e os moradores (cada item num só), cada um com a cor dele
     return {"items": items, "cap": petgear.chest(con, user_id), "coins": state["coins"] if state else 0, "worn": worn, "mats": petgear.mats(con, user_id),
-            "auto_scrap": petgear.auto_scrap(con, user_id),  # a regra do desmanche automático (a sugestão #88), ou None
+            "auto_scrap": petgear.auto_scrap(con, user_id),  # até que raridade o desmanche automático vai (None: desligado)
             "top": petgear.cap(level_of(state["xp"]), stamp) if state else None, "effect_cost": petlegacy.EFFECT_COST,  # o teto: o nível mais alto em que o item cai para ele
             "refine": {"max": petgear.REFINE_MAX, "safe": petgear.REFINE_SAFE, "break": petgear.REFINE_BREAK, "break_k": petgear.BREAK, "regress": petgear.REGRESS_FROM},
             "pet": row["name"] if row else None, "wearers": wearers, "pulls": {k: petgear.pulled_by(k) for k in petgear.KINDS},
