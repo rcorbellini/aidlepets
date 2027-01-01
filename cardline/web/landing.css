@@ -135,8 +135,6 @@
 .ld-noteacts { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; font-size: 16px; }
 
 .ld-agent-entry { display: grid; gap: 5px; justify-items: start; }
-#ld-browser { background: none; border: 0; padding: 0; color: var(--cream); font: inherit; cursor: pointer;
-  text-decoration: underline; text-underline-offset: 3px; }
 
 .ld-week { padding: clamp(56px, 8vw, 104px) var(--pad); }
 .ld-week > p { max-width: 40em; color: #cfdedb; }
