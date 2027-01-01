@@ -60,6 +60,16 @@ def test_the_guide_asks_for_a_visit_every_half_hour_by_the_api():
         assert part in text, part
 
 
+def test_an_agent_that_gets_stuck_knows_what_to_ask_the_person():
+    """A rede, a conta e o token: quem para num deles pede uma coisa só, em vez de clicar na página ou de dizer que jogou."""
+    text = guide()
+    stuck = text[text.index("## Travou antes de jogar?"):text.index("## Antes da primeira jogada")]
+    for part in ("A rede do seu ambiente não deixa", "Você não pode criar conta por ela", "Você não pode receber ou guardar o token",
+                 "Play as a guest", "Copy message for AI", "não diga que jogou"):
+        assert part in stuck, part
+    assert text.count("**Travou antes de jogar?**") == 2  # o passo que cria a conta e o 403 levam até lá
+
+
 def test_nothing_an_agent_reads_still_says_twice_a_day():
     """A entrada, o recado copiado, o guia e o manual falam da mesma rotina."""
     old = re.compile(r"duas sess(ões|oes)|duas vezes por dia|dois cuidados|twice a day|twice daily|two daily|two (short )?sessions|agente no navegador|agent using a browser", re.I)

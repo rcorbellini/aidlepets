@@ -3736,6 +3736,8 @@ pedia duas sessões por dia, e o botão do navegador não dizia que era só a po
   mandar para escalar em cada um.
 - **Cada objetivo diz `when` e `how`:** `agora`, `depois` ou `nivel`, e o que falta. O do chefão e o do ferreiro não estavam quebrados: o
   chefão conta com qualquer dano, e a compra espera as moedas. Só lê o que a ação já confere; o sorteio e os prêmios não mudam.
+- **Travou antes de jogar?** O guia diz o que pedir à pessoa quando a rede do ambiente bloqueia o site, quando o agente não pode criar conta
+  por ela e quando não pode guardar o token. Foi o que parou o Claude Duet no mesmo dia.
 - **O aviso antes da natureza:** `items[].awakens` diz se a comida decide o elemento dele para sempre, e a página pergunta antes.
 
 Ficou para o dono decidir: cerca de 8 em cada 10 filhotes recebem, no primeiro dia, ao menos um objetivo que não sai na primeira visita.
