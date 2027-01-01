@@ -381,6 +381,31 @@ def test_who_is_in_the_arena_in_an_expedition_in_another_boss_or_unseen_is_not_c
     assert petcall.preview(con, boss.id, now)["friends"] == []
 
 
+def test_the_ill_friend_can_be_called_to_an_event_but_not_to_the_lair(settings, people, monkeypatch):
+    """Num evento o bichinho entra inteiro (25/12/2026, o dono), então o doente também vem, e a prévia já conta a força cheia dele. No
+    covil o estado dele vale: o doente continua de fora."""
+    from cardline import petlair
+    con, *_ = people
+    boss, mine, theirs, fixed = _world(settings, people, monkeypatch, friends=1)
+    (u1, p1), = theirs
+    _at_boss(con, boss)
+    now = T0 + 20
+    well = petcall.preview(con, boss.id, now)["friends"][0]
+    patch_state(con, p1, health=20.0)
+    ill = petcall.preview(con, boss.id, now)["friends"][0]
+    assert ill["can"] and ill["why_not"] is None and ill["help"] == well["help"]
+    # o chamado do covil, no mesmo lugar de quem chama
+    monkeypatch.setattr(petdefense, "boss_at", lambda ts: None)
+    patch_state(con, mine, place="praca", items={"biscoito": 8, "mel_trovao": 1})
+    patch_state(con, p1, place="bosque")
+    with con:
+        con.execute("UPDATE pets SET place = 'praca' WHERE id = ?", (mine,))
+        con.execute("UPDATE pets SET place = 'bosque' WHERE id = ?", (p1,))
+    petlair.summon(con, boss, "praca", 1, now)
+    friend = petcall.preview(con, boss.id, now + 10)["friends"][0]
+    assert not friend["can"] and friend["why_not"] == "está doente"
+
+
 def test_the_pet_that_goes_elsewhere_or_swaps_out_leaves_the_call_and_two_cannot_call_the_same_one(settings, people, monkeypatch):
     con, *_ = people
     boss, mine, theirs, fixed = _world(settings, people, monkeypatch, friends=2)

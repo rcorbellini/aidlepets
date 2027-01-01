@@ -257,8 +257,8 @@ def _date(ts: float) -> str:
 # --- o time -----------------------------------------------------------------------------------------------------------------
 
 def _own(con: sqlite3.Connection, user_id: int, now: float) -> list[dict]:
-    """Quem pode ir pela conta: o ativo e os moradores vivos, com a ficha e os itens de agora e a saúde cheia (como na Noite da
-    Arena: a doença não tira força; a fome e a tristeza, sim)."""
+    """Quem pode ir pela conta: o ativo e os moradores vivos, com a ficha e os itens de agora, inteiros (como em todo
+    evento, `pet.event_fit`: a fome, a tristeza, o cansaço e a doença não tiram força)."""
     from . import pet, petranch
     a = pet.active(con, user_id)
     rows = ([(a, pet._open(a, now))] if a is not None else []) + [(r, pet._stored(r, now)) for r in petranch.residents(con, user_id)]
@@ -266,8 +266,8 @@ def _own(con: sqlite3.Connection, user_id: int, now: float) -> list[dict]:
 
 
 def _entry(con: sqlite3.Connection, row: sqlite3.Row, state: dict) -> dict:
-    from . import petgear
-    return {"row": {k: row[k] for k in ("id", "user_id", "name", "element", "seed")}, "state": state | {"health": 100.0},
+    from . import pet, petgear
+    return {"row": {k: row[k] for k in ("id", "user_id", "name", "element", "seed")}, "state": pet.event_fit(state),
             "items": [dict(i) for i in petgear.worn(con, row["id"])]}
 
 
