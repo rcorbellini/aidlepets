@@ -105,3 +105,10 @@ Onde o elemento do lugar é o do bichinho, os protegidos (`petdefense.PROTECTED`
 "Abaixo do 4k quase não sentir" vale para o lendário, que fica igual ou um pouco à frente. O raro sente antes: com itens 3.000, o arcano para uns 220
 níveis mais cedo, e o de golpe, uns 310. Uma parte vem do item pesar 0,6%, e não da fase: com 0,6% em toda a
 subida, os mesmos dois parariam uns 75 e 170 níveis mais cedo.
+
+Nos níveis baixos a régua da esteira mostra que também se sente, mais para cima do que para baixo (todos os lugares, cada build sozinha):
+
+- **Lendário de nível 200, itens 800:** para perto do 1.000 antes, e de 970 a 1.425 agora.
+- **Lendário de golpe ou arcano de nível 400, itens 1.960:** onde parava perto do 2.060, para agora de 2.190 a 2.410. Ele já passava a porta do 2.000.
+- **Épico de nível 60, itens 280:** de até 90 níveis mais cedo (o de golpe ou tanque nas Dunas e no Abismo) a uns 30 mais tarde.
+- **Tanque de nível 400 sozinho:** em dois lugares para bem antes (Vulcão, 2.016 para 1.535; Pântano, 1.664 para 1.023). O tanque fica para outro ajuste.
