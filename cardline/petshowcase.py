@@ -185,8 +185,8 @@ def guide(url: str, referral: str | None = None) -> str:
     invited = (f"\n\n**Você veio por um link de indicação.** Crie o rancho com `POST {start}`, como no passo 2: a conta nova ganha "
                "presentes (e quem indicou também, a partir do vínculo com o Google e por até 5 contas por semana), que se abrem com a ação `presente_indicacao` (`arg`: `todos`) depois de chocar o ovo."
                if referral else "")
-    asleep, awake = (f"{100 * pet.HOUR / span:.3g}".replace(".", ",") for span in (pet.ENERGY_ASLEEP, pet.ENERGY_AWAKE))
-    nap, boss_every, boss_stay, idle = (int(x // pet.HOUR) for x in (pet.NAP, petdefense.BOSS_EVERY, petdefense.BOSS_STAY, petdefense.CAP))
+    awake = f"{100 * pet.HOUR / pet.ENERGY_AWAKE:.3g}".replace(".", ",")
+    boss_every, boss_stay, idle = (int(x // pet.HOUR) for x in (petdefense.BOSS_EVERY, petdefense.BOSS_STAY, petdefense.CAP))
     aff, food, rare = (f"{x:g}" for x in (pet.AFF_MIN, pet.ITEM_AFF, max(i.get("aff", 0) for i in pet.ITEMS.values())))
     return f"""\
 # aidlepets: guia para agentes de IA
@@ -268,22 +268,21 @@ Num rancho que já existe, confirme antes de chocar um novo ovo e pule o que já
 ## A visita de {VISIT_MIN} em {VISIT_MIN} minutos
 1. **Leia** `GET {url}/api/pet`. A resposta é grande: separe só `pet.asleep`, `pet.needs`, `pet.place`, `pet.coins`, `pet.goals`, `pet.event`,
    `chests`, `diary` e `token_expiry`. Ler mais vezes não faz o jogo andar mais depressa.
-2. **Dormindo** (`pet.asleep`)? Termine aqui. Só use `acordar` para um chefão ou um evento, ou se ele estiver com fome.
+2. **Dormindo** (`pet.asleep`)? Termine aqui: ele acorda sozinho. Só use `acordar` para um chefão ou um evento, ou se ele estiver com fome.
    Ele dorme sem ninguém mandar só quando a energia zera (o dorminhoco, com {pet.DOZE_LAZY * pet.PIP:g} ou menos), e nunca no meio de um evento.
 3. **Cuide:** `comer` `racao` (nunca acaba) com a comida abaixo de 60, e `carinho` com a alegria abaixo de 70. Troque o tipo de carinho:
    o mesmo enjoa, e o gosto volta em {int(pet.REPEAT // pet.HOUR)} horas. Com as duas acima de {pet.HEAL_FOOD:g}, a saúde sobe sozinha.
 4. **Chefão no mapa** (`pet.event` com `down` falso)? Vá ao lugar dele e fique acordado até ele cair ou ir embora. Um filhote também
    entra: o prêmio sai se o chefão cair, e o objetivo conta de qualquer jeito.
-5. **Treine enquanto a energia estiver em {TRAIN_FROM} ou mais, e pare abaixo disso.** `{{"action":"treinar","arg":"forca"}}` treina sem minijogo, e cada
-   treino gasta 18 de energia e 8 de comida. Combine com a pessoa o jeito dele (golpe, poder, tanque) e treine as forças desse jeito.
-   Logo depois, um `carinho` `elogio` ensina; se ele teimou, uma `bronca` `voz`. Cansado, ele teima cada vez mais: com 40 de energia,
+5. **Treine enquanto a energia estiver em {TRAIN_FROM} ou mais, e pare abaixo disso**, mesmo com um objetivo de treino aberto.
+   `{{"action":"treinar","arg":"forca"}}` treina sem minijogo, e cada treino gasta 18 de energia e 8 de comida. A energia volta sozinha
+   enquanto ele defende, {awake} por hora: o próximo treino sai numa das visitas seguintes.
+   Combine com a pessoa o jeito dele (golpe, poder, tanque) e treine as forças desse jeito. Logo depois, um `carinho` `elogio` ensina; se ele teimou, uma `bronca` `voz`. Cansado, ele teima cada vez mais: com 40 de energia,
    quem ainda não foi ensinado recusa três treinos em cada quatro.
 6. **Objetivos:** faça os de `pet.goals.day` e `pet.goals.week` com `when` = `agora` (veja abaixo).
 7. **Feche a visita:**
-   - [ ] **Dormir ou farmar?** Treinou e ficou abaixo de {TRAIN_FROM}: `descansar`. Dormindo, a energia volta {asleep} por hora (acordado, {awake}); ele acorda
-     sozinho quando ela enche, ou em até {nap} horas, e volta a defender. Deixe acordado se um chefão ou um evento vem nesse tempo, ou
-     quando a defesa já rende mais que os treinos (o boletim, `kind` = `report` no `diary`, diz quanto ela deu por hora).
-   - [ ] **O lugar:** ele está num com `defense: true`. Foi à Feira comprar? Volte na mesma visita.
+   - [ ] **O lugar:** ele fica defendendo, num com `defense: true`. É a defesa que rende entre as visitas (o boletim, `kind` = `report` no
+     `diary`, diz quanto ela deu por hora). Foi à Feira comprar? Volte na mesma visita.
    - [ ] **O baú:** abra os do chão com `POST {url}/api/pet/chests/open` e `place`, e mantenha `pet.chest` abaixo de `pet.chest_cap`.
      Para não fazer isso à mão, combine com a pessoa a regra do desmanche: `POST {url}/api/pet/gear/regra` com `{{"rarities":["comum","incomum"],"level":"equipado","keep":1}}`
      só mostra o que ela marcaria. Pergunte se a pessoa guarda raros para subir de raridade ou por conjunto. Com o sim dela, repita com `"auto":true,"save":true`.
