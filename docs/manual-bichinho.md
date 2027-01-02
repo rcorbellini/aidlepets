@@ -521,6 +521,10 @@ guaraná. De 10 em 10 níveis vem o **chefão da defesa**, que dá item.
   passa. "Os monstrinhos daqui", na defesa, diz qual é o seu, e o porquê do muro diz quantos passaram na última tentativa
   (`wall.shut_out` em `GET /api/pet/defense`).
 - **O chefão no lugar:** enquanto um chefão luta lá, as levas param e voltam quando ele sai.
+- **As fases:** a vida dos monstrinhos cresce pouco a cada nível: 0,6% até o 2.000, 0,65% até o 4.000, 0,75% até o 6.000 e 1,1% acima do 6.000.
+  Cada nível dos seis itens soma 0,68% no golpe, no poder e na vida do bichinho, então o treino, os talentos e os efeitos
+  valem muitos níveis. Ao entrar no 2.000, 4.000 e 6.000, a vida deles pula para umas 7, 9 e 16 vezes, e o
+  chefão ganha mais um desafio.
 - **Os marcos:** 2.000, 4.000 e 6.000 em cada lugar dão uma peça a resgatar.
 - **Os baús:** os prêmios da defesa e dos chefões já estão no bolso. Ao abrir vários baús de uma vez, você vê o que
   veio em cada um. Os baús somem do chão depois de abertos. Cada chefão deixa um baú só dele: dá para ver de quem é antes de
@@ -916,8 +920,8 @@ estão: com fome, triste ou doente, ele rende menos (o covil não é um evento).
 golpe e a carapaça dele. Abaixo do grau, o seu bichinho tira pouco e cai mais; acima, derruba depressa. O jeito do chefão é o mesmo em todo grau, e a vida do grau não segue a força de ninguém. O chamado custa comida: 8 da comida comum do lugar
 e a rara do elemento do chefão (1 no grau I, 7 no
 46, 12 no 246; a Gosmatriz come biscoito e qualquer rara). Vencer abre o
-grau seguinte. Cada grau tem 10 níveis de defesa a mais que o anterior: uns duas vezes a vida, o golpe e a
-carapaça dele.
+grau seguinte. Cada grau tem 10 níveis de defesa a mais que o anterior, com a vida, o golpe e a carapaça dele
+7,2% maiores perto do 1.000 e 11,8% acima do 6.000.
 
 - **Bolo de festa:** faltou rara? Ligue **Completar com bolo**, ao lado do custo. Cada bolo vale
   3 raras de qualquer elemento, sem limite, inclusive no salto. O bolo só sai se faltar rara, não cobre a

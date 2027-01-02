@@ -101,16 +101,17 @@ def test_splinters_do_not_inherit_a_shield(monkeypatch):
 def test_grades_start_at_the_milestones_and_harden_the_level(monkeypatch):
     assert [start for start, _ in petdefense.GRADES] == list(petdefense.MILESTONES)  # o grau vem junto com o prêmio
     assert [petdefense.grade(n) for n in (1999, 2000, 3999, 4000, 6000, 9000)] == [0, 1, 1, 2, 3, 3]
-    assert [petdefense.grade_hp(n) for n in (1999, 2000, 4000, 6000)] == [0, 250, 550, 900]
+    assert [petdefense.grade_hp(n) for n in (1999, 2000, 4000, 6000)] == [0, 300, 650, 1100]
     hard = petdefense.roster("praca", 2000)
     monkeypatch.setattr(petdefense, "GRADES", tuple((start, 0) for start, _ in petdefense.GRADES))
-    soft = petdefense.roster("praca", 2000)  # o mesmo sorteio: só a vida muda, pela de 250 níveis acima
+    soft = petdefense.roster("praca", 2000)  # o mesmo sorteio: só a vida muda, pela de 300 níveis acima
     assert [m["kind"] for m in hard] == [m["kind"] for m in soft]
-    assert all(h["hp"] == pytest.approx(s["hp"] * petdefense.GROWTH ** 250) for h, s in zip(hard, soft))
+    jump = petdefense.hp_at(2000, 300) / petdefense.hp_at(2000)
+    assert 6.5 < jump < 7.5 and all(h["hp"] == pytest.approx(s["hp"] * jump) for h, s in zip(hard, soft))
     monkeypatch.undo()
     assert petdefense.grade_view(500) is None
     assert petdefense.grade_view(1500)["next"] == 2000 and petdefense.grade_view(1500)["n"] == 0
-    assert petdefense.grade_view(4100) == {"n": 2, "label": "Grau II", "hp": 550, "challenges": 3, "next": 6000,
+    assert petdefense.grade_view(4100) == {"n": 2, "label": "Grau II", "hp": 520, "challenges": 3, "next": 6000,
                                            "next_label": "Grau III"}
 
 

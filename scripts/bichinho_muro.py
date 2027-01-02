@@ -24,8 +24,9 @@ Abre o banco só para ler (`mode=ro`): roda contra o de produção sem risco. El
 primeira conta (o humor da rede muda de hora em hora), e sozinho (os amigos ficam de fora: o muro é dele). O bichinho
 aparece pelo número, nunca pelo nome do dono.
 
-Como ler: a vida dos monstrinhos cresce `petdefense.GROWTH` (7,5%) por nível, então o muro anda no logaritmo da força:
-+10% de dano vale perto de 1,3 nível, e o dobro, perto de 10. Uma mudança de "+0" numa força pequena é isso, não defeito.
+Como ler: a vida dos monstrinhos cresce pouco por nível (0,6% até o 2.000, 0,65% até o 4.000, 0,75% até o 6.000 e 1,1% acima,
+`petdefense.GROWTH` e `PHASES`), então o muro anda no logaritmo da força: +10% de dano vale perto de 15 níveis no começo e 9 acima
+do 6.000, e o dobro, perto de 115 e 65. Até 02/01/2027 a vida crescia 7,5% por nível, e o dobro valia 10.
 """
 
 from __future__ import annotations

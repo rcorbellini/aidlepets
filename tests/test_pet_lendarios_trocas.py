@@ -150,7 +150,7 @@ def test_the_devourer_tooth_cuts_the_cure_of_who_it_bites():
     whole, cut = (cured(duel(arena(ROW, st, rule), healer), 1) for rule in ({}, {"scar": .5}))
     assert 0 < cut < .8 * whole
     # o iéti da Geleira fecha as feridas: com o Dente, o mesmo bichinho derruba mais
-    fallen = [sum(defense(st, rule, place="geleira", level=n)["kills"] for n in (50, 60, 70)) for rule in ({}, {"scar": 1.0})]
+    fallen = [sum(defense(st, rule, place="geleira", level=n)["kills"] for n in (150, 200, 250)) for rule in ({}, {"scar": 1.0})]
     assert fallen[1] > fallen[0]
     log = boss("praia", {"scar": .5}, pets=3)["log"]
     assert log["cura cortada pelo Dente"] > 0 and not boss("praia", {}, pets=3)["log"]["cura cortada pelo Dente"]

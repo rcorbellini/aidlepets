@@ -2835,7 +2835,7 @@
  "petdefense.ACAI_BOSS": 0.1,
  "petdefense.ASSIST_DAY": 10,
  "petdefense.ATK_K": 0.08,
- "petdefense.BASE_HP": 8.0,
+ "petdefense.BASE_HP": 15.0,
  "petdefense.BLEED_TIME": 3.0,
  "petdefense.BOSSES": {
   "abismo": {
@@ -3040,6 +3040,7 @@
  "petdefense.ENTRY_K": 2.0,
  "petdefense.ENTRY_SECS": 3.0,
  "petdefense.ENTRY_SLOW": 0.3,
+ "petdefense.EVENT_BASE_HP": 8.0,
  "petdefense.EVENT_EVERY": {
   "1": 12.0,
   "2": 8.0,
@@ -3051,6 +3052,7 @@
   240,
   60
  ],
+ "petdefense.EVENT_GROWTH": 1.075,
  "petdefense.EVENT_HP_K": {
   "avetrovao": 1.059,
   "devoradorrei": 1.05,
@@ -3095,18 +3097,18 @@
  "petdefense.GRADES": [
   [
    2000,
-   250
+   300
   ],
   [
    4000,
-   550
+   650
   ],
   [
    6000,
-   900
+   1100
   ]
  ],
- "petdefense.GROWTH": 1.075,
+ "petdefense.GROWTH": 1.006,
  "petdefense.GUARD_REACH": 10.0,
  "petdefense.HEAL_REACH": 12.0,
  "petdefense.HELPERS": 3,
@@ -3118,6 +3120,7 @@
   "6": "salto",
   "9": "espinhos"
  },
+ "petdefense.HP_RAMP": 25.0,
  "petdefense.HUNT_DEFENSE_BANDS": [
   [
    3,
@@ -3608,6 +3611,20 @@
   }
  },
  "petdefense.PATH": 100.0,
+ "petdefense.PHASES": [
+  [
+   2000,
+   1.0065
+  ],
+  [
+   4000,
+   1.0075
+  ],
+  [
+   6000,
+   1.011
+  ]
+ ],
  "petdefense.PROTECTED": [
   [
    2000,
@@ -6667,7 +6684,7 @@
  },
  "petreunion.LAIR_DPS": 40.0,
  "petreunion.LAIR_MID": 100.0,
- "petreunion.LAIR_SCALE": 0.00616,
+ "petreunion.LAIR_SCALE": 0.0154,
  "petreunion.MEDS": {
   "remedio": 1
  },

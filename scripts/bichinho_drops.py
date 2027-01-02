@@ -12,7 +12,7 @@ Duas partes:
    e o teto sobe `--teto-dia` por dia. Cada lugar dá `--itens-dia` itens por dia (o saque no muro, `FARM_GEAR_CAP`). O
    item de cada lugar do corpo fica atrás do teto o tempo que leva para chegar um combustível novo daquele tipo
    (atraso = subida do teto ÷ itens novos por dia). O atraso vira níveis de muro pela conta do poder: o item mais forte
-   pesa inteiro e os outros cinco, `poder ** LOADOUT_K`; o poder cresce `petgear.GROWTH` por nível e o monstrinho,
+   pesa inteiro e os outros cinco, `poder ** LOADOUT_K`; o poder cresce `petgear.SIEGE_GROWTH` por nível e o monstrinho,
    `petdefense.GROWTH`.
 
 O que fica de fora: a raridade (o épico de cada tipo é contado à parte, por semana de chefões), o refino, os conjuntos,
@@ -52,7 +52,7 @@ def regime(favor: float, per_day: float, cap_day: float, fuel_any: bool, rotate:
     else:  # parado no lugar do tipo mais forte
         fresh = [per_day * miss] * (kinds - 1)
     lag = [cap_day / f / 2 for f in fresh]  # o atraso médio: metade do intervalo entre dois combustíveis novos
-    wall = sum(lag) * petgear.LOADOUT_K * math.log(petgear.GROWTH) / math.log(petdefense.GROWTH)
+    wall = sum(lag) * petgear.LOADOUT_K * math.log(petgear.SIEGE_GROWTH) / math.log(petdefense.GROWTH)
     return sum(lag) / len(lag), wall
 
 

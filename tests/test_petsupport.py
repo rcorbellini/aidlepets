@@ -172,6 +172,6 @@ def test_support_abilities_fire_in_the_three_fields_and_never_alone(key):
     assert fight["log"]["hab:" + key] >= 1
     f = petdefense.fighter(ROW, st | {"place": "praca"}, [], T0, True, "praca")
     mate = petdefense.fighter(ROW | {"id": 2, "seed": 9}, _skilled("golpe", 30) | {"place": "praca"}, [], T0, False, "praca") | {"taunt": .5}  # o amigo que as mordidas procuram
-    uses = [petdefense.simulate("praca", n, [f, mate], seed="t")["skill_uses"][0].get(key, 0) for n in (50, 60, 70)]
+    uses = [petdefense.simulate("praca", n, [f, mate], seed="t")["skill_uses"][0].get(key, 0) for n in (150, 200, 250)]
     assert max(uses) >= 1
-    assert petdefense.simulate("praca", 60, [f], seed="t")["skill_uses"][0].get(key, 0) == 0
+    assert petdefense.simulate("praca", 200, [f], seed="t")["skill_uses"][0].get(key, 0) == 0

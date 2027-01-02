@@ -621,11 +621,12 @@ O muro e a economia leem o banco de produção só para ler (`mode=ro`). A curva
 `scripts/`, não no scratchpad.
 
 **As contas de bolso:**
-- **O muro anda no logaritmo da força:** a vida dos monstrinhos cresce 7,5% por nível (`petdefense.GROWTH`), então +10%
-  de dano vale perto de 1,3 nível, e o dobro, perto de 10. Medido em 18/11/2026 no bichinho do administrador (nível
-  100, no Pico): muro 1.248; sem os itens, 70; sem os talentos, 1.216; com as forças vezes 2, 1.259. O item, que
-  multiplica o poder, manda no muro; a força treinada pesa pouco nele. Mudança de equilíbrio na defesa se mede em
-  níveis de muro, não em porcentagem de força.
+- **O muro anda no logaritmo da força:** desde 02/01/2027 a vida dos monstrinhos cresce 0,6% por nível até o 2.000, 0,65% até o
+  4.000, 0,75% até o 6.000 e 1,1% acima (`petdefense.GROWTH` e `PHASES`), então +10% de dano vale de 16 a 9 níveis, e o dobro, de
+  115 a 65. Até ali ela crescia 7,5% por nível, e o dobro valia 10: o item mandava no muro, e a força treinada pesava pouco. Agora
+  a build vale centenas de níveis ([a defesa por fases](bichinho-defesa-fases.md)). Mudança de equilíbrio na defesa se mede em
+  níveis de muro, não em porcentagem de força. E quem segura é a leva de chefão, de dez em dez: a busca ao meio erra por muitos
+  níveis, porque a diferença entre duas levas vizinhas também virou muitos níveis.
 - **O item que dá a escolha entre X e Y custa mais que X mais Y** (a curva de custo de Schreiber).
 - **A roda dos elementos e o triângulo das builds são intransitivos:** nenhum lado passa de uns 70 a 78% contra o
   fraco, e os iguais ficam perto de 50% (as metas em `scripts/arena_balance.py`). Bônus que vale para todos os lados

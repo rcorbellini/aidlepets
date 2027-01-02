@@ -55,7 +55,8 @@ TIERS = 10  # o X de antes, no grau de antes (`worth`): daqui em diante a pedra 
 # mundo). Com 100 níveis, um grau tinha 1.400 vezes a vida do anterior; com 50, 37 vezes: a faixa em que o chefão cai entre 3 e
 # 60 minutos tem uns 45 níveis, e cada bichinho tinha menos de um grau de luta de verdade (93% dos chamados caíam em até 5
 # min). Com 10 (2,1 vezes, 08/12/2026, o dono: "de um lvl pra outro você passa de derrotar o chefe rapidamente para não tirar
-# nada de dano"), uns 4,5 graus de luta por bichinho (scripts/bichinho_covil_degrau.py)
+# nada de dano"), uns 4,5 graus de luta por bichinho (scripts/bichinho_covil_degrau.py). Com as fases da defesa (02/01/2027), dez níveis
+# são de 6% a 12% a mais de vida: o degrau ficou bem mais fino
 FIRST, STEP = 600, 10
 GEAR_PERCENT = 90  # o equipamento acompanha o grau, com menos folga sobre a força necessária para vencer
 # o degrau em que os prêmios foram medidos (até 08/12/2026): o prêmio e o custo de um grau são os do grau de antes no mesmo
@@ -242,7 +243,7 @@ def open_to_wall(con: sqlite3.Connection, now: float, step: int = STEP) -> list[
 
 def tier_hp(place: str, tier: int) -> float:
     """A vida do chefão no grau: `ROUNDS` rodadas de quem segura o muro no nível dele (a mesma em todo lugar)."""
-    return ROUNDS * SIEGE_K * petdefense.hp_at(level(tier))
+    return float(round(ROUNDS * SIEGE_K * petdefense.hp_at(level(tier))))
 
 
 def relic_chance(tier: int) -> float:

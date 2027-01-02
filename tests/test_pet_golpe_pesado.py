@@ -148,7 +148,7 @@ def test_arena_waiting_helps_against_incoming_hits_and_improves_return_and_criti
 
 
 def test_the_signet_in_the_defense_repeats_the_target_and_spends_only_on_the_blow():
-    f = petdefense.fighter(ROW, state(), [], T0, True, "praca") | {"rate": .23, "reach": 1000, "dmg": 100, "hp": 10 ** 7, "skill": None,
+    f = petdefense.fighter(ROW, state(), [], T0, True, "praca") | {"rate": .23, "reach": 1000, "dmg": 10, "hp": 10 ** 7, "skill": None,
                                                                 "every": 1000, "crit": 0, "double": 0}
     def run(value):
         fighter = f | {"arm": signet(value) | {"reach": 1000}}

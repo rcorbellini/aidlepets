@@ -41,6 +41,18 @@ def _and(words: list[str]) -> str:
     return words[0] if len(words) == 1 else ", ".join(words[:-1]) + " e " + words[-1]
 
 
+def _phases() -> str:
+    """As fases da defesa depois da primeira: o quanto a vida cresce por nível e até onde (`petdefense.PHASES`)."""
+    ends = [start for start, _ in petdefense.PHASES[1:]] + [None]
+    return _and([f"{_pct(growth - 1)} {f'até o {_n(end)}' if end else f'acima do {_n(start)}'}"
+                 for (start, growth), end in zip(petdefense.PHASES, ends)])
+
+
+def _door(level: int) -> float:
+    """Quantas vezes a vida dos monstrinhos pula na porta do grau."""
+    return petdefense.wave_hp("praca", level) / petdefense.wave_hp("praca", level - 1)
+
+
 def _h(seconds: float) -> str:
     """O tempo em horas, minutos ou segundos, na unidade em que ele é redondo."""
     if seconds >= 3600 and seconds % 1800 == 0:
@@ -594,6 +606,10 @@ guaraná. De 10 em 10 níveis vem o **chefão da defesa**, que dá item.
   passa. "Os monstrinhos daqui", na defesa, diz qual é o seu, e o porquê do muro diz quantos passaram na última tentativa
   (`wall.shut_out` em `GET /api/pet/defense`).
 - **O chefão no lugar:** enquanto um chefão luta lá, as levas param e voltam quando ele sai.
+- **As fases:** a vida dos monstrinhos cresce pouco a cada nível: {_pct(petdefense.GROWTH - 1)} até o {_n(petdefense.PHASES[0][0])}, {_phases()}.
+  Cada nível dos seis itens soma {_pct(petgear.SIEGE_GROWTH ** (len(petgear.KINDS) * petgear.WEIGHT) - 1)} no golpe, no poder e na vida do bichinho, então o treino, os talentos e os efeitos
+  valem muitos níveis. Ao entrar no {_and([_n(m) for m, _ in petdefense.GRADES])}, a vida deles pula para umas {_and([_n(round(_door(m))) for m, _ in petdefense.GRADES])} vezes, e o
+  chefão ganha mais um desafio.
 - **Os marcos:** {_and([_n(m) for m in petdefense.MILESTONES])} em cada lugar dão uma peça a resgatar.
 - **Os baús:** os prêmios da defesa e dos chefões já estão no bolso. Ao abrir vários baús de uma vez, você vê o que
   veio em cada um. Os baús somem do chão depois de abertos. Cada chefão deixa um baú só dele: dá para ver de quem é antes de
@@ -972,8 +988,8 @@ estão: com fome, triste ou doente, ele rende menos (o covil não é um evento).
 golpe e a carapaça dele. Abaixo do grau, o seu bichinho tira pouco e cai mais; acima, derruba depressa. O jeito do chefão é o mesmo em todo grau, e a vida do grau não segue a força de ninguém. O chamado custa comida: {petlair.COMMON_FOOD} da comida comum do lugar
 e a rara do elemento do chefão ({petlair.rare_food(1)} no grau I, {petlair.rare_food(petlair.x_tier())} no
 {petlair.roman(petlair.x_tier())}, {petlair.rare_food(246)} no 246; a Gosmatriz come biscoito e qualquer rara). Vencer abre o
-grau seguinte. Cada grau tem {petlair.STEP} níveis de defesa a mais que o anterior: uns duas vezes a vida, o golpe e a
-carapaça dele.
+grau seguinte. Cada grau tem {petlair.STEP} níveis de defesa a mais que o anterior, com a vida, o golpe e a carapaça dele
+{_pct(petdefense.hp_at(1000 + petlair.STEP) / petdefense.hp_at(1000) - 1)} maiores perto do 1.000 e {_pct(petdefense.hp_at(7000 + petlair.STEP) / petdefense.hp_at(7000) - 1)} acima do 6.000.
 
 - **Bolo de festa:** faltou rara? Ligue **Completar com bolo**, ao lado do custo. Cada bolo vale
   {petlair.RARES_PER_CAKE} raras de qualquer elemento, sem limite, inclusive no salto. O bolo só sai se faltar rara, não cobre a

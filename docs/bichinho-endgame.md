@@ -1,5 +1,7 @@
 # O fim de jogo de cada lugar: o Domínio (nível 1000)
 
+> Desde 02/01/2027 a vida não cresce mais 7,5% por nível: vale [a defesa por fases](bichinho-defesa-fases.md). Os números daqui são de antes dela.
+
 Proposta de 17/11/2026, a pedido do dono: "ao chegar no nível 1000 num lugar, o desafio deve mudar para algo mais
 épico, já mirando o endgame desse lugar". Ainda não implementada: espera as decisões da seção 6.
 

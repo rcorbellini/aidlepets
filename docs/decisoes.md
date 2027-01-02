@@ -3926,3 +3926,19 @@ ele contava com ela: "eles sempre entram com a barra cheia até onde lembro". At
 - **Dormindo ou lutando, sim; na expedição, não:** quem está na defesa não perde o posto para comprar. A expedição continua sendo ficar longe de tudo.
 - **O ganho de verdade é não sair da defesa** para ir à Feira. Nenhum recurso novo entra: o que se compra é o mesmo de antes.
 - **A casinha antiga era cenário**, igual para todos: saiu da pintura, e ninguém perde item nenhum.
+
+## A defesa por fases (02/01/2027, pedido do dono)
+
+- **O problema:** a vida dos monstrinhos crescia 7,5% por nível, e o poder dos itens, 8,5%. O nível do item decidia quase tudo na defesa e no
+  covil, e o treino, os talentos e os efeitos valiam poucas dezenas de níveis. O dono: "não me parece saudável esses números da defesa".
+- **A regra do Poder:** o efeito é o mesmo em todo lugar (mais golpe, mais poder, mais vida) e vem só do nível do item. "A única coisa que pode
+  variar em contexto é o quanto o poder multiplica." Por isso o perfil do lutador ganhou `item_growth`.
+- **Os números são do dono:** os itens crescem na proporção de 0,6%, e os monstrinhos, 0,6% até o 2.000, 0,65% até o 4.000, 0,75% até o 6.000 e
+  1,1% acima. "Quem tiver abaixo do 4k não deveria sentir quase nada, mas acima dele já começa a sentir e acima do 6k precisa sentir."
+- **Os saltos das portas ficam,** e cada um é maior que o anterior: "eles são a mudança de lvl. Easy / normal / hard".
+- **O que caiu no caminho:** a fórmula em que metade do Poder vinha das forças (mudava o que o Poder é) e 0,6% em toda a subida (acima do 6.000
+  quem tem uma build forte passava de 600 níveis da porta sozinho).
+- **A Ruptura ficou de fora:** as levas dela rodam no motor da defesa com o bichinho nivelado, então ganharam o perfil e a curva de antes.
+- **O preço no covil:** o topo para uns 35 a 100 graus mais cedo, e o prêmio grande da semana só sai perto do melhor grau vencido.
+  O dono escolheu deixar o melhor grau como está, sem convertê-lo: quem ficou acima recebe fragmentos até vencer de novo perto do recorde.
+- **A medida:** [a defesa por fases](bichinho-defesa-fases.md).

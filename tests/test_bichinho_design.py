@@ -23,7 +23,7 @@ def test_the_lever_search_finds_constants_with_their_comment_without_accents(mon
     alav = load("bichinho_alavancas")
     defense = alav.scan(alav.ROOT / "cardline" / "petdefense.py")
     growth = next(c for c in defense["consts"] if c["name"] == "GROWTH")
-    assert growth["value"] == "1.075" and "vida dos monstrinhos" in growth["note"]  # o comentário do fim da linha
+    assert growth["value"] == "1.006" and "vida dos monstrinhos" in growth["note"]  # o comentário do fim da linha
     monkeypatch.setattr(sys, "argv", ["bichinho_alavancas.py", "--busca", "guarana"])  # sem acento acha "Guaraná"
     alav.main()
     out = capsys.readouterr().out

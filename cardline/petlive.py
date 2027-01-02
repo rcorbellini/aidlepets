@@ -435,7 +435,7 @@ def _run(F: dict, row: sqlite3.Row, record: bool = False) -> dict:
         if F["kind"] == "ruptura":
             return petdefense.simulate(F["place"], a["level"], a["fighters"], record, seed=_salt(F, row["idx"]),
                                        inputs=a["inputs"], shared=True, corruption=a["corruption"], reaction=a["reaction"],
-                                       reinforcements=a["reinforcements"])
+                                       reinforcements=a["reinforcements"], event=True)
         return petdefense.simulate(F["place"], a["level"], a["fighters"], record, seed=a["sig"], inputs=a["inputs"], shared=True, thief=a["thief"])
     salt = _salt(F, row["idx"])
     if F["kind"] == "reuniao":

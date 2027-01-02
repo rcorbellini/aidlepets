@@ -2426,7 +2426,8 @@ def test_six_places_for_the_equipment_and_the_unique_effect_of_the_epic_and_the_
 
 
 def test_the_levels_of_the_defense_never_end_and_grow_for_the_long_run():
-    assert petdefense.hp_at(50) > 30 * petdefense.hp_at(1) and petdefense.hp_at(300) > 1e9  # 7,5% por nível
+    hp = [petdefense.wave_hp("praca", level) for level in (1, 50, 300, 1999, 2000, 4000, 6000, 9000)]
+    assert hp == sorted(hp) and hp[1] > 3 * hp[0] and hp[-1] > 1e9 * hp[3]  # cada nível tem mais vida, e as portas pulam
     kinds = lambda level: {m["kind"] for m in petdefense.roster("praca", level)}  # noqa: E731
     assert kinds(1) == {"gosma"} and "reigosma" in kinds(10) and "reigosma" not in kinds(11)  # o chefão de cada lugar
     assert {m["kind"] for m in petdefense.roster("vulcao", 20) if m.get("boss")} == {"dragao"}
@@ -2619,9 +2620,9 @@ def test_the_fort_has_a_crystal_in_the_middle_attacked_from_four_sides(settings,
                 for i in range(n)]
     def wall(n):
         f = team(n)
-        return next((lv for lv in range(1, 120) if not petdefense.simulate("forte", lv, f)["passed"]), 120)
+        return next((lv for lv in range(1, 200) if not petdefense.simulate("forte", lv, f)["passed"]), 200)
     # os monstrinhos vêm dos quatro lados; quem chega no cristal para e morde
-    weak = petdefense.simulate("forte", 35, team(1), record=True)
+    weak = petdefense.simulate("forte", 75, team(1), record=True)
     assert weak["fort"] and {tr["lane"] for tr in weak["tracks"]} == {0, 1, 2, 3}
     assert weak["core_log"] and weak["lives"] < weak["lives_max"] and not weak["passed"]
     assert all(tr["fate"] != "casa" or tr["id"] in {b[1] for b in weak["core_log"]} for tr in weak["tracks"])
@@ -2892,10 +2893,12 @@ def test_the_single_fighter_is_the_only_motor_and_the_contexts_differ_only_by_na
     profiles = petfighter.profiles()
     apart = lambda other: {f for f in petfighter.Profile.__dataclass_fields__ if f != "name" and getattr(profiles["arena"], f) != getattr(profiles[other], f)}  # noqa: E731
     assert apart("chefoes") == {"crit_rule"}  # o crítico: as faixas na ficha (na arena, na luta, depois do humor)
-    assert apart("covil") == {"crit_rule", "item"}  # e o item inteiro: o grau é um nível de defesa (o pacote 3, 14/12)
+    assert apart("covil") == {"crit_rule", "item", "item_growth"}  # e o item inteiro: o grau é um nível de defesa (o pacote 3, 14/12)
     # a defesa: o item inteiro (a decisão A, 14/12) e o que é do lugar; a luta é a da arena (o pacote 2a)
-    assert apart("defesa") == {"item", "dmg", "splash", "spell_scale", "freq_k", "hp", "lives_k", "screen", "crit_rule",
+    assert apart("defesa") == {"item", "item_growth", "dmg", "splash", "spell_scale", "freq_k", "hp", "lives_k", "screen", "crit_rule",
                                "cond_hp", "mood", "asleep", "slow", "slow_d"}
+    # as levas da Ruptura são a torre da defesa, com o item no peso de antes das fases (02/01/2027)
+    assert {f for f in petfighter.Profile.__dataclass_fields__ if getattr(profiles["defesa"], f) != getattr(profiles["ruptura"], f)} == {"name", "item_growth"}
     # cada luta gravada leva o motor
     con = db.connect(tmp_path / "m.db")
     petmetrics.round_row(con, T0, "praca", "passagem", 10, True, False, 60.0, 1, 1, 5, 0, 0, False, None, 0, {"pets": []})
@@ -4275,7 +4278,7 @@ def test_map_types_and_survival_where_the_waves_bite_the_pets_and_the_tank_holds
     tank = petdefense.fighter(row | {"id": 2, "seed": 8}, base | {"place": "bosque", "talents": ["provocar", "espinhos", "casca", "vigor"]},
                               None, T0, False, "bosque")
     assert tank["taunt"] and tank["hp"] > plain["hp"]
-    duo = petdefense.simulate("bosque", 12, [plain, tank], record=True)
+    duo = petdefense.simulate("bosque", 16, [plain, tank], record=True)
     bitten = Counter(b[2] for b in duo["bites"] if b[1] >= 0)
     assert bitten[1] > bitten[0] and any(s[4] == 9 and s[1] == 1 for s in duo["shots"])  # as mordidas vão nele, e os espinhos voltam
     fort = petdefense.simulate("forte", 12, [plain], record=True)
@@ -4406,7 +4409,7 @@ def test_the_forge_refines_up_to_15_and_from_the_tenth_a_failure_can_break_the_i
 
 def test_the_pace_items_only_from_bosses_rarer_and_a_legible_power(settings, people):
     """O ritmo: o item só cai no chefão (de dez em dez), cresce menos que o monstrinho, é mais raro e tem garantia."""
-    assert petdefense.GEAR_DROP == 0 and petgear.GROWTH < petdefense.GROWTH
+    assert petdefense.GEAR_DROP == 0 and petgear.SIEGE_GROWTH < petdefense.GROWTH
     total = sum(r["weight"] for r in petgear.RARITIES.values())
     assert petgear.RARITIES["epico"]["weight"] / total == pytest.approx(.015) and petgear.RARITIES["lendario"]["weight"] / total == pytest.approx(.0015)
     assert (petgear.rating(1.0), petgear.rating(10.0), petgear.rating(3.2e9)) == (0, 10, 95)
@@ -4928,16 +4931,16 @@ def test_the_lair_calls_the_boss_to_the_field_where_everyone_there_hits_it(setti
         pet.act(con, boss.id, "forjar", str(relic["id"]), now=T0 + 3291)
 
 
-def test_each_lair_tier_is_about_twice_the_last_and_the_prize_follows_the_level(settings, people):
+def test_each_lair_tier_is_a_thin_step_and_the_prize_follows_the_level(settings, people):
     """O degrau do covil (08/12/2026, o dono: "de um lvl pra outro você passa de derrotar o chefe rapidamente para não tirar
-    nada de dano"): cada grau tem umas duas vezes a vida do anterior (eram 37), e o prêmio é o do grau de antes no mesmo
-    nível; o grau novo paga a parte dele, e na semana seguinte, a metade dela (20/12/2026)."""
+    nada de dano"): cada grau tem de 6% a 12% a mais de vida que o anterior, desde as fases da defesa (02/01/2027; eram 37 vezes, e depois
+    duas), e o prêmio é o do grau de antes no mesmo nível; o grau novo paga a parte dele, e na semana seguinte, a metade dela (20/12/2026)."""
     import json
 
     from cardline import petlair
     con, boss, friend, third = people
-    ratio = petlair.tier_hp("praca", 31) / petlair.tier_hp("praca", 30)
-    assert 1.5 < ratio < 3
+    low, high = (petlair.tier_hp("praca", t + 1) / petlair.tier_hp("praca", t) for t in (30, 600))
+    assert 1.05 < low < high < 1.15
     assert petlair.level(petlair.x_tier()) == 1050 and petlair.prize(petlair.x_tier())["frags"] == 20  # o XLVI é o X de antes
     whole, part = petlair.prize(146), petlair.prize(146, petlair.NEW_PART)
     assert part["po"] < whole["po"] and part["coins"] < whole["coins"] and 1 <= part["frags"] < whole["frags"]
@@ -9851,14 +9854,15 @@ def test_each_skill_fires_in_the_defense_and_against_the_bosses(skills_on, key):
         assert evento["log"]["hab:leque"] == 0  # um chefão sozinho, sem crias: o Leque espera
     elif key in ("furia", "tiro", "meteoro", "avatar", "investida"):
         assert evento["log"]["hab:" + key] >= 1
+    level = 160 if key == "cambalhota" else 170  # no 170, a leva já vence este sozinho, e o chefão chega nele no Forte
     for place in ("praca", "forte"):
         f = petdefense.fighter(ROW, _skilled(build, 30, key) | {"place": place}, [], T0, True, place)
         mate = petdefense.fighter(ROW | {"id": 2, "seed": 9}, _skilled("golpe", 30) | {"place": place}, [], T0, True, place)
-        uses = petdefense.simulate(place, 60, [f, mate] if key in ("brado", "compasso") else [f], seed="t")["skill_uses"][0]  # o Brado pede um amigo
+        uses = petdefense.simulate(place, level, [f, mate] if key in ("brado", "compasso") else [f], seed="t")["skill_uses"][0]  # o Brado pede um amigo
         assert (uses.get(key, 0) >= 1) == (place == "praca" or key not in ("cambalhota", "carapaca", "brado"))
     if key == "brado":  # sozinho na sobrevivência ele já leva todas as mordidas: o Brado não gasta a garra à toa
         f = petdefense.fighter(ROW, _skilled(build, 30, key) | {"place": "praca"}, [], T0, True, "praca")
-        assert petdefense.simulate("praca", 60, [f], seed="t")["skill_uses"][0].get("brado", 0) == 0
+        assert petdefense.simulate("praca", level, [f], seed="t")["skill_uses"][0].get("brado", 0) == 0
 
 
 def test_the_v2_garra_never_banks_above_two_powers_in_the_defense_and_bosses(skills_on, monkeypatch):

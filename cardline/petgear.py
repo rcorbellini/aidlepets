@@ -285,7 +285,11 @@ GEMS = {"brasa": "#ff5a3a", "mare": "#3ab4ff", "folha": "#5adc5a", "raio": "#ffe
 GEM_NONE = "#f2f2ff"
 OF_ELEMENT = {"brasa": "da Brasa", "mare": "da Maré", "folha": "da Folha", "raio": "do Raio", "sombra": "da Sombra",
               "rocha": "da Rocha"}
-GROWTH = 1.06  # o quanto o poder cresce por nível (era 1,07; o monstrinho cresce 1,075: o item sozinho não acompanha mais)
+GROWTH = 1.06  # o quanto o poder cresce por nível (era 1,07). É o número da Ficha e o da Arena, da Reunião, da Rainha e dos eventos
+# na defesa e no covil o mesmo poder multiplica menos (02/01/2027, o dono: "a única coisa que pode variar em contexto é o quanto o
+# poder multiplica em determinado contexto"). O peso caiu na proporção em que caiu a vida dos monstrinhos por nível: era 1,06 contra 1,075,
+# e agora é este contra 1,006 (`petdefense.GROWTH`). Os seis itens juntos somam perto de 0,7% por nível, e antes 8,5%
+SIEGE_GROWTH = 1.00483
 # a forja (16/11/2026, o dono: "desmanchar itens e forjar melhoria com chance de perder o item conforme vai melhorando"):
 # o refino vai do +1 ao +15, separado do nível (o de onde o item caiu). Cada + soma nos bônus das forças (o poder vem só do nível); até o
 # +5 nunca falha; do +6 ao +9 a falha volta um; do +10 em diante a falha pode partir o item (metade das vezes), a não ser
@@ -710,18 +714,19 @@ def refine_of(item) -> int:
     return 0 if v is _MISSING or not v else int(v)
 
 
-def _one_power(item, element: str | None = None) -> float:
-    value = RARITIES[item["rarity"]]["power"] * GROWTH ** item["level"]  # o refino não pesa no poder (desde 05/12/2026)
+def _one_power(item, element: str | None = None, growth: float = GROWTH) -> float:
+    value = RARITIES[item["rarity"]]["power"] * growth ** item["level"]  # o refino não pesa no poder (desde 05/12/2026)
     return value * (MATCH if element and item["element"] == element else 1.0)
 
 
-def power(item, element: str | None = None) -> float:
-    """O peso dos itens na defesa: cada um cresce com o nível como os monstrinhos, e mais no bichinho do mesmo elemento.
-    Os seis tipos pesam igual (`WEIGHT`): o poder é o produto de cada um elevado a ele, e o lugar vazio conta como 1."""
+def power(item, element: str | None = None, growth: float = GROWTH) -> float:
+    """O peso dos itens: cada um cresce com o nível, e mais no bichinho do mesmo elemento. Os seis tipos pesam igual
+    (`WEIGHT`): o poder é o produto de cada um elevado a ele, e o lugar vazio conta como 1. `growth` é quanto o nível
+    multiplica naquele contexto: o da Ficha e da Arena, ou o da defesa e do covil (`SIEGE_GROWTH`)."""
     items = _many(item)
     if not items:
         return 1.0
-    return math.prod(max(1.0, _one_power(i, element)) ** WEIGHT for i in items)
+    return math.prod(max(1.0, _one_power(i, element, growth)) ** WEIGHT for i in items)
 
 
 def power_before(item, element: str | None = None) -> float:

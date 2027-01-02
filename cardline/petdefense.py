@@ -3,15 +3,15 @@
 - **O caminho:** os monstrinhos entram por um lado do lugar e andam até a casa do outro lado; o bichinho fica num dos
   quatro postos ao lado do caminho e bate em quem passa perto. Cada um que chega na casa tira vidas; o nível passa
   quando sobra alguma.
-- **Os níveis não acabam:** a vida dos monstrinhos cresce 7,5% por nível (`GROWTH`), vêm mais deles por leva e mais
-  levas por nível, e os tipos novos chegam aos poucos (o morcego no 4, o besouro no 8, a assombração no 15, o cogumelo
+- **Os níveis não acabam:** a vida dos monstrinhos cresce a cada nível, mais em cada fase (`GROWTH`, `PHASES`), vêm mais deles por
+  leva e mais levas por nível, e os tipos novos chegam aos poucos (o morcego no 4, o besouro no 8, a assombração no 15, o cogumelo
   no 25, a lesma de cristal no 40). Do 50 em diante as levas ganham jeitos (veloz, blindado, gigante, esquivo,
   furioso). A cada dez níveis vem um chefão.
 - **O bichinho é a torre:** a força dá o dano, a velocidade o ritmo, a destreza o alcance e o golpe crítico, a
   inteligência o poder do elemento (`petpower`: acerta todos em volta, atravessa a casca e tem o efeito do elemento;
   perto de um amigo, vira combo), a defesa a lentidão em volta dele e a
   vida, as vidas da casa. O elemento pesa como na luta (forte, fraco), e o equipamento multiplica (o poder dele cresce
-  como os monstrinhos: o item achado num nível alto vale lá).
+  perto do que crescem os monstrinhos, `petgear.SIEGE_GROWTH`: o item achado num nível alto vale lá).
 - **Os amigos ajudam:** os bichinhos das contas que a pessoa pode ver e que estão no mesmo lugar (acordados) ocupam os
   outros três postos e batem junto. Quem ajuda ganha uma moeda por nível que ajudou a passar.
 - **O tempo:** cada rodada leva `LEVEL_TIME` segundos. A defesa anda quando alguém olha e na varredura do servidor, até
@@ -118,8 +118,17 @@ TROPHY_EVERY = 4  # na defesa ao vivo (09/12/2026): com o campeão do dia na sal
 CAP = 12 * 3600.0  # o máximo que a defesa anda sem ninguém
 FARM_EVERY = 30  # as rodadas sem passar que valem um pouco de moedas
 LIVES, LIVES_MAX = 10, 30  # as vidas da casa (e o teto com a vida do bichinho)
-GROWTH = 1.075  # o quanto a vida dos monstrinhos cresce por nível
-BASE_HP = 8.0
+# a vida dos monstrinhos por fase (02/01/2027, o dono: "os itens pesam 0.6 mas os monstrinhos vão pesar diferente por fases
+# 2k/4k/6k"; "quem tiver abaixo do 4k não deveria sentir quase nada, mas acima dele já começa a sentir e acima do 6k precisa
+# sentir"). Até aqui a vida crescia 7,5% por nível e o poder dos itens, 8,5%: o item decidia quase tudo, e a build (o treino,
+# os talentos, os efeitos) valia poucas dezenas de níveis. Agora a vida cresce 0,6% por nível até o 2.000 (`GROWTH`), 0,65% até o
+# 4.000, 0,75% até o 6.000 e 1,1% acima (`PHASES`), e os itens crescem menos aqui na mesma proporção (`petgear.SIEGE_GROWTH`).
+# Com o crescimento pequeno o começo ficava reto demais: a vida do nível 1 sobe de 8 para 15 e ganha um `HP_RAMP` avos dela a
+# cada nível. A medida: docs/bichinho-defesa-fases.md
+GROWTH = 1.006  # o quanto a vida dos monstrinhos cresce por nível até a primeira fase
+PHASES = ((2000, 1.0065), (4000, 1.0075), (6000, 1.011))  # o nível exibido em que a fase começa e o quanto cresce por nível nela
+BASE_HP, HP_RAMP = 15.0, 25.0
+EVENT_GROWTH, EVENT_BASE_HP = 1.075, 8.0  # a curva da Ruptura: um evento nivelado (os itens no 30), que fica como era
 CHAIN_REACH, CHAIN_K = 14.0, .7  # o raio da Corrente salta até esta distância, com esta fração do estouro
 BLEED_TIME = 3.0  # quanto dura a ferida da Sangria (o dano dela se espalha nesse tempo)
 CRIT_PIERCE = .5  # o crítico acha a fresta: a casca segura só a metade dele (o golpe vale contra o chefão de casca grossa)
@@ -531,11 +540,13 @@ SPECIALS = (
 # os graus da defesa (30/11/2026, a ideia do dono: "de 2k em 2k dá um bump considerável na força, o personagem já vai
 # ganhar um presente", como os tormentos do Diablo). Nos marcos (`MILESTONES`, onde sai a lendária do lugar), os
 # monstrinhos passam a ter a vida de tantos níveis acima (o número na tela não muda) e cada chefão traz um desafio a
-# mais. O porquê: com as sete peças vestidas, o poder dos itens cresce ~9% por nível (os seis tipos com peso igual, `petgear.WEIGHT`), mais
-# que os 7,5% da vida (`GROWTH`), e o muro ficava 13% acima do nível de onde os itens caíram. O salto devolve a
+# mais. O porquê (com os números de antes das fases): com as sete peças vestidas, o poder dos itens crescia ~9% por nível (os seis tipos com peso igual, `petgear.WEIGHT`), mais
+# que os 7,5% da vida, e o muro ficava 13% acima do nível de onde os itens caíram. O salto devolve a
 # distância a cada marco: com o equipamento do grau, entra-se nele com pouca folga e para-se na porta do próximo
 # (medida em docs/bichinho-graus.md). Cresce de propósito: a folga dos itens cresce com o nível
-GRADES = ((2000, 250), (4000, 550), (6000, 900))  # o nível exibido em que o grau começa e os níveis de vida a mais
+# Com as fases (02/01/2027), os saltos passaram de 250, 550 e 900 para 300, 650 e 1.100 níveis de `GROWTH`. O dono: "os saltos ainda
+# devem existir pq eles são a mudança de lvl. Easy / normal / hard". Na porta, a vida pula para umas 7, 9 e 16 vezes
+GRADES = ((2000, 300), (4000, 650), (6000, 1100))  # o nível exibido em que o grau começa e os níveis de vida a mais
 
 
 def grade(level: int) -> int:
@@ -554,7 +565,9 @@ def grade_view(level: int) -> dict | None:
     nxt = next((start for start, _ in GRADES if level < start), None)
     if not n and level < 1000:
         return None
-    return {"n": n, "label": f"Grau {_roman(n)}" if n else "Normal", "hp": grade_hp(level), "challenges": 1 + n,
+    # na página, o salto em níveis da fase de agora (um nível do alto pesa mais que um de `GROWTH`)
+    hp = round(grade_hp(level) / (life_level(level + 1) - life_level(level)))
+    return {"n": n, "label": f"Grau {_roman(n)}" if n else "Normal", "hp": hp, "challenges": 1 + n,
             "next": nxt, "next_label": f"Grau {_roman(n + 1)}" if nxt else None}
 
 
@@ -581,12 +594,34 @@ def _iso(ts: float) -> str:
     return datetime.fromtimestamp(ts).astimezone().isoformat(timespec="seconds")
 
 
-def hp_at(level: int) -> float:
-    return BASE_HP * GROWTH ** (level - 1)
+def life_level(level: float) -> float:
+    """O nível exibido em níveis de vida de `GROWTH`: cada nível de uma fase (`PHASES`) conta pelo quanto ela cresce."""
+    n, edges = 0.0, ((0, GROWTH), *PHASES, (math.inf, GROWTH))
+    for (start, growth), (end, _) in zip(edges, edges[1:]):
+        n += max(0.0, min(level, end) - start) * math.log(growth) / math.log(GROWTH)
+    return n
 
 
-def roster(place: str, level: int) -> list[dict]:
-    """Os monstrinhos do nível, na ordem em que entram: o mesmo lugar e o mesmo nível dão sempre os mesmos."""
+def hp_at(level: int, extra: float = 0) -> float:
+    """A vida do monstrinho comum do nível, com `extra` níveis de `GROWTH` por cima (o salto do grau, o começo da fronteira)."""
+    n = life_level(level) + extra
+    return BASE_HP * (1 + n / HP_RAMP) * GROWTH ** (n - 1)
+
+
+def event_hp_at(level: int) -> float:
+    """A vida do monstrinho comum na Ruptura, que é nivelada e não segue as fases da defesa."""
+    return EVENT_BASE_HP * EVENT_GROWTH ** (level - 1)
+
+
+def wave_hp(place: str, level: int, event: bool = False) -> float:
+    """A vida do monstrinho comum da leva do nível exibido: com o salto do grau e, na fronteira, tantos níveis acima."""
+    if event:
+        return event_hp_at(level)
+    return hp_at(level, REGIONS.get(place, {}).get("start", 0) + grade_hp(level))
+
+
+def roster(place: str, level: int, event: bool = False) -> list[dict]:
+    """Os monstrinhos do nível, na ordem em que entram: o mesmo lugar e o mesmo nível dão sempre os mesmos. `event`: a Ruptura."""
     rng = random.Random(zlib.crc32(f"defesa:{place}:{level}".encode()))
     home = pet.PLACES.get(place, {}).get("element")
     region = REGIONS.get(place)
@@ -598,7 +633,7 @@ def roster(place: str, level: int) -> list[dict]:
     waves = 3 + (level >= 60) + (level >= 180)
     per = 4 + min(9, level // 12)  # mais monstrinhos por leva, e mais juntos, conforme o nível sobe
     gap = max(.7, 1.6 - level / 250)
-    base = hp_at(level + grade_hp(shown))
+    base = wave_hp(place, shown, event)
     out, t = [], 0.0
     from . import petskills  # a mistura da v2 (o contra de cada build pelo lugar; desligada no jogo)
     weights = petskills.place_mix(place) or WAVES.get(place)
@@ -726,11 +761,12 @@ def kit(row: sqlite3.Row, state: dict, item, now: float, place: str, ctx: str | 
             "bonds": {int(k): pet.bond_level(v.get("combos", 0)) for k, v in (state.get("bonds") or {}).items() if pet.bond_level(v.get("combos", 0))}}
 
 
-def fighter(row: sqlite3.Row, state: dict, item, now: float, owner: bool, place: str, ctx: str | None = None) -> dict:
+def fighter(row: sqlite3.Row, state: dict, item, now: float, owner: bool, place: str, ctx: str | None = None, profile: str = "defesa") -> dict:
     """O bichinho como torre, pelo lutador único (`petfighter.defense`, o motor único desde 14/12/2026): o que cada força vira
-    na defesa. O "evento" é o nivelado, com o único dos chefões. A conta mora no lutador: aqui só o campo de luta (o lugar)."""
+    na defesa. O "evento" é o nivelado, com o único dos chefões. A conta mora no lutador: aqui só o campo de luta (o lugar) e o
+    perfil, "defesa" ou, nas levas do evento, "ruptura"."""
     from . import petfighter  # o petfighter importa este módulo
-    return petfighter.defense(row, state, item, now, owner, place, ctx)
+    return petfighter.defense(row, state, item, now, owner, place, ctx, profile)
 
 
 def team(con: sqlite3.Connection, row: sqlite3.Row, state: dict, now: float, ctx: str | None = None, extra: tuple = (), *, reinforcement: bool = True) -> list[dict]:
@@ -846,7 +882,7 @@ def hunt_limit(defense: float, wave_size: int) -> int:
 
 def simulate(place: str, level: int, fighters: list[dict], record: bool = False, seed: str | None = None, inputs: tuple | list = (),
              shared: bool = False, *, corruption: tuple | list = (), reaction: str | None = None,
-             reinforcements: float = 0.0, thief: dict | None = None) -> dict:
+             reinforcements: float = 0.0, thief: dict | None = None, event: bool = False) -> dict:
     """Uma rodada: os monstrinhos andam, cada posto bate no mais adiantado que está no alcance dele, e quem chega na casa
     tira vidas. De tantos em tantos golpes sai o poder do elemento (`petpower`), e quem do time está com o poder pela
     metade e alcança o mesmo ponto às vezes solta junto (`petpower.COMBO_CHANCE`): o combo. O chefão do lugar ataca os
@@ -858,10 +894,11 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
     # dele (`by_post`), e o laço do combo é o maior entre quem soltou junto. `seed` fixa o sorteio da rodada (sem ele, o time),
     # e `inputs` traz quem entra (`(t, "entra", i)`, o posto que começou dormindo) e quem sai (`(t, "sai", i)`) no segundo
     # dele: até lá, a luta sai igual à de sem ele
+    # `event`: a leva da Ruptura, com a vida da curva dela (`event_hp_at`)
     # `thief` (`petnatal.thief`): o Ladrão de Presentes entra no segundo `t` pelo lado `lane`. Sem ele, a luta é a mesma de sempre
     if shared:
         fighters = [dict(f) for f in fighters]  # a entrada e a saída mexem no acordado: a sala de quem chamou fica como estava
-    queue = roster(place, level)
+    queue = roster(place, level, True) if event else roster(place, level)
     if reaction or reinforcements:
         from . import petrupture
         if reinforcements:
@@ -873,7 +910,7 @@ def simulate(place: str, level: int, fighters: list[dict], record: bool = False,
     surv = place in SURVIVAL
     if surv:
         queue = [dict(m, hp=m["hp"] * SURV_HP) for m in queue]
-    roster_gosma = _monster("gosma", MONSTERS["gosma"], hp_at(level + grade_hp(level)), 0.0, pet.PLACES.get(place, {}).get("element") or "rocha", None)
+    roster_gosma = _monster("gosma", MONSTERS["gosma"], wave_hp(place, level, event), 0.0, pet.PLACES.get(place, {}).get("element") or "rocha", None)
     sig = seed or signature(fighters)
     rng = random.Random(zlib.crc32(f"{place}:{level}:{sig}".encode()))
     combo_rng = random.Random(zlib.crc32(f"combo:{place}:{level}:{sig}".encode()))  # o sorteio do combo, também à parte

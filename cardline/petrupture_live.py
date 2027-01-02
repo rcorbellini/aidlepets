@@ -19,7 +19,7 @@ def fighter(con, F, row, state, now):
     if F["kind"] == BOSS:
         return petlive._member(con, F | {"kind": "chefao"}, row, state, now)
     state, items = petfighter.leveled(pet.event_fit(state), petgear.worn(con, row["id"]))  # um evento: ele entra inteiro
-    return petdefense.fighter(row, state, items, now, False, F["place"])
+    return petdefense.fighter(row, state, items, now, False, F["place"], profile="ruptura")
 
 
 def eligible(state, place, at):
