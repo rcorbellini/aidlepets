@@ -1603,10 +1603,10 @@ function petPlan(a, W) {  // escolhe o que fazer agora
   const act = petPickW(options) || 'passear';
   if (act === 'social') { petPair(a, petPickW(mates.map(o => [o, 1 / (1 + Math.hypot(o.x - a.x, o.y - a.y) / 40)])), W); return; }
   let x = 8 + Math.random() * (W - PET_S - 16), y = PET_FLOOR.top + Math.random() * (PET_FLOOR.bottom - PET_FLOOR.top), plan = { act, dur: PET_ACT_LEN[act] ?? 30 };
-  const spots = PET_ACT_SPOTS[act], items = props.filter(o => o.decor && o.use === act);
+  const spots = PET_ACT_SPOTS[act], items = props.filter(o => o.decor && (o.use === act || (act === 'sentar' && o.use === 'cochilar')));  // sem sono, ele senta na cama
   if (items.length && Math.random() < .75) {  // o item do rancho que serve para isso: ele vai até ele
     const o = items[Math.floor(Math.random() * items.length)];
-    [x, y] = act === 'cochilar' ? [o.x - 12, o.y - 26] : act === 'brincar' ? [o.x - 20, o.y - 22] : [o.x - 24, o.y - 23];
+    [x, y] = o.use === 'cochilar' ? [o.x - 12, o.y - 26] : act === 'brincar' ? [o.x - 20, o.y - 22] : [o.x - 24, o.y - 23];
     Object.assign(plan, { prop: o, height: 0, face: o.x < x + 12 });
     a.plan = Object.assign(plan, { x: petClampX(x, W), y: Math.max(4, Math.min(y, PET_FLOOR.bottom)), phase: 'go' });
     return;
@@ -1652,7 +1652,7 @@ function petPair(a, b, W) {  // um encontro: o tipo sai do jeito dos dois (a per
     ['provocar', rival ? 2.5 : 0],
     ['pegapega', .3 + .7 * (n('curioso') + m('curioso'))],
     ['luta', 2 * n('valente') * m('valente') + (rivals ? .4 : 0) + .2 * n('teimoso')],
-    ['cochilo', .6 * (n('dorminhoco') + m('dorminhoco'))],
+    ['cochilo', a.habits?.acts?.cochilar && b.habits?.acts?.cochilar ? .6 * (n('dorminhoco') + m('dorminhoco')) : 0],  // só quando os dois estão no ponto de dormir (`pet.drowsy`)
     ['dividir', .6 * n('carinhoso') + .6 * m('guloso')],
     ['danca', .2 + .4 * (n('curioso') + m('carinhoso'))],
     ['fugir', 1.5 * m('sensivel') * (n('valente') + n('teimoso'))],
@@ -11157,12 +11157,12 @@ function petArenaSheetHtml(x) {  // a ficha de relance: três números grandes (
   const tile = (label, value, sub) => `<div class="petmetertile"><small>${esc(label)}</small><b class="num">${value}</b>${sub ? `<small class="petmetersub">${esc(sub)}</small>` : ''}</div>`;
   const rows = [['Forças', s.top.map(([k, v]) => `${k} ${nint(v)}`).join(', ')], ['Crítico', petShare(s.crit)],
     ['Alcance', petDec(s.reach)], ['Itens', s.gear ? plural(s.gear, 'vestido', 'vestidos') : 'nenhum'], ['Build', s.lean ? PET_BUILDS[s.lean] : 'sem lado']];
-  return `<div class="petarenasheet" aria-live="polite"><div class="pettriphead"><b>${esc(x.name)}</b><small>${esc([...(x.level ? [`nível ${nint(x.level)}`] : []), s.element_label, s.power_label].join(' · '))}</small></div>
+  return `<div class="petarenasheet" aria-live="polite"><div class="pettriphead"><b>${esc(x.name)}</b><small>${esc([...(x.level ? [`nível ${nint(x.level)}`] : []), s.element_label, s.power_label, ...(s.whole ? ['na Noite, luta inteiro'] : [])].join(' · '))}</small></div>
     <div class="petmetertiles">${tile('Vida', nint(s.hp))}${tile('DPS', petDec(s.dps), 'dano por segundo')}${tile('Poder', nint(s.power), s.power_s != null ? `a cada ${petDec(s.power_s)} s` : `a cada ${s.every} golpes`)}</div>
     <dl class="petmeterkv">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div>`;
 }
 function petNightRules(N) {  // como funciona a Noite, para o "i" (o cartão e o bloco)
-  return `Todo sábado, das 20h às 22h, e nas Noites marcadas. Escale quem luta pela conta (o ativo ou um morador): na hora ele sai sozinho de onde estiver (acorda, sai do chefão ou do covil), luta com a saúde cheia, fica preso na Arena até o fim e volta para onde estava, com a saúde de antes. Só os escalados lutam. Quem lutar ${N.presence} dos ${N.cycles} ciclos leva o baú: moedas e pó pela parte do placar, mais metade das moedas que a sua defesa daria enquanto o ativo luta, e uma pedra. Um item é sorteado entre quem levou o baú, pelos ciclos: lendário se a Noite somar ${nint(N.legend_min || 0)} pontos, senão com as chances normais. O 1º do placar é o campeão e leva a Trombeta do Desafiante.`;
+  return `Todo sábado, das 20h às 22h, e nas Noites marcadas. Escale quem luta pela conta (o ativo ou um morador): na hora ele sai sozinho de onde estiver (acorda, sai do chefão ou do covil), luta inteiro (a fome, a tristeza, o cansaço e a doença não contam), fica preso na Arena até o fim e volta para onde estava, com as barras dele. Só os escalados lutam. Quem lutar ${N.presence} dos ${N.cycles} ciclos leva o baú: moedas e pó pela parte do placar, mais metade das moedas que a sua defesa daria enquanto o ativo luta, e uma pedra. Um item é sorteado entre quem levou o baú, pelos ciclos: lendário se a Noite somar ${nint(N.legend_min || 0)} pontos, senão com as chances normais. O 1º do placar é o campeão e leva a Trombeta do Desafiante.`;
 }
 function petArenaNightCardHtml(p) {  // no alto do cartão da Arena, quando a Noite está anunciada ou acontecendo (09/12/2026, o dono: "ao clicar
   // na arena já na primeira tela precisa tá mais claro que vai ter o evento, sem precisar ir em ver a arena")

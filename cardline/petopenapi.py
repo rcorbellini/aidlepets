@@ -130,6 +130,11 @@ fonte da verdade: **antes de anunciar um chefão no chat, leia a agenda**, porqu
 itens com `experimental: true` são sessões do painel da equipe, para validar o jogo: a `power` muda a luta (2 = o chefão
 aguenta e bate o dobro), e o prêmio sai igual.
 
+**Num evento ele luta inteiro.** No chefão de evento (o da Trombeta e os da Hora também), na Reunião, na Rainha das Doze, na Grande
+Ruptura, na Noite da Arena e no Torneio dos Trios, a fome, a tristeza, o cansaço e a saúde baixa não tiram força dele, e a experiência do prêmio entra
+inteira: não gaste comida, remédio nem energético só para lutar melhor ali. As barras (`pet.needs`) não mudam, e valem na defesa,
+no covil, na Arena de todo dia, nos desafios e no treino. Com a saúde no zero ele morre do mesmo jeito.
+
 Na Grande Ruptura, `rupture.announced`, `rupture.active` e `rupture.last` trazem a prévia, a luta e o relatório.
 Antes da prévia, `rupture.upcoming` traz `starts_at`, `ends_at` e `preview_at` da edição semanal prevista.
 Leia `fronts` para ver os defensores, pulsos, corrupção, bônus de vida (`health_pct`), reforços
@@ -655,7 +660,7 @@ ACTIONS: dict[str, tuple[str, str, str]] = {
     "carinho": ("cuidar", "`cafune`, `elogio`, `cocegas` ou `abraco`", "Alegria e vínculo. O elogio logo depois de um treino bom ensina."),
     "bronca": ("cuidar", "`olhar`, `voz` ou `castigo`", "Respeito; a bronca logo depois de uma teima ensina. Forte demais machuca."),
     "brincar": ("cuidar", "a brincadeira (`pet.cares`)", "Alegria e prática."),
-    "descansar": ("cuidar", "—", "Dorme e recupera a energia; acorda sozinho quando ela enche."),
+    "descansar": ("cuidar", "—", "Dorme e recupera a energia; acorda sozinho quando ela enche. Sem ninguém mandar, ele só dorme com a energia zerada (o dorminhoco, com 10 ou menos), e nunca num evento."),
     "acordar": ("cuidar", "—", "Acorda antes da hora."),
     "treinar": ("cuidar", "a força (`pet.stats`)", "O treino sem o mini jogo (igual a `/api/pet/train` com `solo`)."),
     "ir": ("lugares", "o lugar (`pet.places[].key`): `rancho`, `praca`, `campo`, `feira`, `arena`, os de defesa e os da fronteira",
@@ -914,7 +919,7 @@ def spec(app) -> dict:
                 "life": "Só para o dono. Dias vividos (elapsed) e restantes até a velhice (remaining), com frações. lost conta os dias perdidos, já descontados. Com partial, é o mínimo recuperado do histórico mais as perdas novas.",
                 "scene": "Lugar e tempo. weather dá o clima e until indica a próxima mudança. Para o dono, effects.turn é dia ou noite. effects.clock e effects.weather listam os efeitos de turno e clima com text e sign (1 favorável, −1 desfavorável, 0 comportamento). effects.arm_pct é a variação percentual conjunta da habilidade da arma equipada, nula sem arma.",
                 "chest": "Quantidade de itens guardados no baú da conta. A capacidade é chest_cap e o pó de forja fica em resources (key po, saldo n).",
-                "health_band": "a faixa da saúde", "stats": "as forças; em cada uma, `origin` divide o treino permanente em `born` (o nascimento), `level` (os níveis) e `invested` (o resto), e `tree_bonus` é o que a árvore soma em combate", "coins": "as moedas", "items": "a sacola",
+                "health_band": "a faixa da saúde e o que ela tira dele fora dos eventos (`text`)", "stats": "as forças; em cada uma, `origin` divide o treino permanente em `born` (o nascimento), `level` (os níveis) e `invested` (o resto), e `tree_bonus` é o que a árvore soma em combate", "coins": "as moedas", "items": "a sacola",
                 "talents": "a árvore e o que está oferecido", "gear": "o que veste", "arm_swap": "de cada habilidade de arma que a conta tem, a arma mais melhorada (refino e qualidade) para `vestir`, sem as que os moradores usam",
                 "avesso": "o par de elementos (null sem o segundo): quem lidera, quantos elixires a conta tem (`have`) e, em `next`, o elemento e o poder que passam a valer com um gole", "goals": "os objetivos do dia, da semana e da vida",
                 "places": "os lugares, abertos ou não, com a defesa de cada um; `horn`, se a Trombeta do Desafiante toca ali (a ação `trombeta`, com o ativo no lugar)",
@@ -927,7 +932,7 @@ def spec(app) -> dict:
                                "`name`, `role` ativo ou morador, `status` escalado, a_caminho, lutando, voltou ou nao_foi, `why` quando não "
                                "pôde ir, `from`, `back_to` e os rótulos, `at`, `went_at`, `back_at`) e `candidates` (o ativo e os moradores, "
                                "com `can`, `why_not` e `picked`); `watch`, o ciclo que está na areia entre contas que a sua vê (`battle`, `at`, `next`), ou null; "
-                               "`trios`, o resumo do Torneio dos Trios, com a luta da hora em `live`", "event": "o chefão de evento de agora", "asleep": "se está dormindo",
+                               "`trios`, o resumo do Torneio dos Trios, com a luta da hora em `live`", "event": "o chefão de evento de agora", "asleep": "se está dormindo de verdade (o cansado acordado vem `false`, e `mood` diz que ele está cansado)",
                 "raising": "a criação (só para o dono): o mimo (`spoil`) e o respeito (`respect`), de 0 a 100; o jeito que saiu ou, "
                            "até o nível `at`, o que sairia hoje (`style`, `label`, `locked`) e o vizinho quando faltam poucos "
                            "pontos (`near`); os cortes (`wild`: o vínculo abaixo do qual sai Arisco; `gap`: a diferença que dá "

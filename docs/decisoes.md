@@ -1009,6 +1009,7 @@ acesso, nada adianta".
   - **Bem** (70 ou mais): nada.
   - **Abatido** (30 a 69): 25% menos experiência e 10% menos força na luta e na defesa.
   - **Doente** (abaixo de 30): metade da experiência, a defesa pela metade e não luta.
+  - Desde 25/12/2026, nada disso vale num evento (a seção "Num evento, ele luta inteiro").
 
   A experiência é contada em `_grow`, junto da volta rápida. A página mostra a faixa embaixo das barras.
 - **A mochila:** a Ficha (Itens) mostra os recursos (moedas, pó, pedras, cristais, néctar, fragmentos, cápsulas), cada
@@ -2826,7 +2827,8 @@ experiência das três contas que chamam (35 mil a 103 mil na semana), contra 80
   o escalado lutando entra nos ciclos com qualquer saúde (o morto continua fora) e a força dele é contada com a saúde cheia
   (`pet._arena_fit`: a faixa da saúde e o "doente" da condição; a fome, ×0,6, e a tristeza, ×0,8, continuam valendo: juntas
   deixam 0,48 da força, e ele ainda luta). A saúde guardada não muda: nem cura de graça, nem apagar o que as 2 h fazem.
-  Fora da Noite, nada muda.
+  Fora da Noite, nada muda. **Desde 25/12/2026** a regra é a mesma em todo evento e vale para as quatro barras: a fome e a
+  tristeza também não pesam mais na Noite (a seção "Num evento, ele luta inteiro").
 
 ## A defesa ao vivo, a caça em todo lugar e as métricas do equilíbrio (09/12/2026, pedido e decisões do dono)
 
@@ -3802,6 +3804,75 @@ pedras e um fragmento, aí precisa ajustar do segundo e terceiro que também dev
 - **O custo:** de 18 a 22 mil moedas a mais por semana, perto de 0,3% da entrada das contas de hoje. A arma pesa mais: ela é a segunda sorteada
   por semana, com a da Grande Ruptura, e encurta o caminho até a perfeita (`docs/bichinho-armas.md`).
 - O torneio de 31/12/2026 já pagou pela regra antiga, e nada é pago de novo.
+
+## Dormir sozinho, só com a energia zerada (01/01/2027, pedido do dono)
+
+O dono: "Os bichinhos estão dormindo muito, tem algo que faz eles dormir sozinho? Se sim eles deveriam dormir sozinho só quando tá
+zerado a energia e o dorminhoco quando tivesse com uma ou menos. E em eventos eles nunca deveriam dormir".
+
+O que fazia ele dormir, ou parecer que dormia:
+
+- **A tela, e não o sono.** O humor da rede escolhia "cochilar" quase sempre com 50 de energia ou menos (38% das vezes com 60, 91% com 50
+  e 100% daí para baixo). A página então o desenhava deitado, de olhos fechados e com o "z", acordado e defendendo. Na cena, o cochilo à toa também
+  crescia com o cansaço (de 9% a 30% do tempo de todos, do seu e dos outros).
+- **O cochilo do dorminhoco**, com menos de 30 de energia, por sorteio a cada hora. Valia para todo bichinho com um tiquinho de sono no
+  temperamento (55% deles), e não só para os 39% em que o traço aparece na Ficha.
+- **Quem joga por ele.** O guia dos agentes manda `descansar` depois de cada treino que deixa a energia abaixo de 70. Isso é ordem do agente,
+  e não sono dele: não mudou aqui (veja o que ficou para decidir).
+
+O que vale agora:
+
+- **Zerou a barra, dorme** (2 h, ou até a energia encher), um minuto depois do último cuidado, para dar tempo do elogio. O **dorminhoco** (o
+  traço da Ficha) cochila na hora cheia com **um gomo** ou menos. O "uma" do dono é o gomo da barra, que tem dez: 10 de energia.
+- **A tela diz a verdade:** dormindo é só quem dorme ou está nesse ponto. Antes disso, o cansado anda, senta mais e diz "está cansado, mas acordado".
+- **Em evento, nunca:** com chefão no lugar (o do dia, a Hora, a Reunião, a Rainha, o covil), na Ruptura, na Noite e num chamado, ele não dorme
+  sozinho. Antes só a Noite o segurava: nas outras, o dorminhoco podia cochilar no meio. A soneca por conta própria acaba quando o evento
+  começa onde ele está, e a escalação da Ruptura e da Hora agora acorda também quem já estava no lugar certo. O descanso que o dono mandou continua.
+- O filhote segue sem dormir sozinho, e quem o dono acorda fica acordado.
+
+Medido no motor do jogo (nível 120 na Praça, 3 dias; horas de sono por dia e treinos por dia, antes → depois):
+
+| Quem joga | Dorminhoco (4 bichinhos) | Os outros (2 bichinhos) |
+|---|---|---|
+| quatro visitas por dia, treinando até ele não poder mais | 5,2 h → 2,0 h; 13 → 11 treinos | 0 h → 1,3 h; 9,7 → 10,3 treinos |
+| treina o dia todo, assim que dá (um programa) | 10,4 h → 12 h em três, e um que teimou em vez de treinar | 0 h → 10,5 h; 11,8 → 17,5 treinos |
+| segue o guia dos agentes | 20 h → 20 h; 22 treinos | 20 h → 20 h; 22 treinos |
+
+- Na primeira linha, acordado e desenhado dormindo cai de 48% a 79% do tempo para 0% a 5%. As moedas da defesa do dorminhoco sobem 10%, e a experiência
+  dele cai 13%, porque o sono também enchia a barra para treinar.
+- O dorminhoco com um gomo cochila na hora cheia, e não na mesma hora em que cansa: na hora, ele dormia de 5 a 7 h por dia, mais que antes.
+
+Ficou para o dono decidir:
+
+- **O guia dos agentes.** Com ele, o bichinho dorme 20 h por dia. Sem a ordem de descansar, fica acordado o dia todo e faz 9,7 treinos em vez de 22: um
+  filhote chega ao nível 14 em 3 dias, e não ao 22.
+
+## Num evento, ele luta inteiro (25/12/2026, pedido do dono; no jogo com o sono de 01/01/2027)
+
+O dono, em 25/12/2026: "em eventos em geral ele deveria entrar no evento como se tivesse 100% em tudo pra não ser prejudicado e depois volta a
+ficar como estava porque no restante deveria valer". A regra foi escrita naquele dia, mas ficou num rascunho (o PR #131). Em 01/01/2027
+ele contava com ela: "eles sempre entram com a barra cheia até onde lembro". Até ali só a saúde entrava cheia, e só na Noite e nos Trios.
+
+- **O degrau é o 3, recontextualizar.** A Noite já lutava com uma cópia do estado com a saúde cheia desde 09/12. Agora a cópia tem as quatro barras
+  (`pet.event_fit`) e vale em todo evento: o chefão de evento (o do relógio, o da Trombeta e os da Hora), a Reunião, a Rainha, a Grande Ruptura (as
+  levas e o chefe), a Noite e o Torneio dos Trios. O covil, a defesa, a Arena de todo dia, os desafios, as expedições e o treino leem o estado dele.
+- **A força** (a média de três bichinhos reais em 25/12, em % da força inteira):
+
+  | Contexto | Abatido, antes → agora | Doente, com fome e triste, antes → agora |
+  |---|---|---|
+  | Chefão de evento, Reunião, Rainha | 90% → 100% | 24% → 100% |
+  | Levas da Grande Ruptura | 90% → 100% | 22% → 100% |
+  | Noite da Arena | 100% → 100% | 48% → 100% |
+  | Covil, defesa e Arena de todo dia | 90%, não muda | 22% a 24%, não muda (na Arena, o doente nem entra) |
+
+- **O tamanho:** de 23 a 25/12, 152 das 1.141 participações em chefão de evento (13%) lutavam com 10% menos força: a sala ganha perto de 1,3% de dano.
+- **O cansaço pesava na Arena, pela rede:** contra um gêmeo descansado, com 40 de energia ele vencia 25% das lutas (60% com a barra cheia, em 72 lutas).
+  Na Noite e nos Trios isso acaba, porque a rede também sente as barras cheias. No chefão o cansaço não mudava o dano.
+- **O resto da regra:** no meio do evento ele não volta para casa por tristeza; os dois Berrantes levam o doente a um evento, e só o covil e o reforço
+  da defesa o recusam; a experiência do prêmio do chefão e da Reunião entra inteira (`pet.event_xp`): o baú dizia "+60 de experiência" e entravam 45
+  para o abatido. No cartão da Arena, com a escalação da Noite aberta, a ficha de cada um já é a de lá.
+- **O que não muda:** as barras guardadas. Ninguém ganha energia, comida ou saúde: elas andam com o tempo durante o evento, e com a saúde no zero ele
+  morre do mesmo jeito. E quem dorme por ordem do dono continua dormindo.
 
 ## A regra do desmanche do baú (01/01/2027, a sugestão #88 da caixa)
 

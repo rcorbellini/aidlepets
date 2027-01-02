@@ -89,6 +89,21 @@ def test_the_trios_come_every_thursday_night_and_last_forty_minutes(world):
     assert [x["kind_label"] for x in petagenda.view(con, START + 60)["now"] if x["kind"] == "trios"] == ["Torneio dos Trios"]
 
 
+def test_he_enters_the_trios_whole_and_keeps_his_own_bars(world):
+    """O Torneio é um evento (`pet.event_fit`): o inscrito luta com as quatro barras cheias, com a mesma força do descansado, e o que ele tem
+    guardado não muda."""
+    _, con = world
+    u, (pid,) = account(con, "Ana")
+    rested = pettrios._own(con, u.id, OPEN)[0]
+    worn_out = state(con, pid) | {"food": 20.0, "joy": 20.0, "energy": 5.0, "health": 40.0}
+    with con:
+        con.execute("UPDATE pets SET state = ? WHERE id = ?", (json.dumps(worn_out), pid))
+    entry = pettrios._own(con, u.id, OPEN)[0]
+    assert {k: entry["state"][k] for k in pet.EVENT_BARS} == pet.EVENT_BARS
+    assert pettrios._power(entry, OPEN) == pettrios._power(rested, OPEN)
+    assert state(con, pid)["energy"] == 5.0 and state(con, pid)["health"] == 40.0
+
+
 def test_the_team_takes_own_pets_and_robots_until_the_enrollment_closes(world):
     _, con = world
     u, ids = account(con, "Ana", extra=1)
