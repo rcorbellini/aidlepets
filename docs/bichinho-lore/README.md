@@ -86,6 +86,7 @@ O nome da espécie é o da lore, e é o que o jogo mostra (28/12/2026, o dono: "
 - `itens/berrantes.md`: os três berrantes (cada um com a sua cor e o seu enfeite) e o bilhete da encomenda do ferreiro.
 - `itens/elixires.md`: os três elixires do boticário (o do avesso, o do molde e o do esquecimento), cada um com o seu frasco.
 - `personagens/mestra-agulha.md`: a Mestra Agulha, do ateliê da feira (a barraca que cresce do 1 ao 10).
+- `personagens/cachorrinho-das-compras.md`: o cachorrinho da Casinha de cachorro, que busca as compras da Feira.
 - `personagens/professor-apito.md`: o Professor Apito, o treinador do campo (o Validar ataque e o Validar defesa).
 - `personagens/tampinhas.md`: os Tampinhas, os quatro robôs reservas do Torneio dos Trios.
 - `lugares/trilha-da-mata.md`: a Trilha da mata, a expedição de perto.

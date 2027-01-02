@@ -54,7 +54,7 @@ SCENES = {
     ),
     "rancho": (
         "Dentro",
-        "[Quintal do Rancho](cenas-modulares.md#rancho). Poço, casinha, feno e banco com máscara. Folhagem, laguinho, fumaça e borboletas. Beber, explorar, cheirar a horta e cochilar.",
+        "[Quintal do Rancho](cenas-modulares.md#rancho). Poço, feno e banco com máscara. Folhagem, laguinho, fumaça e borboletas. Beber, explorar, cheirar a horta e cochilar.",
     ),
     "campo": (
         "Dentro",

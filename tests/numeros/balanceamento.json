@@ -265,6 +265,7 @@
  "pet.ENERGY_ASLEEP": 21600.0,
  "pet.ENERGY_AWAKE": 57600.0,
  "pet.EPIC_FIND": 0.1,
+ "pet.ERRAND_COME": 2.5,
  "pet.EVENT_BARS": {
   "energy": 100.0,
   "food": 100.0,

@@ -44,7 +44,7 @@ KEEP = {
     "pico": {"pine", "boulder", "railing", "cabin", "frozenpond", "snowman", "lamp"},
     "praca": {"kiosk", "tree", "pond", "fountain", "flower", "statue", "bench", "rock", "fruittree"},
     "praia": {"palm", "boat", "rock", "star", "shell", "pond"},
-    "rancho": {"hut", "well", "pethouse", "haystack", "garden", "pond", "tree"},
+    "rancho": {"hut", "well", "haystack", "garden", "pond", "tree"},
     "vulcao": {"boulder", "obsidian", "bush", "minecart", "torch", "lava"},
 }
 # A pedra, a madeira e o ferro não balançam com o vento.
@@ -477,10 +477,10 @@ def test_every_companion_painting_says_where_it_came_from():
     """Quem é cada bichinho, o pedido e a semente da pintura dele. O nome e o "quem é" também abrem a lore da família."""
     folder = ROOT / "docs/cenas/bichinhos"
     told = json.loads((folder / "pedidos.json").read_text())
-    assert set(told["bichos"]) == {p.name for p in folder.iterdir() if p.is_dir()}
+    assert set(told["bichos"]) | set(told["ajudantes"]) == {p.name for p in folder.iterdir() if p.is_dir()}  # o cachorrinho das compras não é espécie
     assert set(told["raros"]) == {p.stem for p in (ROOT / "docs/cenas/raros").glob("*.png")}
     assert set(told["mimos"]) == {p.stem for p in (ROOT / "docs/cenas/mimos").glob("*.png")}
-    for paint in [*told["bichos"].values(), *told["raros"].values(), *told["mimos"].values()]:
+    for paint in [*told["bichos"].values(), *told["ajudantes"].values(), *told["raros"].values(), *told["mimos"].values()]:
         assert paint["pedido"] and paint["semente"] and paint["partiu"]
     assert all(b["nome"] and b["quem"] for b in told["bichos"].values()) and len({b["nome"] for b in told["bichos"].values()}) == 63
 

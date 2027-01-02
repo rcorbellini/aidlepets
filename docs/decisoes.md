@@ -3910,3 +3910,19 @@ ele contava com ela: "eles sempre entram com a barra cheia até onde lembro". At
 - **O começo é cauteloso:** comum e incomum, até o nível da equipada, guardando a melhor de cada tipo.
 - **A medida** (`scripts/bichinho_bau_cheio.py --semana`): com o raro escolhido, o tempo com o baú cheio cai de 93%, 74% e 61% para 0%, 5% e 0% nas três contas da
   régua, e o que ele veste no fim da semana não perde nível. A análise: `docs/bichinho-sugestoes/88-bau-que-se-limpa.md`.
+
+## O cachorrinho das compras (01/01/2027, pedido do dono)
+
+- **O pedido:** "ter um cachorro animado semelhante aos existente nos quadrúpede, [...] deixar ele um pouco diferente, o objetivo é usar esse
+  cachorrinho pra ele ir fazer as compras na feira sem precisar ir até a feira, da pra usar a interface da cena, ele só libera quando você tirou o
+  item lendário novo da casinha de cachorro no rancho (aquela casinha do cachorro da cena precisa sair e a nova vai ser o item)". E: "quando comprar algo
+  assim a distância vai ter uma animação do cachorrinho indo entregar o item pro pet e todos que estão na cena vê".
+- **A chave é ter tirado a casinha** (`petranch.courier`), posta ou guardada: foi o que o dono disse. Ela segue os outros lendários da máquina: a
+  mesma chance, as três estrelas com as repetidas e um efeito no rancho (a alegria e o trabalho dos moradores). Nada de dano nem de vida.
+- **Uma porta só:** toda compra já passava por `pet._at_market`, e é ali que o cachorrinho vale. Por isso o preço, a cota do dia e da semana, o
+  nível da barraca e o objetivo contam igual, pela página e pelo token, e valem também para vender, encomendar, apostar e investir.
+- **A compra é na hora, e a corrida é desenho:** o item já está na sacola quando ele aparece. Um tempo de espera não protegeria nada (as cotas já
+  limitam), e mais um relógio na tela cansa.
+- **Dormindo ou lutando, sim; na expedição, não:** quem está na defesa não perde o posto para comprar. A expedição continua sendo ficar longe de tudo.
+- **O ganho de verdade é não sair da defesa** para ir à Feira. Nenhum recurso novo entra: o que se compra é o mesmo de antes.
+- **A casinha antiga era cenário**, igual para todos: saiu da pintura, e ninguém perde item nenhum.

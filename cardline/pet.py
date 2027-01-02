@@ -291,10 +291,13 @@ NEIGHBORS = 6  # bichinhos de outras pessoas na cena de um lugar
 # o que um bichinho acabou de fazer, para quem está no mesmo lugar ver a mesma animação (11/12/2026, o dono: "a ideia é
 # todos verem o mais próximo possível do que o outro está vendo"): o efeito da cena do cuidado, do treino, do item e do
 # talento fica `SHOWN_FOR` segundos no cartão dele (`scene.others[].shown`, com quanto tempo faz), e o contador da cena do
-# lugar sobe para o `GET /api/pet/ao-vivo` avisar quem olha (o evento `cena`). A animação mais longa dura 4,3 s
+# lugar sobe para o `GET /api/pet/ao-vivo` avisar quem olha (o evento `cena`). A animação mais longa dura 7,3 s (a entrega)
 SHOWN_FOR = 8.0
-SHOWN_FX = ("comer", "carinho", "bronca", "brincar", "acordar", "treino", "vestir", "teima", "talento")
+SHOWN_FX = ("comer", "carinho", "bronca", "brincar", "acordar", "treino", "vestir", "teima", "talento", "entrega")
 SHOWN_KEYS = ("kind", "arg", "taste", "liked", "felt", "rare", "stat", "done")  # o que o desenho usa (nada da sacola nem da rede)
+# o cachorrinho das compras (01/01/2027, o dono: "ir fazer as compras na feira sem precisar ir até a feira [...] e todos que estão na
+# cena vê"): o que se compra de longe chega por ele, com o efeito `entrega`. O que se compra enquanto ele ainda vem chega junto
+ERRAND_COME = 2.5
 _SCENE_LOCK = threading.Lock()
 _SCENE_VER: dict[str, int] = {}
 SYLLABLES = ("bo", "lu", "ti", "ka", "mi", "zu", "pe", "ra", "no", "fi", "gu", "xo", "le", "da", "tu", "vi")
@@ -1364,6 +1367,9 @@ def _shown(state: dict, out: dict, now: float) -> bool:
     fx = out.get("fx")
     if not fx or fx.get("kind") not in SHOWN_FX:
         return False
+    last = state.get("shown")
+    if fx["kind"] == "entrega" and last and last["fx"].get("kind") == "entrega" and 0 <= now - last["at"] < ERRAND_COME:
+        fx["ago"], now = round(now - last["at"], 2), last["at"]  # o cachorrinho ainda está vindo: as duas compras chegam na mesma entrega
     state["shown"] = {"fx": {k: fx[k] for k in SHOWN_KEYS if k in fx}, "at": now}
     return True
 
@@ -4195,6 +4201,7 @@ def view(con: sqlite3.Connection, owner_id: int, viewer: auth.User, now: float |
         pet["coins"] = state["coins"]
         pet["road"] = _road(state)
         pet["market"] = {"place": SHOP, "label": PLACES[SHOP]["label"], "here": place == SHOP and not state.get("trip"),
+                         "courier": petranch.courier(con, owner_id) and not state.get("trip"),  # o cachorrinho das compras: comprar de longe
                          "stalls": [{"key": k, "label": st["label"]} for k, st in STALLS.items()]}
         pet["ranch"] = petranch.view(con, owner_id, state, row["element"])
         pet["residents"] = petranch.residents_view(con, owner_id, state)
@@ -5070,14 +5077,28 @@ def _from(place: str) -> str:
     return "d" + _to(place)
 
 
-def _at_market(row: sqlite3.Row, state: dict, now: float | None = None) -> None:
-    """Comprar é na feira: ele precisa estar lá (e não na expedição). Cada compra recomeça a conta da volta sozinho."""
+def _at_market(con: sqlite3.Connection, row: sqlite3.Row, state: dict, now: float | None = None) -> None:
+    """Comprar é na feira: ele precisa estar lá (e não na expedição). Cada compra recomeça a conta da volta sozinho. Quem já tirou a
+    Casinha de cachorro compra de onde ele estiver, com os mesmos preços, limites e níveis: o cachorrinho busca (`_errand`)."""
     if state.get("trip"):
         raise ValueError(f"{row['name']} está na expedição: a feira espera ele voltar.")
     if state["place"] != SHOP:
-        raise ValueError(f"A loja fica na Feira: leve {row['name']} até lá (ir não gasta energia).")
+        if petranch.courier(con, row["user_id"]):
+            return
+        raise ValueError(f"A loja fica na Feira: leve {row['name']} até lá (ir não gasta energia). "
+                         f"Com a {petranch.ITEMS[petranch.COURIER]['label']}, da máquina do rancho, dá para comprar de longe.")
     if now is not None and state.get("shopping"):
         state["shopping"]["at"] = max(state["shopping"]["at"], now)
+
+
+def _errand(state: dict, out: dict, cargo: str, now: float) -> bool:
+    """O que foi comprado de longe chega pelo cachorrinho: o efeito da cena vira a `entrega`, com o desenho do que ele leva (`cargo`, uma
+    chave de `petItems`). É só o desenho: a compra já está na sacola, no baú ou na conta. O equipamento vai embrulhado. Devolve se foi
+    de longe: quem chama avisa o lugar (`_scene_bump`) depois de gravar."""
+    if state["place"] == SHOP:
+        return False
+    out.update(pose="idle", fx={"kind": "entrega", "arg": cargo})
+    return _shown(state, out, now)
 
 
 def _medicine_field(key: str) -> str:
@@ -5197,7 +5218,7 @@ def market(con: sqlite3.Connection, user_id: int, now: float | None = None) -> d
              for i, item in enumerate(_smith_stock(con, row, state, now))]
     item_level = _smith_top(con, row, state, now)  # o ferreiro: até o recorde da defesa da conta
     smith_lv = petshop.level(con, user_id, "ferreiro")
-    return {"here": state["place"] == SHOP and not state.get("trip"), "place": SHOP, "label": PLACES[SHOP]["label"], "pet": row["name"],
+    return {"here": state["place"] == SHOP and not state.get("trip"), "courier": petranch.courier(con, user_id) and not state.get("trip"), "place": SHOP, "label": PLACES[SHOP]["label"], "pet": row["name"],
             "coins": state["coins"], "stalls": stalls, "smith": smith, "chest": petgear.stored(con, user_id), "cap": petgear.chest(con, user_id),
             "chests": petshop.chests(con, user_id),
             "shops": petshop.view(con, user_id, state), "mats": petgear.mats(con, user_id),
@@ -5416,13 +5437,17 @@ def act(con: sqlite3.Connection, user_id: int, action: str, arg: str | None = No
         return out
     if action == "estilo":  # o visual: comprar (só na feira), usar ou tirar (dormindo também)
         if (arg or "").startswith("comprar:"):
-            _at_market(row, state, now)
+            _at_market(con, row, state, now)
+        far = False
         with con:
             coins = state["coins"]
             out.update(text=petlook.act(con, row, state, arg, now), pose="happy", fx={"kind": "vestir"})
             if (arg or "").startswith("comprar:"):
                 petmetrics.count(con, row["user_id"], "feira", f"visual:{arg.partition(':')[2]}", 1, coins - state["coins"])
+                far = _errand(state, out, "trouxa", now)
             _save(con, row, state, now)
+        if far:
+            _scene_bump(state["place"])
         return out
     if action in ("salvar_equipamento", "usar_equipamento", "apagar_equipamento"):  # os equipamentos salvos (dormindo também)
         _loadout(con, row, state, action, arg, out)
@@ -5521,45 +5546,58 @@ def act(con: sqlite3.Connection, user_id: int, action: str, arg: str | None = No
         with con:
             con.execute("UPDATE pets SET updated_at = updated_at WHERE id = ?", (row["id"],))
             row, state = _mine(con, user_id, now)
-            _at_market(row, state, now)
+            _at_market(con, row, state, now)
             up = petshop.horn_up(con, row, state, arg)
             petmetrics.count(con, row["user_id"], "feira", action, 1, up["moedas"])
+            form = petsessions.HORN_FORMS[arg]
+            out = {"pose": "happy", "fx": {"kind": "vestir"},
+                   "text": f"O ferreiro fez a {form['label']}: tocada num lugar de defesa, ela chama {form['calls']} para todos, {form['long']}."}
+            far = _errand(state, out, arg, now)
             _save(con, row, state, now)
-        form = petsessions.HORN_FORMS[arg]
-        return {"pose": "happy", "fx": {"kind": "vestir"},
-                "text": f"O ferreiro fez a {form['label']}: tocada num lugar de defesa, ela chama {form['calls']} para todos, {form['long']}."}
+        if far:
+            _scene_bump(state["place"])
+        return out
     if action == "berrante_rancho":  # o Berrante do rancho (`petshop.RANCH_HORN`: ferreiro 7, um por semana)
-        _at_market(row, state, now)
+        _at_market(con, row, state, now)
         with con:
             cost = petshop.ranch_horn(con, row, state, now)
             petmetrics.count(con, row["user_id"], "feira", action, 1, cost)
             petgoals.tick(con, row, state, "ferreiro", now)
+            out = {"pose": "happy", "fx": {"kind": "vestir"},
+                   "text": f"Comprado no ferreiro: o {petshop.RANCH_HORN_LABEL}, por {cost} moedas. Ele leva até três moradores do rancho para o chefão do lugar."}
+            far = _errand(state, out, petshop.RANCH_HORN, now)
             _save(con, row, state, now)
-        return {"pose": "happy", "fx": {"kind": "vestir"},
-                "text": f"Comprado no ferreiro: o {petshop.RANCH_HORN_LABEL}, por {cost} moedas. Ele leva até três moradores do rancho para o chefão do lugar."}
+        if far:
+            _scene_bump(state["place"])
+        return out
     if action in ("berrante_reforco", "berrante_comando"):
         with con:
             con.execute("UPDATE pets SET updated_at = updated_at WHERE id = ?", (row["id"],))
             row, state = _mine(con, user_id, now)
-            _at_market(row, state)
+            _at_market(con, row, state)
             cost = petshop.buy_horn(con, row, state, action, now)
             petmetrics.count(con, row["user_id"], "feira", action, 1, cost)
             petgoals.tick(con, row, state, "ferreiro", now)
+            out = {"pose": "happy", "fx": {"kind": "vestir"}, "text": f"Comprado no ferreiro: {petshop.HORNS[action][0]}, por {cost} moedas."}
+            far = _errand(state, out, action, now)
             _save(con, row, state, now)
-        return {"pose": "happy", "fx": {"kind": "vestir"},
-                "text": f"Comprado no ferreiro: {petshop.HORNS[action][0]}, por {cost} moedas."}
+        if far:
+            _scene_bump(state["place"])
+        return out
     if action == "ferreiro":  # o equipamento do dia, no ferreiro da feira
-        _at_market(row, state, now)
+        _at_market(con, row, state, now)
         _smith_buy(con, row, state, arg, now, out)
+        _errand(state, out, "trouxa", now)
         petgoals.tick(con, row, state, "ferreiro", now)  # as compras da feira contam nos objetivos (20/12/2026, o dono)
     elif action == "berrante":  # o Berrante de laço do ferreiro (a sugestão #18): chama os amigos de laço no chefão
-        _at_market(row, state, now)
+        _at_market(con, row, state, now)
         cost = petshop.berrante(con, row, state, now)
         petmetrics.count(con, row["user_id"], "feira", "berrante", 1, cost)
         petgoals.tick(con, row, state, "ferreiro", now)
         out.update(pose="happy", fx={"kind": "vestir"}, text=f"Comprado no ferreiro: o {petshop.BERRANTE_LABEL}, por {cost} moedas. Ele chama os amigos de laço no chefão do lugar.")
+        _errand(state, out, "berrante", now)
     elif action in ("investir", "encomenda", "aposta", "pedra_ferreiro"):  # a feira que cresce (petshop)
-        _at_market(row, state, now)
+        _at_market(con, row, state, now)
         item_level = _smith_top(con, row, state, now)  # o ferreiro: até o recorde da defesa da conta
         if action == "investir":
             out.update(pose="happy", text=petshop.invest(con, row, state, arg or ""))
@@ -5568,6 +5606,7 @@ def act(con: sqlite3.Connection, user_id: int, action: str, arg: str | None = No
             petmetrics.count(con, row["user_id"], "feira", "pedra", 1, cost)
             petgoals.tick(con, row, state, "ferreiro", now)
             out.update(pose="happy", text=f"Comprada no ferreiro: uma pedra de proteção, por {cost} moedas.")
+            _errand(state, out, "achado-pedra", now)
         else:
             kind, _, options = (arg or "").partition(":")
             gem, _, set_key = options.partition(":")
@@ -5580,6 +5619,7 @@ def act(con: sqlite3.Connection, user_id: int, action: str, arg: str | None = No
             out.update(pose="happy", fx={"kind": "vestir"},
                        text=(f"{'A encomenda chegou' if action == 'encomenda' else 'A aposta deu'}: {petgear.name(got)} ({label}, nível {got['level']}), "
                              f"por {got['price']} moedas. Está no baú."))
+            _errand(state, out, "trouxa", now)
             out["order_item" if action == "encomenda" else "gamble_item"] = petgear.describe(got, _element(row, state)) | _up_mark(got, worn)
             if got["rarity"] == "lendario":
                 _event(con, row, "gear", f"A aposta no ferreiro deu um lendário: {petgear.name(got)}!", now)
@@ -5588,7 +5628,7 @@ def act(con: sqlite3.Connection, user_id: int, action: str, arg: str | None = No
         extra = {k: v for shop in petshop.SHOPS for k, v in petshop.extra_items(con, user_id, shop).items()}  # o que o nível da barraca abre
         if spec is None or not (spec["price"] or arg in extra) or (spec.get("shop") and arg not in extra):
             raise ValueError("Isso não está à venda (ou a barraca ainda não chegou no nível que vende).")
-        _at_market(row, state, now)
+        _at_market(con, row, state, now)
         cost = extra.get(arg) or spec["price"]
         if arg in petshop.daily_items():  # as comidas de nível alto da quitanda: a rara (3 de cada por dia, 4 no nível 9, cada uma o triplo) e o bolo (um)
             d = petshop.daily(state, _day(now))
@@ -5632,8 +5672,9 @@ def act(con: sqlite3.Connection, user_id: int, action: str, arg: str | None = No
         if stall := stall_of(arg):  # a compra conta no objetivo da barraca (a quitanda ou o boticário)
             petgoals.tick(con, row, state, stall, now)
         out.update(text=f"Comprado: 1 {spec['label'].lower()}.", fx={"kind": "comprar", "arg": arg})
+        _errand(state, out, f"comida-{arg}", now)
     elif action == "elixir":  # os elixires do boticário, um de cada por semana por conta: o do avesso (sem `arg`), o do molde e o do esquecimento
-        _at_market(row, state, now)
+        _at_market(con, row, state, now)
         key = arg or petshop.ELIXIR
         cost = petshop.elixir(con, row, state, now, key)
         petmetrics.count(con, row["user_id"], "feira", key, 1, cost)
@@ -5643,8 +5684,9 @@ def act(con: sqlite3.Connection, user_id: int, action: str, arg: str | None = No
                 petshop.ESQUECER: "Ele refaz a árvore de talentos e as escolhas únicas."}[key]
         out.update(pose="happy", fx={"kind": "comprar"},
                    text=f"Comprado no boticário: um {petshop.POTIONS[key][0]}, por {cost} moedas. {what}")
+        _errand(state, out, f"comida-{key}", now)
     elif action == "bau":  # o baú maior do ateliê (nível 3: 80 lugares; 5: 100; 7: 120; 9: 140), uma vez por conta
-        _at_market(row, state, now)
+        _at_market(con, row, state, now)
         try:
             size = int(arg or 0)
         except ValueError:
@@ -5652,11 +5694,13 @@ def act(con: sqlite3.Connection, user_id: int, action: str, arg: str | None = No
         cost = petshop.buy_chest(con, row, state, size)
         petmetrics.count(con, row["user_id"], "feira", f"bau:{size}", 1, cost)
         out.update(pose="happy", text=f"Comprado no ateliê: o baú de {size} lugares, por {cost} moedas. Ele já guarda tudo.")
+        _errand(state, out, f"bau-{size}", now)
     elif action == "vender":  # a quitanda compra de volta a comida dela, pelo preço mostrado na feira
-        _at_market(row, state, now)
+        _at_market(con, row, state, now)
         label, got = petshop.sell(con, row, state, arg or "")
         petmetrics.count(con, row["user_id"], "feira", f"venda:{arg}", 1, got)
         out.update(text=f"Vendido para a quitanda: 1 {label.lower()}, por {got} moedas.")
+        _errand(state, out, "achado-moeda", now)
     elif action == "acordar":
         if not asleep(state, now):
             raise ValueError(f"{name} já está acordado.")

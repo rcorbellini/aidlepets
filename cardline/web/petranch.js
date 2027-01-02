@@ -174,6 +174,12 @@ const petRanch = (() => {
       put(petItems.paint('rancho-juventude'), 0, dy / 2, P.gota);
       splash(c, u, P, t, '#d8fffa'); motes(c, t, 5, 34, (i, k, n) => [u(P.luz)[0] + (noise(i, n, 8) - .5) * 22, u(P.luz)[1] - 14 * k, i % 2 ? '#fff0a4' : '#b8fff4', 1 - k]);
     },
+    casinha(c, put, u, P, t, x, y) {  // a luz da porta respira, o ouro da cumeeira e da pata cintila, e o cachorrinho das compras descansa na frente
+      put(petItems.paint('rancho-casinha'));
+      petHalo(c, ...u(P.luz), 7, '#ffb04a', .3 + .07 * Math.sin(t / 6), .8);
+      P.ouro.forEach((at, i) => twinkle(c, ...u(at), ((t + i * 17) % 68) / 12, '#ffe9a0'));
+      petCourier.rest(c, x, y, t);
+    },
     observatorio(c, put, u, P, t) {  // a janela acesa, a lente que brilha e as estrelas que ele acha
       put(petItems.paint('rancho-observatorio'));
       petHalo(c, ...u(P.janela), 6, '#ffd86a', .32 + .05 * Math.sin(t / 9), 1);
@@ -211,7 +217,7 @@ const petRanch = (() => {
     return true;
   }
   const HOVERS = new Set(['bola', 'nuvem']);  // quem sai do chão faz a própria sombra, que encolhe quando ele sobe
-  const GLOW = { forno: 'luz', braseiro: 'fogo', lanterna: 'luz', juventude: 'luz', observatorio: 'janela' };  // quem acende o escuro em volta, de noite
+  const GLOW = { forno: 'luz', braseiro: 'fogo', lanterna: 'luz', juventude: 'luz', observatorio: 'janela', casinha: 'luz' };  // quem acende o escuro em volta, de noite
   function glow(key, x, y) { const P = GLOW[key] && petItems.spots[key]?.[GLOW[key]]; return P ? [x - 16 + P[0] / 2 + (P.length > 2 ? (P[2] - P[0]) / 4 : 0), y - 31 + P[1] / 2 + 4] : null; }
   const has = key => key === 'chocadeira' || petItems.has(`rancho-${key}`);
 

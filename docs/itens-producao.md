@@ -96,7 +96,7 @@ respira, a água corre, a lona cede, o balanço vai e vem. O lugar de cada peda�
 - **O que balança inteiro é outra peça.** O balanço tem a armação parada e o assento, que vai e vem atrás dela. Os dois saem da mesma pintura.
 - **A miudeza anda na meia unidade.** A faísca, a bolha e a pétala têm o pixel da pintura.
 - **Sem tempo, tudo para.** Com "reduzir movimento", na máscara e no painel, a coisa é só a pintura.
-- **O que dá luz abre a noite.** O forno, o braseiro, a lanterna, a fonte da juventude e o observatório entram em `GLOW`.
+- **O que dá luz abre a noite.** O forno, o braseiro, a lanterna, a fonte da juventude, o observatório e a casinha entram em `GLOW`.
 
 ## O ovo, a chocadeira e a máquina
 

@@ -13,6 +13,7 @@ const petRig = (() => {
   const SCARF = {
     comum: ['#8a6f5c', '#d9c4a4', '#f6ead0', '#fffaf0'], incomum: ['#23512f', '#3f9a50', '#7fd06e', '#dcf8b8'], raro: ['#1c3f7c', '#2f74cf', '#6fb2f4', '#dff0ff'],
     epico: ['#43207a', '#8644cf', '#bd84f4', '#f0dcff'], lendario: ['#7c4a10', '#d8962a', '#f8cc52', '#fff4b8'],
+    feira: ['#6e1a1e', '#c63a34', '#ee6a52', '#ffc8a8'],  // o lenço do cachorrinho das compras: não é raridade nenhuma
   };
   const MEDAL = { bronze: ['#7a4522', '#c97f42', '#f0b884'], prata: ['#5c6470', '#b4bcc8', '#f4f7fb'], ouro: ['#8a5a10', '#e8b428', '#fff2a0'] };
   // As reprises de antes de 28/12/2026 guardam o nome do modelo velho

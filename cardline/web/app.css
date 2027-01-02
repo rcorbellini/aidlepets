@@ -1591,6 +1591,7 @@ img.petbossface { image-rendering: auto; }
 .petshopaway { display: grid; gap: 10px; justify-items: start; margin: 0 0 8px; padding: 12px; border-radius: 14px;
   background: color-mix(in srgb, var(--text) 7%, transparent); font-size: 14px; }
 .petshopaway p { margin: 0; }
+.petshopdog { grid-template-columns: auto 1fr; align-items: center; }
 .petprice { flex: none; color: var(--muted); font-size: 13px; white-space: nowrap; }
 .petmapcard { display: grid; gap: 6px; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, var(--text) 6%, transparent); }
 .petmapcardhead { display: flex; align-items: center; gap: 10px; min-width: 0; }

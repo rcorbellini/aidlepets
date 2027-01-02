@@ -2,7 +2,6 @@
  "gap": 3,
  "pieces": {
   "well": {"role": "well", "foot": [320, 180], "radius": [24, 7], "body": [2], "approach": [282, 194]},
-  "pethouse": {"role": "pethouse", "foot": [190, 76], "radius": [17, 5], "body": [3], "approach": [198, 94]},
   "haystack": {"role": "haystack", "foot": [236, 70], "radius": [24, 5], "body": [4], "approach": [238, 94]},
   "bench": {"role": "bench", "foot": [163, 140], "radius": [14, 4], "body": [5], "approach": [170, 154]}
  },

@@ -17,7 +17,7 @@ Em cenários, “Dentro” mede interação e profundidade. O acabamento segue o
 
 [Régua](cenarios-producao.md) · marco, duas passagens, três ritmos e dois tipos de interação. Duas margens do mesmo banho contam uma vez.
 
-- [x] **Rancho** · `rancho` · Dentro — [Quintal do Rancho](cenas-modulares.md#rancho). Poço, casinha, feno e banco com máscara. Folhagem, laguinho, fumaça e borboletas. Beber, explorar, cheirar a horta e cochilar.
+- [x] **Rancho** · `rancho` · Dentro — [Quintal do Rancho](cenas-modulares.md#rancho). Poço, feno e banco com máscara. Folhagem, laguinho, fumaça e borboletas. Beber, explorar, cheirar a horta e cochilar.
 - [x] **Praça** · `praca` · Dentro — [Fonte, laranjas e borboletas](cenarios-producao.md). Copa, fonte e muros com máscara.
 - [x] **Campo de treino** · `campo` · Dentro — [Aparelhos do Campo](cenas-modulares.md#campo-de-treino). Poste, lenha, alvos e barreiras com máscara. Copa, bandeirolas e quedinha d'água. Treinar nos seis aparelhos, beber e colher.
 - [x] **Feira** · `feira` · Dentro — [Bancas da Feira](cenas-modulares.md#feira). As quatro bancas encobrem quem passa atrás, com dez visuais e a obra. Panos, forja, fumaça e pombos. Comprar, cheirar as flores e vasculhar os caixotes.
@@ -216,7 +216,7 @@ Controle à parte. A Reunião reúne os mesmos chefões e precisa de uma prova e
 - [x] **Berrantes, trombetas e baús do ateliê** · `conta` · Dentro — 12 desenhos, em 48 e 24 pixels.
 - [x] **O que se acha** · `achados` · Dentro — 9 desenhos, em 48 e 24 pixels.
 - [x] **Caixotes, taça e medalha** · `premios` · Dentro — 6 desenhos, em 48 e 24 pixels.
-- [x] **Coisas do rancho** · `rancho` · Dentro — 24 desenhos, em 64 e 32 pixels.
+- [x] **Coisas do rancho** · `rancho` · Dentro — 25 desenhos, em 64 e 32 pixels.
 - [x] **O bilhete da encomenda** · `bilhete` · Dentro — 1 desenho, em 64 e 32 pixels.
 - [x] **O baú do Ladrão de Presentes** · `ladrao` · Dentro — 2 desenhos, em 64 e 32 pixels.
 - [x] **O ovo** · `ovo` · Dentro — 1 desenho, em 48 e 24 pixels.

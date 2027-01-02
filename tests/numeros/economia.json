@@ -1491,6 +1491,27 @@
    "text": "A energia volta {rest} mais depressa quando ele dorme no rancho.",
    "use": "cochilar"
   },
+  "casinha": {
+   "joy": [
+    0.35,
+    0.42,
+    0.5
+   ],
+   "kind": "alegria",
+   "label": "Casinha de cachorro",
+   "rarity": "lendario",
+   "res": [
+    "work",
+    [
+     0.15,
+     0.2,
+     0.25
+    ],
+    "Com ele de olho, os moradores trabalham {v} mais depressa."
+   ],
+   "text": "O cachorrinho que mora nela faz as compras: você compra na Feira de qualquer lugar, e ele entrega, mesmo com a casinha guardada. No rancho, a alegria cai {joy} mais devagar.",
+   "use": "explorar"
+  },
   "comedouro": {
    "food": [
     0.1,

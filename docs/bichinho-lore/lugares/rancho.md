@@ -3,7 +3,7 @@
 A lore e a identidade do rancho (o cenário e os itens que a pessoa põe nele), para quem for mexer no desenho, no texto ou
 na regra. O modelo destes arquivos está em `docs/bichinho-lore/README.md`, e a regra de fazer a identidade antes da arte,
 na bíblia (`docs/bichinho-arte.md`, seção 1, "A identidade vem antes do desenho"). No código: a pintura em `docs/cenas/rancho/`
-(o cenário, com a casa, a casinha, o poço, a horta, o laguinho e a cerca), a dos itens em `docs/cenas/itens/rancho.png` e o que neles se
+(o cenário, com a casa, o poço, a horta, o laguinho e a cerca), a dos itens em `docs/cenas/itens/rancho.png` e o que neles se
 mexe no `petranch.js` (`LIVE`); a regra dos itens é `petranch.py`, e a dos moradores, `petranch.residents_view`.
 
 ## O ponto inicial (de onde ele veio, 20/11/2026)
@@ -33,7 +33,7 @@ Por isso os itens são de gente de verdade: o braseiro de quem ficou na lida at�
 galho certo, a caixa de música que ficou de uma vó. Quanto mais raro, mais ele vem de fora do rancho: o comum é coisa de
 roça (palha, tábua, barro), o incomum já é de quem viajou (o aquário, o para-raios), o raro é de quem construiu (a
 fonte, a horta), o épico é de sonho (a cama de nuvem, a árvore encantada) e o lendário é do tempo antigo (a fonte da
-juventude, o observatório).
+juventude, o observatório, a casinha de cachorro de pedra).
 
 Os moradores (os monstrinhos da reserva) chegam depois e trabalham de graça, porque ali os dias não contam: é o único
 lugar em que eles não envelhecem. O rancho é grande o bastante para todos, e o desenho tem de deixar isso à vista: o
@@ -61,8 +61,8 @@ espaço aberto no meio, onde os bichos andam.
 
 ## As âncoras
 
-Não mudam sem o dono: o nome Rancho, a clareira com a cabana de telhado vermelho, a casinha, o poço, o baú no canto, os
-22 itens e as chaves deles (o servidor, o histórico e a cápsula usam), o fundo de mata, o miolo livre para os bichos e os
+Não mudam sem o dono: o nome Rancho, a clareira com a cabana de telhado vermelho, o poço, o baú no canto, os
+23 itens e as chaves deles (o servidor, o histórico e a cápsula usam), o fundo de mata, o miolo livre para os bichos e os
 moradores, a luz de cima e da esquerda.
 
 ## O que mudou
@@ -81,3 +81,6 @@ moradores, a luz de cima e da esquerda.
 - **28/12/2026** (o dono: "Nossa próxima prioridade, refactory visual dos itens"): os vinte e dois itens, o baú e a chocadeira viraram
   pintura, no mesmo tom do cenário. Cada um guarda a origem dele (a roça, a viagem, a obra, o sonho, o tempo antigo), e o que se mexia
   continua se mexendo.
+- **01/01/2027** (o dono: "aquela casinha do cachorro da cena precisa sair e a nova vai ser o item"): a casinha de telhado vermelho
+  saiu da pintura, e a Casinha de cachorro entrou na máquina, como lendário. Quem a tira ganha o cachorrinho que faz as compras
+  (`personagens/cachorrinho-das-compras.md`). Posta no rancho, ele descansa na frente dela.

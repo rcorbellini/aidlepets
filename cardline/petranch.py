@@ -90,7 +90,12 @@ ITEMS = {
                   "res": ("xp", (0.1, 0.15, 0.2), "Os moradores ganham {v} mais experiência."), "text": "No rancho, ele envelhece {age} mais devagar."},
     "observatorio": {"label": "Observatório", "rarity": "lendario", "kind": "experiencia", "xp": (3, 2, 1.5), "use": "explorar",
                      "mold": {"novidade>curioso": .01}, "res": ("xp", (0.3, 0.45, 0.6), "Os moradores também olham as estrelas: {v} mais experiência."), "text": "Olhando as estrelas, ele ganha 1 de experiência a cada {xp} horas no rancho e fica mais curioso."},
+    "casinha": {"label": "Casinha de cachorro", "rarity": "lendario", "kind": "alegria", "joy": (.35, .42, .5), "use": "explorar",
+                "res": ("work", (0.15, 0.2, 0.25), "Com ele de olho, os moradores trabalham {v} mais depressa."),
+                "text": "O cachorrinho que mora nela faz as compras: você compra na Feira de qualquer lugar, e ele entrega, mesmo com a casinha guardada. "
+                        "No rancho, a alegria cai {joy} mais devagar."},
 }
+COURIER = "casinha"  # quem tem este item compra na Feira de longe: o cachorrinho busca (`pet._at_market`)
 KINDS = {"descanso": "Descanso", "comida": "Comida", "alegria": "Alegria", "colheita": "Colheita", "elemento": "Elemento", "saude": "Saúde",
          "treino": "Treino", "vida": "Vida", "experiencia": "Experiência"}
 
@@ -207,6 +212,12 @@ def summary(placed: list, element: str | None) -> list[str]:
 
 def owned(con: sqlite3.Connection, user_id: int) -> dict[str, sqlite3.Row]:
     return {r["key"]: r for r in con.execute("SELECT * FROM pet_decor WHERE user_id = ? ORDER BY at, key", (user_id,))}
+
+
+def courier(con: sqlite3.Connection, user_id: int) -> bool:
+    """Se a conta já tirou a Casinha de cachorro: o cachorrinho faz as compras, com ela posta ou guardada (01/01/2027, o dono:
+    "ele só libera quando você tirou o item lendário novo da casinha de cachorro no rancho")."""
+    return con.execute("SELECT 1 FROM pet_decor WHERE user_id = ? AND key = ?", (user_id, COURIER)).fetchone() is not None
 
 
 def slots(found: int, bonus: int = 0) -> int:

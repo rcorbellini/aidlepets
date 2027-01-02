@@ -63,7 +63,7 @@
   "rancho": {
    "lados": [64, 32],
    "colunas": 18,
-   "chaves": ["rancho-bau", "rancho-cama", "rancho-comedouro", "rancho-bola", "rancho-forno", "rancho-rede", "rancho-brinquedos", "rancho-ervas", "rancho-pedras", "rancho-braseiro", "rancho-aquario", "rancho-bonsai", "rancho-pararaios", "rancho-lanterna", "rancho-fonte", "rancho-horta", "rancho-balanco", "rancho-boneco", "rancho-nuvem", "rancho-musica", "rancho-pomar", "rancho-juventude", "rancho-observatorio", "rancho-maquina"]
+   "chaves": ["rancho-bau", "rancho-cama", "rancho-comedouro", "rancho-bola", "rancho-forno", "rancho-rede", "rancho-brinquedos", "rancho-ervas", "rancho-pedras", "rancho-braseiro", "rancho-aquario", "rancho-bonsai", "rancho-pararaios", "rancho-lanterna", "rancho-fonte", "rancho-horta", "rancho-balanco", "rancho-boneco", "rancho-nuvem", "rancho-musica", "rancho-pomar", "rancho-juventude", "rancho-observatorio", "rancho-maquina", "rancho-casinha"]
   },
   "bilhete": {
    "lados": [64, 32],
@@ -187,6 +187,10 @@
   },
   "nuvem": {
    "estrelas": [[51, 35], [12, 24], [41, 19]]
+  },
+  "casinha": {
+   "luz": [30, 56],
+   "ouro": [[20, 6], [23, 22], [28, 33], [42, 9]]
   },
   "relicario": {
    "ovo": [10, 0, 27, 22],

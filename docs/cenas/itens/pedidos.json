@@ -1962,6 +1962,13 @@
    "tamanho": [576, 576],
    "texto": "rancho"
   },
+  "rancho-casinha": {
+   "pedido": "farm prop sprite painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, warm late afternoon light from the upper left, soft shadows, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. It is used and cared for: worn wood, moss on stone, mended cloth. The object: A little legendary dog house from the old times, short and chubby. Its walls are big rounded mossy grey stones, its steep curved roof is made of a few big red clay tiles with one golden ridge along the top, and its front has one big round arched doorway, dark inside with a warm golden glow at the bottom. A golden paw print is set in the stone above the doorway, a small brass bell hangs from the corner of the roof, and a small blue clay bowl stands on the ground beside the door. One single object, standing upright, seen from the front and slightly from above, complete, alone and centred, filling most of the picture, with a little empty space around it. No creature, no person. The background is one plain flat pale grey-lilac colour, completely empty: no floor,",
+   "semente": 3,
+   "partiu": ["estilo-praca"],
+   "tamanho": [576, 576],
+   "texto": "rancho"
+  },
   "rancho-maquina": {
    "pedido": "item icon painted in exactly the same hand-pixeled art style, brush language and pixel density as image 1: big chunky pixels, simple clean clusters of three or four tones, rich warm colours with soft purple-tinted shadows, light from the upper left, a thin very dark warm outline. Large simple shapes that read at a very small size, no tiny details. A capsule toy vending machine, a gumball machine: one big round clear glass globe full of round toy capsules of many colours (red, blue, yellow, green, purple, each one half white), a golden ring under it, a sturdy bright red enamelled base with one round golden crank handle in the middle of the front and one small dark opening below it, and a small red round lid on top of the globe. One single object, alone and centred, filling most of the picture, with a little empty space around it. No creature, no person, no hand. The background is one plain flat pale peach colour, completely empty: no floor,",
    "semente": 1,
