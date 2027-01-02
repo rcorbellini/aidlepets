@@ -254,10 +254,13 @@ def alvos(folder: Path, pool) -> dict:
 def _ruptura_job(job):
     folder, place, reaction, build, level, gear = job
     AB = _load(folder)
-    from cardline import petdefense as D
+    from cardline import petdefense as D, petfighter
     row, st, items = _pet(AB, build, level, tuple(gear))
-    f = D.fighter(row, st, items, AB.NOW, True, place)
-    return place, build, level, _wall(D, place, f), _wall(D, place, f, reaction=reaction)
+    # a Ruptura tem o perfil e a curva de vida dela desde as fases da defesa (02/01/2027); a main de antes não os conhece
+    own = "ruptura" in petfighter.profiles()
+    f = D.fighter(row, st, items, AB.NOW, True, place, **({"profile": "ruptura"} if own else {}))
+    extra = {"event": True} if own else {}
+    return place, build, level, _wall(D, place, f, **extra), _wall(D, place, f, reaction=reaction, **extra)
 
 
 def ruptura(folder: Path, pool) -> dict:
