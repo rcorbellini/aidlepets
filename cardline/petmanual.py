@@ -17,7 +17,7 @@ import math
 import re
 
 from . import pet, petarena, petcall, pethora, petlive, petnoite, petreunion, petsessions, petchest, petdefense, petdex, petarms, petgear, petgoals, petlair, petlegacy, petleague, petpower
-from . import petbehavior, petbond, petidentity, petlean, petmind, petlook, petmoments, petnatal, petranch, petreunion, petshop, petskills, petsupport, pettalents, pettrios, petunique, petversions
+from . import petbehavior, petbond, petidentity, petlean, petmind, petlook, petmoments, petnatal, petpassos, petranch, petreunion, petshop, petskills, petsupport, pettalents, pettrios, petunique, petversions
 
 VERSION = petversions.of("manual")  # a publicação dá a nova quando o texto muda (os programas usam para saber que precisam reler)
 PATH = "/api/pet/manual"
@@ -1462,6 +1462,12 @@ Toque no contador de objetivos no topo da cena para consultar o progresso sem sa
   a encomenda, a aposta, a pedra e os berrantes). O ateliê não tem objetivo.
 - **A pipeline** não conta mais nos objetivos desde {petgoals.ITEMS_FROM[8:]}/{petgoals.ITEMS_FROM[5:7]}: ela segue dando comida, moedas e itens ao bichinho.
 
+### Os primeiros passos
+Toque em **Primeiros passos**, no topo da cena, para ler as {len(petpassos.steps())} etapas. Cada uma conta um sistema por cima e paga
+um prêmio, uma vez por conta, quando você lê e faz a prática dela (se tiver). A que ainda não dá para fazer não trava as outras.
+
+{_passos()}
+
 ### O relógio do jogo
 - A defesa: uma rodada a cada {_h(petdefense.LEVEL_TIME)}, até {_h(petdefense.CAP)} sem ninguém olhar.
 - A Arena: um ciclo a cada {_h(pet.ROUND_EVERY)}.
@@ -1472,6 +1478,14 @@ Toque no contador de objetivos no topo da cena para consultar o progresso sem sa
 - A semana: a mecânica dos chefões, o prêmio grande do covil e a pedra do ferreiro.
 
 Olhar não faz o jogo andar mais depressa: o tempo conta sozinho, e a página faz a conta quando você volta."""
+
+
+def _passos() -> str:
+    lines = []
+    for x in petpassos.steps():
+        how = _and([petpassos.NEEDS[n].lower() for n in x["needs"]]) if x["needs"] else "só ler"
+        lines.append(f"- **{x['label']}:** {how}. Prêmio: {petpassos.prize_text(x['key'])}.")
+    return "\n".join(lines) + f"\n\nQuem já tinha o rastro leva o preço dele: {petpassos.TRAIL_COINS} moedas."
 
 
 def _amigos() -> str:
@@ -1644,7 +1658,7 @@ SECTIONS: list[dict] = [
      "`POST /api/pet/eggs/name`. Em `GET /api/pet`, `dex.species[].specimens` traz os exemplares, as afinidades "
      "(`affinities`), o brilho (`shiny`) e a origem (`source`).", "sources": ("pet", "petlegacy", "petdex", "petstories")},
     {"key": "objetivos", "title": "Os objetivos e o relógio", "summary": "Os objetivos do dia, da semana e da vida, e o ritmo do jogo.",
-     "body": _objetivos, "api": "Os objetivos em `pet.goals`.", "sources": ("petgoals", "petdefense", "pet")},
+     "body": _objetivos, "api": "Os objetivos em `pet.goals`; os primeiros passos em `pet.first_steps`, e a ação `primeiros_passos` com a etapa.", "sources": ("petgoals", "petpassos", "petdefense", "pet")},
     {"key": "amigos", "title": "Os outros bichinhos", "summary": "Carinho, brincar, presentes, laços e defender junto.",
      "body": _amigos, "api": "`POST /api/pet/{id}/cheer`, `/play`, `/gift` (`item`), `/battle`. Quem está onde: "
      "`GET /api/pet/ranch` e `pet.scene.others`.", "sources": ("pet", "petcall")},

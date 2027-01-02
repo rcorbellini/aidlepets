@@ -150,7 +150,8 @@ def pipeline_counts(now: float) -> bool:
 
 def tick(con: sqlite3.Connection, row: sqlite3.Row, state: dict, key: str, now: float, n: int = 1) -> None:
     """Conta uma ação (o treino, o cuidado, a luta…) no dia, na semana e na vida, e paga o que se completou."""
-    from . import pet, petgear
+    from . import pet, petgear, petpassos
+    petpassos.note(con, row["user_id"], key)  # a prática dos primeiros passos conta pelas mesmas ações (30/12/2026)
     g = _goals(state, now)
     for bucket in ("n_day", "n_week", "n_life"):
         g[bucket][key] = g[bucket].get(key, 0) + n

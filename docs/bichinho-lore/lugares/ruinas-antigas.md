@@ -24,9 +24,10 @@ inteira.
 
 ## A lore
 
-Antes das pipelines, os bichinhos nasciam das cartas de pedra. No platô morava um povo que entalhava cartas: tábuas de
-pedra com os cantos redondos, a moldura, a janela da arte e a caixa do texto, iguais às cartas de papel de hoje. Cada
-carta era o retrato de uma criatura, e diziam que, entalhada com cuidado, a carta acordava e o bicho saía dela.
+No platô morava um povo que entalhava cartas de pedra: tábuas com os cantos redondos, a moldura, a janela da arte e a
+caixa do texto. Cada carta era o retrato de um bichinho que eles viram nascer, desde os primeiros que saíram do Primeiro
+Ovo (`itens/primeiro-ovo.md`): era o jeito deles de lembrar quem passou pelo vale. Os bichinhos nunca nasceram das cartas;
+nascem dos ovos, como sempre nasceram. A carta só guarda o retrato.
 
 O povo foi embora há tanto tempo que ninguém lembra o nome dele. Ficaram as colunas da calçada, o portal com a carta
 grande entalhada na verga, a cripta onde guardavam as cartas mais antigas e o guardião de pedra, que ainda segura uma
@@ -67,7 +68,7 @@ o que outros viajantes perderam no caminho: uma cápsula da máquina do rancho, 
 ## As âncoras (o que não muda sem o dono)
 
 - As ruínas são de quem entalhava as cartas de pedra, e a carta entalhada é a marca delas (a ligação com a carta do
-  lendário).
+  lendário). A carta é um retrato: o bichinho nasce do ovo, não da carta (30/12/2026, o dono).
 - O nome Ruínas antigas, no platô do alto do mapa.
 - O guardião de pedra com a carta-escudo, que não se mexe.
 - O creme das colunas, como no mapa.

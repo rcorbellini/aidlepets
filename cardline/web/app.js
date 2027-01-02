@@ -8800,13 +8800,58 @@ document.addEventListener('keydown', ev => { if (ev.key === 'Escape') petCloseDe
 function petHudHtml(d) {  // por cima da cena: o lugar, a hora e as moedas (que abrem a loja)
   const p = d.pet;
   return `<span class="pethudchip">${esc(p ? `${gameText(p.scene.short || p.scene.label)}${p.scene.weather ? ` · ${gameText(p.scene.weather.label)}` : ''}` : gameText('Rancho'))}</span><span class="pethudchip num" id="pet-clock"></span>${petRuptureSceneHud(p)}
-    ${p && d.mine ? `<span class="pethudside"><button type="button" class="pethudchip petcoins num" data-pet-shop aria-label="${ui('shop.balance')} ${uiCount(p.coins, 'moeda', 'moedas')}">${petIcon('moeda')}${nint(p.coins)}</button>${petGoalsChip(p)}</span>` : '<span></span>'}`;
+    ${p && d.mine ? `<span class="pethudside"><button type="button" class="pethudchip petcoins num" data-pet-shop aria-label="${ui('shop.balance')} ${uiCount(p.coins, 'moeda', 'moedas')}">${petIcon('moeda')}${nint(p.coins)}</button>${petGoalsChip(p)}${petStepsChip(p)}</span>` : '<span></span>'}`;
 }
 function petGoalsChip(p) {  // os objetivos de hoje de relance, por cima da cena: "2/3"; o toque abre o diálogo sem trocar de aba
   const day = p.goals?.day;
   if (!day?.length) return '';
   const n = day.filter(g => g.done).length, all = n === day.length;
   return `<button type="button" class="pethudchip petgoalschip num${all ? ' all' : ''}" data-pet-goals aria-haspopup="dialog" aria-label="${ui('goal.progress', { done: n, total: day.length })}">${petIcon(all ? 'feito' : 'alvo')}${n}/${day.length}</button>`;
+}
+function petStepsChip(p) {  // os primeiros passos (petpassos), enquanto falta prêmio: "2/7"; o toque abre as etapas
+  const F = p.first_steps;
+  if (!F || F.finished) return '';
+  const ready = F.steps.some(s => s.ready);
+  return `<button type="button" class="pethudchip petgoalschip petstepschip num${ready ? ' ready' : ''}" data-pet-steps aria-haspopup="dialog" aria-label="${esc(ui('steps.chip', { done: F.paid, total: F.total }))}">${petIcon('presente')}${F.paid}/${F.total}</button>`;
+}
+function petStepsHtml(F, open) {  // as etapas, cada uma dobrada: as páginas, a prática e o prêmio
+  return `<p class="kvnote">${ui('steps.intro')}</p><div class="petsteps">${F.steps.map(s => {
+    const needs = s.needs.length ? `<p class="petsteptodo"><b>${ui('steps.todo')}</b></p><ul class="petstepneeds">${s.needs.map(n =>
+      `<li class="${n.done ? 'done' : ''}"><span class="petgoalmark">${n.done ? petIcon('feito') : ''}</span>${esc(n.label)}</li>`).join('')}</ul>` : '';
+    const act = s.paid ? `<p class="kvnote petstepdone">${petIcon('feito')}${ui('steps.paid')}</p>`
+      : s.ready ? `<button type="button" class="btn small" data-pet-step="${esc(s.key)}">${ui('steps.take')}</button>`
+      : s.read ? '' : `<button type="button" class="btn ghost small" data-pet-step="${esc(s.key)}">${ui('steps.read')}</button>`;
+    return `<details class="petstep${s.paid ? ' paid' : ''}${s.ready ? ' ready' : ''}"${open === s.key ? ' open' : ''} data-step="${esc(s.key)}">
+      <summary><span class="petgoalmark">${s.paid ? petIcon('feito') : ''}</span><span class="petstepname"><b>${esc(s.label)}</b><small>${esc(s.summary)}</small></span></summary>
+      <div class="petstepbody">${s.pages.map(x => `<h4>${esc(x.title)}</h4><p>${esc(x.text)}</p>`).join('')}${needs}
+        <p class="petstepprize">${petIcon('presente')}${esc(ui('steps.prize', { reward: s.prize }))}</p>${act}<p class="petsteperror kvnote" aria-live="polite"></p></div></details>`;
+  }).join('')}</div>`;
+}
+function petStepsDialog(open = null) {
+  const F = S.pet?.pet?.first_steps;
+  if (!F) return;
+  const dlg = $('#dlg'), body = $('#dlgbody');
+  dlg.className = 'dlg narrow';
+  body.innerHTML = `<div class="editcard petstepspane"><button class="iconbtn close" type="button" data-close aria-label="${ui('close')}">✕</button>
+    <h2>${ui('steps.title')}</h2>${petStepsHtml(F, open)}</div>`;
+  body.onclick = async ev => {
+    const btn = ev.target.closest('[data-pet-step]');
+    if (!btn || btn.disabled) return;
+    const key = btn.dataset.petStep;
+    btn.disabled = true;
+    try {
+      S.pet = await api('/api/pet/act', json({ action: 'primeiros_passos', arg: key }));
+      petSay(S.pet.result);
+      renderPet();
+      if (dlg.open) petStepsDialog(key);
+    } catch (e) {
+      btn.disabled = false;
+      const out = btn.closest('.petstep')?.querySelector('.petsteperror');
+      if (out) out.textContent = e.message;
+    }
+  };
+  if (!dlg.open) dlg.showModal();
+  if (!open) body.scrollTop = 0;
 }
 function petMenuHtml(p, kind) {  // os tipos do cuidado escolhido: cada comida, carinho, bronca e brincadeira mexe nele de um jeito
   const row = (act, key, label, text, side = '', off = false, icon = '', rar = '') => `<button type="button" class="petopt${petRar(rar)}" data-pet-act="${act}" data-arg="${key}"${off ? ' disabled' : ''}>
@@ -17286,6 +17331,7 @@ $('#home-bichinho').addEventListener('click', async ev => {
   const markBtn = hit('[data-pet-mark]');
   if (markBtn) { const i = +markBtn.dataset.petMark; PET.goalMark = PET.goalMark === i ? null : i; renderPet(); return; }
   if (hit('[data-pet-goals]')) { petGoalsDialog(S.pet?.pet); return; }
+  if (hit('[data-pet-steps]')) { petStepsDialog(); return; }
   const memBtn = hit('[data-pet-memory]');
   if (memBtn) { petMemory(memBtn); return; }
   const command = hit('[data-pet-command]');

@@ -1277,6 +1277,34 @@
   "tinta_safira": 180
  },
  "petnoite.HORN_PRIZE": 1,
+ "petpassos.DEFENSE_LEVELS": 5,
+ "petpassos.PRIZES": {
+  "covil": {
+   "items": {
+    "bolo": 1
+   }
+  },
+  "defesa": {
+   "coins": 500
+  },
+  "eventos": {
+   "capsules": 1,
+   "coins": 500
+  },
+  "expedicao": {
+   "capsules": 1
+  },
+  "feira": {
+   "coins": 500
+  },
+  "itens": {
+   "po": 30
+  },
+  "lore": {
+   "look": "folhas"
+  }
+ },
+ "petpassos.TRAIL_COINS": 140,
  "petranch.ITEMS": {
   "aquario": {
    "aff": [

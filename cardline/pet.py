@@ -49,7 +49,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 from . import auth, feed, games, notify, petart, petbrain, petcall, petchest, petdefense, petgear, petarena, petarms, petdex, petgoals, petlair, petleague, petlegacy, petlook, petmetrics, petshop, petunique, petpower, petranch, petreunion, petscrap
-from . import petbehavior, petbirth, petbond, petfighter, pethora, petidentity, petlean, petmind, petmoments, petnoite, petreferral, petreport, petrobo, petsignature, petskills, pettalents, pettrios
+from . import petbehavior, petbirth, petbond, petfighter, pethora, petidentity, petlean, petmind, petmoments, petnoite, petpassos, petreferral, petreport, petrobo, petsignature, petskills, pettalents, pettrios
 
 STATS = ("vida", "forca", "inteligencia", "destreza", "velocidade", "defesa")
 STAT_LABELS = {"vida": "Vida", "forca": "Força", "inteligencia": "Inteligência", "destreza": "Destreza",
@@ -4235,6 +4235,7 @@ def view(con: sqlite3.Connection, owner_id: int, viewer: auth.User, now: float |
                            for x in state.get("loadouts") or []]
         pet["loadouts_max"] = LOADOUTS
         pet["goals"] = petgoals.view(row, state, now, petgoals.can_travel(con, owner_id))  # os objetivos de hoje, da semana e da vida
+        pet["first_steps"] = petpassos.view(con, owner_id) if mine else None  # os primeiros passos da conta (petpassos)
         memory = state.get("memory") or {}
         memory_options = [{"key": k, "label": petpower.TALENTS[k]["label"], "text": pettalents.description(k)}
                           for k in memory.get("options") or [] if pettalents.remembered(k) == k
@@ -5384,7 +5385,7 @@ def act(con: sqlite3.Connection, user_id: int, action: str, arg: str | None = No
     if action == "dispensar_reforcos":
         return petcall.dismiss(con, row, state, now)
     trip = state.get("trip")
-    if trip and action not in ("morador", "estilo", "vestir", "tirar", "forjar", "desmontar", "estrela", "elevar", "efeito", "trocar_pedra", "cubo", "assimilar", "limpar_arma", "polir_arma", "presente_natal", "presente_indicacao", "comprar", "salvar_equipamento",
+    if trip and action not in ("morador", "estilo", "vestir", "tirar", "forjar", "desmontar", "estrela", "elevar", "efeito", "trocar_pedra", "cubo", "assimilar", "limpar_arma", "polir_arma", "presente_natal", "presente_indicacao", "primeiros_passos", "comprar", "salvar_equipamento",
                                  "usar_equipamento", "apagar_equipamento"):
         raise ValueError(f"{name} está na expedição ({TRIPS[trip['to']]['label']}) e volta às "
                          f"{datetime.fromtimestamp(trip['end']).strftime('%H:%M')}.")
@@ -5446,6 +5447,15 @@ def act(con: sqlite3.Connection, user_id: int, action: str, arg: str | None = No
             _stim(state, "novidade", .8, now)
             _event(con, row, "gear", text, now)
             out.update(pose="happy", fx={"kind": "vestir"}, text=text, gift={"id": item_id} | got)
+            _save(con, row, state, now)
+        return out
+    if action == "primeiros_passos":  # a etapa dos primeiros passos (petpassos): marca a leitura e paga o prêmio, de qualquer lugar
+        from . import petpassos
+        with con:
+            con.execute("UPDATE pets SET updated_at = updated_at WHERE id = ?", (row["id"],))  # segura a escrita antes de ler de novo
+            row, state = _mine(con, user_id, now)
+            text = petpassos.take(con, row, state, arg, now)
+            out.update(pose="happy" if "+" in text else "idle", text=text)
             _save(con, row, state, now)
         return out
     if action == "presente_indicacao":  # os presentes da indicação (petreferral): de qualquer lugar, dormindo e na expedição também
