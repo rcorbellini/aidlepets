@@ -52,7 +52,7 @@ PAID_KEY, WARN_KEY = "hora_chefes", "hora_chefes_aviso"  # na conta (`pet_mats`)
 EGG_STEP = 1 / 6  # a chance do ovo por queda em que a conta bateu: seis chefões derrubados, o ovo certo
 CRYSTALS = 1  # o cristal vem junto com o ovo
 CHEST_PLACE = "praca"  # onde o baú da Hora fica
-MARK = "hora"  # a rota no estado do ativo: {"start", "end", "route", "at"} + {"from"} (saiu) + {"off"} (o dono mexeu) + {"back"}
+MARK = "hora"  # a rota no estado do ativo: {"start", "end", "route", "at"} + {"from"} (saiu) + {"up"} (onde já chegou acordado) + {"off"} (o dono mexeu) + {"back"}
 SRC = "hora"  # o baú da Hora no fluxo (`pet_flow.src`)
 SRC_BOSSES = "hora_chefoes"  # as moedas dos chefões da Hora no fluxo: o mesmo prêmio do chefão de evento, com a origem da Hora
 LINK = "#/inicio/bichinho?aba=eventos"
@@ -291,12 +291,24 @@ def guide(con: sqlite3.Connection, row: sqlite3.Row, state: dict, now: float) ->
     target = _next(con, h, m["route"], now)
     if target is None:  # todos os da rota caíram
         return _back(con, row, state, m, now)
+    if trip := state.pop("event_return", None):  # já estava fora por outra escalação: a volta passa a ser a da Hora
+        m.setdefault("from", trip["from"])
+    here = state["place"] == target and not state.get("trip") and not petnoite.holding(state, now)
+    if here and target not in m.get("up", ()):  # já estava no lugar: a Hora o acorda uma vez (o descanso mandado depois é do dono)
+        m["up"] = [*m.get("up", ()), target]
+        if pet.asleep(state, now):
+            from . import petlive
+            state["sleep_until"] = 0.0
+            petlive.join(con, row, state, target, now)
+            pet._event(con, row, "fight", f"{row['name']} acordou para a {LABEL} {pet._at(target)}.", now)
+        return True
     if state["place"] == target or state.get("trip") or petnoite.holding(state, now):
-        return False
+        return trip is not None
     m.setdefault("from", state["place"])
     if pet.asleep(state, now):  # a Hora acorda, como a Noite da Arena: dormindo, ele não lutaria
         state["sleep_until"] = 0.0
     pet._travel(con, row, state, target, now)
+    m["up"] = [*m.get("up", ()), target]
     pet._event(con, row, "fight", f"{row['name']} seguiu a rota da {LABEL} e foi para {pet._to(target)}.", now)
     return True
 

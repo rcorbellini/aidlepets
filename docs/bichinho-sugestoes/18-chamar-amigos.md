@@ -341,7 +341,7 @@ chamado de novo neste chefão). O berrante e o contador do dia: `pet_mats["berra
 | o amigo: **laço Parceiros ou mais** (12 combos, `bond_level >= 2`) | medido: Conhecidos (laço 1) não acrescenta nenhum time que derrube (as 5 de 7 contas são as mesmas com 1+ ou 2+; só 2 laços vivos de nível 1); o laço 2 é uma prova melhor de amizade |
 | as duas contas se veem (`feed.visible` nos dois sentidos) | senão o amigo não faria combo com quem chamou, e o prêmio dele seria só o golpe (15%); o laço já nasceu de ver |
 | o amigo é o ativo (`pet.LIVE`), vivo, **acordado**, sem expedição, com o lugar aberto (`locked_for`), que **não está lá** e que **não se tirou deste chefão** | quem não pode lutar não é chamado; quem já está lá já ajuda sem berrante |
-| o amigo luta de verdade (`fighter(...)["dmg"] > 0`: saudável) | doente não luta (`HEALTH_BANDS`) |
+| o amigo luta de verdade (`fighter(...)["dmg"] > 0`: saudável) | doente não luta (`HEALTH_BANDS`); desde 25/12/2026, num evento ele luta inteiro e pode ser chamado (`pet.event_fit`) |
 | ordem: laço mais alto, depois `dmg × rate`, depois o número | a de `team`, com o laço no lugar de "quem eu sigo" |
 | quantos: **até 3** (`HELPERS`); quem chama marca de 1 a 3 | os postos livres do time; as escolhas são dela |
 

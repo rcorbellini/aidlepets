@@ -194,7 +194,7 @@ def _neighbors(con: sqlite3.Connection, start: float) -> set[frozenset[str]]:
 
 
 def _draw(con: sqlite3.Connection, start: float, end: float, seed: int) -> list[dict]:
-    from . import pet, petdefense
+    from . import pet, petarms, petdefense
 
     blocked = {r[0] for r in con.execute(
         "SELECT DISTINCT place FROM pet_bosses WHERE t0 < ? AND t1 > ? AND (done IS NULL OR done > ?)",
@@ -213,7 +213,7 @@ def _draw(con: sqlite3.Connection, start: float, end: float, seed: int) -> list[
     limits = rng.sample(THRESHOLDS, 5)
     neutral = random.Random(f"ruptura-rara:{seed}").choice(sorted(pet.RARE_OF.values()))
     return [{"place": p, "level": REACTIONS[p][0], "offset": 20 * i, "source": sources[p],
-             "reaction": REACTIONS[p][1], "threshold": limits[i],
+             "reaction": REACTIONS[p][1], "threshold": limits[i], "arm": petarms.weekly(petdefense.BOSSES[p]["key"], start),
              "rare": pet.RARE_OF.get(petdefense.BOSSES[p].get("element"), neutral)} for i, p in enumerate(places)]
 
 
@@ -361,9 +361,15 @@ def _prize(state: dict, player: dict, rank: int, won: bool) -> dict:
     return {"remedio": amount, "acai": amount, **dict.fromkeys(pet.RARE_OF.values(), 10), last["rare"]: 30}
 
 
+def _arm_key(front: dict) -> str:
+    """Vale a arma anunciada na frente. As edições de antes da alternância já prometiam o modelo original."""
+    from . import petarms, petdefense
+    return front.get("arm") or petarms.OF_BOSS[petdefense.BOSSES[front["place"]]["key"]]
+
+
 def complete(con: sqlite3.Connection, event: sqlite3.Row, state: dict, when: float, won: bool) -> None:
     """Congela o placar e o sorteio junto do último fechamento, na transação da luta."""
-    from . import petarms, petdefense
+    from . import petarms
 
     if event["finished_at"] is not None:
         return
@@ -376,7 +382,8 @@ def complete(con: sqlite3.Connection, event: sqlite3.Row, state: dict, when: flo
     if drawn is not None:
         # o lendário do sorteio é a arma do chefão da última frente que caiu (24/12/2026, o dono: "o item que viria seria sempre do
         # último lugar que caiu"): a ordem das frentes escolhe a arma
-        state["gear"] = petarms.roll(petdefense.BOSSES[state["boss"]["place"]]["key"], random.Random(f"ruptura-item:{seed}").randrange(2 ** 31))
+        last = next(f for f in state["fronts"] if f["place"] == state["boss"]["place"])
+        state["gear"] = petarms.roll_model(_arm_key(last), random.Random(f"ruptura-item:{seed}").randrange(2 ** 31))
     con.execute("UPDATE pet_ruptures SET finished_at = ?, won = ?, state = ? WHERE id = ? AND finished_at IS NULL",
                 (when, int(won), json.dumps(state), event["id"]))
     if event["session_id"] is not None:
@@ -655,7 +662,7 @@ def _lineup_go(con: sqlite3.Connection, event: sqlite3.Row, state: dict, uid: in
         mark["why"] = petnoite.held_text(row["name"], st)
         _lineup_save(con, event["id"], uid, mark)
         return 0
-    if target == was and not st["dead"] and not st.get("trip"):
+    if target == was and not st["dead"] and not st.get("trip") and not pet.asleep(st, now):
         mark.update(placed=mark.get("placed") or now, why=None)
         _lineup_save(con, event["id"], uid, mark)
         return 0
@@ -669,10 +676,14 @@ def _lineup_go(con: sqlite3.Connection, event: sqlite3.Row, state: dict, uid: in
         _lineup_save(con, event["id"], uid, mark)
         return 0
     woke = went["woke"]
+    if went["origin"] != target:
+        st["event_return"] = {"from": went["origin"], "end": event["ends_at"], "rupture": event["id"]}
     pet._save(con, row, st, now)
     first = mark["order"].index(target) == 0
     why = "o primeiro da sua escalação" if first else "o próximo da sua escalação que ainda não foi purificado"
-    if start:
+    if not went["moved"]:  # ele já estava na frente, dormindo: a Ruptura só o acorda
+        text = f"{row['name']} acordou para a Grande Ruptura {pet._at(target)}: você o escalou."
+    elif start:
         text = f"{row['name']} {'acordou e ' if woke else ''}foi sozinho para {pet._to(target)} na {LABEL}: é {why}."
     else:
         text = (f"{pet._to(was).capitalize()} foi purificad{'a' if pet._to(was).startswith('a ') else 'o'}, e {row['name']} "
@@ -712,6 +723,8 @@ def lineup(con: sqlite3.Connection, user_id: int, order: list[str], now: float) 
             if old is None:
                 raise ValueError(f"Você não tem escalação nesta {LABEL}.")
             _lineup_save(con, event["id"], user_id, None)
+            con.execute("UPDATE pets SET state = json_remove(state, '$.event_return') WHERE id = ?"
+                        " AND json_extract(state, '$.event_return.rupture') = ?", (row["id"], event["id"]))
             return f"Sua escalação saiu da {LABEL}. {row['name']} fica onde você deixar."
         mark = {"order": order, "at": now, "placed": (old or {}).get("placed"), "why": None}
         if old and old.get("last"):
@@ -750,12 +763,13 @@ def _labels(f: dict) -> dict:
 
     place = f["place"]
     boss = petdefense.BOSSES[place]
-    arm = petarms.ARMS[petarms.OF_BOSS[boss["key"]]]  # a arma que o sorteio dá se esta for a última frente a cair
+    key = _arm_key(f)
+    arm = petarms.ARMS[key]
     label = boss["label"]
     adjective = "corrompida" if petdefense.boss_the(boss).startswith("a ") else "corrompido"
     return {"label": pet.PLACES[place]["label"], "boss_key": boss["key"], "boss_label": f"{label} {adjective}",
             "rare_label": pet.ITEMS[f["rare"]]["label"], "reaction_label": REACTION_LABELS[f["reaction"]],
-            "arm": {"key": petarms.OF_BOSS[boss["key"]], "label": arm["label"], "skill": arm["skill"], "text": arm["text"]}}
+            "arm": {"key": key, "label": arm["label"], "skill": arm["skill"], "text": arm["text"]}}
 
 
 def _sheet(con: sqlite3.Connection, event: sqlite3.Row, state: dict, uid: int, viewer: int | None, seen: set[int]) -> dict:

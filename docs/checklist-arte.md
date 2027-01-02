@@ -209,9 +209,9 @@ Controle à parte. A Reunião reúne os mesmos chefões e precisa de uma prova e
 - [x] **Equipamento raro** · `raro` · Dentro — 36 desenhos, em 48 e 24 pixels.
 - [x] **Equipamento épico** · `epico` · Dentro — 36 desenhos, em 48 e 24 pixels.
 - [x] **Equipamento lendário** · `lendario` · Dentro — 36 desenhos, em 48 e 24 pixels.
-- [x] **Únicos e emblemas** · `unicos` · Dentro — 36 desenhos, em 48 e 24 pixels.
+- [x] **Únicos e emblemas** · `unicos` · Dentro — 40 desenhos, em 48 e 24 pixels.
 - [x] **Relíquias** · `reliquias` · Dentro — 15 desenhos, em 48 e 24 pixels.
-- [x] **Armas** · `armas` · Dentro — 13 desenhos, em 48 e 24 pixels.
+- [x] **Armas** · `armas` · Dentro — 14 desenhos, em 48 e 24 pixels.
 - [x] **Comidas, remédios e elixires** · `comidas` · Dentro — 25 desenhos, em 48 e 24 pixels.
 - [x] **Berrantes, trombetas e baús do ateliê** · `conta` · Dentro — 12 desenhos, em 48 e 24 pixels.
 - [x] **O que se acha** · `achados` · Dentro — 9 desenhos, em 48 e 24 pixels.

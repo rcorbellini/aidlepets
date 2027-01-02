@@ -137,9 +137,9 @@ TWO = frozenset({"idle", "happy", "eat", "sleep", "watch", "walk"})  # as poses 
 OLDER = {"filhote": 0, "jovem": 1, "adulto": 2, "veterano": 3}
 # o equipamento: o tipo, onde fica e os três desenhos de cada um (gear.py dá os nomes e as cores)
 GEAR_KINDS = ("elmo", "oculos", "lenco", "amuleto", "luvas", "botas")
-# os trinta únicos (`petunique.UNIQUES`) têm o desenho deles no corpo (`_gear_unico`): o número do desenho passa de
+# os únicos (`petunique.UNIQUES`) têm o desenho deles no corpo (`_gear_unico`): o número do desenho passa de
 # UNIQUE_SHAPE, um para cada, e o item comum continua nos três desenhos do tipo. Os oito de 02/12/2026 (`petunique.NEW`)
-# vêm primeiro, os doze de 17/11/2026 depois e os dez de 29/12/2026 no fim, para o número de cada um não mudar quando a lista cresce
+# vêm primeiro. Os outros seguem a ordem em que entraram, para o número de cada um não mudar quando a lista cresce
 UNIQUE_SHAPE = 8
 UNIQUE_LOOKS = petunique.NEW + tuple(k for k in petunique.UNIQUES if k not in petunique.NEW)
 
@@ -1377,13 +1377,14 @@ def _gear_lendario(sh: _Sheet, kind: str, shape: int, at: dict, body: str, s: fl
 
 
 def _gear_unico(sh: _Sheet, kind: str, key: str, at: dict, body: str, s: float, frame: int) -> None:
-    """Os trinta únicos (`petunique.UNIQUES`), cada um com o traço dele no corpo, pela lore (a bíblia de arte, seção 2):
+    """Os únicos (`petunique.UNIQUES`), cada um com o traço dele no corpo, pela lore (a bíblia de arte, seção 2):
     a pena do Grifo, a faixa de vidro do Abismo, as placas da casca, a água que sobe, a pedra rachada, o gorro do Mamute, o
     musgo que brota e as lascas no cordão (os de 02/12/2026); o magma que pinga, as pontas em brasa, a lente da onda, as
     pontas de tentáculo, a semente que bate, a asa de folha, o estalo, a nuvem sobre os olhos, o véu da lua, o eclipse, o
     pico nevado e o espinho de pedra (os de 17/11/2026); a pinça aberta, a aba do cogumelo, o dente só, a gosma que pinga, os
     olhos da Sombra, a coleira com a medalha mordida, o pelo do Mamute, a garra do Grifo, o casco com o coral e o vidro negro
-    (os de 29/12/2026). Como o lendário genérico: uma zona por peça, um brilho no máximo, e o
+    (os de 29/12/2026). Os do Golpe pesado levam as ameias, as chamas, o fecho de olho e a mola.
+    Como o lendário genérico: uma zona por peça, um brilho no máximo, e o
     corpo continua à vista. As cores são as do item (`palette(gear=...)`): GEAR_D a escura, GEAR a cor, GEAR_L a clara e
     GEM a do elemento."""
     top, half, hx = at["head"]
@@ -1699,6 +1700,40 @@ def _gear_unico(sh: _Sheet, kind: str, key: str, at: dict, body: str, s: float, 
                     sh.mark(eye - eh, c, GEAR_L if c == col else GEAR, over=True)
             sh.mark(eye - eh + 1, col, SPARK, over=True)
         light(eye - eh, lenses[-1] + ew, GEM, over=True)
+    elif key == "elmo_fortaleza":  # a cinta da testa prende os três blocos da muralha
+        span = max(3, min(w, 5))
+        for c in range(cx - span, cx + span):
+            light(top + 1, c, GEAR_D if c >= cx else GEAR, over=True)
+            light(top, c, GEAR, over=True)
+        for c in (cx - span, cx - 1, cx + span - 2):
+            light(top - 1, c, GEAR_L, over=True)
+            light(top - 1, c + 1, GEAR, over=True)
+        light(top, cx - 1, GEM, over=True)
+    elif key == "amuleto_retorno":  # as duas chamas dão a volta no pingente
+        r = min(FLOOR - 4, max(at["neck"] + 1, at["chest"]))
+        mid = _chest_col(sh, r + 1, cx) - 1
+        for side in (-1, 1):
+            light(r - 1, mid + side, GEAR_D, over=True)
+            light(r + 1, mid + side, GEAR, over=True)
+            light(r + 1 + side, mid, GEAR_L if side < 0 else GEM, over=True)
+        light(r + 1, mid, GEM if frame % 2 else GEAR_L, over=True)
+    elif key == "lenco_espreita":  # o lenço em bico, com o olho preso no fecho
+        r = min(FLOOR - 3, max(at["neck"], (at.get("mouth") or 0) + 1))
+        mid = _chest_col(sh, r, cx) - 1
+        for c in range(SIZE):
+            if sh.part[r][c] in ("B", "C") and not sh.ink[r][c]:
+                sh.mark(r, c, GEAR, over=True)
+        for dc, col in enumerate((GEAR_L, GEAR_D, GEAR_L), -1):
+            light(r + 1, mid + dc, col, over=True)
+        light(r + 2, mid, GEM, over=True)
+    elif key == "botas_arranque":  # a sola curva e a faísca atrás da pata
+        for r, c in at.get("feet") or [(at.get("bottom", FLOOR), cx - 3)]:
+            for col, side in ((c, -1), (SIZE - 1 - c, 1)):
+                light(r, col, GEAR, over=True)
+                light(r, col + side, GEAR_L, over=True)
+                light(r - 1, col + side, GEAR_D, over=True)
+                light(r - 2, col + side, GEAR_L, over=True)
+                light(r - 2 - frame % 2, col + 2 * side, GEM)
     else:
         _gear_lendario(sh, kind, 0, at, body, s, frame)
 

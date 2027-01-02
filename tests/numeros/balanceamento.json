@@ -148,6 +148,11 @@
  "pet.DAY": 86400.0,
  "pet.DIARY": 30,
  "pet.DISCOVER_XP": 10,
+ "pet.DOZE": 7200.0,
+ "pet.DOZE_LATE": 900.0,
+ "pet.DOZE_LAZY": 1,
+ "pet.DOZE_PIPS": 0,
+ "pet.DOZE_WAIT": 60.0,
  "pet.DRILLS": 4,
  "pet.DRILL_EVERY": 10800.0,
  "pet.DUEL_AT": 8.0,
@@ -260,6 +265,12 @@
  "pet.ENERGY_ASLEEP": 21600.0,
  "pet.ENERGY_AWAKE": 57600.0,
  "pet.EPIC_FIND": 0.1,
+ "pet.EVENT_BARS": {
+  "energy": 100.0,
+  "food": 100.0,
+  "health": 100.0,
+  "joy": 100.0
+ },
  "pet.FAT": 75.0,
  "pet.FED_TAU": 172800.0,
  "pet.FOOD_SPAN": 172800.0,
@@ -297,14 +308,14 @@
    0.75,
    0.9,
    "Abatido",
-   "25% menos experiência e 10% menos força na luta"
+   "25% menos experiência e 10% menos força. Num evento, ele luta inteiro"
   ],
   [
    0,
    0.5,
    1.0,
    "Doente",
-   "metade da experiência, a defesa pela metade e não luta"
+   "metade da experiência e da força, e não entra na Arena nem em desafio. Num evento, ele luta inteiro"
   ]
  ],
  "pet.HEAL_FOOD": 40.0,
@@ -720,6 +731,7 @@
    "trait": "valente"
   }
  },
+ "pet.PIP": 10.0,
  "pet.PLACES": {
   "abismo": {
    "element": "sombra",
@@ -1470,6 +1482,25 @@
    "unit": "segundos",
    "v": 0.55
   },
+  "sinete": {
+   "boss": "golem",
+   "build": "tanque",
+   "cd": 1.0,
+   "colors": [
+    "#2a1b19",
+    "#b16e33",
+    "#ffe5a3",
+    "#5ae2d2"
+   ],
+   "label": "Sinete do Colosso",
+   "lore": "O Golem deixa a impressão do núcleo em cada pedra que aperta.",
+   "reach": 1.1,
+   "secs": 0.4,
+   "skill": "Selo de pedra",
+   "text": "Ele prefere marcar e atacar o mesmo alvo. Cada uso deixa uma marca, até 3. Cada marca reforça o próximo golpe ou poder dele nesse alvo. Ao atacar, ele gasta as marcas mesmo se errar.",
+   "unit": "parte",
+   "v": 0.02
+  },
   "sopro": {
    "boss": "dragao",
    "build": "tanque",
@@ -1615,6 +1646,7 @@
   "50": 2,
   "75": 3
  },
+ "petarms.SEAL_MAX": 3,
  "petarms.SLIP": 0.1,
  "petarms.SLIP_LATE": 3.0,
  "petarms.SWING": {
@@ -5081,6 +5113,7 @@
   "fx": 1.0,
   "guard": 0.0,
   "haste": 1.0,
+  "heavy_counter": 0.0,
   "hollow": 0.0,
   "hp": 1.0,
   "hp_id": 1.0,
@@ -5120,6 +5153,9 @@
   "turn": 0.0,
   "vel_armor": 0.0,
   "vel_spell": 0.0,
+  "wind_crit": 0.0,
+  "wind_guard": 0.0,
+  "wind_return": 0.0,
   "wounds": 0.0
  },
  "petpower.PATHS": {
@@ -6096,6 +6132,20 @@
    "tier": "raro",
    "trait": "sereno"
   },
+  "golpe_pesado": {
+   "build": "tanque",
+   "label": "Golpe pesado",
+   "mark": "ombreiras",
+   "mod": {
+    "dmg_id": 1.37035,
+    "haste": 0.72974,
+    "heavy_counter": 1.0
+   },
+   "text": "No grau V, dobra o golpe comum e bate na metade do ritmo. Até o próximo ataque, acumula as pancadas de cada inimigo. Quanto mais ele bater em você, mais forte será o revide nele.",
+   "tier": "raro",
+   "trait": "disciplinado",
+   "tree_only": true
+  },
   "guarda_arcana": {
    "build": "tanque",
    "label": "Guarda Arcana",
@@ -6448,6 +6498,7 @@
  "petpower.TALENT_RANKS": 3,
  "petpower.TURNED": 1.25,
  "petpower.TURN_THORNS": 0.5,
+ "petpower.WIND_TIME": 3.0,
  "petreunion.BASE": 10000000,
  "petreunion.BOSS_EXPLORE": 0.2,
  "petreunion.BOSS_MOVES": {
@@ -7489,22 +7540,132 @@
    "vida": 1.0
   }
  },
- "pettrios.CLOSE": 7200.0,
+ "pettrios.CLOSE": 1800.0,
  "pettrios.DAY": 3,
- "pettrios.DUEL_POINTS": 1,
- "pettrios.EVERY": 7200.0,
+ "pettrios.END": 300.0,
+ "pettrios.EVERY": 600.0,
+ "pettrios.FOE_POINTS": 1,
  "pettrios.FROM": 1798730000.0,
- "pettrios.HOUR": 13,
- "pettrios.OPEN": 172800.0,
+ "pettrios.GOAL": 50,
+ "pettrios.HOUR": 20,
+ "pettrios.LEAD": 45.0,
+ "pettrios.OLD_EVERY": 7200.0,
+ "pettrios.OLD_HOUR": 13,
+ "pettrios.OPEN": 203400.0,
+ "pettrios.PODIUM": [
+  {
+   "coins": 4,
+   "frags": 15,
+   "pedra": 3,
+   "po": 3
+  },
+  {
+   "coins": 3,
+   "frags": 10,
+   "pedra": 2,
+   "po": 2
+  },
+  {
+   "coins": 2,
+   "frags": 5,
+   "pedra": 2,
+   "po": 1.5
+  }
+ ],
  "pettrios.ROUNDS": 5,
+ "pettrios.SHORT_FROM": 1798770000.0,
  "pettrios.SLOTS": 3,
- "pettrios.STAY": 28800.0,
+ "pettrios.SPAWNS": {
+  "frente": [
+   44.0,
+   15.0
+  ],
+  "frente_baixo": [
+   44.0,
+   27.0
+  ],
+  "frente_cima": [
+   44.0,
+   3.0
+  ],
+  "fundo": [
+   12.0,
+   15.0
+  ],
+  "fundo_baixo": [
+   12.0,
+   27.0
+  ],
+  "fundo_cima": [
+   12.0,
+   3.0
+  ],
+  "meio": [
+   28.0,
+   15.0
+  ],
+  "meio_baixo": [
+   28.0,
+   27.0
+  ],
+  "meio_cima": [
+   28.0,
+   3.0
+  ]
+ },
+ "pettrios.STAY": 2700.0,
+ "pettrios.TAIL": 4.0,
  "pettrios.TZ": -3,
  "pettrios.WARN": 3600.0,
- "pettrios.WEEK": 604800.0,
  "pettrios.WIN_POINTS": 1,
  "petunique.STRENGTH": 1.5,
  "petunique.UNIQUES": {
+  "amuleto_retorno": {
+   "build": "tanque",
+   "colors": [
+    "#461613",
+    "#c4471a",
+    "#ffe796",
+    "#ff5a3a"
+   ],
+   "ctx": {},
+   "element": "brasa",
+   "k": 1,
+   "kind": "amuleto",
+   "label": "Amuleto do Retorno",
+   "lore": "As duas chamas dão a volta e queimam a mão de quem bateu.",
+   "mod": {
+    "thorns": 0.05,
+    "wind_return": 0.2
+   },
+   "res": {
+    "thorns": 0.04
+   },
+   "shape": 1
+  },
+  "botas_arranque": {
+   "build": "tanque",
+   "colors": [
+    "#172039",
+    "#3a5c8f",
+    "#ffe293",
+    "#ffe23a"
+   ],
+   "ctx": {},
+   "element": "raio",
+   "k": 1,
+   "kind": "botas",
+   "label": "Botas de Arranque",
+   "lore": "A mola do salto leva o raio das mãos para os pés.",
+   "mod": {
+    "haste": 0.85,
+    "steps": 1.25
+   },
+   "res": {
+    "steps": 1.05
+   },
+   "shape": 2
+  },
   "botas_carapaca": {
    "build": "tanque",
    "colors": [
@@ -7775,6 +7936,29 @@
    },
    "shape": 2
   },
+  "elmo_fortaleza": {
+   "build": "tanque",
+   "colors": [
+    "#2b2524",
+    "#8f6440",
+    "#f9d38d",
+    "#5ae2d2"
+   ],
+   "ctx": {},
+   "element": "rocha",
+   "k": 1,
+   "kind": "elmo",
+   "label": "Elmo da Fortaleza",
+   "lore": "Entre uma pancada e outra, as pedras da muralha voltam a se encaixar.",
+   "mod": {
+    "haste": 0.9,
+    "wind_guard": 0.15
+   },
+   "res": {
+    "hp": 1.05
+   },
+   "shape": 2
+  },
   "elmo_montanha": {
    "build": "tanque",
    "colors": [
@@ -7864,6 +8048,28 @@
     "chain": 1
    },
    "shape": 2
+  },
+  "lenco_espreita": {
+   "build": "tanque",
+   "colors": [
+    "#170f2f",
+    "#57328f",
+    "#dac7ff",
+    "#c45aff"
+   ],
+   "ctx": {},
+   "element": "sombra",
+   "k": 1,
+   "kind": "lenco",
+   "label": "Lenço da Espreita",
+   "lore": "O olho do fecho espera a brecha na guarda.",
+   "mod": {
+    "wind_crit": 0.6
+   },
+   "res": {
+    "crit": 0.04
+   },
+   "shape": 0
   },
   "luvas_gosma": {
    "build": "golpe",

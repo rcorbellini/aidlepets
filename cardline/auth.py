@@ -517,9 +517,13 @@ def _insert_claim(con, user_id: int) -> dict:
     return {"claim_secret": secret, "claim_expires_at": expires}
 
 
-def start_agent(con) -> dict:
+def start_agent(con, then=None) -> dict:
+    """A conta do agente, o token e o link de entrega numa transação só. `then(con, user_id)` grava junto o que a conta nova
+    leva (a indicação, `petreferral.attach`)."""
     with con:
         user = _insert_guest(con)
+        if then is not None:
+            then(con, user.id)
         token, meta = _insert_token(con, user.id, "Meu agente", "bichinho", GUEST_TOKEN_DAYS, None)
         return {"token": token, "expires_at": meta["expires_at"], **_insert_claim(con, user.id)}
 

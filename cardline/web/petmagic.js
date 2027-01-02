@@ -806,6 +806,16 @@ const petMagic = (() => {
   //    se ler no meio da briga e caber com os outros. (x, y) é o pé dele; top, o alto da cabeça
   const BLOOD = ['#4a0410', '#8a1020', '#d02a38', '#ff9a90'], GORE = ['#2a0410', '#7a0c1c', '#c01828', '#f04a50'], WATER = toneOf('mare');  // a gota que cai, a que já caiu e a da água
   const drip = (c, x, y, top, tk, tones) => { for (let i = 0; i < 2; i++) { const p = ((tk + i * 5) % 10) / 10; bit(c, 'gota', x + (i ? 5 : -5), top + 4 + p * Math.max(6, y - top - 5), 7, tones, 0); } };
+  // A impressão do núcleo do Golem, com a mesma quina turquesa do Sinete. Cada linha tem meio ponto da cena.
+  function seal(c, x, y) {
+    for (const [r, ink] of [[4, '#291926'], [3, '#b16e33'], [2, '#60f8eb'], [1, '#105762']]) {
+      for (let j = -r; j <= r; j++) {
+        const w = r - Math.abs(j);
+        petPx(c, ink, x - w / 2, y + j / 2, w + .5, .5);
+      }
+    }
+    petPx(c, '#fffce0', x - .5, y - .5, .5, .5);
+  }
   const marks = {
     burn(c, x, y, top, tk) { const h = y - top; for (const [i, dx, v, px] of [[0, -8, .12, 17], [1, 8, .4, 12], [2, 2, 1, 12]]) bit(c, 'labareda', x + dx, y - h * v - 2, px, toneOf('brasa'), tk + i * 2, (tk + i) % 4 > 1); },
     slow(c, x, y, top, tk) { drip(c, x, y, top, tk, WATER); bit(c, 'gota', x - 4, y, 10, WATER, 3); bit(c, 'gota', x + 5, y - 1, 7, WATER, 3, true); },
@@ -819,6 +829,10 @@ const petMagic = (() => {
       for (let i = 0; i < k; i++) { const u = i - (k - 1) / 2; bit(c, 'gota', boss ? x - 2 + i * 4 : x + u * 4, boss ? top + 3 : y + 4 - Math.abs(u) * .6, 7, GORE, 0); }
       drip(c, x, y, top, tk + 3, BLOOD);
       if (k > 2) { const p = ((tk + 7) % 10) / 10; bit(c, 'gota', x + (k > 4 ? -1 : 1), top + 10 + p * Math.max(4, y - top - 10), k > 4 ? 10 : 7, BLOOD, 0); }
+    },
+    sinete(c, x, y, top, tk, n) {  // ao lado do alvo, longe da barra e das feridas no chão
+      const k = Math.min(3, n), mid = (top + y) / 2, h = y - top, side = x + (h > 44 ? 19 : h < 18 ? 9 : 14);
+      for (let i = 0; i < k; i++) seal(c, side, mid + (i - (k - 1) / 2) * 5);
     },
     scar(c, x, y, top, tk) {  // a ferida que não fecha (o Dente do Devorador): a cruz da cura partida, que quase junta e abre de novo
       petHalo(c, x - 10, top + 4, 8, GLOW.sombra, tk % 8 < 2 ? .5 : .28, 1); piece(c, 'sinal-corte', x - 10, top + 4, tk % 8 < 2 ? 0 : 1);
@@ -1088,6 +1102,21 @@ const petMagic = (() => {
       };
       return { back: (c, x, y, top, u, o) => kids(c, x, y, u, o, [0]), near: (c, x, y, top, u, o) => kids(c, x, y, u, o, [1, 2]) };
     })(),
+    sinete: {  // voa antes da marca, imprime o losango e solta as lascas. A contagem em quem levou vem da reprise.
+      air(c, x, y, top, u, o) {
+        if (!o.foes.length) return;
+        const [fx, fy, ft] = o.foes[0], mid = (ft + fy) / 2;
+        if (u < 0) {
+          if (!o.calm) {
+            const q = 1 + u / .25;
+            seal(c, x + (fx - x) * q, top + (mid - top) * q - Math.sin(Math.PI * q) * 8);
+          }
+          return;
+        }
+        petHalo(c, fx, mid, 11, '#5ae2d2', o.calm ? .25 : .6 * (1 - petSeg(u, 0, .35)), 1);
+        if (!o.calm) petParts(c, u, { n: 5, seed: o.seed, t1: .03, x: fx, y: mid, v: [15, 35], g: 50, life: [.12, .35], kind: 'spark', ramp: ['#ffffff', '#a8fff4', '#5ae2d2', '#1f8a80'] });
+      },
+    },
     pisao: {  // a marreta do Golem: o baque abre a cratera, uma fileira de pedras salta do chão até cada um que ela pegou, e as estrelas giram em quem ficou tonto
       floor(c, x, y, top, u, o) {
         const hx = x + o.dir * 10;

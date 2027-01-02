@@ -1,6 +1,6 @@
 # As armas, o que cada chefão deixa
 
-A lore e a identidade das doze armas, para quem for mexer no desenho, no texto ou na regra. O modelo destes arquivos está em
+A lore e a identidade das armas, para quem for mexer no desenho, no texto ou na regra. O modelo destes arquivos está em
 `docs/bichinho-lore/README.md`, e a regra, na bíblia (`docs/bichinho-arte.md`, seção 1). Chave no código: `petarms.ARMS` (o
 chefão, o nome, a habilidade, a build, as cores, a frase e os números). A pintura de cada uma está em
 `docs/cenas/itens/armas.png` (`docs/itens-producao.md`), e a do golpe em uso, em `docs/cenas/magias/armas.png` (`docs/magias-producao.md`). O desenho é do `bichinho-arte`; a regra, do `bichinho-design`.
@@ -16,7 +16,7 @@ A arma não deixa ninguém mais forte. Ela **empresta um golpe** de quem a deixo
 ajuda, e outros céus atrapalham. Por isso cada uma nasce com um tempo bom e alguns ruins. Quem a carrega não vira o chefão: o
 raio do Cetro sai no elemento do bichinho, não no da Ave-trovão.
 
-## As doze
+## As armas
 
 | Arma | De quem | A habilidade | A frase |
 |---|---|---|---|
@@ -32,20 +32,29 @@ raio do Cetro sai no elemento do bichinho, não no da Ave-trovão.
 | Garfo do Abismo | Devorador do abismo | Mordida | O Devorador come com ele em dia de visita. |
 | Frasco de Gosma | Gosmatriz | Gosminhas | Três filhotes da Gosmatriz, que ela não contou. |
 | Marreta do Colosso | Golem Colossal | Pisão | O dedo mindinho do Golem Colossal, com cabo. |
+| Sinete do Colosso | Golem Colossal | Selo de pedra | O Golem deixa a impressão do núcleo em cada pedra que aperta. |
 
 **O Sumiço (24/12/2026):** a Sombra some para comer; a lâmina dela some para bater. No breu, nenhum chefão acha quem a carrega, e o
 golpe que sai de lá pega de surpresa: é sempre crítico.
 
+### O Sinete do Colosso
+
+Na Pedreira, dá para saber quais blocos passaram pela pata do Golem. Cada aperto deixa um losango de luz,
+da cor do núcleo. O Sinete guarda esse pedaço da pata num aro de bronze. A face larga e inclinada
+mostra a pedra inteira. Na luta, a marca toma a mesma forma e aparece uma vez por selo.
+Quem leva o Sinete concentra os selos e os golpes no alvo marcado. O próximo ataque contra ele gasta todos os selos
+do portador, até três, mesmo se errar.
+
 ## As âncoras do desenho
 
-- Doze silhuetas que se separam no desenho pequeno (24 pixels), cada uma com a peça do chefão à vista (o tentáculo no Tridente, a língua no
+- Treze silhuetas que se separam no desenho pequeno (24 pixels), cada uma com a peça do chefão à vista (o tentáculo no Tridente, a língua no
   Chicote, a presa na Lança).
 - As quatro cores de `ARMS[...]["colors"]`: o contorno, o corpo, a luz e o brilho. O brilho é o do golpe em cena.
 - O golpe em cena é o do chefão em ponto pequeno, com a cor do elemento do bichinho onde há dano.
 - As peças no ícone: o raio preso na forquilha (Cetro), a lâmina de fumaça (Adaga), os três braços com ventosas no cabo
   (Tridente), a brasa atrás do vidro (Sopro), o gancho com broto e as raízes no pé (Cajado), a ponta de gelo (Lança), a língua com
   a ponta grossa no cabo verde (Chicote), as quatro pás com o miolo dourado (Catavento), o espinho com a gota de veneno (Agulha), os
-  dentes do Devorador (Garfo), a gosminha que espia pela boca do vidro (Frasco) e o núcleo aceso na pedra (Marreta).
+  dentes do Devorador (Garfo), a gosminha que espia pela boca do vidro (Frasco) e o núcleo aceso na pedra (Marreta) e a impressão do núcleo no bronze (Sinete).
 
 ## O que mudou
 

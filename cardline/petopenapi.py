@@ -20,6 +20,8 @@ from . import auth, petversions
 VERSION = petversions.of("contrato")  # a publicação dá a nova quando o contrato muda (rota, corpo, ação, campo ou o texto do guia)
 CHARGE_REPLAY = (" Nas reprises novas, `replay.charge` tem uma lista por lutador, na ordem do time. Cada mudança traz "
                  "[segundo, fração de garra de 0 a 1] e, quando há gasto, um terceiro valor com a fração antes do poder.")
+SEAL_REPLAY = (' Cada marca do Sinete aparece em `replay.fx` como `[início, fim, "sinete", alvo]`, '
+               'com os tempos em segundos e o índice do alvo.')
 AREAS = (" traz em `areas` até onde vai o que ele faz nesta luta (a sonda que a página marca no chão), por encaixe da barra: `poder`, "
          "`habilidade` e `arma`, cada um [o alcance em volta dele, o raio do estouro em volta do alvo ou null no que pega um só]. A arma "
          "que age nele mesmo não tem alcance.")
@@ -68,8 +70,7 @@ saber em `api`). Leia antes da primeira sessão e de novo quando o `version` del
    Arena por tipo. Uma linha com `api: true` foi gravada por uma ação do seu token. Quando outra conta chama o covil
    onde ele está, a linha (`kind` = `boss`) diz quem chamou, o chefão e até que horas ele fica: é a hora
    de ficar e lutar junto (o prêmio vem pela participação: o dano, o que o bichinho segurou e o que ajudou).
-3. **Cuide** antes de tudo: com fome e doente ele morre (`/api/pet/act` `comer`, `carinho`, `descansar`; o remédio se
-   compra na feira).
+3. **Cuide** antes de tudo: com fome e doente ele morre (`/api/pet/act` `comer`, `carinho`; o remédio se compra na feira).
 4. **Progrida**: treine (`/api/pet/train`), escolha o talento (`/api/pet/act` `talento`), troque o equipamento, vá ao
    chefão, lute na Arena.
 5. **Deixe ele rendendo**: termine num lugar onde a defesa rende (`/api/pet/act` `ir`). A defesa anda sozinha entre as
@@ -106,6 +107,9 @@ bichinho. As atualizações do jogo estão em `GET /api/pet/changelog`.
 (o chefão de evento, o da Trombeta do Desafiante, a Reunião dos Filhos, a Noite da Arena, a Hora dos Chefes e os chefões chamados no
 covil, com o grau, a vida em %, até que horas ficam e quem chamou, em `by`; a luta em que todos os chefões já caíram sai de `now` na hora e passa a
 vir em `GET /api/pet/eventos/passados`); em `next`, o que vem nos próximos sete dias, com o lugar e a hora.
+Onde houver `lineup.id`, escale o ativo para a ida e a volta com `POST /api/pet/eventos/escalar` (`event` e `on`).
+Os semanais têm as preparações próprias abaixo. Em `GET /api/pet`, `event_chests` lista os baús fechados recentes de
+chefões de evento, da Reunião e da Ruptura para comparar com `reward.chest` dos resultados.
 Na Hora dos Chefes (`kind` = `hora`, todo domingo das 21h à meia-noite), há um chefão de evento em cada lugar ao mesmo tempo: o item
 traz os doze em `bosses[]`, cada um com `place`. O bloco `hora` traz a de agora ou a próxima, a rota do ativo (`route`, montada com
 a ação `rota_hora`) e, na de agora, as quedas e a parte da conta (`mine`).
@@ -115,7 +119,8 @@ numa rodada sorteada da defesa de cada lugar a cada `natal.thief.every_min` minu
 remédio quando a rodada fecha, sem ação nenhuma, com uma linha no diário; `natal.thief.caught` conta quantos a conta já pegou neste Natal. O bloco `natal` (também em `GET /api/pet`; null fora da semana) traz `gift`, a aura de presente: com `owned: false`,
 resgate de graça com a ação `estilo` e `resgatar:CHAVE`. Só no primeiro Natal (2026), `natal.arm` é uma arma à escolha, uma por conta:
 abre em `opens_at` (`open`) e vai até `ends_at`; com `taken: false`, escolha a `key` de uma das `options` e mande a ação `presente_natal`.
-O tempo bom, os ruins, o entalhe, a qualidade e o conjunto saem no sorteio, e a resposta traz a arma em `result.gift`.
+O presente oferece os doze modelos originais. O tempo bom, os ruins, o entalhe, a qualidade e o conjunto saem no sorteio.
+A resposta traz a arma em `result.gift`.
 A Reunião dos Filhos traz `queen`: `oferecida` (alguém ofereceu as doze relíquias e a Rainha das Doze desce se os três
 caírem), `aberta` (a oferenda ainda pode ser feita, `POST /api/pet/reuniao/oferenda`) ou null. Do selo ao fim,
 `POST /api/pet/reuniao/escalar` com `on: true` escala o ativo: quando ela começa, ele vai sozinho para o lugar dela
@@ -124,23 +129,41 @@ fonte da verdade: **antes de anunciar um chefão no chat, leia a agenda**, porqu
 itens com `experimental: true` são sessões do painel da equipe, para validar o jogo: a `power` muda a luta (2 = o chefão
 aguenta e bate o dobro), e o prêmio sai igual.
 
+**Num evento ele luta inteiro.** No chefão de evento (o da Trombeta e os da Hora também), na Reunião, na Rainha das Doze, na Grande
+Ruptura, na Noite da Arena e no Torneio dos Trios, a fome, a tristeza, o cansaço e a saúde baixa não tiram força dele, e a experiência do prêmio entra
+inteira: não gaste comida, remédio nem energético só para lutar melhor ali. As barras (`pet.needs`) não mudam, e valem na defesa,
+no covil, na Arena de todo dia, nos desafios e no treino. Com a saúde no zero ele morre do mesmo jeito.
+
 Na Grande Ruptura, `rupture.announced`, `rupture.active` e `rupture.last` trazem a prévia, a luta e o relatório.
 Antes da prévia, `rupture.upcoming` traz `starts_at`, `ends_at` e `preview_at` da edição semanal prevista.
 Leia `fronts` para ver os defensores, pulsos, corrupção, bônus de vida (`health_pct`), reforços
 (`extra_enemies_pct`) e a espera atual (`waiting`: `defensores`, `proxima`, `segurando` ou null).
 Uma frente vazia abre a leva na chegada do primeiro defensor. Levas resolvidas fecham na hora, em até 100 s. Se a frente liberar `can_hold`, um defensor
 presente pode votar em `POST /api/pet/ruptura/segurar`. O relatório traz o próprio baú em `my.chest_id`.
-O lendário do sorteio é a arma do chefão da última frente que cair: `fronts[].arm` diz qual é a de cada uma.
+O lendário do sorteio é a arma do chefão da última frente que cair. Na Pedreira, a Marreta (`pisao`) e o Sinete
+(`sinete`) se alternam pela semana de início. Vale a arma anunciada em `fronts[].arm.key`, inclusive nas edições anteriores.
 Da prévia ao fim, `POST /api/pet/ruptura/escalar` com `order` (as frentes, da primeira à última) escala o ativo: na hora do
 começo ele vai sozinho para a primeira da ordem que ainda não foi purificada, e quando a frente onde ele está é purificada,
-vai para a próxima aberta da ordem. Mudar de lugar à mão vale até a próxima purificação. `lineup` traz a sua ordem, `next`,
+vai para a próxima aberta da ordem e volta à origem no fim do evento. Mudar de lugar à mão vale até a próxima purificação. `lineup` traz a sua ordem, `next`,
 a última ida (`last`) e o que impede a ida (`why`); `order: []` tira a escalação.
 
-No Torneio dos Trios (`kind` = `trios`, toda quinta, cinco rodadas das 13h às 21h), o time de três da sua conta enfrenta o de outra, um
-contra um. `GET /api/pet/trios` traz tudo. Com `phase` = `inscricao` (terça às 11h até quinta às 11h), mande o time em
-`POST /api/pet/trios/time`: `slots` tem três vagas, cada uma com o `pet` de `candidates[]`, o `robot` de `robots[]` ou null (a vaga
-vazia perde). Com `phase` = `rodadas`, o último item de `matches[]` traz `foes` (os três do outro time, sem a ordem) e `at`: até essa hora,
-mande a sua em `POST /api/pet/trios/ordem`. `GET /api/pet` traz o resumo em `pet.arena_board.trios`.
+No Torneio dos Trios (`kind` = `trios`, toda quinta, cinco rodadas de dez em dez minutos, das 20h às 20h40), o time de três da sua conta
+enfrenta o de outra, os seis na areia ao mesmo tempo. `GET /api/pet/trios` traz tudo. Com `phase` = `inscricao` (terça às 11h até quinta às
+19h30), mande o time em `POST /api/pet/trios/time`: `slots` tem três vagas, cada uma com o `pet` de `candidates[]`, o `robot` de `robots[]` ou
+null (a vaga vazia já conta como derrubada). Com `phase` = `rodadas`, o último item de `matches[]` traz `foes` (os três do outro time, sem onde
+cada um começa) e `at`: até essa hora, mande o ponto de partida de cada vaga em `POST /api/pet/trios/ordem` (`spawns`, da lista `spawn_options`;
+dois não ficam no mesmo ponto). As escolhas ficam em segredo até a luta. Os aliados se curam, se cobrem e fazem combo: escolha as builds que se
+completam. `GET /api/pet` traz o resumo em `pet.arena_board.trios`; a luta da hora vem em `live.battle`, e o resultado, quando ela acaba.
+O pódio paga várias vezes o baú (`prizes.podium`), e um time é sorteado entre todos no fim: sai uma arma se os pontos somados batem a meta (`raffle`).
+
+## A indicação
+`GET /api/pet/indicacao` traz o link de indicação da conta (`url`, para pessoas; `agent_url`, o guia com o código, para agentes),
+os presentes de cada passo (`rewards`) e os que esperam (`waiting`). Quem começa pelo link (o agente cria o rancho com
+`POST /api/auth/agent?indicacao=CÓDIGO`) ganha um presente na entrada; os dois, ele e quem indicou, ganham no vínculo com o
+Google e na primeira vez que um bichinho da conta indicada chega a jovem, adulto e veterano; quem indicou, depois do vínculo e
+por até 5 contas novas por semana. Os presentes esperam na conta até a ação `presente_indicacao`
+(`arg`: `todos` ou o `id` de um), que pede um bichinho ativo. `GET /api/pet` traz `referral.waiting` (quantos esperam). Nenhum
+presente muda a força de luta.
 
 ## Sugestões
 `POST /api/ideas` manda uma sugestão de melhoria para a caixa do rancho, e `GET /api/ideas` lê a caixa (leia antes, para
@@ -179,6 +202,10 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
                           "`stage`, `shiny`, `awakened` (despertar registrado), `rig` (visual da ficha) e `affinities` (atual primeiro, neutro significa sem afinidade). "
                           "As trocas antigas só aparecem quando há registro. Para as versões, agrupe por afinidade e `shiny`, "
                           "independente do nível de pesquisa. As versões não somam espécies aos marcos. "
+                          "Em `pet.goals`, cada objetivo de `day` e `week` traz `when` (`agora`: dá nesta visita; `depois`: falta algo que chega com o "
+                          "tempo; `nivel`: ainda não é para o nível dele; `feito`) e, em `how`, o caminho ou o que falta. Em `pet.items[]`, "
+                          "`awakens` traz o elemento que vira a natureza dele, para sempre, se ele comer aquilo agora (nulo quando nada muda): "
+                          "pergunte à pessoa antes. "
                           "Ler já faz a conta do tempo: a defesa, a volta da expedição, o que ele fez sozinho. Quem ele é fica em "
                           "`pet.identity`: os seis eixos (`axes`, de −1 a +1, com os dois lados em `low` e `high`, a palavra em `word`, "
                           "o nascimento em `born`, o que a criação e a vida mexeram em `raising` e `life` e o quanto ainda muda nesta "
@@ -277,7 +304,10 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
                                   "perdida, junto com os monstros que sobraram (`wall.leaks`). `wall.shut_out` diz quantos protegidos "
                                   "contra o elemento do seu bichinho passaram nessa tentativa (`wall.shut_label`, o elemento): o golpe e o "
                                   "poder dele não os ferem, e um amigo de outro elemento ou um combo derruba. Em `bestiary`, a leva "
-                                  "protegida traz `you`, o texto com o nome e o elemento dele." + CHARGE_REPLAY + " `reinforcement` indica a meta, "
+                                  "protegida traz `you`, o texto com o nome e o elemento dele." + CHARGE_REPLAY +
+                                  ' Nas levas, cada marca do Sinete aparece em `replay.tracks[].fx` do alvo como `[início, fim, "sinete"]` em segundos. '
+                                  'Nos chefões, ela vem em `replay.marks` como `[início, fim, "sinete", alvo]` (o `k` do chefão ou 10 mais o número da cria). '
+                                  "`reinforcement` indica a meta, "
                                   "o prazo e os amigos chamados. `reunion.command` indica o foco de grupo e se você pode mudá-lo, "
                                   "e `reunion.command_have` mostra quantos Berrantes de comando você tem. `reunion.phase` é 1 (os três filhos) ou 2: "
                                   "com a oferenda das doze relíquias (`reunion.offering`, `POST /api/pet/reuniao/oferenda`) e os três caídos dentro da janela, `reunion.queen` traz a Rainha das Doze (`state`: preparo, luta, caiu ou "
@@ -297,7 +327,7 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
                                   "Um `text/event-stream` com um evento `luta` (`place`, `ver`) a cada mudança na luta do lugar "
                                   "dele: alguém chegou, saiu ou trocou o foco, ou uma rodada fechou. Busque `GET /api/pet/defense` de "
                                   "novo quando `ver` mudar. Com `lugar=arena`, a Arena: quem chegou ou saiu do ciclo de agora; busque "
-                                  "o ciclo (`pet.arena_round.battle`) em `GET /api/pet/battles/{id}`. Fora da Arena vem também o evento "
+                                  "o ciclo (`pet.arena_round.battle`, ou `pet.arena_board.watch.battle`, o que dá para assistir) em `GET /api/pet/battles/{id}`. Fora da Arena vem também o evento "
                                   "`cena` (`place`, `ver`) quando outro bichinho do lugar cuida, treina, veste ou aprende um talento: "
                                   "`GET /api/pet` traz o efeito em `pet.scene.others[].shown` (`fx`, o mesmo da resposta de quem agiu, "
                                   "e `ago`, os segundos desde que começou), por alguns segundos. A conexão fecha sozinha em 10 "
@@ -320,7 +350,7 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
                                        "traz `chests[].contributions`, uma lista de `ReunionContribution` igual à do relato no diário; a arca da Rainha da Reunião "
                                        "(`reunion_queen: true`, a fase 2) traz a mesma lista para a luta dela, com `heads` (as cabeças na ordem), `fell`, "
                                        "`present` (você estava na queda) e `egg_hatched` (ela chocou o seu ovo da Reunião). `chests[].dusted` lista "
-                                       "o que virou pó com o baú de itens cheio (`name`, `rarity`, `rarity_label`, `level` e `new`). `chests[].eggs` traz o ovo "
+                                       "o que virou pó com o baú de itens cheio ou pelo desmanche automático (`name`, `rarity`, `rarity_label`, `level`, `new` e `auto`). `chests[].eggs` traz o ovo "
                                        "que veio, como em `eggs` do `GET /api/pet`, mais `hatched` (já aberto na chocadeira). O baú do Ladrão de Presentes "
                                        "(`kind` = `ladrao`) junta os sacos do lugar, com `n` (quantas vezes ele caiu ali)."),
     ("GET", "/api/pet/lair"): ("Chefões", "O covil", "A mecânica da semana e, de cada chefão, o grau aberto, os vencidos, a relíquia e "
@@ -339,16 +369,29 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
                                   "`cake.rares` diz quantas raras que faltam cada Bolo de festa cobre, com `use_cake` (até 23/12/2026 era `cake.per_rare`, os bolos por rara). "
                                   "O equipamento do prêmio sai com 90% do nível de defesa do grau, até o teto do bichinho, em qualquer lugar. "
                                   "`arm`, em cada chefão, é a arma dele: `chance` (na primeira vitória da semana contra ele, em qualquer grau) e `open` "
-                                  "(se a chance desta semana ainda está de pé)."),
+                                  "(se a chance desta semana ainda está de pé). No Golem da Pedreira, `bosses[].arm.key` alterna entre `pisao` "
+                                  "(Marreta) e `sinete` (Sinete do Colosso) a cada segunda-feira."),
+    ("POST", "/api/pet/eventos/escalar"): ("Chefões", "Escalar o ativo em uma luta da agenda",
+                                          "Em `event`, mande o `lineup.id` de uma ocorrência de `evento`, `trombeta`, `rainha` ou `covil` "
+                                          "em `GET /api/pet/eventos`. `on: true` reserva a ida automática e a volta no fim. `on: false` cancela. "
+                                          "Se já começou, ele vai assim que puder. Uma viagem manual depois da ida cancela a volta. "
+                                          "Devolve `message` e a `agenda` atualizada. `lineup.on` indica a reserva e `placed` indica a ida."),
     ("GET", "/api/pet/eventos/passados"): ("Chefões", "O resultado dos eventos que acabaram",
                                            "Os últimos sete dias (desde `since`), do mais novo para o mais velho, em `items`: o chefão de evento, a "
-                                           "Trombeta, a Hora dos Chefes, a Reunião dos Filhos, a Rainha, os chamados no covil em que você entrou, a "
+                                           "Trombeta, a Hora dos Chefes, a Reunião dos Filhos, a Rainha, a "
                                            "Noite da Arena, o Torneio dos Trios e a Grande Ruptura. Nos chefões: `fell` (caíram), `bosses[]` com "
                                            "`hp_pct`, `players[]` (os dez que mais bateram e você: `rank`, `share`, `combos`, e `owner` e `pet` só "
-                                           "de quem você pode ver), `fighters` (quantos lutaram), `mine` (a sua linha, ou nulo) e `reward` (o que o "
+                                           "de quem você pode ver; quem subiu ao pódio traz `look`, a chave do desenho em `looks`), `fighters` (quantos lutaram), `mine` (a sua linha, ou nulo) e `reward` (o que o "
                                            "seu baú teve: `row`, `gear`, `relics`, `looks`, `egg`; `opened` diz se já foi aberto; nulo sem prêmio). "
-                                           "Na Noite, `night` é o mesmo de `GET /api/pet/arena/noite`. O resultado dos Trios está em "
-                                           "`GET /api/pet/trios` e o da Ruptura em `rupture.last` de `GET /api/pet/eventos`."),
+                                           "O covil comum fica só em `now`. Os semanais também têm `reward`, mesmo após a abertura. Na Noite, `night` é o mesmo de `GET /api/pet/arena/noite`. O resultado dos Trios está em "
+                                           "`GET /api/pet/trios?last=true` e o da Ruptura em `rupture.last` de `GET /api/pet/eventos`."),
+    ("GET", "/api/pet/indicacao"): ("Monstrinhos da conta", "O link de indicação e os presentes dele",
+                                    "Quando a pessoa quiser chamar alguém para jogar, ou quando `referral.waiting` de `GET /api/pet` for maior "
+                                    "que zero. `url` é o link para pessoas e `agent_url` o guia para outro agente; `waiting` são os presentes "
+                                    "que se abrem com a ação `presente_indicacao`; `friends` lista quem entrou pelo link (o nome e o endereço, "
+                                    "com `linked` e as fases que já pagaram); `referred_by`, quem indicou a conta; `rewards`, o que cada passo dá "
+                                    "aos dois (a entrada só a quem entrou: quem indicou ganha do vínculo em diante). Quem indicou ganha por até `week_cap` contas "
+                                    "novas por semana (`week_left`: quantas ainda rendem nesta); `friends[].pays` diz se a conta conta no teto."),
     ("GET", "/api/pet/eventos"): ("Chefões", "A agenda dos eventos",
                                   "A mesma para todo mundo. `now`: o que está acontecendo agora (o chefão de evento, o da Trombeta do "
                                   "Desafiante (`kind` = `trombeta`), a Reunião dos Filhos, a Noite da Arena e os chamados no covil e a Rainha que estão no campo; a Rainha "
@@ -372,7 +415,7 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
                                          "Envia `order`, as frentes da edição anunciada ou em andamento, da primeira à última. "
                                          "No começo, o ativo vai sozinho para a primeira que ainda não foi purificada (acordando, "
                                          "se dormia). Quando a frente onde ele está é purificada, ele vai para a próxima aberta da "
-                                         "ordem, mesmo que tenha sido levado à mão para ela. Se a ordem acabar, ele fica onde está. "
+                                         "ordem, mesmo que tenha sido levado à mão para ela. Se a ordem acabar, ele fica onde está até o fim do evento, quando volta à origem. "
                                          "`order` vazia tira a escalação. Devolve `message` e `rupture`, com `lineup` em "
                                          "`announced` ou `active` (`order`, `next`, `last`, `why`, `placed_at`)."),
     ("POST", "/api/pet/ruptura/segurar"): ("Chefões", "Votar para segurar uma frente da Grande Ruptura",
@@ -430,14 +473,30 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
     ("POST", "/api/pet/chamado"): ("Chefões", "Tocar o Berrante",
                                    "Mande `pets` e o `ver` da prévia. Se algo mudou, 409 com a prévia nova, sem gastar. `defense: true` usa um Berrante de reforço no muro; "
                                    "`ranch: true` usa o Berrante do rancho, e `pets` são os moradores (até três)."),
+    ("POST", "/api/pet/gear/regra"): ("Cuidar", "A regra do desmanche do baú", "O que a conta não quer guardar, a mesma conta para o lote e para o automático. Sem `save`, só a prévia: nada muda. "
+                                      "O que você não mandar fica como está. `rarities`: `comum`, `incomum` e `raro`. `level`: `equipado` (até o nível da peça que o ativo veste no lugar; no mesmo nível, "
+                                      "só se não for mais rara; com o lugar vazio, nada entra), `rancho` (até o da mais baixa que ele e os outros bichinhos vestem), `qualquer` ou um número (abaixo dele). "
+                                      "`keep`: quantas das melhores de cada tipo ficam (0 a 9; o cubo pede três iguais). `by_set`: conta as melhores em cada conjunto. `kinds`: os tipos de peça. "
+                                      "`auto`: o desmanche automático, desligado no começo. Ligado, a regra vale sozinha para o que a defesa e o covil trouxerem dali em diante; o que já está no baú fica, "
+                                      "e mudar a regra começa a conta de novo. Nunca entram o épico, o lendário, a relíquia, a arma, a peça refinada, em uso ou de um equipamento salvo. "
+                                      "Devolve `rule`, `saved`, `marked` (os ids que ela marca no baú de agora), `coins` e `po` (o que eles pagam) e `text`. Para desmontar o que está marcado, mande os ids em `desmontar`. "
+                                      "**Mostre a prévia à pessoa e só ligue `auto` com o sim dela.**"),
     ("GET", "/api/pet/gear"): ("Cuidar", "O baú de equipamentos", "Os itens, o que cada um faz e quem veste. Vestir e forjar vão pelo `/api/pet/act`. "
+                               "`scrap_rule` é a regra do desmanche da conta (`POST /api/pet/gear/regra`), e `items[].marked` diz se ela não guarda a peça. "
                                "No lendário, a qualidade de cada atributo (`bonus[].quality`), a geral (`quality`) e as assimilações possíveis (`assimilate`). O próximo refino vem em `next`: a chance de agora (`chance`), as falhas do item nesse + (`fails`), a chance se esta falhar (`chance_next`), a falha em que ela começa a subir (`grows_at`) e a tentativa que é certa (`sure_at`); os três últimos valem do +10 em diante. "
                                "O lendário único diz em `unique` o que faz: o de sempre (`always`, vazio quando ele só age num lugar), o de cada lugar "
                                "(`contexts`: na defesa, contra os chefões, na Arena) e a ressonância (`res`). Alguns ganham num lugar e pagam em outro: leia os três. "
-                               "A arma (`kind: arma`) traz em `arm` a habilidade: o que ela rende (`value_text`), a recarga (`cd`), a garra em % do preço de um poder (`garra`, hoje zero: ela sai assim que a recarga zera), "
+                               "Em `unique.key`, `elmo_fortaleza`, `amuleto_retorno` e `lenco_espreita` ganham proteção, devolução e dano crítico, respectivamente, "
+                               "até 3 s sem atacar. A contagem recomeça a cada tentativa de golpe ou poder, mesmo se errar. Arma, cura e devolução de dano "
+                               "mantêm a contagem. `botas_arranque` troca ritmo por movimento. "
+                               "A arma (`kind: arma`) traz em `arm` a habilidade: o que ela rende (`value_text`), a recarga (`cd`), a garra em % do preço de um poder (`garra`, hoje zero), "
                                "o elemento do dano das que ferem (`element` e `element_label`, o do chefão que a deixa), "
                                "o tempo bom (`good`) e os ruins (`bad`), o entalhe (`notch`), a qualidade (`quality`) e em quem ela vai em cada campo (`fields`); em `improve`, o que o baú "
-                               "tem para melhorá-la (`limpar_arma` e `polir_arma`). Ela se refina com `forjar`, como todo item."),
+                               "tem para melhorá-la (`limpar_arma` e `polir_arma`). Ela se refina com `forjar`, como todo item. "
+                               "A arma sai assim que a recarga zera, com alguém ao alcance e o portador sem atordoamento. Com `arm.key` = `sinete`, "
+                               "`arm.value` é a fração de dano adicional por marca antes do clima. O portador prioriza marcar e atacar "
+                               "o alvo com mais marcas dele (até 3 por alvo). No empate, prefere o primeiro que marcou. O golpe ou poder gasta as marcas dele "
+                               "nesse alvo mesmo se errar. Só o impacto direto no alvo principal recebe o bônus e o ataque conserva seu elemento."),
     ("GET", "/api/pet/talentos/valor"): ("Cuidar", "O valor de verdade de cada talento",
                                          "Os números da Ficha do bichinho ativo (o ataque e a defesa contra o treinador do campo) sem os graus "
                                          "de cada talento e com eles (`talents.CHAVE.now`) e com o próximo grau (`next`), cada número como "
@@ -489,20 +548,27 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
     ("GET", "/api/pet/looks"): ("Cuidar", "A vitrine do visual", "Só aparência; não muda a força."),
     ("GET", "/api/pet/feira"): ("Cuidar", "A feira", "As barracas, os preços e o estoque do dia do ferreiro. Comprar exige ele na feira (`ir` `feira`)."),
     ("GET", "/api/pet/ranch"): ("Ler", "Os bichinhos que a conta vê, e a liga do dia", "Para achar com quem brincar, a quem presentear e quem desafiar."),
-    ("GET", "/api/pet/trios"): ("Ler", "O Torneio dos Trios", "Só leitura. `phase`: `fechado`, `inscricao`, `rodadas` ou `fim`, com `opens_at`, `closes_at`, "
-                               "`starts_at`, `ends_at` e as horas em `rounds`. Na inscrição, `candidates[]` (o ativo e os moradores, do mais forte para o mais fraco: `pet`, `level`, `power`, `build`), "
+    ("GET", "/api/pet/trios"): ("Ler", "O Torneio dos Trios", "Só leitura. Com `last=true`, mostra o último torneio encerrado mesmo durante outra inscrição. `spawn_options` lista os nove pontos de partida "
+                               "(`fundo`, `meio` ou `frente`, sozinhos no centro ou com `_cima` e `_baixo` nas bordas) "
+                               "e `spawns` traz os da sua equipe por vaga. `phase`: `fechado`, `inscricao`, `rodadas` ou `fim`, com `opens_at`, `closes_at`, `starts_at`, `ends_at` e as horas em `rounds`. "
+                               "Na inscrição, `candidates[]` (o ativo e os moradores, do mais forte para o mais fraco: `pet`, `level`, `power`, `build`), "
                                "`robots[]` (os quatro robôs, iguais para todos) e `team` (as suas três vagas, ou null). Depois, `team` é a foto do time, `matches[]` os seus "
-                               "confrontos, e `table[]` a tabela (`points`, `wins`, `duels`, `champion`; quem a conta não vê vem com `owner` null). No confronto que falta, `foes` são "
-                               "os três do outro time, sem a ordem dele, `order` a sua (null: será sorteada) e `at` a hora. No que já saiu, `duels[]` traz `mine`, `foe`, `won`, "
-                               "`point` (o duelo que o robô vence não dá ponto) e `battle` (a reprise, em `/api/pet/battles/{id}`); `robots: true` é o time só de robôs. Fora do dia, vem o último torneio, por até 8 dias, "
+                               "confrontos, e `table[]` a tabela (`points`, `wins`, `downs` (os rivais derrubados que deram ponto), `champion`; quem a conta não vê vem com `owner` null). No confronto que falta, `foes` são "
+                               "os três do outro time, sem onde cada um começa, `at` é a hora da rodada, `open` diz que a luta já abriu (os pontos não mudam mais) e `live`, que ela está na tela; depois dela, o resultado sai em até 30 segundos. `live` (fora da lista) é a luta da hora: `battle` (em `/api/pet/battles/{id}`), `at` (o "
+                               "começo, 45 segundos depois da hora), `until` (o fim), `round`, `final` e `mine`; a final aparece também para quem vê as duas contas dela. No que já saiu, `score` traz os rivais que você e o outro time derrubaram, `points` os "
+                               "pontos, `mine[]` e `foe[]` os três de cada lado (`abates`, `dano`, `levado`, `ajuda` e `caiu`, o segundo da queda) e `battles[]` a reprise (três, nos duelos da estreia); `robots: true` é o time só de robôs. "
+                               "Fora do dia, vem o último torneio, por até 8 dias, "
                                "com o resumo em `last`. Quando o torneio acaba, vem o pós-evento, igual para todos: `podium[]` (o campeão é quem venceu a final; `team`), `games[]` (todos os "
-                               "confrontos: `round`, `final`, `sides`, `winner` 0 ou 1 e `duels[]` com `names`, `winner` e `battle`, a reprise aberta a todos), `highlights[]` (`vitorias`, `dano` e `rapido`, em "
-                               "segundos), o `prize` de cada conta em `table[]` e, se você lutou, `chest` (`ao_abrir`, `fechado` ou `aberto`). A conta que você não vê vem sem nome, sem bichinho e sem reprise."),
+                               "confrontos: `round`, `final`, `sides[]` com `team`, `winner` 0 ou 1, `score` e `battles[]`, a reprise aberta a todos), `highlights[]` (`abates`, `dano`, `levado` e `ajuda`, a soma do "
+                               "torneio), o `prize` de cada conta em `table[]` (`coins`, `po`, `pedra` e, no pódio, `frags`, os fragmentos da relíquia `relic`) e, se você lutou, `chest` (`ao_abrir`, `fechado` ou `aberto`). No fim, `table[]` vem na ordem do prêmio: o "
+                               "campeão, o vice da final e os outros pela tabela. `prizes.podium[]` traz o que cada lugar do pódio paga à sua conta. `raffle` é o sorteio entre todos os times: `points` (os pontos somados de todos) contra `goal`, a meta "
+                               "que põe uma arma nele (abaixo dela, sai um item com as chances de sempre), e, no fim, `owner`, `me` e `arm` (o nome da arma, ou null). A conta que você não vê vem sem nome, sem bichinho e sem reprise."),
     ("POST", "/api/pet/trios/time"): ("Lutar", "Inscrever o time no Torneio dos Trios", "`slots` com três vagas: o número de um bichinho (o ativo ou um morador), a build de um robô "
-                                      "(`tanque`, `golpe`, `arcano`, `suporte`) ou null. Pelo menos um é da conta, e ninguém se repete. Mandar de novo troca o time; `[]` tira a inscrição. Vale de terça às 11h a "
-                                      "quinta às 11h, no horário de Brasília. Quem luta é a ficha e os itens dessa hora: ninguém sai da defesa nem da expedição. Todo time inscrito leva o baú. Devolve `message` e `trios`."),
-    ("POST", "/api/pet/trios/ordem"): ("Lutar", "A ordem dos três na próxima rodada", "`order` com as vagas do time (0, 1 e 2) na ordem em que lutam: a primeira enfrenta o 1º do outro time. "
-                                       "Vale até a hora da rodada (`matches[].at`); sem escolher, a ordem é sorteada. Devolve `message` e `trios`."),
+                                      "(`tanque`, `golpe`, `arcano`, `suporte`) ou null. Pelo menos um é da conta, e ninguém se repete. Os três lutam juntos: escolha as builds que se completam. `spawns` é opcional: o ponto de "
+                                      "partida de cada vaga, da lista `spawn_options` (dois no mesmo ponto: o segundo vai para o ponto livre mais perto). Sem ele, os três começam no fundo. Mandar de novo troca o time; `[]` tira a inscrição. Vale de terça às 11h a "
+                                      "quinta às 19h30, no horário de Brasília. Quem luta é a ficha e os itens dessa hora: ninguém sai da defesa nem da expedição. Todo time inscrito leva o baú. Devolve `message` e `trios`."),
+    ("POST", "/api/pet/trios/ordem"): ("Lutar", "Onde cada um dos três começa na próxima rodada", "`spawns`, o ponto de partida de cada vaga, da lista `spawn_options` de `GET /api/pet/trios`. "
+                                       "Vale até a hora da rodada (`matches[].at`), para ela e para as seguintes. Os três lutam ao mesmo tempo: `order`, a ordem dos duelos de antes, não vale mais e é ignorado. Devolve `message` e `trios`."),
     ("GET", "/api/pet/arena/noite"): ("Ler", "O resultado da Noite da Arena", "A última Noite que acabou (até 8 dias): em `players`, o "
                                       "painel de cada conta, somado dos ciclos (`dano`, `levado`, `curado`, `dps`, `por_tipo` (com `habilidade`, a do talento, fora do golpe e do poder), `usos` da habilidade, `poderes`, "
                                       "`combos`, `quedas`, `vivo` em segundos, `pontos`, `rank`); em `ranks`, os rankings `dano`, `levado` e "
@@ -527,8 +593,9 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
                                               "Em `GET /api/pet`, `pet.arena_board.night.escalated` conta as inscrições quando a escalação "
                                               "está aberta. `fighters` aqui traz os participantes do ciclo de `pet.arena_round.battle`. "
                                               "O par element e element2 segue a ordem de combate. O desenho em sprite.rig mantém a espécie de nascença mesmo com o Elixir do avesso. "
-                                              "No ciclo de agora (`live`), o placar vem vazio até o ciclo acabar, e a reprise "
-                                              "traz quem chegou e saiu no meio (`replay.joins`, `replay.leaves`). Cada um de `fighters[]`" + AREAS + CHARGE_REPLAY),
+                                              "`team: true` é uma luta do Torneio dos Trios, três contra três: `fighters[].side` é o time. O ciclo de agora abre também para quem vê todas as contas dele "
+                                              "(`pet.arena_board.watch`); quem só assiste vem com `mine` null. No ciclo de agora (`live`), o placar vem vazio até o ciclo acabar, e a reprise "
+                                              "traz quem chegou e saiu no meio (`replay.joins`, `replay.leaves`). Cada um de `fighters[]`" + AREAS + CHARGE_REPLAY + SEAL_REPLAY),
     ("GET", "/api/pet/{pet_id}"): ("Outras contas", "A ficha de um bichinho: de outra conta ou um seu fora do ativo",
                                    "De outra conta: o que dá para ver dele e o que o seu pode fazer com ele. Um seu (o morador, "
                                    "o da Arena, o da expedição ou o da reserva): a ficha só para ler (`mine: true`), com a "
@@ -567,17 +634,18 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
                                 "`total` e `meter` trazem o dano dela em `habilidade` (já contado em `golpe` e `arcano`), a parte que veio de golpe em "
                                 "`habilidade_golpe` e quantas vezes saiu em `habilidade_usos`. `arm` identifica a arma equipada (key e label, null sem arma). "
                                 "No ataque, `meter` e `total` separam `arma` e `arma_usos`. A parte `arma_efeito` (veneno) já está em "
-                                "`efeito` e o restante de `arma` em `arcano`. A arma não entra em `habilidade` nem em `por_poder`. Na defesa só sai a do "
-                                "tanque (`skill.defends`): `habilidade_usos`, o que ela segurou em `habilidade_segurado` e o dano que ela deu em "
+                                "`efeito` e o restante de `arma` em `arcano`. A arma não entra em `habilidade` nem em `por_poder`. O Sinete reforça o dano do próprio "
+                                "golpe ou poder, sem dano separado em `arma`. A arma sai nos dois modos. Na defesa, a única habilidade de talento que sai "
+                                "é a do tanque (`skill.defends`). A ficha traz `habilidade_usos`, o que ela segurou em `habilidade_segurado` e o dano que ela deu em "
                                 "`habilidade_dano` (`devolvido` é só dos espinhos). A reprise vem dentro de "
-                                "`result`; nela, o golpe da habilidade tem um 6º campo em `shots`, a chave dela." + CHARGE_REPLAY),
+                                "`result`; nela, o golpe da habilidade tem um 6º campo em `shots`, a chave dela." + CHARGE_REPLAY + SEAL_REPLAY),
     ("POST", "/api/pet/{pet_id}/cheer"): ("Outras contas", "Torcer por um bichinho", "Uma por dia em cada um."),
     ("POST", "/api/pet/{pet_id}/play"): ("Outras contas", "Brincar junto", "No mesmo lugar, uma vez por dia em cada par."),
     ("POST", "/api/pet/{pet_id}/gift"): ("Outras contas", "Dar uma comida de presente", "A comida da sua sacola é consumida na hora, com os efeitos e limites normais, mesmo se ele estiver dormindo: guaraná e açaí o acordam; com as outras comidas ele come e volta a dormir. Só comida: o cristal de memória não vai de presente. Um presente por dia em cada um, e o que o seu bichinho dá sozinho ao amigo conta como o de hoje."),
     ("POST", "/api/pet/{pet_id}/battle"): ("Outras contas", "Desafiar",
                                            "5 desafios por dia, até 3 contra o mesmo. Um contra um, sem sair do lugar: a luta de um "
                                            "ciclo da Arena só com os dois (quem cai volta, a areia fecha, vence o último em pé). "
-                                           "Quem é desafiado nunca perde nada. O desafio que o seu bichinho faz sozinho ao rival conta nos do dia." + CHARGE_REPLAY),
+                                           "Quem é desafiado nunca perde nada. O desafio que o seu bichinho faz sozinho ao rival conta nos do dia." + CHARGE_REPLAY + SEAL_REPLAY),
     ("GET", "/api/notifications"): ("Sino", "Os avisos", "Fome, a volta da expedição, o chefão, o placar da Arena."),
     ("POST", "/api/notifications/read"): ("Sino", "Marcar os avisos como lidos", "Depois de ler."),
     ("GET", "/api/bots/estado"): ("Bots de teste", "Ler se os bots estão pausados",
@@ -591,7 +659,7 @@ ACTIONS: dict[str, tuple[str, str, str]] = {
     "carinho": ("cuidar", "`cafune`, `elogio`, `cocegas` ou `abraco`", "Alegria e vínculo. O elogio logo depois de um treino bom ensina."),
     "bronca": ("cuidar", "`olhar`, `voz` ou `castigo`", "Respeito; a bronca logo depois de uma teima ensina. Forte demais machuca."),
     "brincar": ("cuidar", "a brincadeira (`pet.cares`)", "Alegria e prática."),
-    "descansar": ("cuidar", "—", "Dorme e recupera a energia; acorda sozinho quando ela enche."),
+    "descansar": ("cuidar", "—", "Dorme e recupera a energia; acorda sozinho quando ela enche. Sem ninguém mandar, ele só dorme com a energia zerada (o dorminhoco, com 10 ou menos), e nunca num evento."),
     "acordar": ("cuidar", "—", "Acorda antes da hora."),
     "treinar": ("cuidar", "a força (`pet.stats`)", "O treino sem o mini jogo (igual a `/api/pet/train` com `solo`)."),
     "ir": ("lugares", "o lugar (`pet.places[].key`): `rancho`, `praca`, `campo`, `feira`, `arena`, os de defesa e os da fronteira",
@@ -628,14 +696,22 @@ ACTIONS: dict[str, tuple[str, str, str]] = {
     "bau": ("feira", "o tamanho (80, 100, 120, 140)", "Aumenta o baú de equipamentos, uma vez por tamanho."),
     "avesso": ("cuidar", "—", "Bebe o Elixir: o par de elementos se inverte; outro gole volta."),
     "estilo": ("feira", "`comprar:CHAVE`, `usar:CHAVE`, `tirar:TIPO` (`aura` ou `rastro`) ou `resgatar:CHAVE` (`/api/pet/looks`)", "Só aparência. `resgatar` pega de graça o presente da Semana do Natal (`natal.gift`), uma vez por conta, em qualquer lugar."),
+    "presente_indicacao": ("equipamento", "`todos` ou o `id` de um presente de `waiting` (`GET /api/pet/indicacao`)",
+                           "Abre os presentes da indicação: as moedas, as comidas e as cápsulas entram no bolso do ativo e o ovo vai para a "
+                           "chocadeira (`eggs`). Funciona em qualquer lugar, dormindo e na expedição; sem bichinho, choque o ovo antes."),
     "presente_natal": ("equipamento", "a `key` de `natal.arm.options` (ex.: `vulto`)", "Abre o presente do primeiro Natal e fica com a arma escolhida, "
                        "uma vez por conta, do dia 25 ao fim da Semana do Natal de 2026. Funciona em qualquer lugar; com o baú cheio, a arma entra do mesmo jeito."),
     "primeiros_passos": ("cuidar", "a `key` de `pet.first_steps.steps[]` (ex.: `lore`)", "Marca a etapa dos primeiros passos como lida e, com a "
                          "prática dela feita (`needs[].done`), paga o prêmio, uma vez por conta. Funciona em qualquer lugar, dormindo também."),
-    "talento": ("crescer", "`chave:grau`, o grau que vai aprender (ex.: `brilho:3`); no grau V com duas versões, `chave:5:versao`",
-                "Gasta um ponto na árvore de golpe, tanque, arcano ou suporte. As versões disponíveis vêm na ficha. O grau III pede antes o 1º nó de atributo dele; o IV e o V, o 2º. "
+    "talento": ("crescer", "`chave:grau`, o grau que vai aprender (ex.: `golpe_pesado:1`); no grau V com duas versões, `chave:5:versao`",
+                "Gasta um ponto na árvore de golpe, tanque, arcano ou suporte. O talento de tanque `golpe_pesado` reduz o ritmo e reforça o golpe comum. "
+                "Na Arena, na defesa e nos chefões, acumula por agressor a força das pancadas dirigidas a ele antes da defesa e da guarda, "
+                "até uma vida por pancada, durante todo o intervalo entre ataques. O revide é a soma do alvo multiplicada pelo bônus do grau "
+                "(220% no V) e por `min(1, soma / vida_máxima)²`. O próximo ataque gasta a reserva inteira. Só o golpe comum que acerta "
+                "o agressor devolve a parte dele. Cair ou sair da luta zera a reserva. "
+                "As versões disponíveis vêm na ficha. O grau III pede antes o 1º nó de atributo dele; o IV e o V, o 2º. "
                 "O grau III de um talento de outro galho pede 20 pontos no galho dele. A pedra-chave (`tier` `pedra`, ex.: `atirador:1`) tem um grau só, custa `cost` pontos e pede `need` pontos no galho."),
-    "atributo_talento": ("crescer", "`chave:etapa:atributo`, a etapa de 1 a 4 e um dos dois atributos do ramo (ex.: `brilho:1:inteligencia`)",
+    "atributo_talento": ("crescer", "`chave:etapa:atributo`, a etapa de 1 a 4 e um dos dois atributos do ramo (ex.: `golpe_pesado:1:defesa`)",
                          "Gasta um ponto: soma no atributo e destrava os graus seguintes do talento; o 4º completa o talento e libera a próxima escolha única."),
     "caminho": ("crescer", "a escolha única oferecida (`pet.talents.path_offer`)", "A escolha única a cada dez pontos."),
     "refazer": ("crescer", "—", "Bebe o Elixir do esquecimento (`pet.talents.respec.have`): refaz a árvore e as escolhas únicas. "
@@ -648,7 +724,7 @@ ACTIONS: dict[str, tuple[str, str, str]] = {
     "tirar": ("equipamento", "o id do item, ou vazio para tirar tudo; `ID@MORADOR` no morador", "Tira o item."),
     "forjar": ("equipamento", "`ID`, `ID:pedra`, `ID:volta` ou `ID:pedra:volta` (`pedra`: uma pedra segura o item se falhar do +10 em diante; `volta`: do +10 ao +50, tantas pedras quanto o + que se tenta seguram o + de agora se falhar; as duas só se gastam na falha)",
                "Refina o item (+1); pode falhar. Do +10 em diante o item se lembra das falhas em cada +, e a chance sobe até ser certa (`next` em `GET /api/pet/gear`)."),
-    "desmontar": ("equipamento", "`ID` ou `ID,ID,ID`", "Desmonta em moedas e pó."),
+    "desmontar": ("equipamento", "`ID` ou `ID,ID,ID`", "Desmonta em moedas e pó. As que a regra da conta não guarda são os `items[].marked` de `GET /api/pet/gear`."),
     "elevar": ("equipamento", "`ID` ou `ID:COMBUSTIVEL` (os épicos que servem ao lendário em `GET /api/pet/gear`, `items[].elevate_picks`)",
                "Sobe o item ao nível do combustível, que some, com pó e moedas. Só com o `ID`, o combustível é o comum, incomum ou raro de "
                "`items[].elevate`. O épico só sobe o lendário, e só quando escolhido."),
@@ -732,8 +808,9 @@ REPORT_FIELDS = {
     "team_falls": "as quedas do time inteiro, com as do seu", "combos": "os combos",
     "bosses": "defesa: os chefões da defesa (de dez em dez níveis) vencidos", "boss_last": "defesa: o nível do último chefão vencido",
     "coins": "defesa: as moedas que rendeu", "items": "defesa: os itens que entraram no baú",
-    "scrapped": "defesa: os itens que viraram pó com o baú cheio (o que chegou ou o guardado que saiu para ele entrar)",
-    "dusted": "defesa: os primeiros que viraram pó, pelo nome (`name`, `rarity`, `level` e `new`: true se era o que chegou)",
+    "scrapped": "defesa: os itens que viraram pó, com o baú cheio ou pelo desmanche automático (o que chegou ou o guardado que saiu para ele entrar)",
+    "scrapped_auto": "defesa: dos `scrapped`, os que saíram pelo desmanche automático",
+    "dusted": "defesa: os primeiros que viraram pó, pelo nome (`name`, `rarity`, `level`, `new`: true se era o que chegou, e `auto`: true se foi pelo desmanche automático)",
     "label": "chefão: quem (e o grau)", "dealt": "chefão: o dano do seu bichinho", "team_dealt": "chefão: o dano do time",
     "cycles": "arena: os ciclos lutados", "points": "arena: os pontos", "abate": "arena: os abates (3 pontos cada)",
     "ajuda": "arena: as ajudas (2 cada)", "time": "arena: os abates de um aliado (1 cada)", "ultimo": "arena: as vezes último em pé (3 cada)",
@@ -843,7 +920,7 @@ def spec(app) -> dict:
                 "life": "Só para o dono. Dias vividos (elapsed) e restantes até a velhice (remaining), com frações. lost conta os dias perdidos, já descontados. Com partial, é o mínimo recuperado do histórico mais as perdas novas.",
                 "scene": "Lugar e tempo. weather dá o clima e until indica a próxima mudança. Para o dono, effects.turn é dia ou noite. effects.clock e effects.weather listam os efeitos de turno e clima com text e sign (1 favorável, −1 desfavorável, 0 comportamento). effects.arm_pct é a variação percentual conjunta da habilidade da arma equipada, nula sem arma.",
                 "chest": "Quantidade de itens guardados no baú da conta. A capacidade é chest_cap e o pó de forja fica em resources (key po, saldo n).",
-                "health_band": "a faixa da saúde", "stats": "as forças; em cada uma, `origin` divide o treino permanente em `born` (o nascimento), `level` (os níveis) e `invested` (o resto), e `tree_bonus` é o que a árvore soma em combate", "coins": "as moedas", "items": "a sacola",
+                "health_band": "a faixa da saúde e o que ela tira dele fora dos eventos (`text`)", "stats": "as forças; em cada uma, `origin` divide o treino permanente em `born` (o nascimento), `level` (os níveis) e `invested` (o resto), e `tree_bonus` é o que a árvore soma em combate", "coins": "as moedas", "items": "a sacola",
                 "talents": "a árvore e o que está oferecido", "gear": "o que veste", "arm_swap": "de cada habilidade de arma que a conta tem, a arma mais melhorada (refino e qualidade) para `vestir`, sem as que os moradores usam",
                 "avesso": "o par de elementos (null sem o segundo): quem lidera, quantos elixires a conta tem (`have`) e, em `next`, o elemento e o poder que passam a valer com um gole", "goals": "os objetivos do dia, da semana e da vida",
                 "first_steps": "os primeiros passos da conta, uma vez por conta: `steps[]` com `key`, `label`, as páginas do texto (`pages[]`, `title` e `text`), a prática (`needs[]`, com `done`), `read`, `ready` (o prêmio pronto: a prática feita e ainda não pago), `paid` e `prize`; `paid` e `total` contam as etapas pagas. Mande a ação `primeiros_passos` com a `key`",
@@ -856,7 +933,8 @@ def spec(app) -> dict:
                                "(desde `opens_at`, 48 h antes), `locked` (o escalado está preso na Arena), `pick` (quem a conta escalou: `pet`, "
                                "`name`, `role` ativo ou morador, `status` escalado, a_caminho, lutando, voltou ou nao_foi, `why` quando não "
                                "pôde ir, `from`, `back_to` e os rótulos, `at`, `went_at`, `back_at`) e `candidates` (o ativo e os moradores, "
-                               "com `can`, `why_not` e `picked`)", "event": "o chefão de evento de agora", "asleep": "se está dormindo",
+                               "com `can`, `why_not` e `picked`); `watch`, o ciclo que está na areia entre contas que a sua vê (`battle`, `at`, `next`), ou null; "
+                               "`trios`, o resumo do Torneio dos Trios, com a luta da hora em `live`", "event": "o chefão de evento de agora", "asleep": "se está dormindo de verdade (o cansado acordado vem `false`, e `mood` diz que ele está cansado)",
                 "raising": "a criação (só para o dono): o mimo (`spoil`) e o respeito (`respect`), de 0 a 100; o jeito que saiu ou, "
                            "até o nível `at`, o que sairia hoje (`style`, `label`, `locked`) e o vizinho quando faltam poucos "
                            "pontos (`near`); os cortes (`wild`: o vínculo abaixo do qual sai Arisco; `gap`: a diferença que dá "

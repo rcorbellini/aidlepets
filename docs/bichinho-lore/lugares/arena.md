@@ -29,9 +29,12 @@ chefões do vale. Quem a toca num lugar de defesa chama um deles para a luta, na
 
 ## A lore do Torneio dos Trios
 
-Na quinta, a areia é dos times. O Professor Apito risca três círculos de cada lado e chama os trios um por um: o primeiro
-contra o primeiro, o segundo contra o segundo, o terceiro contra o terceiro. Ele mostra quem vem do outro lado, mas nunca a ordem: "o
-treinador também luta". Quem não fecha o trio leva um dos Tampinhas, que esperam no banco (`personagens/tampinhas.md`).
+Na quinta, quando o sol se põe, a areia é dos times. O Professor Apito risca nove círculos de cada lado, do fundo até quase o meio da areia, e
+apita uma vez só: os seis entram juntos. Ele mostra quem vem do outro lado, mas nunca o círculo de onde cada um sai: "o treinador também
+luta". Quem não fecha o trio leva um dos Tampinhas, que esperam no banco (`personagens/tampinhas.md`).
+
+Depois da final, ele passa o chapéu: o nome de cada time vai num papelzinho, e sai um só. Se a areia lutou de verdade naquela noite, o
+Professor destranca o baú das armas, as que os chefões perderam pelo vale. Se não, tira o que tiver na mochila.
 
 ## A regra contada pela lore
 
@@ -42,6 +45,7 @@ treinador também luta". Quem não fecha o trio leva um dos Tampinhas, que esper
 | o lendário sorteado pelos ciclos lutados | o Professor premia quem ficou até o apito final |
 | o aviso uma hora antes | o apito de chamada, que se ouve do vale |
 | o campeão e a contagem (`CHAMP_KEY`) | o caderno do Professor |
+| o sorteio dos Trios entre todos os times (`pettrios.GOAL`) | o chapéu do Professor, e o baú das armas |
 | a Trombeta do Desafiante (`petsessions.horn`): um chefão de evento para todos, fora da agenda | a corneta com que ele desafiava os chefões; o vale ouve e vem |
 
 ## O desenho

@@ -65,13 +65,25 @@ const landing = (() => {
     }).join('');
     $('#ld-semana').hidden = !data.week.length;
   }
+  let invite = null;  // o link de indicação (30/12/2026, o dono): quem indicou e o código, que o servidor já guardou num cookie
+  async function invited() {
+    const code = (new URLSearchParams(location.search).get('indicacao') || '').trim().toLowerCase();
+    if (!/^[a-z2-9]{8}$/.test(code)) return;
+    try { invite = await api(`/api/auth/indicacao/${code}`); } catch { return; }  // o link que não existe: a entrada de sempre
+    const name = invite.name && invite.name !== 'Visitante' ? invite.name : `@${invite.handle}`;
+    $('#ld-invite')?.remove();
+    $('.ld-say .ld-agent-entry').insertAdjacentHTML('beforebegin', `<p class="ld-invite" id="ld-invite" role="status">${esc(ui('landing.referred', { name }))}</p>`);
+    const guide = $('.ld-agent-entry a[href^="/agente.md"]');
+    if (guide) guide.href = `/agente.md?indicacao=${invite.code}`;
+  }
   async function start() {
     if (started) return;
     started = true;
     document.querySelectorAll('[data-origin]').forEach(el => { el.textContent = location.origin; });
+    invited();
     $('#ld-start').onclick = async ev => {
       const button = ev.currentTarget;
-      const command = ui('landing.invite', { origin: location.origin });
+      const command = invite ? ui('landing.inviteRef', { origin: location.origin, code: invite.code }) : ui('landing.invite', { origin: location.origin });
       const copied = await copyText(command);
       button.textContent = ui(copied ? 'landing.copied' : 'landing.select');
       setTimeout(() => { button.textContent = ui('landing.copy'); }, 3000);
@@ -95,6 +107,7 @@ const landing = (() => {
     if (!calmMotion()) timer = setInterval(turn, TURN);
   }
   function redraw() {
+    if (invite) { invite = { ...invite }; invited(); }  // o idioma trocou: a faixa no idioma novo
     if (!data) return;
     week();
     if (on != null) { totals(); rows(); stage(); }

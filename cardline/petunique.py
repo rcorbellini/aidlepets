@@ -42,7 +42,7 @@ from .petpower import GEAR_RULES
 STRENGTH = 1.5  # a força de lendário: a parte de cada efeito do catálogo que passa do neutro, vezes isto. Os de 29/12/2026 já trazem o
 # número final (`"k": 1`): o que se lê aqui é o que o item faz
 CONTEXTS = {"pve": "Na defesa", "pvm": "Contra os chefões", "pvp": "Na arena"}
-MULT = ("reach", "rate", "slow", "splash", "fx", "dmg", "hp", "radius", "haste", "dmg_id", "hp_id")  # os que multiplicam (como petpower.MULT)
+MULT = ("reach", "rate", "slow", "splash", "fx", "dmg", "hp", "radius", "haste", "dmg_id", "hp_id", "steps")  # os que multiplicam (como petpower.MULT)
 WHOLE = ("every", "chain", "lives", "taunt")  # os inteiros
 
 UNIQUES = {
@@ -177,6 +177,23 @@ UNIQUES = {
         "label": "Óculos de Obsidiana", "kind": "oculos", "shape": 0, "element": "brasa", "build": "arcano", "k": 1,
         "colors": ("#0a0a0f", "#27272a", "#a1a1aa", "#ff5a3a"), "lore": "No vidro negro, ninguém acha a fresta.",
         "mod": {}, "ctx": {"pvp": {"no_crit": .5, "spell_open": .15}}, "res": {"splash": 1.05}},
+    # O Golpe pesado. O intervalo é o da luta, contado desde o último ataque do portador.
+    "elmo_fortaleza": {
+        "label": "Elmo da Fortaleza", "kind": "elmo", "shape": 2, "element": "rocha", "build": "tanque", "k": 1,
+        "colors": ("#2b2524", "#8f6440", "#f9d38d", "#5ae2d2"), "lore": "Entre uma pancada e outra, as pedras da muralha voltam a se encaixar.",
+        "mod": {"haste": .9, "wind_guard": .15}, "ctx": {}, "res": {"hp": 1.05}},
+    "amuleto_retorno": {
+        "label": "Amuleto do Retorno", "kind": "amuleto", "shape": 1, "element": "brasa", "build": "tanque", "k": 1,
+        "colors": ("#461613", "#c4471a", "#ffe796", "#ff5a3a"), "lore": "As duas chamas dão a volta e queimam a mão de quem bateu.",
+        "mod": {"thorns": .05, "wind_return": .2}, "ctx": {}, "res": {"thorns": .04}},
+    "lenco_espreita": {
+        "label": "Lenço da Espreita", "kind": "lenco", "shape": 0, "element": "sombra", "build": "tanque", "k": 1,
+        "colors": ("#170f2f", "#57328f", "#dac7ff", "#c45aff"), "lore": "O olho do fecho espera a brecha na guarda.",
+        "mod": {"wind_crit": .6}, "ctx": {}, "res": {"crit": .04}},
+    "botas_arranque": {
+        "label": "Botas de Arranque", "kind": "botas", "shape": 2, "element": "raio", "build": "tanque", "k": 1,
+        "colors": ("#172039", "#3a5c8f", "#ffe293", "#ffe23a"), "lore": "A mola do salto leva o raio das mãos para os pés.",
+        "mod": {"haste": .85, "steps": 1.25}, "ctx": {}, "res": {"steps": 1.05}},
 }
 TRADES = ("pincas_escorpiao", "chapeu_cogumelo", "dente_devorador", "luvas_gosma", "olhos_famintos", "coleira_fome", "manta_mamute", "patas_grifo",
           "casca_tartaruga", "oculos_obsidiana")

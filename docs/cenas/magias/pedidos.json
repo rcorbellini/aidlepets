@@ -3077,6 +3077,21 @@
     512
    ],
    "texto": "229-1"
+  },
+  "golpe_pesado": {
+   "modelo": "OpenAI ImageGen",
+   "pedido": "a single massive two-faced short iron mallet with bronze bands, handle pointing to upper right, hitting a small cracked stone slab. The big steel hammer head dominates the icon, bright silver bevels on top and gold stripes and a tiny orange impact burst at the bottom, a few stone chips. Keep silhouette super readable.",
+   "semente": "Automática, não informada pela ferramenta.",
+   "partiu": [],
+   "tamanho": [
+    512,
+    512
+   ],
+   "de": "../itens/pedidos.json#pranchas.golpe_pesado",
+   "celula": [
+    2,
+    1
+   ]
   }
  },
  "poderes": {
@@ -5196,6 +5211,7 @@
   "poder-sombra": "poder-sombra_3",
   "poder-rocha": "poder-rocha_2",
   "poder-neutro": "poder-neutro_3",
-  "corpo_a_corpo": "corpo_a_corpo_1"
+  "corpo_a_corpo": "corpo_a_corpo_1",
+  "golpe_pesado": "golpe_pesado"
  }
 }

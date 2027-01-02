@@ -179,6 +179,24 @@
   "pedra": 1,
   "po": 120
  },
+ "Torneio dos Trios · grau 1 · 1º lugar": {
+  "coins": 12000,
+  "frags": 15,
+  "pedra": 3,
+  "po": 360
+ },
+ "Torneio dos Trios · grau 1 · 2º lugar": {
+  "coins": 9000,
+  "frags": 10,
+  "pedra": 2,
+  "po": 240
+ },
+ "Torneio dos Trios · grau 1 · 3º lugar": {
+  "coins": 6000,
+  "frags": 5,
+  "pedra": 2,
+  "po": 180
+ },
  "Torneio dos Trios · grau 1 · 40%": {
   "coins": 1800,
   "pedra": 1,
@@ -194,6 +212,24 @@
   "pedra": 1,
   "po": 496
  },
+ "Torneio dos Trios · grau 141 · 1º lugar": {
+  "coins": 12000,
+  "frags": 15,
+  "pedra": 3,
+  "po": 1488
+ },
+ "Torneio dos Trios · grau 141 · 2º lugar": {
+  "coins": 9000,
+  "frags": 10,
+  "pedra": 2,
+  "po": 992
+ },
+ "Torneio dos Trios · grau 141 · 3º lugar": {
+  "coins": 6000,
+  "frags": 5,
+  "pedra": 2,
+  "po": 744
+ },
  "Torneio dos Trios · grau 141 · 40%": {
   "coins": 1800,
   "pedra": 1,
@@ -208,6 +244,24 @@
   "coins": 3000,
   "pedra": 1,
   "po": 328
+ },
+ "Torneio dos Trios · grau 60 · 1º lugar": {
+  "coins": 12000,
+  "frags": 15,
+  "pedra": 3,
+  "po": 984
+ },
+ "Torneio dos Trios · grau 60 · 2º lugar": {
+  "coins": 9000,
+  "frags": 10,
+  "pedra": 2,
+  "po": 656
+ },
+ "Torneio dos Trios · grau 60 · 3º lugar": {
+  "coins": 6000,
+  "frags": 5,
+  "pedra": 2,
+  "po": 492
  },
  "Torneio dos Trios · grau 60 · 40%": {
   "coins": 1800,
@@ -677,6 +731,69 @@
   "stone": 0.2,
   "week": 0.25,
   "xp": 50
+ },
+ "indicação · adulto · indicado": {
+  "capsules": 5,
+  "coins": 30000,
+  "egg": "raro"
+ },
+ "indicação · adulto · indicou": {
+  "capsules": 5,
+  "coins": 30000,
+  "egg": "raro"
+ },
+ "indicação · contas por semana que pagam quem indicou": 5,
+ "indicação · entrada · indicado": {
+  "capsules": 2,
+  "coins": 5000,
+  "items": {
+   "acai": 2,
+   "bolo": 2,
+   "guarana": 5
+  }
+ },
+ "indicação · entrada · indicou": {},
+ "indicação · jovem · indicado": {
+  "capsules": 3,
+  "coins": 15000,
+  "items": {
+   "acai": 3,
+   "bolo": 3
+  }
+ },
+ "indicação · jovem · indicou": {
+  "capsules": 3,
+  "coins": 15000,
+  "items": {
+   "acai": 3,
+   "bolo": 3
+  }
+ },
+ "indicação · veterano · indicado": {
+  "capsules": 5,
+  "coins": 60000,
+  "egg": "epico",
+  "items": {
+   "bolo": 5
+  }
+ },
+ "indicação · veterano · indicou": {
+  "capsules": 5,
+  "coins": 60000,
+  "egg": "epico",
+  "items": {
+   "bolo": 5
+  }
+ },
+ "indicação · vinculo · indicado": {
+  "capsules": 2,
+  "coins": 10000,
+  "egg": "raro"
+ },
+ "indicação · vinculo · indicou": {
+  "capsules": 2,
+  "coins": 10000,
+  "egg": "raro"
  },
  "liga · 0 pontos · 0 da Arena": {
   "coins": 0,

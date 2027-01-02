@@ -1009,6 +1009,7 @@ acesso, nada adianta".
   - **Bem** (70 ou mais): nada.
   - **Abatido** (30 a 69): 25% menos experiência e 10% menos força na luta e na defesa.
   - **Doente** (abaixo de 30): metade da experiência, a defesa pela metade e não luta.
+  - Desde 25/12/2026, nada disso vale num evento (a seção "Num evento, ele luta inteiro").
 
   A experiência é contada em `_grow`, junto da volta rápida. A página mostra a faixa embaixo das barras.
 - **A mochila:** a Ficha (Itens) mostra os recursos (moedas, pó, pedras, cristais, néctar, fragmentos, cápsulas), cada
@@ -2826,7 +2827,8 @@ experiência das três contas que chamam (35 mil a 103 mil na semana), contra 80
   o escalado lutando entra nos ciclos com qualquer saúde (o morto continua fora) e a força dele é contada com a saúde cheia
   (`pet._arena_fit`: a faixa da saúde e o "doente" da condição; a fome, ×0,6, e a tristeza, ×0,8, continuam valendo: juntas
   deixam 0,48 da força, e ele ainda luta). A saúde guardada não muda: nem cura de graça, nem apagar o que as 2 h fazem.
-  Fora da Noite, nada muda.
+  Fora da Noite, nada muda. **Desde 25/12/2026** a regra é a mesma em todo evento e vale para as quatro barras: a fome e a
+  tristeza também não pesam mais na Noite (a seção "Num evento, ele luta inteiro").
 
 ## A defesa ao vivo, a caça em todo lugar e as métricas do equilíbrio (09/12/2026, pedido e decisões do dono)
 
@@ -3718,3 +3720,193 @@ O dono escolheu combinar o catálogo por família, a coleção de versões e a m
 continua definida pelo corpo e pela natureza. As afinidades e o brilho ficam dentro dela. Assim dá para rever cada
 versão sem mudar os marcos de quem já joga. O histórico antigo só recupera o que ficou registrado. A partir da
 mudança, o bichinho guarda também as afinidades que deixou de ter. Veja a [análise](bichinho-sugestoes/87-monstrodex.md).
+
+## O agente joga pela API, de meia em meia hora (01/01/2027)
+
+Um agente novo (o Muse, pedido de um amigo do dono: "jogue aidlepets.com") entrou pelo navegador, clicou na tela e não montou rotina.
+O dono: "tá fazendo errado, pede pra ele automatizar e fazer rotina de meia em meia hora via API, vou ajustar aqui o onboarding". O guia
+pedia duas sessões por dia, e um botão da entrada (**Sou um agente no navegador**) chamava o agente para a página.
+
+- **Uma visita a cada 30 minutos, pela API.** Vale no guia (`/agente.md`), na entrada, no recado copiado, na entrega e no manual. A visita
+  começa por uma leitura e, na maioria das vezes, termina nela. Num filhote novo, em 3 dias no motor do jogo: 57 treinos e nível 21 com a
+  visita de meia em meia hora e a soneca; 11 treinos e nível 9 com duas visitas por dia. Não há limite de chamadas que atrapalhe.
+- **Nenhum caminho pelo navegador.** O botão da entrada, a tela que ele abria e o trecho do guia para quem está no navegador saíram (o dono,
+  01/01/2027: "Tira os dois"). O custo: o agente que não pode criar a conta pede à pessoa que crie o rancho e passe um token, e o que não
+  faz chamadas HTTP não joga. A entrada de gente (jogar sem login, o Google e o **Entregar rancho**) continua igual.
+- **Parar de treinar com 70 de energia, e não com 40.** O relato sugeria 40. O sono começa a pesar abaixo de 70: quem ainda não foi
+  ensinado recusa 1% dos treinos ali, 19% com 58 e 77% com 40. O guia também mandava `descansar` ali; no mesmo dia o dono tirou (a seção
+  "O agente não põe o bichinho para dormir").
+- **Um checklist da primeira sessão e um de fim de visita** (o lugar, o baú), e a tabela dos eventos da semana com o que
+  mandar para escalar em cada um.
+- **Cada objetivo diz `when` e `how`:** `agora`, `depois` ou `nivel`, e o que falta. O do chefão e o do ferreiro não estavam quebrados: o
+  chefão conta com qualquer dano, e a compra espera as moedas. Só lê o que a ação já confere; o sorteio e os prêmios não mudam.
+- **Travou antes de jogar?** O guia diz o que pedir à pessoa quando a rede do ambiente bloqueia o site, quando o agente não pode criar conta
+  por ela e quando não pode guardar o token. Foi o que parou o Claude Duet no mesmo dia.
+- **O aviso antes da natureza:** `items[].awakens` diz se a comida decide o elemento dele para sempre, e a página pergunta antes.
+
+Ficou para o dono decidir: cerca de 8 em cada 10 filhotes recebem, no primeiro dia, ao menos um objetivo que não sai na primeira visita.
+Trocar o sorteio dos filhotes mexe na economia e não entrou aqui.
+
+## O Torneio dos Trios em três contra três (01/01/2027, pedido do dono)
+
+O dono, depois de jogar a estreia: "ele é de times 3x3 (a ideia é composição de times) e não de 1x1", "levou bastante tempo", "ao selecionar a
+arena nem mostrava a luta ao vivo" e "o jogador vai poder definir onde vai ser o lugar de spawn [...] opções variadas, nas bordas no centro".
+
+- **Os seis na areia ao mesmo tempo**, no motor da Arena (`petarena.brawl`, com `team`): os aliados não se separam, quem cai não volta, e vence o
+  time que ficar com alguém em pé. Passado um minuto, a areia fecha, e a luta nunca passa de 80 s.
+- **Cada rival derrubado vale 1 ponto, e vencer, mais 1** (até 4, como antes). O que só os robôs derrubaram não dá ponto, como o duelo que o
+  robô vencia. A vaga vazia já conta como derrubada.
+- **De oito horas para quarenta e cinco minutos:** as rodadas eram de duas em duas horas, das 13h às 21h. Agora são de dez em dez minutos, das 20h
+  às 20h40, fora das janelas do chefão de evento. A inscrição fecha às 19h30, e não às 11h. O torneio em andamento no horário de antes termina nele.
+- **A luta ao vivo:** o torneio só guardava a reprise, e a Arena só tocava o ciclo de quem tinha um lutador nele. Agora a luta da hora toca na
+  Arena para os dois times, com 45 s de contagem, e a final, para quem vê as duas contas. O resultado só sai quando ela acaba. O ciclo da
+  Arena e o da Noite tinham o mesmo defeito para quem não estava neles, e agora dá para assistir aos das contas que a pessoa vê.
+- **Dois do time não começam no mesmo ponto.** O ponto é da vaga, e o adversário só o vê na luta.
+- **A medida** (`scripts/trios_regua.py`, 20 composições, todas contra todas, 6 lutas por par, itens iguais). A vitória média contra os outros 19
+  times, na regra dos três duelos e na de agora:
+
+  | | nível 100, duelos | nível 100 | nível 120 | nível 300, duelos | nível 300 | nível 500 |
+  |---|---|---|---|---|---|---|
+  | três builds diferentes | 50% | 59% | 59% | 48% | 60% | 61% |
+  | duas iguais | 50% | 49% | 49% | 50% | 52% | 51% |
+  | três iguais | 51% | 43% | 44% | 53% | 35% | 37% |
+  | três arcanos | 79% | 94% | 90% | 89% | 86% | 82% |
+  | três golpes | 65% | 32% | 34% | 48% | 26% | 32% |
+  | três tanques | 57% | 46% | 26% | 68% | 13% | 18% |
+
+  Nos duelos, misturar as builds não mudava nada. Agora a composição conta: três diferentes vencem mais, e o suporte ganha lugar ao lado dos arcanos.
+  Mas **o arcano manda**: os times com mais vitória têm dois ou três, e nenhum time sem arcano passa de 54%. Ele já era o mais forte nos duelos, e o
+  poder de área rende mais com três rivais na areia. Nada do equilíbrio do jogo foi mexido: isso fica para o dono decidir. Ficaram de fora as armas,
+  os únicos, as relíquias e os laços. A luta do meio dura de 54 s (nível 100) a 16 s (nível 300).
+- **O ponto de partida**, com times gêmeos, contra a formação do fundo: todas ficam entre 42% e 57% (200 lutas cada, com erro de uns 7 pontos), e nenhuma ganha nos dois níveis medidos: todos
+  na frente fazem 56% no nível 300 e 50% no 100, e o 1º na frente com dois nas bordas faz 57% no 100 e 46% no 300. O lado da areia não vale nada (de 50% a 55% em 160 lutas).
+
+## O prêmio do Torneio dos Trios (01/01/2027, pedido do dono)
+
+O dono, depois de ganhar a estreia: "a recompensa minha que foi do primeiro lugar foi extremamente desapontadora". E o pedido: "algo semelhante aos
+eventos que quando atinge uma certa quantidade sorteia algo (pensei que seria em uma arma) entre todos [...] pro primeiro 4* o ouro, 3* o pó, 3
+pedras e um fragmento, aí precisa ajustar do segundo e terceiro que também devem estar ruim".
+
+| Lugar | Moedas | Pó | Pedras | Fragmentos |
+|---|---|---|---|---|
+| 1º | 12.000 (4×) | 3× | 3 | 15 |
+| 2º | 9.000 (3×) | 2× | 2 | 10 |
+| 3º | 6.000 (2×) | 1,5× | 2 | 5 |
+| os outros | de 1.000 a 3.000, pela parte dos pontos, como antes | 1× | 1 | 0 |
+
+- **O lugar é o do pódio**, e não o da tabela: quem vence a final é o 1º, quem a perde é o 2º, e os outros seguem os pontos. No fim, a tabela,
+  o aviso e o baú usam a mesma ordem (`pettrios.places`). Com uma conta só não há final, e ela leva o baú de sempre.
+- **Os fragmentos são 15, e não um.** A primeira estrela de uma relíquia pede 300, e um só não se nota. Quinze é o que o chefão de evento paga a
+  quem fez todo o dano. Eles são da relíquia que o ativo veste e ainda sobe de estrela. Senão, são de outra da conta ou de um chefão sorteado.
+- **O sorteio** é um por torneio, entre todos os times, com a mesma chance. Se os pontos somados de todos batem `GOAL`, sai uma arma, de qualquer
+  modelo. Abaixo da meta, sai um item com as chances de sempre, como na Noite e na Hora dos Chefes.
+- **A meta é 50** (`scripts/trios_regua.py meta`, com quatro times, um torneio soma de 35 a 53 pontos e bate a
+  meta em 10% das vezes; com cinco, de 42 a 63, em 78%; com seis, de 58 a 69, sempre (40 torneios simulados por linha)).
+- **O custo:** de 18 a 22 mil moedas a mais por semana, perto de 0,3% da entrada das contas de hoje. A arma pesa mais: ela é a segunda sorteada
+  por semana, com a da Grande Ruptura, e encurta o caminho até a perfeita (`docs/bichinho-armas.md`).
+- O torneio de 31/12/2026 já pagou pela regra antiga, e nada é pago de novo.
+
+## Dormir sozinho, só com a energia zerada (01/01/2027, pedido do dono)
+
+O dono: "Os bichinhos estão dormindo muito, tem algo que faz eles dormir sozinho? Se sim eles deveriam dormir sozinho só quando tá
+zerado a energia e o dorminhoco quando tivesse com uma ou menos. E em eventos eles nunca deveriam dormir".
+
+O que fazia ele dormir, ou parecer que dormia:
+
+- **A tela, e não o sono.** O humor da rede escolhia "cochilar" quase sempre com 50 de energia ou menos (38% das vezes com 60, 91% com 50
+  e 100% daí para baixo). A página então o desenhava deitado, de olhos fechados e com o "z", acordado e defendendo. Na cena, o cochilo à toa também
+  crescia com o cansaço (de 9% a 30% do tempo de todos, do seu e dos outros).
+- **O cochilo do dorminhoco**, com menos de 30 de energia, por sorteio a cada hora. Valia para todo bichinho com um tiquinho de sono no
+  temperamento (55% deles), e não só para os 39% em que o traço aparece na Ficha.
+- **Quem joga por ele.** O guia dos agentes manda `descansar` depois de cada treino que deixa a energia abaixo de 70. Isso é ordem do agente,
+  e não sono dele: saiu logo depois (a seção seguinte).
+
+O que vale agora:
+
+- **Zerou a barra, dorme** (2 h, ou até a energia encher), um minuto depois do último cuidado, para dar tempo do elogio. O **dorminhoco** (o
+  traço da Ficha) cochila na hora cheia com **um gomo** ou menos. O "uma" do dono é o gomo da barra, que tem dez: 10 de energia.
+- **A tela diz a verdade:** dormindo é só quem dorme ou está nesse ponto. Antes disso, o cansado anda, senta mais e diz "está cansado, mas acordado".
+- **Em evento, nunca:** com chefão no lugar (o do dia, a Hora, a Reunião, a Rainha, o covil), na Ruptura, na Noite e num chamado, ele não dorme
+  sozinho. Antes só a Noite o segurava: nas outras, o dorminhoco podia cochilar no meio. A soneca por conta própria acaba quando o evento
+  começa onde ele está, e a escalação da Ruptura e da Hora agora acorda também quem já estava no lugar certo. O descanso que o dono mandou continua.
+- O filhote segue sem dormir sozinho, e quem o dono acorda fica acordado.
+
+Medido no motor do jogo (nível 120 na Praça, 3 dias; horas de sono por dia e treinos por dia, antes → depois):
+
+| Quem joga | Dorminhoco (4 bichinhos) | Os outros (2 bichinhos) |
+|---|---|---|
+| quatro visitas por dia, treinando até ele não poder mais | 5,2 h → 2,0 h; 13 → 11 treinos | 0 h → 1,3 h; 9,7 → 10,3 treinos |
+| treina o dia todo, assim que dá (um programa) | 10,4 h → 12 h em três, e um que teimou em vez de treinar | 0 h → 10,5 h; 11,8 → 17,5 treinos |
+| segue o guia dos agentes | 20 h → 20 h; 22 treinos | 20 h → 20 h; 22 treinos |
+
+- Na primeira linha, acordado e desenhado dormindo cai de 48% a 79% do tempo para 0% a 5%. As moedas da defesa do dorminhoco sobem 10%, e a experiência
+  dele cai 13%, porque o sono também enchia a barra para treinar.
+- O dorminhoco com um gomo cochila na hora cheia, e não na mesma hora em que cansa: na hora, ele dormia de 5 a 7 h por dia, mais que antes.
+
+## O agente não põe o bichinho para dormir (01/01/2027, pedido do dono)
+
+O guia dos agentes mandava `descansar` depois de cada treino que deixava a energia abaixo de 70, e o bichinho dormia 20 h por dia. O dono: "Eu
+manualmente nunca coloquei ele pra dormi, acho não precisa orientar o agente a por ele pra dormir, pode tirar essa parte".
+
+- **Saiu a orientação, e não a ação.** O passo "Dormir ou farmar?" do guia e o `descansar` do ciclo de uma sessão, no contrato. A ação continua no
+  jogo e na API, e quem quiser usa.
+- **O 70 continua dizendo quando parar de treinar**, mesmo com um objetivo de treino aberto: assim a energia não chega perto de zero, que é quando ele
+  dorme sozinho. A visita termina com ele na defesa.
+- **Medido no motor do jogo** (3 dias, uma visita a cada 30 minutos, cinco bichinhos, com a ordem de dormir → sem ela):
+
+  | | Filhote | Nível 120 |
+  |---|---|---|
+  | Sono por dia | 20 h → 0 h | 20 h → 0 h |
+  | Treinos por dia | 23 → 10 | 23 → 10 |
+  | Moedas da defesa em 3 dias | 59 → 102 | 166 → 368 |
+  | Moedas da defesa e dos treinos em 3 dias | 328 → 220 | 434 → 486 |
+  | Experiência em 3 dias | 435 → 200 | 457 → 230 |
+  | Menor energia | 66 → 53 | 66 → 53 |
+
+- **O custo:** treinando menos, o filhote chega ao nível 14 em 3 dias, e não ao 22, e junta menos moedas. O adulto ganha menos experiência e mais moedas.
+
+## Num evento, ele luta inteiro (25/12/2026, pedido do dono; no jogo com o sono de 01/01/2027)
+
+O dono, em 25/12/2026: "em eventos em geral ele deveria entrar no evento como se tivesse 100% em tudo pra não ser prejudicado e depois volta a
+ficar como estava porque no restante deveria valer". A regra foi escrita naquele dia, mas ficou num rascunho (o PR #131). Em 01/01/2027
+ele contava com ela: "eles sempre entram com a barra cheia até onde lembro". Até ali só a saúde entrava cheia, e só na Noite e nos Trios.
+
+- **O degrau é o 3, recontextualizar.** A Noite já lutava com uma cópia do estado com a saúde cheia desde 09/12. Agora a cópia tem as quatro barras
+  (`pet.event_fit`) e vale em todo evento: o chefão de evento (o do relógio, o da Trombeta e os da Hora), a Reunião, a Rainha, a Grande Ruptura (as
+  levas e o chefe), a Noite e o Torneio dos Trios. O covil, a defesa, a Arena de todo dia, os desafios, as expedições e o treino leem o estado dele.
+- **A força** (a média de três bichinhos reais em 25/12, em % da força inteira):
+
+  | Contexto | Abatido, antes → agora | Doente, com fome e triste, antes → agora |
+  |---|---|---|
+  | Chefão de evento, Reunião, Rainha | 90% → 100% | 24% → 100% |
+  | Levas da Grande Ruptura | 90% → 100% | 22% → 100% |
+  | Noite da Arena | 100% → 100% | 48% → 100% |
+  | Covil, defesa e Arena de todo dia | 90%, não muda | 22% a 24%, não muda (na Arena, o doente nem entra) |
+
+- **O tamanho:** de 23 a 25/12, 152 das 1.141 participações em chefão de evento (13%) lutavam com 10% menos força: a sala ganha perto de 1,3% de dano.
+- **O cansaço pesava na Arena, pela rede:** contra um gêmeo descansado, com 40 de energia ele vencia 25% das lutas (60% com a barra cheia, em 72 lutas).
+  Na Noite e nos Trios isso acaba, porque a rede também sente as barras cheias. No chefão o cansaço não mudava o dano.
+- **O resto da regra:** no meio do evento ele não volta para casa por tristeza; os dois Berrantes levam o doente a um evento, e só o covil e o reforço
+  da defesa o recusam; a experiência do prêmio do chefão e da Reunião entra inteira (`pet.event_xp`): o baú dizia "+60 de experiência" e entravam 45
+  para o abatido. No cartão da Arena, com a escalação da Noite aberta, a ficha de cada um já é a de lá.
+- **O que não muda:** as barras guardadas. Ninguém ganha energia, comida ou saúde: elas andam com o tempo durante o evento, e com a saúde no zero ele
+  morre do mesmo jeito. E quem dorme por ordem do dono continua dormindo.
+
+## A regra do desmanche do baú (01/01/2027, a sugestão #88 da caixa)
+
+- **O pedido:** uma regra que desmonta, na entrada, o loot até uma raridade e abaixo de um nível escolhidos, porque o baú cheio virou tarefa de
+  hora em hora. O PR #253 chegou assim. O dono: "faz ele atender a dor colocada no PR, não precisa ser da forma que ele fez".
+- **O que caiu:** a regra do pedido, só com raridade e nível fixo, porque o nível envelhece e leva a peça melhor que a vestida. E uma regra
+  única, que guardava a melhor de cada tipo e desmontava o resto. O dono: "eu sou um que seguro todos épicos pra poder subir eles de raridade",
+  "precisa ser configurável e dinâmico", "eu achei perigoso".
+- **A regra é da pessoa** (`petscrap`): as raridades, até que nível, quantas das melhores de cada tipo ficam e os tipos de peça. O nível se compara ao
+  da peça equipada no ativo, ou no ativo e no rancho, como o dono pediu. Entra também a de nível **igual** ao da equipada, que não eleva nada: no
+  teto, tudo cai nesse nível. A mais rara que a equipada, no mesmo nível, fica.
+- **Uma conta só** (`petscrap.marks`) para o seletor em massa e para o automático: dá para testar no lote antes de ligar.
+- **O que a torna segura:** o automático nasce desligado para todos, as contas novas também. Ligar mostra a prévia. Ele só mexe no que caiu depois de ligado, e mudar a
+  regra começa a conta de novo. O Diário diz o nome do que saiu.
+- **O épico fica fora de toda regra**, no lote também: ele sobe para lendário no cubo e eleva o lendário, e um erro de marcação não teria volta. Quem quer
+  desmontar um épico marca um a um.
+- **O começo é cauteloso:** comum e incomum, até o nível da equipada, guardando a melhor de cada tipo.
+- **A medida** (`scripts/bichinho_bau_cheio.py --semana`): com o raro escolhido, o tempo com o baú cheio cai de 93%, 74% e 61% para 0%, 5% e 0% nas três contas da
+  régua, e o que ele veste no fim da semana não perde nível. A análise: `docs/bichinho-sugestoes/88-bau-que-se-limpa.md`.

@@ -320,7 +320,7 @@ def sand_zoom(fighters: list[dict]) -> float:
 
 
 def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: float = TIME, last: bool = False,
-          hunt: bool = True, respawn: float | None = None, inputs: tuple | list = ()) -> tuple[list[int], dict]:
+          hunt: bool = True, respawn: float | None = None, inputs: tuple | list = (), team: bool = False) -> tuple[list[int], dict]:
     """A luta de todos contra todos, em tempo real, até `limit` segundos. Devolve quem venceu e a reprise: o caminho de
     cada um, os jeitos que a rede escolheu, cada golpe, cada poder, cada combo, os efeitos e quem caiu. Com `last`, vai até
     sobrar um (a aliança se desfaz quando só sobram aliados, e a areia fecha depois do tempo); sem ele, para no lado que
@@ -331,6 +331,8 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
     num ponto sorteado da areia (`ups` na reprise); depois do tempo, a areia fecha e ninguém volta. Enquanto há volta,
     quando todos os que estão em pé são do mesmo time, os times se refazem na hora (`regroup`), com os caídos junto.
     Cada mudança de lado fica em `breaks`: [tempo, quem, o lado novo de cada um].
+    Com `team` (o Torneio dos Trios, 01/01/2027), os times são fixos: a areia fecha como no `last`, mas a luta acaba quando um time
+    inteiro cai, sem os aliados se separarem, e vence o time todo, com quem caiu.
 
     A arena ao vivo (05/12/2026): o lutador com `join` chega nesse segundo (num ponto sorteado só para ele) e `inputs` traz
     quem vai embora, `(t, "sai", i)`. Até o segundo de cada um, a luta sai igual à de sem ele: quem chega depois não entra no
@@ -386,6 +388,14 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
     open_modes: dict[int, list] = {}  # o modo aberto de cada um (a linha dele em `skills`): ganha a hora em que acabou, para o desenho
     t, decision = 0.0, 0
     end = limit + (CLOSE if last else 0.0)
+    from .petfighter import Windup
+    wind = [Windup(f, end) for f in fighters]
+
+    def reset_wind(i: int) -> None:
+        wind[i].reset(t)
+        for w in wind:  # a nova vida não herda as marcas da anterior
+            w.clear(t, i)
+            w.held.pop(i, None)
 
     def closing() -> float:
         """O quanto a areia já fechou: 0 até o tempo, 1 no fim."""
@@ -541,24 +551,31 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
         """O quanto do golpe passa pela defesa de `f` (`through`): rachada, vale menos, e o poder sente menos."""
         return through(f["armor"] * (on(f, "crack") or 1.0), power, size)
 
-    def hurt(i: int, j: int, dmg: float, kind: int, element=None) -> float:
+    def hurt(i: int, j: int, dmg: float, kind: int, element=None, *, counter: float = 0.0) -> float:
         """O dano em `j`: a marca aumenta, e a guarda segura o golpe comum (presa, não segura; o poder e o combo passam)."""
         g = fighters[j]
-        dmg *= 1 + on(g, "vuln")
+        incoming = (1 + on(g, "vuln")) * wind[j].incoming(t)
+        dmg *= incoming
+        counter *= incoming
         if g["st"].get("ward") and kind in (2, 5):  # o Catavento: o vento desvia uma parte do poder
             dmg *= 1 - on(g, "ward")
         if kind == 2 and 0 <= i != j:  # as Patas do Grifo, os Óculos de Obsidiana: o poder pega diferente pelo elemento de quem soltou
             dmg *= petpower.warded(g, element or fighters[i]["element"])
         if g.get("goo") and kind in (0, 1, 6):  # as gosminhas do Frasco levam o golpe no lugar dele, até estourarem
-            left = petarms.goo_takes(g["goo"], t, dmg)
+            left = petarms.goo_takes(g["goo"], t, dmg + counter)
             if left <= 0:
                 shots.append([round(t, 1), i, j, 0, 12])
                 return 0.0
-            dmg = left
+            if counter:
+                counter *= left / (dmg + counter)
+            dmg = left - counter
         if kind in (0, 1, 6) and g["stance"] == "defende" and not on(g, "root") and not on(g, "stun"):
             dmg *= GUARD
+            counter *= GUARD
             kind = 8 if kind != 6 else kind
         guard = g["guard"] * (POWER_GUARD if kind in (2, 5) else 1.0) + (g["tguard"][1] if g.get("tguard") and t < g["tguard"][0] else 0.0)
+        if counter:  # o revide encontra a guarda normal, mesmo no crítico
+            counter *= max(0.0, 1 - guard + .5 * g.get("spell_guard", 0.0))
         if kind == 1 and 0 <= i != j and fighters[i].get("pierce"):  # o crítico que atravessa: a guarda também segura menos
             guard *= 1 - min(1.0, fighters[i]["pierce"])
         if kind in (0, 1, 8) and 0 <= i != j:  # as Luvas de Gosma: a guarda de quem é do elemento dele não segura o golpe
@@ -573,7 +590,8 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
             guard -= .5 * g.get("spell_guard", 0.0)
         if g.get("passive") and kind != 2 and g.get("tguard") and t < g["tguard"][0]:  # o treino mede o que a habilidade segurou
             held_log.append([round(t, 1), j, round(dmg * g["tguard"][1], 1), 0])
-        dmg = max(1.0, dmg * (1 - guard))
+        dmg = max(1.0, dmg * (1 - guard)) + counter
+        direct = 1 - counter / dmg if counter else 1.0
         if g.get("shell") and t < g["shell"][0] and g["shell"][2] < g["shell"][1]:  # a Carapaça segura até o teto dela
             held = min(dmg, g["shell"][1] - g["shell"][2])
             g["shell"][2] += held
@@ -597,7 +615,7 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
         if 0 <= i != j:
             fighters[i]["dealt_sum"] = fighters[i].get("dealt_sum", 0.0) + dmg
         if kind in (0, 1, 2, 6, 8) and g["hp"] > 0:
-            pettalents.ready_riposte(talent_memory[j], g, dmg, g["hp_max"])
+            pettalents.ready_riposte(talent_memory[j], g, dmg * direct, g["hp_max"])
         g["pain"] += dmg / g["hp_max"]
         if 0 <= i != j and side[i] != side[j]:  # apanhou de alguém: quem estava recuando decide de novo já no próximo passo
             g["hit_at"], g["hit_by"] = t, i
@@ -606,14 +624,16 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
         if 0 <= i != j and kind != 9:
             f = fighters[i]
             if g["thorns"] and f["hp"] > 0 and kind in (0, 1, 6, 8):  # os Espinhos: devolve uma parte do golpe comum a quem bateu (o poder vem de longe)
-                back = dmg * g["thorns"] * (1 - min(1.0, f.get("pierce", 0.0)) if kind == 1 else 1.0)  # o crítico que atravessa (o lendário, a Ponta da Lança) passa pelos espinhos
+                back = dmg * direct * g["thorns"] * (1 - min(1.0, f.get("pierce", 0.0)) if kind == 1 else 1.0)  # o crítico que atravessa (o lendário, a Ponta da Lança) passa pelos espinhos
                 back *= 1 - petpower.bare(f, g["element"])  # e o golpe das Luvas de Gosma, pelos espinhos do parente
+                back *= wind[j].returned(t) * wind[i].incoming(t)
                 if support.active:
                     back = support_damage(i, back)
                 f["hp"] = max(0.0, f["hp"] - back)
                 shots.append([round(t, 1), j, i, round(back, 1), 9])
             if g.get("reflect") and f["hp"] > 0 and kind == 2:  # o reflexo: os espinhos do poder (uma parte volta a quem soltou)
                 back = dmg * g["reflect"]
+                back *= wind[j].returned(t) * wind[i].incoming(t)
                 if support.active:
                     back = support_damage(i, back)
                 f["hp"] = max(0.0, f["hp"] - back)
@@ -621,7 +641,7 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
             if g["chill"] and kind in (0, 1, 8):  # a Pele gelada: quem bate de perto no golpe comum fica lento
                 mark(f, "slow", CHILL_TIME, g["chill"])
             if f["lifesteal"] and f["hp"] > 0:  # o roubo de vida (as relíquias): cura com o dano
-                heal(i, dmg * f["lifesteal"])
+                heal(i, dmg * direct * f["lifesteal"])
         if g["pain"] >= PAIN_CHARGE and not (support.active and support.holding(j, t)):  # apanhar enche a garra: quem está perdendo solta o poder antes
             g["pain"] -= PAIN_CHARGE
             gain = gain_for(j, 1.0) if support.active else 1
@@ -652,6 +672,7 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
         f["ache"] = f["ache"] + DT if any(o.get("agony") for o in hurting) else 0.0
         for k in sorted({c[2] for c in f["cuts"]}):
             dmg = sum(c[1] for c in f["cuts"] if c[2] == k) * petpower.agony(fighters[k], f["ache"]) * DT * (1 + on(f, "vuln"))
+            dmg *= wind[i].incoming(t)
             if support.active:
                 dmg = support_damage(i, dmg)
             f["hp"] = max(0.0, f["hp"] - dmg)
@@ -712,7 +733,7 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
             hurt(i, at, dmg * mitigate(fighters[at], True, dmg), 2)
         return done
 
-    def fire(i: int, target: int) -> list[int]:
+    def fire(i: int, target: int, primary: bool = True) -> list[int]:
         """O poder de `i` no ponto do alvo: o estouro em volta (passa pela guarda), o efeito grande do elemento e a
         Corrente que salta. Devolve quem levou."""
         f, tx, ty = fighters[i], fighters[target]["x"], fighters[target]["y"]
@@ -721,7 +742,8 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
         hit = [j for j in foes_of(i) if math.hypot(fighters[j]["x"] - tx, fighters[j]["y"] - ty) <= petpower.POWER_RADIUS * f["radius"]]
         star = STAR_K if not petpower.power(f["element"])["fx"] else 1.0
         echo = 1.5 if f["echo"] and rng.random() < f["echo"] else 1.0  # o Eco arcano: o poder se repete pela metade
-        focus = pettalents.spell_multiplier(talent_memory[i], f, target)
+        seal = wind[i].attack(t, target)[0] if primary else 1.0
+        focus = pettalents.spell_multiplier(talent_memory[i], f, target) * seal
         focus *= pettalents.ranged(f.get("far_spell", 0.0), dist(f, fighters[target]), reach(f))  # o poder de longe (o lendário)
         restore = f.get("spell_heal", 0.0)
         spill = 0.0
@@ -734,6 +756,8 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
             dmg = size * edge(f, g) * mitigate(g, True, size) * resist(f, g)
             if j == target:
                 before = g["hp"]
+                if primary and wind[j].counter:
+                    wind[j].hold(i, size * edge(f, g) * resist(f, g) * focus * (1 - restore))
                 dealt = hurt(i, j, dmg * focus * (1 - restore), 2)
                 spill = max(0.0, dealt - before) * f.get("overflow_spell", 0.0)
                 if restore:
@@ -827,7 +851,7 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
                 g["splash"] = keep_s * sk["k"]
                 casting[j] = "leque"
                 for k in [target] + others:
-                    fire(j, k)
+                    fire(j, k, primary=k == target)
                 casting.pop(j, None)
                 g["splash"] = keep_s
                 skills.append([round(t, 1), j, "leque", 1 + len(others)])
@@ -842,6 +866,8 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
         f, g = fighters[i], fighters[j]
         if support.active and (f.get("aid_heal") or f.get("aid_cleanse")) and support_basic(i):
             return
+        counter = wind[i].counterblow(t, j)
+        seal, extra_crit = wind[i].attack(t, j)
         # de longe erra mais, e preso ou tonto não se esquiva (`aim`, a mesma regra contra o chefão)
         sure = f.get("sk_sure")
         chance = 1.0 if sure else aim(f["dex"], g["vel"], dist(f, g), reach(f), on(g, "slow"), bool(on(g, "root") or on(g, "stun")), md(f, "miss"))
@@ -862,8 +888,9 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
             crit = False
         # o que atravessa a defesa: o crítico (o lendário, a Ponta da Lança) e o golpe das Luvas de Gosma no parente; vale o maior
         pierce = max(petpower.bare(f, g["element"]), min(1.0, f.get("pierce", 0.0)) if crit else 0.0)
-        base = edge(f, g) * (through(g["armor"] * (on(g, "crack") or 1.0) * (1 - pierce), False, f["dmg"]) if pierce else mitigate(g, False, f["dmg"]))
-        dmg = f["dmg"] * (1 + md(f, "dmg")) * base * rng.uniform(*LUCK) * (CRIT_K + f["critdmg"] if crit else 1)
+        armor_k = through(g["armor"] * (on(g, "crack") or 1.0) * (1 - pierce), False, f["dmg"]) if pierce else mitigate(g, False, f["dmg"])
+        base = edge(f, g) * armor_k
+        dmg = f["dmg"] * (1 + md(f, "dmg")) * base * rng.uniform(*LUCK) * (CRIT_K + f["critdmg"] + extra_crit if crit else 1)
         dmg *= petpower.fierce(f, f["hp"], f["hp_max"])  # a Coleira da Fome: quanto menos vida, mais forte
         if sure:  # o Tiro certeiro
             dmg *= f["skill"]["k"]
@@ -874,7 +901,11 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
         if support.active:
             dmg = support.hit(i, j, t, dmg, mates(i))
         standing = g["hp"] > 0
-        hurt(i, j, dmg + talent_memory[i].pop("riposte", 0.0) * base, 1 if crit else 0)
+        if wind[j].counter and armor_k:  # só o ataque direto. O revide de um nunca carrega o do outro.
+            wind[j].hold(i, dmg * seal / armor_k)
+        if counter:
+            counter *= edge(f, g) * mitigate(g, False, counter) * seal
+        hurt(i, j, dmg * seal + talent_memory[i].pop("riposte", 0.0) * base, 1 if crit else 0, counter=counter)
         if standing and g["hp"] <= 0 and V2.get("execucao_abate") and "execucao" in f["talents"]:  # a variante de teste do A3: o abate
             f["charge"] = min(full(f), f["charge"] + V2["execucao_abate"] * every(f))  # devolve a garra de um tanto do poder e a
             keep_charge(i)  # recarga da habilidade (a Execução, a pedra do golpe)
@@ -888,7 +919,7 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
         if g["hp"] > 0:
             cut = pettalents.bleed_cut(g["st"].get("bleed"), t, i, f.get("bleed_cashout", 0.0)) if crit else 0.0
             if cut:
-                cut *= 1 + on(g, "vuln")
+                cut *= (1 + on(g, "vuln")) * wind[j].incoming(t)
                 if support.active:
                     cut = support_damage(j, cut)
                 g["hp"] = max(0.0, g["hp"] - cut)
@@ -1104,6 +1135,12 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
         close = [k for k in foes_of(i) if dist(f, fighters[k]) <= far]
         if not close:
             return None
+        if a["key"] == "sinete":
+            visible = [k for k in close if not on(fighters[k], "hide")]
+            marked = wind[i].priority(visible)
+            if marked is not None:
+                return marked
+            return f["target"] if f["target"] in visible else min(visible, key=lambda k: (dist(f, fighters[k]), k), default=None)
         best = arm_best(i)
         return best if best is not None else min(close, key=lambda k: (dist(f, fighters[k]), k))
 
@@ -1161,7 +1198,10 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
         ring = [k for k in foes_of(i) if dist(fighters[k], g) <= petpower.POWER_RADIUS]  # em volta do alvo
         close = [k for k in foes_of(i) if dist(fighters[k], f) <= far]  # em volta dele
         hit, x, y, dur = [j], g["x"], g["y"], a.get("secs", v)
-        if key == "trovao":
+        if key == "sinete":
+            wind[i].mark(t, j, marks)
+            f["target"] = j
+        elif key == "trovao":
             bolts.append([t + a["delay"], i, x, y])
             hit, dur = [], a["delay"]
         elif key in ("vulto", "vento"):
@@ -1243,6 +1283,10 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
         me, foes = fighters[i], foes_of(i)
         if not foes:
             return None
+        if wind[i].seals:
+            marked = wind[i].priority(k for k in foes if not on(fighters[k], "hide"))
+            if marked is not None:
+                return marked
         forced = me.get("aid_taunt")
         if forced and forced[0] > t and forced[1] in foes:
             return forced[1]
@@ -1299,9 +1343,10 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
         ahead = .5 + (me["hp"] / me["hp_max"] - foe["hp"] / foe["hp_max"]) / 2 + .1 * pet.edge(me["element"], foe["element"])
         rivals = me["state"].get("rivals") or {}
         rival = 1.0 if hunt and (i, target) in ((0, 1), (1, 0)) else .6 + .4 * owed(me["state"], foe["row"]["id"]) if str(foe["row"]["id"]) in rivals else .6
-        base = pet.senses(me["state"], now)
+        feel = me.get("feel") or me["state"]  # na Noite da Arena, o que ele sente é o de quem está inteiro (`pet.event_fit`)
+        base = pet.senses(feel, now)
         mate = any(dist(me, fighters[j]) <= MATE_NEAR for j in alive() if j != i and side[j] == side[i])
-        felt = pet.senses(me["state"], now, rival=rival, vantagem=pet._clamp(ahead, 0, 1),
+        felt = pet.senses(feel, now, rival=rival, vantagem=pet._clamp(ahead, 0, 1),
                           dor=max(base["dor"], (1 - me["hp"] / me["hp_max"]) * PAIN), vinculo=1.0 if mate else base["vinculo"])
         gap = foe.get("rating", 0.0) - me.get("rating", 0.0)
         on = petlean.situation(t, len(alive()), mate, str(foe["row"]["id"]) in rivals, gap, me["hp"] / me["hp_max"],
@@ -1491,11 +1536,13 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
                 f.update(hp=f["hp_max"], x=x, y=y, st={}, down=None, out=False, charge=f["every"] // 2, cd=jr.uniform(.3, .8), back=False,
                          stance="ataca", target=None, next=t)
                 talent_memory[e[2]].clear()
+                reset_wind(e[2])
                 _fresh_skill(f)
                 f["keys"].append([round(t, 1), round(x, 1), round(y, 1)])
                 joins.append([round(t, 1), e[2]])
                 keep_charge(e[2])
             elif e[1] == "sai" and not f["out"]:
+                reset_wind(e[2])
                 f.update(hp=0.0, down=-1e9, out=True, target=None)
                 if support.active:
                     support.reset_life(e[2])
@@ -1508,6 +1555,7 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
                     f.update(hp=f["hp_max"], x=x, y=y, st={}, down=None, charge=f["every"] // 2, cd=rng.uniform(.3, .8), back=False,
                              stance="ataca", target=None, next=t, breath=0.0, pain=0.0)
                     talent_memory[i].clear()
+                    reset_wind(i)
                     _fresh_skill(f)
                     if support.active:
                         f.pop("return_at", None)
@@ -1528,9 +1576,9 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
             grown = suffer(i) if sore else {}  # o quanto cada dor cresceu (o Chapéu de Cogumelo); as feridas que somam correm lá
             burn = on(f, "burn") * grown.get("burn", 1.0) + on(f, "bleed") * grown.get("bleed", 1.0) + on(f, "venom") * grown.get("venom", 1.0)  # o fogo, a ferida da Sangria e o veneno da Agulha
             if burn:
-                dmg = burn * DT * (1 + on(f, "vuln"))
+                dmg = burn * DT * (1 + on(f, "vuln")) * wind[i].incoming(t)
                 if support.active:
-                    dmg = sum(support_damage(i, on(f, effect) * grown.get(effect, 1.0) * DT * (1 + on(f, "vuln")),
+                    dmg = sum(support_damage(i, on(f, effect) * grown.get(effect, 1.0) * DT * (1 + on(f, "vuln")) * wind[i].incoming(t),
                                              "brasa" if effect == "burn" else (fighters[f["st"]["venom"][2]].get("arm") or {}).get("element") if effect == "venom" else None)
                               for effect in ("burn", "bleed", "venom") if on(f, effect))
                 f["hp"] = max(0.0, f["hp"] - dmg)
@@ -1570,6 +1618,10 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
             for i in alive():  # poder no alvo ao alcance, a não ser quem segura o poder, quem junta para o Meteoro ou quem não luta
                 f = fighters[i]
                 j = f["target"]
+                if wind[i].seals and f["charge"] >= every(f):
+                    marked = wind[i].priority(k for k in foes_of(i) if dist(f, fighters[k]) <= reach(f) and not on(fighters[k], "hide"))
+                    if marked is not None:
+                        j = marked
                 if (f["charge"] >= every(f) and f["cd"] <= 0 and j is not None and fighters[j]["hp"] > 0 and f["stance"] != "hesita"
                         and not on(f, "stun") and not petskills.holds_power(f, t) and not f.get("passive")
                         and dist(f, fighters[j]) <= reach(f) and not (support.active and support.holding(i, t))):
@@ -1618,7 +1670,9 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
             if not near:
                 f["cd"] = 0.0
                 continue
-            j = f["target"] if f["target"] in near else min(near, key=lambda k: (dist(f, fighters[k]), k))
+            j = wind[i].priority(k for k in near if not on(fighters[k], "hide")) if wind[i].seals else None
+            if j is None:
+                j = f["target"] if f["target"] in near else min(near, key=lambda k: (dist(f, fighters[k]), k))
             rate = f["rate"] * (1 + md(f, "rate")) * (1 - on(f, "slow") / 2) * (1 - on(f, "frost")) * (1 - aura(i) / 2) * (1 - ROOT_RATE * on(f, "root")) \
                 * (GUARD_RATE if f["stance"] == "defende" else 1.0) * (BACK_RATE if f["back"] else 1.0) \
                 * (f["skill"]["rate"] if f.get("sk_mode") == "furia" and t < f["sk_until"] else 1.0) \
@@ -1683,6 +1737,7 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
                     support.reset_life(i)
                     f.pop("rescue_target", None)
                     f.pop("aid_taunt", None)
+                reset_wind(i)
                 f["down"] = round(t, 1)
                 f["keys"].append([round(t, 1), round(f["x"], 1), round(f["y"], 1)])
                 downs.append([round(t, 1), i])
@@ -1700,7 +1755,7 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
             continue
         if can_return:  # só um time em pé, com volta: os times se refazem na hora (`regroup`)
             moved, new = regroup(live)
-        elif not last or len(live) <= 1:
+        elif not last or team or len(live) <= 1:
             break
         else:  # só sobraram aliados e a areia fechou: cada um por si
             moved, new = live, [n + i for i in live]
@@ -1728,6 +1783,11 @@ def brawl(fighters: list[dict], side: list[int], now: float, salt: int, limit: f
               "hp": [round(f["hp"]) for f in fighters], "hp_max": [f["hp_max"] for f in fighters]}
     if support.active:
         replay.update(support=support.events, support_credit=support.credit)
+    if team:  # o time com alguém em pé (no fim da areia, o de mais vida somada); caíram juntos, o que caiu por último (no empate, a sorte)
+        life = {s: (sum(fighters[i]["hp"] / fighters[i]["hp_max"] for i in range(n) if side[i] == s),
+                    max(t if fighters[i]["down"] is None else fighters[i]["down"] for i in range(n) if side[i] == s)) for s in sorted(set(side))}
+        win = rng.choice([s for s, v in life.items() if v == max(life.values())])
+        return [i for i in range(n) if side[i] == win], replay
     if last:  # o campeão: o último em pé; caíram juntos, quem caiu por último (no empate, a sorte); no fim, a mais vida
         if not left:
             final = max(f["down"] for f in fighters)
@@ -1826,31 +1886,40 @@ POINTS = {"abate": 3, "ajuda": 2, "time": 1, "ultimo": 3}
 HELP = 10.0
 
 
-def score(replay: dict, side: list[int], champ: int | None) -> list[dict[str, int]]:
-    """As ações de cada um numa luta (o abate, a ajuda, o time e o último em pé) e os pontos (`pontos`)."""
-    out = [dict.fromkeys(POINTS, 0) for _ in side]
-    hits: dict[int, list] = {}
+def falls(replay: dict) -> list[tuple[float, int, int | None, set[int]]]:
+    """Cada queda da luta: a hora, quem caiu, quem deu o último golpe (None: ninguém bateu nele, foi a areia) e quem ajudou."""
+    out, hits = [], {}
     for s in replay["shots"]:
         if s[1] >= 0 and s[1] != s[2] and s[3] > 0:
             hits.setdefault(s[2], []).append(s)
-    sides = list(side)
-    breaks = iter(replay.get("breaks", ()))
-    split = next(breaks, None)
     for t, down in replay["downs"]:
-        while split is not None and split[0] <= t:  # o lado novo (a reprise de antes de 01/12/2026 não traz: cada um por si)
-            for k, i in enumerate(split[1]):
-                sides[i] = split[2][k] if len(split) > 2 else len(side) + i
-            split = next(breaks, None)
         got = [s for s in hits.get(down, []) if s[0] <= t]
         if not got:
+            out.append((t, down, None, set()))
             continue
-        killer = got[-1][1]
-        out[killer]["abate"] += 1
         helped = {s[1] for s in got if s[0] >= t - HELP}
         for c in replay.get("combos", []):  # o combo fica no nome de quem soltou primeiro: quem soltou junto também ajudou
             if t - HELP <= c[0] <= t and down in c[7]:
                 helped.update(c[1])
-        for who in helped - {killer, down}:
+        out.append((t, down, got[-1][1], helped - {got[-1][1], down}))
+    return out
+
+
+def score(replay: dict, side: list[int], champ: int | None) -> list[dict[str, int]]:
+    """As ações de cada um numa luta (o abate, a ajuda, o time e o último em pé) e os pontos (`pontos`)."""
+    out = [dict.fromkeys(POINTS, 0) for _ in side]
+    sides = list(side)
+    breaks = iter(replay.get("breaks", ()))
+    split = next(breaks, None)
+    for t, down, killer, helped in falls(replay):
+        while split is not None and split[0] <= t:  # o lado novo (a reprise de antes de 01/12/2026 não traz: cada um por si)
+            for k, i in enumerate(split[1]):
+                sides[i] = split[2][k] if len(split) > 2 else len(side) + i
+            split = next(breaks, None)
+        if killer is None:
+            continue
+        out[killer]["abate"] += 1
+        for who in helped:
             out[who]["ajuda"] += 1
         for j, sd in enumerate(sides):
             if j not in (killer, down) and sd == sides[killer]:

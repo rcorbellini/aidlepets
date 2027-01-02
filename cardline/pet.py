@@ -48,8 +48,8 @@ from collections import Counter
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from . import auth, feed, games, notify, petart, petbrain, petcall, petchest, petdefense, petgear, petarena, petarms, petdex, petgoals, petlair, petleague, petlegacy, petlook, petmetrics, petshop, petunique, petpower, petranch, petreunion
-from . import petbehavior, petbirth, petbond, petfighter, pethora, petidentity, petlean, petmind, petmoments, petnoite, petpassos, petreport, petrobo, petsignature, petskills, pettalents, pettrios
+from . import auth, feed, games, notify, petart, petbrain, petcall, petchest, petdefense, petgear, petarena, petarms, petdex, petgoals, petlair, petleague, petlegacy, petlook, petmetrics, petshop, petunique, petpower, petranch, petreunion, petscrap
+from . import petbehavior, petbirth, petbond, petfighter, pethora, petidentity, petlean, petmind, petmoments, petnoite, petpassos, petreferral, petreport, petrobo, petsignature, petskills, pettalents, pettrios
 
 STATS = ("vida", "forca", "inteligencia", "destreza", "velocidade", "defesa")
 STAT_LABELS = {"vida": "Vida", "forca": "Força", "inteligencia": "Inteligência", "destreza": "Destreza",
@@ -270,7 +270,16 @@ STIM_TAU = {"novidade": 1800.0, "raridade": 1800.0, "falha": 1800.0}  # quanto d
 CARE_TAU = 600.0
 # a luta da arena não gasta energia (18/11/2026, o dono: "tá chatão"): o limite dela são as `BATTLES_DAY` do dia
 TRAIN_ENERGY, PLAY_ENERGY = 15, 10
-WANDER_ENERGY = 20  # cansado, ele não sai passeando por conta própria (prefere cochilar); ir de um lugar a outro não gasta energia
+WANDER_ENERGY = 20  # cansado, ele não sai passeando por conta própria (prefere ficar sentado); ir de um lugar a outro não gasta energia
+# quando ele dorme sem ninguém mandar (01/01/2027, o dono: "eles deveriam dormir sozinho só quando tá zerado a energia e o
+# dorminhoco quando tivesse com uma ou menos. E em eventos eles nunca deveriam dormir"). O "uma" é o gomo da barra que a página
+# mostra (`petMeter`: dez gomos, cada um de `PIP` de energia). Vale para o sono de verdade (`_doze` e `autonomy`) e para o que a
+# tela desenha (`mood` e `habits`): com mais que isso, o cansado senta, e ninguém o vê dormindo acordado
+PIP = 10.0
+DOZE_PIPS, DOZE_LAZY = 0, 1  # com quantos gomos acesos ele dorme sozinho: nenhum; o dorminhoco, um ou nenhum
+DOZE = NAP / 2  # quanto dura a soneca por conta própria (ou até a energia encher)
+DOZE_WAIT = 60.0  # zerou num treino: o tempo do elogio, antes de ele dormir
+DOZE_LATE = 900.0  # a varredura passa a cada 10 min: depois disto sem dormir (um evento no meio), ele já se refez um pouco e segue acordado
 STAY_FIND, STAY_FINDS = 6 * HOUR, 3  # no lugar de um elemento: 1 achado a cada, até
 BATTLES_DAY = 5
 RIVAL_DAY = 3  # desafios por dia contra o mesmo bichinho (dentro dos `BATTLES_DAY`)
@@ -365,13 +374,30 @@ BOOST_DAY = 3  # quantos guaranás o boticário vende por dia, cada um o dobro d
 # para 300 (dobrando: 300, 600 e 1.200 no dia). No nível 8 do boticário, um terceiro por cota, pelo triplo do segundo
 # (`petshop.med_day`, `petshop.med_k`)
 MED_DAY = 2
-HEALTH_BANDS = ((70, 1.0, 1.0, "Bem", ""), (30, .75, .9, "Abatido", "25% menos experiência e 10% menos força na luta"),
-                (0, .5, 1.0, "Doente", "metade da experiência, a defesa pela metade e não luta"))  # (a partir de, experiência, força)
+HEALTH_BANDS = ((70, 1.0, 1.0, "Bem", ""), (30, .75, .9, "Abatido", "25% menos experiência e 10% menos força. Num evento, ele luta inteiro"),
+                (0, .5, 1.0, "Doente", "metade da experiência e da força, e não entra na Arena nem em desafio. Num evento, ele luta inteiro"))
+# (a partir de, experiência, força; a metade da força do doente mora no `petdefense.kit`, com a fome e a tristeza; no evento, `event_fit`)
 
 
 def health_band(state: dict) -> tuple:
     """A faixa da saúde: (a partir de, o quanto da experiência, o quanto da força, o nome, o que pesa)."""
     return next(b for b in HEALTH_BANDS if state["health"] >= b[0])
+
+
+# num evento ele entra inteiro (25/12/2026, o dono: "em eventos em geral ele deveria entrar no evento como se tivesse 100% em tudo
+# pra não ser prejudicado e depois volta a ficar como estava porque no restante deveria valer"). Nasceu na Noite da Arena, só com a
+# saúde (09/12/2026); agora são as quatro barras, em todo evento: o chefão de evento (o do relógio, o da Trombeta e os da Hora), a
+# Reunião, a Rainha, a Grande Ruptura, a Noite e o Torneio dos Trios
+EVENT_BARS = {"food": 100.0, "joy": 100.0, "energy": 100.0, "health": 100.0}
+
+
+def event_fit(state: dict) -> dict:
+    """O estado com que ele entra num evento: uma cópia com as quatro barras cheias, então a fome, a tristeza, o cansaço e a doença não
+    tiram força dele nem pesam no que a rede sente na luta. As barras guardadas não mudam: andam com o tempo, como sempre, e valem
+    em todo o resto (a defesa, o covil, a Arena de todo dia e os desafios)."""
+    return state | EVENT_BARS
+
+
 ACAI_FIND = .10  # a chance do açaí numa pipeline com carta rara (era 35%: o açaí enche a energia toda)
 START_ITEMS = {"biscoito": 2}
 START_COINS = 30
@@ -682,7 +708,7 @@ PERSONAS = {
     "guloso": {"label": "Guloso", "text": "Com fome, come sozinho o que tem na sacola, às vezes a comida rara."},
     "carinhoso": {"label": "Carinhoso", "text": "Faz carinho sozinho nos bichinhos que encontra."},
     "valente": {"label": "Valente", "text": "Bate mais forte na defesa e, à toa, chama os outros para lutar de brincadeira."},
-    "dorminhoco": {"label": "Dorminhoco", "text": "Cochila sozinho quando cansa, até no meio da defesa."},
+    "dorminhoco": {"label": "Dorminhoco", "text": "Cochila sozinho com um quadradinho de energia ou menos, até no meio da defesa. Num evento, não."},
     "sensivel": {"label": "Sensível", "text": "Volta para casa quando a defesa vai mal ou quando está triste."},
     "disciplinado": {"label": "Disciplinado", "text": "À toa, treina sozinho a força em que tem mais talento."},
     "mimado": {"label": "Mimado", "text": "Pede atenção: sem carinho, a alegria cai mais depressa."},
@@ -744,12 +770,13 @@ def habits(row: sqlite3.Row, state: dict, now: float) -> dict:
     tired = _clamp(1 - state["energy"] / 70, 0, 1)
     hungry = _clamp(1 - state["food"] / 80, 0, 1)
     sad = _clamp(1 - state["joy"] / 75, 0, 1)
+    doze = drowsy(row["seed"], state)  # só cochila na cena quem está no ponto de dormir de verdade; antes disso, o cansado senta
     acts = {
         "passear": 1.0,
         "explorar": .3 + .9 * p["curioso"],
         "cheirar": .2 + .6 * p["guloso"] + (.6 if el == "folha" else 0),
         "forragear": .1 + .5 * p["guloso"] + 1.2 * hungry,
-        "cochilar": .1 + .8 * p["dorminhoco"] + 1.6 * tired,
+        "cochilar": .1 + .8 * p["dorminhoco"] + 1.6 * tired if doze else 0.0,
         "brincar": (.4 + .6 * p["curioso"] + (.5 if el == "raio" else 0)) * (1 - .7 * sad),
         "agua": .1 + (1.2 if el == "mare" else 0) + (.8 if body == "anfibio" else 0),
         "aquecer": .05 + (1.2 if el == "brasa" else 0),
@@ -757,7 +784,7 @@ def habits(row: sqlite3.Row, state: dict, now: float) -> dict:
         "esconder": .1 + .8 * p["sensivel"] + (.8 if el == "sombra" else 0) + .6 * sad,
         "correr": .1 + (.9 if el == "raio" else 0) + min(.6, state["stats"]["velocidade"] / 400),
         "treinar": .1 + .6 * p["valente"] + (.7 if style == "disciplinado" else 0) + .3 * p["teimoso"],
-        "sentar": .2 + .5 * p["dorminhoco"] + (.6 if style == "equilibrado" else 0) + .6 * sad,
+        "sentar": .2 + .9 * p["dorminhoco"] + .8 * tired + (.6 if style == "equilibrado" else 0) + .6 * sad,
         "voar": .9 if body == "ave" else 0.0,
         "flutuar": .9 if body == "fantasma" else 0.0,
         "pular": .8 if body == "anfibio" else 0.0,
@@ -766,17 +793,19 @@ def habits(row: sqlite3.Row, state: dict, now: float) -> dict:
     }
     w = weather(state["place"], now) if now else "sol"
     like = weather_like(el, w)
-    if like < 0:  # o tempo de que ele não gosta: se esconde e cochila mais
+    if like < 0:  # o tempo de que ele não gosta: se esconde e fica sentado
         acts["esconder"] += 1.0 + (.8 if w == "tempestade" else 0) * (1 + p["sensivel"])
-        acts["cochilar"] += .6 + (.8 * p["dorminhoco"] if w in ("chuva", "neve") else 0)
+        acts["sentar"] += .6 + (.8 * p["dorminhoco"] if w in ("chuva", "neve") else 0)
     elif like > 0:  # o de que gosta: brinca e corre mais
         acts["brincar"] += .8
         acts["correr"] += .5 + (.6 if w == "tempestade" else 0) * p["valente"]
     if w == "nevoa":
         acts["explorar"] += 1.0 * p["curioso"]
-    if state["place"] == "rancho":  # em casa, ele usa os itens postos (dorme na cama, brinca com a bola, come no comedouro)
+    if state["place"] == "rancho":  # em casa, ele usa os itens postos (senta ou dorme na cama, brinca com a bola, come no comedouro)
         for key, _ in state.get("home") or []:
             use = petranch.ITEMS.get(key, {}).get("use")
+            if use == "cochilar" and not doze:  # sem sono, a cama é lugar de sentar (`petPlan`, na página)
+                use = "sentar"
             if use in acts:
                 acts[use] += .5
     if state["place"] == TRAIN_PLACE:  # no campo, ele treina à toa nos cantos de cada força
@@ -1150,6 +1179,24 @@ def asleep(state: dict, now: float) -> bool:
     return state["sleep_until"] > now
 
 
+def energy_pips(state: dict) -> int:
+    """Quantos gomos da barra de energia estão acesos, de 0 a 10: a mesma conta da página (`petMeter`)."""
+    return math.ceil(round(state["energy"]) / PIP)
+
+
+def drowsy(seed: int, state: dict) -> bool:
+    """Se ele está no ponto de dormir sozinho: a barra zerada ou, no dorminhoco (o traço que aparece na ficha), com um gomo."""
+    lazy = personality(seed, state)["dorminhoco"] >= PERSONA_MIN
+    return energy_pips(state) <= (DOZE_LAZY if lazy else DOZE_PIPS)
+
+
+def _tire(state: dict, amount: float, now: float) -> None:
+    """Gasta a energia. Se a barra zerou, guarda a hora: é dela que sai o sono de quem se esgotou (`_doze`)."""
+    state["energy"] = _clamp(state["energy"] - amount)
+    if energy_pips(state) <= DOZE_PIPS:
+        state["spent"] = now
+
+
 def bond(state: dict) -> float:
     """O vínculo, de 0 a 100: a média do mimo (carinho, petisco) e do respeito (treino, bronca justa)."""
     return (state["spoil"] + state["respect"]) / 2
@@ -1495,14 +1542,28 @@ def _gain(state: dict, stat: str, amount: float) -> int:
     return gain
 
 
+def _catchup_k(state: dict, seen: float) -> float:
+    """A volta rápida (`petlegacy`): a experiência vale o dobro até o nível de quem se foi."""
+    return 2.0 if level_of(seen) < state.get("catchup", 0) else 1.0
+
+
+def event_xp(state: dict, xp: int) -> None:
+    """Dá a experiência do prêmio de um evento inteira: quem entrou nele inteiro (`event_fit`) não perde um pedaço do prêmio pela saúde
+    baixa. A volta rápida continua dobrando. A conta de `_grow` recebe esta parte já feita."""
+    seen = state.get("xp_seen")
+    if seen is not None:
+        xp = round(xp * _catchup_k(state, seen))
+        state["xp_seen"] = seen + xp
+    state["xp"] += xp
+
+
 def _grow(con: sqlite3.Connection, row: sqlite3.Row, state: dict, before: str, now: float) -> bool:
     """O nível e a passagem de fase, com a forma que ela traz: jovem, a da força mais treinada; adulto, a marca do jeito
     como foi criado; veterano, a segunda forma. A forma que falta para a fase de agora vem sempre, mesmo quando a
     experiência subiu antes de alguém olhar (o treino sozinho no campo, a volta da expedição). Devolve se algo mudou."""
     seen = state.get("xp_seen")
     if seen is not None and state["xp"] > seen:  # a experiência desde a última conta: a volta rápida dobra, a saúde baixa tira
-        k = (2.0 if level_of(seen) < state.get("catchup", 0) else 1.0) * health_band(state)[1]
-        state["xp"] = seen + round((state["xp"] - seen) * k)
+        state["xp"] = seen + round((state["xp"] - seen) * _catchup_k(state, seen) * health_band(state)[1])
     state["xp_seen"] = state["xp"]
     level, had = level_of(state["xp"]), state.get("level") or 1
     changed = level > had
@@ -1517,6 +1578,8 @@ def _grow(con: sqlite3.Connection, row: sqlite3.Row, state: dict, before: str, n
             if had < n <= level:
                 _event(con, row, "level", f"{row['name']} chegou ao nível {n} e liberou um ponto de talento.", now)
     key, label, _ = stage_of(state["xp"])
+    if key != "filhote":  # a indicação: a primeira vez que a conta chega a cada fase paga a ela e a quem indicou (uma vez por conta)
+        petreferral.grew(con, row["user_id"], key, now)
     missing = (key != "filhote" and not state["form"]) or (key in ("adulto", "veterano") and not state["style"]) \
         or (key == "veterano" and not state["form2"])
     if key == before and not missing:
@@ -2383,6 +2446,8 @@ def _sweep(con: sqlite3.Connection, now: float | None = None) -> int:
         petrupture_live.advance(con, now)
     petrupture.drive(con, now)  # a escalação da Ruptura
     petreunion.drive(con, now)  # e a da Reunião dos Filhos
+    from . import petagenda
+    petagenda.drive(con, now)
     from . import petqueen
     petqueen.keep(con, now)  # o que cada um fez na Rainha, para o desfecho
     petsessions.refresh(con)  # as sessões do painel ficam na memória do processo: a varredura relê o banco
@@ -3002,6 +3067,7 @@ def swap(con: sqlite3.Connection, user_id: int, pet_id: int, now: float | None =
             called = state.pop("called", None)
             if called:
                 petcall.note_departure(con, cur, called, f"{cur['name']} saiu do chamado e foi para a reserva.", now)
+            state.pop("event_return", None)  # quem sai do campo não tem volta de escalação a fazer
             state["frozen_at"] = now
             purse_stow(con, user_id, state)
             if went != "reserva":
@@ -3323,6 +3389,7 @@ SAY = {  # o que a linha de baixo da tela diz: por expressão e pelo sentido mai
     ("murcha", "bronca"): "{n} murchou com a bronca.", ("murcha", "dor"): "{n} está doente.", ("murcha", None): "{n} está tristinho.",
     (None, None): "{n} está tranquilo.",
 }
+TIRED = "{n} está cansado, mas acordado."  # o sono venceu na rede, e ele ainda não está no ponto de dormir (`drowsy`)
 
 
 def _brain(row: sqlite3.Row, state: dict, felt: dict[str, float], salt: int, ms: int = 260, where: str = "humor",
@@ -3427,14 +3494,16 @@ def mood(con: sqlite3.Connection, row: sqlite3.Row, state: dict, now: float) -> 
         back = datetime.fromtimestamp(state["trip"]["end"]).strftime("%H:%M")
         return {"express": "passeia", "pose": "walk", "text": f"{row['name']} está na expedição ({TRIPS[state['trip']['to']]['label']}) e volta às {back}.",
                 "activity": activity, "watching": None}
-    express = activity.winner(petbrain.EXPRESS)
+    express, tired = activity.winner(petbrain.EXPRESS), False
+    if express == "cochila" and (not drowsy(row["seed"], state) or fighting(con, state, now)):  # cansado, mas acordado: a pose não mente
+        express, tired = activity.winner(tuple(x for x in petbrain.EXPRESS if x != "cochila")), True
     cause = max((s for s in felt if s not in ("vinculo", "fome", "sono", "tedio")), key=lambda s: felt[s], default=None)
     if cause is not None and felt[cause] < .15:
         cause = None
-    text = SAY.get((express, cause)) or SAY[(express, None)]
+    text = TIRED if tired and express is None else SAY.get((express, cause)) or SAY[(express, None)]
     w = weather(state["place"], now)
     like = weather_like(lead(row, state)[0], w)
-    if cause is None and like and express in ("passeia", "festeja", "murcha", None):  # nada mais forte: o que ele acha do tempo
+    if cause is None and like and not tired and express in ("passeia", "festeja", "murcha", None):  # nada mais forte: o que ele acha do tempo
         art = "a" if w in ("chuva", "tempestade", "neve", "nevoa") else "o"
         text = f"{{n}} adora {art} {WEATHERS[w].lower()}." if like > 0 else f"{{n}} não gosta d{art} {WEATHERS[w].lower()}."
     if state["health"] < WARN_HEALTH and express not in ("murcha",):
@@ -3921,7 +3990,7 @@ def _scene_effects(state: dict, element: str, items, place: str, now: float) -> 
     if like:
         if place in petdefense.SURVIVAL or place == "forte":
             add(climate, like, "+15% de dano na defesa." if like > 0 else "−10% de dano na defesa.")
-        add(climate, 0, "Brinca e corre mais." if like > 0 else "Tende a se esconder e cochilar.")
+        add(climate, 0, "Brinca e corre mais." if like > 0 else "Tende a se esconder e ficar sentado.")
     if sky == "nevoa":
         add(climate, 0, "A névoa estimula a exploração.")
     if birth.get("likes") == sky:
@@ -3949,9 +4018,11 @@ def _scene_effects(state: dict, element: str, items, place: str, now: float) -> 
 def view(con: sqlite3.Connection, owner_id: int, viewer: auth.User, now: float | None = None) -> dict:
     """A tela do bichinho de `owner_id`, para quem olha. O dono vê tudo e a leitura dele absorve as pipelines novas (e
     enterra quem morreu); outra pessoa vê o bichinho, as forças e a rede, sem o diário, e a leitura dela não grava nada."""
-    from . import petnatal, petrupture, petrupture_live
+    from . import petagenda, petnatal, petrupture, petrupture_live
     now, mine = _ts(now), viewer.id == owner_id
     natal = {"natal": petnatal.view(con, viewer.id, now)}  # a Semana do Natal: a neve e os presentes na página, e o presente da conta
+    if mine:  # a indicação: os presentes esperando (o link inteiro fica em GET /api/pet/indicacao)
+        natal["referral"] = {"waiting": petreferral.waiting(con, owner_id)}
     if mine:
         with con:
             petrupture_live.advance(con, now)
@@ -4011,6 +4082,7 @@ def view(con: sqlite3.Connection, owner_id: int, viewer: auth.User, now: float |
             moved |= petcall.home(con, row, state, now)  # o bichinho volta quando acaba o chamado
             moved |= visit_home(con, row, state, now)  # e o da visita à fronteira
             moved |= market_home(con, row, state, now)  # e o esquecido na feira
+            moved |= petagenda.guide(con, row, state, now)
             moved |= pethora.guide(con, row, state, now)  # a rota da Hora dos Chefes: o próximo chefão de pé, ou a volta
             moved |= autonomy(con, row, state, now)  # o que a personalidade fez sozinha desde a última vez
             defense, fought = petdefense.advance(con, row, state, now)  # a defesa do lugar anda até agora
@@ -4111,6 +4183,11 @@ def view(con: sqlite3.Connection, owner_id: int, viewer: auth.User, now: float |
     }
     out = {"pet": pet, "mine": mine, "hall": hall, "name_max": NAME_MAX, "powers": petpower.table()} | natal | gacha
     if mine:
+        # A página só busca os placares quando chega um prêmio. A Noite, a Rainha e os Trios já têm desfecho próprio, e cada
+        # chefão da Hora dos Chefes espera o resultado dela, que vem com o baú da Hora
+        out["event_chests"] = [r["id"] for r in con.execute(
+            "SELECT id, json_extract(data, '$.event_slot') AS slot FROM pet_chests WHERE user_id = ? AND kind IN ('chefao', 'reuniao', 'ruptura')"
+            " AND opened IS NULL AND updated >= ? ORDER BY updated DESC", (owner_id, now - petagenda.PAST)) if r["slot"] is None or not pethora.of_slot(r["slot"])]
         out["chests"] = petchest.pending(con, owner_id)  # os baús do lugar, depois de a defesa e os chefões andarem até agora
     if mine:
         last = state["last"]
@@ -4172,7 +4249,8 @@ def view(con: sqlite3.Connection, owner_id: int, viewer: auth.User, now: float |
                          "text": i["text"] + (f" {row['name']} ainda ganha {left} dia{'s' if left != 1 else ''}." if left else
                                               f" {row['name']} já ganhou os dias dele: agora só devolve a saúde.") if k == "nectar" else i["text"],
                          "free": k == "racao", "rarity": i.get("rarity", "comum"), "rarity_label": RARITY[i.get("rarity", "comum")],
-                         "taste": taste_label(taste(seed, el, k)) if k != "racao" and k not in MEDS else None}
+                         "taste": taste_label(taste(seed, el, k)) if k != "racao" and k not in MEDS else None,
+                         "awakens": awakens(row, state, k)}
                         for k, i in ITEMS.items()]
         pet["cares"] = {
             "carinho": [{"key": k, "label": c["label"], "text": c["text"]} for k, c in PETTING.items()],
@@ -4241,6 +4319,8 @@ def view(con: sqlite3.Connection, owner_id: int, viewer: auth.User, now: float |
         pet["battles_left"] = max(0, BATTLES_DAY - con.execute("SELECT COUNT(*) FROM pet_battles WHERE a_user = ? AND at >= ?"
                                                                " AND json_extract(log, '$.revenge') IS NOT 1 AND json_extract(log, '$.round') IS NOT 1",
                                                                (owner_id, _day(now))).fetchone()[0])
+        if mine:
+            petgoals.reach(con, row, state, pet["goals"], now, pet["battles_left"])  # o que dá para fazer agora, e o que falta
         posted = next((r for r in petranch.residents(con, owner_id) if json.loads(r["state"]).get("arena_post")), None)
         # quem luta pela conta: o que lutou por último entre o ativo na Arena e o morador posto. Na Noite da Arena, o morador
         # posto sem escala para, e o ativo escalado luta: a página seguia o morador e ficava sem a luta (09/12/2026, o dono:
@@ -4290,6 +4370,16 @@ def _pending(state: dict, now: float) -> dict | None:
 
 def _mold(state: dict, deltas: dict[str, float], scale: float) -> None:
     state["learned"] = petbrain.mold(state["learned"], deltas, scale)
+
+
+def awakens(row: sqlite3.Row, state: dict, item: str) -> str | None:
+    """O elemento que vira a natureza dele, para sempre, se ele comer isto agora (None se nada desperta). É o aviso de antes da
+    mordida: a página pergunta, e quem joga por programa lê em `items[].awakens`."""
+    spec = ITEMS[item]
+    of = spec.get("element")
+    if row["element"] != "neutro" or of not in WHEEL:
+        return None
+    return ELEMENTS[of]["label"] if state["aff"].get(of, 0.0) + spec.get("aff", ITEM_AFF) >= AFF_MIN else None
 
 
 def _eat(row: sqlite3.Row, state: dict, item: str, now: float, out: dict) -> None:
@@ -4345,6 +4435,9 @@ def _eat(row: sqlite3.Row, state: dict, item: str, now: float, out: dict) -> Non
     if of:
         state["aff"][of] = round(state["aff"].get(of, 0.0) + spec.get("aff", ITEM_AFF), 2)
         out["text"] += f" Mais afinidade com {ELEMENTS[of]['label']}."
+        if row["element"] == "neutro" and state["aff"][of] < AFF_MIN:  # o aviso na hora: a natureza não tem volta
+            have = f"{state['aff'][of]:g}".replace(".", ",")
+            out["text"] += f" São {have} de {AFF_MIN:g}: em {AFF_MIN:g}, vira a natureza dele para sempre."
     if any(k in spec for k in ("gain", "xp", "health", "days")):  # a iguaria e as raras: o que fazem a mais, numa frase só
         out["fx"]["rare"] = spec.get("rarity", "rara")
         got = []
@@ -4423,7 +4516,8 @@ def _pet(row: sqlite3.Row, state: dict, kind: str, now: float, out: dict) -> Non
     state["joy"] = _clamp(state["joy"] + spec["joy"] * liked)
     state["spoil"] = _clamp(state["spoil"] + spec["spoil"] * liked)
     state["respect"] = _clamp(state["respect"] + spec.get("respect", 0))
-    state["energy"] = _clamp(state["energy"] + spec.get("energy", 0))
+    if spec.get("energy"):  # só as cócegas cansam
+        _tire(state, -spec["energy"], now)
     state["health"] = _clamp(state["health"] + spec.get("health", 0))
     _stim(state, "carinho", min(1.0, liked), now)
     _mold(state, spec["mold"], liked)
@@ -4487,7 +4581,7 @@ def _play(row: sqlite3.Row, state: dict, kind: str, now: float, out: dict) -> No
     liked = fondness(row["seed"], row["element"], kind) * fresh
     out["fx"] = {"kind": "brincar", "arg": kind, "liked": round(liked, 2)}
     state["joy"] = _clamp(state["joy"] + 18 * min(1.4, liked))
-    state["energy"] = _clamp(state["energy"] - 10)
+    _tire(state, 10, now)
     petmetrics.energy(row["user_id"], "brincar", 10)
     state["food"] = _clamp(state["food"] - 4)
     state["xp"] += XP["brincar"]
@@ -5141,7 +5235,8 @@ def go_alone(con: sqlite3.Connection, row: sqlite3.Row, state: dict, dest: str, 
     Arena (`petnoite.go`), a da Grande Ruptura (`petrupture.drive`) e a de quem mais levar o bichinho pela ordem do dono.
     Morto ou numa expedição, ele não vai (`blocked`: "dead" ou "trip", e quem chama diz o porquê do jeito dele). Senão,
     acorda (dormindo ele não luta), sai da feira e viaja pela viagem de sempre (`_travel`, sem energia), se já não está lá.
-    Devolve `woke`, `was` (onde estava), `origin` (para onde voltaria: da feira, o lugar de antes dela) e `moved`.
+    Devolve `woke`, `was` (onde estava), `origin` (para onde voltaria) e `moved`. Se ele já estava fora (noutra escalação, numa
+    visita à fronteira, num chamado ou na feira), a origem é o lugar de antes disso: duas lutas seguidas voltam para casa.
     `state` é o estado dele: quem chama grava."""
     if state.get("dead"):
         return {"blocked": "dead"}
@@ -5151,16 +5246,20 @@ def go_alone(con: sqlite3.Connection, row: sqlite3.Row, state: dict, dest: str, 
     if woke:
         state["sleep_until"] = now
     was = state["place"]
-    origin = ((state.get("shopping") or {}).get("from") or "rancho") if was == SHOP else was
+    away = state.pop("event_return", None) or state.get("visit") or state.get("called") or {}
+    origin = away.get("from") or (((state.get("shopping") or {}).get("from") or "rancho") if was == SHOP else was)
     state.pop("shopping", None)
     if was != dest:
         _travel(con, row, state, dest, now)
     return {"blocked": None, "woke": woke, "was": was, "origin": origin, "moved": was != dest}
 
 
-def _travel(con: sqlite3.Connection, row: sqlite3.Row, state: dict, dest: str, now: float, *, call_return: bool = False) -> None:
+def _travel(con: sqlite3.Connection, row: sqlite3.Row, state: dict, dest: str, now: float, *, call_return: bool = False,
+            keep_return: bool = False) -> None:
     """A viagem (mandada pelo dono ou por conta dele), que não gasta energia: a defesa de onde ele estava anda até agora
-    e para, e a do lugar novo começa. Na Arena, ele sai do ciclo de agora ou entra nele no meio (`arena_join`)."""
+    e para, e a do lugar novo começa. Na Arena, ele sai do ciclo de agora ou entra nele no meio (`arena_join`). A volta da
+    escalação (`event_return`) só cai quando é o dono que manda: com `keep_return` (ele saiu por vontade dele, ou um amigo o
+    chamou) e na volta do chamado, ela continua."""
     old = state["place"]
     if petnoite.holding(state, now) and dest != ARENA:  # o escalado da Noite fica na Arena até o fim (o dono, 09/12/2026)
         raise ValueError(petnoite.held_text(row["name"], state))
@@ -5178,6 +5277,8 @@ def _travel(con: sqlite3.Connection, row: sqlite3.Row, state: dict, dest: str, n
         if "goal" in called:
             state["called_off"] = called["slot"]
         petcall.note_departure(con, row, called, f"{row['name']} saiu do chamado e foi para {_to(dest)}.", now)
+    if not (keep_return or call_return):
+        state.pop("event_return", None)  # o dono o mandou para outro lugar: vale a escolha dele
     state.pop("visit", None)  # e quem visitava a fronteira no chefão de evento também
     state["place"], state["stay"] = dest, {"at": now, "finds": 0}
     petdefense.arrive(con, row["user_id"], dest, now, row, state)
@@ -5284,7 +5385,7 @@ def act(con: sqlite3.Connection, user_id: int, action: str, arg: str | None = No
     if action == "dispensar_reforcos":
         return petcall.dismiss(con, row, state, now)
     trip = state.get("trip")
-    if trip and action not in ("morador", "estilo", "vestir", "tirar", "forjar", "desmontar", "estrela", "elevar", "efeito", "trocar_pedra", "cubo", "assimilar", "limpar_arma", "polir_arma", "presente_natal", "primeiros_passos", "comprar", "salvar_equipamento",
+    if trip and action not in ("morador", "estilo", "vestir", "tirar", "forjar", "desmontar", "estrela", "elevar", "efeito", "trocar_pedra", "cubo", "assimilar", "limpar_arma", "polir_arma", "presente_natal", "presente_indicacao", "primeiros_passos", "comprar", "salvar_equipamento",
                                  "usar_equipamento", "apagar_equipamento"):
         raise ValueError(f"{name} está na expedição ({TRIPS[trip['to']]['label']}) e volta às "
                          f"{datetime.fromtimestamp(trip['end']).strftime('%H:%M')}.")
@@ -5355,6 +5456,18 @@ def act(con: sqlite3.Connection, user_id: int, action: str, arg: str | None = No
             row, state = _mine(con, user_id, now)
             text = petpassos.take(con, row, state, arg, now)
             out.update(pose="happy" if "+" in text else "idle", text=text)
+            _save(con, row, state, now)
+        return out
+    if action == "presente_indicacao":  # os presentes da indicação (petreferral): de qualquer lugar, dormindo e na expedição também
+        with con:
+            con.execute("UPDATE pets SET updated_at = updated_at WHERE id = ?", (row["id"],))  # segura a escrita antes de ler de novo
+            row, state = _mine(con, user_id, now)
+            opened, total = petreferral.open_gifts(con, user_id, arg, state, now)
+            text = (f"{'O presente' if len(opened) == 1 else f'Os {len(opened)} presentes'} de indicação "
+                    f"{'trouxe' if len(opened) == 1 else 'trouxeram'} {petreferral.total_text(total)}.")
+            _stim(state, "novidade", .8, now)
+            _event(con, row, "gift", text, now)
+            out.update(pose="happy", fx={"kind": "vestir"}, text=text, referral={"opened": opened, "total": total})
             _save(con, row, state, now)
         return out
     if action == "assimilar":  # a qualidade de um atributo de um lendário passa para outro, numa transação só (dormindo também)
@@ -5578,6 +5691,8 @@ def act(con: sqlite3.Connection, user_id: int, action: str, arg: str | None = No
         from . import petlive
         petlive.leave(con, row, state["place"], now)
         state["sleep_until"] = now + NAP
+        state.pop("doze", None)  # mandado pelo dono: um evento que começa não o acorda (`rouse`)
+        state.pop("spent", None)
         out.update(pose="sleep", text=f"{name} foi dormir.", fx={"kind": "dormir"})
     elif action == "ir":
         place = PLACES.get(arg or "")
@@ -5645,9 +5760,71 @@ def _changed(before: dict[str, float], after: dict[str, float], top: int = 2) ->
 
 # --- a personalidade agindo sozinha -----------------------------------------------------------------
 
+def fighting(con: sqlite3.Connection, state: dict, now: float) -> bool:
+    """Se ele está num evento ou chamado para uma luta agora: o escalado da Noite da Arena, o chamado de um amigo, ou qualquer
+    lugar com chefão (o de evento, a Hora dos Chefes, a Reunião, a Rainha, o covil) ou com a Grande Ruptura. Aí ele não dorme
+    por conta própria."""
+    from . import petlive
+    if petnoite.holding(state, now) or ((state.get("called") or {}).get("until") or 0) > now:
+        return True
+    if state.get("trip"):
+        return False
+    fight = petlive.fight_at(con, state["place"], now)
+    return fight is not None and fight["kind"] != "levas"
+
+
+def _playing(state: dict, now: float) -> bool:
+    """Se um mini jogo de treino está aberto: ninguém dorme no meio dele."""
+    game = state.get("game")
+    return bool(game) and now - game["at"] <= GAME_TIME
+
+
+def _nap(con: sqlite3.Connection, row: sqlite3.Row, state: dict, at: float) -> None:
+    """A soneca por conta própria (`DOZE`), onde ele estiver. `doze` diz que ninguém mandou: um evento que começa ali o acorda."""
+    state["sleep_until"], state["doze"] = at + DOZE, at
+    state.pop("spent", None)
+    empty = energy_pips(state) <= DOZE_PIPS or personality(row["seed"], state)["dorminhoco"] < PERSONA_MIN
+    _event(con, row, "will", f"{row['name']} zerou a energia e dormiu sozinho." if empty else
+           f"{row['name']} cochilou sozinho: ele é dorminhoco.", at)
+    petbond.note_alone(state, at)  # o Vínculo: a Autonomia conta o que ele fez sozinho
+
+
+def _doze(con: sqlite3.Connection, row: sqlite3.Row, state: dict, now: float) -> bool:
+    """Quem zerou a energia (`spent`, em `_tire`) dorme sozinho, seja qual for o jeito dele. Espera o mini jogo e o elogio do
+    último treino (`DOZE_WAIT`), e num evento não dorme. O dorminhoco com um gomo cochila na hora cheia (`autonomy`): dormir na
+    mesma hora em que cansa o deixava dormindo mais que antes (5 a 7 h por dia, e não 2 a 3, com quem treina quatro vezes ao
+    dia). Devolve se o estado mudou."""
+    spent = state.get("spent")
+    if spent is None:
+        return False
+    since = max(spent, (state.get("last") or {}).get("at") or 0.0)  # o fim do treino que zerou, e não o começo dele
+    if asleep(state, now) or energy_pips(state) > DOZE_LAZY or now - since > DOZE_LATE:  # dormiu, comeu um energético ou já se refez
+        state.pop("spent")
+        return True
+    if _playing(state, now) or now - since < DOZE_WAIT or fighting(con, state, now):
+        return False
+    _nap(con, row, state, now)
+    return True
+
+
+def rouse(con: sqlite3.Connection, row: sqlite3.Row, state: dict, now: float) -> bool:
+    """Acorda da soneca por conta própria quem está num evento que começou (o dono: "em eventos eles nunca deveriam dormir"). O
+    descanso que o dono mandou continua: a escalação é que o acorda (`go_alone`). Devolve se o estado mudou."""
+    if state.get("doze") is None:
+        return False
+    if asleep(state, now):
+        if not fighting(con, state, now):
+            return False
+        from . import petlive
+        state["sleep_until"] = 0.0
+        petlive.join(con, row, state, state["place"], now)
+        _event(con, row, "will", f"{row['name']} acordou sozinho para o evento {_at(state['place'])}.", now)
+    state.pop("doze")
+    return True
+
 def autonomy(con: sqlite3.Connection, row: sqlite3.Row, state: dict, now: float) -> bool:
     """O que a personalidade faz por conta própria desde a última conta, hora a hora (até `WILL_SLOTS` horas): o guloso
-    come da sacola, o dorminhoco cochila, o curioso e o arisco saem do lugar, o sensível volta para casa, o carinhoso faz
+    come da sacola, quem zerou a energia dorme (o dorminhoco, com um gomo), o curioso e o arisco saem do lugar, o sensível volta para casa, o carinhoso faz
     carinho em quem encontra, o disciplinado treina sozinho. Nada no filhote; do jovem em diante, mais forte no adulto
     (`will`). Cada hora tem a sua sorte (a semente e a hora), então a conta não muda se for refeita. Grava no diário (e
     avisa o dono quando ele sai do lugar); o estado, quem chama grava. Devolve se algo aconteceu."""
@@ -5664,9 +5841,13 @@ def autonomy(con: sqlite3.Connection, row: sqlite3.Row, state: dict, now: float)
     first, last = int(start // WILL_STEP) + 1, int(now // WILL_STEP)
     first = max(first, last - WILL_SLOTS + 1)
     w = will(state)
-    if w <= 0 or first > last:
+    if w <= 0:
         return False
-    name, changed = row["name"], False
+    from . import petlive  # a luta ao vivo importa este módulo
+    changed = rouse(con, row, state, now) or _doze(con, row, state, now)
+    if first > last:
+        return changed
+    name = row["name"]
     roam = petlean.defense(state)["roam"]  # o jeito (`petlean.DEFENSE`): o Inquieto larga o lugar à toa, o Leal fica
     for slot in range(first, last + 1):
         t = slot * WILL_STEP
@@ -5675,6 +5856,8 @@ def autonomy(con: sqlite3.Connection, row: sqlite3.Row, state: dict, now: float)
         rng = random.Random(f"{row['seed']}:vontade:{slot}")
         p = personality(row["seed"], state)
         place = state["place"]
+        # num evento ele está inteiro (`event_fit`): nem o cansaço nem a tristeza o tiram da luta
+        fit = event_fit(state) if min(state["energy"], state["joy"]) < 40 and petlive.event_at(con, place, t) else state
         roll = rng.random()
         # o guloso com fome come sozinho o que mais gosta (o muito guloso não poupa nem a rara)
         if state["food"] < 35 and roll < .5 * p["guloso"] * w:
@@ -5689,11 +5872,9 @@ def autonomy(con: sqlite3.Connection, row: sqlite3.Row, state: dict, now: float)
                 petbond.note_alone(state, t)  # o Vínculo: a Autonomia conta o que ele fez sozinho
                 changed = True
                 continue
-        roll = rng.random()
-        if state["energy"] < 30 and roll < .6 * p["dorminhoco"] * w:  # o dorminhoco cansado cochila onde estiver
-            state["sleep_until"] = t + NAP / 2
-            _event(con, row, "will", f"{name} cochilou sozinho: ele é dorminhoco.", t)
-            petbond.note_alone(state, t)  # o Vínculo: a Autonomia conta o que ele fez sozinho
+        rng.random()  # o sorteio do cochilo de antes: fica, para a sorte das outras decisões da hora não mudar
+        if p["dorminhoco"] >= PERSONA_MIN and drowsy(row["seed"], state) and not _playing(state, now) and not fighting(con, state, now):
+            _nap(con, row, state, t)  # com um gomo ou menos, onde estiver (quem o dono acordou cansado volta a cochilar na hora seguinte)
             changed = True
             continue
         roll = rng.random()
@@ -5701,8 +5882,8 @@ def autonomy(con: sqlite3.Connection, row: sqlite3.Row, state: dict, now: float)
         hates = (state.get("birth") or {}).get("hates") == sky  # o tempo que ele detesta, de nascença
         loves = (state.get("birth") or {}).get("likes") == sky
         if place != "rancho" and hates and not petdefense.holding(con, row["user_id"], place, now) \
-                and state["joy"] >= 30 and roll < .2 * w * roam:  # o tempo que ele detesta o manda para casa
-            _travel(con, row, state, "rancho", t)
+                and fit["joy"] >= 30 and roll < .2 * w * roam:  # o tempo que ele detesta o manda para casa
+            _travel(con, row, state, "rancho", t, keep_return=True)
             text = f"{name} voltou sozinho para o rancho: ele detesta {WEATHERS[sky].lower()}."
             _event(con, row, "will", text, t)
             notify.add(con, row["user_id"], "pet", text, link="#/inicio/bichinho")
@@ -5711,25 +5892,25 @@ def autonomy(con: sqlite3.Connection, row: sqlite3.Row, state: dict, now: float)
             continue
         nerve = petidentity.axis(state, row["seed"], "coragem")
         if place != "rancho" and nerve < 0 and petlean.is_night(t) and not petdefense.holding(con, row["user_id"], place, now) \
-                and state["joy"] >= 30 and roll < .15 * -nerve * w * roam:  # o cauteloso volta para casa quando anoitece
-            _travel(con, row, state, "rancho", t)
+                and fit["joy"] >= 30 and roll < .15 * -nerve * w * roam:  # o cauteloso volta para casa quando anoitece
+            _travel(con, row, state, "rancho", t, keep_return=True)
             text = f"{name} voltou sozinho para o rancho: anoiteceu e ele é cauteloso."
             _event(con, row, "will", text, t)
             notify.add(con, row["user_id"], "pet", text, link="#/inicio/bichinho")
             petbond.note_alone(state, t)
             changed = True
             continue
-        if place != "rancho" and (state["joy"] < 30 or petdefense.holding(con, row["user_id"], place, now)) \
+        if place != "rancho" and (fit["joy"] < 30 or petdefense.holding(con, row["user_id"], place, now)) \
                 and roll < .3 * p["sensivel"] * w * roam:  # o sensível volta para casa (o jeito: quem larga o posto à toa volta mais)
-            _travel(con, row, state, "rancho", t)
-            text = f"{name} voltou sozinho para o rancho: ele é sensível e {'estava triste' if state['joy'] < 30 else 'a defesa ia mal'}."
+            _travel(con, row, state, "rancho", t, keep_return=True)
+            text = f"{name} voltou sozinho para o rancho: ele é sensível e {'estava triste' if fit['joy'] < 30 else 'a defesa ia mal'}."
             _event(con, row, "will", text, t)
             notify.add(con, row["user_id"], "pet", text, link="#/inicio/bichinho")
             petbond.note_alone(state, t)  # o Vínculo: a Autonomia conta o que ele fez sozinho
             changed = True
             continue
         roll = rng.random()
-        wander = (.12 * p["curioso"] + .1 * p["arisco"] + (.06 if state["joy"] < 40 else 0)) * w * (0 if p["sereno"] else 1) * roam \
+        wander = (.12 * p["curioso"] + .1 * p["arisco"] + (.06 if fit["joy"] < 40 else 0)) * w * (0 if p["sereno"] else 1) * roam \
             * (.5 if loves else 1.0) * petlean.night_roam(state, t)  # no tempo que ele adora, ele fica; a hora pesa pelos eixos
         if state["energy"] >= WANDER_ENERGY and roll < wander:  # o curioso e o arisco saem sozinhos do lugar (cansado, não)
             options = [k for k in PLACES if k != place and not locked_for(state, k)]
@@ -5737,7 +5918,7 @@ def autonomy(con: sqlite3.Connection, row: sqlite3.Row, state: dict, now: float)
             dest = rng.choices(options, [3 if k == home else 2 if k == TRAIN_PLACE and p["disciplinado"] else 1.5 if k == "praca" else 1
                                          for k in options])[0]
             was = place
-            _travel(con, row, state, dest, t)
+            _travel(con, row, state, dest, t, keep_return=True)
             why = "é curioso" if p["curioso"] >= p["arisco"] else "é arisco"
             text = f"{name} saiu sozinho {_from(was)} e foi para {_to(dest)}: ele {why}."
             _event(con, row, "will", text, t)
@@ -5949,7 +6130,7 @@ def train(con: sqlite3.Connection, user_id: int, stat: str | None, solo: bool = 
     if did == "teima":
         state["last"] = {"at": now, "stat": stat, "did": did, "trace": trace, "judged": False}
         state["game"] = None
-        state["energy"] = _clamp(state["energy"] - 6)
+        _tire(state, 6, now)
         petmetrics.energy(row["user_id"], "treino_curto", 6)
         state["joy"] = _clamp(state["joy"] + 2)
         out.update(pose="angry", text=f"{name} teimou e não treinou. Uma bronca agora ensina.", fx={"kind": "teima"})
@@ -5962,7 +6143,7 @@ def train(con: sqlite3.Connection, user_id: int, stat: str | None, solo: bool = 
             out["swap"] = {"asked": stat, "asked_label": STAT_LABELS[stat], "stat": swap, "label": STAT_LABELS[swap]}
             stat = swap
         focus = activity.level("foco")
-        state["energy"] = _clamp(state["energy"] - 18)
+        _tire(state, 18, now)
         petmetrics.energy(row["user_id"], "treino", 18)
         state["food"] = _clamp(state["food"] - 8)
         state["game"] = {"token": secrets.token_hex(8), "stat": stat, "at": now, "trace": trace, "focus": round(focus, 3),
@@ -6121,6 +6302,8 @@ def chest(con: sqlite3.Connection, user_id: int, now: float | None = None) -> di
     row, state = found if found else (None, None)
     worn = [i["id"] for i in petgear.worn(con, row["id"])] if row else []
     element = row["element"] if row else None
+    scrap = petscrap.rule(con, user_id)
+    marked = {i["id"] for i in petscrap.marked(con, user_id, scrap)}
     items = []
     for i in petgear.items(con, user_id):  # cada item com o elevar de agora (o combustível que o baú tem para ele)
         fuel = petgear.fuel(con, user_id, i)
@@ -6128,7 +6311,8 @@ def chest(con: sqlite3.Connection, user_id: int, now: float | None = None) -> di
                                                      "elevate_picks": [petgear.elevate_info(i, f) | {"fuel_refine": petgear.refine_of(f)}
                                                                        for f in petgear.fuel_picks(con, user_id, i)],  # o épico, só escolhido
                                                      "cube": petgear.cube_info(con, user_id, i),
-                                                     "assimilate": petgear.assimilate_options(con, user_id, i)}
+                                                     "assimilate": petgear.assimilate_options(con, user_id, i),
+                                                     "marked": i["id"] in marked}  # a regra do desmanche não guarda esta peça (`petscrap`)
                      | ({"improve": petarms.options(con, user_id, i)} if i["kind"] == petgear.ARM else {}))  # apagar um tempo ruim e subir a qualidade
     items.sort(key=lambda i: (i["id"] not in worn, -i["power"], -i["level"], i["id"]))
     wearers = ([{"id": row["id"], "name": row["name"], "active": True, "worn": worn, "color": _color(row, state)}] if row else []) + [
@@ -6136,6 +6320,7 @@ def chest(con: sqlite3.Connection, user_id: int, now: float | None = None) -> di
          "color": _color(r, _stored(r, stamp))}
         for r in petranch.residents(con, user_id)]  # quem pode vestir: o ativo e os moradores (cada item num só), cada um com a cor dele
     return {"items": items, "cap": petgear.chest(con, user_id), "coins": state["coins"] if state else 0, "worn": worn, "mats": petgear.mats(con, user_id),
+            "scrap_rule": scrap,  # a regra do desmanche, a do seletor em massa e a do automático
             "top": petgear.cap(level_of(state["xp"]), stamp) if state else None, "effect_cost": petlegacy.EFFECT_COST,  # o teto: o nível mais alto em que o item cai para ele
             "refine": {"max": petgear.REFINE_MAX, "safe": petgear.REFINE_SAFE, "break": petgear.REFINE_BREAK, "break_k": petgear.BREAK, "regress": petgear.REGRESS_FROM},
             "pet": row["name"] if row else None, "wearers": wearers, "pulls": {k: petgear.pulled_by(k) for k in petgear.KINDS},
@@ -6307,7 +6492,8 @@ def play_with(con: sqlite3.Connection, user: auth.User, pet_id: int, now: float 
         _stim(state, "visita", .8, now)
         _save(con, row, state, now)
         before = stage_of(mine["xp"])[0]
-        mine["joy"], mine["energy"] = _clamp(mine["joy"] + PLAY_JOY), _clamp(mine["energy"] - PLAY_ENERGY)
+        mine["joy"] = _clamp(mine["joy"] + PLAY_JOY)
+        _tire(mine, PLAY_ENERGY, now)
         mine["xp"] += XP["brincar"]
         _stim(mine, "visita", .8, now)
         _event(con, me, "playdate", f"{me['name']} brincou com {row['name']}.", now)
@@ -6720,16 +6906,22 @@ def _round_ready(st: dict, now: float) -> bool:
 
 
 def _night_full(st: dict, now: float) -> bool:
-    """O escalado lutando na Noite da Arena luta com a saúde cheia (09/12/2026, o dono: "Pode deixar eles Full antes de enviar e
-    ao voltar volta como estavam?"): entra nos ciclos doente e a doença não tira força dele. A saúde guardada não muda."""
+    """O escalado lutando na Noite da Arena luta inteiro (09/12/2026, o dono: "Pode deixar eles Full antes de enviar e ao voltar
+    volta como estavam?"), como em todo evento (`event_fit`): entra nos ciclos doente, e o que ele tem guardado não muda."""
     night = petnoite.at(now)
     return night is not None and petnoite.fights(st, night)
 
 
 def _arena_fit(st: dict, now: float) -> dict:
-    """O estado com que a força dele é contada na Arena: o de sempre, ou, para o escalado da Noite, uma cópia com a saúde cheia
-    (a fome e a tristeza continuam valendo). O lutador guarda o estado de verdade (`state`), que é o que se grava depois."""
-    return st | {"health": 100.0} if _night_full(st, now) and st.get("health", 100.0) < 100.0 else st
+    """O estado com que ele luta na Arena: o de sempre ou, para o escalado da Noite, o de todo evento (`event_fit`). O lutador guarda
+    os dois: este é o que ele sente na luta (`feel`), e o de verdade (`state`) é o que se grava depois."""
+    return event_fit(st) if _night_full(st, now) else st
+
+
+def _arena_fighter(con: sqlite3.Connection, row: sqlite3.Row, st: dict, now: float) -> dict:
+    """O bichinho como lutador do ciclo da Arena, com o estado da luta (`_arena_fit`) e o de verdade."""
+    fit = _arena_fit(st, now)
+    return petarena.fighter(row, fit, petgear.worn(con, row["id"]), now) | {"state": st, "feel": fit}
 
 
 def arena_people(con: sqlite3.Connection, now: float) -> list[tuple[sqlite3.Row, dict, bool]]:
@@ -6800,7 +6992,7 @@ _ARENA_LOCK = threading.Lock()
 
 def _round(con: sqlite3.Connection, people: list[tuple[sqlite3.Row, dict, bool]], now: float) -> int:
     """Abre um ciclo: a luta com volta, simulada inteira e guardada para a página tocar. O placar sai no fim (`close_cycles`)."""
-    fighters = [petarena.fighter(r, _arena_fit(st, now), petgear.worn(con, r["id"]), now) | {"state": st} for r, st, _ in people]
+    fighters = [_arena_fighter(con, r, st, now) for r, st, _ in people]
     salt = con.execute("SELECT COALESCE(MAX(id), 0) FROM pet_battles").fetchone()[0]  # o máximo, não a conta: apagar rodadas velhas não repete a sorte
     side = petarena.pacts(fighters, salt, None)
     stages = [stage_of(st["xp"])[0] for _, st, _ in people]
@@ -6836,6 +7028,17 @@ def _arena_log(live: dict, winners: list[int], replay: dict) -> dict:
             "users": sorted({r["user_id"] for r, _, _ in people}), "who": {str(r["user_id"]): r["name"] for r, _, _ in people},
             "pets": {str(r["user_id"]): r["id"] for r, _, _ in people}, "residents": [r["id"] for r, _, resident in people if resident],
             "sheets": _round_sheets(fighters, people, live["side"]), "motor": petfighter.stage()}
+
+
+def arena_watch(con: sqlite3.Connection, user_id: int, now: float) -> dict | None:
+    """O ciclo que está na areia agora entre contas que esta vê, para quem não tem ninguém nele assistir (01/01/2027, o dono: "ao
+    selecionar a arena nem mostrava a luta ao vivo"): o número, a hora em que começou e a do próximo."""
+    with _ARENA_LOCK:
+        open_ = [(live["at"], battle, {r["user_id"] for r, _, _ in live["people"]}) for battle, live in ARENA_LIVE.items() if live["at"] <= now < live["at"] + ROUND_EVERY]
+    u = auth.get_user(con, user_id) if open_ else None
+    seen = (feed.visible(con, u) if u else set()) | {user_id}
+    at, battle, _ = max((x for x in open_ if x[2] <= seen), default=(None, None, None))
+    return {"battle": battle, "at": _iso(at), "next": _iso(at + ROUND_EVERY)} if battle else None
 
 
 def _arena_store(con: sqlite3.Connection, battle_id: int, live: dict, fight: tuple[list[int], dict]) -> None:
@@ -6882,7 +7085,7 @@ def arena_join(con: sqlite3.Connection, row: sqlite3.Row, state: dict, resident:
             users = {live["people"][i][0]["user_id"] for i in here}
             if uid in users or not all(u in vis(uid) and uid in vis(u) for u in users):
                 continue
-            live["fighters"].append(petarena.fighter(row, _arena_fit(state, now), petgear.worn(con, row["id"]), now) | {"state": state, "join": t})
+            live["fighters"].append(_arena_fighter(con, row, state, now) | {"join": t})
             live["side"].append(max(live["side"]) + 1)  # chega sozinho: as alianças são as do começo
             live["stages"].append(stage_of(state["xp"])[0])
             live["people"].append((row, state, resident))
@@ -7090,12 +7293,16 @@ def _arena_warn(con: sqlite3.Connection, users: list[int], before: tuple[int | N
 
 def _arena_sheets(con: sqlite3.Connection, row: sqlite3.Row, state: dict, user_id: int, now: float) -> dict:
     """A ficha de relance de cada um que pode lutar na Arena (o ativo e os moradores do rancho), com os itens que veste,
-    pelo número do bichinho: a página mostra a do escolhido para ajudar na escolha (`petarena.sheet`)."""
+    pelo número do bichinho: a página mostra a do escolhido para ajudar na escolha (`petarena.sheet`). Com a escalação da Noite
+    aberta, é a ficha de lá, em que ele luta inteiro (`event_fit`); `whole` diz à página que hoje ele renderia menos."""
+    night = petnoite.pick_night(now) is not None
+
     def one(r: sqlite3.Row, st: dict) -> dict:
         worn = petgear.worn(con, r["id"])
-        s = petarena.sheet(petarena.fighter(r, st, worn, now))
+        s = petarena.sheet(petarena.fighter(r, event_fit(st) if night else st, worn, now))
         return s | {"top": [[STAT_LABELS[k], v] for k, v in s["top"]], "gear": len(worn), "element_label": ELEMENTS[r["element"]]["label"],
-                    "power_label": petpower.power(r["element"])["label"]}
+                    "power_label": petpower.power(r["element"])["label"],
+                    "whole": night and petdefense.kit(r, st, worn, now, ARENA)["cond"] < 1}
     out = {str(row["id"]): one(row, state)}
     for r in petranch.residents(con, user_id):
         out[str(r["id"])] = one(r, _stored(r, now))
@@ -7127,6 +7334,7 @@ def arena_board(con: sqlite3.Connection, user_id: int, now: float) -> dict:
             "leader": feed._person(con, first, people) if first is not None else None,
             "holders": [feed._person(con, uid, people) for uid in held if uid in seen],
             "night": petnoite.view(con, user_id, now),  # a Noite da Arena de agora ou a próxima
+            "watch": arena_watch(con, user_id, now),  # o ciclo que dá para assistir, com ou sem alguém da conta nele
             "trios": pettrios.brief(con, user_id, now),  # o Torneio dos Trios: em que pé está (inteiro em GET /api/pet/trios)
             "rules": {"points": petarena.POINTS, "respawn": RESPAWN, "close": petarena.CLOSE, "every": ROUND_EVERY, "hour": ARENA_HOUR,
                       "per_point": ARENA_PER_POINT, "cycle_cap": ARENA_CYCLE_CAP, "presence": ARENA_PRESENCE, "league_max": ARENA_LEAGUE_MAX,
@@ -7215,10 +7423,12 @@ def _rivalry(winner: sqlite3.Row, won_state: dict, loser: sqlite3.Row, lost_stat
 
 
 def battle_json(con: sqlite3.Connection, battle_id: int, user: auth.User) -> dict:
-    """A luta para a reprise: só as duas contas dela veem. A do Torneio dos Trios que acabou abre para quem vê as duas (`pettrios.watch`)."""
+    """A luta para a reprise: só as contas dela veem. A do Torneio dos Trios que acabou abre para quem vê as duas (`pettrios.watch`), e o
+    ciclo da Arena que está na areia agora, para quem vê todas as contas dele (`arena_watch`)."""
     row = con.execute("SELECT * FROM pet_battles WHERE id = ?", (battle_id,)).fetchone()
     data = json.loads(row["log"]) if row else {}
-    if row is None or user.id not in {row["a_user"], row["b_user"], *data.get("users", [])} and not pettrios.watch(con, data, user):
+    if row is None or user.id not in {row["a_user"], row["b_user"], *data.get("users", [])} and not pettrios.watch(con, data, user) \
+            and not (data.get("cycle") and data.get("open") and set(data["users"]) <= feed.visible(con, user)):
         raise LookupError("Essa luta não existe.")
     if data.get("cycle") and "fighters" not in data:
         raise LookupError("A reprise desse ciclo da Arena já saiu: só os dois mais novos ficam guardados.")
@@ -7242,11 +7452,12 @@ def battle_json(con: sqlite3.Connection, battle_id: int, user: auth.User) -> dic
             f["sprite"] = petrobo.sprite(f["robot"]) if f.get("robot") else petart.sprite(
                 look[0], first, f["stage"], f["form"], poses, f.get("style"), f.get("form2"), second, f.get("body"),
                 f.get("shiny", False), look[1], f.get("rarity", "comum"), *look[2:])
-        mine = next((i for i, f in enumerate(data["fighters"]) if f["owner"] and f["owner"].get("id") == user.id), 0)
+        mine = next((i for i, f in enumerate(data["fighters"]) if f["owner"] and f["owner"].get("id") == user.id),
+                    None if data.get("cycle") or data.get("team") else 0)  # None: quem só assiste
         out = {"id": row["id"], "at": row["at"], "arena": True, "mine": mine, "winner": row["winner"], "place": ARENA, "place_label": PLACES[ARENA]["label"],
                "fighters": data["fighters"], "winners": data["winners"], "why": data.get("why"), "revenge": bool(data.get("revenge")),
-               "round": bool(data.get("round")), "trios": bool(data.get("trios")), "cycle": bool(data.get("cycle")), "scores": data.get("scores"),
-               "live": {"start": row["at"], "every": ROUND_EVERY} if data.get("cycle") else None}
+               "round": bool(data.get("round")), "trios": bool(data.get("trios")), "team": bool(data.get("team")), "cycle": bool(data.get("cycle")),
+               "scores": data.get("scores"), "live": {"start": row["at"], "every": ROUND_EVERY} if data.get("cycle") or data.get("team") else None}
         if "replay" in data:  # a luta em tempo real (desde 16/11/2026)
             return out | {"replay": data["replay"]}
         return out | {"turns": data["turns"]}  # a de antes, por vezes

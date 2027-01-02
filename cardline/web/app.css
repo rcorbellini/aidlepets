@@ -1299,7 +1299,8 @@ pet-portrait canvas { display: block; width: 100%; height: 100%; image-rendering
 .petlairagain { display: inline-flex; align-items: center; gap: 4px; }
 .petlairloot { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
 .petlairloot > span { display: grid; justify-items: center; align-content: start; gap: 2px; min-width: 0; }
-.petlairloot .petico { width: 18px; height: 18px; margin: 3px 0; }  /* na mesma linha dos desenhos de 24 */
+.petlairloot .petico { width: 18px; height: 18px; margin: 3px 0; }
+.petlairloot .petgearimg { width: 24px; height: 24px; }  /* a arma do chefão, do tamanho dos desenhos da fileira */  /* na mesma linha dos desenhos de 24 */
 .petlairloot b { font-size: 13px; line-height: 1.1; }
 .petlairloot small { font-size: 10px; color: var(--muted); white-space: nowrap; }
 .petlairrelic { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; margin: 10px 0 4px; }
@@ -1312,9 +1313,11 @@ pet-portrait canvas { display: block; width: 100%; height: 100%; image-rendering
 .petlairrow { display: flex; align-items: center; gap: 8px; margin-top: 3px; }
 .petlairrow > b { font-size: 12px; min-width: 2.2em; }
 .petlairrow .petlairstars { font-size: 12px; margin-left: auto; }
-.petlairruler { display: grid; grid-template-columns: repeat(10, 1fr); gap: 2px; width: 90px; flex: none; }
-.petlairruler i { height: 8px; border-radius: 2px; background: color-mix(in srgb, var(--text) 12%, transparent); }
-.petlairruler i.on { background: color-mix(in srgb, var(--text) 72%, transparent); }
+.petlairarmmark { display: inline-flex; align-items: center; gap: 4px; flex: none; min-width: 72px; }
+.petlairarmmark .petgearimg { width: 24px; height: 24px; }
+.petlairarmmark small { font-size: 11px; font-weight: 700; }
+.petlairarmmark.used .petgearimg { filter: grayscale(1); opacity: .45; }
+.petlairarmmark.used small { color: var(--muted); font-weight: 400; }
 .petshoplist.petlairlist li.here { padding: 10px 8px; background: color-mix(in srgb, var(--text) 8%, transparent); border-radius: 12px; }
 .petlairlist .petoptname { flex: 1; min-width: 0; }
 details.petmore summary:hover { color: var(--text); background: color-mix(in srgb, var(--text) 6%, transparent); }
@@ -1977,6 +1980,20 @@ img.petqueenportrait { display: block; box-sizing: border-box; width: 288px; max
 .petchestfilter.chosen .fieldbtn { outline: 1px solid var(--text); outline-offset: -1px; font-weight: 700; }
 .petchestfilter .fieldbtn:focus-visible { outline: 2px solid var(--text); outline-offset: 1px; }
 #dlg:has(.petchest) > .menupop .menuitem { overflow-wrap: anywhere; }
+.petchestauto { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; margin: 0 0 12px; font-size: 13px; }  /* o desmanche automático: como está e onde se configura */
+/* o painel da regra do desmanche: uma escolha por linha, a prévia e o automático por último */
+.petchestrule { display: grid; gap: 12px; }
+.petchestrule > * { margin: 0; min-width: 0; }
+.petchestrule .switchrow { padding: 4px 0; gap: 12px; }
+.petchestrule .petchestslots { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.petchestrule #rule-fixed { width: 100%; min-height: 38px; }
+.petrulechips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.petrulechips button { min-height: 40px; padding: 0 4px; border-radius: 10px; border: 1px solid transparent; background: color-mix(in srgb, var(--text) 6%, transparent); color: var(--text); font: inherit; font-size: 13px; cursor: pointer; }
+.petrulechips button[aria-pressed="true"] { border-color: var(--text); background: color-mix(in srgb, var(--text) 13%, transparent); font-weight: 700; }
+.petrulechips button:focus-visible { outline: 2px solid var(--text); outline-offset: 1px; }
+.petruleseen { padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--text) 6%, transparent); }
+.petruleseen .kvnote { margin: 0; color: var(--text); }
+.petruleseen ul { max-height: 180px; margin: 4px 0 0; padding-left: 18px; overflow: auto; font-size: 12.5px; }
 .petchestselect { display: flex; align-items: center; gap: 2px; }
 .petchestselect .fieldbtn { flex: 1; }
 .petchestselect .iconbtn { flex: none; width: 32px; height: 36px; font-size: 18px; }
@@ -2175,6 +2192,11 @@ button.runrow.petrow[aria-pressed="true"]::after { content: "✓"; }
 .petshoplist .btn { flex: none; }
 .pethps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .pethp { display: grid; gap: 4px; min-width: 0; font-size: 13px; }
+/* o Torneio dos Trios: um time em cada coluna, com o nome dele em cima */
+.petteamhps { grid-auto-flow: dense; }
+.petteamhps > [data-side="0"] { grid-column: 1; }
+.petteamhps > [data-side="1"] { grid-column: 2; }
+.petteamname { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
 .pethp > span:first-child { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; min-width: 0; }
 .pethp b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pethp > small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -2353,7 +2375,6 @@ button.runrow.petrow[aria-pressed="true"]::after { content: "✓"; }
 .petdexsearch input, .petdexsearch .menusel { font-size: 14px; min-height: 40px; min-width: 0; }
 .petdexsearch input { flex: 1; width: 0; padding: 6px 8px; }
 .petdexsearch .menusel { width: 42%; max-width: 150px; padding-left: 6px; }
-.petdexbook + .petpane { scroll-margin-top: 64px; }
 @container (max-width: 315px) {
   .petdexsearch { flex-wrap: wrap; }
   .petdexsearch input, .petdexsearch .menusel { flex: 1 1 100%; width: 100%; max-width: none; }
@@ -2732,13 +2753,13 @@ dialog.dlg.petcalldlg { width: min(540px, calc(100vw - 24px)); }
 .pettriosface small { max-width: 100%; color: var(--muted); font-size: 11px; line-height: 1.25; }
 .pettriosface.empty { align-content: center; background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--text) 8%, transparent) 0 5px, transparent 5px 10px); }
 .pettriosface.empty .petico { width: 20px; opacity: .5; }
-.pettriosslot[aria-pressed="true"] .pettriosface { background: color-mix(in srgb, var(--text) 12%, transparent); }
-.pettriosslot .petlineupn { position: absolute; top: 4px; left: 4px; }
-.pettriosslot[aria-pressed="true"] .petlineupn { background: var(--text); color: var(--panel); }
 .pettriosmatches, .pettriosmatches ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .pettriosmatches { gap: 14px; }
 .pettriosmatches ul li { display: flex; align-items: center; gap: 8px; }
 .pettriosmatches .petoptname { flex: 1; min-width: 0; }
+.pettriosfoot { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.pettriosfoot small { flex: 1; min-width: 0; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.pettriosfoot .btn { flex: none; }
 .pettrios .petnightstep { grid-template-columns: minmax(0, 1fr); }
 .pettriosmini { display: flex; justify-content: center; min-height: 32px; min-width: 0; width: 100%; }
 .pettriosmini .petmini { flex: 0 1 32px; width: 0; min-width: 0; height: 32px; background: none; border-radius: 0; object-fit: contain; }
@@ -2746,7 +2767,7 @@ dialog.dlg.petcalldlg { width: min(540px, calc(100vw - 24px)); }
 .pettriosprize { flex-wrap: wrap; }
 .pettriosprize > span { flex: 1 1 180px; }
 .pettrios .petnighthi { cursor: default; }
-.pettriostable .petoptname small { white-space: normal; }
+.pettriostable .petoptname small, .pettriospays .petoptname small { white-space: normal; }
 .pettriosall > .petnighth { margin-top: 12px; }
 .pettriosmatches ul small { color: var(--muted); font-size: 12px; }
 .petruptureline { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 3px 10px; }

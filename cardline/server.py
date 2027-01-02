@@ -40,7 +40,7 @@ from pydantic import BaseModel, Field
 
 from . import accounts, auth, db, dbhealth, follows, games, google, notify, push
 from . import ideas as ideas_mod
-from . import botsflag, observation, petchat, petmetrics
+from . import botsflag, observation, petchat, petmetrics, petreferral
 from . import pet as pet_mod
 from . import petcall as petcall_mod
 from . import petdefense as pet_defense_mod
@@ -51,6 +51,7 @@ from . import pettrios as pet_trios_mod
 from . import petqueen as pet_queen_mod
 from . import petreunion as pet_reunion_mod
 from . import petagenda as pet_agenda_mod
+from . import petscrap as pet_scrap_mod
 from . import petrupture, petrupture_live, petsessions
 from . import petlive as pet_live_mod
 from . import petchest as pet_chest_mod
@@ -278,6 +279,16 @@ class PetChest(BaseModel):
     chest_id: int | None = None  # o atalho do relatório abre apenas o próprio baú
 
 
+class PetScrapRule(BaseModel):  # o que não vem fica como está na regra da conta
+    rarities: list[str] | None = Field(default=None, max_length=3)  # comum, incomum e raro
+    level: int | str | None = None  # equipado, rancho, qualquer ou um número (abaixo dele)
+    keep: int | None = None  # quantas das melhores de cada tipo ficam
+    by_set: bool | None = None  # conta as melhores em cada conjunto
+    kinds: list[str] | None = Field(default=None, max_length=6)  # os tipos de peça
+    auto: bool | None = None  # o desmanche automático
+    save: bool = False  # sem ele, só a prévia
+
+
 class PetRuptureHold(BaseModel):
     place: str  # a frente que pode segurar a última leva
 
@@ -300,16 +311,23 @@ class PetMilestone(BaseModel):
     level: int
 
 
+class PetEventLineup(BaseModel):
+    event: str = Field(max_length=128)
+    on: bool = True
+
+
 class PetReunionLineup(BaseModel):
     on: bool = True  # true escala o ativo na Reunião dos Filhos; false tira a escalação
 
 
 class PetTrioTeam(BaseModel):
+    spawns: list[str] | None = Field(default=None, max_length=3)
     slots: list[int | str | None] = Field(default_factory=list, max_length=3)  # cada vaga: o número do bichinho, a build do robô ou null; a lista vazia tira a inscrição
 
 
 class PetTrioOrder(BaseModel):
-    order: list[int] = Field(max_length=3)  # as vagas do time (0, 1 e 2) na ordem em que lutam
+    spawns: list[str] | None = Field(default=None, max_length=3)  # o ponto de partida de cada vaga (`pettrios.SPAWNS`)
+    order: list[int] = Field(default_factory=list, max_length=3)  # dos três duelos de antes de 01/01/2027: quem ainda manda não quebra, e não muda nada
 
 
 class PetFocus(BaseModel):
@@ -859,6 +877,14 @@ def create_app(settings: Settings) -> FastAPI:
         """A vitrine pública mostra o bichinho, sem identificar a pessoa."""
         return petshowcase.view(con(), str(settings.db_path))
 
+    @app.get("/api/pet/indicacao")
+    def pet_referral():
+        """A indicação da conta de quem entrou: o link (para pessoas e para agentes), os presentes de cada passo, quantas contas
+        vieram pelo link e os presentes esperando. Abrir é a ação `presente_indicacao`."""
+        if viewer().readonly:
+            raise HTTPException(403, "A indicação é de cada conta: entre na sua.")
+        return petreferral.summary(con(), me(), settings.public_url or "https://aidlepets.com")
+
     @app.get("/api/pet/defense")
     def pet_defense(reprise: str | None = Query(None, max_length=40, pattern=r"^chefao:-?\d+$")):
         """A defesa de onde o bichinho de quem entrou está: o nível, o time, o que rendeu e a rodada de agora. Com `reprise`
@@ -1016,6 +1042,13 @@ def create_app(settings: Settings) -> FastAPI:
         found = pet_mod._living(c, me(), time.time())
         return pet_call(pet_lair_mod.view, c, me(), found[1]["place"] if found else "", time.time())
 
+    @app.post("/api/pet/eventos/escalar")
+    def pet_event_lineup(body: PetEventLineup):
+        """Reserva ou cancela a ida do ativo à luta escolhida na agenda."""
+        c, now = con(), time.time()
+        message = pet_call(pet_agenda_mod.lineup, c, me(), body.event, body.on, now)
+        return {"message": message, "agenda": pet_agenda_mod.view(c, now, viewer().user)}
+
     @app.get("/api/pet/eventos/passados")
     def pet_events_past():
         """O que acabou nos últimos sete dias, com o placar de cada luta, a parte e o prêmio da conta. Só leitura."""
@@ -1093,6 +1126,11 @@ def create_app(settings: Settings) -> FastAPI:
     def pet_gear():
         """O baú de equipamentos de quem entrou (vestir, forjar e desmontar vão pelo `/api/pet/act`)."""
         return pet_call(pet_mod.chest, con(), me())
+
+    @app.post("/api/pet/gear/regra")
+    def pet_scrap_rule(body: PetScrapRule):
+        """A regra do desmanche do baú, a mesma do seletor em massa e do automático: a prévia ou, com `save`, a gravação."""
+        return pet_call(pet_scrap_mod.change, con(), me(), body.model_dump(exclude={"save"}), body.save)
 
     @app.get("/api/pet/talentos/valor")
     def pet_talent_values():
@@ -1257,25 +1295,25 @@ def create_app(settings: Settings) -> FastAPI:
         return pet_call(pet_noite_mod.report, con(), me(), time.time())
 
     @app.get("/api/pet/trios")
-    def pet_trios():
+    def pet_trios(last: bool = False):
         """O Torneio dos Trios inteiro: a inscrição (quem pode ir e os quatro robôs), o seu time, o próximo confronto (os três do
-        outro time, sem a ordem dele), os confrontos que já saíram, com a reprise de cada duelo, e a tabela. Só leitura."""
-        return pet_call(pet_trios_mod.view, con(), me(), time.time())
+        outro time, sem onde cada um começa), os confrontos que já saíram, com a reprise, e a tabela. Só leitura."""
+        return pet_call(pet_trios_mod.view, con(), me(), time.time(), last)
 
     @app.post("/api/pet/trios/time")
     def pet_trios_team(body: PetTrioTeam):
-        """Inscreve ou troca o time do Torneio dos Trios, até quinta às 11h (a lista vazia tira a inscrição)."""
+        """Inscreve ou troca o time do Torneio dos Trios, até quinta às 19h30 (a lista vazia tira a inscrição)."""
         c, now = con(), time.time()
         with c:
-            message = pet_call(pet_trios_mod.enroll, c, me(), body.slots, now)
+            message = pet_call(pet_trios_mod.enroll, c, me(), body.slots, now, body.spawns)
         return {"message": message, "trios": pet_trios_mod.view(c, me(), now)}
 
     @app.post("/api/pet/trios/ordem")
     def pet_trios_order(body: PetTrioOrder):
-        """A ordem dos três na próxima rodada do Torneio dos Trios, até a hora dela."""
+        """Onde cada um dos três começa na próxima rodada do Torneio dos Trios, até a hora dela."""
         c, now = con(), time.time()
         with c:
-            message = pet_call(pet_trios_mod.set_order, c, me(), body.order, now)
+            message = pet_call(pet_trios_mod.set_spawns, c, me(), body.spawns, now)
         return {"message": message, "trios": pet_trios_mod.view(c, me(), now)}
 
     @app.get("/api/pet/reuniao/rainha")
@@ -1395,6 +1433,7 @@ def create_app(settings: Settings) -> FastAPI:
                 with c:
                     petrupture_live.advance(c, when)
                 petrupture.drive(c, when)  # a escalação: quem vai sozinho para a próxima frente
+                pet_agenda_mod.drive(c, when)
                 pet_reunion_mod.drive(c, when)  # e o escalado da Reunião dos Filhos, quando ela começa
                 if petrupture.settle_ready(c, when):
                     push_job.wake()
@@ -1448,6 +1487,11 @@ def create_app(settings: Settings) -> FastAPI:
             user = auth.bind_guest(c, current, info, request.cookies[auth.COOKIE])
         else:
             user = auth.upsert_user(c, info["email"], info["name"], info["picture"])
+        if is_new:  # a indicação: a visitante que vincula, ou o Google novo que veio pelo link (já entra vinculado)
+            with c:
+                if not expected_guest:
+                    petreferral.attach(c, user.id, request.cookies.get(petreferral.COOKIE), "google")
+                petreferral.linked(c, user.id)
         if is_new:  # conta nova: o administrador fica sabendo
             boss = auth.admin(c, settings, create=False)
             if boss is not None:
@@ -1460,7 +1504,15 @@ def create_app(settings: Settings) -> FastAPI:
     def with_session(resp, token: str, request: Request, days: int = auth.SESSION_DAYS):
         resp.set_cookie(auth.COOKIE, token, max_age=days * 86400, path="/", httponly=True,
                         samesite="lax", secure=https(request))
+        if petreferral.COOKIE in request.cookies:  # a conta já nasceu: o código do link não serve mais neste navegador
+            resp.delete_cookie(petreferral.COOKIE, path="/")
         return resp
+
+    def refer(c, user_id: int, code: str | None, via: str) -> None:
+        """A conta nova que veio pelo link de indicação (o código inválido não atrapalha a entrada)."""
+        if code:
+            with c:
+                petreferral.attach(c, user_id, code, via)
 
     def guests_open(c):
         # Sem admin configurado, o primeiro login Google precisa vir antes de qualquer visitante.
@@ -1488,15 +1540,34 @@ def create_app(settings: Settings) -> FastAPI:
         c = con()
         check_guest_start(request, c)
         user = auth.new_guest(c)
+        refer(c, user.id, request.cookies.get(petreferral.COOKIE), "visitante")
         days = auth.GUEST_SESSION_DAYS
         return with_session(JSONResponse({"ok": True}), auth.new_session(c, user.id, days), request, days)
 
     @app.post("/api/auth/agent", status_code=201)
-    def agent_start(request: Request):
-        """Primeira sessão por IA, sem cookie. O link é entregue uma vez e fica separado do token."""
+    def agent_start(request: Request, indicacao: str | None = Query(None, max_length=20)):
+        """Primeira sessão por IA, sem cookie. O link é entregue uma vez e fica separado do token. Com `?indicacao=CÓDIGO`
+        (o link de indicação que a pessoa mandou), a conta nasce indicada."""
         c = con()
         check_guest_start(request, c)
-        return with_claim_url(auth.start_agent(c))
+        code = indicacao or request.cookies.get(petreferral.COOKIE)
+        result = with_claim_url(auth.start_agent(c, (lambda c2, uid: petreferral.attach(c2, uid, code, "agente")) if code else None))
+        resp = JSONResponse(result, status_code=201)
+        if petreferral.COOKIE in request.cookies:
+            resp.delete_cookie(petreferral.COOKIE, path="/")
+        return resp
+
+    @app.get("/api/auth/indicacao/{code}")
+    def referral_preview(code: str):
+        """O link de indicação para a página de entrada: de quem é (o nome e o endereço, nunca o e-mail) e o que cada lado
+        ganha. Aberto, como a entrada."""
+        c = con()
+        uid = petreferral.owner_of(c, code)
+        who = auth.get_user(c, uid) if uid else None
+        if who is None:
+            raise HTTPException(404, "Esse link de indicação não existe.")
+        return {"code": petreferral.clean(code), "name": who.name, "handle": who.handle, "rewards": petreferral.rewards(),
+                "labels": petreferral.labels()}
 
     @app.post("/api/auth/claim-link", status_code=201)
     def guest_delivery(request: Request):
@@ -1796,9 +1867,17 @@ def create_app(settings: Settings) -> FastAPI:
         if user is not None and user.handle:
             query = request.url.query
             return RedirectResponse(f"/@{user.handle}" + (f"?{query}" if query else ""), 302)
-        return HTMLResponse(index_html(), headers={"Cache-Control": "private, no-cache",
-                                                   "Link": '</agente.md>; rel="help"; type="text/markdown", '
+        code = petreferral.clean(request.query_params.get(petreferral.PARAM))
+        if code and petreferral.owner_of(con(), code) is None:
+            code = None
+        guide = f"/agente.md?{petreferral.PARAM}={code}" if code else "/agente.md"
+        resp = HTMLResponse(index_html(), headers={"Cache-Control": "private, no-cache",
+                                                   "Link": f'<{guide}>; rel="help"; type="text/markdown", '
                                                            '</llms.txt>; rel="alternate"; type="text/plain"'})
+        if code:  # o link de indicação: o código fica até a conta nascer neste navegador (visitante, agente ou Google)
+            resp.set_cookie(petreferral.COOKIE, code, max_age=petreferral.COOKIE_DAYS * 86400, path="/", httponly=True,
+                            samesite="lax", secure=https(request))
+        return resp
 
     @app.exception_handler(StarletteHTTPException)
     async def not_found(request: Request, exc: StarletteHTTPException):
@@ -1816,9 +1895,14 @@ def create_app(settings: Settings) -> FastAPI:
                         media_type="text/plain")
 
     @app.get(petshowcase.GUIDE_PATH)
-    def agent_guide():
-        """O guia que a pessoa manda para o agente de IA dela, aberto a todos (o contrato e o manual pedem o token)."""
-        return Response(petshowcase.guide(settings.public_url or "https://aidlepets.com"), media_type="text/markdown; charset=utf-8")
+    def agent_guide(indicacao: str | None = Query(None, max_length=20)):
+        """O guia que a pessoa manda para o agente de IA dela, aberto a todos (o contrato e o manual pedem o token). Com o
+        código de indicação, o guia já diz como começar indicado."""
+        code = petreferral.clean(indicacao)
+        if code and petreferral.owner_of(con(), code) is None:
+            code = None
+        return Response(petshowcase.guide(settings.public_url or "https://aidlepets.com", code),
+                        media_type="text/markdown; charset=utf-8")
 
     @app.get("/privacidade")
     def privacy_page():

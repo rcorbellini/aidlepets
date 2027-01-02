@@ -5,7 +5,7 @@ import json
 
 import pytest
 
-from cardline import db, pet, petdefense
+from cardline import db, pet, petagenda, petdefense
 from cardline import petreunion as R
 from test_petsessions import crowd, row_of, settings, state_of  # noqa: F401
 
@@ -98,6 +98,8 @@ def test_the_reunion_lineup_respects_a_move_after_the_start_waits_for_the_trip_a
     assert R.drive(con, start + 301) == 1 and row_of(con, b)["place"] == rv["place"]
     assert any("assim que pôde" in t for t in notes(con, bia.id))
     assert R.drive(con, start + 302) == 0
+    petagenda.drive(con, rv["end"] + 1)
+    assert row_of(con, b)["place"] == "rancho" and row_of(con, a)["place"] == "campo"
 
 
 def test_the_reunion_lineup_during_the_fight_goes_now_and_opens_the_frontier_like_the_hand(tmp_path, monkeypatch):

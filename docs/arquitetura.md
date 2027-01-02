@@ -106,7 +106,7 @@ As migrações ficam em `db.MIGRATIONS` e rodam em `db.connect`. Os backups ante
   numa tela pequena (o `petrig.js` monta o bichinho pintado a partir do esqueleto), desenha o cenário de cada lugar (`petDraw`: a pintura e as peças vêm do `petscenery.js`, e o que
   entra por cima, do `petLayout`; `docs/cenas-modulares.md`) e a animação de cada cuidado (`PET_FX`, pelo `fx` que o servidor
   devolve em cada resposta: o tipo, o gosto, o quanto ele gostou).
-- **O equipamento** (`petgear.py`, tabela `pet_gear`): o baú é da conta, e um item por bichinho (`pet_id`). O item é
+- **O equipamento** (`petgear.py`, tabela `pet_gear`): o baú é da conta, e um item por bichinho (`pet_id`). O que a pessoa não quer guardar é a regra do desmanche (`petscrap.py`, em `users.prefs`), a mesma no lote e no automático. O item é
   o tipo, o desenho, a raridade, o nível, a pedra e a semente; o nome, o material, os bônus e o poder saem disso
   (`describe`). O desenho do bichinho recebe o tipo, o desenho e as cores (`petart.sprite(gear=...)`). Morrer ou se
   aposentar devolve o item ao baú (`release`); o baú cheio desmonta o pior comum para caber o novo.
@@ -171,10 +171,15 @@ As migrações ficam em `db.MIGRATIONS` e rodam em `db.connect`. Os backups ante
   reserva).
 - **A personalidade** (`pet.personality`, `pet.autonomy`): a força de cada traço sai do temperamento (a semente), da
   teimosia (o respeito, a criação e o que a rede aprendeu a favor de teimar) e da marca da criação. `autonomy` decide,
-  hora a hora desde `state.will_at`, o que ele faz sozinho (comer, cochilar, sair do lugar, voltar para casa, fazer
+  hora a hora desde `state.will_at`, o que ele faz sozinho (comer, dormir, sair do lugar, voltar para casa, fazer
   carinho, treinar), com a sorte da semente e da hora; roda na leitura do dono e na varredura, antes da defesa, para a
   defesa do lugar antigo andar até a hora em que ele saiu. A teimosia também age no `train` (troca a força) e no `ir`
   (empaca). Na cena, os `habits` de cada bichinho (`pet.habits`) dão os pesos das atividades à toa.
+- **O sono por conta própria** (01/01/2027, `pet.drowsy`): ele dorme sozinho com a barra de energia zerada, e o dorminhoco, com um
+  gomo (`DOZE_PIPS`, `DOZE_LAZY`). Quem gasta a energia passa por `_tire`, que guarda em `state.spent` a hora em que ela zerou; a
+  leitura e a varredura o põem para dormir (`_doze`), o dorminhoco cochila na hora cheia (`autonomy`), e `state.doze` diz que ninguém mandou. Num evento (`fighting`) ele não
+  dorme, e quem cochilava acorda quando o evento começa (`rouse`, também na agenda de 30 s). A pose e a frase (`mood`) e o cochilo
+  da cena (`habits`) seguem a mesma régua: dormindo na tela é só quem dorme, ou está no ponto de dormir.
 - **A luta** (`pet.simulate`): acontece inteira no `POST`, sem o outro dono, e o `log` guarda as jogadas, o lugar e
   quem o elemento favoreceu. A página só reprisa.
 - **A luta ao vivo** (`petlive.py`, 05/12/2026): a Reunião, o chefão de evento, o chamado do covil e a Rainha andam em

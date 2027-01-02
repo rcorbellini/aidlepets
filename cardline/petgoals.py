@@ -270,3 +270,139 @@ def view(row: sqlite3.Row, state: dict, now: float, travel: bool = True) -> dict
             "week_bonus": "uma pedra de proteção pelos três", "day_bonus": f"{DAY_BONUS} moedas pelos três",
             "life": [{"key": k, "label": _life_label(k, t, g, state, now), "done": k in g["life"]} for k, t in LIFE.items()],
             "life_crystals": LIFE_CRYSTALS, "life_done": life_count(state)}
+
+
+# --- o que dá para fazer agora (01/01/2027) --------------------------------------------------------------------------------
+# O teste com um agente recém-chegado (31/12/2026): os objetivos do chefão e do ferreiro "pareciam quebrados" para um filhote. Não
+# estavam: o chefão conta mesmo sem cair, e a compra só espera as moedas. Faltava dizer isso a quem lê. Nada aqui é regra nova: só
+# lê o que a ação já confere, e quem decide continua sendo a ação.
+WHEN = {"feito": "já pago", "agora": "dá para fazer nesta visita", "depois": "falta algo que chega com o tempo (moedas, energia, a hora do evento)",
+        "nivel": "ainda não é para o nível dele: deixe passar"}
+
+
+def reach(con: sqlite3.Connection, row: sqlite3.Row, state: dict, goals: dict, now: float, battles_left: int) -> dict:
+    """Põe em cada objetivo do dia e da semana quando dá para fazer (`when`, um de `WHEN`) e o caminho ou o que falta (`how`)."""
+    seen: dict[str, tuple[str, str]] = {}  # o mesmo objetivo pode estar no dia e na semana
+    for g in (*goals["day"], *goals["week"]):
+        if g["done"]:
+            g["when"], g["how"] = "feito", ""
+            continue
+        if g["key"] not in seen:
+            seen[g["key"]] = _reach(con, row, state, g["key"], now, battles_left)
+        g["when"], g["how"] = seen[g["key"]]
+    return goals
+
+
+def _clock(ts: float, now: float) -> str:
+    when = datetime.fromtimestamp(ts)
+    return when.strftime("às %H:%M") if _day(ts) == _day(now) else when.strftime("em %d/%m, às %H:%M")
+
+
+def _buy(coins: float, cost: int | None, what: str, how: str) -> tuple[str, str]:
+    """A compra: dá agora, faltam moedas ou o de hoje acabou."""
+    if cost is None:
+        return "depois", f"Não sobrou nada à venda hoje: {what}. Amanhã tem mais."
+    return ("agora", how) if coins >= cost else ("depois", f"Faltam {cost - int(coins)} moedas: {what} custa {cost}.")
+
+
+def _reach(con: sqlite3.Connection, row: sqlite3.Row, state: dict, key: str, now: float, battles_left: int) -> tuple[str, str]:
+    from . import pet, petgear, petlair, petranch, petshop
+    uid, coins = row["user_id"], state["coins"]
+    away = ("Ele está na expedição: espere a volta." if state.get("trip") else
+            "Ele está dormindo: espere ele acordar sozinho." if pet.asleep(state, now) else None)
+    if key == "treino":
+        if away or state["energy"] < pet.TRAIN_ENERGY:
+            return "depois", away or f"Falta energia: o treino pede {pet.TRAIN_ENERGY}."
+        return "agora", "`treinar` com a força em `arg`."
+    if key == "cuidado":
+        return ("depois", away) if away else ("agora", "`comer`, `carinho`, `brincar` ou `bronca`: cada um conta.")
+    if key in ("luta", "vitoria"):
+        if away or state["health"] < pet.ROUND_MIN_HEALTH:
+            return "depois", away or f"Doente ele não luta: suba a saúde até {pet.ROUND_MIN_HEALTH}."
+        if key == "vitoria":
+            return "agora", "Desafie um do tamanho dele (`POST /api/pet/{id}/battle`) ou leve à Arena: o último em pé de um ciclo também conta."
+        return ("agora", "Desafie alguém de `GET /api/pet/ranch` com `POST /api/pet/{id}/battle`. Perder também conta.") if battles_left else \
+            ("depois", f"Os {pet.BATTLES_DAY} desafios de hoje acabaram.")
+    if key == "expedicao":
+        home = [r for r in petranch.residents(con, uid) if not json.loads(r["state"]).get("trip")]
+        return ("agora", "`expedicao` com `destino:ID` de um morador.") if home else ("depois", "Todos os moradores estão viajando.")
+    if key == "girar":
+        if state.get("capsules", 0) > 0:
+            return "agora", "`rancho` com `capsula`: há uma volta grátis guardada."
+        return _buy(coins, petranch.PRICE, "a cápsula", "`rancho` com `girar`.")
+    if away and (state.get("trip") or key in ("quitanda", "boticario", "ferreiro")):  # a Feira e a luta pedem ele aqui; comprar pode esperar
+        return "depois", away
+    if key in ("quitanda", "boticario"):
+        cost, what = _cheapest(con, row, state, key, now)
+        return _buy(coins, cost, what, f"Na Feira (`ir` `feira`), `comprar` {what}. Volte ao lugar dele na mesma visita.")
+    if key == "ferreiro":
+        sold = pet._smith_sold(state, _day(now))
+        prices = [petgear.price(i) for n, i in enumerate(pet._smith_stock(con, row, state, now)) if n not in sold]
+        return _buy(coins, min(prices, default=None), "o item mais barato do ferreiro",
+                    "Na Feira (`ir` `feira`), `ferreiro` com o `id` de `smith[]` em `GET /api/pet/feira`. Volte ao lugar dele na mesma visita.")
+    if key in ("forja", "elevar"):
+        return _reach_gear(con, uid, coins, key)
+    if key in ("chefao", "reuniao"):
+        return _reach_boss(con, state, key, now)
+    if key == "covil":
+        best = petshop.defense_record(con, uid)
+        if best < petlair.FIRST:
+            return "nivel", f"O primeiro grau do covil equivale ao nível {petlair.FIRST} da defesa, e o seu recorde é {best}."
+        return "agora", "Veja o grau e a comida em `GET /api/pet/lair` e chame com `POST /api/pet/lair`."
+    return "agora", ""
+
+
+def _cheapest(con: sqlite3.Connection, row: sqlite3.Row, state: dict, stall: str, now: float) -> tuple[int | None, str]:
+    """O mais barato que a barraca vende agora (a mesma conta de `pet.market`): o preço e o nome."""
+    from . import pet, petshop
+    top = petshop.med_day(petshop.level(con, row["user_id"], "boticario"))
+    offer = [(pet.ITEMS[k]["price"] * pet._boost_k(state, k, now, top), pet.ITEMS[k]["label"].lower()) for k in pet.STALLS[stall]["items"]
+             if not pet._boost_sold(con, row["user_id"], state, k, now)]
+    return min(offer, default=(None, "os remédios e os energéticos"))
+
+
+def _reach_gear(con: sqlite3.Connection, uid: int, coins: float, key: str) -> tuple[str, str]:
+    """A forja e o elevar: o item que pede menos, entre os que a conta tem."""
+    from . import petgear
+    items = [i for i in petgear.items(con, uid) if i["kind"] != petgear.RELIC]
+    if not items:
+        return "depois", "Falta um item: o chefão da defesa, de 10 em 10 níveis, deixa um."
+    if key == "forja":
+        costs, how = [x for i in items if (x := petgear.refine_info(i))], "`forjar` com o id do item. Cada tentativa conta, dando certo ou não."
+    else:
+        fuel: dict[str, sqlite3.Row] = {}  # de cada tipo, o combustível de nível mais alto (o que `petgear.fuel` escolhe)
+        for i in items:
+            if i["pet_id"] is None and i["rarity"] in petgear.FUEL and i["level"] > (fuel[i["kind"]]["level"] if i["kind"] in fuel else 0):
+                fuel[i["kind"]] = i
+        costs = [petgear.elevate_info(i, f) for i in items if i["kind"] not in petgear.BARE and (f := fuel.get(i["kind"])) and f["level"] > i["level"]]
+        how = "`elevar` com o id do item: o combustível some, e ele sobe ao nível dele."
+        if not costs:
+            return "depois", "Falta combustível: um item do mesmo tipo, de nível maior e fora de uso."
+    if not costs:
+        return "depois", "Todos os itens já estão no máximo."
+    po = petgear.mats(con, uid).get("po", 0)
+    if any(x["po"] <= po and x["coins"] <= coins for x in costs):
+        return "agora", how
+    need = min(costs, key=lambda x: (x["po"] > po, x["coins"] > coins, x["po"], x["coins"]))
+    return "depois", f"Pede {need['po']} de pó de forja e {need['coins']} moedas: você tem {po} e {int(coins)}. O pó vem de desmontar itens."
+
+
+def _reach_boss(con: sqlite3.Connection, state: dict, key: str, now: float) -> tuple[str, str]:
+    """O chefão de evento e a Reunião: onde estão agora ou quando vêm. A Reunião também conta como um chefão."""
+    from . import pet, petdefense, petreunion
+    wake = "`acordar`, " if pet.asleep(state, now) else ""
+    rv = petreunion.at(now)
+    if rv and petreunion.live(con, rv["place"], now):
+        return "agora", f"A Reunião dos Filhos está {petdefense.IN[rv['place']]}: {wake}`ir` `{rv['place']}` e fique acordado."
+    if key == "reuniao":
+        return "depois", (f"A próxima começa {_clock(petreunion.next_start(now if rv is None else rv['end']), now)}: escale com "
+                          "`POST /api/pet/reuniao/escalar` nas 48 horas antes, e ele vai sozinho.")
+    boss = next((b for b in petdefense.event_bosses(now) if petdefense.event_open(con, b["place"], now)), None)
+    if boss:
+        return "agora", (f"{petdefense.boss_the(boss, cap=True)} está {petdefense.IN[boss['place']]} até as {datetime.fromtimestamp(boss['end']):%H:%M}: "
+                         f"{wake}`ir` `{boss['place']}` e fique acordado. Conta quando ele cai ou vai embora, com qualquer dano.")
+    first = int(now // petdefense.BOSS_EVERY)
+    starts = ((first + n) * petdefense.BOSS_EVERY + petdefense.BOSS_DELAY for n in range(9))
+    nxt = next((b for s in starts if s > now and (b := petdefense.boss_at(s + 1))), None)
+    return "depois", (f"O próximo chefão de evento vem {petdefense.IN[nxt['place']]} {_clock(nxt['start'], now)}." if nxt else
+                      "Veja a agenda em `GET /api/pet/eventos`.")

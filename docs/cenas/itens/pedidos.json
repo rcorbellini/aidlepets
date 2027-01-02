@@ -2014,6 +2014,26 @@
   },
   "marca-rocha": {
    "de": "o emblema do elemento (scripts/bichinho_emblemas.py)"
+  },
+  "unico-elmo_fortaleza": {
+   "de": "pranchas.golpe_pesado",
+   "celula": [0, 0]
+  },
+  "unico-amuleto_retorno": {
+   "de": "pranchas.golpe_pesado",
+   "celula": [1, 0]
+  },
+  "unico-lenco_espreita": {
+   "de": "pranchas.golpe_pesado",
+   "celula": [2, 0]
+  },
+  "unico-botas_arranque": {
+   "de": "pranchas.golpe_pesado",
+   "celula": [0, 1]
+  },
+  "arma-sinete": {
+   "de": "pranchas.golpe_pesado",
+   "celula": [1, 1]
   }
  },
  "pecas": {
@@ -2075,6 +2095,16 @@
    "partiu": ["estilo-praca"],
    "tamanho": [768, 672],
    "texto": "palcos"
+  }
+ },
+ "pranchas": {
+  "golpe_pesado": {
+   "modelo": "OpenAI ImageGen",
+   "pedido": "Create ONE transparent game sprite sheet, horizontal 3:2, an atlas of EXACTLY SIX separate pixel-art icons on an invisible 3 column by 2 row grid of equal square cells. Each item centered in its own square with ample blank padding so all six can be extracted cleanly. No labels or background. Professional polished 16-bit RPG inventory item icons, high legibility at 48 by 48 pixels and 24 by 24, chunky expressive silhouette and jewel colors. EXACT SQUARE PIXELS with deliberate hand-placed stair steps, classic SNES sprite art, 20 to 25 flat colors per sprite, dark plum one pixel outline, clustered angular highlights on top left and deep violet shadows lower right, a restrained high contrast look. No smooth gradients, no floor shadows, no glow outside the outline, no vignette, no UI tile or backdrop.\nTOP LEFT CELL: A squat big front-facing helmet made of gray blue stone castle blocks banded with bronze, two small side cutouts for a pet's ears. Its top has three bold crenellations like the top of a fortress. Large dark open face hole, empty, no face, cheek guards taper on the sides, small turquoise stone on the brow.\nTOP MIDDLE CELL: a round magical fire pendant hanging from a thick dark cord, two curved orange and red flames curling round each other in a circle, the fiery strokes follow each other around a golden core, with yellow glints on the left. Very clear loop of cord above the chunky round jewel.\nTOP RIGHT CELL: a plush midnight purple bandana scarf worn by an invisible pet, empty neck opening, loosely folded deep purple and violet fabric pooling in a v-shaped point below, two forked ends flying off to the left, a golden almond-shaped brooch with a single amber cat eye on the front left of the scarf.\nBOTTOM LEFT CELL: One chunky small chubby animal paw boot worn by an invisible animal, a gold thunderbolt growing back at the upper left, a thick copper coil spring in the heel at lower left, navy blue leather, thick bronze trims, rounded boot toe pointing right with three round paw-shaped bumps. Clearly a single boot.\nBOTTOM MIDDLE CELL: a massive ancient chunky bronze signet ring with a dark central opening, tilted towards the viewer, its broad square ornate face is a stone tablet with a concentric turquoise and teal diamond-shaped rune in the center, thick band with two studs and facets, luxurious, warm gold glints.\nBOTTOM RIGHT CELL: a single massive two-faced short iron mallet with bronze bands, handle pointing to upper right, hitting a small cracked stone slab. The big steel hammer head dominates the icon, bright silver bevels on top and gold stripes and a tiny orange impact burst at the bottom, a few stone chips. Keep silhouette super readable. Centers of the six icons MUST fall precisely at x=16.67%, 50%, 83.33% and y=25%, 75%. No letters, no numerals. Transparent negative space between shapes.",
+   "tamanho": [1536, 1024],
+   "sha256": "1b9fa3175ac475c50df94de04a4c1e4bbae4fca68f48caedacc959303fc61e62",
+   "semente": "Automática, não informada pela ferramenta.",
+   "celula": [512, 512]
   }
  }
 }

@@ -10,7 +10,7 @@ from pathlib import Path
 
 from . import dbhealth
 
-SCHEMA_VERSION = 107
+SCHEMA_VERSION = 108
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS sets (
@@ -320,7 +320,7 @@ CREATE TABLE IF NOT EXISTS users (  -- contas (entrar com o Google)
     last_pet_action REAL,                    -- instante da última ação de jogo bem-sucedida (página ou token)
     last_seen  TEXT,                          -- o último acesso ao site (a sessão renova, então não é só o login)
     name_edited INTEGER NOT NULL DEFAULT 0,   -- o nome foi escolhido no cardline: o do Google não o troca mais
-    prefs      TEXT,                          -- JSON: as opções da última pipeline criada (moeda, chaves, cores)
+    prefs      TEXT,                          -- JSON: as opções da última pipeline criada (moeda, chaves, cores) e a regra do desmanche do baú (`petscrap`, em `scrap`)
     ranked     INTEGER NOT NULL DEFAULT 1     -- aparece nos rankings (vem ligado; desliga no menu da foto)
 );
 
@@ -352,6 +352,37 @@ CREATE TABLE IF NOT EXISTS claim_links (  -- o link único para o dono assumir a
 );
 
 CREATE INDEX IF NOT EXISTS claim_links_expiry ON claim_links(expires_at);
+
+CREATE TABLE IF NOT EXISTS referral_codes (  -- o código do link de indicação de cada conta (petreferral.code_of)
+    user_id    INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    code       TEXT NOT NULL UNIQUE,
+    created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS referrals (  -- a conta que nasceu pelo link de outra (uma vez, na criação: petreferral.attach)
+    referred_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    referrer_id INTEGER REFERENCES users(id) ON DELETE SET NULL,  -- quem indicou (some se a conta dele for excluída)
+    at          REAL NOT NULL,
+    via         TEXT NOT NULL,                 -- visitante, agente ou google
+    pays_referrer INTEGER NOT NULL DEFAULT 1,  -- se a conta paga quem indicou (o teto da semana: petreferral.WEEK_CAP)
+    linked_at   REAL,                          -- quando a conta indicada passou a ter o Google (o presente do vínculo)
+    stages      TEXT NOT NULL DEFAULT '[]'     -- as fases que já pagaram (jovem, adulto, veterano)
+);
+
+CREATE INDEX IF NOT EXISTS referrals_referrer ON referrals(referrer_id, at);
+
+CREATE TABLE IF NOT EXISTS referral_gifts (  -- os presentes da indicação, até a pessoa abrir (petreferral.open_gifts)
+    id       INTEGER PRIMARY KEY,
+    user_id  INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    step     TEXT NOT NULL,     -- entrada, vinculo, jovem, adulto ou veterano
+    side     TEXT NOT NULL,     -- indicado (quem entrou pelo link) ou indicou
+    other_id INTEGER REFERENCES users(id) ON DELETE SET NULL,  -- a outra conta, para o nome
+    at       REAL NOT NULL,
+    opened   REAL,
+    data     TEXT NOT NULL      -- o que tem dentro, gravado na hora
+);
+
+CREATE INDEX IF NOT EXISTS referral_gifts_user ON referral_gifts(user_id, opened);
 
 CREATE TABLE IF NOT EXISTS view_links (  -- o link de consulta: abre a página só para ver e vence (auth.new_view_link)
     token_hash TEXT PRIMARY KEY,   -- sha256 do segredo do link: o banco não guarda o link em si
@@ -828,7 +859,7 @@ CREATE TABLE IF NOT EXISTS pet_rupture_farm (  -- o centésimo que ficou para o 
 
 CREATE TABLE IF NOT EXISTS pet_trios (  -- o Torneio dos Trios (pettrios.py): cada quinta, da inscrição ao fim
     start    INTEGER PRIMARY KEY,  -- a hora da primeira rodada (segundos desde 1970)
-    seed     INTEGER NOT NULL,     -- a semente dos sorteios (a ordem de quem não escolheu, os times de robôs): ninguém vê
+    seed     INTEGER NOT NULL,     -- a semente dos sorteios (a luta de cada confronto, os times de robôs): ninguém vê
     robots   TEXT NOT NULL,        -- JSON: o nível, o item e o Poder dos robôs, fixados quando a inscrição abre
     warned   INTEGER NOT NULL DEFAULT 0,
     closed   REAL,                 -- quando a inscrição fechou (a hora da foto dos times)
@@ -838,7 +869,7 @@ CREATE TABLE IF NOT EXISTS pet_trios (  -- o Torneio dos Trios (pettrios.py): ca
 CREATE TABLE IF NOT EXISTS pet_trio_teams (  -- o time de cada conta
     start   INTEGER NOT NULL REFERENCES pet_trios(start) ON DELETE CASCADE,
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    slots   TEXT NOT NULL,  -- JSON: as três vagas (o número do bichinho, a build do robô ou null)
+    slots   TEXT NOT NULL,  -- JSON: as três vagas (o número do bichinho, a build do robô ou null), sozinhas ou em `slots`, com os pontos de partida em `spawns`
     snap    TEXT,           -- JSON: a foto da ficha e dos itens de cada um, quando a inscrição fecha
     power   REAL,           -- o Poder somado do time (o desempate e os confrontos da primeira rodada)
     prize   TEXT,           -- JSON: o que o baú paga, fixado quando o torneio acaba (o resultado mostra o de cada conta)
@@ -851,10 +882,10 @@ CREATE TABLE IF NOT EXISTS pet_trio_matches (  -- cada confronto
     idx     INTEGER NOT NULL,  -- na última rodada, o 0 é a final
     a_user  INTEGER NOT NULL,
     b_user  INTEGER NOT NULL,  -- 0: o time de robôs (as builds em `house`), ou a conta que foi excluída
-    a_order TEXT,              -- JSON: as vagas na ordem em que lutam; null: sorteada
+    a_order TEXT,              -- da estreia (31/12/2026), com três duelos: a ordem de cada time. Não se usa mais
     b_order TEXT,
     house   TEXT,
-    duels   TEXT,              -- JSON: os três duelos, com o número da luta em pet_battles
+    duels   TEXT,              -- JSON: a luta (`pettrios._result_of`), guardada quando ela vai para a tela; na estreia, a lista dos três duelos
     winner  INTEGER,           -- 0 (a), 1 (b) ou null (empate)
     done    REAL,
     PRIMARY KEY (start, round, idx)
@@ -1270,6 +1301,7 @@ MIGRATIONS = {
     105: lambda con: _add_column(con, "users", "last_pet_action", "REAL"),
     106: _eagle_potion,  # o Olho de águia mudou: um Elixir do esquecimento na conta de quem já o tinha
     107: _close_combat_potion,  # o Corpo a corpo sem o passo na defesa: um elixir para quem investiu nele
+    108: lambda con: None,  # a indicação (referral_codes, referrals e referral_gifts nascem pelo SCHEMA)
 }
 OWNED = ("runs", "collection", "sealed", "jobs", "lists", "storages")  # tabelas com dono (user_id)
 

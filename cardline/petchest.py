@@ -203,7 +203,7 @@ def _things(con: sqlite3.Connection, user_id: int, data: dict, now: float) -> di
     for key, n in (data.get("items") or {}).items():
         row.append({"food": key, "n": n, "label": pet.ITEMS.get(key, {}).get("label", key)})
     if data.get("capsules"):
-        row.append({"icon": "presente", "n": data["capsules"], "label": "cápsulas" if data["capsules"] > 1 else "cápsula"})
+        row.append({"icon": "capsula", "n": data["capsules"], "label": "cápsulas" if data["capsules"] > 1 else "cápsula"})
     for key, n in (data.get("mats") or {}).items():
         if key.startswith("frag:"):
             row.append({"icon": "frag", "n": n, "label": "fragm."})

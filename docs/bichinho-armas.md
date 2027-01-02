@@ -7,7 +7,8 @@ haver um item onde ele é soberano como um todo". O código é `cardline/petarms
 ## O resumo
 
 A arma é o oitavo lugar do bichinho, sempre lendária. Não soma força nem Poder: traz um golpe de chefão em ponto pequeno, que sai
-sozinho na hora certa. O que varia de uma para outra é o tempo bom, os tempos ruins, o entalhe, a qualidade e o conjunto.
+sozinho assim que a recarga zera e há alguém ao alcance. Os doze chefões dão treze armas diferentes. Cada uma sorteia o
+tempo bom, os tempos ruins, o entalhe, a qualidade e o conjunto.
 
 ## A escada: criar, com as peças que já existiam
 
@@ -16,9 +17,9 @@ golpe. O resto veio de casa:
 
 | Peça | De onde veio |
 |---|---|
-| os doze golpes | os chefões (`petdefense.BOSSES`), um por lugar |
+| as doze habilidades originais | os chefões (`petdefense.BOSSES`), um por lugar |
 | o lugar sem força e sem Poder | a relíquia |
-| a garra e a recarga | o poder e as habilidades dos talentos |
+| a recarga | as habilidades dos talentos |
 | o tempo do lugar, o dia e a noite | `pet.weather`, `petlean.is_night` |
 | o refino | `petgear.refine_info`, sem mudar nada |
 | a qualidade de 0 a 100 | os atributos do lendário |
@@ -28,7 +29,7 @@ golpe. O resto veio de casa:
 
 ## As regras
 
-- **O freio:** só a recarga, de 13 a 15 s, sem garra (29/12/2026). A primeira vez sai aos 3 s.
+- A arma fica disponível aos 3 s de cada vida e não gasta garra. A recarga de base é de 1 s no Sinete e de 13 a 15 s nas outras.
 - **Quando sai:** assim que a recarga zera, com alguém ao alcance, no relógio da luta; não espera o golpe, o poder, a habilidade nem a
   garra, e sai até no treino de defesa (30/12/2026, o dono: "zerou cooldown solta"). Atordoado, não sai. Perto de 10% das vezes ele
   se atrapalha e perde 3 s, mais no teimoso e menos no disciplinado.
@@ -43,10 +44,30 @@ golpe. O resto veio de casa:
   qualidade para 25, 50, 75 e 100.
 - **A conta da força:** base × (refino × qualidade × entalhe) elevado a 0,7 × tempo. Sem teto: o último + e o tempo bom sempre
   contam.
-- **De onde cai:** o sorteio da Grande Ruptura (a arma do chefão da última frente que cair) e o covil (1% na primeira vitória da
-  semana contra cada chefão).
+- **De onde cai:** o sorteio da Grande Ruptura (a arma do chefão da última frente que cair), o covil (1% na primeira vitória da
+  semana contra cada chefão) e, desde 01/01/2027, o sorteio do Torneio dos Trios (qualquer modelo, quando os pontos de todos batem a meta).
 
-## As medidas
+## O Sinete do Colosso
+
+O Golem da Pedreira alterna entre a Marreta e o Sinete a cada segunda-feira. No covil, vale uma única chance de 1%
+na primeira vitória contra ele na semana, em qualquer grau. Na Grande Ruptura, se a Pedreira for a última frente a cair,
+o sorteio dá a arma anunciada na prévia. Ela é a da semana de início da edição. As edições criadas antes da alternância
+mantêm a Marreta. O presente do Natal de 2026 continua com as doze armas originais.
+
+A cada uso, o **Selo de pedra** deixa uma marca, até três por portador e alvo. Entre os alvos disponíveis, o portador
+prefere marcar e atacar o que tem mais marcas suas. No empate, continua no primeiro que marcou. Só o golpe comum ou
+poder do portador consome as marcas dele naquele alvo, mesmo se errar. O alvo pode atacar sem perdê-las.
+
+O Sinete preserva o elemento do golpe ou poder que gasta as marcas. O ganho por marca depende do refino, qualidade,
+entalhe e tempo. Com 2% por marca e três marcas, o impacto direto no
+alvo principal ganha 6%. O bônus fica fora da área, do segundo acerto do golpe duplo e do dano ao longo do tempo.
+A arma pode marcar sem interromper a espera dos lendários do Golpe pesado. A régua
+`scripts/bichinho_golpe_pesado.py --campos` mede a combinação na Arena, na defesa e nos chefões.
+
+## As medidas das doze armas originais
+
+Estas medidas são de dezembro de 2026, quando a arma ainda gastava metade da garra de um poder. O custo saiu em
+29/12. Em 30/12, a recarga passou a decidir a hora de usar a arma e o dano direto dela passou a usar o elemento do chefão.
 
 **O um contra um da Arena**, nível 400, lendário nos seis lugares, as três builds nos seis elementos (324 pares, 3 lutas em cada). A arma só
 de um lado, em pontos de vitória a mais. "No meio" é +15, qualidade 50 e tempo neutro; "perfeita" é +50, qualidade 100, sem tempo
@@ -93,12 +114,12 @@ sai ali, "muda" +1,6%: é o tamanho da sorte. Nenhuma arma muda o muro.
 | Chicote-Língua | 0 | 0 | 0 | −6,3% |
 
 - **O tanque tira perto de um quarentavo do dano do golpe:** os +29% dele são menos de 1% da luta.
-- **O golpe paga meia garra, que é metade de um poder dele.** As de controle trocam dano por proteção; a Adaga é a do golpe contra chefão.
+- Na época, o golpe gastava meia garra. As armas de controle trocavam dano por proteção e a Adaga rendia mais contra chefão.
 - **A mediana da Adaga empata** (−0,6% sozinho, +0,8% no time): o ganho vem com a melhoria.
 - **O Garfo contra o Kraken** (o que mais se refaz) dá +24% sozinho e +42% com cinco.
 
 **A decisão do dono (24/12/2026): meia garra em todo lugar.** Um quarto só nos chefões tirava a perda, mas era uma regra por lugar, e a
-Adaga nova iria a +17%. O manual avisa quem é de golpe.
+Adaga nova iria a +17%. Essa regra valeu até 29/12/2026.
 
 ## A Adaga e a revisão dos efeitos (24/12/2026)
 
@@ -137,9 +158,12 @@ Gosminhas e a Onda, quando o chefão está em outro. A garra fica guardada. Na R
 
 A conta não inclui o refino até o +50, e supõe que a conta se classifica em toda Ruptura e que ela sempre é vencida.
 
+A tabela é de antes do sorteio dos Trios (01/01/2027). Ela dá umas 15 armas até a perfeita. Com a arma dos Trios toda semana, a conta que
+também joga o torneio junta as 15 mais cedo: com cinco classificados na Ruptura e seis times, de 0,9 para uns 0,6 ano; com dez e dez, de 1,3
+para uns 0,9 (conta feita da tabela, sem simular de novo).
+
 ## Os riscos
 
-- **Contra chefão, as armas de controle pesam para o golpe** (de 2% a 6% do dano; acima). A saída é a Adaga ou tirar a arma.
 - **A arma pode partir no refino** do +10 em diante, como todo item. É a mesma regra, mas a arma custa mais a repor.
 - **Mais gente na Ruptura alonga o ano.** Com dez classificados, um segundo sorteio traz a conta de volta. Não foi feito.
 - **O duelo entre dois do golpe é curto** (perto de 4 s): a primeira arma decide mais ali do que nos outros.

@@ -97,7 +97,10 @@ def test_the_first_christmas_gives_one_arm_of_choice_per_account(world, monkeypa
     pet.hatch(con, u.id, None, "Musgo", now=eve - 3600)
     arm = pet.view(con, u.id, u, now=eve)["natal"]["arm"]
     assert not arm["open"] and not arm["taken"] and arm["opens_at"] == petlook._iso(day)
-    assert [o["key"] for o in arm["options"]] == list(petarms.ARMS)
+    assert [o["key"] for o in arm["options"]] == list(petarms.OF_BOSS.values())
+    assert len(arm["options"]) == 12
+    with pytest.raises(ValueError, match="doze armas"):
+        pet.act(con, u.id, "presente_natal", "sinete", now=day)  # o Sinete veio depois do primeiro Natal
     assert not {"good", "bad", "arm", "notch"} & set(arm["options"][0])  # o clima só aparece depois
     with pytest.raises(ValueError, match="só abre no Natal"):
         pet.act(con, u.id, "presente_natal", "vulto", now=eve)
