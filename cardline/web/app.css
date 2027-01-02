@@ -1610,10 +1610,12 @@ img.petbossface { image-rendering: auto; }
 .petencounteracts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
 /* a agenda dos eventos (Lugares → Eventos): uma linha por evento, o dia como título pequeno */
 .petagenda { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
-.petagendarow { display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0; padding: 8px 10px; border: 0; border-radius: 12px; text-align: left;
+.petagendarow { display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; padding: 8px 6px; border: 0; border-radius: 12px; text-align: left;
   background: transparent; color: var(--text); font: inherit; cursor: pointer; }
 .petagendarow.live { background: color-mix(in srgb, var(--text) 6%, transparent); }
-.petagendarow > .petico { flex: none; width: 18px; height: 18px; }
+/* o ícone do evento: um ladrilho pintado (`petEventIcon`), com o fio de tinta em volta; a marca de quem chamou fica do lado do pescoço, porque a cara olha para a direita */
+.petevi { --petmi: var(--petevi); position: relative; border-radius: 4px; box-shadow: 0 0 0 1.5px var(--ink); }
+.petevmark { position: absolute; left: -6px; bottom: -5px; width: 22px; height: 22px; background: var(--petevi) var(--x) var(--y) no-repeat; image-rendering: pixelated; }
 .petagendarow .petoptname b { overflow-wrap: anywhere; }
 .petagendarow .betatag { margin-left: 4px; padding: 1px 6px; border-radius: 999px; font-size: 10.5px; font-weight: 700; vertical-align: 1px; }
 .petagendarow .petstatbar { margin-top: 4px; }
@@ -1683,7 +1685,6 @@ img.petbossface { image-rendering: auto; }
 .petnightbanner { display: flex; align-items: flex-start; gap: 10px; margin: 8px 0; padding: 10px 12px; border-radius: 12px;
   background: color-mix(in srgb, #5b44c8 14%, transparent); border: 1px solid color-mix(in srgb, #5b44c8 35%, transparent); }
 .petnightbanner.now { background: color-mix(in srgb, #5b44c8 24%, transparent); }
-.petnightbanner > .petico { width: 20px; flex: none; margin-top: 2px; }
 .petnightbanner > span { display: grid; gap: 2px; min-width: 0; }
 .petnightbanner small { font-size: 12px; color: var(--muted); }
 .petnightbanner small.num { color: var(--text); font-weight: 600; }
@@ -2739,11 +2740,10 @@ dialog.dlg.petcalldlg { width: min(540px, calc(100vw - 24px)); }
 .petlineupopt.on .petlineupn { background: #965ac2; color: #fff; }
 /* o Torneio dos Trios (25/12/2026): os três do time lado a lado (também em 320 px), a vaga vazia hachurada e o número da ordem no canto */
 .pettriosbanner { flex-wrap: wrap; align-items: center; }
-.pettriosbanner > .petico { align-self: flex-start; }
-.pettriosbanner > span { flex: 1 1 150px; }
+.pettriosbanner > .petevi, .pettriosresult > .petevi { align-self: flex-start; }
+.pettriosbanner > span { flex: 1 1 130px; }
 .pettriosresult { flex-wrap: wrap; }
-.pettriosresult > span { flex: 1 1 150px; }
-.pettriosresult > .petico { width: 20px; flex: none; align-self: flex-start; margin-top: 2px; }
+.pettriosresult > span { flex: 1 1 130px; }
 .pettrios .petnighth, .pettriosmatch > .pettriphead { flex-wrap: wrap; row-gap: 0; }
 .pettriosmatch > .pettriphead b { white-space: nowrap; }
 .pettriostrio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }

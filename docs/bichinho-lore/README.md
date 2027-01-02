@@ -83,6 +83,7 @@ O nome da espécie é o da lore, e é o que o jogo mostra (28/12/2026, o dono: "
 - `magias/habilidades.md`: as doze habilidades dos talentos, com a matéria de cada galho.
 - `magias/alcance.md`: a sonda, a linha no chão que mostra até onde ele alcança.
 - `magias/icones.md`: os 95 ladrilhos dos talentos, das escolhas, das habilidades e dos poderes.
+- `magias/icones-eventos.md`: o ladrilho de cada evento e a cara de cada chefão, na aba, na cena e na Arena.
 - `itens/berrantes.md`: os três berrantes (cada um com a sua cor e o seu enfeite) e o bilhete da encomenda do ferreiro.
 - `itens/elixires.md`: os três elixires do boticário (o do avesso, o do molde e o do esquecimento), cada um com o seu frasco.
 - `personagens/mestra-agulha.md`: a Mestra Agulha, do ateliê da feira (a barraca que cresce do 1 ao 10).

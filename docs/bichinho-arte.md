@@ -157,6 +157,8 @@ vale o que está aqui.
   ao lado do corpo. A coluna deixa o pé livre para as feridas e o rosto à vista. Com movimento reduzido, ficam os losangos parados e a luz do contato.
 - **A raiva é vapor.** A Fúria solta dois jatos dos lados da cabeça. O X vermelho na testa saiu: é sinal de desenho japonês, e não do vale.
 - **Cada ícone é uma coisa.** São 96 ladrilhos, com o fundo na cor do galho, em 48, 38 e 24. Nenhum é igual a outro.
+- **O evento também é uma coisa** (02/01/2027, o dono: "cria os ícones dos eventos no novo formato também"). Eram seis sinais de uma cor para dez eventos, e
+  todo chefão era a mesma coroa. Agora cada um tem o seu ladrilho, e cada chefão mostra a cara ([a lore](bichinho-lore/magias/icones-eventos.md)).
 - **O que ficou como estava:** os sinais de uma cor ao lado de texto (`PET_ICONS` e `PET_SKILL_ICONS`), o tremor e o clarão da cena (`PET_SCREEN`) e os golpes
   dos chefões.
 

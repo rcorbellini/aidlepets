@@ -1,7 +1,7 @@
 # A origem das pinturas
 
 Cada pasta guarda a pintura, as camadas e a receita de um lugar. As pastas `bancas`, `mapas`, `expedicao`, `monstros`,
-`chefes`, `bichinhos`, `raros`, `mimos`, `itens` e `magias` guardam os desenhos que não são um lugar inteiro. O que cada arquivo é, como montar e como conferir está em
+`chefes`, `bichinhos`, `raros`, `mimos`, `itens`, `magias` e `eventos` guardam os desenhos que não são um lugar inteiro. O que cada arquivo é, como montar e como conferir está em
 [Cenários: da pintura ao jogo](../cenas-modulares.md).
 
 As pinturas saíram do FLUX.2 klein 4B (licença Apache 2.0), no PC do dono, em 752 × 1200 e 6 passos, e foram reduzidas para
@@ -116,6 +116,19 @@ e a mesma licença dos lugares, salvo a marreta de [Golpe pesado](#os-itens). As
 | As miudezas | reduzidas a quatro tons por código. A página põe a cor da matéria |
 | Os ícones | uma imagem por ícone, recortada e posta no fundo da cor do galho por código, em 48, 38 e 24 |
 | Os retoques | o fundo e a sombra pintada saíram, a linha de fora fechou em um pixel, e o combo de dois raios é a soma de dois quadros do raio |
+
+Nenhum desenho de outro jogo entrou no gerador.
+
+## Os ícones dos eventos
+
+O ladrilho de cada evento, a cara de cada chefão e as duas marcas do canto. O modelo e a licença são os mesmos dos lugares. O pedido, a semente e a origem de cada
+um estão em [eventos/pedidos.json](eventos/pedidos.json).
+
+| Desenho | Como entrou |
+|---|---|
+| Os eventos | quatro propostas por evento na fábrica de arte, no tipo Ícone de talento. Uma foi escolhida a 24 pixels, recortada e posta no fundo da cor dela por `scripts/icones_eventos.py` |
+| Os chefões e a Rainha | um quadrado da pintura que já está em `chefes/`, sem pintura nova |
+| As marcas | a trombeta é a de `itens/conta.png`, e a boca do covil é uma pintura da fábrica, as duas reduzidas a 16 pixels com contorno |
 
 Nenhum desenho de outro jogo entrou no gerador.
 
