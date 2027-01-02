@@ -587,7 +587,9 @@ def defense_kind(key: str) -> str:
 #   (`petlive.free_points`).
 # A medida: `scripts/bichinho_covil_grau.py` (a beira de cada bichinho em cada chefão, antes e depois, com o motor do jogo).
 # As réguas de antes: `LAIR_DMG` 2e-4 e `LAIR_HP` 3,6 (a força de quem derruba o grau no cerco), `LAIR_DPS` 29,2 (o nivelado)
-LAIR_SCALE, LAIR_MID, LAIR_DPS = 6.16e-3, 100.0, 40.0
+# Com as fases da defesa (02/01/2027), a escala subiu 2,5 vezes (era 6,16e-3): a vida do monstrinho e o peso do item mudaram de
+# tamanho, e o grau do meio do jogo fica perto de onde estava (docs/bichinho-defesa-fases.md)
+LAIR_SCALE, LAIR_MID, LAIR_DPS = 1.54e-2, 100.0, 40.0
 # o momento destes é o golpe da lore deles na luta solta (a ninhada, o escuro, a língua): vem uma vez só. O Sapo-rei entrou em
 # 08/12/2026: com a língua como golpe da lore, o momento A língua engolia o que mais bate enquanto o tanque já estava na boca
 LORE_MOMENT = ("reigosma", "sombra", "saporei")

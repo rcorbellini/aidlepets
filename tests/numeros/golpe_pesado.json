@@ -89,7 +89,7 @@
   "maior golpe": 2002.8,
   "venceu": false
  },
- "completo · defesa · bosque": 1665,
+ "completo · defesa · bosque": 368,
  "completo · defesa · forte": 32,
  "completo · espera · 1 s": {
   "alvo após atacar": null,
@@ -148,21 +148,38 @@
  "completo · ficha · covil": {
   "armor": 2312.0,
   "crit": 0.70428,
-  "dmg": 2.38673e+73,
+  "dmg": 4792730000.0,
   "every": 8,
   "gain": 0.942283,
   "guard": 0.53,
-  "hp": 2.62213e+74,
-  "item": 1.41349e+70,
+  "hp": 52654300000.0,
+  "item": 2838400.0,
   "miss": 0.0,
   "rate": 0.431006,
   "reach": 23.3742,
   "slow": 0.503145,
   "speed": 36.1121,
-  "splash": 1.20936e+73,
+  "splash": 2428490000.0,
   "will": 0.8
  },
  "completo · ficha · defesa": {
+  "armor": 2312.0,
+  "crit": 0.70428,
+  "dmg": 5951150000.0,
+  "every": 8,
+  "gain": 0.942283,
+  "guard": 0.53,
+  "hp": 59172400000.0,
+  "item": 2838400.0,
+  "miss": 0.0,
+  "rate": 0.431006,
+  "reach": 23.3742,
+  "slow": 0.831896,
+  "speed": 36.1121,
+  "splash": 2577140000.0,
+  "will": 0.8
+ },
+ "completo · ficha · ruptura": {
   "armor": 2312.0,
   "crit": 0.70428,
   "dmg": 2.96361e+73,
@@ -271,65 +288,65 @@
  },
  "lenço · chefão · abismo": {
   "barra": 0.0621053,
-  "grau do Covil": 174,
+  "grau do Covil": 227,
   "segundos caído": 50.5333
  },
  "lenço · chefão · bosque": {
   "barra": 0.0151917,
-  "grau do Covil": 171,
+  "grau do Covil": 170,
   "segundos caído": 0.0
  },
  "lenço · chefão · cidadela": {
   "barra": 0.0849249,
-  "grau do Covil": 179,
+  "grau do Covil": 252,
   "segundos caído": 0.0
  },
  "lenço · chefão · dunas": {
   "barra": 0.0188318,
-  "grau do Covil": 171,
+  "grau do Covil": 172,
   "segundos caído": 0.0
  },
  "lenço · chefão · geleira": {
   "barra": 0.015622,
-  "grau do Covil": 171,
+  "grau do Covil": 170,
   "segundos caído": 0.0
  },
  "lenço · chefão · gruta": {
   "barra": 0.0158241,
-  "grau do Covil": 169,
+  "grau do Covil": 153,
   "segundos caído": 0.0
  },
  "lenço · chefão · pantano": {
   "barra": 0.0123201,
-  "grau do Covil": 170,
+  "grau do Covil": 162,
   "segundos caído": 0.0
  },
  "lenço · chefão · pedreira": {
   "barra": 0.014114,
-  "grau do Covil": 170,
+  "grau do Covil": 163,
   "segundos caído": 0.0
  },
  "lenço · chefão · pico": {
   "barra": 0.0849887,
-  "grau do Covil": 179,
+  "grau do Covil": 254,
   "segundos caído": 0.0
  },
  "lenço · chefão · praca": {
   "barra": 0.00981595,
-  "grau do Covil": 168,
+  "grau do Covil": 137,
   "segundos caído": 0.0
  },
  "lenço · chefão · praia": {
   "barra": 0.0113162,
-  "grau do Covil": 168,
+  "grau do Covil": 137,
   "segundos caído": 0.0
  },
  "lenço · chefão · vulcao": {
   "barra": 0.0909551,
-  "grau do Covil": 179,
+  "grau do Covil": 252,
   "segundos caído": 0.0
  },
- "lenço · defesa · bosque": 1789,
+ "lenço · defesa · bosque": 640,
  "lenço · defesa · forte": 61,
  "lenço · espera · 1 s": {
   "alvo após atacar": null,
@@ -388,21 +405,38 @@
  "lenço · ficha · covil": {
   "armor": 4519.25,
   "crit": 0.70428,
-  "dmg": 2.38673e+73,
+  "dmg": 4792730000.0,
   "every": 8,
   "gain": 0.942283,
   "guard": 0.71,
-  "hp": 3.45397e+74,
-  "item": 1.41349e+70,
+  "hp": 69358500000.0,
+  "item": 2838400.0,
   "miss": 0.0,
   "rate": 0.563407,
   "reach": 23.3742,
   "slow": 0.503145,
   "speed": 27.514,
-  "splash": 1.20936e+73,
+  "splash": 2428490000.0,
   "will": 0.8
  },
  "lenço · ficha · defesa": {
+  "armor": 4519.25,
+  "crit": 0.70428,
+  "dmg": 5951150000.0,
+  "every": 8,
+  "gain": 0.942283,
+  "guard": 0.71,
+  "hp": 73155900000.0,
+  "item": 2838400.0,
+  "miss": 0.0,
+  "rate": 0.563407,
+  "reach": 23.3742,
+  "slow": 0.831896,
+  "speed": 27.514,
+  "splash": 2577140000.0,
+  "will": 0.8
+ },
+ "lenço · ficha · ruptura": {
   "armor": 4519.25,
   "crit": 0.70428,
   "dmg": 2.96361e+73,

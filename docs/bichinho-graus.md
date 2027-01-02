@@ -1,5 +1,7 @@
 # Os graus da defesa
 
+> Desde 02/01/2027 a vida não cresce mais 7,5% por nível: vale [a defesa por fases](bichinho-defesa-fases.md). Os números daqui são de antes dela.
+
 A ideia é do dono (30/11/2026): "de 2k em 2k dá um bump considerável na força, o personagem já vai ganhar um
 presente", como os tormentos do Diablo. O valor +250/+550/+900 também é dele ("algo não linear"), e o "aumentar a
 quantidade de levas especiais".

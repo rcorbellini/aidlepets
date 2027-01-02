@@ -134,7 +134,7 @@ def test_no_daily_limit_and_a_full_bar_still_plays_the_scene(square, monkeypatch
     state["joy"] = 100
     with con:
         pet._save(con, row, state, now)
-    result = petintent.complete(con, users[0], since, now)
+    result = petintent.complete(con, users[0], since, now + 5)  # alegre, ele luta noutro ritmo, e a leva acaba um pouco depois
     assert [c["needs"] for c in result["changes"]] == [{}, {"food": .15}]
     assert result["say"].endswith("(Duda +0,15 de saciedade)")
     assert len(journal(con, ids[0])) == 1 and len(journal(con, ids[1])) == 6

@@ -1,5 +1,7 @@
 # O degrau do covil
 
+> Desde 02/01/2027 a vida não cresce mais 7,5% por nível: vale [a defesa por fases](bichinho-defesa-fases.md). Os números daqui são de antes dela.
+
 **Feito em 08/12/2026** (o dono: "vamos ajustar o covil"): a opção A, com o grau novo pagando um quinto e as
 repetidas da semana coladas no melhor. Os saltos da defesa no 2.000, no 4.000 e no 6.000 ficam: "é pra ser algo a ser
 sentido".

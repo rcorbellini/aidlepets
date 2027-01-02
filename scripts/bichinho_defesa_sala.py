@@ -20,7 +20,7 @@ Como ler os grupos: "hoje" é cada conta subindo sozinha com os outros ajudando 
 de B é o nível em que cada um para.
 
 Abre o banco só para ler (`mode=ro`). Todos acordados, com a hora fixa do começo (o humor da rede muda de hora em hora).
-O bichinho aparece pelo número, nunca pelo nome do dono. O muro anda no logaritmo da força (`petdefense.GROWTH`): o dobro
+O bichinho aparece pelo número, nunca pelo nome do dono. O muro anda no logaritmo da força (`petdefense.wave_hp`): o dobro
 da força vale perto de 10 níveis, e uma diferença de um ou dois níveis é ruído do sorteio da rodada.
 """
 
@@ -97,9 +97,7 @@ SURV = _load("sobrevivencia", True)
 
 def log_hp(D, place: str, shown: int) -> float:
     """O logaritmo da vida de um monstrinho no nível exibido do lugar (a fronteira e o grau inclusos), como no `roster`."""
-    region = D.REGIONS.get(place)
-    level = shown + (region["start"] if region else 0)
-    return math.log(D.BASE_HP) + (level + D.grade_hp(shown) - 1) * math.log(D.GROWTH)
+    return math.log(D.wave_hp(place, shown))
 
 
 def scaled(D, place: str, f: dict, room: int, own: int, real: int) -> dict:

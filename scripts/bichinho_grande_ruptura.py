@@ -10,6 +10,7 @@ Os bichinhos entram alimentados, saudáveis e acordados. A saída traz totais po
 from __future__ import annotations
 
 import argparse
+import functools
 import heapq
 import inspect
 import math
@@ -185,7 +186,7 @@ def fighters(con, pet, defense, gear, fronts, sync=None):
         if sync is not None:
             state, items = sync(state, items)
         for place, _, _ in fronts:
-            sheet = defense.fighter(row, state, items, WHEN, False, place)
+            sheet = defense.fighter(row, state, items, WHEN, False, place, **({"profile": "ruptura"} if sync is not None else {}))
             data[place][row["user_id"]] = sheet | {"awake": True}
     return ranks, data
 
@@ -299,6 +300,8 @@ def main() -> None:
     if len(ranks) < count:
         parser.error(f"A comparação precisa de pelo menos {count} contas com bichinhos vivos.")
     simulate = with_corruption(petdefense)
+    if "event" in inspect.signature(petdefense.simulate).parameters:  # a leva da Ruptura tem a curva de vida dela
+        simulate = functools.partial(simulate, event=True)
     total = len(fronts) * waves
     if exposures:
         for i, ((place, _, _), exposure) in enumerate(zip(fronts, exposures, strict=True), 1):

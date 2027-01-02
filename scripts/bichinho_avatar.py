@@ -101,7 +101,7 @@ def _reunion(job):
 
 
 def levels(got, names, places, level, base="arcano/sem") -> None:
-    """O muro em níveis a mais que a base (cada nível são 7,5% de vida nos monstrinhos)."""
+    """O muro em níveis a mais que a base (cada nível são de 0,6% a 1,1% de vida nos monstrinhos, pela fase)."""
     print(f"   {'':22}" + "".join(f"{p[:8]:>9}" for p in places) + "    média")
     for n in names:
         rel = [statistics.mean(got[n, e, level, p, s] - got[base, e, level, p, s] for (m, e, lv, q, s) in got if m == n and q == p and lv == level)

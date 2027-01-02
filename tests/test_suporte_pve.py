@@ -40,13 +40,13 @@ def test_support_costs_a_solo_boss_and_heals_other_fighters():
 def test_cover_can_keep_the_party_standing_at_the_wall():
     f = combatant()
     partner = f | dict(pet=2, user=2, owner=False, hp=.5 * f["hp"], taunt=.5)
-    without = petdefense.simulate("bosque", 30, [f, partner], seed="bancada")
-    with_aid = petdefense.simulate("bosque", 30, [f | FULL, partner], seed="bancada", record=True)
+    without = petdefense.simulate("bosque", 60, [f, partner], seed="bancada")
+    with_aid = petdefense.simulate("bosque", 60, [f | FULL, partner], seed="bancada", record=True)
     assert without["lives"] == 0 and not without["passed"]
     assert with_aid["passed"] and with_aid["lives"] > 0
     assert with_aid["post_stats"][0]["apoio"] > 0
     assert with_aid["support"] and all(e[1] != e[2] for e in with_aid["support"])
-    silent = petdefense.simulate("bosque", 30, [f | FULL, partner], seed="bancada")
+    silent = petdefense.simulate("bosque", 60, [f | FULL, partner], seed="bancada")
     assert (silent["passed"], silent["post_stats"]) == (with_aid["passed"], with_aid["post_stats"])
 
 

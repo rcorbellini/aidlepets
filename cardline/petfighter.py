@@ -30,7 +30,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass, replace
 
-from . import pet, petarena, petarms, petdefense, petlean, petpower, petskills, pettalents, petsupport
+from . import pet, petarena, petarms, petdefense, petgear, petlean, petpower, petskills, pettalents, petsupport
 
 
 @dataclass(frozen=True)
@@ -41,6 +41,8 @@ class Profile:
     caps: bool  # os talentos que somam param no teto (`petpower.CAPS`); sem teto, valem inteiros
     item: str  # "inteiro": o poder dos itens multiplica o golpe, o poder e a vida (cresce em exponencial com o nível do item);
     # "log": `GEAR_K` por potência de dez no golpe e no poder, e a vida pela escala do Poder dos itens (`petarena.power_scale`)
+    item_growth: float  # com o item "inteiro", o quanto o poder cresce por nível do item. O efeito do Poder é o mesmo em todo lugar
+    # (mais golpe, mais poder, mais vida) e vem só do nível do item; o contexto muda só quanto ele multiplica (o dono, 02/01/2027)
     dmg: tuple[float, float]  # o golpe: a base e o que vale cada ponto de força
     splash: tuple[float, float]  # o poder: a base e o que vale cada ponto de inteligência
     spell_scale: float  # o poder acompanha a escala do Poder dos itens elevada a tanto (só com o item em "log")
@@ -69,7 +71,7 @@ def profiles() -> dict[str, Profile]:
     A arena é a base (é o motor mais novo, sem teto e com o item em logaritmo); a defesa e os chefões dizem o que trocam."""
     a = petarena
     arena = Profile(
-        name="arena", caps=False, item="log", dmg=(a.DMG0, a.DMG_F), splash=(a.SPL0, a.SPL_I), spell_scale=a.POWER_SCALE,
+        name="arena", caps=False, item="log", item_growth=petgear.GROWTH, dmg=(a.DMG0, a.DMG_F), splash=(a.SPL0, a.SPL_I), spell_scale=a.POWER_SCALE,
         freq_k=a.FREQ_K, rate=(a.RATE0, a.RATE_V), reach=(a.REACH0, a.REACH_D), screen="arena", speed=(a.SPEED0, a.SPEED_V),
         crit=(a.CRIT0, a.CRIT_D), star=a.STAR_CRIT, crit_rule="bruto", soft=(a.SOFT, a.SOFT_POWER, a.REACH_SOFT),
         hp=(a.HP0, a.HP_VIDA), lives_k=a.LIFE_K, cond_hp=False, mood=False, asleep=False, slow="aura", slow_d=0.0)
@@ -79,9 +81,12 @@ def profiles() -> dict[str, Profile]:
     # "a defesa é onde o farm aparece inteiro", e o golpe, o poder e a vida na escala dele), a tela, o humor na ficha, a torre
     # que dorme, a condição na vida e a lentidão em volta
     defesa = replace(
-        arena, name="defesa", item="inteiro", dmg=(6.0, .25), splash=(4.0, .3), spell_scale=0.0, freq_k=1.0,
+        arena, name="defesa", item="inteiro", item_growth=petgear.SIEGE_GROWTH, dmg=(6.0, .25), splash=(4.0, .3), spell_scale=0.0, freq_k=1.0,
         screen="defesa", crit_rule="faixas", hp=(d.SURV_HP0, d.SURV_VIDA), lives_k=0.0, cond_hp=True, mood=True, asleep=True,
         slow="faixas", slow_d=2000.0)
+    # as levas da Ruptura: a torre da defesa num evento nivelado (os itens no 30), contra a curva de vida dela
+    # (`petdefense.event_hp_at`): o item multiplica como antes das fases
+    ruptura = replace(defesa, name="ruptura", item_growth=petgear.GROWTH)
     # os chefões: o lutador da arena, com as faixas do crítico já na ficha (a luta dos chefões não tem o humor no meio). Até
     # 15/12/2026 o crítico era o bruto até 75% e a guarda ia até 0,6 (o pacote 1 do motor único, o dono: "Ok", 14/12/2026)
     chefoes = replace(arena, name="chefoes", crit_rule="faixas")
@@ -89,8 +94,8 @@ def profiles() -> dict[str, Profile]:
     # bichinho entra com a força da escala do muro (a decisão A do dono: o item inteiro é onde o farm aparece); quem cresce com
     # o grau é o chefão (`petreunion.lair_ref`), como o Mythic+. Até 14/12 ele entrava nivelado, com a força medida pelo
     # lutador da defesa multiplicando o dano (`petreunion.force`)
-    covil = replace(chefoes, name="covil", item="inteiro")
-    return {p.name: p for p in (defesa, arena, chefoes, covil)}
+    covil = replace(chefoes, name="covil", item="inteiro", item_growth=petgear.SIEGE_GROWTH)
+    return {p.name: p for p in (defesa, ruptura, arena, chefoes, covil)}
 
 
 def leveled(state: dict, items) -> tuple[dict, list]:
@@ -196,7 +201,7 @@ class Windup:
 
 
 def fighter(row, state: dict, items, now: float, place: str, profile: str, ctx: str | None = None) -> dict:
-    """O lutador no perfil `profile` ("defesa", "arena" ou "chefoes"): os números da luta, sem arredondar. `ctx` é o contexto
+    """O lutador no perfil `profile` ("defesa", "ruptura", "arena", "chefoes" ou "covil"): os números da luta, sem arredondar. `ctx` é o contexto
     do único dos itens (`pve`, `pvp`, `pvm`; None: pelo lugar)."""
     p = profiles()[profile]
     k = petdefense.kit(row, state, items, now, place, ctx, caps=p.caps)
@@ -219,7 +224,7 @@ def fighter(row, state: dict, items, now: float, place: str, profile: str, ctx: 
         item = 1 + petarena.GEAR_K * rating / 10
         scale = petarena.power_scale(rating)  # a escala da luta: a vida e uma fração do poder crescem com o Poder dos itens
     else:
-        rating, item, scale = None, k["power"], 1.0
+        rating, item, scale = None, petgear.power(items, first, p.item_growth), 1.0
     heart = k["cond"] * k["home"]
     stack, stack_spell, stack_reach = p.soft
     # o ritmo pelo foco e pelas faixas (`petpower.focus_k` e `cadence`): a parte da velocidade nas forças, não o tamanho dela,
@@ -253,7 +258,7 @@ def fighter(row, state: dict, items, now: float, place: str, profile: str, ctx: 
         splash_k *= gain / every
         gain = float(every)
     slow = petpower.slow(s["defesa"] / p.slow_d * m["slow"] + md("slow")) if p.slow == "faixas" else petarena.AURA0 * m["slow"]
-    hp = (p.hp[0] + p.hp[1] * s["vida"]) * (k["power"] if p.item == "inteiro" else scale) * (k["cond"] if p.cond_hp else 1.0) * m["hp"] ** stack * m["hp_id"] * (1 + p.lives_k * m["lives"])
+    hp = (p.hp[0] + p.hp[1] * s["vida"]) * (item if p.item == "inteiro" else scale) * (k["cond"] if p.cond_hp else 1.0) * m["hp"] ** stack * m["hp_id"] * (1 + p.lives_k * m["lives"])
     return {"profile": p.name, "row": row, "state": state, "items": items, "kit": k, "mind": mind, "traits": traits, "will": will,
             "awake": awake, "element": first, "element2": second, "rating": rating, "item": item,
             "dmg": dmg if on else 0.0, "splash": splash * splash_k if on else 0.0, "every": every, "rate": pace, "gain": gain,
@@ -368,10 +373,10 @@ def areas(f: dict, field: str = "defesa", zoom: float = 1.0) -> dict:
     return {k: [round(r, 1), b and round(b, 1)] for k, (r, b) in out.items()}
 
 
-def defense(row, state: dict, items, now: float, owner: bool, place: str, ctx: str | None = None) -> dict:
+def defense(row, state: dict, items, now: float, owner: bool, place: str, ctx: str | None = None, profile: str = "defesa") -> dict:
     """A torre da defesa pelo lutador (o `petdefense.fighter` de hoje). Até 14/12/2026 o contexto "evento" nivelava a torre
     para o cerco dos chefões; o nivelado é só o do chefão de evento na luta solta (`brawler`)."""
-    return as_defense(fighter(row, state, items, now, place, "defesa", ctx), owner, place, ctx)
+    return as_defense(fighter(row, state, items, now, place, profile, ctx), owner, place, ctx)
 
 
 def arena(row, state: dict, items, now: float, place: str | None = None, ctx: str | None = None) -> dict:
