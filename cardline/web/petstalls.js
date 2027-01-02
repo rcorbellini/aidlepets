@@ -195,6 +195,7 @@ function petStallHead() {
 }
 function petStallClosed() {  // o diálogo da feira fechou: a obra que esperava toca na cena (se ele ainda está na feira)
   clearInterval(PET.buildTimer);
+  petCourier.send();  // o que foi comprado de longe chega agora
   const b = PET.build;
   if (!b || b.t0 != null) return;
   if (S.pet?.pet?.scene?.place === 'feira' && performance.now() - b.head < 120000) b.t0 = performance.now(); else PET.build = null;

@@ -546,7 +546,9 @@ GUIDE: dict[tuple[str, str], tuple[str, str, str]] = {
                                      "inclusive o diário: mande só à pessoa dona da conta e não o publique. Use um navegador em "
                                      "que ninguém tenha entrado no aidlepets (senão, 409)."),
     ("GET", "/api/pet/looks"): ("Cuidar", "A vitrine do visual", "Só aparência; não muda a força."),
-    ("GET", "/api/pet/feira"): ("Cuidar", "A feira", "As barracas, os preços e o estoque do dia do ferreiro. Comprar exige ele na feira (`ir` `feira`)."),
+    ("GET", "/api/pet/feira"): ("Cuidar", "A feira", "As barracas, os preços e o estoque do dia do ferreiro. Comprar exige ele na feira (`ir` `feira`; `here`) "
+                                "ou a Casinha de cachorro, o item lendário da máquina do rancho (`courier`, também em `pet.market.courier`): com ela, todas as ações do "
+                                "grupo feira valem de onde ele estiver, menos na expedição, com os mesmos preços, limites e níveis."),
     ("GET", "/api/pet/ranch"): ("Ler", "Os bichinhos que a conta vê, e a liga do dia", "Para achar com quem brincar, a quem presentear e quem desafiar."),
     ("GET", "/api/pet/trios"): ("Ler", "O Torneio dos Trios", "Só leitura. Com `last=true`, mostra o último torneio encerrado mesmo durante outra inscrição. `spawn_options` lista os nove pontos de partida "
                                "(`fundo`, `meio` ou `frente`, sozinhos no centro ou com `_cima` e `_baixo` nas bordas) "
@@ -667,7 +669,7 @@ ACTIONS: dict[str, tuple[str, str, str]] = {
     "voltar_chamado": ("lugares", "—", "Sai do chamado de um amigo e volta para onde estava."),
     "voltar_rancho": ("lugares", "o número do morador", "Tira o morador do chefão do Berrante do rancho: ele volta para o rancho e não é chamado de novo naquele chefão."),
     "comprar": ("feira", "o item da quitanda ou do boticário (`/api/pet/feira`)",
-                "Só com ele na feira. Na feira, 30 minutos sem comprar fazem ele voltar sozinho para onde estava (cada compra recomeça a conta). O remédio comum tem sua própria cota de dois por dia. O forte e o tônico dividem outra cota de dois. No nível 8 do boticário, cada cota ganha uma terceira compra, pelo triplo da segunda. "
+                "Só com ele na feira, ou de qualquer lugar com a Casinha de cachorro (`pet.market.courier`): o cachorrinho busca, e quem está no lugar vê a entrega (`fx.kind` `entrega`). Na feira, 30 minutos sem comprar fazem ele voltar sozinho para onde estava (cada compra recomeça a conta). O remédio comum tem sua própria cota de dois por dia. O forte e o tônico dividem outra cota de dois. No nível 8 do boticário, cada cota ganha uma terceira compra, pelo triplo da segunda. "
                 "O preço dobra a cada compra na mesma cota. Energéticos também têm limite diário e preço crescente. "
                 "A comida rara de cada elemento sai três vezes por dia (quatro no nível 9 da quitanda, oito no 10), cada uma pelo triplo da anterior (da quinta do dia em diante, o triplo de novo); "
                 "`items[].daily` diz o limite do dia e `items[].left` quantas ainda há."),

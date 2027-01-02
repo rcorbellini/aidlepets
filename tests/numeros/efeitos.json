@@ -284,6 +284,18 @@
   ],
   "moradores: trabalho ×": 1.1
  },
+ "rancho · Casinha de cachorro · nível 1": {
+  "a alegria cai ×": 0.65,
+  "moradores: trabalho ×": 1.15
+ },
+ "rancho · Casinha de cachorro · nível 2": {
+  "a alegria cai ×": 0.58,
+  "moradores: trabalho ×": 1.2
+ },
+ "rancho · Casinha de cachorro · nível 3": {
+  "a alegria cai ×": 0.5,
+  "moradores: trabalho ×": 1.25
+ },
  "rancho · Comedouro · nível 1": {
   "a fome cai ×": 0.9,
   "moradores: comida ×": 0.75

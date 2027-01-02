@@ -108,8 +108,9 @@ def _steps() -> list[dict]:
         {"key": "feira", "label": "A feira e o rancho", "summary": "Onde se compra e onde ele mora.", "needs": ("compra", "girar"),
          "pages": [
              ("A feira", "Quatro barracas: a quitanda (as comidas), o boticário (os remédios e o pique), o ferreiro (o "
-                         "equipamento) e o ateliê (os baús e o visual). Para comprar, ele precisa estar na Feira. As barracas "
-                         "sobem de nível e ficam com a conta, para os próximos bichinhos também."),
+                         "equipamento) e o ateliê (os baús e o visual). Para comprar, ele precisa estar na Feira. Com a Casinha "
+                         "de cachorro, um lendário da máquina do rancho, o cachorrinho busca de longe. As barracas sobem de "
+                         "nível e ficam com a conta, para os próximos bichinhos também."),
              ("O rancho", "A casa dele: lá ele descansa e sara mais depressa. A máquina de cápsulas sorteia os itens do rancho, que "
                           "dão descanso, comida, alegria e colheita em casa. Na chocadeira, você abre os ovos que ganhar."),
          ]},

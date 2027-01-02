@@ -330,16 +330,18 @@ def _reach(con: sqlite3.Connection, row: sqlite3.Row, state: dict, key: str, now
         if state.get("capsules", 0) > 0:
             return "agora", "`rancho` com `capsula`: há uma volta grátis guardada."
         return _buy(coins, petranch.PRICE, "a cápsula", "`rancho` com `girar`.")
-    if away and (state.get("trip") or key in ("quitanda", "boticario", "ferreiro")):  # a Feira e a luta pedem ele aqui; comprar pode esperar
+    dog = petranch.courier(con, uid)  # a Casinha de cachorro: ele compra de onde estiver, dormindo também
+    if away and (state.get("trip") or (key in ("quitanda", "boticario", "ferreiro") and not dog)):  # a Feira e a luta pedem ele aqui; comprar pode esperar
         return "depois", away
+    there, back = ("De onde ele estiver (o cachorrinho busca)", "") if dog else ("Na Feira (`ir` `feira`)", " Volte ao lugar dele na mesma visita.")
     if key in ("quitanda", "boticario"):
         cost, what = _cheapest(con, row, state, key, now)
-        return _buy(coins, cost, what, f"Na Feira (`ir` `feira`), `comprar` {what}. Volte ao lugar dele na mesma visita.")
+        return _buy(coins, cost, what, f"{there}, `comprar` {what}.{back}")
     if key == "ferreiro":
         sold = pet._smith_sold(state, _day(now))
         prices = [petgear.price(i) for n, i in enumerate(pet._smith_stock(con, row, state, now)) if n not in sold]
         return _buy(coins, min(prices, default=None), "o item mais barato do ferreiro",
-                    "Na Feira (`ir` `feira`), `ferreiro` com o `id` de `smith[]` em `GET /api/pet/feira`. Volte ao lugar dele na mesma visita.")
+                    f"{there}, `ferreiro` com o `id` de `smith[]` em `GET /api/pet/feira`.{back}")
     if key in ("forja", "elevar"):
         return _reach_gear(con, uid, coins, key)
     if key in ("chefao", "reuniao"):

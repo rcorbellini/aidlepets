@@ -746,6 +746,11 @@ Só se compra com ele **na Feira** (ir não gasta energia). Toque numa barraca p
 30 minutos sem comprar, volta sozinho para onde estava (dormindo, ele volta quando acordar). Cada
 compra recomeça a contagem.
 
+**O cachorrinho das compras.** Quem já tirou a **Casinha de cachorro**, item lendário da máquina do rancho, compra de
+qualquer lugar: toque nas moedas, no alto da cena, e escolha. O cachorrinho traz até o bichinho, e todo mundo que está no lugar vê a
+entrega. Os preços, os limites do dia e os níveis das barracas são os mesmos, e ele não cobra nada. Basta ter tirado a casinha: ela
+funciona guardada também. Na expedição, a feira espera o bichinho voltar.
+
 - **Quitanda** (Dona Couve): As comidas de todo dia e as de cada elemento. O que cada nível abre: no 3, a compra das comuns e raras por 30% do preço e das épicas por 15%; no 5, a comida rara de cada elemento, três de cada por dia (cada uma o triplo da anterior); no 7, a compra das comuns e raras por 70% do preço e das épicas por 30%; no 8, o bolo de festa, um por dia; no 9, a quarta comida rara de cada elemento por dia; no 10, o prêmio: a Cornucópia, o dobro de comida rara por dia (oito de cada; da quinta em diante o preço triplica de novo).
 - **Boticário** (Seu Alambique): O que cura e o que dá pique. O que cada nível abre: no 3, o remédio forte (+80 de saúde); no 5, o tônico (saúde e alegria); no 6, o açaí, um por dia (no lugar de um dos três guaranás), e o Elixir do avesso, um por semana (troca de lugar os dois elementos do bichinho); no 8, o terceiro remédio do dia em cada cota (o comum; o forte e o tônico), pelo triplo do segundo; no 9, dois açaís por dia; no 10, o prêmio: o Leito de Ervas, uma vaga a mais de morador no rancho.
 - **Ferreiro** (Mestre Bigorna): Equipamento novo todo dia, do tamanho dele. Vai para o baú. O que cada nível abre: no 1, o Berrante de laço: chama os bichinhos dos amigos de laço para o chefão (um por semana); no 2, um item a mais no estoque; no 3, a encomenda: um item por dia do tipo e conjunto escolhidos; no 4, mais épicos; no 5, a encomenda com a pedra escolhida; no 6, mais épicos; no 7, a pedra de proteção e o Berrante do rancho, um de cada por semana; no 8, a aposta: às cegas, com chance de lendário (0,5%); no 9, a aposta com 1% de lendário; no 10, a aposta com 2% de lendário, e o prêmio: a Prateleira de Mestre, um lugar a mais de item no rancho.
@@ -769,7 +774,7 @@ da defesa e do covil. O Berrante de laço sai daqui
 4.500 moedas cada. Antes de comprar pelo nível,
 confira no treinador: o item sem efeito costuma valer menos que o épico que você já tem.
 
-**Pelo token:** `GET /api/pet/feira`. Com ele na feira: `comprar`, `vender`, `ferreiro` (o id do estoque), `investir` (a barraca), `encomenda` (`tipo:gema`), `aposta`, `pedra_ferreiro`, `melhorar_trombeta` (`trombeta_filhos` ou `trombeta_chefes`), `bau` (o tamanho), `berrante`, `berrante_reforco`, `berrante_comando`, `elixir`, `estilo`.
+**Pelo token:** `GET /api/pet/feira`. Com ele na feira, ou de qualquer lugar quando `courier` é verdadeiro: `comprar`, `vender`, `ferreiro` (o id do estoque), `investir` (a barraca), `encomenda` (`tipo:gema`), `aposta`, `pedra_ferreiro`, `melhorar_trombeta` (`trombeta_filhos` ou `trombeta_chefes`), `bau` (o tamanho), `berrante`, `berrante_reforco`, `berrante_comando`, `elixir`, `estilo`.
 
 ## Os chefões
 

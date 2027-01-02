@@ -51,7 +51,7 @@ const loose = ({ width: w, height: h, ink }) => {  // o tamanho de cada pedaço 
 };
 
 for (const [, rare] of rares) at(look('bolota-neutro', 'adulto', { rare, rarity: 'lendario' }), 'idle');  // as folhas das peças raras e dos emblemas chegam antes da medida
-for (const [model, spec] of Object.entries(PET_MODELS)) for (const stage of ['filhote', 'jovem', 'adulto', 'veterano']) {
+for (const [model, spec] of Object.entries(PET_MODELS)) for (const stage of Object.keys(spec.idades)) {
   const who = `${model} ${stage}`, sprite = look(model, stage), plain = at(sprite, 'idle');
   assert.ok(plain, `${who}: não montou`);
   for (const act of ['idle', 'attack', 'power', 'sleep', 'defeat']) {
@@ -64,7 +64,7 @@ for (const [model, spec] of Object.entries(PET_MODELS)) for (const stage of ['fi
     for (const k of new Set([hit ?? n >> 1, loop ? 0 : n - 1])) { const bits = loose(at(sprite, act, k * ms + 1).cv); if (bits.length) bad.push(`${who} ${act}, quadro ${k}: pedaço solto de ${bits} pixels`); }
   }
   const extra = (what, rest, least) => need(what, who, apart(plain, at(look(model, stage, rest), 'idle')), least);
-  if (stage === 'filhote' || stage === 'jovem') continue;
+  if (stage === 'filhote' || stage === 'jovem' || !spec.idades.filhote) continue;  // o cachorrinho das compras não tem raridade, afinidade nem marca
   for (const rarity of ['incomum', 'raro', 'epico', 'lendario']) extra(rarity, { rarity }, 12);
   for (const el of ['brasa', 'mare', 'folha', 'raio', 'sombra', 'rocha']) if (el !== spec.elemento) extra(`afinidade ${el}`, { element2: el }, 12);
   for (const f of forms) extra(f, { forms: [f] }, 12);

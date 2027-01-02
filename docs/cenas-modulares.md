@@ -186,7 +186,7 @@ entre a pedra e o poço e levanta quando o pet vem beber. Os vagalumes rondam os
 
 ### Rancho
 
-A cabana de janelas acesas, a casinha, os montes de feno, o poço, o banco, a horta, a árvore florida e o laguinho com o salgueiro.
+A cabana de janelas acesas, os montes de feno, o poço, o banco, a horta, a árvore florida e o laguinho com o salgueiro.
 O gramado fica livre para o baú, a chocadeira e os itens que a pessoa põe. A chaminé solta fumaça e as borboletas rondam a horta.
 
 ### Feira

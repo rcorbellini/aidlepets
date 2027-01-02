@@ -543,7 +543,7 @@ marcada como **proposta**.
   sem o contorno de baixo, sem material e sem a sombra no chão), com tamanhos sem lógica (a bola de 9 px, o forno que
   parecia uma abóbora, o para-raios de 1 px), e a cabana, a casinha, o poço e a caixa de correio não tinham luz nem
   contorno seletivo; o chão era só grama, com pontinhos pretos (as pedrinhas escuras do chão) e sem lugar para onde ir.
-  Desde 25/12/2026 o lugar é pintado (a cabana, a casinha, o poço, a horta e o laguinho são peças da pintura). As regras abaixo valem
+  Desde 25/12/2026 o lugar é pintado (a cabana, o poço, a horta e o laguinho são peças da pintura; a casinha saiu dela em 01/01/2027 e virou item). As regras abaixo valem
   para os itens que a pessoa põe, que continuam desenhados em código:
   - **Os materiais são rampas de cinco tons** (`PET_RC`: madeira, tábua clara, palha, pano, barro, pedra, ferro, folha,
     telha, água, ouro, roxo, terra, fogo, verde-água, nuvem e azinhavre), do contorno ao claro, com a sombra puxando

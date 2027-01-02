@@ -300,7 +300,7 @@ def test_the_watch_has_the_map_of_every_place_and_the_sprite_art_of_every_specie
     assert set(walks) == set(pet.PLACES) == {p.stem for p in (art / "maps").glob("*.png")}
     models = json.loads(re.search(r"MODELS = (\[.*?\])", data).group(1))
     pages = json.loads((ROOT.parent / "cardline" / "web" / "petmodels.js").read_text(encoding="utf-8").split(" = ", 1)[1].rstrip(";\n"))
-    drawn = {f"{species}-{stage}" for species, plan in pages.items() for stage in plan["idades"]}
+    drawn = {f"{species}-{stage}" for species, plan in pages.items() if "filhote" in plan["idades"] for stage in plan["idades"]}  # o cachorrinho das compras não é bichinho de ninguém: não vai para o pulso
     assert drawn == set(models) and all((art / "pets" / f"{m}{s}.png").exists() for m in models for s in ("", "-l", "-z"))
     bosses = json.loads(re.search(r"BOSSES = (\{.*?\})", data).group(1))
     known = {art for b in petdefense.BOSSES.values() for art in (b["key"], f"rainha-{b['key']}")}  # a Rainha sem a arte da cabeça some da luta no relógio

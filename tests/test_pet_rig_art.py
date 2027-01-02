@@ -13,6 +13,7 @@ from cardline import pet, petart, petcuia
 
 WEB = Path(petart.__file__).parent / "web"
 STAGES = ("filhote", "jovem", "adulto", "veterano")
+HELPERS = {"quadrupede-feira"}  # quem não é bichinho de ninguém: tem uma idade só e não entra na conta das espécies (o cachorrinho das compras)
 
 
 @lru_cache(1)
@@ -32,19 +33,20 @@ def layers(species, stage):
 
 
 def everyone():
-    return [(species, stage) for species in models() for stage in STAGES]
+    return [(species, stage) for species, spec in models().items() for stage in spec["idades"]]
 
 
 def test_every_species_has_a_painting_for_each_age():
     due = {petart.species_key(body, element) for body in (*petart.BODIES, petcuia.BODY) for element in petart.TONES}
-    assert set(models()) == due and len(due) == 63
+    assert set(models()) == due | HELPERS and len(due) == 63
+    assert all(set(models()[species]["idades"]) == set(STAGES) for species in due) and all(set(models()[species]["idades"]) == {"adulto"} for species in HELPERS)
     looks = set()
     for species, stage in everyone():
         skin, bones, back, under = layers(species, stage)
         assert set(np.unique(skin[..., 3])) == {0, 255} and set(np.unique(back[..., 3])) <= {0, 255}, (species, stage)
         assert tuple(bones[0, 0, :3]) == (8, 16, 24), f"{species} {stage}: a marca que diz se o navegador lê a pintura sem mexer nela"
         looks.add(skin.tobytes())
-    assert len(looks) == 63 * 4  # cada idade é uma pintura
+    assert len(looks) == 63 * 4 + len(HELPERS)  # cada idade é uma pintura
 
 
 def test_the_skeleton_holds_every_pixel():
@@ -67,6 +69,8 @@ def test_the_skeleton_holds_every_pixel():
 
 def test_he_grows_with_age_and_stays_close_to_his_kind():
     for species, spec in models().items():
+        if species in HELPERS:
+            continue
         area = [int((layers(species, stage)[0][..., 3] > 0).sum()) for stage in STAGES]
         assert area == sorted(area) and area[3] > 1.6 * area[0], (species, area)
         assert spec["corpo"] == species.split("-")[0] and spec["elemento"] == species.split("-")[1]

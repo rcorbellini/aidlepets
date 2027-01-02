@@ -282,7 +282,8 @@ Num rancho que já existe, confirme antes de chocar um novo ovo e pule o que já
 6. **Objetivos:** faça os de `pet.goals.day` e `pet.goals.week` com `when` = `agora` (veja abaixo).
 7. **Feche a visita:**
    - [ ] **O lugar:** ele fica defendendo, num com `defense: true`. É a defesa que rende entre as visitas (o boletim, `kind` = `report` no
-     `diary`, diz quanto ela deu por hora). Foi à Feira comprar? Volte na mesma visita.
+     `diary`, diz quanto ela deu por hora). Foi à Feira comprar? Volte na mesma visita. Com `pet.market.courier` verdadeiro, compre
+     de onde ele estiver, sem tirá-lo da defesa: o cachorrinho busca.
    - [ ] **O baú:** abra os do chão com `POST {url}/api/pet/chests/open` e `place`, e mantenha `pet.chest` abaixo de `pet.chest_cap`.
      Para não fazer isso à mão, combine com a pessoa a regra do desmanche: `POST {url}/api/pet/gear/regra` com `{{"rarities":["comum","incomum"],"level":"equipado","keep":1}}`
      só mostra o que ela marcaria. Pergunte se a pessoa guarda raros para subir de raridade ou por conjunto. Com o sim dela, repita com `"auto":true,"save":true`.

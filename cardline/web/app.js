@@ -1567,11 +1567,11 @@ function petShownCast(cast, W) {
 //    bichinho para brincar, lutar de brincadeira, dividir comida ou cochilar junto. Só desenho: nada disso muda o estado
 const PET_ACT_SPOTS = {  // onde cada atividade acontece (null: em qualquer canto)
   passear: null, brincar: null, correr: null, voar: null, flutuar: null, pular: null, poder: null,
-  explorar: ['crystal', 'rcwood', 'rchay', 'statue', 'sign', 'mailbox', 'tiles', 'fruittree', 'rack', 'sandcastle', 'snowman', 'well', 'kiosk', 'minecart', 'boat', 'pier', 'cabin', 'hut', 'pethouse',
+  explorar: ['crystal', 'rcwood', 'rchay', 'statue', 'sign', 'mailbox', 'tiles', 'fruittree', 'rack', 'sandcastle', 'snowman', 'well', 'kiosk', 'minecart', 'boat', 'pier', 'cabin', 'hut',
              'obsidian', 'bones', 'blocks', 'pickaxe', 'crate', 'shell', 'star', 'fountain', 'icecrystal', 'umbrella'],
   cheirar: ['flower', 'bush', 'berrybush', 'tuft', 'clover', 'garden', 'planter', 'fern', 'mushroom', 'glowshroom'],
   forragear: ['tuft', 'garden', 'haystack', 'pile', 'berrybush', 'mushroom', 'clover', 'fern'],
-  cochilar: ['tree', 'rctree', 'pine', 'palm', 'hut', 'pethouse', 'cabin', 'haystack', 'umbrella'],
+  cochilar: ['tree', 'rctree', 'pine', 'palm', 'hut', 'cabin', 'haystack', 'umbrella'],
   agua: ['pond', 'fountain', 'puddle', 'well', 'cavepool', 'frozenpond'],
   aquecer: ['lava', 'vent', 'torch', 'lamp'],
   escalar: ['rock', 'boulder', 'pile', 'blocks', 'log', 'stump'],
@@ -2472,7 +2472,7 @@ const petBannerText = () => PET.banner && performance.now() < PET.banner.until ?
 
 // -- o que cada cuidado faz na cena: a comida na boca, a bola quicando, a mão do cafuné, a nuvem do castigo. Cada efeito
 //    desenha atrás (back) e na frente (front) do bichinho e pode mudar a pose e o lugar dele por uns quadros
-const PET_FX_LEN = { comer: 30, brincar: 34, carinho: 28, bronca: 26, acordar: 14, treino: 34, visita: 20, vestir: 16, teima: 22, talento: 24 };
+const PET_FX_LEN = { comer: 30, brincar: 34, carinho: 28, bronca: 26, acordar: 14, treino: 34, visita: 20, vestir: 16, teima: 22, talento: 24, entrega: 58 };
 const petArc = (k, n, h) => -Math.round(Math.abs(Math.sin(k / n * Math.PI)) * h);  // o pulo: sobe e desce em n quadros
 const PET_TOPS = new WeakMap();
 function petTopRow(sprite, native = false) {  // a primeira linha desenhada: o alto da cabeça (o filhote é baixinho dentro do quadro)
@@ -2518,7 +2518,8 @@ function petAtStation(stat, W, id = 'me') {  // no campo, ele aparece no canto d
   const right = o.x + dx < 4;  // o canto encostado na borda esquerda: ele fica do outro lado, olhando para trás
   Object.assign(me, { x: petClampX(right ? o.x + 8 : o.x + dx, W), y: Math.max(PET_FLOOR.top - 6, Math.min(o.y + dy, PET_FLOOR.bottom)), plan: null, flip: right, wait: 40 });
 }
-const PET_FX = {  // cada um recebe o efeito, o quadro (k) e o bichinho; back/front/over desenham com (ctx, x, y, W, top)
+const PET_FX = {  // cada um recebe o efeito, o quadro (k) e o bichinho; back/front/over desenham com (ctx, x, y, W, top), e `cast(ctx, x, y, top)` traz quem entra na cena com ele
+  entrega: (fx, k, a, W) => petCourier.fx(fx, k, a, W),  // a compra de longe: o cachorrinho traz (petcourier.js)
   talento(fx, k) {  // aprendeu um talento: as estrelas sobem em volta dele, e ele pula
     return { pose: 'victory',
              front: (c, x, y, W, top) => { for (let i = 0; i < 7; i++) petBit(c, 'star', x - 4 + (i * 9) % 32, top + 20 - ((k * 2 + i * 7) % 30)); } };
@@ -6014,6 +6015,7 @@ function petDraw() {  // um quadro da cena: o chão, as coisas e os bichinhos, d
         if (a.id === PET.pick) { petPx(c, '#fff', x + 9, top - 6, 7, 1); petPx(c, '#fff', x + 10, top - 5, 5, 1); petPx(c, '#fff', x + 11, top - 4, 3, 1); petPx(c, '#fff', x + 12, top - 3); }
       } });
       if (mod.over) things.push({ y: 999, draw: () => mod.over(c, x, y, W, top) });
+      for (const o of mod.cast?.(c, x, Math.round(a.y), top) || []) { things.push({ y: o.y, draw: () => o.draw(c) }); if (o.lamp) lamps.push([...o.lamp, false]); }
       if (!a.me) { if (a.asleep && !mod.over) things.push({ y: 999, draw: () => petGlyph(c, PET_GLYPHS.zs, x + 20, top - 3 - (t >> 2) % 2, '#fff') }); continue; }
       if (mod.over || life) continue;  // fazendo alguma coisa, o balão é o da atividade
       // o balão do seu: o que ele está fazendo ou pedindo
@@ -14499,7 +14501,7 @@ function petStallsHtml(d) {  // na feira, cada barraca é um botão por cima do 
     return `<button type="button" class="petstall" data-pet-stall="${st.key}" style="left:${(x / 1.88).toFixed(2)}%;top:${((y - 57) / PET_TALL.feira * 100).toFixed(2)}%"
       aria-label="${esc(ui('shop.view', { stall: gameText(st.label) + (p.scene.stalls?.[st.key] ? `, ${ui('level')} ${nint(p.scene.stalls[st.key])}` : '') }))}"><b>${esc(gameText(st.label))}</b></button>`; }).join('');
 }
-function petShop(stall) {  // a feira: as barracas num seletor, quem atende e o que cada uma vende. Longe da feira, dá para ver, mas comprar pede ir até lá
+function petShop(stall) {  // a feira: as barracas num seletor, quem atende e o que cada uma vende. Longe da feira, dá para ver, mas comprar pede ir até lá ou ter o cachorrinho das compras
   let m = null, looks = null, orderItem = null, gambleItem = null, error = '', busy = false;
   const keys = ['quitanda', 'boticario', 'atelie', 'ferreiro'];
   PET.stall = keys.includes(stall) ? stall : PET.stall || 'quitanda';
@@ -14634,7 +14636,7 @@ function petShop(stall) {  // a feira: as barracas num seletor, quem atende e o 
 ${level(st, here)}`;
   };
   const draw = () => {
-    const p = S.pet.pet, here = m ? m.here : !!p.market?.here, st = m?.stalls.find(x => x.key === PET.stall) || { key: PET.stall, label: '', text: '' };
+    const p = S.pet.pet, near = m ? m.here : !!p.market?.here, courier = !near && !!(m ? m.courier : p.market?.courier), here = near || courier, st = m?.stalls.find(x => x.key === PET.stall) || { key: PET.stall, label: '', text: '' };
     const where = p.trip ? ui('map.onTrip', { name: p.name }) : ui('map.idle', {
       name: p.name, place: uiLocale === 'en' ? gameText(p.scene.label) : PET_TO[p.scene.place] ? `n${PET_TO[p.scene.place]}` : `em ${p.scene.label}`,
     });
@@ -14643,9 +14645,10 @@ ${level(st, here)}`;
       <h2 class="petshoptitle">${gameText('Feira')} ${petCoinAmount(m ? m.coins : p.coins)}</h2>
       <div class="seg petstallseg" role="group" aria-label="${ui('shop.stalls')}">${keys.map(k => `<button type="button" data-stall="${k}" aria-pressed="${k === PET.stall}">${esc(gameText(m?.stalls.find(x => x.key === k)?.label || PET_STALL_NAME[k]))}</button>`).join('')}</div>
       <div class="petstallhead">${petStallImg(PET.stall, m?.shops?.[PET.stall]?.level || petStallLv(PET.stall))}<span class="petoptname"><b>${esc(st.who || gameText(PET_STALL_NAME[PET.stall]))}</b><small>${esc(gameText(st.text || ''))}</small></span></div>
-      ${here ? ''
+      ${near ? '' : courier ? `<div class="petshopaway petshopdog">${petCourier.face()}<p>${esc(where)} ${ui('shop.courier')}</p></div>`  // o cachorrinho das compras: daqui mesmo
         : `<div class="petshopaway"><p>${esc(where)} ${ui('shop.visit')}</p>${p.trip ? '' : `<button type="button" class="btn" data-go${p.asleep ? ' disabled' : ''}>${ui('shop.go')}</button>`}</div>
-          ${p.asleep && !p.trip ? `<p class="kvnote">${esc(ui('map.asleep', { name: p.name }))}</p>` : ''}`}
+          ${p.asleep && !p.trip ? `<p class="kvnote">${esc(ui('map.asleep', { name: p.name }))}</p>` : ''}
+          ${p.trip ? '' : `<p class="kvnote">${ui('shop.kennel')}</p>`}`}
       ${body(st, here)}
       <p class="error" role="alert"${error ? '' : ' hidden'}>${esc(error)}</p></div>`;
     petStallHead();
@@ -14715,7 +14718,7 @@ ${level(st, here)}`;
     try {
       S.pet = await api('/api/pet/act', json(req || (buy ? { action: 'comprar', arg: buy.dataset.buy } : smith ? { action: 'ferreiro', arg: smith.dataset.smith }
         : { action: 'estilo', arg: look.dataset.look })));
-      petSay(S.pet.result); error = '';
+      petSay(S.pet.result); petCourier.pack(S.pet.result); error = '';
       if (order) orderItem = S.pet.result.order_item;
       if (gamble) gambleItem = S.pet.result.gamble_item;
       if (invest && !calmMotion()) {  // a obra: toca agora no alto do diálogo e, quando ele fechar, na cena (de onde a barraca estava quando o diálogo abriu)

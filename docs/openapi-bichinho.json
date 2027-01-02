@@ -251,7 +251,7 @@
      },
      "comprar": {
       "arg": "o item da quitanda ou do boticário (`/api/pet/feira`)",
-      "faz": "Só com ele na feira. Na feira, 30 minutos sem comprar fazem ele voltar sozinho para onde estava (cada compra recomeça a conta). O remédio comum tem sua própria cota de dois por dia. O forte e o tônico dividem outra cota de dois. No nível 8 do boticário, cada cota ganha uma terceira compra, pelo triplo da segunda. O preço dobra a cada compra na mesma cota. Energéticos também têm limite diário e preço crescente. A comida rara de cada elemento sai três vezes por dia (quatro no nível 9 da quitanda, oito no 10), cada uma pelo triplo da anterior (da quinta do dia em diante, o triplo de novo); `items[].daily` diz o limite do dia e `items[].left` quantas ainda há.",
+      "faz": "Só com ele na feira, ou de qualquer lugar com a Casinha de cachorro (`pet.market.courier`): o cachorrinho busca, e quem está no lugar vê a entrega (`fx.kind` `entrega`). Na feira, 30 minutos sem comprar fazem ele voltar sozinho para onde estava (cada compra recomeça a conta). O remédio comum tem sua própria cota de dois por dia. O forte e o tônico dividem outra cota de dois. No nível 8 do boticário, cada cota ganha uma terceira compra, pelo triplo da segunda. O preço dobra a cada compra na mesma cota. Energéticos também têm limite diário e preço crescente. A comida rara de cada elemento sai três vezes por dia (quatro no nível 9 da quitanda, oito no 10), cada uma pelo triplo da anterior (da quinta do dia em diante, o triplo de novo); `items[].daily` diz o limite do dia e `items[].left` quantas ainda há.",
       "grupo": "feira"
      },
      "cubo": {
@@ -5234,7 +5234,7 @@
   },
   "/api/pet/feira": {
    "get": {
-    "description": "As barracas, os preços e o estoque do dia do ferreiro. Comprar exige ele na feira (`ir` `feira`).\n\nA feira de quem entrou: as barracas, o que cada uma vende e o estoque do dia do ferreiro (comprar vai pelo\n`/api/pet/act`, com `comprar`, `estilo` ou `ferreiro`, e só com o bichinho lá).",
+    "description": "As barracas, os preços e o estoque do dia do ferreiro. Comprar exige ele na feira (`ir` `feira`; `here`) ou a Casinha de cachorro, o item lendário da máquina do rancho (`courier`, também em `pet.market.courier`): com ela, todas as ações do grupo feira valem de onde ele estiver, menos na expedição, com os mesmos preços, limites e níveis.\n\nA feira de quem entrou: as barracas, o que cada uma vende e o estoque do dia do ferreiro (comprar vai pelo\n`/api/pet/act`, com `comprar`, `estilo` ou `ferreiro`, e só com o bichinho lá).",
     "operationId": "pet_market_api_pet_feira_get",
     "responses": {
      "200": {

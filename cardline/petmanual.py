@@ -811,6 +811,11 @@ Só se compra com ele **na Feira** (ir não gasta energia). Toque numa barraca p
 {pet.MARKET_IDLE // 60} minutos sem comprar, volta sozinho para onde estava (dormindo, ele volta quando acordar). Cada
 compra recomeça a contagem.
 
+**O cachorrinho das compras.** Quem já tirou a **{petranch.ITEMS[petranch.COURIER]['label']}**, item lendário da máquina do rancho, compra de
+qualquer lugar: toque nas moedas, no alto da cena, e escolha. O cachorrinho traz até o bichinho, e todo mundo que está no lugar vê a
+entrega. Os preços, os limites do dia e os níveis das barracas são os mesmos, e ele não cobra nada. Basta ter tirado a casinha: ela
+funciona guardada também. Na expedição, a feira espera o bichinho voltar.
+
 {stalls}
 
 ### Subir as barracas
@@ -1617,9 +1622,9 @@ SECTIONS: list[dict] = [
      "`forjar` (`ID`, `ID:pedra`, `ID:volta` do +10 em diante, ou `ID:pedra:volta`), `elevar` (`ID` ou `ID:COMBUSTIVEL`), `cubo`, `assimilar` (`RECEPTOR:DOADOR:ATRIBUTO`), `efeito`, `trocar_pedra` (`ID` ou `ID:proteger`; na tentativa certa, `ID:ELEMENTO` com o código de `gem.pool`. Erro de formato ou de elemento não gasta nada nem arrisca o item), `limpar_arma` (`ARMA:DOADORA`), `polir_arma` (`ARMA:ID,ID`), `estrela`, `desmontar` (`ID` ou `ID,ID,ID`; as que a regra não guarda são os `items[].marked`), "
      "`salvar_equipamento`, `usar_equipamento`, `apagar_equipamento`. A regra do desmanche: `POST /api/pet/gear/regra` (sem `save`, só a prévia).", "sources": ("petgear", "petscrap", "petarms", "petunique", "petlegacy", "petshop", "petfighter", "petpower", "petlair", "petrupture")},
     {"key": "feira", "title": "A feira", "summary": "As quatro barracas, o que cada nível abre e o ferreiro.", "body": _feira,
-     "api": "`GET /api/pet/feira`. Com ele na feira: `comprar`, `vender`, `ferreiro` (o id do estoque), `investir` (a barraca), "
+     "api": "`GET /api/pet/feira`. Com ele na feira, ou de qualquer lugar quando `courier` é verdadeiro: `comprar`, `vender`, `ferreiro` (o id do estoque), `investir` (a barraca), "
      "`encomenda` (`tipo:gema`), `aposta`, `pedra_ferreiro`, `melhorar_trombeta` (`trombeta_filhos` ou `trombeta_chefes`), `bau` (o tamanho), `berrante`, `berrante_reforco`, `berrante_comando`, `elixir`, `estilo`.",
-     "sources": ("petshop", "pet", "petlook")},
+     "sources": ("petshop", "pet", "petlook", "petranch")},
     {"key": "chefoes", "title": "Os chefões", "summary": "O de evento, o Berrante, o covil e a Rainha das Doze.", "body": _chefoes,
      "api": "A agenda em `GET /api/pet/eventos` e os resultados em `GET /api/pet/eventos/passados`. Para escalar ou tirar o ativo, "
      "mande `event` (o `lineup.id`) e `on` a `POST /api/pet/eventos/escalar`. O de agora em `pet.event`. O covil: `GET /api/pet/lair` e `POST /api/pet/lair` com `place` e `tier` (`only_new: true` recusa sem gastar comida se o grau já foi vencido). A Rainha vem só pela "

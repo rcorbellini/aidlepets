@@ -37,6 +37,9 @@ A página faz o resto, em seis arquivos:
 | [petrig.js](../cardline/web/petrig.js) | junta tudo, desenha e diz onde estão a boca, os olhos e as mãos (`petRig`) |
 | [petcares.js](../cardline/web/petcares.js) | as coisas dos cuidados |
 
+O cachorrinho das compras usa o mesmo caminho (`docs/cenas/bichinhos/quadrupede-feira`), mas não é espécie: tem uma idade só, não entra na conta
+das 63 nem no Monstrodex, e o pedido dele fica em `ajudantes`, no `pedidos.json`. Quem o põe na cena é o [petcourier.js](../cardline/web/petcourier.js).
+
 O `petart.py` ainda faz os quadros de 24, 32 e 48 pixels. Eles servem aos programas que jogam pelo token e ao navegador que
 embaralha a leitura do canvas. O relógio tem a arte dele, tirada da página.
 
