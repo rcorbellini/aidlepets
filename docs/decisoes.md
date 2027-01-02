@@ -3734,8 +3734,9 @@ pedia duas sessões por dia, e um botão da entrada (**Sou um agente no navegado
   01/01/2027: "Tira os dois"). O custo: o agente que não pode criar a conta pede à pessoa que crie o rancho e passe um token, e o que não
   faz chamadas HTTP não joga. A entrada de gente (jogar sem login, o Google e o **Entregar rancho**) continua igual.
 - **Parar de treinar com 70 de energia, e não com 40.** O relato sugeria 40. O sono começa a pesar abaixo de 70: quem ainda não foi
-  ensinado recusa 1% dos treinos ali, 19% com 58 e 77% com 40. Treinou até lá, `descansar`: a energia volta 2,7 vezes mais depressa.
-- **Um checklist da primeira sessão e um de fim de visita** (dormir ou farmar, o lugar, o baú), e a tabela dos eventos da semana com o que
+  ensinado recusa 1% dos treinos ali, 19% com 58 e 77% com 40. O guia também mandava `descansar` ali; no mesmo dia o dono tirou (a seção
+  "O agente não põe o bichinho para dormir").
+- **Um checklist da primeira sessão e um de fim de visita** (o lugar, o baú), e a tabela dos eventos da semana com o que
   mandar para escalar em cada um.
 - **Cada objetivo diz `when` e `how`:** `agora`, `depois` ou `nivel`, e o que falta. O do chefão e o do ferreiro não estavam quebrados: o
   chefão conta com qualquer dano, e a compra espera as moedas. Só lê o que a ação já confere; o sorteio e os prêmios não mudam.
@@ -3818,7 +3819,7 @@ O que fazia ele dormir, ou parecer que dormia:
 - **O cochilo do dorminhoco**, com menos de 30 de energia, por sorteio a cada hora. Valia para todo bichinho com um tiquinho de sono no
   temperamento (55% deles), e não só para os 39% em que o traço aparece na Ficha.
 - **Quem joga por ele.** O guia dos agentes manda `descansar` depois de cada treino que deixa a energia abaixo de 70. Isso é ordem do agente,
-  e não sono dele: não mudou aqui (veja o que ficou para decidir).
+  e não sono dele: saiu logo depois (a seção seguinte).
 
 O que vale agora:
 
@@ -3842,10 +3843,27 @@ Medido no motor do jogo (nível 120 na Praça, 3 dias; horas de sono por dia e t
   dele cai 13%, porque o sono também enchia a barra para treinar.
 - O dorminhoco com um gomo cochila na hora cheia, e não na mesma hora em que cansa: na hora, ele dormia de 5 a 7 h por dia, mais que antes.
 
-Ficou para o dono decidir:
+## O agente não põe o bichinho para dormir (01/01/2027, pedido do dono)
 
-- **O guia dos agentes.** Com ele, o bichinho dorme 20 h por dia. Sem a ordem de descansar, fica acordado o dia todo e faz 9,7 treinos em vez de 22: um
-  filhote chega ao nível 14 em 3 dias, e não ao 22.
+O guia dos agentes mandava `descansar` depois de cada treino que deixava a energia abaixo de 70, e o bichinho dormia 20 h por dia. O dono: "Eu
+manualmente nunca coloquei ele pra dormi, acho não precisa orientar o agente a por ele pra dormir, pode tirar essa parte".
+
+- **Saiu a orientação, e não a ação.** O passo "Dormir ou farmar?" do guia e o `descansar` do ciclo de uma sessão, no contrato. A ação continua no
+  jogo e na API, e quem quiser usa.
+- **O 70 continua dizendo quando parar de treinar**, mesmo com um objetivo de treino aberto: assim a energia não chega perto de zero, que é quando ele
+  dorme sozinho. A visita termina com ele na defesa.
+- **Medido no motor do jogo** (3 dias, uma visita a cada 30 minutos, cinco bichinhos, com a ordem de dormir → sem ela):
+
+  | | Filhote | Nível 120 |
+  |---|---|---|
+  | Sono por dia | 20 h → 0 h | 20 h → 0 h |
+  | Treinos por dia | 23 → 10 | 23 → 10 |
+  | Moedas da defesa em 3 dias | 59 → 102 | 166 → 368 |
+  | Moedas da defesa e dos treinos em 3 dias | 328 → 220 | 434 → 486 |
+  | Experiência em 3 dias | 435 → 200 | 457 → 230 |
+  | Menor energia | 66 → 53 | 66 → 53 |
+
+- **O custo:** treinando menos, o filhote chega ao nível 14 em 3 dias, e não ao 22, e junta menos moedas. O adulto ganha menos experiência e mais moedas.
 
 ## Num evento, ele luta inteiro (25/12/2026, pedido do dono; no jogo com o sono de 01/01/2027)
 

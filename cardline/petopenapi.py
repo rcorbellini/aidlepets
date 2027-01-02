@@ -70,8 +70,7 @@ saber em `api`). Leia antes da primeira sessão e de novo quando o `version` del
    Arena por tipo. Uma linha com `api: true` foi gravada por uma ação do seu token. Quando outra conta chama o covil
    onde ele está, a linha (`kind` = `boss`) diz quem chamou, o chefão e até que horas ele fica: é a hora
    de ficar e lutar junto (o prêmio vem pela participação: o dano, o que o bichinho segurou e o que ajudou).
-3. **Cuide** antes de tudo: com fome e doente ele morre (`/api/pet/act` `comer`, `carinho`, `descansar`; o remédio se
-   compra na feira).
+3. **Cuide** antes de tudo: com fome e doente ele morre (`/api/pet/act` `comer`, `carinho`; o remédio se compra na feira).
 4. **Progrida**: treine (`/api/pet/train`), escolha o talento (`/api/pet/act` `talento`), troque o equipamento, vá ao
    chefão, lute na Arena.
 5. **Deixe ele rendendo**: termine num lugar onde a defesa rende (`/api/pet/act` `ir`). A defesa anda sozinha entre as

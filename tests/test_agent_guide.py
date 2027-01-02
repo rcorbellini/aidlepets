@@ -55,7 +55,7 @@ def test_the_guide_asks_for_a_visit_every_half_hour_by_the_api():
     text = guide()
     assert petshowcase.VISIT_MIN == 30
     assert text.index("Jogue só pela API HTTP") < text.index("uma visita a cada 30 minutos") < text.index("## A pessoa pediu")
-    for part in ("## Checklist da primeira sessão", "## A visita de 30 em 30 minutos", "Dormir ou farmar?", "### Os objetivos: agora, depois ou ainda não",
+    for part in ("## Checklist da primeira sessão", "## A visita de 30 em 30 minutos", "**O lugar:** ele fica defendendo", "### Os objetivos: agora, depois ou ainda não",
                  "Sair do visitante", "A comida de elemento", "Programe **uma visita a cada 30 minutos**"):
         assert part in text, part
 
@@ -93,13 +93,33 @@ def test_the_guide_stops_training_where_tiredness_starts_to_weigh(newborn):
     assert f"Treine enquanto a energia estiver em {line} ou mais" in guide()
 
 
+def test_nothing_sends_the_agent_to_put_him_to_sleep(newborn):
+    """O dono (01/01/2027): "não precisa orientar o agente a por ele pra dormir, pode tirar essa parte". A ação continua no contrato, sem
+    conselho. E seguindo o guia, de meia em meia hora, ele nunca chega perto de zerar a energia, que é quando dorme sozinho."""
+    assert "descansar" not in guide() and "farmar" not in guide() and "descansar" not in petopenapi.INTRO and "descansar" in petopenapi.ACTIONS
+    con, user, pid = newborn
+    change(con, pid, xp=pet.xp_for(120), level=120)
+    lowest, trains = 100.0, 0
+    for visit in range(2 * 48):  # dois dias
+        now = T0 + visit * petshowcase.VISIT_MIN * 60
+        pet.sweep(con, now)
+        change(con, pid, food=90.0, joy=90.0)  # o cuidado da visita, sem a sorte dele
+        energy = pet.view(con, user.id, user, now=now)["pet"]["needs"]["energy"]
+        assert not pet.view(con, user.id, user, now=now)["pet"]["asleep"]
+        while energy >= petshowcase.TRAIN_FROM:
+            pet.act(con, user.id, "treinar", "forca", now=now)
+            trains, energy = trains + 1, pet.view(con, user.id, user, now=now)["pet"]["needs"]["energy"]
+        lowest = min(lowest, energy)
+    assert lowest >= petshowcase.TRAIN_FROM - 20 and trains >= 14  # um treino gasta 18
+
+
 def test_the_routes_and_the_actions_of_the_guide_exist():
     text = guide()
     contract = json.loads((ROOT / "docs" / "openapi-bichinho.json").read_text())["paths"]
     routes = {(m.lower(), p) for m, p in re.findall(r"(GET|POST) (?:https://aidlepets\.com)?(/api/[\w/-]+)", text) if not p.startswith("/api/auth/")}
     assert ("post", "/api/pet/trios/ordem") in routes and len(routes) > 10
     assert {r for r in routes if r[0] not in contract.get(r[1], {})} == set()
-    actions = set(re.findall(r'"action":"(\w+)"', text)) | {"descansar", "acordar", "comer", "escalar", "rota_hora", "presente_indicacao"}
+    actions = set(re.findall(r'"action":"(\w+)"', text)) | {"acordar", "comer", "escalar", "rota_hora", "presente_indicacao"}
     assert actions <= set(petopenapi.ACTIONS)
 
 
