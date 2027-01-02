@@ -755,6 +755,10 @@ O dono: a aba é "a gestão completa do evento", com os últimos sete dias, os v
 
 - **Um bloco, três filtros** (`.petfilter.petevtabs`): **Últimos 7 dias**, **Agora** e **Próximos 7 dias**. Abre em Agora;
   sem nada rodando, nos próximos. Os dias vão como título pequeno e cinza.
+- **Cada evento tem o ícone dele** (`petEventIcon`, 02/01/2027, o dono: "hoje a aba do evento e a cena fica feio de mais com aquele ícone branco"): um
+  ladrilho pintado, com 38 px na linha, 24 na cena e 48 onde couber grande. A luta de um chefão leva a cara dele, e a marca no canto diz quem
+  chamou: a trombeta ou a boca do covil. Vale o mesmo na aba, na cena, no cartão do lugar e nas faixas da Arena. O fundo do ladrilho é dele, e por
+  isso lê igual no claro e no escuro. Evento sem pintura cai na coroa. Como se faz: [itens-producao.md](itens-producao.md#os-ícones-dos-eventos).
 - **A linha abre ali mesmo** (`.petevitem`, `aria-expanded`), numa folha colada com o contorno inteiro. Uma aberta por vez na
   aba. Nada de pop-up nem de outra tela para ver um evento.
 - **Quando o prêmio entra**, o resultado abre uma vez, sem interromper outro diálogo. Se chegaram vários juntos,
@@ -782,8 +786,8 @@ ocupado troca os dois.
 
 ### O evento e os berrantes por cima da cena (29/12/2026, pedido do dono)
 
-- **No alto à direita, duas linhas finas** (`.petev`). Uma para os eventos avulsos e diários e outra para os semanais. Cada uma prioriza a luta em andamento e depois a próxima. O covil que alguém chamou não entra: escondia o chefão do dia. O desenho
-  do mapa e quanto falta, curto: **3h**, ou **40min** quando falta menos de uma hora. O contorno âmbar marca o que está rodando.
+- **No alto à direita, duas linhas finas** (`.petev`). Uma para os eventos avulsos e diários e outra para os semanais. Cada uma prioriza a luta em andamento e depois a próxima. O covil que alguém chamou não entra: escondia o chefão do dia. O ícone do
+  evento, o mesmo da aba, e quanto falta, curto: **3h**, ou **40min** quando falta menos de uma hora. O contorno âmbar marca o que está rodando.
   Fica na coluna da direita, com os outros botões da cena (os saldos, o baú, as metas, os postos e o foco): `petEvRailPlace`
   mede onde essa coluna acaba e põe a linha logo embaixo (`--petevtop`). O toque abre o pop-up do evento (`#pet-pop`), com o
   **Escalar**, a preparação e **Ver todos os eventos**, que leva à central (o dono, 29/12/2026: "era esperado abrir em

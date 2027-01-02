@@ -15,6 +15,8 @@ salas da expedição, os monstrinhos, os chefões e os bichinhos. Os lugares seg
     docs/cenas/itens/        os itens: uma folha por família, com cada coisa em 48 e em 24 pixels, e a receita com a ordem delas
     docs/cenas/magias/       os poderes: uma folha por elemento em três tamanhos, com uma linha por segundo elemento e quatro
                              quadros (nasce, cheia, quebra e resto), e a receita
+    docs/cenas/eventos/      o ladrilho de cada evento e a cara de cada chefão, em 48, 38 e 24 pixels, com as marcas de quem chamou
+                             (feitos por scripts/icones_eventos.py), e a receita
     docs/cenas/emblemas.png  o elemento que flutua atrás do lendário, desenhado por scripts/bichinho_emblemas.py
     docs/cenas/expedicao/    as salas de cada viagem, 480 × 216: a pintura, as camadas do que passa na frente dele e do que se
                              mexe, e a receita. Mais as peças soltas (o barco, a ilha no horizonte, a carta do guardião)
@@ -593,11 +595,24 @@ def spells(web=WEB):
     return {"atlas": atlas, "poderes": powers, "miudezas": plan["miudezas"], "golpes": strikes, "habilidades": plan["habilidades"], "armas": plan["armas"], "rumos": plan["rumos"], "combos": combos, "icones": icons, "glifos": glyphs}
 
 
+def events(web=WEB):
+    """Os ícones dos eventos: ladrilhos inteiros, na mesma ordem em três medidas (`lados`), uma embaixo da outra, e embaixo de tudo as
+    marcas do canto (a trombeta e a boca do covil), que são transparentes."""
+    folder = CENAS / "eventos"
+    plan, sheet = json.loads((folder / "receita.json").read_text()), open_rgba(folder / "icones.png")
+    keys, columns, sides = list(plan["icones"]), plan["colunas"], plan["lados"]
+    marks = {"lado": plan["marcas"]["lado"], "chaves": list(plan["marcas"]["desenhos"]), "topo": -(-len(keys) // columns) * sum(sides) + 2}  # o vão de dois pixels é do cortador
+    size = columns * max(sides), marks["topo"] + marks["lado"]
+    if sheet.size != size:
+        raise ValueError(f"A folha dos eventos pede {size[0]} × {size[1]} pixels. Rode scripts/icones_eventos.py.")
+    return {"src": save(sheet, "eventos", "icones", web), "chaves": keys, "colunas": columns, "lados": sides, "marcas": marks}
+
+
 def hexa(rgb):
     return "#" + "".join(f"{int(v):02x}" for v in rgb)
 
 
-PACKS = {"bancas": stalls, "bichinhos": companions, "chao": floors, "chefes": chiefs, "emblemas": emblems, "itens": items, "magias": spells, "manchas": stains, "mapas": maps, "mimos": treats, "miniaturas": thumbs,
+PACKS = {"bancas": stalls, "bichinhos": companions, "chao": floors, "chefes": chiefs, "emblemas": emblems, "eventos": events, "itens": items, "magias": spells, "manchas": stains, "mapas": maps, "mimos": treats, "miniaturas": thumbs,
          "moitas": bushes, "monstros": mobs, "raros": rares, "salas": rooms}
 
 

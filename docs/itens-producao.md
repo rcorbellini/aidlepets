@@ -213,6 +213,21 @@ O que olhar:
 - No rancho, o pé encosta no chão, e o que se mexe não arrasta pedaço do resto.
 - Com "reduzir movimento", a cápsula e o ovo abrem direto no fim.
 
+## Os ícones dos eventos
+
+Cada evento tem um ladrilho de 48, 38 e 24 pixels, como os dos talentos. Quem é cada um está na [lore](bichinho-lore/magias/icones-eventos.md). As folhas ficam
+em `docs/cenas/eventos/`, e a página desenha por `petEventIcon` (`app.js`).
+
+1. **Evento novo:** escreva na lore a coisa que ele é. Uma só, com duas cores fortes, que não se confunda com as outras a 24 pixels.
+2. Peça na [fábrica](https://github.com/rcorbellini/asset-factory-aidlepets) uma **Pintura nova** do tipo **Ícone de talento**, e escolha a semente em 24 pixels.
+3. Ponha a chave e a cor do fundo em `receita.json`, e o pedido e a semente em `pedidos.json`. A chave é o `kind` do evento em `petagenda.KINDS`.
+4. Guarde a pintura como `<chave>.png` numa pasta, com as outras, e rode `uv run --extra arte python scripts/icones_eventos.py --pinturas PASTA --ver prova.png`.
+5. Rode `uv run python scripts/pacotes_pintados.py eventos` e os testes de `tests/test_scene_bundle.py`.
+
+**Chefão novo** não pede pintura: a cara sai da que ele já tem. Basta a chave `chefe-<chave>`, com a pintura e o quadrado (`canto`) na receita.
+
+O teste cobra um ladrilho para cada tipo de evento e para cada chefão. Sem ele, a página mostra a coroa (`padrao`), e nunca um buraco.
+
 ## A origem da pintura
 
 Está em [docs/cenas/README.md](cenas/README.md#os-itens): o modelo, a licença e o que foi retocado. Nenhum desenho de outro jogo entra no gerador nem no

@@ -15,7 +15,7 @@ import numpy as np
 import pytest
 from PIL import Image, ImageDraw
 
-from cardline import pet, petarms, petpower, petranch, petsessions, petshop, petskills
+from cardline import pet, petagenda, petarms, petpower, petranch, petrupture, petsessions, petshop, petskills
 from cardline.pet import ELEMENTS, PLACES, STALLS, TRIP_FIND_ROOMS, TRIP_ROOMS, TRIPS, WHEEL
 from cardline.petdefense import BOSSES, FORTS, LANES, MONSTERS, REGIONS, SURV_LANES, SURVIVAL, species
 from cardline.petgear import CHEST, KINDS, MATERIALS, RELICS
@@ -673,6 +673,55 @@ def test_every_spell_painting_says_where_it_came_from():
     for name, sheet in told["folhas"].items():
         assert sheet["pedido"] and sheet["semente"] and all(ref in told["referencias"] for ref in sheet["partiu"]), name
         assert "texto" not in sheet or sheet["texto"] in told["textos"], name
+
+
+# -- os ícones dos eventos. O dono (02/01/2027): "hoje a aba do evento e a cena fica feio de mais com aquele ícone branco"
+DUELS = {"evento", "trombeta", "covil"}  # a luta de um chefão leva a cara dele
+
+
+def event_kinds():
+    return {*petagenda.KINDS, petrupture.KIND}
+
+
+def test_every_event_and_every_boss_has_an_icon_of_its_own():
+    """Evento novo sem pintura cai na coroa: o pedido da pintura vem no mesmo PR."""
+    pack = packs()["eventos"]
+    assert set(pack["chaves"]) == event_kinds() - DUELS | {"padrao"} | {f"chefe-{boss['key']}" for boss in BOSSES.values()}
+    assert set(pack["marcas"]["chaves"]) == DUELS - {"evento"}
+    sheet, rows, top = np.array(pack_sheet(pack["src"])), -(-len(pack["chaves"]) // pack["colunas"]), 0
+    for side in pack["lados"]:
+        tiles = [sheet[y:y + side, x:x + side] for x, y in ((i % pack["colunas"] * side, top + i // pack["colunas"] * side) for i in range(len(pack["chaves"])))]
+        assert len({tile.tobytes() for tile in tiles}) == len(tiles), "dois eventos com o mesmo desenho"
+        for key, tile in zip(pack["chaves"], tiles, strict=True):
+            assert (tile[..., 3] == 255).all() and len(np.unique(tile.reshape(-1, 4), axis=0)) > 12, f"{key}: falta o ladrilho de {side}"
+        top += rows * side
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="sem o node")
+def test_the_page_finds_the_icon_of_each_event():
+    """A conta que a página faz na folha: cada evento no seu ladrilho, a cara do chefão na luta dele, a marca de quem chamou e a coroa no resto."""
+    pack, code = packs()["eventos"], (WEB / "app.js").read_text()
+    drawn = "function petEventIcon(" + code.split("function petEventIcon(")[1].split("\n}\n")[0] + "\n}\n"
+    asks = [{"kind": kind, **({"bosses": [{"key": "kraken"}]} if kind in DUELS else {})} for kind in sorted(event_kinds())] + [{"kind": "novo"}, {"kind": "evento", "bosses": [{"key": "ninguem"}]}]
+    run = f"const PET_PACKS = {{ eventos: {json.dumps(pack)} }};\n{drawn}console.log(JSON.stringify({json.dumps(asks)}.map(x => {json.dumps(pack['lados'])}.map(n => petEventIcon(x, n)))));"
+    got = json.loads(subprocess.run(["node", "-e", run], capture_output=True, text=True, check=True).stdout)
+    rows = -(-len(pack["chaves"]) // pack["colunas"])
+    for ask, icons in zip(asks, got, strict=True):
+        key = f"chefe-{ask['bosses'][0]['key']}" if "bosses" in ask else ask["kind"]
+        i = pack["chaves"].index(key if key in pack["chaves"] else "padrao")
+        for side, html in zip(pack["lados"], icons, strict=True):
+            top = rows * sum(pack["lados"][:pack["lados"].index(side)])
+            assert f'data-n="{side}" style="--x:{-(i % pack["colunas"]) * side}px;--y:{-(top + i // pack["colunas"] * side)}px"' in html, (ask, side)
+            assert ("petevmark" in html) == (ask["kind"] in pack["marcas"]["chaves"] and side > 24), (ask, side)
+
+
+def test_every_event_icon_says_where_it_came_from():
+    """O pedido na fábrica e a semente de cada pintura. Quem saiu de uma pintura do jogo diz de qual, e ela é a da receita."""
+    told, plan = (json.loads((ROOT / f"docs/cenas/eventos/{name}.json").read_text()) for name in ("pedidos", "receita"))
+    for part, drawn in (("icones", plan["icones"]), ("marcas", plan["marcas"]["desenhos"])):
+        assert set(told[part]) == set(drawn), part
+        for key, paint in told[part].items():
+            assert paint.get("de") == drawn[key].get("de") and (paint.get("de") or (paint["pedido"] and paint["issue"] and paint["semente"])), key
 
 
 def test_the_packs_come_from_the_recipes(tmp_path):

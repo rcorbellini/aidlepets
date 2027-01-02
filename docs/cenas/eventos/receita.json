@@ -1,0 +1,33 @@
+{
+ "colunas": 10,
+ "lados": [48, 38, 24],
+ "icones": {
+  "arena": {"cor": "#24508c"},
+  "trios": {"cor": "#2b664f"},
+  "reuniao": {"cor": "#59459d"},
+  "hora": {"cor": "#8a2a3c"},
+  "ruptura": {"cor": "#2f8a94", "tira": [[0.42, 0.86, 0.6, 1]]},
+  "rainha": {"cor": "#266376", "de": "chefes/rainha/corpo.png", "canto": [302, 264, 72]},
+  "natal": {"cor": "#2c6a38"},
+  "padrao": {"cor": "#6a2a5a"},
+  "chefe-reigosma": {"cor": "#3f6b52", "de": "chefes/reigosma.png", "canto": [88, 22, 62]},
+  "chefe-avetrovao": {"cor": "#3a4488", "de": "chefes/avetrovao.png", "canto": [104, 62, 60]},
+  "chefe-dragao": {"cor": "#8a2a1c", "de": "chefes/dragao.png", "canto": [122, 0, 64]},
+  "chefe-kraken": {"cor": "#24508c", "de": "chefes/kraken.png", "canto": [64, 22, 72]},
+  "chefe-golem": {"cor": "#6a5240", "de": "chefes/golem.png", "canto": [62, 40, 60]},
+  "chefe-sombra": {"cor": "#6b4a9a", "de": "chefes/sombra.png", "canto": [94, 24, 60]},
+  "chefe-ent": {"cor": "#9aa848", "de": "chefes/ent.png", "canto": [80, 40, 76]},
+  "chefe-mamute": {"cor": "#24508c", "de": "chefes/mamute.png", "canto": [98, 30, 70]},
+  "chefe-escorpiao": {"cor": "#c08a3a", "de": "chefes/retratos/escorpiao.png", "canto": [0, 0, 96]},
+  "chefe-grifo": {"cor": "#3a4488", "de": "chefes/grifo.png", "canto": [98, 42, 58]},
+  "chefe-devoradorrei": {"cor": "#4a2a78", "de": "chefes/devoradorrei.png", "canto": [72, 24, 92]},
+  "chefe-saporei": {"cor": "#4a6a2c", "de": "chefes/saporei.png", "canto": [66, 14, 72]}
+ },
+ "marcas": {
+  "lado": 22,
+  "desenhos": {
+   "trombeta": {"de": "itens/conta.png", "canto": [192, 0, 48]},
+   "covil": {}
+  }
+ }
+}

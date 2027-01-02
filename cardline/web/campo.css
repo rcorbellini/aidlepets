@@ -726,16 +726,12 @@ header.top > nav.tabs { display: none !important; }
 .petevrail { position: absolute; z-index: 2; left: 8px; top: 40px; right: 8px; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: flex-start; gap: 4px; pointer-events: none; line-height: 1; }
 .petscene:has(.petbossbar) .petevrail { top: 80px; }
 .pettall .petscene .petevrail { top: var(--petevtop, 98px); left: auto; right: 7px; flex-direction: column; flex-wrap: nowrap; align-items: flex-end; }
-.petev { position: relative; flex: none; display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 7px 0 4px; border: 1px solid #fff3da25; border-radius: 8px;
+.petev { position: relative; flex: none; display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 7px 0 2px; border: 1px solid #fff3da25; border-radius: 8px;
   background: #0a151ce0; color: #f2eee2; box-shadow: 0 1px 3px #0003; font: 550 11.5px/22px var(--body); font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: auto; cursor: pointer; }
 .petev::after { content: ""; position: absolute; inset: -2px 0; }
 .petev.on { border-color: #ffb23e; }
 .petev:focus-visible { outline: 3px solid #fff; outline-offset: 1px; }
-.petevfig { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; }
-.petevfig img { flex: none; width: auto; height: auto; max-width: 22px; max-height: 22px; margin: 0; }
-.petevfig img:not(.shade) { filter: drop-shadow(0 0 2px #fff8); }  /* nesta medida o contorno do pino come o desenho; a luz fraca solta o escuro do fundo */
-.petevfig img + img { margin-left: -8px; }
-.petevfig .petico { width: 14px; height: 14px; }
+.petev .petevi { border-radius: 6px; box-shadow: none; }
 /* a central dos eventos (Lugares → Eventos) e as mesmas linhas no cartão do lugar: a linha abre ali mesmo, numa folha colada */
 .petevtabs { flex-wrap: wrap; }
 .petevitem.open { border: 2px solid var(--ink); border-radius: 6px; background: var(--panel-2); }
