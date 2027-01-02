@@ -1,0 +1,104 @@
+{
+ "modelo": "FLUX.2 klein 4B (Apache 2.0), no PC do dono, em 512 × 512 e 6 passos",
+ "como": "O pedido entra no molde “Ícone de talento” da fábrica de arte (rcorbellini/asset-factory-aidlepets, tipos.py). A imagem 1 é um pedaço da nossa Praça. `issue` é o número do pedido lá, com o ZIP das pinturas, e `semente` diz qual das quatro entrou.",
+ "icones": {
+  "arena": {
+   "pedido": "one big shiny golden trophy cup with two large round handles and one round red gem in the middle of the cup, standing on a short dark wooden base, seen from the front. Behind it the plain colour is a deep night blue.",
+   "issue": 51,
+   "semente": 4
+  },
+  "trios": {
+   "pedido": "three big triangular pennant flags on thick wooden poles, the three poles crossing at one single point at the bottom and fanned out like an open hand: the left flag is bright red, the middle one is golden yellow, the right one is bright blue. Behind them the plain colour is a deep dark green.",
+   "issue": 52,
+   "semente": 3
+  },
+  "reuniao": {
+   "pedido": "three very big monster eggs side by side, touching each other and filling almost the whole picture from edge to edge, resting on a thin line of bright golden straw at the bottom: the left egg is pale grey cracked stone, the middle egg is bright leaf green with darker green spots and a little taller, the right egg is bright orange red with one glowing yellow crack. Behind them the plain colour is a deep dark violet.",
+   "issue": 59,
+   "semente": 2
+  },
+  "hora": {
+   "pedido": "one big round golden clock seen from the front, with a plain empty cream face, two thick black hands pointing up, and two big curved dark dragon horns growing out of the top of its golden case, left and right. Behind it the plain colour is a deep wine red.",
+   "issue": 53,
+   "semente": 3
+  },
+  "ruptura": {
+   "pedido": "one big round slab of dark slate stone seen from the front, broken in two halves by one wide zigzag crack from top to bottom, with bright magenta light pouring out of the crack and a few stone chips flying off. The crack is wide and white hot in the middle. Behind it the plain colour is a deep teal blue.",
+   "issue": 60,
+   "semente": 1
+  },
+  "rainha": {
+   "de": "chefes/rainha/corpo.png",
+   "como": "um quadrado da pintura que já está no jogo"
+  },
+  "natal": {
+   "pedido": "one big Christmas gift box wrapped in bright red paper, with a wide golden ribbon crossing it, a big golden bow on top and a thick cap of white snow on the lid. Behind it the plain colour is a deep pine green.",
+   "issue": 56,
+   "semente": 2
+  },
+  "padrao": {
+   "pedido": "one heavy golden crown with five tall points, a round red gem on its front band and small gold balls on the tips, seen from the front. Behind it the plain colour is a deep wine red.",
+   "issue": 58,
+   "semente": 4
+  },
+  "chefe-reigosma": {
+   "de": "chefes/reigosma.png",
+   "como": "um quadrado da pintura que já está no jogo"
+  },
+  "chefe-avetrovao": {
+   "de": "chefes/avetrovao.png",
+   "como": "um quadrado da pintura que já está no jogo"
+  },
+  "chefe-dragao": {
+   "de": "chefes/dragao.png",
+   "como": "um quadrado da pintura que já está no jogo"
+  },
+  "chefe-kraken": {
+   "de": "chefes/kraken.png",
+   "como": "um quadrado da pintura que já está no jogo"
+  },
+  "chefe-golem": {
+   "de": "chefes/golem.png",
+   "como": "um quadrado da pintura que já está no jogo"
+  },
+  "chefe-sombra": {
+   "de": "chefes/sombra.png",
+   "como": "um quadrado da pintura que já está no jogo"
+  },
+  "chefe-ent": {
+   "de": "chefes/ent.png",
+   "como": "um quadrado da pintura que já está no jogo"
+  },
+  "chefe-mamute": {
+   "de": "chefes/mamute.png",
+   "como": "um quadrado da pintura que já está no jogo"
+  },
+  "chefe-escorpiao": {
+   "de": "chefes/retratos/escorpiao.png",
+   "como": "um quadrado da pintura que já está no jogo"
+  },
+  "chefe-grifo": {
+   "de": "chefes/grifo.png",
+   "como": "um quadrado da pintura que já está no jogo"
+  },
+  "chefe-devoradorrei": {
+   "de": "chefes/devoradorrei.png",
+   "como": "um quadrado da pintura que já está no jogo"
+  },
+  "chefe-saporei": {
+   "de": "chefes/saporei.png",
+   "como": "um quadrado da pintura que já está no jogo"
+  }
+ },
+ "marcas": {
+  "trombeta": {
+   "de": "itens/conta.png",
+   "como": "um quadrado da pintura que já está no jogo"
+  },
+  "covil": {
+   "pedido": "one big dark cave mouth opening in a chunky mossy grey rock, black inside, with two big round glowing yellow eyes looking out from the darkness. Behind it the plain colour is a deep warm brown.",
+   "issue": 57,
+   "semente": 1
+  }
+ }
+}
