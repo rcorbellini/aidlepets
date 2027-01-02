@@ -98,7 +98,8 @@ Onde o elemento do lugar é o do bichinho, os protegidos (`petdefense.PROTECTED`
 - **No covil, o topo perde renda.** O prêmio grande da semana só sai nos graus perto do melhor já vencido (`petlair.WINDOW`, dois abaixo), e repetir o
   melhor também pede vencer de novo. Quem tem recorde acima do grau que vence agora fica sem os dois até voltar. O de nível 608 tem itens 5.770 e
   precisaria de uns 6.350 para vencer o grau 608 de novo. A perda começa perto do grau 390 para o raro e do 510 para o lendário.
-- **A decidir pelo dono:** deixar assim, ou baixar uma vez o melhor grau de quem ficou acima. Este PR deixa assim.
+- **O melhor grau fica como está (o dono, 02/01/2027).** A outra opção era baixá-lo uma vez para quem ficou acima. Sem a conversão, quem está acima
+  recebe fragmentos no covil até vencer de novo perto do recorde, com item, treino, talentos ou ajuda. Ninguém perde grau já vencido.
 
 ## Onde a regra sai do pedido
 

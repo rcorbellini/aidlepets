@@ -3940,4 +3940,5 @@ ele contava com ela: "eles sempre entram com a barra cheia até onde lembro". At
   quem tem uma build forte passava de 600 níveis da porta sozinho).
 - **A Ruptura ficou de fora:** as levas dela rodam no motor da defesa com o bichinho nivelado, então ganharam o perfil e a curva de antes.
 - **O preço no covil:** o topo para uns 35 a 100 graus mais cedo, e o prêmio grande da semana só sai perto do melhor grau vencido.
+  O dono escolheu deixar o melhor grau como está, sem convertê-lo: quem ficou acima recebe fragmentos até vencer de novo perto do recorde.
 - **A medida:** [a defesa por fases](bichinho-defesa-fases.md).
